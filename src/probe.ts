@@ -1,3 +1,8 @@
+import type {
+  Platform,
+  PlatformSystemInfo,
+} from "./platform/types.ts";
+
 interface SafeAreaLike {
   readonly left?: number;
   readonly right?: number;
@@ -88,17 +93,6 @@ interface ScreenCanvasLike {
   width: number;
   height: number;
   getContext(contextType: "2d"): Canvas2DContextLike | null;
-}
-
-interface MiniGameRuntimeLike {
-  createCanvas(): ScreenCanvasLike;
-  getSystemInfoSync(): SystemInfoLike;
-  onTouchStart(listener: (event: TouchEventLike) => void): void;
-  onTouchMove(listener: (event: TouchEventLike) => void): void;
-  onTouchEnd(listener: (event: TouchEventLike) => void): void;
-  onTouchCancel(listener: (event: TouchEventLike) => void): void;
-  onShow(listener: (options: ShowOptionsLike) => void): void;
-  onHide(listener: () => void): void;
 }
 
 type TouchPhase = "start" | "move" | "end" | "cancel";
@@ -199,7 +193,6 @@ interface ProbeAutomation {
   getState(): ProbeState;
 }
 
-declare const tt: MiniGameRuntimeLike;
 declare const console: {
   log(...values: unknown[]): void;
   error(...values: unknown[]): void;
@@ -359,8 +352,16 @@ function createUnits(): UnitEntity[] {
   return units;
 }
 
-function bootstrapProbe(): void {
-  const systemInfo = tt.getSystemInfoSync();
+export function bootstrapProbe(platform: Platform): void {
+  const systemInfoResult = platform.canvas.getSystemInfo();
+  if (!systemInfoResult.ok) {
+    console.error(
+      `[CZDJS_E03] platform:getSystemInfo degraded code=${systemInfoResult.code} message=${systemInfoResult.message}`,
+    );
+  }
+  const systemInfo: PlatformSystemInfo = systemInfoResult.ok
+    ? systemInfoResult.value
+    : {};
   const screenWidth = positiveOr(systemInfo.screenWidth, 375);
   const screenHeight = positiveOr(systemInfo.screenHeight, 667);
   const windowWidth = positiveOr(systemInfo.windowWidth, screenWidth);
@@ -376,7 +377,14 @@ function bootstrapProbe(): void {
   const backingHeight = Math.max(1, Math.round(screenHeight * pixelRatio));
   const score = deviceScoreOf(systemInfo.deviceScore);
 
-  const canvas = tt.createCanvas();
+  const canvasResult = platform.canvas.createCanvas();
+  if (!canvasResult.ok) {
+    console.error(
+      `[CZDJS_E03] platform:createCanvas degraded code=${canvasResult.code} message=${canvasResult.message}`,
+    );
+    return;
+  }
+  const canvas = canvasResult.value;
   canvas.width = backingWidth;
   canvas.height = backingHeight;
   const contextOrNull = canvas.getContext("2d");
@@ -897,11 +905,15 @@ function bootstrapProbe(): void {
     }
   }
 
-  tt.onTouchStart((event) => onTouch("start", event));
-  tt.onTouchMove((event) => onTouch("move", event));
-  tt.onTouchEnd((event) => onTouch("end", event));
-  tt.onTouchCancel((event) => onTouch("cancel", event));
-  tt.onHide(() => {
+  const touchResult = platform.input.onTouch((phase, event) => {
+    onTouch(phase, event as TouchEventLike);
+  });
+  if (!touchResult.ok) {
+    console.error(
+      `[CZDJS_E03] platform:onTouch degraded code=${touchResult.code} message=${touchResult.message}`,
+    );
+  }
+  const hideResult = platform.lifecycle.onHide(() => {
     if (!state.lifecycle.visible) {
       return;
     }
@@ -917,7 +929,12 @@ function bootstrapProbe(): void {
     );
     render();
   });
-  tt.onShow((options) => {
+  if (!hideResult.ok) {
+    console.error(
+      `[CZDJS_E03] platform:onHide degraded code=${hideResult.code} message=${hideResult.message}`,
+    );
+  }
+  const showResult = platform.lifecycle.onShow((options) => {
     const wasVisible = state.lifecycle.visible;
     state.lifecycle.visible = true;
     state.lifecycle.showCount += 1;
@@ -937,6 +954,11 @@ function bootstrapProbe(): void {
     );
     render();
   });
+  if (!showResult.ok) {
+    console.error(
+      `[CZDJS_E03] platform:onShow degraded code=${showResult.code} message=${showResult.message}`,
+    );
+  }
 
   pushEvent("boot", `core=${state.system.coreVersion} dpr=${pixelRatio}`);
   (globalThis as unknown as ProbeGlobalScope).__gameAutomation__ = Object.freeze({
@@ -952,5 +974,3 @@ function bootstrapProbe(): void {
   // Keep the module instance alive for the lifetime of the mini-game host.
   void destroyed;
 }
-
-bootstrapProbe();

@@ -1,6 +1,6 @@
 # 拆字定江山 · 抖音小游戏
 
-当前仓库包含 E-02 最小构建基线与 E-03 宿主探针：包含工具链、平台配置、宿主探针入口与构建/包体检查脚本，不包含玩法实现、历史任务文件或业务数据表。
+当前仓库包含 E-02 最小构建基线、E-03 宿主探针与 E-04 平台适配层骨架：包含工具链、平台配置、宿主探针入口、统一平台接口、抖音适配器、本地替身及构建/包体检查脚本，不包含玩法实现、历史任务文件或业务数据表。
 
 ## 环境锁定
 
@@ -20,6 +20,7 @@ npm.cmd -v     # 11.19.1
 npm.cmd ci
 git diff --exit-code -- package-lock.json
 npm.cmd run typecheck
+npm.cmd test
 npm.cmd run build:douyin
 npm.cmd run package:check
 ```
@@ -34,6 +35,14 @@ npm.cmd run package:check
 - `src/main.ts` 仅导入 `src/probe.ts`；探针创建竖屏 Canvas 2D，以 750×1334 逻辑坐标按 DPR 与窗口比例绘制，记录安全区、触摸 start/move/end/cancel 回调，并运行 5 秒的 100 token + 120 单位轻量风险探针。
 - 运行时通过 `globalThis.__gameAutomation__.getState()` 暴露只读状态快照；该探针结果只用于 E-03 宿主风险检查，不替代 E-09 真机性能验收。
 - 导入 `dist/douyin/` 到抖音开发者工具即可运行；当前实测记录与未验证项见 `evidence/s0/env.md`。
+
+## E-04 平台适配层
+
+- 统一接口定义在 `src/platform/types.ts`：Canvas、触摸输入、生命周期、存储、音频、振动；结果统一为 `{ ok: true, value }` 或 `{ ok: false, code, message }`，`code` 取 `cancelled` / `timeout` / `failed` / `unavailable` / `no_permission`。
+- 抖音实现集中在 `src/platform/douyin/`，原始 `tt.*` 访问只允许出现在该目录；其他核心与探针代码通过 `Platform` 接口调用。
+- 本地替身在 `src/platform/local/fake.ts`：`createLocalPlatform()` 提供默认成功路径，`failNext(method, code)` / `enqueue(method, result)` 注入失败或自定义结果，`emitTouch` / `emitShow` / `emitHide` / `emitAudioError` 触发监听回调。
+- `src/core/session.ts` 展示最小核心会话：只有适配层返回成功时才更新核心状态；取消、失败、超时、暂不可用或无权限时保持原状态并返回失败结果，可选能力不可用时由调用方静默或明确降级。
+- `npm.cmd test` 运行 `tests/*.test.mjs`，不依赖真实抖音宿主：覆盖每类能力的成功/失败注入、异常到失败码映射及模块边界静态检查。
 
 ## 产物边界
 
