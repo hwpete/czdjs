@@ -1,0 +1,149 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "column": 0,
+      "level": "verbose",
+      "line": 1,
+      "messageText": "Added non-passive event listener to a scroll-blocking 'touchstart' event. Consider marking event handler as 'passive' to make the page more responsive. See https://www.chromestatus.com/feature/5745543795965952",
+      "stackTrace": "    at <anonymous> (blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8:1:210806)\n    at _addCanvasEventHandler (blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8:1:210791)\n    at ve (blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8:1:210188)",
+      "type": "log",
+      "url": "blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8"
+    },
+    {
+      "column": 0,
+      "level": "verbose",
+      "line": 1,
+      "messageText": "Added non-passive event listener to a scroll-blocking 'touchmove' event. Consider marking event handler as 'passive' to make the page more responsive. See https://www.chromestatus.com/feature/5745543795965952",
+      "stackTrace": "    at <anonymous> (blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8:1:210806)\n    at _addCanvasEventHandler (blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8:1:210791)\n    at ve (blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8:1:210188)",
+      "type": "log",
+      "url": "blob:http://127.0.0.1:7044/b5794c16-4084-4f77-8828-770a38359bc8"
+    },
+    {
+      "column": 5973,
+      "level": "info",
+      "line": 1,
+      "messageText": "[TMG] use engine:  helium",
+      "stackTrace": "    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:5973)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:1625635)\n    at 2 (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:1632943)",
+      "type": "info",
+      "url": "http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js"
+    },
+    {
+      "column": 16,
+      "level": "info",
+      "line": 598,
+      "messageText": "[CZDJS_E03] env={\"system\":{\"platform\":\"devtools\",\"system\":\"iOS 15\",\"brand\":\"iPhone\",\"model\":\"iPhone 15 Pro\",\"hostVersion\":\"6.6.3\",\"coreVersion\":\"4.33.0\",\"hostApp\":\"devtools\",\"deviceOrientation\":\"portrait\",\"deviceScore\":7.9524,\"deviceTier\":\"mid\"},\"viewport\":{\"screenWidth\":393,\"screenHeight\":852,\"windowWidth\":393.6000061035156,\"windowHeight\":852,\"pixelRatio\":3},\"layout\":{\"logicalWidth\":750,\"logicalHeight\":1334,\"scale\":0.524,\"offsetX\":0,\"offsetY\":76.492,\"backingWidth\":1179,\"backingHeight\":2556},\"safeAreaLogical\":{\"left\":0,\"top\":0,\"right\":750,\"bottom\":1334,\"width\":750,\"height\":1334}}",
+      "stackTrace": "    at bootstrapProbe (game.js:598:16)\n    at eval (game.js:626:4)\n    at eval (game.js:627:2)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 16,
+      "level": "info",
+      "line": 604,
+      "messageText": "[CZDJS_E03] boot platform=devtools system=iOS 15 model=iPhone/iPhone 15 Pro host=6.6.3 core=4.33.0 screen=393x852 dpr=3 safeArea=present",
+      "stackTrace": "    at bootstrapProbe (game.js:604:16)\n    at eval (game.js:626:4)\n    at eval (game.js:627:2)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 591,
+      "messageText": "[CZDJS_E03] lifecycle:show count=1 scene=990001 showFrom=10",
+      "stackTrace": "    at eval (game.js:591:20)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)\n    at Gt (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:10700)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 496,
+      "messageText": "[CZDJS_E03] probe:complete tokens=100 units=120 avgFps=59.76 p50=14 p95=21 p99=21 max=35 samples=299 durationMs=5003",
+      "stackTrace": "    at finishProbe (game.js:496:20)\n    at sampleFrame (game.js:523:16)\n    at tick (game.js:539:12)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:start hit=true points=1 id=0 screen=(144.07,400) logical=(274.95,617.38)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:552:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:move hit=true points=1 id=0 screen=(184.09,416) logical=(351.32,647.92)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:555:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:move hit=true points=1 id=0 screen=(240.12,436) logical=(458.25,686.08)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:555:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:move hit=true points=1 id=0 screen=(280.14,448) logical=(534.62,708.98)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:555:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:end hit=true points=1 id=0 screen=(280.14,448) logical=(534.62,708.98)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:558:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:start hit=false points=1 id=0 screen=(196.1,560) logical=(374.24,922.73)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:552:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:end hit=false points=1 id=0 screen=(196.1,560) logical=(374.24,922.73)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:558:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:start hit=false points=1 id=1 screen=(178,589) logical=(339.69,978.07)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:552:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    },
+    {
+      "column": 20,
+      "level": "info",
+      "line": 329,
+      "messageText": "[CZDJS_E03] touch:end hit=false points=1 id=1 screen=(178,589) logical=(339.69,978.07)",
+      "stackTrace": "    at onTouch (game.js:329:20)\n    at eval (game.js:558:19)\n    at <anonymous> (http://127.0.0.1:7044/core/4.33.0.1/tmg-core.js:1:349037)",
+      "type": "log",
+      "url": "game.js"
+    }
+  ]
+}

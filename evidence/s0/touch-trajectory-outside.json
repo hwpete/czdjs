@@ -1,0 +1,5 @@
+[
+  { "type": "touchstart", "x": 196.1, "y": 560 },
+  { "type": "touchmove", "x": 216.1, "y": 570 },
+  { "type": "touchend", "x": 236.1, "y": 580 }
+]
