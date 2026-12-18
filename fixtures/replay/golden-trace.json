@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "description": "E-07 fixed-seed tick digest fixture; tick frames use logical state, ordered events and rng stream states only",
+  "frames": [
+    {
+      "tick": 0,
+      "state": {
+        "round": 1,
+        "walls": { "player": 5000, "ai": 5000 },
+        "units": []
+      },
+      "events": [],
+      "rng": {
+        "algorithm": "xorshift32",
+        "version": "xorshift32.v1",
+        "matchSeed": 20261218,
+        "streams": {
+          "player.draw": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 693081901, "draws": 0 },
+          "player.tech": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 2064240164, "draws": 0 },
+          "ai.draw": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 3937973700, "draws": 0 },
+          "ai.tech": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 1479418818, "draws": 0 },
+          "drops": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 606441806, "draws": 0 }
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "state": {
+        "round": 1,
+        "walls": { "player": 5000, "ai": 5000 },
+        "units": [
+          { "unitId": "player_1", "q": 1, "r": 25, "hp": 120 }
+        ]
+      },
+      "events": [
+        { "type": "spawn", "unitId": "player_1", "q": 1, "r": 25 }
+      ],
+      "rng": {
+        "algorithm": "xorshift32",
+        "version": "xorshift32.v1",
+        "matchSeed": 20261218,
+        "streams": {
+          "player.draw": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 693081901, "draws": 0 },
+          "player.tech": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 2064240164, "draws": 0 },
+          "ai.draw": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 3937973700, "draws": 0 },
+          "ai.tech": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 1479418818, "draws": 0 },
+          "drops": { "algorithm": "xorshift32", "version": "xorshift32.v1", "state": 606441806, "draws": 0 }
+        }
+      }
+    }
+  ],
+  "finalState": {
+    "winner": "player",
+    "reason": "wall_destroyed",
+    "walls": { "player": 4000, "ai": 0 }
+  },
+  "finalEvents": [
+    { "type": "settle", "winner": "player" }
+  ],
+  "expectedTickDigests": [
+    { "tick": 0, "digest": "e7c90e5d83e1a5b09bc7c6cf18dfaa58248e9cd8724c294b0dfefb868fae6f21" },
+    { "tick": 1, "digest": "7d371143d05a7d76451318c2a47aae48656da7693bc57dc6b7a63868f93a7005" }
+  ],
+  "expectedFinalDigest": "690276b3e2dc6b0d60d30329609a132750c28c361a160bd858376871029f69de"
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "description": "E-07 fixed-seed replay fixture bound to config_version 2.0.0",
+  "replay": {
+    "schemaVersion": 1,
+    "header": {
+      "matchSeed": 20261218,
+      "configVersion": "2.0.0",
+      "configDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+      "simVersion": "sim.v1",
+      "prngVersion": "xorshift32.v1"
+    },
+    "openingSnapshot": {
+      "mode": {
+        "modeId": "ai_normal",
+        "roundsTotal": 10,
+        "aiDifficultyTier": 1
+      },
+      "map": {
+        "mapId": "zhexia_huizhen_v0.1",
+        "columns": 20,
+        "rows": 30
+      },
+      "player": {
+        "lineup": [
+          {
+            "generalId": "gen_guanyu",
+            "formationId": "form_qinglong"
+          }
+        ],
+        "equipment": [],
+        "initialGold": 30,
+        "initialFood": 24,
+        "barracks": [null, null, null, null, null, null, null, null, null, null, null, null]
+      },
+      "ai": {
+        "lineup": [
+          {
+            "generalId": "gen_guanyu",
+            "formationId": "form_qinglong"
+          }
+        ],
+        "equipment": [],
+        "initialGold": 30,
+        "initialFood": 24,
+        "barracks": [null, null, null, null, null, null, null, null, null, null, null, null]
+      }
+    },
+    "orders": [
+      {
+        "side": "player",
+        "round": 1,
+        "phase": "prep",
+        "tick": 0,
+        "seq": 0,
+        "confirmSeq": 0,
+        "action": "recruit_draw",
+        "timeoutLock": false,
+        "defaultChoice": false
+      },
+      {
+        "side": "ai",
+        "round": 1,
+        "phase": "prep",
+        "tick": 0,
+        "seq": 1,
+        "confirmSeq": 0,
+        "action": "recruit_draw",
+        "timeoutLock": false,
+        "defaultChoice": false
+      },
+      {
+        "side": "player",
+        "round": 1,
+        "phase": "lock",
+        "tick": 150,
+        "seq": 2,
+        "confirmSeq": 1,
+        "action": "lock",
+        "timeoutLock": true,
+        "defaultChoice": false
+      },
+      {
+        "side": "ai",
+        "round": 1,
+        "phase": "lock",
+        "tick": 150,
+        "seq": 3,
+        "confirmSeq": 1,
+        "action": "lock",
+        "timeoutLock": true,
+        "defaultChoice": true
+      }
+    ]
+  },
+  "expected": {
+    "inputDigest": "e82aaf6693ce062dab711c224d8a4cf2a336e68b3e563d4511f307294e9e4071",
+    "summary": {
+      "schemaVersion": 1,
+      "matchSeed": 20261218,
+      "configVersion": "2.0.0",
+      "configDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+      "simVersion": "sim.v1",
+      "prngVersion": "xorshift32.v1",
+      "orderCount": 4,
+      "lastOrderRound": 1,
+      "inputDigest": "e82aaf6693ce062dab711c224d8a4cf2a336e68b3e563d4511f307294e9e4071"
+    }
+  }
+}
