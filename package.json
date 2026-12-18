@@ -1,0 +1,13 @@
+{
+  "name": "czdjs-douyin-game",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.22.3",
+    "npm": "11.19.1"
+  },
+  "packageManager": "npm@11.19.1",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

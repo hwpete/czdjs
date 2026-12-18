@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.multica/
+.agent_context/
+AGENTS.md
