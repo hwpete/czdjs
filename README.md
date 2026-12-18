@@ -1,14 +1,14 @@
 # 拆字定江山 · 抖音小游戏
 
-当前仓库是重新初始化的 E-01 工程基线，只包含工具链、编辑器与版本锁定配置，不包含业务代码、历史任务文件或构建脚本。
+当前仓库处于 E-02 最小构建基线：包含工具链、平台配置、最小宿主入口与构建/包体检查脚本，不包含玩法实现、历史任务文件或业务数据表。
 
 ## 环境锁定
 
 - Node.js `24.22.3`、npm `11.19.1`，与 `.nvmrc`、`package.json` 的 `engines` 和 `packageManager` 一致。
-- 运行时零 npm 依赖；当前仅以 `devDependencies` 精确锁定本地 TypeScript `5.9.3`，并记录在 `package-lock.json`。
+- 运行时零 npm 依赖；`devDependencies` 精确锁定 `typescript 5.9.3` 与 `esbuild 0.25.12`。
 - `.npmrc` 启用 `save-exact=true` 与 `engine-strict=true`。
 - `.editorconfig` 与 `.gitattributes` 统一 UTF-8、LF、2 空格缩进和末尾换行。
-- `.vscode/extensions.json` 仅推荐已配置的 `EditorConfig.EditorConfig`；当前没有 ESLint、Prettier 依赖或 `lint` / `format:check` 门禁，因此不推荐它们。
+- `.vscode/extensions.json` 仅推荐已配置的 `EditorConfig.EditorConfig`；当前没有 ESLint、Prettier 依赖或 `lint` / `format:check` 门禁。
 
 ## 复现命令
 
@@ -19,7 +19,36 @@ node -v        # v24.22.3
 npm.cmd -v     # 11.19.1
 npm.cmd ci
 git diff --exit-code -- package-lock.json
-.\node_modules\.bin\tsc.cmd --version   # Version 5.9.3
+npm.cmd run typecheck
+npm.cmd run build:douyin
+npm.cmd run package:check
 ```
 
-`npm ci` 必须退出码为 0 且不修改 `package-lock.json`。后续阶段再按工单逐步加入 TypeScript 构建、平台探针和业务实现。
+- `typecheck` 使用 TypeScript `5.9.3`、`strict: true`、`noEmit: true` 检查 `src/**/*.ts`。
+- `build:douyin` 使用 esbuild 将 `src/main.ts` 打成单入口 IIFE、目标 `es2017` 的 `dist/douyin/game.js`，并显式复制平台配置、运行时配置和资源清单。
+- `package:check` 验证必需文件、文件白名单、分类、配置字段与包体预算；缺文件、白名单外文件、非普通文件或超预算时退出码为 `1`，并写入 `dist/meta/package-report.json`。
+- 包体预算：首包 `4 MiB`、总包 `20 MiB`。
+
+## 产物边界
+
+```text
+dist/douyin/                  # 只放导入/上传所需的运行时内容
+  game.js
+  game.json
+  project.config.json
+  config/runtime.json
+  config/resources.json
+dist/meta/                    # 不进入游戏包
+  build-meta.json
+  game.js.map
+  package-report.json
+```
+
+- `project.config.json` 使用已冻结的小游戏 AppID `ttaa97dc2a34e6bc3f02`，`compileType` 为 `game`。
+- `game.json` 固定竖屏；`config/runtime.json` 当前为 E-02 引导占位，`configVersion` 保持 `null`，待 E-06 配置管线落地后替换。
+- `build-meta.json`、sourcemap 与检查报告均放在 `dist/meta/`，不会进入 `dist/douyin/`；构建时间不参与运行时或配置摘要。
+- `dist/` 已被 `.gitignore` 忽略，可随时通过上述命令重建。
+
+## 边界与未验证项
+
+- E-02 只验证类型检查、构建、制品边界与包体检查，不宣称抖音开发者工具导入、真机或 Canvas 探针通过；这些属于 E-03。

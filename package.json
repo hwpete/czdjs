@@ -7,7 +7,13 @@
     "npm": "11.19.1"
   },
   "packageManager": "npm@11.19.1",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:douyin": "node ./esbuild.config.mjs",
+    "package:check": "node ./scripts/check-package.mjs"
+  },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "typescript": "5.9.3"
   }
 }

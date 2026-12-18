@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "status": "bootstrap",
+  "configVersion": null,
+  "resourcesManifest": "config/resources.json",
+  "tables": {}
+}

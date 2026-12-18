@@ -1,0 +1,308 @@
+import { createHash } from "node:crypto";
+import {
+  lstat,
+  mkdir,
+  readFile,
+  readdir,
+  writeFile,
+} from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const PACKAGE_DIR = path.join(ROOT, "dist", "douyin");
+const REPORT_PATH = path.join(ROOT, "dist", "meta", "package-report.json");
+
+const REQUIRED_FILES = [
+  "game.js",
+  "game.json",
+  "project.config.json",
+  "config/runtime.json",
+  "config/resources.json",
+];
+const REQUIRED_FILE_SET = new Set(REQUIRED_FILES);
+const BUDGETS = Object.freeze({
+  firstPackageBytes: 4 * 1024 * 1024,
+  totalPackageBytes: 20 * 1024 * 1024,
+});
+const EXPECTED_APP_ID = "ttaa97dc2a34e6bc3f02";
+
+function sha256(data) {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+function classify(relativePath) {
+  if (relativePath === "game.js") {
+    return "code";
+  }
+  if (relativePath.startsWith("assets/")) {
+    return "resources";
+  }
+  return "config";
+}
+
+function manifestDigest(entries) {
+  const canonical = entries.map(({ path: filePath, bytes, sha256: digest }) => ({
+    path: filePath,
+    bytes,
+    sha256: digest,
+  }));
+  return sha256(JSON.stringify(canonical));
+}
+
+async function collectPackageFiles(directory, violations, prefix = "") {
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error && error.code === "ENOENT") {
+      violations.push("required package directory is missing: dist/douyin");
+      return [];
+    }
+    throw error;
+  }
+
+  const files = [];
+
+  for (const entry of entries.sort((left, right) =>
+    left.name.localeCompare(right.name),
+  )) {
+    const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const absolutePath = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      files.push(
+        ...(await collectPackageFiles(absolutePath, violations, relativePath)),
+      );
+      continue;
+    }
+
+    if (entry.isSymbolicLink() || !entry.isFile()) {
+      violations.push(`non-regular file is not allowed: ${relativePath}`);
+      continue;
+    }
+
+    const stats = await lstat(absolutePath);
+    const bytes = await readFile(absolutePath);
+    files.push({
+      path: relativePath,
+      category: classify(relativePath),
+      bytes: stats.size,
+      sha256: sha256(bytes),
+      text: bytes.toString("utf8"),
+    });
+  }
+
+  return files;
+}
+
+function validateRelativeResourcePath(relativePath, violations) {
+  if (typeof relativePath !== "string" || relativePath.length === 0) {
+    violations.push("config/resources.json: every files entry must be a non-empty string");
+    return false;
+  }
+  if (
+    relativePath.includes("\\") ||
+    relativePath.startsWith("/") ||
+    relativePath.split("/").includes("..") ||
+    !relativePath.startsWith("assets/")
+  ) {
+    violations.push(
+      `config/resources.json: resource path must stay under assets/: ${relativePath}`,
+    );
+    return false;
+  }
+  return true;
+}
+
+async function main() {
+  const violations = [];
+  const rawFiles = await collectPackageFiles(PACKAGE_DIR, violations);
+  const files = rawFiles.map(({ text: _text, ...file }) => file);
+  const filesByPath = new Map(rawFiles.map((file) => [file.path, file]));
+
+  for (const requiredPath of REQUIRED_FILES) {
+    if (!filesByPath.has(requiredPath)) {
+      violations.push(`required file is missing: ${requiredPath}`);
+    }
+  }
+
+  const parsedJson = new Map();
+  for (const configPath of REQUIRED_FILES.filter((filePath) =>
+    filePath.endsWith(".json"),
+  )) {
+    const file = filesByPath.get(configPath);
+    if (!file) {
+      continue;
+    }
+    try {
+      parsedJson.set(configPath, JSON.parse(file.text));
+    } catch (error) {
+      violations.push(
+        `${configPath}: invalid JSON (${error instanceof Error ? error.message : String(error)})`,
+      );
+    }
+  }
+
+  const gameScript = filesByPath.get("game.js");
+  if (gameScript) {
+    if (gameScript.bytes === 0) {
+      violations.push("game.js: bundle must not be empty");
+    }
+    if (/\/\/[#@]\s*sourceMappingURL\s*=/.test(gameScript.text)) {
+      violations.push("game.js: sourcemap references are not allowed in the package");
+    }
+  }
+
+  const gameConfig = parsedJson.get("game.json");
+  if (gameConfig && typeof gameConfig === "object" && gameConfig !== null) {
+    if (gameConfig.deviceOrientation !== "portrait") {
+      violations.push('game.json: deviceOrientation must be "portrait"');
+    }
+
+  } else if (parsedJson.has("game.json")) {
+    violations.push("game.json: root value must be an object");
+  }
+
+  const projectConfig = parsedJson.get("project.config.json");
+  if (
+    projectConfig &&
+    typeof projectConfig === "object" &&
+    projectConfig !== null
+  ) {
+    if (projectConfig.appid !== EXPECTED_APP_ID) {
+      violations.push(
+        `project.config.json: appid must be ${EXPECTED_APP_ID}`,
+      );
+    }
+    if (projectConfig.compileType !== "game") {
+      violations.push('project.config.json: compileType must be "game"');
+    }
+  } else if (parsedJson.has("project.config.json")) {
+    violations.push("project.config.json: root value must be an object");
+  }
+
+  const runtimeConfig = parsedJson.get("config/runtime.json");
+  if (
+    runtimeConfig &&
+    typeof runtimeConfig === "object" &&
+    runtimeConfig !== null
+  ) {
+    if (runtimeConfig.schemaVersion !== 1) {
+      violations.push("config/runtime.json: schemaVersion must be 1");
+    }
+    if (runtimeConfig.resourcesManifest !== "config/resources.json") {
+      violations.push(
+        'config/runtime.json: resourcesManifest must be "config/resources.json"',
+      );
+    }
+  } else if (parsedJson.has("config/runtime.json")) {
+    violations.push("config/runtime.json: root value must be an object");
+  }
+
+  const resourceManifest = parsedJson.get("config/resources.json");
+  const declaredResources = new Set();
+  if (
+    resourceManifest &&
+    typeof resourceManifest === "object" &&
+    resourceManifest !== null
+  ) {
+    if (resourceManifest.schemaVersion !== 1) {
+      violations.push("config/resources.json: schemaVersion must be 1");
+    }
+    if (!Array.isArray(resourceManifest.files)) {
+      violations.push("config/resources.json: files must be an array");
+    } else {
+      for (const resourcePath of resourceManifest.files) {
+        if (!validateRelativeResourcePath(resourcePath, violations)) {
+          continue;
+        }
+        if (declaredResources.has(resourcePath)) {
+          violations.push(
+            `config/resources.json: duplicate resource entry: ${resourcePath}`,
+          );
+          continue;
+        }
+        declaredResources.add(resourcePath);
+        if (!filesByPath.has(resourcePath)) {
+          violations.push(
+            `declared runtime resource is missing: ${resourcePath}`,
+          );
+        }
+      }
+    }
+  } else if (parsedJson.has("config/resources.json")) {
+    violations.push("config/resources.json: root value must be an object");
+  }
+
+  for (const file of files) {
+    if (!REQUIRED_FILE_SET.has(file.path) && !declaredResources.has(file.path)) {
+      violations.push(`file is not in the package allowlist: ${file.path}`);
+    }
+  }
+
+  const categories = {
+    code: { fileCount: 0, bytes: 0 },
+    config: { fileCount: 0, bytes: 0 },
+    resources: { fileCount: 0, bytes: 0 },
+  };
+  for (const file of files) {
+    categories[file.category].fileCount += 1;
+    categories[file.category].bytes += file.bytes;
+  }
+
+  const totalBytes = files.reduce((total, file) => total + file.bytes, 0);
+  if (totalBytes > BUDGETS.firstPackageBytes) {
+    violations.push(
+      `package exceeds first-package budget: ${totalBytes} > ${BUDGETS.firstPackageBytes} bytes`,
+    );
+  }
+  if (totalBytes > BUDGETS.totalPackageBytes) {
+    violations.push(
+      `package exceeds total-package budget: ${totalBytes} > ${BUDGETS.totalPackageBytes} bytes`,
+    );
+  }
+
+  const status = violations.length === 0 ? "pass" : "fail";
+  const report = {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    status,
+    packageDir: "dist/douyin",
+    budgets: BUDGETS,
+    totals: {
+      fileCount: files.length,
+      bytes: totalBytes,
+      sha256: manifestDigest(files),
+    },
+    categories,
+    declaredResources: [...declaredResources].sort(),
+    files,
+    violations,
+  };
+
+  await mkdir(path.dirname(REPORT_PATH), { recursive: true });
+  await writeFile(
+    REPORT_PATH,
+    `${JSON.stringify(report, null, 2)}\n`,
+    "utf8",
+  );
+
+  if (status === "pass") {
+    console.log(
+      `package:check PASS (${files.length} files, ${totalBytes} bytes, sha256 ${report.totals.sha256})`,
+    );
+    return;
+  }
+
+  console.error("package:check FAIL");
+  for (const violation of violations) {
+    console.error(`- ${violation}`);
+  }
+  process.exitCode = 1;
+}
+
+await main();
