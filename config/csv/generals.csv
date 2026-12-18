@@ -1,0 +1,4 @@
+id,name,formation_id,hp,attack,defense,range_type,range_value,attack_interval,move_speed,food_slot,unlock_fragment_id,enabled,source
+gen_guanyu,关羽,form_qinglong,260,30,45,melee,1,1,40,2,frag_guanyu,1,样机初值
+gen_zhangfei,张飞,form_shemao,300,26,50,melee,1,1.1,38,2,frag_zhangfei,1,样机初值
+gen_zhugeliang,诸葛亮,form_bagua,200,22,25,ranged,5,1.2,35,2,frag_zhugeliang,1,样机初值

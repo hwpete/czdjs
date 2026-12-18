@@ -1,0 +1,35 @@
+[
+  {
+    "id": "form_qinglong",
+    "name": "青龙偃月阵",
+    "general_id": "gen_guanyu",
+    "size_class": "small",
+    "min_total": 4,
+    "max_total": 4,
+    "maintain_threshold": 0,
+    "bonus_scope": "self_only",
+    "enabled": true
+  },
+  {
+    "id": "form_shemao",
+    "name": "蛇矛突阵",
+    "general_id": "gen_zhangfei",
+    "size_class": "small",
+    "min_total": 3,
+    "max_total": 3,
+    "maintain_threshold": 0,
+    "bonus_scope": "self_only",
+    "enabled": true
+  },
+  {
+    "id": "form_bagua",
+    "name": "八卦阵",
+    "general_id": "gen_zhugeliang",
+    "size_class": "large",
+    "min_total": 6,
+    "max_total": 6,
+    "maintain_threshold": 4,
+    "bonus_scope": "self_only",
+    "enabled": true
+  }
+]

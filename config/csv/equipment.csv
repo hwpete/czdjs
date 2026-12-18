@@ -1,0 +1,5 @@
+id,name,slot,effect_type,effect_value,unlock_fragment_id,allowed_general_id,stack_rule,enabled,source
+eq_qinglongdao,青龙偃月刀,weapon,attack_pct,0.1,frag_eq_qinglongdao,gen_guanyu,unique,1,样机初值
+eq_zhangbashemao,丈八蛇矛,weapon,attack_pct,0.12,frag_eq_zhangba,gen_zhangfei,unique,1,样机初值
+eq_xuantiejia,玄铁甲,armor,hp_pct,0.12,frag_eq_xuantie,gen_guanyu,unique,1,待确认(P0-09)
+eq_baguapao,八卦袍,armor,hp_pct,0.1,frag_eq_bagua,gen_zhugeliang,unique,1,样机初值

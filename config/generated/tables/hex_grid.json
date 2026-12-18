@@ -1,0 +1,66 @@
+[
+  {
+    "key": "hex_orientation",
+    "value": "pointy"
+  },
+  {
+    "key": "hex_layout",
+    "value": "odd-r"
+  },
+  {
+    "key": "hex_size_px",
+    "value": 18
+  },
+  {
+    "key": "hex_cols",
+    "value": 20
+  },
+  {
+    "key": "hex_rows",
+    "value": 30
+  },
+  {
+    "key": "hex_step_px",
+    "value": 31177
+  },
+  {
+    "key": "hex_row_height_px",
+    "value": 27
+  },
+  {
+    "key": "hex_wall_rows",
+    "value": 2
+  },
+  {
+    "key": "hex_deploy_rows",
+    "value": 3
+  },
+  {
+    "key": "hex_lane_rows",
+    "value": 20
+  },
+  {
+    "key": "hex_gate_cells",
+    "value": "(9,29)(10,28)+内(9,27) / (10,0)(9,1)+内(10,2)"
+  },
+  {
+    "key": "hex_map_px_w",
+    "value": 628
+  },
+  {
+    "key": "hex_map_px_h",
+    "value": 819
+  },
+  {
+    "key": "hex_non_hex_cells",
+    "value": 0
+  },
+  {
+    "key": "hex_passable_cells",
+    "value": 440
+  },
+  {
+    "key": "hex_lane_passable",
+    "value": 320
+  }
+]

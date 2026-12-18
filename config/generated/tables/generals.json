@@ -1,0 +1,47 @@
+[
+  {
+    "id": "gen_guanyu",
+    "name": "关羽",
+    "formation_id": "form_qinglong",
+    "hp": 260,
+    "attack": 30,
+    "defense": 45,
+    "range_type": "melee",
+    "range_value": 1,
+    "attack_interval": 1000,
+    "move_speed": 40,
+    "food_slot": 2,
+    "unlock_fragment_id": "frag_guanyu",
+    "enabled": true
+  },
+  {
+    "id": "gen_zhangfei",
+    "name": "张飞",
+    "formation_id": "form_shemao",
+    "hp": 300,
+    "attack": 26,
+    "defense": 50,
+    "range_type": "melee",
+    "range_value": 1,
+    "attack_interval": 1100,
+    "move_speed": 38,
+    "food_slot": 2,
+    "unlock_fragment_id": "frag_zhangfei",
+    "enabled": true
+  },
+  {
+    "id": "gen_zhugeliang",
+    "name": "诸葛亮",
+    "formation_id": "form_bagua",
+    "hp": 200,
+    "attack": 22,
+    "defense": 25,
+    "range_type": "ranged",
+    "range_value": 5,
+    "attack_interval": 1200,
+    "move_speed": 35,
+    "food_slot": 2,
+    "unlock_fragment_id": "frag_zhugeliang",
+    "enabled": true
+  }
+]

@@ -1,0 +1,5 @@
+id,name,role,range_type,range_value,hp,attack,defense,attack_interval,move_speed,cost_gold,food_slot,tags,enabled,source
+unit_daodun,刀盾兵,melee,melee,1,120,8,40,1,40,0,1,front|melee,1,样机初值
+unit_changqiang,长枪兵,melee,melee,1,90,12,20,1,45,0,1,front|melee,1,样机初值
+unit_gongbing,弓兵,ranged,ranged,6,60,10,10,1.2,35,0,1,back|ranged,1,样机初值
+unit_qibing,骑兵,melee,melee,1,80,14,15,0.9,70,0,1,flank|melee,1,样机初值

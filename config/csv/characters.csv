@@ -1,0 +1,13 @@
+id,glyph,char_type,unit_id,general_id,char_slot,cost_gold,draw_weight,is_guaranteed,enabled,source
+char_daodun,刀,unit,unit_daodun,,,0,16,1,1,样机初值
+char_changqiang,枪,unit,unit_changqiang,,,0,16,1,1,样机初值
+char_gongbing,弓,unit,unit_gongbing,,,0,16,1,1,样机初值
+char_qibing,骑,unit,unit_qibing,,,0,16,1,1,样机初值
+char_guan,关,name,,gen_guanyu,1,0,8,0,1,样机初值
+char_yu,羽,name,,gen_guanyu,2,0,8,0,1,样机初值
+char_zhang,张,name,,gen_zhangfei,1,0,8,0,1,样机初值
+char_fei,飞,name,,gen_zhangfei,2,0,8,0,1,样机初值
+char_zhu,诸,name,,gen_zhugeliang,1,0,8,0,1,样机初值
+char_ge,葛,name,,gen_zhugeliang,2,0,8,0,1,样机初值
+char_liang,亮,name,,gen_zhugeliang,3,0,8,0,1,样机初值
+char_nong,农,farm,,,,0,4,0,1,样机初值

@@ -1,0 +1,50 @@
+[
+  {
+    "key": "gold_start",
+    "value": 30
+  },
+  {
+    "key": "gold_per_round",
+    "value": 28
+  },
+  {
+    "key": "farm_gold_cost",
+    "value": 0
+  },
+  {
+    "key": "farm_slots",
+    "value": 4
+  },
+  {
+    "key": "farm_first_yield_delay",
+    "value": 1
+  },
+  {
+    "key": "food_capacity_start",
+    "value": 24
+  },
+  {
+    "key": "food_cap",
+    "value": 60
+  },
+  {
+    "key": "deploy_slots_rule",
+    "value": "resource_only"
+  },
+  {
+    "key": "wall_hp_start",
+    "value": 5000
+  },
+  {
+    "key": "farm_yield_target",
+    "value": "current_capacity"
+  },
+  {
+    "key": "gold_first_round",
+    "value": 58
+  },
+  {
+    "key": "gold_10_round_total",
+    "value": 310
+  }
+]

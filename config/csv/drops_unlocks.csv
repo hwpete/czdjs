@@ -1,0 +1,8 @@
+fragment_id,target_type,target_id,unlock_threshold,drop_weight,only_on_win,round_gate,enabled,source
+frag_guanyu,general,gen_guanyu,0,0,1,0,1,样机初值
+frag_zhangfei,general,gen_zhangfei,3,0.5,1,1,1,已定(DQ4)
+frag_zhugeliang,general,gen_zhugeliang,5,0.3,1,1,1,已定(DQ4)
+frag_eq_qinglongdao,weapon,eq_qinglongdao,2,0.06,1,1,1,已定(OQ11)
+frag_eq_zhangba,weapon,eq_zhangbashemao,2,0.05,1,1,1,已定(OQ11)
+frag_eq_xuantie,armor,eq_xuantiejia,2,0.05,1,1,1,已定(OQ11)
+frag_eq_bagua,armor,eq_baguapao,3,0.04,1,1,1,已定(OQ11)

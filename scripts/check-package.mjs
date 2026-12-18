@@ -186,6 +186,7 @@ async function main() {
   }
 
   const runtimeConfig = parsedJson.get("config/runtime.json");
+  const generatedConfigFiles = new Map();
   if (
     runtimeConfig &&
     typeof runtimeConfig === "object" &&
@@ -198,6 +199,121 @@ async function main() {
       violations.push(
         'config/runtime.json: resourcesManifest must be "config/resources.json"',
       );
+    }
+    if (runtimeConfig.status !== "ready") {
+      violations.push('config/runtime.json: status must be "ready"');
+    }
+    if (
+      typeof runtimeConfig.configVersion !== "string" ||
+      runtimeConfig.configVersion.length === 0
+    ) {
+      violations.push("config/runtime.json: configVersion must be a non-empty string");
+    }
+    if (!/^[0-9a-f]{64}$/.test(runtimeConfig.contentDigest ?? "")) {
+      violations.push("config/runtime.json: contentDigest must be a sha256 digest");
+    }
+    if (typeof runtimeConfig.manifest !== "string") {
+      violations.push("config/runtime.json: manifest must be a path string");
+    }
+    if (!/^[0-9a-f]{64}$/.test(runtimeConfig.manifestSha256 ?? "")) {
+      violations.push("config/runtime.json: manifestSha256 must be a sha256 digest");
+    }
+    if (!runtimeConfig.tables || typeof runtimeConfig.tables !== "object") {
+      violations.push("config/runtime.json: tables must be an object");
+    } else {
+      for (const [tableName, tableRef] of Object.entries(runtimeConfig.tables)) {
+        if (
+          !tableRef ||
+          typeof tableRef !== "object" ||
+          typeof tableRef.path !== "string"
+        ) {
+          violations.push(
+            `config/runtime.json: tables.${tableName} has no path`,
+          );
+          continue;
+        }
+        generatedConfigFiles.set(tableRef.path, {
+          label: `config table ${tableName}`,
+          sha256: tableRef.sha256,
+          bytes: tableRef.bytes,
+        });
+      }
+    }
+    if (runtimeConfig.unconfirmed?.path) {
+      generatedConfigFiles.set(runtimeConfig.unconfirmed.path, {
+        label: "unconfirmed registry",
+        sha256: runtimeConfig.unconfirmed.sha256,
+        bytes: runtimeConfig.unconfirmed.bytes,
+      });
+    }
+    if (runtimeConfig.manifest) {
+      const manifestFile = filesByPath.get(runtimeConfig.manifest);
+      if (!manifestFile) {
+        violations.push(
+          `required generated config file is missing: ${runtimeConfig.manifest}`,
+        );
+      } else {
+        if (manifestFile.sha256 !== runtimeConfig.manifestSha256) {
+          violations.push(
+            "config/runtime.json: manifestSha256 does not match manifest file",
+          );
+        }
+        let manifestJson = null;
+        try {
+          manifestJson = JSON.parse(manifestFile.text);
+        } catch (error) {
+          violations.push(
+            `${runtimeConfig.manifest}: invalid JSON (${error instanceof Error ? error.message : String(error)})`,
+          );
+        }
+        if (manifestJson && typeof manifestJson === "object") {
+          if (manifestJson.configVersion !== runtimeConfig.configVersion) {
+            violations.push(
+              "manifest.json: configVersion differs from config/runtime.json",
+            );
+          }
+          if (manifestJson.contentDigest !== runtimeConfig.contentDigest) {
+            violations.push(
+              "manifest.json: contentDigest differs from config/runtime.json",
+            );
+          }
+        }
+      }
+      for (const [generatedPath, expected] of generatedConfigFiles) {
+        if (
+          !generatedPath.startsWith("config/") ||
+          generatedPath.includes("\\") ||
+          generatedPath.split("/").includes("..")
+        ) {
+          violations.push(
+            `config/runtime.json: unsafe generated config path: ${generatedPath}`,
+          );
+          continue;
+        }
+        const generatedFile = filesByPath.get(generatedPath);
+        if (!generatedFile) {
+          violations.push(
+            `required generated config file is missing: ${generatedPath}`,
+          );
+          continue;
+        }
+        if (
+          expected.sha256 &&
+          generatedFile.sha256 !== expected.sha256
+        ) {
+          violations.push(
+            `${generatedPath}: sha256 does not match ${expected.label}`,
+          );
+        }
+        if (
+          typeof expected.bytes === "number" &&
+          generatedFile.bytes !== expected.bytes
+        ) {
+          violations.push(
+            `${generatedPath}: byte size does not match ${expected.label}`,
+          );
+        }
+      }
     }
   } else if (parsedJson.has("config/runtime.json")) {
     violations.push("config/runtime.json: root value must be an object");
@@ -239,7 +355,12 @@ async function main() {
   }
 
   for (const file of files) {
-    if (!REQUIRED_FILE_SET.has(file.path) && !declaredResources.has(file.path)) {
+    if (
+      !REQUIRED_FILE_SET.has(file.path) &&
+      !declaredResources.has(file.path) &&
+      !generatedConfigFiles.has(file.path) &&
+      file.path !== runtimeConfig?.manifest
+    ) {
       violations.push(`file is not in the package allowlist: ${file.path}`);
     }
   }

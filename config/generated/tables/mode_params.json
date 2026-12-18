@@ -1,0 +1,238 @@
+[
+  {
+    "key": "rounds_total",
+    "value": 10
+  },
+  {
+    "key": "prep_seconds",
+    "value": 15
+  },
+  {
+    "key": "battle_max_seconds",
+    "value": 13
+  },
+  {
+    "key": "reveal_seconds",
+    "value": 2
+  },
+  {
+    "key": "tech_interval_rounds",
+    "value": 3
+  },
+  {
+    "key": "tech_options_count",
+    "value": 3
+  },
+  {
+    "key": "tech_uses_prep_deadline",
+    "value": true
+  },
+  {
+    "key": "tech_panel_blocks_prep",
+    "value": false
+  },
+  {
+    "key": "lock_requires_tech_confirmed",
+    "value": false
+  },
+  {
+    "key": "battle_cutoff_rule",
+    "value": "snapshot_then_end"
+  },
+  {
+    "key": "win_rule",
+    "value": "wall_first_then_ratio"
+  },
+  {
+    "key": "double_wall_result",
+    "value": "draw"
+  },
+  {
+    "key": "no_overtime",
+    "value": true
+  },
+  {
+    "key": "tutorial_prep_unlimited",
+    "value": true
+  },
+  {
+    "key": "max_selected_generals",
+    "value": 3
+  },
+  {
+    "key": "formation_join_radius",
+    "value": 3
+  },
+  {
+    "key": "wall_damage_coef",
+    "value": 500
+  },
+  {
+    "key": "wall_attack_range",
+    "value": 1
+  },
+  {
+    "key": "distance_metric",
+    "value": "hex_axial"
+  },
+  {
+    "key": "target_priority",
+    "value": "nearest_front_low_hp"
+  },
+  {
+    "key": "entry_column_rule",
+    "value": "gate_2cell_plus_inner"
+  },
+  {
+    "key": "gate_throughput_per_tick",
+    "value": 1
+  },
+  {
+    "key": "hex_mirror_rule",
+    "value": "(19-col,29-row)/(5-q,29-r)/(-dq,-dr)"
+  },
+  {
+    "key": "tick_seconds",
+    "value": 100
+  },
+  {
+    "key": "fixed_point_scale",
+    "value": 1000
+  },
+  {
+    "key": "rounding",
+    "value": "floor"
+  },
+  {
+    "key": "ratio_compare",
+    "value": "cross_multiply"
+  },
+  {
+    "key": "order_key",
+    "value": "confirm_seq+unit_id"
+  },
+  {
+    "key": "replay_fields",
+    "value": "match_seed+config_version+per_round_orders+opening_snapshot"
+  },
+  {
+    "key": "stress_token_target",
+    "value": 100
+  },
+  {
+    "key": "stress_sim_target",
+    "value": 120
+  },
+  {
+    "key": "barricade_block",
+    "value": true
+  },
+  {
+    "key": "barricade_hp",
+    "value": 300
+  },
+  {
+    "key": "barricade_damage_coef",
+    "value": 500
+  },
+  {
+    "key": "ai_difficulty_tiers",
+    "value": 1
+  },
+  {
+    "key": "ai_cheat_hidden_info",
+    "value": false
+  },
+  {
+    "key": "storage",
+    "value": "local"
+  },
+  {
+    "key": "max_hex_per_tick",
+    "value": 1
+  },
+  {
+    "key": "unit_id_globally_unique",
+    "value": true
+  },
+  {
+    "key": "lock_tech_commit",
+    "value": "atomic_confirm_plus_tech"
+  },
+  {
+    "key": "drop_bonus_chance",
+    "value": 300
+  },
+  {
+    "key": "drop_bonus_count",
+    "value": 1
+  },
+  {
+    "key": "first_win_reward",
+    "value": 1
+  },
+  {
+    "key": "design_base_resolution",
+    "value": "750x1334"
+  },
+  {
+    "key": "cavalry_formation_future",
+    "value": true
+  },
+  {
+    "key": "farmer_targetable",
+    "value": false
+  },
+  {
+    "key": "final_tiebreak",
+    "value": "none"
+  },
+  {
+    "key": "battle_viewport_w",
+    "value": 720
+  },
+  {
+    "key": "battle_viewport_h",
+    "value": 960
+  },
+  {
+    "key": "outer_base_w",
+    "value": 750
+  },
+  {
+    "key": "outer_base_h",
+    "value": 1334
+  },
+  {
+    "key": "grid_margin_x",
+    "value": 46
+  },
+  {
+    "key": "outer_margin_x",
+    "value": 15
+  },
+  {
+    "key": "general_spawn_rows",
+    "value": "ally 25-26; enemy 3-4"
+  },
+  {
+    "key": "name_pity_enabled",
+    "value": true
+  },
+  {
+    "key": "name_pity_k",
+    "value": 6
+  },
+  {
+    "key": "name_pity_trigger",
+    "value": "next_draw"
+  },
+  {
+    "key": "general_spawn_order",
+    "value": "col_asc"
+  },
+  {
+    "key": "general_spawn_wait_queue",
+    "value": true
+  }
+]

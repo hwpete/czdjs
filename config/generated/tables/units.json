@@ -1,0 +1,78 @@
+[
+  {
+    "id": "unit_daodun",
+    "name": "刀盾兵",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 120,
+    "attack": 8,
+    "defense": 40,
+    "attack_interval": 1000,
+    "move_speed": 40,
+    "cost_gold": 0,
+    "food_slot": 1,
+    "tags": [
+      "front",
+      "melee"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_changqiang",
+    "name": "长枪兵",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 90,
+    "attack": 12,
+    "defense": 20,
+    "attack_interval": 1000,
+    "move_speed": 45,
+    "cost_gold": 0,
+    "food_slot": 1,
+    "tags": [
+      "front",
+      "melee"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_gongbing",
+    "name": "弓兵",
+    "role": "ranged",
+    "range_type": "ranged",
+    "range_value": 6,
+    "hp": 60,
+    "attack": 10,
+    "defense": 10,
+    "attack_interval": 1200,
+    "move_speed": 35,
+    "cost_gold": 0,
+    "food_slot": 1,
+    "tags": [
+      "back",
+      "ranged"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_qibing",
+    "name": "骑兵",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 80,
+    "attack": 14,
+    "defense": 15,
+    "attack_interval": 900,
+    "move_speed": 70,
+    "cost_gold": 0,
+    "food_slot": 1,
+    "tags": [
+      "flank",
+      "melee"
+    ],
+    "enabled": true
+  }
+]

@@ -1,0 +1,15 @@
+key,value,unit,note,status
+gold_start,30,gold,开局金币 30；首轮与每轮金币叠加为 58,样机初值
+gold_per_round,28,gold,每回合 28；10 轮总量 310（30+10×28）,样机初值
+farm_gold_cost,0,gold,农字直接招农，不再付金币,样机初值
+farm_slots,4,slot,屯田位数量,样机初值
+farm_first_yield_delay,1,round,首笔粮食等待回合,样机初值
+farm_yield_per_tick,8,food,每产粮位每周期 +8 当前总容量，不加上限,待确认
+farmer_cap,4,unit,基础 4；实际 4+广屯 tier，上限 7,待确认
+food_capacity_start,24,food,当前总容量（初始 24）,样机初值
+food_cap,60,food,当前总上限（初始 60）,样机初值
+deploy_slots_rule,resource_only,enum,无人数硬上限，资源为唯一约束,v1.4
+wall_hp_start,5000,hp,城墙最大生命,样机初值
+farm_yield_target,current_capacity,enum,产粮只加 food_capacity_current，不加上限；达到 food_cap 溢出丢弃,v2.0
+gold_first_round,58,gold,首轮 30+28,v2.0
+gold_10_round_total,310,gold,30+10×28,v2.0

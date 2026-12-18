@@ -1,0 +1,38 @@
+[
+  {
+    "key": "path_mode",
+    "value": "flow_field_with_astar_fallback"
+  },
+  {
+    "key": "flow_goal",
+    "value": "enemy_wallfront_open"
+  },
+  {
+    "key": "flow_rebuild_ticks",
+    "value": 10
+  },
+  {
+    "key": "stuck_ticks_threshold",
+    "value": 3
+  },
+  {
+    "key": "max_astar_per_tick",
+    "value": 8
+  },
+  {
+    "key": "no_backtrack",
+    "value": true
+  },
+  {
+    "key": "lateral_parity",
+    "value": "((q+r)%2+2)%2"
+  },
+  {
+    "key": "lateral_allow_non_reducing",
+    "value": true
+  },
+  {
+    "key": "forward_candidates",
+    "value": "己方 (0,-1),(+1,-1)；敌方 (0,+1),(-1,+1)"
+  }
+]

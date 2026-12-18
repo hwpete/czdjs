@@ -1,11 +1,11 @@
 # 拆字定江山 · 抖音小游戏
 
-当前仓库包含 E-02 最小构建基线、E-03 宿主探针与 E-04 平台适配层骨架：包含工具链、平台配置、宿主探针入口、统一平台接口、抖音适配器、本地替身及构建/包体检查脚本，不包含玩法实现、历史任务文件或业务数据表。
+当前仓库包含 E-02 最小构建基线、E-03 宿主探针、E-04 平台适配层骨架与 E-06 配置管线：包含工具链、平台配置、宿主探针入口、统一平台接口、抖音适配器、本地替身、v2.0 数据表 schema/CSV/JSON 产物及构建/包体检查脚本，不包含玩法实现或历史任务文件。
 
 ## 环境锁定
 
 - Node.js `24.22.3`、npm `11.19.1`，与 `.nvmrc`、`package.json` 的 `engines` 和 `packageManager` 一致。
-- 运行时零 npm 依赖；`devDependencies` 精确锁定 `typescript 5.9.3` 与 `esbuild 0.25.12`。
+- 运行时零 npm 依赖；`devDependencies` 精确锁定 `typescript 5.9.3`、`esbuild 0.25.12`、`read-excel-file 9.3.29`。
 - `.npmrc` 启用 `save-exact=true` 与 `engine-strict=true`。
 - `.editorconfig` 与 `.gitattributes` 统一 UTF-8、LF、2 空格缩进和末尾换行。
 - `.vscode/extensions.json` 仅推荐已配置的 `EditorConfig.EditorConfig`；当前没有 ESLint、Prettier 依赖或 `lint` / `format:check` 门禁。
@@ -19,14 +19,18 @@ node -v        # v24.22.3
 npm.cmd -v     # 11.19.1
 npm.cmd ci
 git diff --exit-code -- package-lock.json
+npm.cmd run config:build
+npm.cmd run config:check
 npm.cmd run typecheck
 npm.cmd test
 npm.cmd run build:douyin
 npm.cmd run package:check
 ```
 
+- `config:build` 校验 v2.0 源 xlsx 摘要与 16 张表 schema，生成 `config/csv/`、`config/generated/` 与 `config/runtime.json`，按 `config/versions.json` 绑定 `config_version` 与内容摘要；任一校验失败不覆盖上一份有效产物。
+- `config:check` 不写文件，重新执行同一校验并比对已生成产物字节与版本绑定。
 - `typecheck` 使用 TypeScript `5.9.3`、`strict: true`、`noEmit: true` 检查 `src/**/*.ts`。
-- `build:douyin` 使用 esbuild 将 `src/main.ts` 打成单入口 IIFE、目标 `es2017` 的 `dist/douyin/game.js`，并显式复制平台配置、运行时配置和资源清单。
+- `build:douyin` 使用 esbuild 将 `src/main.ts` 打成单入口 IIFE、目标 `es2017` 的 `dist/douyin/game.js`，复制平台配置、资源清单与经 `config/runtime.json` 校验摘要的配置 JSON。
 - `package:check` 验证必需文件、文件白名单、分类、配置字段与包体预算；缺文件、白名单外文件、非普通文件或超预算时退出码为 `1`，并写入 `dist/meta/package-report.json`。
 - 包体预算：首包 `4 MiB`、总包 `20 MiB`。
 
@@ -44,6 +48,15 @@ npm.cmd run package:check
 - `src/core/session.ts` 展示最小核心会话：只有适配层返回成功时才更新核心状态；取消、失败、超时、暂不可用或无权限时保持原状态并返回失败结果，可选能力不可用时由调用方静默或明确降级。
 - `npm.cmd test` 运行 `tests/*.test.mjs`，不依赖真实抖音宿主：覆盖每类能力的成功/失败注入、异常到失败码映射及模块边界静态检查。
 
+## E-06 配置管线与数据表
+
+- 基线源文件：`sys_design/字战三国_数据表_v2.0.xlsx`（SHA-256 `6f2b481a56c35cdcf7037c801e33f7e3d583e4cc4a2b5a76edc7d13f90ac7ff6`）、`sys_design/字战三国_数据文档_v2.0.md`、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md`。
+- `config/schema.json`：16 张数据表字段/枚举/范围/引用/复合键/全局 ID/行数契约、`dedupe` 唯一归属与 `save_schema` 说明；`config/csv/` 为规范化 UTF-8 CSV，`config/generated/tables/` 为运行时 JSON。
+- 小数按 schema 以 ×1000 精确转整数；`source` / `status` / `note` 等分析列不进入运行时 JSON；跨表重复参数键比较后只保留 owner 表，不双写。
+- 待确认/建议值单列在 `config/generated/unconfirmed.json`，并与 `manifest.json` 的 `provenance` 计数互相印证；`pendingPolicy=exclude` 的参数待确认项不进入运行时，实体表待确认行保留并显式登记。
+- `config/runtime.json` 记录 `configVersion`、`contentDigest`、`manifestSha256` 与各表文件摘要；`src/config/runtime.ts` 在运行时再次校验版本、摘要一致性、参数键唯一、引用存在与禁用依赖。
+- 坏表夹具位于 `fixtures/bad-config/*.xlsx`；`tests/config-pipeline.test.mjs` 逐项断言失败规则、文件、行、列、键且不覆盖旧产物；`tests/config-runtime.test.mjs` 覆盖版本/摘要/引用/待确认提升篡改。
+
 ## 产物边界
 
 ```text
@@ -53,6 +66,9 @@ dist/douyin/                  # 只放导入/上传所需的运行时内容
   project.config.json
   config/runtime.json
   config/resources.json
+  config/generated/manifest.json
+  config/generated/unconfirmed.json
+  config/generated/tables/*.json
 dist/meta/                    # 不进入游戏包
   build-meta.json
   game.js.map
@@ -60,7 +76,7 @@ dist/meta/                    # 不进入游戏包
 ```
 
 - `project.config.json` 使用已冻结的小游戏 AppID `ttaa97dc2a34e6bc3f02`，`compileType` 为 `game`。
-- `game.json` 固定竖屏；`config/runtime.json` 当前为 E-02 引导占位，`configVersion` 保持 `null`，待 E-06 配置管线落地后替换。
+- `game.json` 固定竖屏；`config/runtime.json` 由 `config:build` 生成，记录 `configVersion` 与配置清单/文件摘要，构建与 `package:check` 会再次核对摘要。
 - `build-meta.json`、sourcemap 与检查报告均放在 `dist/meta/`，不会进入 `dist/douyin/`；构建时间不参与运行时或配置摘要。
 - `dist/` 已被 `.gitignore` 忽略，可随时通过上述命令重建。
 

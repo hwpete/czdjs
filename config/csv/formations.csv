@@ -1,0 +1,4 @@
+id,name,general_id,size_class,min_total,max_total,maintain_threshold,bonus_scope,enabled,source
+form_qinglong,青龙偃月阵,gen_guanyu,small,4,4,0,self_only,1,样机初值
+form_shemao,蛇矛突阵,gen_zhangfei,small,3,3,0,self_only,1,样机初值
+form_bagua,八卦阵,gen_zhugeliang,large,6,6,4,self_only,1,样机初值

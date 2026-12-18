@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "configVersion": "2.0.0",
+  "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
+  "contentDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+  "source": {
+    "path": "sys_design/字战三国_数据表_v2.0.xlsx",
+    "sha256": "6f2b481a56c35cdcf7037c801e33f7e3d583e4cc4a2b5a76edc7d13f90ac7ff6",
+    "tableSheets": [
+      "units",
+      "characters",
+      "generals",
+      "name_recipes",
+      "formations",
+      "formation_slots",
+      "equipment",
+      "techs",
+      "drops_unlocks",
+      "economy_params",
+      "mode_params",
+      "hex_grid",
+      "occupancy",
+      "pathfinding",
+      "barracks",
+      "map"
+    ],
+    "ignoredSheets": [
+      "修订记录",
+      "科技即时生效",
+      "初始数据",
+      "城墙形势",
+      "解锁期望",
+      "待确认"
+    ]
+  },
+  "schema": {
+    "path": "config/schema.json",
+    "sha256": "25705ea779e403bbfac47f7e6aeb9ec3392fd883a64ee48221caee041b3ad21d"
+  },
+  "tables": {
+    "units": {
+      "kind": "entities",
+      "csv": "config/csv/units.csv",
+      "json": "config/generated/tables/units.json",
+      "sourceRows": 4,
+      "runtimeRows": 4,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 0,
+        "provisional": 4,
+        "pending": 0
+      },
+      "csvBytes": 451,
+      "csvSha256": "840d4f739fef970089fa717a87f66ecb0ae9e6a25200c876cba38e0ec770ee1b",
+      "jsonBytes": 1368,
+      "jsonSha256": "0985a23036fb81dbe80c398735a41e4d8c2f72c1859eec94c2714165fe4b4c81"
+    },
+    "characters": {
+      "kind": "entities",
+      "csv": "config/csv/characters.csv",
+      "json": "config/generated/tables/characters.json",
+      "sourceRows": 12,
+      "runtimeRows": 12,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 0,
+        "provisional": 12,
+        "pending": 0
+      },
+      "csvBytes": 772,
+      "csvSha256": "7cd6fcc2de11a2c68663ba8d793081c6bc1547a1e9c6f97d52fda82579f323e9",
+      "jsonBytes": 2926,
+      "jsonSha256": "60ea3d103611270bc80e0897400f82e1f8b39b14a8bb93331e7af2ceeeb2926f"
+    },
+    "generals": {
+      "kind": "entities",
+      "csv": "config/csv/generals.csv",
+      "json": "config/generated/tables/generals.json",
+      "sourceRows": 3,
+      "runtimeRows": 3,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 0,
+        "provisional": 3,
+        "pending": 0
+      },
+      "csvBytes": 400,
+      "csvSha256": "f75a0a2a875f80231d9a35010df86ca394d8629c76379a708a7b5f5d37afcc98",
+      "jsonBytes": 989,
+      "jsonSha256": "abd284e2fe229f41376b88af568fa465d279299dd565ca96cadffea7c69b6df7"
+    },
+    "name_recipes": {
+      "kind": "entities",
+      "csv": "config/csv/name_recipes.csv",
+      "json": "config/generated/tables/name_recipes.json",
+      "sourceRows": 7,
+      "runtimeRows": 7,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 0,
+        "provisional": 7,
+        "pending": 0
+      },
+      "csvBytes": 323,
+      "csvSha256": "3b0d4202d8e4735582ede2fe2c1ed061158e669bf636ddcbca7e817f5372abf4",
+      "jsonBytes": 785,
+      "jsonSha256": "ce667e1df2233b6a02a7d16bbb7abaec00e238c0289cbe1d7584844a2bc6be8d"
+    },
+    "formations": {
+      "kind": "entities",
+      "csv": "config/csv/formations.csv",
+      "json": "config/generated/tables/formations.json",
+      "sourceRows": 3,
+      "runtimeRows": 3,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 0,
+        "provisional": 3,
+        "pending": 0
+      },
+      "csvBytes": 322,
+      "csvSha256": "645d58d33bf578d01df4c50fe343bb3fc24a9f2731984691eb7394d871109bb1",
+      "jsonBytes": 736,
+      "jsonSha256": "aed11332db225529e6f95c613010227b552683070400139352765349d7325d12"
+    },
+    "formation_slots": {
+      "kind": "entities",
+      "csv": "config/csv/formation_slots.csv",
+      "json": "config/generated/tables/formation_slots.json",
+      "sourceRows": 13,
+      "runtimeRows": 13,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 13,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 798,
+      "csvSha256": "b9408de4616d8aa52634c5aae39d55d03f56454365d09bd35febbdd76daa84b2",
+      "jsonBytes": 3115,
+      "jsonSha256": "cbdbec8fcdb5195639195f85e3c9bbc8e4fbe0f65fc2fd2379b1c4166b178092"
+    },
+    "equipment": {
+      "kind": "entities",
+      "csv": "config/csv/equipment.csv",
+      "json": "config/generated/tables/equipment.json",
+      "sourceRows": 4,
+      "runtimeRows": 4,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 0,
+        "provisional": 3,
+        "pending": 1
+      },
+      "csvBytes": 497,
+      "csvSha256": "76bc00aef854b7c8c4da6a620fad9dc2fbc4cead809e4befecb73dae89af1bd0",
+      "jsonBytes": 1108,
+      "jsonSha256": "0d51eb4361b687f2fad828c20a31b9ca7ceef5cd5df72cbc6c9f94258d157a07"
+    },
+    "techs": {
+      "kind": "entities",
+      "csv": "config/csv/techs.csv",
+      "json": "config/generated/tables/techs.json",
+      "sourceRows": 33,
+      "runtimeRows": 33,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 33,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 2414,
+      "csvSha256": "fdf262a726c57edee16bd45ffa4fa733fa8f6361853416191a317d797cdbcfe8",
+      "jsonBytes": 9384,
+      "jsonSha256": "5b42aa4a774877973436e12c2385ad71109d176f6211ce71e6cafe2a63c1f955"
+    },
+    "drops_unlocks": {
+      "kind": "entities",
+      "csv": "config/csv/drops_unlocks.csv",
+      "json": "config/generated/tables/drops_unlocks.json",
+      "sourceRows": 7,
+      "runtimeRows": 7,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 6,
+        "provisional": 1,
+        "pending": 0
+      },
+      "csvBytes": 531,
+      "csvSha256": "630da3de4cb80fc2b87cd14568640d4d6b84f83c1991a9fcd7fa031d82a92348",
+      "jsonBytes": 1582,
+      "jsonSha256": "11f2f913d9b9cb01e1a7f8b4693f4e336697eae5971d2e54f15af9c2519fd854"
+    },
+    "economy_params": {
+      "kind": "params",
+      "csv": "config/csv/economy_params.csv",
+      "json": "config/generated/tables/economy_params.json",
+      "sourceRows": 20,
+      "runtimeRows": 12,
+      "excludedDuplicates": [
+        "barracks_slots",
+        "recruit_draw_cost_gold",
+        "refresh_cost_gold",
+        "unit_deploy_cost_gold",
+        "ai_difficulty_tiers",
+        "storage"
+      ],
+      "excludedPending": [
+        "farm_yield_per_tick",
+        "farmer_cap"
+      ],
+      "provenance": {
+        "confirmed": 4,
+        "provisional": 8,
+        "pending": 2
+      },
+      "csvBytes": 1031,
+      "csvSha256": "213d6c94c41e4316013c7ac5993e821a6efb7b340ddfa267101d2513cceeba25",
+      "jsonBytes": 691,
+      "jsonSha256": "283f62eabb399407c7881920ae98fb1b7f4b60f029a912119a9d6e98119fe3d9"
+    },
+    "mode_params": {
+      "kind": "params",
+      "csv": "config/csv/mode_params.csv",
+      "json": "config/generated/tables/mode_params.json",
+      "sourceRows": 69,
+      "runtimeRows": 59,
+      "excludedDuplicates": [
+        "hex_orientation",
+        "hex_layout",
+        "hex_cols",
+        "hex_rows",
+        "hex_size_px",
+        "hex_step_px",
+        "map_id",
+        "terrain_effects_enabled",
+        "barricade_enabled",
+        "lateral_allow_non_reducing"
+      ],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 59,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 4294,
+      "csvSha256": "6237228fb03a6237fca399c84cc5f9f30427b8e178fd62ba2c51ca7e6e595c42",
+      "jsonBytes": 3676,
+      "jsonSha256": "7aea791f22ae721634d3fe6de6f791718cce6c992e72fec4914c24597eb9919b"
+    },
+    "hex_grid": {
+      "kind": "params",
+      "csv": "config/csv/hex_grid.csv",
+      "json": "config/generated/tables/hex_grid.json",
+      "sourceRows": 18,
+      "runtimeRows": 16,
+      "excludedDuplicates": [],
+      "excludedPending": [
+        "hex_origin_x",
+        "hex_origin_y"
+      ],
+      "provenance": {
+        "confirmed": 16,
+        "provisional": 0,
+        "pending": 2
+      },
+      "csvBytes": 1090,
+      "csvSha256": "a68b9e6acb0c1afc442c291c668e8f3600a7d4ac7f7b4c42ba6ad2ac29fbc760",
+      "jsonBytes": 916,
+      "jsonSha256": "558c3f9b3b96376204441ec48c00134dca4cf589f77af95fd6b36089071606f8"
+    },
+    "occupancy": {
+      "kind": "params",
+      "csv": "config/csv/occupancy.csv",
+      "json": "config/generated/tables/occupancy.json",
+      "sourceRows": 9,
+      "runtimeRows": 9,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 9,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 502,
+      "csvSha256": "ee02f789a2791d3b4b4077dc77049fe13b697bcd89809ca4dc2c5c091914d19e",
+      "jsonBytes": 556,
+      "jsonSha256": "1a4d81002aa6e595699bfb61bb171756ca1ecbe8bf2aca98ba384b6046d72553"
+    },
+    "pathfinding": {
+      "kind": "params",
+      "csv": "config/csv/pathfinding.csv",
+      "json": "config/generated/tables/pathfinding.json",
+      "sourceRows": 9,
+      "runtimeRows": 9,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 9,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 658,
+      "csvSha256": "3bd5784b7d1a677462769596cbcd10d0afd24621959000c7a07e165d52a44b7e",
+      "jsonBytes": 618,
+      "jsonSha256": "7590867e1d7e56c39b5e33b425331a12cf2b3f354e5bc4a368ba05c1010bf431"
+    },
+    "barracks": {
+      "kind": "params",
+      "csv": "config/csv/barracks.csv",
+      "json": "config/generated/tables/barracks.json",
+      "sourceRows": 16,
+      "runtimeRows": 16,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 16,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 1276,
+      "csvSha256": "bb1dc0257fd61beb19f51afc3bccdbadc32b38e84e5a90b6091123f653fc95ec",
+      "jsonBytes": 972,
+      "jsonSha256": "bccfe42aa635ab18d90ad83e80bb9be352d381409e62da1aceca40fa3dc95847"
+    },
+    "map": {
+      "kind": "params",
+      "csv": "config/csv/map.csv",
+      "json": "config/generated/tables/map.json",
+      "sourceRows": 13,
+      "runtimeRows": 13,
+      "excludedDuplicates": [],
+      "excludedPending": [],
+      "provenance": {
+        "confirmed": 13,
+        "provisional": 0,
+        "pending": 0
+      },
+      "csvBytes": 1110,
+      "csvSha256": "18ae8463befacf1793f38bf3a511b1a1ea3e9825d2a498cd105337850d9904d3",
+      "jsonBytes": 920,
+      "jsonSha256": "76198af3a596e3fc3e35905e1a9bcedff8c27ff11553e642309d7b744da96f75"
+    }
+  },
+  "deduplicatedKeys": [
+    {
+      "key": "ai_difficulty_tiers",
+      "owner": "mode_params",
+      "removedFrom": [
+        "economy_params"
+      ],
+      "value": 1
+    },
+    {
+      "key": "barracks_slots",
+      "owner": "barracks",
+      "removedFrom": [
+        "economy_params"
+      ],
+      "value": 12
+    },
+    {
+      "key": "barricade_enabled",
+      "owner": "map",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": false
+    },
+    {
+      "key": "hex_cols",
+      "owner": "hex_grid",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": 20
+    },
+    {
+      "key": "hex_layout",
+      "owner": "hex_grid",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": "odd-r"
+    },
+    {
+      "key": "hex_orientation",
+      "owner": "hex_grid",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": "pointy"
+    },
+    {
+      "key": "hex_rows",
+      "owner": "hex_grid",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": 30
+    },
+    {
+      "key": "hex_size_px",
+      "owner": "hex_grid",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": 18
+    },
+    {
+      "key": "hex_step_px",
+      "owner": "hex_grid",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": 31177
+    },
+    {
+      "key": "lateral_allow_non_reducing",
+      "owner": "pathfinding",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": true
+    },
+    {
+      "key": "map_id",
+      "owner": "map",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": "zhexia_huizhen_v0.1"
+    },
+    {
+      "key": "recruit_draw_cost_gold",
+      "owner": "barracks",
+      "removedFrom": [
+        "economy_params"
+      ],
+      "value": 4
+    },
+    {
+      "key": "refresh_cost_gold",
+      "owner": "barracks",
+      "removedFrom": [
+        "economy_params"
+      ],
+      "value": 4
+    },
+    {
+      "key": "storage",
+      "owner": "mode_params",
+      "removedFrom": [
+        "economy_params"
+      ],
+      "value": "local"
+    },
+    {
+      "key": "terrain_effects_enabled",
+      "owner": "map",
+      "removedFrom": [
+        "mode_params"
+      ],
+      "value": false
+    },
+    {
+      "key": "unit_deploy_cost_gold",
+      "owner": "barracks",
+      "removedFrom": [
+        "economy_params"
+      ],
+      "value": 0
+    }
+  ],
+  "unconfirmed": {
+    "path": "config/generated/unconfirmed.json",
+    "bytes": 19597,
+    "sha256": "069c0e2fae753816ef5b969efffb74bbe634f364a15f461463c9680fcca56b92",
+    "pendingCount": 5,
+    "provisionalCount": 41
+  },
+  "files": [
+    {
+      "path": "config/csv/barracks.csv",
+      "bytes": 1276,
+      "sha256": "bb1dc0257fd61beb19f51afc3bccdbadc32b38e84e5a90b6091123f653fc95ec"
+    },
+    {
+      "path": "config/csv/characters.csv",
+      "bytes": 772,
+      "sha256": "7cd6fcc2de11a2c68663ba8d793081c6bc1547a1e9c6f97d52fda82579f323e9"
+    },
+    {
+      "path": "config/csv/drops_unlocks.csv",
+      "bytes": 531,
+      "sha256": "630da3de4cb80fc2b87cd14568640d4d6b84f83c1991a9fcd7fa031d82a92348"
+    },
+    {
+      "path": "config/csv/economy_params.csv",
+      "bytes": 1031,
+      "sha256": "213d6c94c41e4316013c7ac5993e821a6efb7b340ddfa267101d2513cceeba25"
+    },
+    {
+      "path": "config/csv/equipment.csv",
+      "bytes": 497,
+      "sha256": "76bc00aef854b7c8c4da6a620fad9dc2fbc4cead809e4befecb73dae89af1bd0"
+    },
+    {
+      "path": "config/csv/formation_slots.csv",
+      "bytes": 798,
+      "sha256": "b9408de4616d8aa52634c5aae39d55d03f56454365d09bd35febbdd76daa84b2"
+    },
+    {
+      "path": "config/csv/formations.csv",
+      "bytes": 322,
+      "sha256": "645d58d33bf578d01df4c50fe343bb3fc24a9f2731984691eb7394d871109bb1"
+    },
+    {
+      "path": "config/csv/generals.csv",
+      "bytes": 400,
+      "sha256": "f75a0a2a875f80231d9a35010df86ca394d8629c76379a708a7b5f5d37afcc98"
+    },
+    {
+      "path": "config/csv/hex_grid.csv",
+      "bytes": 1090,
+      "sha256": "a68b9e6acb0c1afc442c291c668e8f3600a7d4ac7f7b4c42ba6ad2ac29fbc760"
+    },
+    {
+      "path": "config/csv/map.csv",
+      "bytes": 1110,
+      "sha256": "18ae8463befacf1793f38bf3a511b1a1ea3e9825d2a498cd105337850d9904d3"
+    },
+    {
+      "path": "config/csv/mode_params.csv",
+      "bytes": 4294,
+      "sha256": "6237228fb03a6237fca399c84cc5f9f30427b8e178fd62ba2c51ca7e6e595c42"
+    },
+    {
+      "path": "config/csv/name_recipes.csv",
+      "bytes": 323,
+      "sha256": "3b0d4202d8e4735582ede2fe2c1ed061158e669bf636ddcbca7e817f5372abf4"
+    },
+    {
+      "path": "config/csv/occupancy.csv",
+      "bytes": 502,
+      "sha256": "ee02f789a2791d3b4b4077dc77049fe13b697bcd89809ca4dc2c5c091914d19e"
+    },
+    {
+      "path": "config/csv/pathfinding.csv",
+      "bytes": 658,
+      "sha256": "3bd5784b7d1a677462769596cbcd10d0afd24621959000c7a07e165d52a44b7e"
+    },
+    {
+      "path": "config/csv/techs.csv",
+      "bytes": 2414,
+      "sha256": "fdf262a726c57edee16bd45ffa4fa733fa8f6361853416191a317d797cdbcfe8"
+    },
+    {
+      "path": "config/csv/units.csv",
+      "bytes": 451,
+      "sha256": "840d4f739fef970089fa717a87f66ecb0ae9e6a25200c876cba38e0ec770ee1b"
+    },
+    {
+      "path": "config/generated/tables/barracks.json",
+      "bytes": 972,
+      "sha256": "bccfe42aa635ab18d90ad83e80bb9be352d381409e62da1aceca40fa3dc95847"
+    },
+    {
+      "path": "config/generated/tables/characters.json",
+      "bytes": 2926,
+      "sha256": "60ea3d103611270bc80e0897400f82e1f8b39b14a8bb93331e7af2ceeeb2926f"
+    },
+    {
+      "path": "config/generated/tables/drops_unlocks.json",
+      "bytes": 1582,
+      "sha256": "11f2f913d9b9cb01e1a7f8b4693f4e336697eae5971d2e54f15af9c2519fd854"
+    },
+    {
+      "path": "config/generated/tables/economy_params.json",
+      "bytes": 691,
+      "sha256": "283f62eabb399407c7881920ae98fb1b7f4b60f029a912119a9d6e98119fe3d9"
+    },
+    {
+      "path": "config/generated/tables/equipment.json",
+      "bytes": 1108,
+      "sha256": "0d51eb4361b687f2fad828c20a31b9ca7ceef5cd5df72cbc6c9f94258d157a07"
+    },
+    {
+      "path": "config/generated/tables/formation_slots.json",
+      "bytes": 3115,
+      "sha256": "cbdbec8fcdb5195639195f85e3c9bbc8e4fbe0f65fc2fd2379b1c4166b178092"
+    },
+    {
+      "path": "config/generated/tables/formations.json",
+      "bytes": 736,
+      "sha256": "aed11332db225529e6f95c613010227b552683070400139352765349d7325d12"
+    },
+    {
+      "path": "config/generated/tables/generals.json",
+      "bytes": 989,
+      "sha256": "abd284e2fe229f41376b88af568fa465d279299dd565ca96cadffea7c69b6df7"
+    },
+    {
+      "path": "config/generated/tables/hex_grid.json",
+      "bytes": 916,
+      "sha256": "558c3f9b3b96376204441ec48c00134dca4cf589f77af95fd6b36089071606f8"
+    },
+    {
+      "path": "config/generated/tables/map.json",
+      "bytes": 920,
+      "sha256": "76198af3a596e3fc3e35905e1a9bcedff8c27ff11553e642309d7b744da96f75"
+    },
+    {
+      "path": "config/generated/tables/mode_params.json",
+      "bytes": 3676,
+      "sha256": "7aea791f22ae721634d3fe6de6f791718cce6c992e72fec4914c24597eb9919b"
+    },
+    {
+      "path": "config/generated/tables/name_recipes.json",
+      "bytes": 785,
+      "sha256": "ce667e1df2233b6a02a7d16bbb7abaec00e238c0289cbe1d7584844a2bc6be8d"
+    },
+    {
+      "path": "config/generated/tables/occupancy.json",
+      "bytes": 556,
+      "sha256": "1a4d81002aa6e595699bfb61bb171756ca1ecbe8bf2aca98ba384b6046d72553"
+    },
+    {
+      "path": "config/generated/tables/pathfinding.json",
+      "bytes": 618,
+      "sha256": "7590867e1d7e56c39b5e33b425331a12cf2b3f354e5bc4a368ba05c1010bf431"
+    },
+    {
+      "path": "config/generated/tables/techs.json",
+      "bytes": 9384,
+      "sha256": "5b42aa4a774877973436e12c2385ad71109d176f6211ce71e6cafe2a63c1f955"
+    },
+    {
+      "path": "config/generated/tables/units.json",
+      "bytes": 1368,
+      "sha256": "0985a23036fb81dbe80c398735a41e4d8c2f72c1859eec94c2714165fe4b4c81"
+    },
+    {
+      "path": "config/generated/unconfirmed.json",
+      "bytes": 19597,
+      "sha256": "069c0e2fae753816ef5b969efffb74bbe634f364a15f461463c9680fcca56b92"
+    }
+  ]
+}

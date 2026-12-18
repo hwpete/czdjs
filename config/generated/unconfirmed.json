@@ -1,0 +1,782 @@
+{
+  "schemaVersion": 1,
+  "configVersion": "2.0.0",
+  "pending": [
+    {
+      "table": "equipment",
+      "keyField": "id",
+      "key": "id=eq_xuantiejia",
+      "status": "待确认(P0-09)",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": {
+        "id": "eq_xuantiejia",
+        "name": "玄铁甲",
+        "slot": "armor",
+        "effect_type": "hp_pct",
+        "effect_value": 120,
+        "unlock_fragment_id": "frag_eq_xuantie",
+        "allowed_general_id": "gen_guanyu",
+        "stack_rule": "unique",
+        "enabled": true
+      }
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=farm_yield_per_tick",
+      "status": "待确认",
+      "category": "pending",
+      "includedInRuntime": false,
+      "value": 8
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=farmer_cap",
+      "status": "待确认",
+      "category": "pending",
+      "includedInRuntime": false,
+      "value": 4
+    },
+    {
+      "table": "hex_grid",
+      "keyField": "key",
+      "key": "key=hex_origin_x",
+      "status": "待确认",
+      "category": "pending",
+      "includedInRuntime": false,
+      "value": 21.5885
+    },
+    {
+      "table": "hex_grid",
+      "keyField": "key",
+      "key": "key=hex_origin_y",
+      "status": "待确认",
+      "category": "pending",
+      "includedInRuntime": false,
+      "value": 24
+    }
+  ],
+  "provisional": [
+    {
+      "table": "units",
+      "keyField": "id",
+      "key": "id=unit_daodun",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "unit_daodun",
+        "name": "刀盾兵",
+        "role": "melee",
+        "range_type": "melee",
+        "range_value": 1,
+        "hp": 120,
+        "attack": 8,
+        "defense": 40,
+        "attack_interval": 1000,
+        "move_speed": 40,
+        "cost_gold": 0,
+        "food_slot": 1,
+        "tags": [
+          "front",
+          "melee"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "table": "units",
+      "keyField": "id",
+      "key": "id=unit_changqiang",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "unit_changqiang",
+        "name": "长枪兵",
+        "role": "melee",
+        "range_type": "melee",
+        "range_value": 1,
+        "hp": 90,
+        "attack": 12,
+        "defense": 20,
+        "attack_interval": 1000,
+        "move_speed": 45,
+        "cost_gold": 0,
+        "food_slot": 1,
+        "tags": [
+          "front",
+          "melee"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "table": "units",
+      "keyField": "id",
+      "key": "id=unit_gongbing",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "unit_gongbing",
+        "name": "弓兵",
+        "role": "ranged",
+        "range_type": "ranged",
+        "range_value": 6,
+        "hp": 60,
+        "attack": 10,
+        "defense": 10,
+        "attack_interval": 1200,
+        "move_speed": 35,
+        "cost_gold": 0,
+        "food_slot": 1,
+        "tags": [
+          "back",
+          "ranged"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "table": "units",
+      "keyField": "id",
+      "key": "id=unit_qibing",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "unit_qibing",
+        "name": "骑兵",
+        "role": "melee",
+        "range_type": "melee",
+        "range_value": 1,
+        "hp": 80,
+        "attack": 14,
+        "defense": 15,
+        "attack_interval": 900,
+        "move_speed": 70,
+        "cost_gold": 0,
+        "food_slot": 1,
+        "tags": [
+          "flank",
+          "melee"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_daodun",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_daodun",
+        "glyph": "刀",
+        "char_type": "unit",
+        "unit_id": "unit_daodun",
+        "general_id": null,
+        "char_slot": null,
+        "cost_gold": 0,
+        "draw_weight": 16,
+        "is_guaranteed": true,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_changqiang",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_changqiang",
+        "glyph": "枪",
+        "char_type": "unit",
+        "unit_id": "unit_changqiang",
+        "general_id": null,
+        "char_slot": null,
+        "cost_gold": 0,
+        "draw_weight": 16,
+        "is_guaranteed": true,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_gongbing",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_gongbing",
+        "glyph": "弓",
+        "char_type": "unit",
+        "unit_id": "unit_gongbing",
+        "general_id": null,
+        "char_slot": null,
+        "cost_gold": 0,
+        "draw_weight": 16,
+        "is_guaranteed": true,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_qibing",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_qibing",
+        "glyph": "骑",
+        "char_type": "unit",
+        "unit_id": "unit_qibing",
+        "general_id": null,
+        "char_slot": null,
+        "cost_gold": 0,
+        "draw_weight": 16,
+        "is_guaranteed": true,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_guan",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_guan",
+        "glyph": "关",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_guanyu",
+        "char_slot": 1,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_yu",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_yu",
+        "glyph": "羽",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_guanyu",
+        "char_slot": 2,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_zhang",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_zhang",
+        "glyph": "张",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_zhangfei",
+        "char_slot": 1,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_fei",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_fei",
+        "glyph": "飞",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_zhangfei",
+        "char_slot": 2,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_zhu",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_zhu",
+        "glyph": "诸",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_zhugeliang",
+        "char_slot": 1,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_ge",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_ge",
+        "glyph": "葛",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_zhugeliang",
+        "char_slot": 2,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_liang",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_liang",
+        "glyph": "亮",
+        "char_type": "name",
+        "unit_id": null,
+        "general_id": "gen_zhugeliang",
+        "char_slot": 3,
+        "cost_gold": 0,
+        "draw_weight": 8,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "characters",
+      "keyField": "id",
+      "key": "id=char_nong",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "char_nong",
+        "glyph": "农",
+        "char_type": "farm",
+        "unit_id": null,
+        "general_id": null,
+        "char_slot": null,
+        "cost_gold": 0,
+        "draw_weight": 4,
+        "is_guaranteed": false,
+        "enabled": true
+      }
+    },
+    {
+      "table": "generals",
+      "keyField": "id",
+      "key": "id=gen_guanyu",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "gen_guanyu",
+        "name": "关羽",
+        "formation_id": "form_qinglong",
+        "hp": 260,
+        "attack": 30,
+        "defense": 45,
+        "range_type": "melee",
+        "range_value": 1,
+        "attack_interval": 1000,
+        "move_speed": 40,
+        "food_slot": 2,
+        "unlock_fragment_id": "frag_guanyu",
+        "enabled": true
+      }
+    },
+    {
+      "table": "generals",
+      "keyField": "id",
+      "key": "id=gen_zhangfei",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "gen_zhangfei",
+        "name": "张飞",
+        "formation_id": "form_shemao",
+        "hp": 300,
+        "attack": 26,
+        "defense": 50,
+        "range_type": "melee",
+        "range_value": 1,
+        "attack_interval": 1100,
+        "move_speed": 38,
+        "food_slot": 2,
+        "unlock_fragment_id": "frag_zhangfei",
+        "enabled": true
+      }
+    },
+    {
+      "table": "generals",
+      "keyField": "id",
+      "key": "id=gen_zhugeliang",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "gen_zhugeliang",
+        "name": "诸葛亮",
+        "formation_id": "form_bagua",
+        "hp": 200,
+        "attack": 22,
+        "defense": 25,
+        "range_type": "ranged",
+        "range_value": 5,
+        "attack_interval": 1200,
+        "move_speed": 35,
+        "food_slot": 2,
+        "unlock_fragment_id": "frag_zhugeliang",
+        "enabled": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_guanyu,char_slot=1",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_guanyu",
+        "char_slot": 1,
+        "char_id": "char_guan",
+        "required": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_guanyu,char_slot=2",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_guanyu",
+        "char_slot": 2,
+        "char_id": "char_yu",
+        "required": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_zhangfei,char_slot=1",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_zhangfei",
+        "char_slot": 1,
+        "char_id": "char_zhang",
+        "required": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_zhangfei,char_slot=2",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_zhangfei",
+        "char_slot": 2,
+        "char_id": "char_fei",
+        "required": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_zhugeliang,char_slot=1",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_zhugeliang",
+        "char_slot": 1,
+        "char_id": "char_zhu",
+        "required": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_zhugeliang,char_slot=2",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_zhugeliang",
+        "char_slot": 2,
+        "char_id": "char_ge",
+        "required": true
+      }
+    },
+    {
+      "table": "name_recipes",
+      "keyField": "general_id,char_slot",
+      "key": "general_id=gen_zhugeliang,char_slot=3",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "general_id": "gen_zhugeliang",
+        "char_slot": 3,
+        "char_id": "char_liang",
+        "required": true
+      }
+    },
+    {
+      "table": "formations",
+      "keyField": "id",
+      "key": "id=form_qinglong",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "form_qinglong",
+        "name": "青龙偃月阵",
+        "general_id": "gen_guanyu",
+        "size_class": "small",
+        "min_total": 4,
+        "max_total": 4,
+        "maintain_threshold": 0,
+        "bonus_scope": "self_only",
+        "enabled": true
+      }
+    },
+    {
+      "table": "formations",
+      "keyField": "id",
+      "key": "id=form_shemao",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "form_shemao",
+        "name": "蛇矛突阵",
+        "general_id": "gen_zhangfei",
+        "size_class": "small",
+        "min_total": 3,
+        "max_total": 3,
+        "maintain_threshold": 0,
+        "bonus_scope": "self_only",
+        "enabled": true
+      }
+    },
+    {
+      "table": "formations",
+      "keyField": "id",
+      "key": "id=form_bagua",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "form_bagua",
+        "name": "八卦阵",
+        "general_id": "gen_zhugeliang",
+        "size_class": "large",
+        "min_total": 6,
+        "max_total": 6,
+        "maintain_threshold": 4,
+        "bonus_scope": "self_only",
+        "enabled": true
+      }
+    },
+    {
+      "table": "equipment",
+      "keyField": "id",
+      "key": "id=eq_qinglongdao",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "eq_qinglongdao",
+        "name": "青龙偃月刀",
+        "slot": "weapon",
+        "effect_type": "attack_pct",
+        "effect_value": 100,
+        "unlock_fragment_id": "frag_eq_qinglongdao",
+        "allowed_general_id": "gen_guanyu",
+        "stack_rule": "unique",
+        "enabled": true
+      }
+    },
+    {
+      "table": "equipment",
+      "keyField": "id",
+      "key": "id=eq_zhangbashemao",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "eq_zhangbashemao",
+        "name": "丈八蛇矛",
+        "slot": "weapon",
+        "effect_type": "attack_pct",
+        "effect_value": 120,
+        "unlock_fragment_id": "frag_eq_zhangba",
+        "allowed_general_id": "gen_zhangfei",
+        "stack_rule": "unique",
+        "enabled": true
+      }
+    },
+    {
+      "table": "equipment",
+      "keyField": "id",
+      "key": "id=eq_baguapao",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "id": "eq_baguapao",
+        "name": "八卦袍",
+        "slot": "armor",
+        "effect_type": "hp_pct",
+        "effect_value": 100,
+        "unlock_fragment_id": "frag_eq_bagua",
+        "allowed_general_id": "gen_zhugeliang",
+        "stack_rule": "unique",
+        "enabled": true
+      }
+    },
+    {
+      "table": "drops_unlocks",
+      "keyField": "fragment_id",
+      "key": "fragment_id=frag_guanyu",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": {
+        "fragment_id": "frag_guanyu",
+        "target_type": "general",
+        "target_id": "gen_guanyu",
+        "unlock_threshold": 0,
+        "drop_weight": 0,
+        "only_on_win": true,
+        "round_gate": 0,
+        "enabled": true
+      }
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=gold_start",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 30
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=gold_per_round",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 28
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=farm_gold_cost",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 0
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=farm_slots",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 4
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=farm_first_yield_delay",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 1
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=food_capacity_start",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 24
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=food_cap",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 60
+    },
+    {
+      "table": "economy_params",
+      "keyField": "key",
+      "key": "key=wall_hp_start",
+      "status": "样机初值",
+      "category": "provisional",
+      "includedInRuntime": true,
+      "value": 5000
+    }
+  ]
+}

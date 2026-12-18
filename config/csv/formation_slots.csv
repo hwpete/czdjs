@@ -1,0 +1,14 @@
+formation_id,slot_index,required_unit_id,required_tag,line,offset_q,offset_r,bonus_type,bonus_value,source
+form_qinglong,1,@general,,front,0,0,hp,0.15,v2.0
+form_qinglong,2,unit_daodun,,front,-1,0,hp,0.15,v2.0
+form_qinglong,3,unit_daodun,,front,1,0,hp,0.15,v2.0
+form_qinglong,4,unit_gongbing,,back,0,1,attack,0.15,v2.0
+form_shemao,1,@general,,front,0,0,attack,0.2,v2.0
+form_shemao,2,unit_changqiang,,front,-1,0,attack,0.2,v2.0
+form_shemao,3,unit_changqiang,,front,1,0,attack,0.2,v2.0
+form_bagua,1,@general,,back,0,0,attack,0.15,v2.0
+form_bagua,2,unit_daodun,,front,-1,0,hp,0.15,v2.0
+form_bagua,3,unit_daodun,,front,1,0,hp,0.15,v2.0
+form_bagua,4,unit_changqiang,,front,0,-1,attack,0.15,v2.0
+form_bagua,5,unit_gongbing,,back,-1,1,attack,0.15,v2.0
+form_bagua,6,unit_gongbing,,back,1,1,attack,0.15,v2.0

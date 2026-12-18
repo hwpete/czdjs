@@ -7,6 +7,7 @@ import {
   readdir,
   rename,
   rm,
+  rmdir,
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
@@ -21,7 +22,6 @@ const META_DIR = path.join(DIST_DIR, "meta");
 const STATIC_FILES = [
   ["platform/douyin/game.json", "game.json"],
   ["platform/douyin/project.config.json", "project.config.json"],
-  ["config/runtime.json", "config/runtime.json"],
   ["config/resources.json", "config/resources.json"],
 ];
 
@@ -130,8 +130,33 @@ function readNpmVersion() {
   return match ? match[1] : null;
 }
 
+async function cleanDirectory(directory) {
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error && error.code === "ENOENT") return;
+    throw error;
+  }
+  for (const entry of entries) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await cleanDirectory(entryPath);
+      try {
+        await rmdir(entryPath);
+      } catch (error) {
+        if (!error || !["EBUSY", "EPERM", "ENOTEMPTY"].includes(error.code)) {
+          throw error;
+        }
+      }
+      continue;
+    }
+    await rm(entryPath, { force: true });
+  }
+}
+
 async function main() {
-  await rm(DIST_DIR, { recursive: true, force: true });
+  await cleanDirectory(DIST_DIR);
   await mkdir(META_DIR, { recursive: true });
 
   const bundlePath = path.join(PACKAGE_DIR, "game.js");
@@ -168,15 +193,74 @@ async function main() {
     await copyFile(sourcePath, outputPath);
   }
 
+  const runtimeSourcePath = path.join(ROOT, "config", "runtime.json");
+  const runtimeConfig = JSON.parse(await readFile(runtimeSourcePath, "utf8"));
+  if (
+    runtimeConfig.schemaVersion !== 1 ||
+    typeof runtimeConfig.configVersion !== "string" ||
+    runtimeConfig.status !== "ready"
+  ) {
+    throw new Error("config/runtime.json is not a ready generated config index");
+  }
+  const configCopyList = [
+    { source: "config/runtime.json", expectedSha256: null, expectedBytes: null },
+    {
+      source: runtimeConfig.manifest,
+      expectedSha256: runtimeConfig.manifestSha256,
+      expectedBytes: null,
+    },
+    {
+      source: runtimeConfig.unconfirmed?.path,
+      expectedSha256: runtimeConfig.unconfirmed?.sha256 ?? null,
+      expectedBytes: runtimeConfig.unconfirmed?.bytes ?? null,
+    },
+  ];
+  for (const [tableName, tableRef] of Object.entries(
+    runtimeConfig.tables ?? {},
+  )) {
+    if (typeof tableRef?.path !== "string") {
+      throw new Error(`config/runtime.json table ${tableName} has no path`);
+    }
+    configCopyList.push({
+      source: tableRef.path,
+      expectedSha256: tableRef.sha256 ?? null,
+      expectedBytes: tableRef.bytes ?? null,
+    });
+  }
+  for (const entry of configCopyList) {
+    if (typeof entry.source !== "string") continue;
+    if (
+      !entry.source.startsWith("config/") ||
+      entry.source.includes("\\") ||
+      entry.source.split("/").includes("..")
+    ) {
+      throw new Error(`config path is not allowed: ${entry.source}`);
+    }
+    const sourcePath = path.join(ROOT, entry.source);
+    const bytes = await readFile(sourcePath);
+    if (
+      entry.expectedSha256 !== null &&
+      sha256(bytes) !== entry.expectedSha256
+    ) {
+      throw new Error(`config artifact digest mismatch: ${entry.source}`);
+    }
+    if (
+      entry.expectedBytes !== null &&
+      bytes.byteLength !== entry.expectedBytes
+    ) {
+      throw new Error(`config artifact size mismatch: ${entry.source}`);
+    }
+    const outputPath = path.join(PACKAGE_DIR, entry.source);
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    await copyFile(sourcePath, outputPath);
+  }
+
   const packageFiles = await listFiles(PACKAGE_DIR);
   const runtimeFiles = packageFiles.filter(
     (file) => classify(file.path) === "runtime",
   );
   const configFiles = packageFiles.filter(
     (file) => classify(file.path) === "config",
-  );
-  const runtimeConfig = JSON.parse(
-    await readFile(path.join(PACKAGE_DIR, "config/runtime.json"), "utf8"),
   );
 
   const runtime = {
@@ -205,6 +289,8 @@ async function main() {
     },
     config: {
       version: runtimeConfig.configVersion ?? null,
+      contentDigest: runtimeConfig.contentDigest ?? null,
+      manifestSha256: runtimeConfig.manifestSha256 ?? null,
       digest: config.sha256,
     },
     artifacts: {

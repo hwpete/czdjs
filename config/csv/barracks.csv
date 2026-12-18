@@ -1,0 +1,17 @@
+key,value,unit,note,source
+barracks_slots,12,slot,12格全部可用，固定不扩,v2.0
+barracks_auto_refill,0,bool,回合开始不自动补字,v2.0
+barracks_unused_persist,1,bool,未用字跨回合保留,v2.0
+recruit_draw_cost_gold,4,gold,征兵抽 1 字；样机初值待重估,v2.0
+refresh_cost_gold,4,gold,单张置换；可抽回同字、不能置换空槽,v2.0
+unit_deploy_cost_gold,0,gold,兵种字直接出战，不再付金币,v2.0
+farm_cost_gold,0,gold,农字直接招农，不再付金币,v2.0
+summon_char_source,barracks_only,enum,召将只用兵营累积姓名字,v2.0
+char_weight_unit,16,weight,每个兵种字的逐字权重 16,v2.0
+char_weight_name,8,weight,每个姓名字的逐字权重 8,v2.0
+char_weight_farm,4,weight,农字的逐字权重 4,v2.0
+card_primary_action,long_press,enum,兵种字=出战、姓名齐=召将、农字=招农；单击仅选中,v2.0
+refresh_trigger,card_button,enum,单张置换由卡面按钮触发，长按不触发置换；不可丢弃,v2.0
+slot_soft_pity,0,bool,槽位/单位无软保底；姓名字软保底见 mode_params.name_pity_*,v2.0
+card_weight_semantics,per_char,enum,逐字权重：每兵种16/姓名8/农4；不是先类后字,v2.0
+barracks_area_slots,12,slot,兵营区 2×6 共 12 格；不能扩到第 13 格,v2.0

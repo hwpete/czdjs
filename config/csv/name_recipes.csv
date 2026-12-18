@@ -1,0 +1,8 @@
+general_id,char_slot,char_id,required,source
+gen_guanyu,1,char_guan,1,样机初值
+gen_guanyu,2,char_yu,1,样机初值
+gen_zhangfei,1,char_zhang,1,样机初值
+gen_zhangfei,2,char_fei,1,样机初值
+gen_zhugeliang,1,char_zhu,1,样机初值
+gen_zhugeliang,2,char_ge,1,样机初值
+gen_zhugeliang,3,char_liang,1,样机初值

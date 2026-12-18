@@ -1,0 +1,44 @@
+[
+  {
+    "general_id": "gen_guanyu",
+    "char_slot": 1,
+    "char_id": "char_guan",
+    "required": true
+  },
+  {
+    "general_id": "gen_guanyu",
+    "char_slot": 2,
+    "char_id": "char_yu",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhangfei",
+    "char_slot": 1,
+    "char_id": "char_zhang",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhangfei",
+    "char_slot": 2,
+    "char_id": "char_fei",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhugeliang",
+    "char_slot": 1,
+    "char_id": "char_zhu",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhugeliang",
+    "char_slot": 2,
+    "char_id": "char_ge",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhugeliang",
+    "char_slot": 3,
+    "char_id": "char_liang",
+    "required": true
+  }
+]

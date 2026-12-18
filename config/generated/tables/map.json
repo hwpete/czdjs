@@ -1,0 +1,54 @@
+[
+  {
+    "key": "map_id",
+    "value": "zhexia_huizhen_v0.1"
+  },
+  {
+    "key": "map_size",
+    "value": "20×30"
+  },
+  {
+    "key": "map_impassable",
+    "value": "mountain"
+  },
+  {
+    "key": "map_symmetry",
+    "value": "(col,row)→(19-col,29-row)"
+  },
+  {
+    "key": "terrain_effects_enabled",
+    "value": false
+  },
+  {
+    "key": "barricade_enabled",
+    "value": false
+  },
+  {
+    "key": "terrain_template_random",
+    "value": false
+  },
+  {
+    "key": "gate_clear_cells",
+    "value": "(9,25-27)+(10,25-27) / (9,2-4)+(10,2-4)"
+  },
+  {
+    "key": "farm_zone",
+    "value": "non_hex_ui_strip_below_own_wall"
+  },
+  {
+    "key": "farm_slots_ui",
+    "value": "4（广屯最多7）"
+  },
+  {
+    "key": "farm_zone_coord_space",
+    "value": "battle_viewport_720x960"
+  },
+  {
+    "key": "farm_zone_rect",
+    "value": "x=46,y=890,w=628,h=70"
+  },
+  {
+    "key": "farm_slot_count_max",
+    "value": 7
+  }
+]

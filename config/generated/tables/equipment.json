@@ -1,0 +1,46 @@
+[
+  {
+    "id": "eq_qinglongdao",
+    "name": "青龙偃月刀",
+    "slot": "weapon",
+    "effect_type": "attack_pct",
+    "effect_value": 100,
+    "unlock_fragment_id": "frag_eq_qinglongdao",
+    "allowed_general_id": "gen_guanyu",
+    "stack_rule": "unique",
+    "enabled": true
+  },
+  {
+    "id": "eq_zhangbashemao",
+    "name": "丈八蛇矛",
+    "slot": "weapon",
+    "effect_type": "attack_pct",
+    "effect_value": 120,
+    "unlock_fragment_id": "frag_eq_zhangba",
+    "allowed_general_id": "gen_zhangfei",
+    "stack_rule": "unique",
+    "enabled": true
+  },
+  {
+    "id": "eq_xuantiejia",
+    "name": "玄铁甲",
+    "slot": "armor",
+    "effect_type": "hp_pct",
+    "effect_value": 120,
+    "unlock_fragment_id": "frag_eq_xuantie",
+    "allowed_general_id": "gen_guanyu",
+    "stack_rule": "unique",
+    "enabled": true
+  },
+  {
+    "id": "eq_baguapao",
+    "name": "八卦袍",
+    "slot": "armor",
+    "effect_type": "hp_pct",
+    "effect_value": 100,
+    "unlock_fragment_id": "frag_eq_bagua",
+    "allowed_general_id": "gen_zhugeliang",
+    "stack_rule": "unique",
+    "enabled": true
+  }
+]

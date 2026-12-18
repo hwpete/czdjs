@@ -1,0 +1,60 @@
+key,value,unit,note,status
+rounds_total,10,round,总回合数,v1.3
+prep_seconds,15,second,备战限时,v1.3
+battle_max_seconds,13,second,单轮战斗上限,v1.3
+reveal_seconds,2,second,公开展示时长,v1.3
+tech_interval_rounds,3,round,科技在第 3/6/9 回合,v1.3
+tech_options_count,3,count,每次科技选项数,v1.3
+tech_uses_prep_deadline,1,bool,科技与备战共用同一截止,v1.3
+tech_panel_blocks_prep,0,bool,科技面板默认不阻塞备战,v1.3
+lock_requires_tech_confirmed,0,bool,默认不禁用；提前锁定按原子提交已确认操作+暂选/默认科技立即生效,v1.3
+battle_cutoff_rule,snapshot_then_end,enum,先结算当前 tick 再结束,v1.3
+win_rule,wall_first_then_ratio,enum,破墙优先，末轮按墙血比例,v1.3
+double_wall_result,draw,enum,双墙同破判平,v1.3
+no_overtime,1,bool,禁止加赛,v1.3
+tutorial_prep_unlimited,1,bool,教学备战不限时,v1.3
+max_selected_generals,3,count,局前选将上限；默认只选关羽,v1.3
+formation_join_radius,3,hex,成阵与补位半径,v1.3
+wall_damage_coef,0.5,ratio,城墙基础攻城系数,v1.3
+wall_attack_range,1,hex,攻墙邻接,v1.3
+distance_metric,hex_axial,enum,六边形轴向距离,v1.3
+target_priority,nearest_front_low_hp,enum,距离→靠前→低血→稳定序,v1.3
+entry_column_rule,gate_2cell_plus_inner,enum,"每方2视觉门格+1内入场格；仅内入场格出生/入场（己方9,27；敌方10,2）",v1.3
+gate_throughput_per_tick,1,unit,1（非人数上限）；2门格纯视觉，吞吐由唯一内入场格决定,v1.3
+hex_mirror_rule,"(19-col,29-row)/(5-q,29-r)/(-dq,-dr)",string,中心旋转镜像,v2.0
+tick_seconds,0.1,second,固定战斗 tick,v1.3
+fixed_point_scale,1000,scale,定点缩放,v1.3
+rounding,floor,enum,取整方式,v1.3
+ratio_compare,cross_multiply,enum,末轮比例交叉相乘,v1.3
+order_key,confirm_seq+unit_id,string,unit_id 全局唯一（含阵营前缀）；不使用阵营序破平,v1.3
+replay_fields,match_seed+config_version+per_round_orders+opening_snapshot,string,回放字段,v1.3
+stress_token_target,100,token,压测目标，非规则上限,v1.4
+stress_sim_target,120,unit,压测目标，非规则上限,v1.4
+barricade_block,1,bool,后续版本：拒马阻挡,v2.0
+barricade_hp,300,hp,后续版本：拒马生命,v2.0
+barricade_damage_coef,0.5,ratio,后续版本：拒马伤害系数,v2.0
+ai_difficulty_tiers,1,tier,首版普通单档,v2.0
+ai_cheat_hidden_info,0,bool,AI 不读隐藏信息,v1.3
+storage,local,enum,首版本地存档,v2.0
+max_hex_per_tick,1,hex,单 tick 位移上限,v1.3
+unit_id_globally_unique,1,bool,单位ID全局唯一（含阵营前缀）；跨方破平不使用阵营序,v2.0
+lock_tech_commit,atomic_confirm_plus_tech,enum,提前锁定同事务提交已确认操作+暂选/默认科技，当轮生效,v2.0
+drop_bonus_chance,0.3,ratio,单胜额外掉落概率（0–1）,v2.0
+drop_bonus_count,1,count,额外掉落数量,v2.0
+first_win_reward,1,count,首胜额外保底碎片（每账号一次）,v2.0
+design_base_resolution,750x1334,px,竖屏设计基准（已定）；1330 布局余 4px,v2.0
+cavalry_formation_future,1,bool,首版骑兵不参与现有阵法/散兵列阵；后续补专属阵法，首版不加内容,v2.0
+farmer_targetable,0,bool,农夫在城内屯田行，不进入战场格/目标池，任何单位不可攻击,v2.0
+final_tiebreak,none,enum,末轮墙血比例相同判平，不加次级判据,v2.0
+battle_viewport_w,720,px,战场逻辑视口宽,v2.0
+battle_viewport_h,960,px,战场逻辑视口高,v2.0
+outer_base_w,750,px,外层设计基准宽,v2.0
+outer_base_h,1334,px,外层设计基准高,v2.0
+grid_margin_x,46,px,720 视口内网格左右余量,v2.0
+outer_margin_x,15,px,750 外层左右边框,v2.0
+general_spawn_rows,ally 25-26; enemy 3-4,string,武将不走入场队列，生成于部署区最前两行合法空格,v2.0
+name_pity_enabled,1,bool,姓名字软保底首版启用,v2.0
+name_pity_k,6,count,每位已选武将连续未出姓名抽数阈值（初值待试玩）,v2.0
+name_pity_trigger,next_draw,enum,达 K 后下一次征兵抽字直接触发，强制本次为姓名字,v2.0
+general_spawn_order,col_asc,enum,武将出生合法空格按 col 升序、同列 row 升序取第一个,v2.0
+general_spawn_wait_queue,1,bool,两行满时进入武将等待队列，下一 tick 重试，不判失败,v2.0

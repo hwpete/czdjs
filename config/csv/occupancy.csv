@@ -1,0 +1,10 @@
+key,value,note,source
+hex_max_units_per_hex,1,每格最多 1 单位,v2.0
+hex_allow_pass_through,0,禁止穿行,v2.0
+hex_allow_swap,0,禁止交换位置,v2.0
+hex_reservation,snapshot,按 tick 开始快照判定,v2.0
+occupancy_release,death_at_tick,阵亡当 tick 释放,v2.0
+wall_blocks_hex,1,城墙占格不可走,v2.0
+barrier_blocks_hex,1,岩岸占格不可走；首版无拒马,v2.0
+gate_entry_only,1,门格仅出生，内入场格接收出兵,v2.0
+formation_slot_blocks,0,阵位不额外阻挡,v2.0

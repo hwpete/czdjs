@@ -1,0 +1,38 @@
+[
+  {
+    "key": "hex_max_units_per_hex",
+    "value": 1
+  },
+  {
+    "key": "hex_allow_pass_through",
+    "value": false
+  },
+  {
+    "key": "hex_allow_swap",
+    "value": false
+  },
+  {
+    "key": "hex_reservation",
+    "value": "snapshot"
+  },
+  {
+    "key": "occupancy_release",
+    "value": "death_at_tick"
+  },
+  {
+    "key": "wall_blocks_hex",
+    "value": true
+  },
+  {
+    "key": "barrier_blocks_hex",
+    "value": true
+  },
+  {
+    "key": "gate_entry_only",
+    "value": true
+  },
+  {
+    "key": "formation_slot_blocks",
+    "value": false
+  }
+]

@@ -1,0 +1,10 @@
+key,value,note,source
+path_mode,flow_field_with_astar_fallback,阵营流场 + A* 局部后备,v2.0
+flow_goal,enemy_wallfront_open,敌方墙前可攻击墙体的开放格；排除门格/墙体/内入场格/出生格,v2.0
+flow_rebuild_ticks,10,流场重建间隔,v2.0
+stuck_ticks_threshold,3,卡住阈值,v2.0
+max_astar_per_tick,8,每 tick A* 上限,v2.0
+no_backtrack,1,不后退,v2.0
+lateral_parity,((q+r)%2+2)%2,侧移左右偏好；六边二着色，非 row%2,v2.0
+lateral_allow_non_reducing,1,接敌线纯横向让位,v2.0
+forward_candidates,"己方 (0,-1),(+1,-1)；敌方 (0,+1),(-1,+1)",前向候选（axial 邻格），被挡后再按奇偶侧移,v2.0

@@ -1,0 +1,14 @@
+key,value,unit,note,source
+map_id,zhexia_huizhen_v0.1,,首版固定折峡回阵,v2.0
+map_size,20×30,,pointy-top odd-r，600 格,v2.0
+map_impassable,mountain,,80 个镜像岩岸格，静态不可通行,v2.0
+map_symmetry,"(col,row)→(19-col,29-row)",,中心旋转成对,v2.0
+terrain_effects_enabled,0,,首版关闭地形效果，伤害系数恒为 1,v2.0
+barricade_enabled,0,,首版不生成拒马,v2.0
+terrain_template_random,0,,三模板随机后置,v2.0
+gate_clear_cells,"(9,25-27)+(10,25-27) / (9,2-4)+(10,2-4)",,后续启用地形时排除门口净空区；首版无地形/拒马,v2.0
+farm_zone,non_hex_ui_strip_below_own_wall,,仅玩家侧显示：己方城墙下方 UI 条带（屏幕底部），不占600格；敌方不显示屯田,v2.0
+farm_slots_ui,4（广屯最多7）,,屯田位 UI 槽数,v2.0
+farm_zone_coord_space,battle_viewport_720x960,enum,屯田区坐标空间为战场逻辑视口 720x960,v2.0
+farm_zone_rect,"x=46,y=890,w=628,h=70",px,己方城墙下方、网格底部 70px 条带；不占 600 hex,v2.0
+farm_slot_count_max,7,slot,基础 4 位，广屯最多 7 位；按左到右排列,v2.0

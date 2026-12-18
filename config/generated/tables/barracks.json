@@ -1,0 +1,66 @@
+[
+  {
+    "key": "barracks_slots",
+    "value": 12
+  },
+  {
+    "key": "barracks_auto_refill",
+    "value": false
+  },
+  {
+    "key": "barracks_unused_persist",
+    "value": true
+  },
+  {
+    "key": "recruit_draw_cost_gold",
+    "value": 4
+  },
+  {
+    "key": "refresh_cost_gold",
+    "value": 4
+  },
+  {
+    "key": "unit_deploy_cost_gold",
+    "value": 0
+  },
+  {
+    "key": "farm_cost_gold",
+    "value": 0
+  },
+  {
+    "key": "summon_char_source",
+    "value": "barracks_only"
+  },
+  {
+    "key": "char_weight_unit",
+    "value": 16
+  },
+  {
+    "key": "char_weight_name",
+    "value": 8
+  },
+  {
+    "key": "char_weight_farm",
+    "value": 4
+  },
+  {
+    "key": "card_primary_action",
+    "value": "long_press"
+  },
+  {
+    "key": "refresh_trigger",
+    "value": "card_button"
+  },
+  {
+    "key": "slot_soft_pity",
+    "value": false
+  },
+  {
+    "key": "card_weight_semantics",
+    "value": "per_char"
+  },
+  {
+    "key": "barracks_area_slots",
+    "value": 12
+  }
+]
