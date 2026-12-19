@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "theme": "base",
+  "count": 28,
+  "scenarios": [
+    {
+      "file": "SCR05-P01",
+      "title": "SCR-05 备战默认（兵营第 1 页）",
+      "stateId": "SCR05-P01",
+      "caseId": "UI-AC-10;UI-AC-20;UI-AC-58;UI-AC-81;UI-AC-104;UI-AC-119;TC-UI-01",
+      "svgBytes": 136486,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-P02",
+      "title": "SCR-05 缺金币",
+      "stateId": "SCR05-P02",
+      "caseId": "UI-AC-12;UI-AC-118",
+      "svgBytes": 140731,
+      "textCount": 46
+    },
+    {
+      "file": "SCR05-P03",
+      "title": "SCR-05 待招募（未集成武将）",
+      "stateId": "SCR05-P03",
+      "caseId": "UI-AC-117",
+      "svgBytes": 137878,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P04",
+      "title": "SCR-05 粮不足（出战受阻）",
+      "stateId": "SCR05-P04",
+      "caseId": "UI-AC-13;UI-AC-118",
+      "svgBytes": 138494,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-P05",
+      "title": "SCR-05 兵营已满",
+      "stateId": "SCR05-P05",
+      "caseId": "UI-AC-14",
+      "svgBytes": 137135,
+      "textCount": 44
+    },
+    {
+      "file": "SCR05-P06",
+      "title": "SCR-05 屯田位满",
+      "stateId": "SCR05-P06",
+      "caseId": "UI-AC-15;UI-AC-114;TC-UI-03",
+      "svgBytes": 138801,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P07",
+      "title": "SCR-05 无合法操作提示",
+      "stateId": "SCR05-P07",
+      "caseId": "UI-AC-14",
+      "svgBytes": 137860,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P08",
+      "title": "SCR-05 无合法兵种字池（异常帧）",
+      "stateId": "SCR05-P08",
+      "caseId": "SCR-05/SCR05-P08",
+      "svgBytes": 137843,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P11",
+      "title": "SCR-05 已锁定（只读遮罩）",
+      "stateId": "SCR05-P11",
+      "caseId": "UI-AC-16",
+      "svgBytes": 138388,
+      "textCount": 50
+    },
+    {
+      "file": "SCR05-P12",
+      "title": "SCR-05 超时自动提交",
+      "stateId": "SCR05-P12",
+      "caseId": "UI-AC-12",
+      "svgBytes": 138409,
+      "textCount": 50
+    },
+    {
+      "file": "SCR05-P13",
+      "title": "SCR-05 未确认科技可锁定",
+      "stateId": "SCR05-P13",
+      "caseId": "SCR-05/SCR05-P13",
+      "svgBytes": 136486,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-P14",
+      "title": "SCR-05 科技面板可并存（底帧）",
+      "stateId": "SCR05-P14",
+      "caseId": "SCR-05/SCR05-P14",
+      "svgBytes": 136486,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-P15",
+      "title": "SCR-05 时间紧迫（≤5s）",
+      "stateId": "SCR05-P15",
+      "caseId": "UI-AC-69;UI-AC-59",
+      "svgBytes": 137246,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-P16",
+      "title": "SCR-05 兵营翻页（第 2 页）",
+      "stateId": "SCR05-P16",
+      "caseId": "UI-AC-106;UI-AC-123;UI-AC-71",
+      "svgBytes": 137364,
+      "textCount": 43
+    },
+    {
+      "file": "SCR05-P17",
+      "title": "SCR-05 自动合成（已合成角标在红框内）",
+      "stateId": "SCR05-P17",
+      "caseId": "UI-AC-117",
+      "svgBytes": 139202,
+      "textCount": 50
+    },
+    {
+      "file": "SCR05-P18",
+      "title": "SCR-05 整名可出战",
+      "stateId": "SCR05-P18",
+      "caseId": "UI-AC-117;UI-AC-116",
+      "svgBytes": 136670,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P19",
+      "title": "SCR-05 长按换字中",
+      "stateId": "SCR05-P19",
+      "caseId": "UI-AC-115",
+      "svgBytes": 140901,
+      "textCount": 49
+    },
+    {
+      "file": "SCR05-P20",
+      "title": "SCR-05 征兵抽 1 字",
+      "stateId": "SCR05-P20",
+      "caseId": "UI-AC-118",
+      "svgBytes": 138385,
+      "textCount": 49
+    },
+    {
+      "file": "SCR05-P21",
+      "title": "SCR-05 出战离槽",
+      "stateId": "SCR05-P21",
+      "caseId": "UI-AC-116",
+      "svgBytes": 138262,
+      "textCount": 46
+    },
+    {
+      "file": "SCR05-P22",
+      "title": "SCR-05 换字失败",
+      "stateId": "SCR05-P22",
+      "caseId": "UI-AC-115",
+      "svgBytes": 137861,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P23",
+      "title": "SCR-05 兵营空位",
+      "stateId": "SCR05-P23",
+      "caseId": "UI-AC-123;UI-AC-14",
+      "svgBytes": 140547,
+      "textCount": 43
+    },
+    {
+      "file": "SCR05-P24",
+      "title": "SCR-05 未用字跨回合保留",
+      "stateId": "SCR05-P24",
+      "caseId": "UI-AC-118",
+      "svgBytes": 137839,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05-P25",
+      "title": "SCR-05 征兵成功入槽",
+      "stateId": "SCR05-P25",
+      "caseId": "UI-AC-118",
+      "svgBytes": 138830,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-F01",
+      "title": "SCR-05 屯田空槽",
+      "stateId": "SCR05-F01",
+      "caseId": "UI-AC-114",
+      "svgBytes": 135528,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-F02",
+      "title": "SCR-05 屯田开垦中",
+      "stateId": "SCR05-F02",
+      "caseId": "UI-AC-114;TC-UI-03",
+      "svgBytes": 136001,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-F03",
+      "title": "SCR-05 屯田产粮中",
+      "stateId": "SCR05-F03",
+      "caseId": "UI-AC-114;UI-AC-124;TC-UI-03",
+      "svgBytes": 136474,
+      "textCount": 47
+    },
+    {
+      "file": "SCR05-F04",
+      "title": "SCR-05 屯田缺金",
+      "stateId": "SCR05-F04",
+      "caseId": "UI-AC-114",
+      "svgBytes": 135058,
+      "textCount": 48
+    },
+    {
+      "file": "SCR05J-R01",
+      "title": "SCR-05j 征兵规则与概率",
+      "stateId": "SCR05J-R01",
+      "caseId": "SCR-05j/SCR05J-R01",
+      "svgBytes": 150486,
+      "textCount": 68
+    }
+  ]
+}

@@ -143,6 +143,23 @@ export interface PlatformLifecycleApi {
     listener: (options: PlatformShowOptions) => void,
   ): PlatformResult<PlatformSubscription>;
   onHide(listener: () => void): PlatformResult<PlatformSubscription>;
+  onBack(listener: () => void): PlatformResult<PlatformSubscription>;
+}
+
+export interface PlatformUserProfile {
+  readonly nickName: string;
+  readonly avatarUrl: string;
+}
+
+export interface PlatformProfileApi {
+  getUserProfile(): Promise<PlatformResult<PlatformUserProfile>>;
+}
+
+export type PlatformRealNameStatus = "certified" | "uncertified";
+
+export interface PlatformComplianceApi {
+  getRealNameStatus(): Promise<PlatformResult<PlatformRealNameStatus>>;
+  requestRealNameAuth(): Promise<PlatformResult<void>>;
 }
 
 export interface PlatformStorageApi {
@@ -195,4 +212,6 @@ export interface Platform {
   readonly storage: PlatformStorageApi;
   readonly audio: PlatformAudioApi;
   readonly vibration: PlatformVibrationApi;
+  readonly profile: PlatformProfileApi;
+  readonly compliance: PlatformComplianceApi;
 }

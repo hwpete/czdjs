@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-93",
+  "screenId": "SCR-17",
+  "stateId": "SCR17-MC01",
+  "expected": "显示「即将开放」；不可开通；不再写「功能暂未实现」",
+  "steps": [
+    "node scripts/render-b07-evidence.mjs（本地替身启动 B-07 入口演示并点击对应入口）",
+    "Edge 无头模式将 evidence/b07/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "统一空态：标题栏「月卡」+「即将开放」角标、图标「月」64px、主标题「即将开放」、说明「权益、价格、有效期、续费方式待定（U18）；当前不可开通。」、仅「返回」按钮；无权益标签、无价格/开通入口。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-07）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b07/ui/SCR-17-SCR17-MC01.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面与返回键接入由后续 B-02/E-09 承接。"
+}

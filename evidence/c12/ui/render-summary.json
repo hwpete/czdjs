@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "SCR-18-SCR18-P01",
+      "title": "SCR-18 实名认证/防沉迷占位（初始帧）",
+      "phase": "placeholder",
+      "bytes": 11071
+    },
+    {
+      "file": "SCR-18-degraded",
+      "title": "SCR-18 平台组件不可用降级说明",
+      "phase": "degraded",
+      "bytes": 11705
+    },
+    {
+      "file": "SCR-18-certified",
+      "title": "SCR-18 平台组件返回成功",
+      "phase": "certified",
+      "bytes": 8819
+    }
+  ]
+}

@@ -9,13 +9,17 @@ import type {
   PlatformAudioOptions,
   PlatformCanvas,
   PlatformCanvas2DContext,
+  PlatformComplianceApi,
   PlatformFailureCode,
+  PlatformProfileApi,
+  PlatformRealNameStatus,
   PlatformResult,
   PlatformShowOptions,
   PlatformSubscription,
   PlatformSystemInfo,
   PlatformTouchEvent,
   PlatformTouchPhase,
+  PlatformUserProfile,
   PlatformVibrationStrength,
 } from "../types.ts";
 
@@ -25,6 +29,7 @@ export type LocalPlatformMethod =
   | "input.onTouch"
   | "lifecycle.onShow"
   | "lifecycle.onHide"
+  | "lifecycle.onBack"
   | "storage.getItem"
   | "storage.setItem"
   | "storage.removeItem"
@@ -34,7 +39,10 @@ export type LocalPlatformMethod =
   | "audio.stop"
   | "audio.onError"
   | "vibration.vibrateShort"
-  | "vibration.vibrateLong";
+  | "vibration.vibrateLong"
+  | "profile.getUserProfile"
+  | "compliance.getRealNameStatus"
+  | "compliance.requestRealNameAuth";
 
 export interface LocalCall {
   readonly method: LocalPlatformMethod;
@@ -61,8 +69,14 @@ export interface LocalPlatform extends Platform {
   emitTouch(phase: PlatformTouchPhase, event: PlatformTouchEvent): void;
   emitShow(options?: PlatformShowOptions): void;
   emitHide(): void;
+  emitBack(): void;
   emitAudioError(error: PlatformAudioError): void;
 }
+
+const DEFAULT_USER_PROFILE: PlatformUserProfile = Object.freeze({
+  nickName: "本地玩家",
+  avatarUrl: "local://avatar/default",
+});
 
 const DEFAULT_SYSTEM_INFO: PlatformSystemInfo = Object.freeze({
   system: "local-node",
@@ -137,6 +151,7 @@ export function createLocalPlatform(
   >();
   const showListeners = new Set<(options: PlatformShowOptions) => void>();
   const hideListeners = new Set<() => void>();
+  const backListeners = new Set<() => void>();
   const audioErrorListeners = new Set<
     (error: PlatformAudioError) => void
   >();
@@ -246,6 +261,16 @@ export function createLocalPlatform(
           );
         });
       },
+      onBack(listener) {
+        return consume("lifecycle.onBack", [], () => {
+          backListeners.add(listener);
+          return ok(
+            makeSubscription(() => {
+              backListeners.delete(listener);
+            }),
+          );
+        });
+      },
     },
     storage: {
       getItem(key) {
@@ -290,6 +315,37 @@ export function createLocalPlatform(
         );
       },
     },
+    profile: {
+      getUserProfile(): Promise<PlatformResult<PlatformUserProfile>> {
+        return Promise.resolve(
+          consume("profile.getUserProfile", [], () =>
+            ok(DEFAULT_USER_PROFILE),
+          ),
+        );
+      },
+    } satisfies PlatformProfileApi,
+    compliance: {
+      getRealNameStatus(): Promise<PlatformResult<PlatformRealNameStatus>> {
+        return Promise.resolve(
+          consume("compliance.getRealNameStatus", [], () =>
+            fail(
+              "unavailable",
+              "local compliance component is not configured",
+            ),
+          ),
+        );
+      },
+      requestRealNameAuth(): Promise<PlatformResult<void>> {
+        return Promise.resolve(
+          consume("compliance.requestRealNameAuth", [], () =>
+            fail(
+              "unavailable",
+              "local compliance component is not configured",
+            ),
+          ),
+        );
+      },
+    } satisfies PlatformComplianceApi,
     enqueue(method, ...results) {
       const queue = queues.get(method) ?? [];
       queue.push(...results);
@@ -315,6 +371,11 @@ export function createLocalPlatform(
     },
     emitHide() {
       for (const listener of [...hideListeners]) {
+        listener();
+      }
+    },
+    emitBack() {
+      for (const listener of [...backListeners]) {
         listener();
       }
     },

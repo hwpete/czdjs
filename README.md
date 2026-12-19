@@ -66,7 +66,7 @@ npm.cmd run package:check
 ## B-00 通用组件与设计令牌
 
 - `src/view/ui/` 提供色板/字号/间距/动效令牌与偏好解析（大字/高对比/减少动效）、九宫格按钮、标题栏（含 200px 胶囊避让与安全区）、通用确认弹窗（OVL-04）、原因提示条（OVL-03）、列表行、字牌底框、安全区换算与 200ms 交互保护；接口与示例见 `src/view/ui/README.md`。
-- `src/view/ui/gallery.ts` 为组件画廊，`src/main.ts` 当前启动画廊演示；`tests/ui-kit.test.mjs` 覆盖令牌/对比度、组件布局与绘制、弹窗/提示条交互、安全区与连点去重。
+- `src/view/ui/gallery.ts` 为组件画廊（B-07 曾由 `src/main.ts` 启动未开放入口演示，B-09 起改为退出/确认预览；画廊仍可通过导出创建）；`tests/ui-kit.test.mjs` 覆盖令牌/对比度、组件布局与绘制、弹窗/提示条交互、安全区与连点去重。
 - 本地渲染截图与验收映射见 `evidence/b00/verification.md` 与 `evidence/b00/ui/`；`node scripts/render-ui-evidence.mjs` 可重新生成 SVG。真机/抖音开发者工具画面未验证，由后续页面工单与 E-09 承接。
 
 ## A-02 资源加载、图集、音频/振动与包体清单
@@ -75,6 +75,56 @@ npm.cmd run package:check
 - `src/assets/` 提供资源清单自检与目录（图集/49 个精灵切片/地图数据/音频事件）、资源加载器（缺失/长度/摘要/加载失败报错）、音频服务（music/sfx 双总线、首手势 BGM 门禁、并发/去重/优先级、前后台暂停恢复、失败一次性静音提示）与振动服务（分级/关闭静音/失败静默降级）；接口与示例见 `src/assets/README.md`。
 - `src/platform/douyin/resources.ts` 与 `src/platform/local/resources.ts` 分别提供抖音图片宿主适配与本地替身；`tests/resources.test.mjs` 覆盖资源同步/校验/缺失失败、抖音失败路径、音频/振动降级与包体预算。
 - `package:check` 现在校验资源清单字节/SHA-256、白名单与分类预算（代码 800,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000 字节，决策 A）及首包 4 MiB / 总包 20 MiB；验证记录见 `evidence/a02/verification.md`。抖音真机图片/音频/振动未验证，由 C-12/E-09 承接。
+
+## B-07 未开放占位页（SCR-15/16/17）
+
+- `src/view/pages/coming-soon.ts` 提供活动/商城/月卡三入口共用「即将开放」空态模板（标题栏返回 + 页面名 + 角标、图标 64、标题、说明、返回按钮）及 `openComingSoon(app, kind)`；文案按 D-04 统一「即将开放」，不摆假商品/价格/未定权益，不接购买/支付/奖励/掉落。
+- `src/view/pages/coming-soon-demo.ts` 提供三入口 → 空态页 → 标题栏返回/返回按钮/系统返回的演示根页，`__comingSoonApp__`/`__gameAutomation__` 暴露状态；`src/main.ts` 自 B-09 起改启动退出/确认预览（B-09 临时入口，B-02 接入时替换），该演示仍通过 `bootComingSoonDemoApp` 保留，B-02 直接复用 `openComingSoon`。
+- `tests/coming-soon.test.mjs` 覆盖三屏文案、布局/安全区/大字偏好、渲染文本、命中区、三入口跳转与三种返回路径、模块解耦；接口说明见 `src/view/pages/README.md`，本地渲染证据见 `evidence/b07/verification.md` 与 `evidence/b07/ui/`。真机/抖音开发者工具画面未验证，由 E-09 承接。
+
+## B-03 图鉴装备页（SCR-03a/03b）
+
+- `src/core/dex/index.ts` 提供冻结配置驱动的图鉴目录、三态（未解锁/可解锁/已拥有）、碎片进度与保留、武将/装备两 tab 计数、只读详情与纯函数解锁；解锁门槛直接读取 `drops_unlocks` 并校验缺失/重复，装备归属/槽位与「允许留空」来自配置。
+- `src/view/pages/dex.ts` 实现 SCR-03：顶栏 88「图鉴」+「收集 n/N」、武将/装备两 tab（带计数）、提示行、4 列 3:4 网格（170.5×227.33）、可解锁静态朱红 3px 描边+柔光+「可解锁」角标+「点击解锁」胶囊（不放大）、已拥有墨绿标、未解锁虚线剪影+碎片 n/N、空态 64 图标+「暂无可收集项」+「前往阵容」、底部全局三导航常驻；点可解锁格先二次确认再解锁并提示「已加入可用列表」，不自动替换阵容/装备；未解锁/已拥有详情为只读，已拥有可「前往阵容」；`openDexPage(app, options)` 接入存档、toast 与返回。
+- 解锁只追加 `save.unlocked` 对应列表并保留碎片/多余碎片，`save.loadout` 不变；不实现掉落逻辑、不显示概率/权重、不提供丢弃碎片入口。
+- 本地验证：`node --test tests/dex.test.mjs`（12 项）、`npm test`（213/213）；本地渲染证据 `evidence/b03/ui/*` 与 `evidence/b03/verification.md`。抖音开发者工具/真机画面由 E-09 承接。
+
+## B-04 阵容与装配页（SCR-02）+ 阵法详情（OVL-07）
+
+- `src/core/loadout/index.ts` 提供冻结配置驱动的阵容目录、局前校验（未选将/重复/未解锁/装备槽位不符/跨将/未解锁装备/同件共用，可留空合法）、槽位替换交换、上下阵、装备装配守卫、列表行模型、阵法加成文案与三阵法 axial 槽位视图（敌方镜像 `(-dq,-dr)`，复用 C-01 `mirrorSlotOffset`）。
+- `src/view/pages/loadout.ts` 实现 SCR-02：标题栏返回 +「出战 N」、固定三出战槽（空位虚线高亮「空位 · 点此补入」）、全部/蜀/魏/吴/群单行筛选（热区 88）、108–116 高列表行（头像 84、将名、阵营、攻/防/兵、阵法块，装备折叠到长按详情）、未解锁剪影+碎片进度、缺项横幅与「回退默认」、底部「已选 N 名」+「保存并返回」、全局三导航；`openLoadoutPage(app, options)` 接入存档、toast 与返回。
+- `src/view/pages/formation-modal.ts` 实现 OVL-07a/b/c 三阵法详情弹窗（青龙偃月阵/蛇矛突阵/八卦阵）：按 `formation_slots` 的 `offset_q/offset_r` 绘制各自六边格，真实加成 28px，关闭 56 可视/88 热区，点空白或 ✕ 收起且不改阵容；不出现「示意/XXX/数值待定」。
+- 长按列表行打开详情：显示阵营/攻防兵/姓名配方/领阵阵法真实加成；武器/盔甲可装配或留空，禁用跨将/跨栏/同件共用；已选武将可「下阵」释放槽位与装备。
+- 保存写入 `saveStore.update(...loadout)`，重启后从 A/B 槽恢复；少于 3 将允许保存，不静默替换缺项阵容（显示缺项并可一键回退默认）。
+- 说明：冻结配置 `generals` 无阵营字段，`GENERAL_FACTION_DISPLAY` 仅为当前三将提供界面展示标签（蜀）；后续新增武将需在配置中补字段，不据此伪造未配置内容。
+- 本地验证：`node --test tests/loadout.test.mjs`（11 项）、`npm test`；本地渲染证据 `evidence/b04/ui/*` 与 `evidence/b04/verification.md`。抖音开发者工具/真机画面由 E-09 承接。
+## C-12 抖音平台能力接入与合规组件占位
+
+- 统一接口 `src/platform/types.ts` 新增 `profile.getUserProfile()`、`compliance.getRealNameStatus()` / `compliance.requestRealNameAuth()`、`lifecycle.onBack()`；`src/platform/douyin/index.ts` 接入 `tt.getUserInfo`（仅取 `nickName`/`avatarUrl`，丢弃其余字段与登录 code）、`tt.getUserInfo({ withRealNameAuthenticationInfo: true })` 查询实名状态、`tt.authenticateRealName` 拉起平台实名窗口、PC 端 `tt.onKeyDown` Escape 映射返回；`tt.*` 仍只存在于 `src/platform/douyin/`。官方依据核对日期 2026-12-19：`tt.getUserInfo`、`tt.authenticateRealName`、`tt.onKeyDown`（抖音开放平台小游戏 JS API 文档；详情支持版本/SDK 资格/当前 AppID 权限未在真机核实）。
+- `tt.login` 仅在适配层作为 `getUserInfo`/`authenticateRealName` 的平台前置调用，成功返回的 `code` 不保存、不上送、不写日志；骨架无服务端/账号体系。失败按 `cancelled` / `no_permission` / `unavailable` / `timeout` / `failed` 统一返回；`21103 user already verified` 视为已认证成功，`21101 user reject` → `no_permission`，`21102 no user tap action` → `cancelled`，`21000 no platform support` → `unavailable`。移动端系统返回键无专用监听 API，由 `app.back()` 与根页返回 `false` 交宿主；`onBack()` 在无 `tt.onKeyDown` 时返回 `unavailable` 并记录降级。
+- `src/platform/local/fake.ts` 补齐新能力与 `emitBack()`/`failNext`/`enqueue` 注入；本地替身默认资料成功，合规组件默认 `unavailable`（不伪造通过，需显式 `enqueue` 才能模拟平台成功）。
+- `src/core/platform-capabilities.ts` 提供 `createPlatformCapabilities`：头像昵称授权失败回退本地默认昵称/头像并记录 `PlatformDegradeRecord`（`profile` / `compliance` / `back` / `storage`）；存储写入失败按技术选型 §9 输出「存储空间不足，请清理后重试」或「进度暂不可保存，请重试」。音频/振动降级仍由 A-02 的 `AudioService`/`VibrationService` 状态记录。
+- `src/core/compliance/` 定义 SCR-18 口径常量与 `resolveAgeRatingPlaceholder()`：适龄默认占位「适龄提示 · 待发行合规确认（8+/12+ 复核）」，`level` 与 `iconAsset` 为空、不写死 8+、不伪造标准 CADPA 图标；仅当发行/合规（HuangWei 暂代）同时提供等级/文案/图标后才转 `provided`。**标准适龄图标资源与真实平台规则/接入参数仍待发行合规提供（待确认，非阻塞）**。
+- `src/view/pages/compliance.ts` 实现 SCR-18 `SCR18-P01` 平台托管占位帧：标题栏「实名认证 / 防沉迷」+ 返回、平台托管组件卡、固定说明「调用平台组件，本稿略」与不自绘身份表单/不采集证件/不写死时段声明、「调用平台组件 / 重试」与「返回」按钮；初始帧不自动弹出，仅在点击后调用平台组件；平台拒绝/取消/不可用/失败显示降级说明与重试、不伪造通过结果；仅平台返回成功时显示「平台组件已返回：实名认证成功」。B-01/B-08 可复用 `openCompliancePage` 与 `createPlatformCapabilities`。
+- 验证：`node --test tests/platform-c12.test.mjs`（8 项）、`npm.cmd run test:integration`（24/24）、`npm.cmd test`（170/170）、`typecheck`、`assets:check`、`config:check`、`build:douyin`、`package:check` 全部通过；本地渲染证据 `evidence/c12/ui/SCR-18-SCR18-P01.*`、`SCR-18-degraded.*`、`SCR-18-certified.*` 与 `evidence/c12/verification.md`。**抖音开发者工具/真机上的 `tt.getUserInfo`、`tt.authenticateRealName`、真实实名/防沉迷结果、移动端返回键与标准适龄图标未验证**，由 E-09/真机平台环境承接。
+## B-17 断线重连页（SCR-12，保留页、首版不验收）
+
+- `src/view/pages/reconnect.ts` 仅提供 SCR-12 静态页面/状态模板：SCR-12a 连接中（阻断遮罩+单张状态卡，卡内「重试/离开」）、SCR-12b 连接失败/等待态（「返回主界面（离局）」等）、SCR-12c 已恢复（突出「本轮已自动提交」+「继续对局/返回主界面」），并按 CSV 覆盖 `SCR12-R01`–`SCR12-R05` 五个状态行。
+- 按 U37/R14 标注「首版不可达（保留页面）」：`RECONNECT_FIRST_VERSION_REACHABLE = false`，不设入口，`src/main.ts` 与其它页面均不引用；不接网络、账号、匹配、超时恢复，不导入 `src/core/` 或平台实现。`openReconnectPage` 仅保留给真人版显式启用。
+- `tests/reconnect.test.mjs`（6 项）覆盖状态定义、布局/安全区/大字偏好/按钮 ≥88、渲染文案、命中区、动作回调与无入口/无联网静态检查；本地渲染证据见 `evidence/b17/verification.md` 与 `evidence/b17/ui/`。抖音开发者工具/真机画面与真人版恢复链路未验证，首版不纳入验收。
+
+## B-09 退出/离局确认（SCR-13）+ 通用二次确认（OVL-04）
+
+- `src/view/pages/confirm.ts` 提供可复用确认弹窗与 AI 局退出说明：SCR-13 `SCR13-E01`（「退出本局？」+「无奖励、不计战绩、掉局不掉碎片、不清养成；本轮操作不再结算」+「继续对局 / 退出并结算」，默认焦点在继续、危险描边、遮罩内实时倒计时胶囊）与 OVL-04 场景预置（`quit-game` 退出游戏、`cancel-match` 取消匹配、`restore-defaults` 恢复默认设置、`clear-save` 清除存档）及自定义 `createConfirmScene`。
+- 对外入口：`openConfirmScene(app, theme, sceneOrId, options)`、`openExitConfirm`（SCR-13，`remainingSeconds` 由调用方实时提供，打开弹层不暂停页面/倒计时）、`openQuitGameConfirm`、`openRestoreDefaultsConfirm`、`openClearSaveConfirm`；确认/取消/遮罩/系统返回均单次结算并关闭，`dismissible=false` 时遮罩/返回无效。仅回调，不实现退出、清档、恢复默认或离局结算业务状态。
+- **临时预览入口（回应“为什么还是未开放入口演示”）**：此前 `src/main.ts` 仍启动 B-07 `bootComingSoonDemoApp`，而 B-02 首页在阶段 7 尚未开始，所以抖音开发者工具只能看到旧演示页；现新增 `src/view/pages/confirm-demo.ts`（`bootConfirmDemoApp`/`createConfirmDemoApp`）并在 `src/main.ts` 启动：根页显示「B-09 退出/确认预览」+ 实时 15s 倒计时 + 5 个场景按钮（SCR-13 退出本局、OVL-04 退出游戏/取消匹配/恢复默认/清除存档），点按即打开对应弹层并展示结果，`__confirmDemoApp__` 暴露状态；B-02 落地时替换。
+- `tests/confirm.test.mjs`（9 项）覆盖场景文案与焦点规则、布局/安全区/大字偏好/按钮 ≥88、渲染与倒计时、交互单次结算、倒计时继续与 AppShell 复用、模块静态边界、预览入口启动与交互；本地渲染证据见 `evidence/b09/verification.md` 与 `evidence/b09/ui/`。抖音开发者工具/真机画面与业务状态接入由 B-02/B-05/C-09/C-10/E-09 承接。
+
+## C-07 科技系统
+
+- `src/core/tech/index.ts` 提供冻结配置驱动的 11 族 33 行科技配置读取与校验、第 3/6/9 轮三选一（1 通用 + 2 个不同非通用族，默认项为通用族）、暂选/预览/确认/关闭、提前锁定与超时默认原子提交、同族升阶替换、即时资源/名额/护盾/减伤效果、双方独立科技随机流与回放快照；接口与下游衔接见 `src/core/tech/README.md`。
+- `tests/tech.test.mjs`（18 项）覆盖配置校验、三选一与默认、暂选/关闭/确认、锁定/超时默认、升阶替换与净差、扩容/屯田位/产量/军费、城墙减伤与瓮城护盾、满阶移出池与随机流隔离；`npm.cmd test` 231/231 通过，`config:check`、`build:douyin`、`package:check` 通过。
+- 验证记录见 `evidence/c07/verification.md`。B-12 界面、C-09 状态机与 C-05 战斗伤害接入，以及抖音开发者工具/真机验证尚未执行。
 
 ## 产物边界
 
@@ -102,3 +152,4 @@ dist/meta/                    # 不进入游戏包
 ## 边界与未验证项
 
 - E-02 验证类型检查、构建、制品边界与包体检查；E-03 已记录模拟器 Canvas/触摸/风险探针，并由决策人确认真机测试成功。未提供的设备版本、逐项日志与真机性能样本仍标为 `未采集`，不据此推定 E-09 通过。
+

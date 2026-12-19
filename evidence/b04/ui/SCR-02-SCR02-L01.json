@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-111",
+  "screenId": "SCR-02",
+  "stateId": "SCR02-L01",
+  "expected": "固定出战行三将平等（头像+将名，无站位字/出战角标）；阵营筛选单行；列表行头像84/将名/阵营/攻防兵/阵法；底部已选3名+保存并返回；底部全局导航常驻",
+  "steps": [
+    "node scripts/render-b04-evidence.mjs（本地替身启动 SCR-02 并执行对应交互）",
+    "Edge 无头模式将 evidence/b04/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "固定出战行显示关羽/张飞/诸葛亮三个平等槽位；筛选栏全部/蜀/魏/吴/群单行（热区88）；三行列表含头像84、将名、阵营、攻防兵、阵法块与「点击展开阵法 ⓘ」；底部「已选 3 名武将」+「保存并返回」+阵容/对局/图鉴三导航；未显示粮耗/等级/站位字/出战角标。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-04）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b04/ui/SCR-02-SCR02-L01.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。"
+}

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#182B31" fill-opacity="0.55"/>
+<rect x="86" y="481" width="578" height="372" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="80" y="487" width="590" height="360" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="86" cy="487" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="664" cy="487" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="86" cy="847" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="664" cy="847" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="86" y="481" width="578" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="86" y="851" width="578" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="80" y="487" width="2" height="360" fill="#8A7355" fill-opacity="1"/>
+<rect x="668" y="487" width="2" height="360" fill="#8A7355" fill-opacity="1"/>
+<path d="M 81 487 A 5 5 0 0 1 86 482" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 664 482 A 5 5 0 0 1 669 487" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 669 847 A 5 5 0 0 1 664 852" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 86 852 A 5 5 0 0 1 81 847" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="513" font-size="42" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">清除存档？</text>
+<text x="375" y="588" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">将清除局外进度、碎片、战绩、教学进度</text>
+<text x="375" y="627" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">与首胜标记，并重建默认档案；此操作不</text>
+<text x="375" y="666" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">可恢复。</text>
+<rect x="116" y="733" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112" y="737" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="116" cy="737" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128" y="733" width="223" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="733" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="737" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="363" cy="737" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112" y="749" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128" y="749" width="223" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="749" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="116" y="805" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112" y="805" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="116" cy="817" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128" y="805" width="223" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="805" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="805" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="363" cy="817" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="116" y="733" width="247" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="116" y="819" width="247" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="112" y="737" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="365" y="737" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 113 737 A 3 3 0 0 1 116 734" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 363 734 A 3 3 0 0 1 366 737" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 366 817 A 3 3 0 0 1 363 820" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 116 820 A 3 3 0 0 1 113 817" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<rect x="112" y="726" width="255" height="2" fill="#182B31" fill-opacity="0.45"/>
+<rect x="112" y="826" width="255" height="2" fill="#182B31" fill-opacity="0.45"/>
+<rect x="105" y="733" width="2" height="88" fill="#182B31" fill-opacity="0.45"/>
+<rect x="372" y="733" width="2" height="88" fill="#182B31" fill-opacity="0.45"/>
+<path d="M 106 733 A 6 6 0 0 1 112 727" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<path d="M 367 727 A 6 6 0 0 1 373 733" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<path d="M 373 821 A 6 6 0 0 1 367 827" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<path d="M 112 827 A 6 6 0 0 1 106 821" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<rect x="116" y="731" width="247" height="3" fill="#182B31" fill-opacity="1"/>
+<rect x="116" y="820" width="247" height="3" fill="#182B31" fill-opacity="1"/>
+<rect x="110" y="737" width="3" height="80" fill="#182B31" fill-opacity="1"/>
+<rect x="366" y="737" width="3" height="80" fill="#182B31" fill-opacity="1"/>
+<path d="M 111.5 737 A 4.5 4.5 0 0 1 116 732.5" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<path d="M 363 732.5 A 4.5 4.5 0 0 1 367.5 737" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<path d="M 367.5 817 A 4.5 4.5 0 0 1 363 821.5" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<path d="M 116 821.5 A 4.5 4.5 0 0 1 111.5 817" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<text x="239.5" y="777" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">取消</text>
+<rect x="387" y="733" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="383" y="737" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="387" cy="737" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="399" y="733" width="223" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="733" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="737" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="634" cy="737" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="383" y="749" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="399" y="749" width="223" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="749" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="387" y="805" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="383" y="805" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="387" cy="817" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="399" y="805" width="223" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="805" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="805" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="634" cy="817" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="387" y="733" width="247" height="2" fill="#8E2F27" fill-opacity="1"/>
+<rect x="387" y="819" width="247" height="2" fill="#8E2F27" fill-opacity="1"/>
+<rect x="383" y="737" width="2" height="80" fill="#8E2F27" fill-opacity="1"/>
+<rect x="636" y="737" width="2" height="80" fill="#8E2F27" fill-opacity="1"/>
+<path d="M 384 737 A 3 3 0 0 1 387 734" fill="none" stroke="#8E2F27" stroke-width="2" stroke-opacity="1"/>
+<path d="M 634 734 A 3 3 0 0 1 637 737" fill="none" stroke="#8E2F27" stroke-width="2" stroke-opacity="1"/>
+<path d="M 637 817 A 3 3 0 0 1 634 820" fill="none" stroke="#8E2F27" stroke-width="2" stroke-opacity="1"/>
+<path d="M 387 820 A 3 3 0 0 1 384 817" fill="none" stroke="#8E2F27" stroke-width="2" stroke-opacity="1"/>
+<text x="510.5" y="777" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#8E2F27" fill-opacity="1">清除存档</text>
+</svg>

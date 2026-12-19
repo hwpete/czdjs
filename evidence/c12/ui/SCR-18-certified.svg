@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="0" width="750" height="88" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="87" width="750" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="32" y="20" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="24" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="32" cy="24" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="44" y="20" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="20" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="24" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="72" cy="24" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="36" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="44" y="36" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="36" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="52" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="52" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="32" cy="64" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="44" y="52" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="52" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="52" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="72" cy="64" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="20" width="40" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="32" y="66" width="40" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="28" y="24" width="2" height="40" fill="#8A7355" fill-opacity="1"/>
+<rect x="74" y="24" width="2" height="40" fill="#8A7355" fill-opacity="1"/>
+<path d="M 29 24 A 3 3 0 0 1 32 21" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 72 21 A 3 3 0 0 1 75 24" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 75 64 A 3 3 0 0 1 72 67" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 32 67 A 3 3 0 0 1 29 64" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="52" y="44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">‹</text>
+<text x="323" y="44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">实名认证 / 防沉迷</text>
+<rect x="59" y="439" width="632" height="545" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="55" y="443" width="640" height="537" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="59" cy="443" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="691" cy="443" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="59" cy="980" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="691" cy="980" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="59" y="439" width="632" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="59" y="982" width="632" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="55" y="443" width="2" height="537" fill="#8A7355" fill-opacity="1"/>
+<rect x="693" y="443" width="2" height="537" fill="#8A7355" fill-opacity="1"/>
+<path d="M 56 443 A 3 3 0 0 1 59 440" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 691 440 A 3 3 0 0 1 694 443" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 694 980 A 3 3 0 0 1 691 983" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 59 983 A 3 3 0 0 1 56 980" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<rect x="109" y="471" width="116" height="44" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="109" cy="493" r="22" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="225" cy="493" r="22" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="109" cy="493" r="22" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="225" cy="493" r="22" fill="#DEC6A6" fill-opacity="1"/>
+<rect x="109" y="471" width="116" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="109" y="514" width="116" height="1" fill="#8A7355" fill-opacity="1"/>
+<path d="M 87.5 493 A 21.5 21.5 0 0 1 109 471.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 225 471.5 A 21.5 21.5 0 0 1 246.5 493" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 246.5 493 A 21.5 21.5 0 0 1 225 514.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 109 514.5 A 21.5 21.5 0 0 1 87.5 493" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<text x="167" y="493" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">平台托管组件</text>
+<text x="87" y="531" font-size="42" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">实名认证 / 防沉迷</text>
+<text x="87" y="589" font-size="34" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">调用平台组件，本稿略</text>
+<text x="87" y="639" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">不自绘身份表单、不采集证件信息；未成年人时段/时长/宵</text>
+<text x="87" y="670" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">禁按平台实时规则执行，不写死时段。</text>
+<text x="87" y="721" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F6B4F" fill-opacity="1">平台组件已返回：实名认证成功</text>
+<text x="87" y="772" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">平台规则、资质与接入参数由发行/合规（HuangWei 暂代）提供</text>
+<text x="87" y="800" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">；真实结果以平台环境为准。</text>
+<rect x="199" y="856" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="195" y="860" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="199" cy="860" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="211" y="856" width="328" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="539" y="856" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="539" y="860" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="551" cy="860" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="195" y="872" width="16" height="64" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="211" y="872" width="328" height="64" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="539" y="872" width="16" height="64" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="199" y="936" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="195" y="936" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="199" cy="948" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="211" y="936" width="328" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="539" y="936" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="539" y="936" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="551" cy="948" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="199" y="856" width="352" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="199" y="950" width="352" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="195" y="860" width="2" height="88" fill="#8A7355" fill-opacity="1"/>
+<rect x="553" y="860" width="2" height="88" fill="#8A7355" fill-opacity="1"/>
+<path d="M 196 860 A 3 3 0 0 1 199 857" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 551 857 A 3 3 0 0 1 554 860" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 554 948 A 3 3 0 0 1 551 951" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 199 951 A 3 3 0 0 1 196 948" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="904" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">返回</text>
+</svg>

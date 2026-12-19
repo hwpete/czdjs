@@ -451,6 +451,140 @@ const COVERED = Object.freeze({
     evidence_path: "evidence/c04/verification.md",
     notes: "C-04 预校验配置掉落权重 0–1、drop_bonus_chance=0.30、归一化比例一致；实际掉落发放在 C-10 接入",
   },
+  "TC-OCC-01": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 同格竞争按 order_key 仅高优先级预留成功，低优先级等待/改道，不叠放",
+  },
+  "TC-OCC-02": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 快照占位禁止同 tick 交换位置/相向穿越，双方等待",
+  },
+  "TC-OCC-03": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 每 tick 仅 1 格且不可进入占用/预留格，无穿行；只能侧移或等待",
+  },
+  "TC-OCC-04": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 planTick 阶段旧格仍占用、新格为预留；commitTick 后切换占用并清预留",
+  },
+  "TC-OCC-05": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 deadUnitIds 当 tick 释放占格；cancelReservation 立即释放预留且单位等待",
+  },
+  "TC-OCC-06": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 岩岸/墙/门格不进流场与 A*；内入场格仅可出发不参与中途穿行；阵位不额外阻挡",
+  },
+  "TC-AV-01": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 同格竞争按 (confirm_seq, unit_id) 升序预留",
+  },
+  "TC-AV-02": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 异常同 order_key 按目标距离→坐标(row,q)→unit_id 稳定破平",
+  },
+  "TC-AV-03": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 前向被挡按 ((q+r)%2+2)%2 先右/先左选择前斜候选，不后退",
+  },
+  "TC-AV-04": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 纯侧移后下一 tick 优先回前向，禁止立即反向侧移抖动",
+  },
+  "TC-AV-05": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 连续被挡累计 stuck_ticks≥3 解锁非后退横向绕行；仍无路继续等待且进度封顶 1000",
+  },
+  "TC-AV-06": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 连锁争同一格按优先级顺序预留，失败者等待/重算；不重叠不互换",
+  },
+  "TC-AV-08": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 前向候选仅己方 (q,r-1)/(q+1,r-1)、敌方 (q,r+1)/(q-1,r+1)，距离均 1",
+  },
+  "TC-PATH-01": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 每阵营共享缓存流场；1 与 20 单位首 tick 均仅构建 1 次，流场表大小与单位数无关",
+  },
+  "TC-PATH-02": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 局部目标 A* 每 tick 上限 8 条，按 order_key 顺序/游标轮转服务",
+  },
+  "TC-PATH-03": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 流场周期每 10 tick 重建、目标变化立即重建；A* 在目标变化/卡住阈值后重算",
+  },
+  "TC-PATH-04": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 35/40/45/70 px/s→112/128/144/224 milli-hex/tick；累计 1000 落 1 格，余数保留，单 tick 不落 2 格，全整数",
+  },
+  "TC-PATH-05": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 障碍前方保持流场主方向，受阻后确定性按奇偶侧移、不左右抖动",
+  },
+  "TC-PATH-06": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 双引擎同输入/同脚本 12 tick 的移动摘要、流场距离、A* 路径与统计完全一致（模块不消耗 RNG）",
+  },
+  "TC-PATH-07": {
+    test_files: "tests/movement.test.mjs",
+    evidence_path: "evidence/c03/verification.md",
+    notes: "C-03 流场目标为敌方墙前可攻击开放格（每方 19 格），排除门格/墙体/内入场格/出生格与岩岸",
+  },
+  "TC-META-01": {
+    status: "部分覆盖",
+    test_files: "tests/dex.test.mjs",
+    evidence_path: "evidence/b03/verification.md",
+    notes: "图鉴部分已本地覆盖：武将+装备两 tab、碎片进度 n/N、三态与解锁门槛来自 drops_unlocks、装备归属/槽位与允许留空；资料页 4 兵种/3 阵法/地图信息/科技族数值由后续资料页与 B-02 承接",
+  },
+  "TC-META-02": {
+    test_files: "tests/dex.test.mjs",
+    evidence_path: "evidence/b03/verification.md",
+    notes: "B-03 校验张飞盔甲、诸葛亮武器槽为「允许留空」，详情不标记为缺失",
+  },
+  "TC-META-03": {
+    status: "待实现",
+    test_files: "tests/dex.test.mjs",
+    evidence_path: "evidence/b03/verification.md",
+    notes: "连续解锁按门槛排队/逐条确认或跳过属于结算奖励流（C-10/B-15）；本单仅提供单对象解锁确认与可解锁清单",
+  },
+  "TC-PRE-01": {
+    status: "部分覆盖",
+    test_files: "tests/loadout.test.mjs",
+    evidence_path: "evidence/b04/verification.md",
+    notes: "校验/缺项提示/一键回退默认已本地覆盖；主界面开局入口拦截由 B-02 承接",
+  },
+  "TC-PRE-02": {
+    status: "待实现",
+    test_files: "tests/loadout.test.mjs",
+    evidence_path: "evidence/b04/verification.md",
+    notes: "单套预设保存/重启沿用已由 tests/loadout.test.mjs 覆盖；多带武将姓名池提示由 B-02 承接",
+  },
+  "TC-TECH-01": {
+    test_files: "tests/tech.test.mjs",
+    evidence_path: "evidence/c07/verification.md",
+    notes: "C-07 提前锁定/超时同一原子事务取暂选（无则默认通用项）并立即生效；已确认科技不重复应用；科技不占金币（本地单测，C-09 状态机/UI 联动待后续）",
+  },
 });
 
 const ALLOWED_STATUS = new Set([

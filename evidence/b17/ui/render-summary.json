@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "retained": true,
+  "firstVersionReachable": false,
+  "scenarios": [
+    {
+      "file": "SCR-12a-SCR12-R01",
+      "stateId": "SCR12-R01",
+      "frameId": "SCR-12a"
+    },
+    {
+      "file": "SCR-12c-SCR12-R02",
+      "stateId": "SCR12-R02",
+      "frameId": "SCR-12c"
+    },
+    {
+      "file": "SCR-12c-SCR12-R03",
+      "stateId": "SCR12-R03",
+      "frameId": "SCR-12c"
+    },
+    {
+      "file": "SCR-12c-SCR12-R04",
+      "stateId": "SCR12-R04",
+      "frameId": "SCR-12c"
+    },
+    {
+      "file": "SCR-12b-SCR12-R05",
+      "stateId": "SCR12-R05",
+      "frameId": "SCR-12b"
+    }
+  ]
+}

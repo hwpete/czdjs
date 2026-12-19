@@ -1,11 +1,11 @@
 case_id,source,source_ref,type,summary,owner_ticket,owner_task,related_tasks,automation,test_files,evidence_path,status,notes
-TC-AV-01,验收用例 v2.0.1,§B,N,"`order_key=(confirm_seq,unit_id)` 小者优先",JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-AV-02,验收用例 v2.0.1,§B,E,"按目标距离→坐标(row,q)→unit_id 稳定破平",JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-AV-03,验收用例 v2.0.1,§B,N,按 `((q+r)%2+2)%2` 先右/先左侧移，不后退,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-AV-04,验收用例 v2.0.1,§B,E,尝试回目标方向，禁止立即反向抖动,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-AV-05,验收用例 v2.0.1,§B,E,允许非后退的横向绕行；仍无路则等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-AV-06,验收用例 v2.0.1,§B,E,按优先级顺序预留；失败者重算一次；不重叠/不互换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-AV-08,验收用例 v2.0.1,§B,N,"己方只取 `(q,r-1)`、`(q+1,r-1)`，敌方只取 `(q,r+1)`、`(q-1,r+1)`；四个候选与当前格距离均为 1；不得出现 `(q-1,r-1)`/`(q+1,r+1)`",JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
+TC-AV-01,验收用例 v2.0.1,§B,N,"`order_key=(confirm_seq,unit_id)` 小者优先",JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,"C-03 同格竞争按 (confirm_seq, unit_id) 升序预留"
+TC-AV-02,验收用例 v2.0.1,§B,E,"按目标距离→坐标(row,q)→unit_id 稳定破平",JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,"C-03 异常同 order_key 按目标距离→坐标(row,q)→unit_id 稳定破平"
+TC-AV-03,验收用例 v2.0.1,§B,N,按 `((q+r)%2+2)%2` 先右/先左侧移，不后退,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 前向被挡按 ((q+r)%2+2)%2 先右/先左选择前斜候选，不后退
+TC-AV-04,验收用例 v2.0.1,§B,E,尝试回目标方向，禁止立即反向抖动,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 纯侧移后下一 tick 优先回前向，禁止立即反向侧移抖动
+TC-AV-05,验收用例 v2.0.1,§B,E,允许非后退的横向绕行；仍无路则等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 连续被挡累计 stuck_ticks≥3 解锁非后退横向绕行；仍无路继续等待且进度封顶 1000
+TC-AV-06,验收用例 v2.0.1,§B,E,按优先级顺序预留；失败者重算一次；不重叠/不互换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 连锁争同一格按优先级顺序预留，失败者等待/重算；不重叠不互换
+TC-AV-08,验收用例 v2.0.1,§B,N,"己方只取 `(q,r-1)`、`(q+1,r-1)`，敌方只取 `(q,r+1)`、`(q-1,r+1)`；四个候选与当前格距离均为 1；不得出现 `(q-1,r-1)`/`(q+1,r+1)`",JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,"C-03 前向候选仅己方 (q,r-1)/(q+1,r-1)、敌方 (q,r+1)/(q-1,r+1)，距离均 1"
 TC-BAR-01,验收用例 v2.0.1,§G,N,只有兵营一个持字区，兵营区 12 格全部可用；无候选区、无库存面板/格、无存字/取字入口,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 兵营固定 12 格全可用、唯一持字区，无候选区/库存/存字取字字段
 TC-BAR-02,验收用例 v2.0.1,§G,N,不自动补字；上轮未用字仍在原槽,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 回合推进不补字，上轮未用字仍在原槽
 TC-BAR-03,验收用例 v2.0.1,§G,N,扣 4 金，随机出 1 张字牌进空槽；兵营满时失败且不扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 征兵扣 4 金抽 1 张入空槽；12 格满失败不扣金、不消耗随机
@@ -53,27 +53,27 @@ TC-MAP-06,验收用例 v2.0.1,§A,E,"己方 (9,29)(10,28)+内(9,27)；敌方 (10
 TC-MAP-07,验收用例 v2.0.1,§A,E,行列范围外视为非格；A*/流场均视为 blocked,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,C-02 校验行列外与非整数坐标返回非格且 isBlocked=true，BFS 不越界
 TC-MAP-08,验收用例 v2.0.1,§A,E,战线岩岸后 320 可通行 hex；100/120 单位不拦截部署/入场/模拟,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,部分覆盖,C-02 覆盖地图侧：战线 320 可通行、100/120 单位可占部署/战线格且不阻断内入场格与连通性；实际移动/模拟整合由 C-03/C-05 承接
 TC-MAP-09,验收用例 v2.0.1,§A,N,600−80墙−80岩岸=440 可通行；战线 320；100/320=31.25%、120/320=37.5%,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,C-02 校验 600−80墙−80岩岸=440 可通行、战线 320、100/320=31.25%、120/320=37.5%
-TC-META-01,验收用例 v2.0.1,§J,N,图鉴保留武将+装备两类：各类碎片进度（X/N）、解锁状态与三态（未解锁/可解锁/已拥有）、装备归属与「允许留空」；资料页展示 4 兵种、3 阵法、地图信息（标注无地形效果）、科技族数值,JYKJ-65,B-03,B-04;C-10,node:test,,evidence/b03/verification.md,待实现,
-TC-META-02,验收用例 v2.0.1,§J,E,张飞无甲、诸葛亮无武器显示为允许留空，不视为缺失,JYKJ-65,B-03,B-04;C-10,node:test,,evidence/b03/verification.md,待实现,
-TC-META-03,验收用例 v2.0.1,§J,N,按门槛顺序排队展示，可逐条确认或跳过，不阻塞返回,JYKJ-65,B-03,B-04;C-10,node:test,,evidence/b03/verification.md,待实现,
-TC-OCC-01,验收用例 v2.0.1,§B,N,仅优先级高者进入；另一单位等待/改道，不叠放,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-OCC-02,验收用例 v2.0.1,§B,E,禁止交换位置；至少一方等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-OCC-03,验收用例 v2.0.1,§B,E,不可穿行；必须绕行或等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-OCC-04,验收用例 v2.0.1,§B,N,到达前仍占旧 hex；新 hex 为预留；到达后切换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-OCC-05,验收用例 v2.0.1,§B,E,阵亡当 tick 释放；取消立即释放预留,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-OCC-06,验收用例 v2.0.1,§B,E,岩岸与墙占格不可走；阵位不额外阻挡；门格不可进入，内入场格只接收本轮入场、不参与中途穿行,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
+TC-META-01,验收用例 v2.0.1,§J,N,图鉴保留武将+装备两类：各类碎片进度（X/N）、解锁状态与三态（未解锁/可解锁/已拥有）、装备归属与「允许留空」；资料页展示 4 兵种、3 阵法、地图信息（标注无地形效果）、科技族数值,JYKJ-65,B-03,B-04;C-10,node:test,tests/dex.test.mjs,evidence/b03/verification.md,部分覆盖,图鉴部分已本地覆盖：武将+装备两 tab、碎片进度 n/N、三态与解锁门槛来自 drops_unlocks、装备归属/槽位与允许留空；资料页 4 兵种/3 阵法/地图信息/科技族数值由后续资料页与 B-02 承接
+TC-META-02,验收用例 v2.0.1,§J,E,张飞无甲、诸葛亮无武器显示为允许留空，不视为缺失,JYKJ-65,B-03,B-04;C-10,node:test,tests/dex.test.mjs,evidence/b03/verification.md,已覆盖（本地单测）,B-03 校验张飞盔甲、诸葛亮武器槽为「允许留空」，详情不标记为缺失
+TC-META-03,验收用例 v2.0.1,§J,N,按门槛顺序排队展示，可逐条确认或跳过，不阻塞返回,JYKJ-65,B-03,B-04;C-10,node:test,tests/dex.test.mjs,evidence/b03/verification.md,待实现,连续解锁按门槛排队/逐条确认或跳过属于结算奖励流（C-10/B-15）；本单仅提供单对象解锁确认与可解锁清单
+TC-OCC-01,验收用例 v2.0.1,§B,N,仅优先级高者进入；另一单位等待/改道，不叠放,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 同格竞争按 order_key 仅高优先级预留成功，低优先级等待/改道，不叠放
+TC-OCC-02,验收用例 v2.0.1,§B,E,禁止交换位置；至少一方等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 快照占位禁止同 tick 交换位置/相向穿越，双方等待
+TC-OCC-03,验收用例 v2.0.1,§B,E,不可穿行；必须绕行或等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 每 tick 仅 1 格且不可进入占用/预留格，无穿行；只能侧移或等待
+TC-OCC-04,验收用例 v2.0.1,§B,N,到达前仍占旧 hex；新 hex 为预留；到达后切换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 planTick 阶段旧格仍占用、新格为预留；commitTick 后切换占用并清预留
+TC-OCC-05,验收用例 v2.0.1,§B,E,阵亡当 tick 释放；取消立即释放预留,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 deadUnitIds 当 tick 释放占格；cancelReservation 立即释放预留且单位等待
+TC-OCC-06,验收用例 v2.0.1,§B,E,岩岸与墙占格不可走；阵位不额外阻挡；门格不可进入，内入场格只接收本轮入场、不参与中途穿行,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 岩岸/墙/门格不进流场与 A*；内入场格仅可出发不参与中途穿行；阵位不额外阻挡
 TC-ORD-01,验收用例 v2.0.1,§F,N,双方 `confirm_seq` 相同时按全局唯一 `unit_id` 排序；不使用阵营序；回放同序复现,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
 TC-ORD-02,验收用例 v2.0.1,§F,E,2 门格纯视觉；每 tick 每方只能从内入场格放行 1 个单位,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-PATH-01,验收用例 v2.0.1,§C,N,共享一张流场；单位数增加不线性增加寻路成本,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PATH-02,验收用例 v2.0.1,§C,E,启用 A* 后备；每 tick ≤8 条，按 order_key 轮流,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PATH-03,验收用例 v2.0.1,§C,N,流场在 10 tick 内重建；A* 在目标变化/卡住时重算,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PATH-04,验收用例 v2.0.1,§C,N,35→112、40→128、45→144、70→224 milli-hex/tick（26 仅历史值，不再作为默认）；累计 1000 移动 1 hex；单 tick 不落 2 格；无浮点漂移,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PATH-05,验收用例 v2.0.1,§C,E,先保持流场主方向，受阻后确定性侧移；不左右抖动,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PATH-06,验收用例 v2.0.1,§C,E,同一 seed/orders 下流场重建与移动路径一致,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PATH-07,验收用例 v2.0.1,§C,N,指向敌方墙前可攻击墙的开放格；排除门格、墙体、内入场格、出生格,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
+TC-PATH-01,验收用例 v2.0.1,§C,N,共享一张流场；单位数增加不线性增加寻路成本,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 每阵营共享缓存流场；1 与 20 单位首 tick 均仅构建 1 次，流场表大小与单位数无关
+TC-PATH-02,验收用例 v2.0.1,§C,E,启用 A* 后备；每 tick ≤8 条，按 order_key 轮流,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 局部目标 A* 每 tick 上限 8 条，按 order_key 顺序/游标轮转服务
+TC-PATH-03,验收用例 v2.0.1,§C,N,流场在 10 tick 内重建；A* 在目标变化/卡住时重算,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 流场周期每 10 tick 重建、目标变化立即重建；A* 在目标变化/卡住阈值后重算
+TC-PATH-04,验收用例 v2.0.1,§C,N,35→112、40→128、45→144、70→224 milli-hex/tick（26 仅历史值，不再作为默认）；累计 1000 移动 1 hex；单 tick 不落 2 格；无浮点漂移,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 35/40/45/70 px/s→112/128/144/224 milli-hex/tick；累计 1000 落 1 格，余数保留，单 tick 不落 2 格，全整数
+TC-PATH-05,验收用例 v2.0.1,§C,E,先保持流场主方向，受阻后确定性侧移；不左右抖动,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 障碍前方保持流场主方向，受阻后确定性按奇偶侧移、不左右抖动
+TC-PATH-06,验收用例 v2.0.1,§C,E,同一 seed/orders 下流场重建与移动路径一致,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 双引擎同输入/同脚本 12 tick 的移动摘要、流场距离、A* 路径与统计完全一致（模块不消耗 RNG）
+TC-PATH-07,验收用例 v2.0.1,§C,N,指向敌方墙前可攻击墙的开放格；排除门格、墙体、内入场格、出生格,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 流场目标为敌方墙前可攻击开放格（每方 19 格），排除门格/墙体/内入场格/出生格与岩岸
 TC-PITY-01,验收用例 v2.0.1,§G,N,每将连续未出姓名抽数达 K=6 后，下一次征兵抽字直接触发保底，必出该将仍未持有的高分字并强制本次为姓名；未触发抽字仍 16/8/4；多将同时命中按配置顺序,JYKJ-58,C-04,C-02;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 K=6 后下一次征兵直接触发保底，必出该将缺失高分字、不消耗常规抽样；多将按已选顺序
-TC-PRE-01,验收用例 v2.0.1,§J,E,未选将、未解锁、装备不匹配、同件重复、沿用阵容缺项均阻止开局并逐项提示；一键回退默认可用,JYKJ-64,B-04,B-02;C-01,node:test,,evidence/b04/verification.md,待实现,
-TC-PRE-02,验收用例 v2.0.1,§J,N,单套保存/沿用/临时修改互不污染；多带武将扩大姓名池提示可见,JYKJ-64,B-04,B-02;C-01,node:test,,evidence/b04/verification.md,待实现,
+TC-PRE-01,验收用例 v2.0.1,§J,E,未选将、未解锁、装备不匹配、同件重复、沿用阵容缺项均阻止开局并逐项提示；一键回退默认可用,JYKJ-64,B-04,B-02;C-01,node:test,tests/loadout.test.mjs,evidence/b04/verification.md,部分覆盖,校验/缺项提示/一键回退默认已本地覆盖；主界面开局入口拦截由 B-02 承接
+TC-PRE-02,验收用例 v2.0.1,§J,N,单套保存/沿用/临时修改互不污染；多带武将扩大姓名池提示可见,JYKJ-64,B-04,B-02;C-01,node:test,tests/loadout.test.mjs,evidence/b04/verification.md,待实现,单套预设保存/重启沿用已由 tests/loadout.test.mjs 覆盖；多带武将姓名池提示由 B-02 承接
 TC-RES-01,验收用例 v2.0.1,§J,N,失败至少一条公开信息可解释的原因；奖励区显示碎片/池空/首胜/距解锁差距,JYKJ-84,B-15,B-03;C-10;C-11,node:test,,evidence/b15/verification.md,待实现,
 TC-RES-02,验收用例 v2.0.1,§J,N,仅结算出现；沿用合法阵容/装备；主动退出显示无奖励不计战绩,JYKJ-84,B-15,B-03;C-10;C-11,node:test,,evidence/b15/verification.md,待实现,
 TC-SAVE-01,验收用例 v2.0.1,§I,N,创建默认档案：关羽解锁、默认阵容、默认设置、无战绩、无碎片、首胜标记为空,JYKJ-51,E-08,C-10;C-11;E-07,node:test,tests/save.test.mjs,evidence/e08/verification.md,已覆盖（本地单测）,E-08 默认档案首次落盘与重载；UI 展示由 B-01/B-02 后续承接
@@ -94,7 +94,7 @@ TC-SCT-09,验收用例 v2.0.1,§F,N,各并列一条下一步建议；不泄露�
 TC-SCT-10,验收用例 v2.0.1,§F,E,§6 成阵判定、取消排位、补位与散阵触发在无散兵补足参与时与旧基线一致,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-SHLD-01,验收用例 v2.0.1,§D,N,`wall_shield_add` 500/1000/1800；升级仅补档位差（剩余 120 升二阶→620）；跨轮保留、无自动恢复,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
 TC-SHLD-02,验收用例 v2.0.1,§D,E,护盾先承伤、溢出扣墙血；不计入墙血比例；不吸收单位伤害,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TECH-01,验收用例 v2.0.1,§H,N,未确认科技时点锁定：暂选（无则默认项）与已确认操作同一事务提交，当轮立即生效；已确认科技不重复应用,JYKJ-62,C-07,C-04;C-09,node:test,,evidence/c07/verification.md,待实现,
+TC-TECH-01,验收用例 v2.0.1,§H,N,未确认科技时点锁定：暂选（无则默认项）与已确认操作同一事务提交，当轮立即生效；已确认科技不重复应用,JYKJ-62,C-07,C-04;C-09,node:test,tests/tech.test.mjs,evidence/c07/verification.md,已覆盖（本地单测）,C-07 提前锁定/超时同一原子事务取暂选（无则默认通用项）并立即生效；已确认科技不重复应用；科技不占金币（本地单测，C-09 状态机/UI 联动待后续）
 TC-TGT-01,验收用例 v2.0.1,§D,N,最近→更靠前→低 HP→order_key,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
 TC-TGT-02,验收用例 v2.0.1,§D,N,仅六邻接（距离 1）可打,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
 TC-TGT-03,验收用例 v2.0.1,§D,N,`range_value` 按 hex 距离判定,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,

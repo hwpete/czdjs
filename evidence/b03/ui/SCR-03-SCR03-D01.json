@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-113",
+  "screenId": "SCR-03",
+  "stateId": "SCR03-D01",
+  "expected": "未解锁＝虚线格+剪影字+碎片进度 n/N+底部「未解锁」；点格仅查看详情，不解锁、不改变阵容/装备",
+  "steps": [
+    "node scripts/render-b03-evidence.mjs（本地替身启动 SCR-03 并执行对应交互）",
+    "Edge 无头模式将 evidence/b03/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "点未解锁诸葛亮打开只读详情：标题「诸葛亮」+「未解锁」胶囊；显示碎片进度 2/5、姓名配方 诸 葛 亮、对应阵法 八卦阵、武器 允许留空、盔甲 八卦袍（生命上限 +10%）；状态提示「还需 3 片碎片解锁」；仅「关闭」按钮，无「前往阵容」，不出现概率/权重/XXX/数值待定/碎片说明。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-03）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b03/ui/SCR-03-SCR03-D01.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。"
+}

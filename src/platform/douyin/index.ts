@@ -9,13 +9,17 @@ import type {
   PlatformAudioOptions,
   PlatformCanvas,
   PlatformCanvas2DContext,
+  PlatformComplianceApi,
   PlatformFailure,
+  PlatformProfileApi,
+  PlatformRealNameStatus,
   PlatformResult,
   PlatformShowOptions,
   PlatformSubscription,
   PlatformSystemInfo,
   PlatformTouchEvent,
   PlatformTouchPhase,
+  PlatformUserProfile,
 } from "../types.ts";
 import { readGlobalDouyinRuntime } from "./runtime.ts";
 import type {
@@ -52,10 +56,13 @@ export function classifyDouyinError(error: unknown): PlatformFailure {
     return fail("timeout", message);
   }
   if (
-    lower.includes("auth") ||
+    /\bauth\b/.test(lower) ||
+    lower.includes("authorize") ||
+    lower.includes("authorization") ||
     lower.includes("permission") ||
     lower.includes("denied") ||
     lower.includes("deny") ||
+    lower.includes("reject") ||
     lower.includes("unauthorized") ||
     message.includes("权限")
   ) {
@@ -155,6 +162,87 @@ function subscribeHost(
       }
     },
   });
+}
+
+function invokeCallbackHost(
+  record: DouyinRecord | null,
+  name: string,
+  options: Record<string, unknown>,
+): Promise<PlatformResult<unknown>> {
+  const fn = hostFunction(record, name);
+  if (!fn) {
+    return Promise.resolve(fail("unavailable", `tt.${name} unavailable`));
+  }
+  return new Promise<PlatformResult<unknown>>((resolve) => {
+    let settled = false;
+    const finish = (value: PlatformResult<unknown>): void => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      resolve(value);
+    };
+    const payload: Record<string, unknown> = {
+      ...options,
+      success(value?: unknown) {
+        finish(ok(value));
+      },
+      fail(error?: unknown) {
+        finish(classifyDouyinError(error));
+      },
+    };
+    try {
+      fn.call(record, payload);
+    } catch (error) {
+      finish(classifyDouyinError(error));
+    }
+  });
+}
+
+function rawHostErrorCode(error: unknown): number | null {
+  const record = asRecord(error);
+  const raw = record?.errNo ?? record?.errCode ?? record?.code;
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    return raw;
+  }
+  if (typeof raw === "string" && /^\d+$/.test(raw)) {
+    return Number(raw);
+  }
+  return null;
+}
+
+function classifyRealNameAuthError(error: unknown): PlatformResult<void> {
+  const code = rawHostErrorCode(error);
+  const message = errorMessage(error);
+  if (
+    code === 21103 ||
+    message.toLowerCase().includes("already verified")
+  ) {
+    return ok(undefined);
+  }
+  if (code === 21101) {
+    return fail("no_permission", message);
+  }
+  if (code === 21102) {
+    return fail("cancelled", message);
+  }
+  if (code === 21000) {
+    return fail("unavailable", message);
+  }
+  return classifyDouyinError(error);
+}
+
+async function ensureDouyinLogin(
+  record: DouyinRecord | null,
+): Promise<PlatformResult<void>> {
+  if (!hostFunction(record, "login")) {
+    return ok(undefined);
+  }
+  const result = await invokeCallbackHost(record, "login", {});
+  if (!result.ok) {
+    return result;
+  }
+  return ok(undefined);
 }
 
 function mapAudioError(error: unknown): PlatformAudioError {
@@ -351,6 +439,21 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
         () => listener(),
       );
     },
+    onBack(listener: () => void): PlatformResult<PlatformSubscription> {
+      const record = resolveRecord();
+      if (!hostFunction(record, "onKeyDown")) {
+        return fail(
+          "unavailable",
+          "tt.onKeyDown back-key listener unavailable",
+        );
+      }
+      return subscribeHost(record, "onKeyDown", "offKeyDown", (event) => {
+        const key = asRecord(event)?.key;
+        if (key === "Escape") {
+          listener();
+        }
+      });
+    },
   };
 
   const storage = {
@@ -413,5 +516,116 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
     },
   };
 
-  return { canvas, input, lifecycle, storage, audio, vibration };
+  const profile: PlatformProfileApi = {
+    async getUserProfile(): Promise<PlatformResult<PlatformUserProfile>> {
+      const record = resolveRecord();
+      if (!hostFunction(record, "getUserInfo")) {
+        return fail("unavailable", "tt.getUserInfo unavailable");
+      }
+      const login = await ensureDouyinLogin(record);
+      if (!login.ok) {
+        return login;
+      }
+      const result = await invokeCallbackHost(record, "getUserInfo", {});
+      if (!result.ok) {
+        return result;
+      }
+      const payload = asRecord(result.value);
+      const info = asRecord(payload?.userInfo);
+      if (!info) {
+        return fail(
+          "failed",
+          "tt.getUserInfo returned invalid userInfo",
+        );
+      }
+      const nickName =
+        typeof info.nickName === "string" ? info.nickName.trim() : "";
+      const avatarUrl =
+        typeof info.avatarUrl === "string" ? info.avatarUrl.trim() : "";
+      if (nickName.length === 0 || avatarUrl.length === 0) {
+        return fail(
+          "failed",
+          "tt.getUserInfo returned empty nickName or avatarUrl",
+        );
+      }
+      return ok({ nickName, avatarUrl });
+    },
+  };
+
+  const compliance: PlatformComplianceApi = {
+    async getRealNameStatus(): Promise<
+      PlatformResult<PlatformRealNameStatus>
+    > {
+      const record = resolveRecord();
+      if (!hostFunction(record, "getUserInfo")) {
+        return fail("unavailable", "tt.getUserInfo unavailable");
+      }
+      const login = await ensureDouyinLogin(record);
+      if (!login.ok) {
+        return login;
+      }
+      const result = await invokeCallbackHost(record, "getUserInfo", {
+        withRealNameAuthenticationInfo: true,
+      });
+      if (!result.ok) {
+        return result;
+      }
+      const payload = asRecord(result.value);
+      const status = payload?.realNameAuthenticationStatus;
+      if (status === "certified" || status === "uncertified") {
+        return ok(status);
+      }
+      return fail(
+        "failed",
+        "tt.getUserInfo did not return realNameAuthenticationStatus",
+      );
+    },
+    async requestRealNameAuth(): Promise<PlatformResult<void>> {
+      const record = resolveRecord();
+      const fn = hostFunction(record, "authenticateRealName");
+      if (!fn) {
+        return fail(
+          "unavailable",
+          "tt.authenticateRealName unavailable",
+        );
+      }
+      const login = await ensureDouyinLogin(record);
+      if (!login.ok) {
+        return login;
+      }
+      return new Promise<PlatformResult<void>>((resolve) => {
+        let settled = false;
+        const finish = (value: PlatformResult<void>): void => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          resolve(value);
+        };
+        try {
+          fn.call(record, {
+            success() {
+              finish(ok(undefined));
+            },
+            fail(error: unknown) {
+              finish(classifyRealNameAuthError(error));
+            },
+          });
+        } catch (error) {
+          finish(classifyRealNameAuthError(error));
+        }
+      });
+    },
+  };
+
+  return {
+    canvas,
+    input,
+    lifecycle,
+    storage,
+    audio,
+    vibration,
+    profile,
+    compliance,
+  };
 }

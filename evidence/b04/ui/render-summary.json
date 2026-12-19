@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "SCR-02-SCR02-L01",
+      "title": "SCR-02 阵容与装配 · 三将出战（UI-AC-111）",
+      "bytes": 37311,
+      "state": {
+        "primaryStateId": "SCR02-L01",
+        "modalStateId": null,
+        "selectedCount": 3,
+        "statusText": "已选 3 名武将",
+        "slots": [
+          "gen_guanyu",
+          "gen_zhangfei",
+          "gen_zhugeliang"
+        ]
+      }
+    },
+    {
+      "file": "SCR-02-SCR02-L02",
+      "title": "SCR-02 阵容与装配 · 空出战位（UI-AC-111）",
+      "bytes": 39702,
+      "state": {
+        "primaryStateId": "SCR02-L02",
+        "modalStateId": null,
+        "selectedCount": 2,
+        "statusText": "已选 2 名 · 可再上 1 名",
+        "slots": [
+          "gen_guanyu",
+          "gen_zhangfei",
+          null
+        ]
+      }
+    },
+    {
+      "file": "SCR-02-SCR02-L03",
+      "title": "SCR-02 阵容与装配 · 阵容不完整保存（UI-AC-111）",
+      "bytes": 41194,
+      "state": {
+        "primaryStateId": "SCR02-L02",
+        "modalStateId": null,
+        "selectedCount": 1,
+        "statusText": "已选 1 名 · 可再上 2 名",
+        "slots": [
+          "gen_guanyu",
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "file": "SCR-02-SCR02-L04",
+      "title": "SCR-02 阵容与装配 · 未解锁武将（UI-AC-08）",
+      "bytes": 41194,
+      "state": {
+        "primaryStateId": "SCR02-L02",
+        "modalStateId": null,
+        "selectedCount": 1,
+        "statusText": "已选 1 名 · 可再上 2 名",
+        "slots": [
+          "gen_guanyu",
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "file": "SCR-02-SCR02-L06",
+      "title": "SCR-02 阵容与装配 · 选中/替换（UI-AC-111）",
+      "bytes": 41230,
+      "state": {
+        "primaryStateId": "SCR02-L02",
+        "modalStateId": null,
+        "selectedCount": 2,
+        "statusText": "已选 2 名 · 可再上 1 名",
+        "slots": [
+          "gen_guanyu",
+          "gen_zhangfei",
+          null
+        ]
+      }
+    },
+    {
+      "file": "OVL-07a-OVL07-F01",
+      "title": "OVL-07a 阵法详情 · 青龙偃月阵（UI-AC-128）",
+      "bytes": 44632,
+      "state": {
+        "primaryStateId": "SCR02-L01",
+        "modalStateId": "OVL07-F01",
+        "selectedCount": 3,
+        "statusText": "已选 3 名武将",
+        "slots": [
+          "gen_guanyu",
+          "gen_zhangfei",
+          "gen_zhugeliang"
+        ]
+      }
+    },
+    {
+      "file": "OVL-07b-OVL07-F02",
+      "title": "OVL-07b 阵法详情 · 蛇矛突阵（UI-AC-128）",
+      "bytes": 44328,
+      "state": {
+        "primaryStateId": "SCR02-L01",
+        "modalStateId": "OVL07-F02",
+        "selectedCount": 3,
+        "statusText": "已选 3 名武将",
+        "slots": [
+          "gen_guanyu",
+          "gen_zhangfei",
+          "gen_zhugeliang"
+        ]
+      }
+    },
+    {
+      "file": "OVL-07c-OVL07-F03",
+      "title": "OVL-07c 阵法详情 · 八卦阵（UI-AC-128）",
+      "bytes": 45382,
+      "state": {
+        "primaryStateId": "SCR02-L01",
+        "modalStateId": "OVL07-F03",
+        "selectedCount": 3,
+        "statusText": "已选 3 名武将",
+        "slots": [
+          "gen_guanyu",
+          "gen_zhangfei",
+          "gen_zhugeliang"
+        ]
+      }
+    },
+    {
+      "file": "SCR-02-detail-equipment",
+      "title": "SCR-02 长按详情 · 装备装配（允许留空，跨将/跨栏/共用禁止）",
+      "bytes": 63356,
+      "state": {
+        "primaryStateId": "SCR02-L02",
+        "modalStateId": "SCR02-L01",
+        "selectedCount": 1,
+        "statusText": "已选 1 名 · 可再上 2 名",
+        "slots": [
+          "gen_guanyu",
+          null,
+          null
+        ]
+      }
+    }
+  ]
+}

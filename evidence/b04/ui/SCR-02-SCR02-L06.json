@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-111",
+  "screenId": "SCR-02",
+  "stateId": "SCR02-L06",
+  "expected": "点列表行替换当前选中槽（含空位槽）；选中行=左侧 6px 朱红条+朱红底纹；列表用 1px 实色分隔线；装备标签折叠到长按详情",
+  "steps": [
+    "node scripts/render-b04-evidence.mjs（本地替身启动 SCR-02 并执行对应交互）",
+    "Edge 无头模式将 evidence/b04/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "选中第 2 槽后点列表张飞行，槽 2 显示张飞且该行出现左侧朱红条与 accent-soft 底纹；行间为 1px line/list 实色分隔线；行内不显示装备标签，装备在长按详情中装配。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-04）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b04/ui/SCR-02-SCR02-L06.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。"
+}

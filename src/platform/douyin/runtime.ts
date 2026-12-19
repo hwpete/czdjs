@@ -35,6 +35,27 @@ export interface DouyinImageLike {
   onerror?(listener: (error: unknown) => void): void;
 }
 
+export type DouyinHostCallback = (result?: unknown) => void;
+
+export interface DouyinCallbackOptions {
+  success?: DouyinHostCallback;
+  fail?: DouyinHostCallback;
+  complete?: DouyinHostCallback;
+}
+
+export interface DouyinGetUserInfoOptions extends DouyinCallbackOptions {
+  withCredentials?: boolean;
+  withRealNameAuthenticationInfo?: boolean;
+}
+
+export interface DouyinKeyEventLike {
+  readonly key?: string;
+  readonly code?: string;
+  readonly timeStamp?: number;
+}
+
+export type DouyinKeyHandler = (event: DouyinKeyEventLike) => void;
+
 export interface DouyinRuntime {
   createCanvas?(): DouyinCanvasLike;
   createImage?(): DouyinImageLike;
@@ -57,6 +78,11 @@ export interface DouyinRuntime {
   createInnerAudioContext?(): DouyinInnerAudioContextLike;
   vibrateShort?(options?: { readonly type?: string }): void;
   vibrateLong?(): void;
+  login?(options: DouyinCallbackOptions): void;
+  getUserInfo?(options: DouyinGetUserInfoOptions): void;
+  authenticateRealName?(options: DouyinCallbackOptions): void;
+  onKeyDown?(listener: DouyinKeyHandler): void;
+  offKeyDown?(listener?: DouyinKeyHandler): void;
 }
 
 export type DouyinRecord = Record<string, unknown>;

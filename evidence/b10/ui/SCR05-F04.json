@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-114",
+  "screenId": "SCR-05",
+  "stateId": "SCR05-F04",
+  "expected": "空槽转灰 +「缺2金」+ 金币红显；成熟/开垦中田位状态不变；每回合 +0 粮。",
+  "steps": [
+    "node scripts/render-b10-evidence.mjs（本地渲染 B-10 备战页目标状态帧 750×1334）",
+    "核对渲染文本命中 4 项并输出 evidence/b10/ui/SCR05-F04.svg/.json"
+  ],
+  "actual": "stateId=SCR05-F04；pageIndex=0/2；barracksOccupied=6/12；locked=none；rulesOpen=false；countdown=15s；本地渲染文本命中 4/4 项：缺2金 / 开垦中 / 每回合 +0 粮 / 还差 2 金。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 1,
+    "safeArea": {
+      "top": 44,
+      "right": 0,
+      "bottom": 34,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-10）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b10/ui/SCR05-F04.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面/字体/性能由 E-09 承接。"
+}

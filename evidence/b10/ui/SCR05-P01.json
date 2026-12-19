@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-10;UI-AC-20;UI-AC-58;UI-AC-81;UI-AC-104;UI-AC-119;TC-UI-01",
+  "screenId": "SCR-05",
+  "stateId": "SCR05-P01",
+  "expected": "顶部 88 单行（返回/技/置/第 3/10 回合·备战/15s，胶囊避让）；20×30 折峡回阵；敌墙/己墙 5000·100% 与待入场 2；屯田行无文字标签、右上角每回合 +1 粮；金 58、粮 5/24、页码胶囊与常驻提示；兵营第 1 页 6 格 106×106、未集成武将缺字 1/2；征兵/规则/锁定三按钮。",
+  "steps": [
+    "node scripts/render-b10-evidence.mjs（本地渲染 B-10 备战页目标状态帧 750×1334）",
+    "核对渲染文本命中 17 项并输出 evidence/b10/ui/SCR05-P01.svg/.json"
+  ],
+  "actual": "stateId=SCR05-P01；pageIndex=0/2；barracksOccupied=6/12；locked=none；rulesOpen=false；countdown=15s；本地渲染文本命中 17/17 项：第 3/10 回合 · 备战 / 15s / 敌墙 / 己墙 / 待入场 2 / 每回合 +1 粮 / 金 / 58 / 5/24 / 1/2 / 单击=出战/招农 · 占粮 1/2 / 长按 400ms = 重掷该格 4 金 / 缺羽 1/2 / 缺飞 1/2 / 征兵 · 抽新牌 4 金 / 规则 / 锁定本回合。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 1,
+    "safeArea": {
+      "top": 44,
+      "right": 0,
+      "bottom": 34,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-10）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b10/ui/SCR05-P01.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面/字体/性能由 E-09 承接。"
+}

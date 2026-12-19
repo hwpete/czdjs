@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-111",
+  "screenId": "SCR-02",
+  "stateId": "SCR02-L03",
+  "expected": "少于 3 将可保存；不完整只在主界面人机入口拦截并去本页补将；不强制三将",
+  "steps": [
+    "node scripts/render-b04-evidence.mjs（本地替身启动 SCR-02 并执行对应交互）",
+    "Edge 无头模式将 evidence/b04/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "仅 1 名武将（关羽）时底部显示「已选 1 名 · 可再上 2 名」，「保存并返回」仍可用；未出现阻止保存的弹窗或禁用态；未解锁张飞/诸葛亮显示碎片 0/3、0/5。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-04）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b04/ui/SCR-02-SCR02-L03.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。"
+}

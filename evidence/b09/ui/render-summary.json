@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "overlayOnly": true,
+  "scenarios": [
+    {
+      "file": "SCR-13-SCR13-E01",
+      "sceneId": "SCR13-E01",
+      "screenId": "SCR-13",
+      "stateId": "SCR13-E01",
+      "remainingSeconds": 12
+    },
+    {
+      "file": "OVL-04-quit-game",
+      "sceneId": "quit-game",
+      "screenId": "OVL-04",
+      "stateId": "OVL04-QUIT",
+      "remainingSeconds": null
+    },
+    {
+      "file": "OVL-04-cancel-match",
+      "sceneId": "cancel-match",
+      "screenId": "OVL-04",
+      "stateId": "SCR04-M05",
+      "remainingSeconds": null
+    },
+    {
+      "file": "OVL-04-restore-defaults",
+      "sceneId": "restore-defaults",
+      "screenId": "OVL-04",
+      "stateId": "OVL04-RESTORE",
+      "remainingSeconds": null
+    },
+    {
+      "file": "OVL-04-clear-save",
+      "sceneId": "clear-save",
+      "screenId": "OVL-04",
+      "stateId": "OVL04-CLEAR",
+      "remainingSeconds": null
+    }
+  ]
+}

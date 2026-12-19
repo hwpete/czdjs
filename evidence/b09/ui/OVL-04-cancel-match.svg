@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#182B31" fill-opacity="0.55"/>
+<rect x="86" y="501" width="578" height="333" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="80" y="507" width="590" height="321" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="86" cy="507" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="664" cy="507" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="86" cy="828" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="664" cy="828" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="86" y="501" width="578" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="86" y="832" width="578" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="80" y="507" width="2" height="321" fill="#8A7355" fill-opacity="1"/>
+<rect x="668" y="507" width="2" height="321" fill="#8A7355" fill-opacity="1"/>
+<path d="M 81 507 A 5 5 0 0 1 86 502" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 664 502 A 5 5 0 0 1 669 507" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 669 828 A 5 5 0 0 1 664 833" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 86 833 A 5 5 0 0 1 81 828" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="533" font-size="42" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">取消匹配？</text>
+<text x="375" y="608" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">取消后返回主界面，不扣资源、不计败绩</text>
+<text x="375" y="647" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">；可随时重新开始匹配。</text>
+<rect x="116" y="714" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112" y="718" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="116" cy="718" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128" y="714" width="223" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="714" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="718" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="363" cy="718" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112" y="730" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128" y="730" width="223" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="730" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="116" y="786" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112" y="786" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="116" cy="798" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128" y="786" width="223" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="786" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="351" y="786" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="363" cy="798" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="116" y="714" width="247" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="116" y="800" width="247" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="112" y="718" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="365" y="718" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 113 718 A 3 3 0 0 1 116 715" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 363 715 A 3 3 0 0 1 366 718" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 366 798 A 3 3 0 0 1 363 801" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 116 801 A 3 3 0 0 1 113 798" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<rect x="112" y="707" width="255" height="2" fill="#182B31" fill-opacity="0.45"/>
+<rect x="112" y="807" width="255" height="2" fill="#182B31" fill-opacity="0.45"/>
+<rect x="105" y="714" width="2" height="88" fill="#182B31" fill-opacity="0.45"/>
+<rect x="372" y="714" width="2" height="88" fill="#182B31" fill-opacity="0.45"/>
+<path d="M 106 714 A 6 6 0 0 1 112 708" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<path d="M 367 708 A 6 6 0 0 1 373 714" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<path d="M 373 802 A 6 6 0 0 1 367 808" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<path d="M 112 808 A 6 6 0 0 1 106 802" fill="none" stroke="#182B31" stroke-width="2" stroke-opacity="0.45"/>
+<rect x="116" y="712" width="247" height="3" fill="#182B31" fill-opacity="1"/>
+<rect x="116" y="801" width="247" height="3" fill="#182B31" fill-opacity="1"/>
+<rect x="110" y="718" width="3" height="80" fill="#182B31" fill-opacity="1"/>
+<rect x="366" y="718" width="3" height="80" fill="#182B31" fill-opacity="1"/>
+<path d="M 111.5 718 A 4.5 4.5 0 0 1 116 713.5" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<path d="M 363 713.5 A 4.5 4.5 0 0 1 367.5 718" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<path d="M 367.5 798 A 4.5 4.5 0 0 1 363 802.5" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<path d="M 116 802.5 A 4.5 4.5 0 0 1 111.5 798" fill="none" stroke="#182B31" stroke-width="3" stroke-opacity="1"/>
+<text x="239.5" y="758" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">继续匹配</text>
+<rect x="387" y="714" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="383" y="718" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="387" cy="718" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="399" y="714" width="223" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="622" y="714" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="622" y="718" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="634" cy="718" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="383" y="730" width="16" height="56" fill="#8F463B" fill-opacity="1"/>
+<rect x="399" y="730" width="223" height="56" fill="#8F463B" fill-opacity="1"/>
+<rect x="622" y="730" width="16" height="56" fill="#8F463B" fill-opacity="1"/>
+<rect x="387" y="786" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="383" y="786" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="387" cy="798" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="399" y="786" width="223" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="622" y="786" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="622" y="786" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="634" cy="798" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="387" y="714" width="247" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="387" y="800" width="247" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="383" y="718" width="2" height="80" fill="#8F463B" fill-opacity="1"/>
+<rect x="636" y="718" width="2" height="80" fill="#8F463B" fill-opacity="1"/>
+<path d="M 384 718 A 3 3 0 0 1 387 715" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<path d="M 634 715 A 3 3 0 0 1 637 718" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<path d="M 637 798 A 3 3 0 0 1 634 801" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<path d="M 387 801 A 3 3 0 0 1 384 798" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<text x="510.5" y="758" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">取消并返回主界面</text>
+</svg>

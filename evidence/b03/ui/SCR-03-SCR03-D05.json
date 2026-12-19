@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-113",
+  "screenId": "SCR-03",
+  "stateId": "SCR03-D05",
+  "expected": "全部解锁或池空不报错；多余碎片保留显示（已解锁，碎片保留）；不出现清碎片/丢弃入口",
+  "steps": [
+    "node scripts/render-b03-evidence.mjs（本地替身启动 SCR-03 并执行对应交互）",
+    "Edge 无头模式将 evidence/b03/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "全部 7 项已解锁时装备 tab 4 格均为墨绿「已拥有」，顶栏「收集 7/7」；多余碎片仍保留在存档并以 3/3 等进度显示（fragmentCurrent 保留超出值）；无报错、无清碎片入口。另以空表场景验证统一空态「暂无可收集项」+「前往阵容」。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-03）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b03/ui/SCR-03-SCR03-D05.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。"
+}

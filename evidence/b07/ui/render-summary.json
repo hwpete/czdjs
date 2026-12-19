@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "B07-entry",
+      "title": "B-07 三入口演示根页（活动/商城/月卡 → 即将开放空态）",
+      "bytes": 8420,
+      "state": {
+        "currentPageId": "B-07-entry",
+        "pageStack": [
+          "B-07-entry"
+        ],
+        "entryClicks": {
+          "activity": 0,
+          "shop": 0,
+          "monthly": 0
+        },
+        "opened": [],
+        "backEvents": [],
+        "lastAction": "就绪",
+        "currentScreen": null
+      }
+    },
+    {
+      "file": "SCR-15-SCR15-AC01",
+      "title": "SCR-15 活动主页 · 即将开放（UI-AC-91）",
+      "bytes": 6671,
+      "state": {
+        "currentPageId": "SCR-15",
+        "pageStack": [
+          "B-07-entry",
+          "SCR-15"
+        ],
+        "entryClicks": {
+          "activity": 1,
+          "shop": 0,
+          "monthly": 0
+        },
+        "opened": [
+          "activity"
+        ],
+        "backEvents": [],
+        "lastAction": "进入:SCR-15",
+        "currentScreen": {
+          "kind": "activity",
+          "screenId": "SCR-15",
+          "pageId": "SCR-15",
+          "title": "活动",
+          "heading": "即将开放",
+          "description": "活动内容与奖励待定（U19）",
+          "stateId": "SCR15-AC01",
+          "caseId": "UI-AC-91;UI-AC-101",
+          "backCalls": 0,
+          "lastBackSource": null,
+          "entered": true,
+          "safeArea": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0,
+            "contentWidth": 750,
+            "contentHeight": 1334
+          }
+        }
+      }
+    },
+    {
+      "file": "SCR-15-SCR15-AC02",
+      "title": "SCR-15 活动入口可达 · 即将开放（UI-AC-101）",
+      "bytes": 6671,
+      "state": {
+        "currentPageId": "SCR-15",
+        "pageStack": [
+          "B-07-entry",
+          "SCR-15"
+        ],
+        "entryClicks": {
+          "activity": 1,
+          "shop": 0,
+          "monthly": 0
+        },
+        "opened": [
+          "activity"
+        ],
+        "backEvents": [],
+        "lastAction": "进入:SCR-15",
+        "currentScreen": {
+          "kind": "activity",
+          "screenId": "SCR-15",
+          "pageId": "SCR-15",
+          "title": "活动",
+          "heading": "即将开放",
+          "description": "活动内容与奖励待定（U19）",
+          "stateId": "SCR15-AC01",
+          "caseId": "UI-AC-91;UI-AC-101",
+          "backCalls": 0,
+          "lastBackSource": null,
+          "entered": true,
+          "safeArea": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0,
+            "contentWidth": 750,
+            "contentHeight": 1334
+          }
+        }
+      }
+    },
+    {
+      "file": "SCR-16-SCR16-SH01",
+      "title": "SCR-16 商城 · 即将开放（UI-AC-92）",
+      "bytes": 6928,
+      "state": {
+        "currentPageId": "SCR-16",
+        "pageStack": [
+          "B-07-entry",
+          "SCR-16"
+        ],
+        "entryClicks": {
+          "activity": 0,
+          "shop": 1,
+          "monthly": 0
+        },
+        "opened": [
+          "shop"
+        ],
+        "backEvents": [],
+        "lastAction": "进入:SCR-16",
+        "currentScreen": {
+          "kind": "shop",
+          "screenId": "SCR-16",
+          "pageId": "SCR-16",
+          "title": "商城",
+          "heading": "即将开放",
+          "description": "商品、价格、支付与概率公示待产品/合规确认（U18）；不摆商品卡、不挂禁用购买。",
+          "stateId": "SCR16-SH01",
+          "caseId": "UI-AC-92;UI-AC-101",
+          "backCalls": 0,
+          "lastBackSource": null,
+          "entered": true,
+          "safeArea": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0,
+            "contentWidth": 750,
+            "contentHeight": 1334
+          }
+        }
+      }
+    },
+    {
+      "file": "SCR-17-SCR17-MC01",
+      "title": "SCR-17 月卡 · 即将开放（UI-AC-93）",
+      "bytes": 6897,
+      "state": {
+        "currentPageId": "SCR-17",
+        "pageStack": [
+          "B-07-entry",
+          "SCR-17"
+        ],
+        "entryClicks": {
+          "activity": 0,
+          "shop": 0,
+          "monthly": 1
+        },
+        "opened": [
+          "monthly"
+        ],
+        "backEvents": [],
+        "lastAction": "进入:SCR-17",
+        "currentScreen": {
+          "kind": "monthly",
+          "screenId": "SCR-17",
+          "pageId": "SCR-17",
+          "title": "月卡",
+          "heading": "即将开放",
+          "description": "权益、价格、有效期、续费方式待定（U18）；当前不可开通。",
+          "stateId": "SCR17-MC01",
+          "caseId": "UI-AC-93;UI-AC-101",
+          "backCalls": 0,
+          "lastBackSource": null,
+          "entered": true,
+          "safeArea": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0,
+            "contentWidth": 750,
+            "contentHeight": 1334
+          }
+        }
+      }
+    }
+  ]
+}

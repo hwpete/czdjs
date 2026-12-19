@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-113",
+  "screenId": "SCR-03",
+  "stateId": "SCR03-D02",
+  "expected": "只有武将/装备两 tab（带计数）；4 列 3:4 网格；可解锁项不放大、朱红 3px 描边+柔光+左上「可解锁」角标+底部「点击解锁」胶囊；已拥有墨绿「已拥有」标；未解锁虚线+碎片进度；底部全局导航常驻",
+  "steps": [
+    "node scripts/render-b03-evidence.mjs（本地替身启动 SCR-03 并执行对应交互）",
+    "Edge 无头模式将 evidence/b03/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "顶栏「图鉴」+「收集 1/7」；两 tab「武将 3 / 装备 4」；提示行「可解锁」+「碎片已满的武将可点击解锁」；4 列 3:4 网格（170.5×227.33）展示关羽（墨绿已拥有）、张飞（朱红静态描边+柔光+可解锁角标+点击解锁胶囊+3/3）、诸葛亮（虚线格+未解锁+2/5），可解锁格与其它格同尺寸不放大；底部阵容/对局/图鉴三导航，图鉴高亮。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "a7bdc0b + 未提交阶段 5 改动（B-03）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b03/ui/SCR-03-SCR03-D02.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。"
+}

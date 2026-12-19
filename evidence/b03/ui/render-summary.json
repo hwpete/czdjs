@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "SCR-03-SCR03-D02",
+      "title": "SCR-03 图鉴 · 武将三态（UI-AC-113）",
+      "bytes": 27550,
+      "state": {
+        "tab": "general",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D01",
+          "SCR03-D02",
+          "SCR03-D03"
+        ],
+        "primaryStateId": "SCR03-D02",
+        "modalStateId": null,
+        "modal": null,
+        "confirming": null,
+        "collection": "收集 1/7",
+        "lastNotice": null
+      }
+    },
+    {
+      "file": "SCR-03-SCR03-D04",
+      "title": "SCR-03b 图鉴 · 装备分类切换（UI-AC-113）",
+      "bytes": 31835,
+      "state": {
+        "tab": "equipment",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D01",
+          "SCR03-D02",
+          "SCR03-D03"
+        ],
+        "primaryStateId": "SCR03-D02",
+        "modalStateId": null,
+        "modal": null,
+        "confirming": null,
+        "collection": "收集 2/7",
+        "lastNotice": null
+      }
+    },
+    {
+      "file": "SCR-03-SCR03-D03",
+      "title": "SCR-03 图鉴 · 已拥有详情（UI-AC-08）",
+      "bytes": 36198,
+      "state": {
+        "tab": "general",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D01",
+          "SCR03-D03"
+        ],
+        "primaryStateId": "SCR03-D01",
+        "modalStateId": "SCR03-D03",
+        "modal": {
+          "type": "detail",
+          "kind": "general",
+          "id": "gen_guanyu"
+        },
+        "confirming": null,
+        "collection": "收集 2/7",
+        "lastNotice": null
+      }
+    },
+    {
+      "file": "SCR-03-SCR03-D01",
+      "title": "SCR-03 图鉴 · 未解锁详情（UI-AC-113）",
+      "bytes": 33984,
+      "state": {
+        "tab": "general",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D01",
+          "SCR03-D03"
+        ],
+        "primaryStateId": "SCR03-D01",
+        "modalStateId": "SCR03-D01",
+        "modal": {
+          "type": "detail",
+          "kind": "general",
+          "id": "gen_zhugeliang"
+        },
+        "confirming": null,
+        "collection": "收集 2/7",
+        "lastNotice": null
+      }
+    },
+    {
+      "file": "SCR-03-SCR03-D05",
+      "title": "SCR-03b 图鉴 · 全解锁/池空（UI-AC-113）",
+      "bytes": 26675,
+      "state": {
+        "tab": "equipment",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D03",
+          "SCR03-D05"
+        ],
+        "primaryStateId": "SCR03-D05",
+        "modalStateId": null,
+        "modal": null,
+        "confirming": null,
+        "collection": "收集 7/7",
+        "lastNotice": null
+      }
+    },
+    {
+      "file": "SCR-03-unlock-confirm",
+      "title": "SCR-03 图鉴 · 解锁确认弹窗",
+      "bytes": 35601,
+      "state": {
+        "tab": "general",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D01",
+          "SCR03-D02",
+          "SCR03-D03"
+        ],
+        "primaryStateId": "SCR03-D02",
+        "modalStateId": "SCR03-D02",
+        "modal": null,
+        "confirming": {
+          "kind": "general",
+          "id": "gen_zhangfei"
+        },
+        "collection": "收集 1/7",
+        "lastNotice": null
+      }
+    },
+    {
+      "file": "SCR-03-unlocked",
+      "title": "SCR-03 图鉴 · 确认解锁后（不自动替换阵容）",
+      "bytes": 28080,
+      "state": {
+        "tab": "general",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D01",
+          "SCR03-D03"
+        ],
+        "primaryStateId": "SCR03-D01",
+        "modalStateId": null,
+        "modal": null,
+        "confirming": null,
+        "collection": "收集 2/7",
+        "lastNotice": {
+          "tone": "success",
+          "message": "张飞已加入可用列表"
+        }
+      }
+    },
+    {
+      "file": "SCR-03-empty",
+      "title": "SCR-03 图鉴 · 池空统一空态（SCR03-D05）",
+      "bytes": 17700,
+      "state": {
+        "tab": "general",
+        "stateIds": [
+          "SCR03-D04",
+          "SCR03-D05"
+        ],
+        "primaryStateId": "SCR03-D05",
+        "modalStateId": null,
+        "modal": null,
+        "confirming": null,
+        "collection": "收集 0/0",
+        "lastNotice": null
+      }
+    }
+  ]
+}
