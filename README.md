@@ -1,6 +1,6 @@
 # 拆字定江山 · 抖音小游戏
 
-当前仓库包含 E-02 最小构建基线、E-03 宿主探针、E-04 平台适配层骨架、E-06 配置管线与 A-01 应用壳：包含工具链、平台配置、统一平台接口、抖音适配器、本地替身、页面栈/弹层/输入/渲染循环/错误边界骨架、v2.0 数据表 schema/CSV/JSON 产物及构建/包体检查脚本，不包含玩法实现或历史任务文件。
+当前仓库包含 E-02 最小构建基线、E-03 宿主探针、E-04 平台适配层骨架、E-06 配置管线、A-01 应用壳与 B-00 通用组件/设计令牌：包含工具链、平台配置、统一平台接口、抖音适配器、本地替身、页面栈/弹层/输入/渲染循环/错误边界骨架、设计令牌与按钮/标题栏/弹窗/提示条/列表行/字牌底框/安全区组件、组件画廊、v2.0 数据表 schema/CSV/JSON 产物及构建/包体检查脚本，不包含玩法实现或历史任务文件。
 
 ## 环境锁定
 
@@ -62,6 +62,19 @@ npm.cmd run package:check
 - 待确认/建议值单列在 `config/generated/unconfirmed.json`，并与 `manifest.json` 的 `provenance` 计数互相印证；`pendingPolicy=exclude` 的参数待确认项不进入运行时，实体表待确认行保留并显式登记。
 - `config/runtime.json` 记录 `configVersion`、`contentDigest`、`manifestSha256` 与各表文件摘要；`src/config/runtime.ts` 在运行时再次校验版本、摘要一致性、参数键唯一、引用存在与禁用依赖。
 - 坏表夹具位于 `fixtures/bad-config/*.xlsx`；`tests/config-pipeline.test.mjs` 逐项断言失败规则、文件、行、列、键且不覆盖旧产物；`tests/config-runtime.test.mjs` 覆盖版本/摘要/引用/待确认提升篡改。
+
+## B-00 通用组件与设计令牌
+
+- `src/view/ui/` 提供色板/字号/间距/动效令牌与偏好解析（大字/高对比/减少动效）、九宫格按钮、标题栏（含 200px 胶囊避让与安全区）、通用确认弹窗（OVL-04）、原因提示条（OVL-03）、列表行、字牌底框、安全区换算与 200ms 交互保护；接口与示例见 `src/view/ui/README.md`。
+- `src/view/ui/gallery.ts` 为组件画廊，`src/main.ts` 当前启动画廊演示；`tests/ui-kit.test.mjs` 覆盖令牌/对比度、组件布局与绘制、弹窗/提示条交互、安全区与连点去重。
+- 本地渲染截图与验收映射见 `evidence/b00/verification.md` 与 `evidence/b00/ui/`；`node scripts/render-ui-evidence.mjs` 可重新生成 SVG。真机/抖音开发者工具画面未验证，由后续页面工单与 E-09 承接。
+
+## A-02 资源加载、图集、音频/振动与包体清单
+
+- `scripts/sync-assets.mjs` 从 `E:\codexProject\zzdjs_design` 同步美术图集/地图层/地图 JSON/41 条运行音频到 `assets/`，校验来源摘要并生成 `config/resources.json`（schemaVersion 2，49 条资源）与 `src/assets/generated-manifest.ts`；`npm.cmd run assets:check` 只读复核与设计源一致。
+- `src/assets/` 提供资源清单自检与目录（图集/49 个精灵切片/地图数据/音频事件）、资源加载器（缺失/长度/摘要/加载失败报错）、音频服务（music/sfx 双总线、首手势 BGM 门禁、并发/去重/优先级、前后台暂停恢复、失败一次性静音提示）与振动服务（分级/关闭静音/失败静默降级）；接口与示例见 `src/assets/README.md`。
+- `src/platform/douyin/resources.ts` 与 `src/platform/local/resources.ts` 分别提供抖音图片宿主适配与本地替身；`tests/resources.test.mjs` 覆盖资源同步/校验/缺失失败、抖音失败路径、音频/振动降级与包体预算。
+- `package:check` 现在校验资源清单字节/SHA-256、白名单与分类预算（代码 800,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000 字节，决策 A）及首包 4 MiB / 总包 20 MiB；验证记录见 `evidence/a02/verification.md`。抖音真机图片/音频/振动未验证，由 C-12/E-09 承接。
 
 ## 产物边界
 

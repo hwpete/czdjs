@@ -27,6 +27,12 @@ const REQUIRED_FILE_SET = new Set(REQUIRED_FILES);
 const BUDGETS = Object.freeze({
   firstPackageBytes: 4 * 1024 * 1024,
   totalPackageBytes: 20 * 1024 * 1024,
+  categories: Object.freeze({
+    code: 800000,
+    config: 200000,
+    image: 1500000,
+    audio: 1024000,
+  }),
 });
 const EXPECTED_APP_ID = "ttaa97dc2a34e6bc3f02";
 
@@ -38,8 +44,18 @@ function classify(relativePath) {
   if (relativePath === "game.js") {
     return "code";
   }
+  if (relativePath.startsWith("config/")) {
+    return "config";
+  }
   if (relativePath.startsWith("assets/")) {
-    return "resources";
+    const lower = relativePath.toLowerCase();
+    if (lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+      return "image";
+    }
+    if (lower.endsWith(".m4a") || lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".aac")) {
+      return "audio";
+    }
+    return "config";
   }
   return "config";
 }
@@ -99,9 +115,9 @@ async function collectPackageFiles(directory, violations, prefix = "") {
   return files;
 }
 
-function validateRelativeResourcePath(relativePath, violations) {
+function validateRelativeResourcePath(relativePath, violations, label) {
   if (typeof relativePath !== "string" || relativePath.length === 0) {
-    violations.push("config/resources.json: every files entry must be a non-empty string");
+    violations.push(`${label}: every resource path must be a non-empty string`);
     return false;
   }
   if (
@@ -111,7 +127,7 @@ function validateRelativeResourcePath(relativePath, violations) {
     !relativePath.startsWith("assets/")
   ) {
     violations.push(
-      `config/resources.json: resource path must stay under assets/: ${relativePath}`,
+      `${label}: resource path must stay under assets/: ${relativePath}`,
     );
     return false;
   }
@@ -162,7 +178,6 @@ async function main() {
     if (gameConfig.deviceOrientation !== "portrait") {
       violations.push('game.json: deviceOrientation must be "portrait"');
     }
-
   } else if (parsedJson.has("game.json")) {
     violations.push("game.json: root value must be an object");
   }
@@ -297,10 +312,7 @@ async function main() {
           );
           continue;
         }
-        if (
-          expected.sha256 &&
-          generatedFile.sha256 !== expected.sha256
-        ) {
+        if (expected.sha256 && generatedFile.sha256 !== expected.sha256) {
           violations.push(
             `${generatedPath}: sha256 does not match ${expected.label}`,
           );
@@ -321,34 +333,119 @@ async function main() {
 
   const resourceManifest = parsedJson.get("config/resources.json");
   const declaredResources = new Set();
+  const resourceIds = new Set();
   if (
     resourceManifest &&
     typeof resourceManifest === "object" &&
     resourceManifest !== null
   ) {
-    if (resourceManifest.schemaVersion !== 1) {
-      violations.push("config/resources.json: schemaVersion must be 1");
+    if (resourceManifest.schemaVersion !== 2) {
+      violations.push("config/resources.json: schemaVersion must be 2");
     }
-    if (!Array.isArray(resourceManifest.files)) {
-      violations.push("config/resources.json: files must be an array");
+    if (!Array.isArray(resourceManifest.resources)) {
+      violations.push("config/resources.json: resources must be an array");
     } else {
-      for (const resourcePath of resourceManifest.files) {
-        if (!validateRelativeResourcePath(resourcePath, violations)) {
+      for (const resource of resourceManifest.resources) {
+        if (!resource || typeof resource !== "object") {
+          violations.push("config/resources.json: resource entry must be an object");
           continue;
         }
-        if (declaredResources.has(resourcePath)) {
+        if (typeof resource.id !== "string" || resource.id.length === 0) {
+          violations.push("config/resources.json: resource id is required");
+        } else if (resourceIds.has(resource.id)) {
+          violations.push(`config/resources.json: duplicate resource id: ${resource.id}`);
+        } else {
+          resourceIds.add(resource.id);
+        }
+        if (!["image", "audio", "map-data", "json"].includes(resource.kind)) {
           violations.push(
-            `config/resources.json: duplicate resource entry: ${resourcePath}`,
+            `config/resources.json: unsupported resource kind: ${String(resource.kind)}`,
+          );
+        }
+        if (
+          !validateRelativeResourcePath(
+            resource.path,
+            violations,
+            "config/resources.json",
+          )
+        ) {
+          continue;
+        }
+        if (declaredResources.has(resource.path)) {
+          violations.push(
+            `config/resources.json: duplicate resource entry: ${resource.path}`,
           );
           continue;
         }
-        declaredResources.add(resourcePath);
-        if (!filesByPath.has(resourcePath)) {
+        declaredResources.add(resource.path);
+        const packaged = filesByPath.get(resource.path);
+        if (!packaged) {
           violations.push(
-            `declared runtime resource is missing: ${resourcePath}`,
+            `declared runtime resource is missing: ${resource.path}`,
+          );
+          continue;
+        }
+        if (
+          typeof resource.bytes === "number" &&
+          packaged.bytes !== resource.bytes
+        ) {
+          violations.push(
+            `${resource.path}: byte size does not match config/resources.json`,
+          );
+        }
+        if (
+          typeof resource.sha256 !== "string" ||
+          packaged.sha256 !== resource.sha256
+        ) {
+          violations.push(
+            `${resource.path}: sha256 does not match config/resources.json`,
           );
         }
       }
+    }
+    if (Array.isArray(resourceManifest.files)) {
+      const manifestPaths = new Set();
+      for (const resourcePath of resourceManifest.files) {
+        if (!validateRelativeResourcePath(resourcePath, violations, "config/resources.json files")) {
+          continue;
+        }
+        if (manifestPaths.has(resourcePath)) {
+          violations.push(
+            `config/resources.json: duplicate files entry: ${resourcePath}`,
+          );
+        }
+        manifestPaths.add(resourcePath);
+      }
+      for (const resourcePath of manifestPaths) {
+        if (!declaredResources.has(resourcePath)) {
+          violations.push(
+            `config/resources.json: files entry is not declared in resources: ${resourcePath}`,
+          );
+        }
+      }
+      for (const resourcePath of declaredResources) {
+        if (!manifestPaths.has(resourcePath)) {
+          violations.push(
+            `config/resources.json: declared resource is missing from files: ${resourcePath}`,
+          );
+        }
+      }
+    } else {
+      violations.push("config/resources.json: files must be an array");
+    }
+    if (
+      resourceManifest.budgets &&
+      typeof resourceManifest.budgets === "object"
+    ) {
+      for (const [key, value] of Object.entries(BUDGETS.categories)) {
+        if (resourceManifest.budgets[`${key}Bytes`] !== value) {
+          violations.push(
+            `config/resources.json: budgets.${key}Bytes must equal ${value}`,
+          );
+        }
+      }
+    } else {
+      violations.push("config/resources.json: budgets must be an object");
     }
   } else if (parsedJson.has("config/resources.json")) {
     violations.push("config/resources.json: root value must be an object");
@@ -368,11 +465,28 @@ async function main() {
   const categories = {
     code: { fileCount: 0, bytes: 0 },
     config: { fileCount: 0, bytes: 0 },
-    resources: { fileCount: 0, bytes: 0 },
+    image: { fileCount: 0, bytes: 0 },
+    audio: { fileCount: 0, bytes: 0 },
   };
   for (const file of files) {
     categories[file.category].fileCount += 1;
     categories[file.category].bytes += file.bytes;
+  }
+
+  const categoryBudgets = {};
+  for (const [category, budget] of Object.entries(BUDGETS.categories)) {
+    const actual = categories[category].bytes;
+    categoryBudgets[category] = {
+      budgetBytes: budget,
+      actualBytes: actual,
+      deltaBytes: budget - actual,
+      withinBudget: actual <= budget,
+    };
+    if (actual > budget) {
+      violations.push(
+        `package category ${category} exceeds budget: ${actual} > ${budget} bytes`,
+      );
+    }
   }
 
   const totalBytes = files.reduce((total, file) => total + file.bytes, 0);
@@ -394,6 +508,7 @@ async function main() {
     status,
     packageDir: "dist/douyin",
     budgets: BUDGETS,
+    categoryBudgets,
     totals: {
       fileCount: files.length,
       bytes: totalBytes,
@@ -401,6 +516,16 @@ async function main() {
     },
     categories,
     declaredResources: [...declaredResources].sort(),
+    resources: Array.isArray(resourceManifest?.resources)
+      ? resourceManifest.resources.map((resource) => ({
+          id: resource.id,
+          kind: resource.kind,
+          path: resource.path,
+          bytes: resource.bytes,
+          sha256: resource.sha256,
+          category: classify(resource.path),
+        }))
+      : [],
     files,
     violations,
   };

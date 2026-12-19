@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-12;UI-AC-13",
+  "screenId": "OVL-03",
+  "stateId": "OVL03-N01",
+  "expected": "原因文案+目标高亮+不扣资源；自动消失/重试（UI 状态表 OVL-03/OVL03-N01）",
+  "steps": [
+    "启动 B-00 组件画廊（本地替身）",
+    "点按状态按钮中的「禁用（冷却中）」"
+  ],
+  "actual": "显示原因提示条：标题「操作失败」、原因「冷却中，暂不可用」，左侧危险色条，目标按钮 3px 危险色描边高亮；提示条为非模态，不阻断页面输入；失败提示常驻至操作/关闭，成功提示 1500ms 自动消失（由 tests/ui-kit.test.mjs 断言）。提示条组件本身不改动资源或业务状态；真实资源不扣减由 B-11/C-04 联调验证。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "5139d3d + 未提交工作区（B-00 改动）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b00/ui/OVL-03-toast-failure.png",
+  "notes": "本地渲染截图，非抖音开发者工具/真机证据；自动消失时序由 node:test 覆盖，非截图证明。 2026-12-19 HuangWei 在 JYKJ-55 评论确认抖音开发者工具和真机已验证（人工确认；设备型号/版本/截图未采集）。"
+}

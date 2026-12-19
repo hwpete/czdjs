@@ -1,4 +1,467 @@
 {
-  "schemaVersion": 1,
-  "files": []
+  "schemaVersion": 2,
+  "assetRevision": "A-02.2026-12-19",
+  "designBaseline": {
+    "art": "0.1",
+    "artManifestSha256": "74d97179f6f150a1094f794e291a52d253ae285cba79dd185a1200931060b57a",
+    "map": "zhexia_huizhen_v0.1",
+    "mapManifestSha256": "e372eeb67fa6b805548bd540ef452f65491e711c27a858002c4fb9320edbe7e4",
+    "mapDataSha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249",
+    "audio": "1.0",
+    "audioManifestSha256": "1a7d94b21da2cdbb09fc1b0a5be69147926630a22311b7f4a66acd6816508322"
+  },
+  "budgets": {
+    "codeBytes": 800000,
+    "configBytes": 200000,
+    "imageBytes": 1500000,
+    "audioBytes": 1024000,
+    "fontBytes": 500000,
+    "firstPackageBytes": 4194304,
+    "totalPackageBytes": 20971520
+  },
+  "files": [
+    "assets/art/atlas/battle_v01.png",
+    "assets/art/atlas/ui_v01.png",
+    "assets/art/manifest.json",
+    "assets/map/zhexia_huizhen_v0.1/zhexia_board.png",
+    "assets/map/zhexia_huizhen_v0.1/zhexia_terrain.png",
+    "assets/map/zhexia_huizhen_v0.1/zhexia_fortifications.png",
+    "assets/map/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
+    "assets/map/zhexia_huizhen_v0.1/zhexia_art_manifest.json",
+    "assets/audio/bgm_lobby.m4a",
+    "assets/audio/bgm_battle.m4a",
+    "assets/audio/stinger_victory.m4a",
+    "assets/audio/stinger_defeat.m4a",
+    "assets/audio/stinger_draw.m4a",
+    "assets/audio/ui_tap.m4a",
+    "assets/audio/ui_select.m4a",
+    "assets/audio/ui_back.m4a",
+    "assets/audio/ui_toggle.m4a",
+    "assets/audio/ui_page.m4a",
+    "assets/audio/ui_error.m4a",
+    "assets/audio/ui_toast.m4a",
+    "assets/audio/ui_unlock.m4a",
+    "assets/audio/ui_reward.m4a",
+    "assets/audio/ui_confirm.m4a",
+    "assets/audio/ui_cancel.m4a",
+    "assets/audio/ui_countdown_tick.m4a",
+    "assets/audio/recruit_draw.m4a",
+    "assets/audio/card_replace.m4a",
+    "assets/audio/unit_deploy.m4a",
+    "assets/audio/farmer_recruit.m4a",
+    "assets/audio/general_summon.m4a",
+    "assets/audio/name_complete.m4a",
+    "assets/audio/round_start.m4a",
+    "assets/audio/farm_harvest.m4a",
+    "assets/audio/tech_draw.m4a",
+    "assets/audio/tech_confirm.m4a",
+    "assets/audio/lock_confirm.m4a",
+    "assets/audio/battle_start.m4a",
+    "assets/audio/unit_deploy_in.m4a",
+    "assets/audio/melee_hit.m4a",
+    "assets/audio/ranged_shot.m4a",
+    "assets/audio/unit_death.m4a",
+    "assets/audio/formation_matching.m4a",
+    "assets/audio/formation_qinglong.m4a",
+    "assets/audio/formation_shemao.m4a",
+    "assets/audio/formation_bagua.m4a",
+    "assets/audio/formation_break.m4a",
+    "assets/audio/wall_hit.m4a",
+    "assets/audio/wall_break_impact.m4a",
+    "assets/audio/result_stinger.m4a"
+  ],
+  "resources": [
+    {
+      "id": "art:atlas:battle",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/atlas/battle_v01.png",
+      "bytes": 110428,
+      "sha256": "35e884a3ac0bfb8e10f66bed541216098611052ed294c9c2996809aa919b5ee7"
+    },
+    {
+      "id": "art:atlas:ui",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/atlas/ui_v01.png",
+      "bytes": 150744,
+      "sha256": "6f6c87067a2872280f6bd27ea44bad1e2e7685a0b2bc77e5254ec666b25b73ee"
+    },
+    {
+      "id": "art:manifest",
+      "kind": "json",
+      "category": "config",
+      "path": "assets/art/manifest.json",
+      "bytes": 33726,
+      "sha256": "74d97179f6f150a1094f794e291a52d253ae285cba79dd185a1200931060b57a"
+    },
+    {
+      "id": "map:zhexia:board",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/map/zhexia_huizhen_v0.1/zhexia_board.png",
+      "bytes": 34639,
+      "sha256": "6a97abc2204ce871b8b519417bf281689649b0a507d930b0e1c77193cca1b986"
+    },
+    {
+      "id": "map:zhexia:terrain",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/map/zhexia_huizhen_v0.1/zhexia_terrain.png",
+      "bytes": 31130,
+      "sha256": "9e43cb004a3fdcfc6cb7dd828eca19b54b7ed041d730613e665774fce113e625"
+    },
+    {
+      "id": "map:zhexia:fortifications",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/map/zhexia_huizhen_v0.1/zhexia_fortifications.png",
+      "bytes": 21741,
+      "sha256": "f1216b6e52a0f4570818caf54711b602dce001b001994fc3a232ae13f9e8e3e6"
+    },
+    {
+      "id": "map:zhexia",
+      "kind": "map-data",
+      "category": "config",
+      "path": "assets/map/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
+      "bytes": 10119,
+      "sha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249"
+    },
+    {
+      "id": "map:zhexia:manifest",
+      "kind": "json",
+      "category": "config",
+      "path": "assets/map/zhexia_huizhen_v0.1/zhexia_art_manifest.json",
+      "bytes": 645,
+      "sha256": "e372eeb67fa6b805548bd540ef452f65491e711c27a858002c4fb9320edbe7e4"
+    },
+    {
+      "id": "audio:bgm_lobby",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/bgm_lobby.m4a",
+      "bytes": 392998,
+      "sha256": "9febca515b44aff6063c81a856613308751d967d14bba1e3564a49b9357ea581"
+    },
+    {
+      "id": "audio:bgm_battle",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/bgm_battle.m4a",
+      "bytes": 437985,
+      "sha256": "a4317e9ad4631993efeb997bb1226a17e5e9a102572545b9cdd80530c6fe4db0"
+    },
+    {
+      "id": "audio:stinger_victory",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/stinger_victory.m4a",
+      "bytes": 22757,
+      "sha256": "40fca6a4361acd45be2f8a15d0b145fde17f2095710585a438a538017f7fea78"
+    },
+    {
+      "id": "audio:stinger_defeat",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/stinger_defeat.m4a",
+      "bytes": 25564,
+      "sha256": "4c1a05ef8688a6062437af88a7a710dcc57bf5faad05db3aa1ff0bdde53bd728"
+    },
+    {
+      "id": "audio:stinger_draw",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/stinger_draw.m4a",
+      "bytes": 20801,
+      "sha256": "7756b9145f2eb982fe70e13a83465d2e4e5b682371c09687f0d46627b75a42eb"
+    },
+    {
+      "id": "audio:ui_tap",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_tap.m4a",
+      "bytes": 1028,
+      "sha256": "991f5d95e0c72cff5093f284b4809a68d311a1f93783d8828e358ae0d04653ac"
+    },
+    {
+      "id": "audio:ui_select",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_select.m4a",
+      "bytes": 1307,
+      "sha256": "5f1802b71079b5dd9d9442e80980474a659eab01aa670d1c2dc8c9485bd3e6a6"
+    },
+    {
+      "id": "audio:ui_back",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_back.m4a",
+      "bytes": 1363,
+      "sha256": "01b0c56c7cb995d621b80af472d2ff3b2599f60541e384c3c994c21adfd1f050"
+    },
+    {
+      "id": "audio:ui_toggle",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_toggle.m4a",
+      "bytes": 1065,
+      "sha256": "c4c777abb357b63666abf8b293a4205e4bfda0bdf79f666deb8c7d71d03be080"
+    },
+    {
+      "id": "audio:ui_page",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_page.m4a",
+      "bytes": 1638,
+      "sha256": "bbf9a6fe113db013187340e6653a54ee1f9599912de7d370ffc90fb3c14ca04e"
+    },
+    {
+      "id": "audio:ui_error",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_error.m4a",
+      "bytes": 1629,
+      "sha256": "2b920d2b80299aa0201f6a58c75a8959dbf8e9a400715eed081a33eadb58df7e"
+    },
+    {
+      "id": "audio:ui_toast",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_toast.m4a",
+      "bytes": 1392,
+      "sha256": "9e84e31826159de206973cfd0e18136e0d6854796245200b71b24958075f9b5a"
+    },
+    {
+      "id": "audio:ui_unlock",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_unlock.m4a",
+      "bytes": 3022,
+      "sha256": "4e917779c84e33962f64ee980244b341b79bbe9b6d287845430c2d3a75d5b2da"
+    },
+    {
+      "id": "audio:ui_reward",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_reward.m4a",
+      "bytes": 2264,
+      "sha256": "f11242f49b30d656ad015b60c9aeb27f7ca51cb15b764985cb9a2585035312df"
+    },
+    {
+      "id": "audio:ui_confirm",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_confirm.m4a",
+      "bytes": 1351,
+      "sha256": "a60fd379977be79b56f51169e2f6df805486e43026fa5dc63bfb716b17c43433"
+    },
+    {
+      "id": "audio:ui_cancel",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_cancel.m4a",
+      "bytes": 1349,
+      "sha256": "074ab9beaa95cdc43ec9e43db13c9d9bbca0db128ed2b1b044f52d09241d5548"
+    },
+    {
+      "id": "audio:ui_countdown_tick",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ui_countdown_tick.m4a",
+      "bytes": 1164,
+      "sha256": "2e5ea7d1ddea906e2b649540dadf3aec981ffd6f5ce671300796c9e5cf4ebd1c"
+    },
+    {
+      "id": "audio:recruit_draw",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/recruit_draw.m4a",
+      "bytes": 1885,
+      "sha256": "fcf1e0d7b0bc558ff38a6844675eb1ad5f967be5506b848bee930eed5f85fb77"
+    },
+    {
+      "id": "audio:card_replace",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/card_replace.m4a",
+      "bytes": 1894,
+      "sha256": "7afb2d33dc3e72fed17531d50539b913cd5809839ae4dbb752aa338be66defc3"
+    },
+    {
+      "id": "audio:unit_deploy",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/unit_deploy.m4a",
+      "bytes": 1657,
+      "sha256": "fe7ff2f2d09af72aaf4a34750fea18084cc95b773c0041a251aef38b167866c1"
+    },
+    {
+      "id": "audio:farmer_recruit",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/farmer_recruit.m4a",
+      "bytes": 1830,
+      "sha256": "5e96ff5e3ce860b64aaf8a7d096686b31f028f9009cde833005dea27a5d991f5"
+    },
+    {
+      "id": "audio:general_summon",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/general_summon.m4a",
+      "bytes": 3205,
+      "sha256": "da2db2a2283696a36e711576731050ca578029409edb3355efa117a0932f1713"
+    },
+    {
+      "id": "audio:name_complete",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/name_complete.m4a",
+      "bytes": 1981,
+      "sha256": "20d788f0e49c0145f918286d490e87c9286919471f0d60a1986f3da6baaf684c"
+    },
+    {
+      "id": "audio:round_start",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/round_start.m4a",
+      "bytes": 2143,
+      "sha256": "de3461b23d726090edafaaf5d1b9ced501d1be6110596d67a7c1c3adc96aa4cd"
+    },
+    {
+      "id": "audio:farm_harvest",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/farm_harvest.m4a",
+      "bytes": 1852,
+      "sha256": "9e2994caa3fde664a5be2d63ef083a70e327f115c83ac6021eb4475095f63886"
+    },
+    {
+      "id": "audio:tech_draw",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/tech_draw.m4a",
+      "bytes": 2503,
+      "sha256": "04ece3fdf0394bd4512d7a99920538f857f78f0489a655d89929443d8a41afd6"
+    },
+    {
+      "id": "audio:tech_confirm",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/tech_confirm.m4a",
+      "bytes": 2377,
+      "sha256": "19584e439d9ea2d70bc099ffe20e56d1c69a59055551057ec7b98c5e7c06b645"
+    },
+    {
+      "id": "audio:lock_confirm",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/lock_confirm.m4a",
+      "bytes": 1537,
+      "sha256": "7b07df51b9f219011d0cea84259c7e3f6a231af9c5f945b062d4ea5501d4a1d2"
+    },
+    {
+      "id": "audio:battle_start",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/battle_start.m4a",
+      "bytes": 3120,
+      "sha256": "ebec9e2c7b285eb3131e3cd611e29f961ca7d02e0ff7b12892756ded556c420d"
+    },
+    {
+      "id": "audio:unit_deploy_in",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/unit_deploy_in.m4a",
+      "bytes": 1283,
+      "sha256": "bee452f240776958aa1554f4d3a2637e3a8ec27dd0f807aafc8b846b55e74e40"
+    },
+    {
+      "id": "audio:melee_hit",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/melee_hit.m4a",
+      "bytes": 1269,
+      "sha256": "cb64064a85c80c034a1f54bc277e43e15334af20a10d7f89f9e0218811ae6815"
+    },
+    {
+      "id": "audio:ranged_shot",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/ranged_shot.m4a",
+      "bytes": 1381,
+      "sha256": "5f0c20f0f8ba5ce12d7f0c6e7f5f71de33cf8de77dc720420fd7432dfa1c1dc8"
+    },
+    {
+      "id": "audio:unit_death",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/unit_death.m4a",
+      "bytes": 1793,
+      "sha256": "a43f83264a52a216479a7051956701f99e370d32569062ba7897ed2e2fc69776"
+    },
+    {
+      "id": "audio:formation_matching",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/formation_matching.m4a",
+      "bytes": 2130,
+      "sha256": "3a5eb75828cd3acddc7eb2a56e8bcfb125e1c5a727aa66d62c30c22caf470386"
+    },
+    {
+      "id": "audio:formation_qinglong",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/formation_qinglong.m4a",
+      "bytes": 3802,
+      "sha256": "3ef95bbaa8fac3ea39a7a085d59a688f4af6f22ab430c914b54e3f8ce4d51686"
+    },
+    {
+      "id": "audio:formation_shemao",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/formation_shemao.m4a",
+      "bytes": 3411,
+      "sha256": "47d4ba35a852dc5000ae88f8e14be1cf46bb40782bb0f60f959f9f6a2e336ad7"
+    },
+    {
+      "id": "audio:formation_bagua",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/formation_bagua.m4a",
+      "bytes": 3749,
+      "sha256": "6004b2fb5c8ead188bd70b3b35cfedd66dc9fab1eba4b1b9a41ac55f56fc9c60"
+    },
+    {
+      "id": "audio:formation_break",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/formation_break.m4a",
+      "bytes": 2200,
+      "sha256": "195942487f8f1ff311220a5feab552970b173c92f3925c0d9c2e73065d505f02"
+    },
+    {
+      "id": "audio:wall_hit",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/wall_hit.m4a",
+      "bytes": 1291,
+      "sha256": "14b1eeb31503a755fd04cff0298cf3994bbc4edb9b2e2fdc99ec7a42b2f07d65"
+    },
+    {
+      "id": "audio:wall_break_impact",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/wall_break_impact.m4a",
+      "bytes": 3512,
+      "sha256": "7aefe525c2ab7e46ec6b07ac8a86a8f96fc3fe9402f86d606db3d13f2803f513"
+    },
+    {
+      "id": "audio:result_stinger",
+      "kind": "audio",
+      "category": "audio",
+      "path": "assets/audio/result_stinger.m4a",
+      "bytes": 4866,
+      "sha256": "c78f6fc219c74cd59602603b5f5a2cad8293691de4b24f3e9a265c0607fb8397"
+    }
+  ]
 }

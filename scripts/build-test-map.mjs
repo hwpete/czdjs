@@ -281,6 +281,43 @@ const TC_PREFIX_RULES = Object.freeze({
 });
 
 const COVERED = Object.freeze({
+  "TC-MAP-01": {
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 加载固定折峡回阵 v0.1：20×30、600 逻辑格、墙/部署/战线行带与冻结 D-02 哈希绑定",
+  },
+  "TC-MAP-02": {
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 校验 80 个 mountain 全部 blocked 且按 (19-col,29-row) 成对镜像",
+  },
+  "TC-MAP-03": {
+    status: "部分覆盖",
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 覆盖数据侧：terrainEffects 为空、地形系数恒 1、无拒马；资料页「首版无地形效果」标注由后续页面承接",
+  },
+  "TC-MAP-06": {
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 校验 4 门格纯视觉 blocked、双方唯一内入场格可通行、80 墙体格不可走及墙前 20 格",
+  },
+  "TC-MAP-07": {
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 校验行列外与非整数坐标返回非格且 isBlocked=true，BFS 不越界",
+  },
+  "TC-MAP-08": {
+    status: "部分覆盖",
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 覆盖地图侧：战线 320 可通行、100/120 单位可占部署/战线格且不阻断内入场格与连通性；实际移动/模拟整合由 C-03/C-05 承接",
+  },
+  "TC-MAP-09": {
+    test_files: "tests/map.test.mjs",
+    evidence_path: "evidence/c02/verification.md",
+    notes: "C-02 校验 600−80墙−80岩岸=440 可通行、战线 320、100/320=31.25%、120/320=37.5%",
+  },
   "TC-MAP-04": {
     test_files: "tests/hex.test.mjs",
     evidence_path: "evidence/c01/verification.md",
@@ -305,6 +342,114 @@ const COVERED = Object.freeze({
     test_files: "tests/save.test.mjs",
     evidence_path: "evidence/e08/verification.md",
     notes: "E-08 双槽损坏/清档确认/回退备份；后续 UI 确认弹窗由 B-09 接入",
+  },
+  "TC-BAR-01": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 兵营固定 12 格全可用、唯一持字区，无候选区/库存/存字取字字段",
+  },
+  "TC-BAR-02": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 回合推进不补字，上轮未用字仍在原槽",
+  },
+  "TC-BAR-03": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 征兵扣 4 金抽 1 张入空槽；12 格满失败不扣金、不消耗随机",
+  },
+  "TC-BAR-04": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 兵种字出战 0 金、占粮并进 pending_entry 队列；无人数硬上限；阵亡释放占用不回退容量",
+  },
+  "TC-BAR-05": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 字牌跨回合原槽保留，后续回合仍可出战",
+  },
+  "TC-BAR-06": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 农字 0 金招农、姓名字 0 金自动合成/召将、齐名才可召、同字取最小槽 ID",
+  },
+  "TC-BAR-07": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 单张置换 4 金、可抽回同字、空槽不可置换、无丢弃接口",
+  },
+  "TC-BAR-08": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 缺金/满营/空槽/粮不足/田位满/缺字/容量满/非 prep 阶段均失败回滚且不消耗随机",
+  },
+  "TC-BAR-09": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 首版无招贤/扩槽，兵营固定 12 格",
+  },
+  "TC-BAR-10": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 同名在场/排队不可再召、阵亡后姓名重新入池、容量满不扣配方/金币",
+  },
+  "TC-BAR-11": {
+    status: "部分覆盖",
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 持字结构仅 barracks_slots[]、无 candidate/inventory，同 seed 抽字可复现；回放/存档集成由 C-11 承接",
+  },
+  "TC-BAR-12": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 校验 characters/units cost_gold=0，抽字 4 金只取 recruit_draw_cost_gold，出战/招农 0 金",
+  },
+  "TC-BAR-14": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 有效池按逐字权重 16/8/4 归一化，非先抽类别再抽字",
+  },
+  "TC-BAR-15": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 未齐姓名占槽、无免费清槽、齐名自动合成释放一槽、仅 4 金置换",
+  },
+  "TC-BAR-16": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 武将部署后按部署区最前两行 col 升序同列 row 升序取空格；无位等待重试；不走入场队列",
+  },
+  "TC-PITY-01": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 K=6 后下一次征兵直接触发保底，必出该将缺失高分字、不消耗常规抽样；多将按已选顺序",
+  },
+  "TC-FARM-01": {
+    status: "部分覆盖",
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 核心：基础 4 位、广屯最多 7 位、农夫不入单位/目标池；UI 屯田条带显示由 B-10 承接",
+  },
+  "TC-FARM-02": {
+    status: "部分覆盖",
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 双方农场状态独立、农夫不计入食物/单位；敌方不显示与公开信息过滤由 B-10 承接",
+  },
+  "TC-FOOD-01": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 每产粮位每周期 +8 只加 food_capacity_current、到 food_cap 溢出丢弃、招募后下轮首产",
+  },
+  "TC-FOOD-02": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 food_cap_add 同加当前/上限；farm_yield_add 只改每产粮位产量并只加当前容量；阵亡释放占用不回退容量",
+  },
+  "TC-DROP-01": {
+    test_files: "tests/barracks.test.mjs",
+    evidence_path: "evidence/c04/verification.md",
+    notes: "C-04 预校验配置掉落权重 0–1、drop_bonus_chance=0.30、归一化比例一致；实际掉落发放在 C-10 接入",
   },
 });
 
@@ -414,7 +559,7 @@ function buildTcRows(acceptanceText) {
       evidence_path:
         covered?.evidence_path ??
         `evidence/${taskDir(task)}/verification.md`,
-      status: covered ? "已覆盖（本地单测）" : "待实现",
+      status: covered ? (covered.status ?? "已覆盖（本地单测）") : "待实现",
       notes: covered?.notes ?? (isUiLike ? "需 UI 状态帧/真机或模拟器证据" : ""),
     });
   }

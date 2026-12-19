@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-105;UI-AC-107",
+  "screenId": "OVL-04",
+  "stateId": "confirm-danger",
+  "expected": "通用二次确认：模态遮罩 55%、双按钮各 ≥88 高、危险为描边式不与主 CTA 同为实底、默认焦点安全动作、返回可关",
+  "steps": [
+    "启动 B-00 组件画廊",
+    "点按「确认弹窗（危险）」（或危险按钮）"
+  ],
+  "actual": "遮罩取 bg/overlay #182B31 @55%；居中 L2 卡片；「取消」88 高且默认焦点环可见，「确认」88 高为 sem/danger 描边+暗红字（非实底）；点按确认/取消/返回均单次结算并关闭；dismissible=false 时返回与点外不关闭。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "5139d3d + 未提交工作区（B-00 改动）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b00/ui/OVL-04-confirm-danger.png",
+  "notes": "SCR-13 退出说明具体文案与离局结算逻辑由 B-09 接入；本单交付通用弹窗组件。 2026-12-19 HuangWei 在 JYKJ-55 评论确认抖音开发者工具和真机已验证（人工确认；设备型号/版本/截图未采集）。"
+}

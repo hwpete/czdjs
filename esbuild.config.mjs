@@ -255,12 +255,46 @@ async function main() {
     await copyFile(sourcePath, outputPath);
   }
 
+  const resourceManifest = JSON.parse(
+    await readFile(path.join(ROOT, "config", "resources.json"), "utf8"),
+  );
+  if (
+    resourceManifest.schemaVersion !== 2 ||
+    !Array.isArray(resourceManifest.resources)
+  ) {
+    throw new Error("config/resources.json is not a schemaVersion 2 resource manifest");
+  }
+  for (const resource of resourceManifest.resources) {
+    if (
+      typeof resource?.path !== "string" ||
+      !resource.path.startsWith("assets/") ||
+      resource.path.includes("\\") ||
+      resource.path.split("/").includes("..")
+    ) {
+      throw new Error(`resource path is not allowed: ${resource?.path}`);
+    }
+    const sourcePath = path.join(ROOT, resource.path);
+    const bytes = await readFile(sourcePath);
+    if (bytes.byteLength !== resource.bytes) {
+      throw new Error(`resource size mismatch: ${resource.path}`);
+    }
+    if (sha256(bytes) !== resource.sha256) {
+      throw new Error(`resource digest mismatch: ${resource.path}`);
+    }
+    const outputPath = path.join(PACKAGE_DIR, resource.path);
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    await copyFile(sourcePath, outputPath);
+  }
+
   const packageFiles = await listFiles(PACKAGE_DIR);
   const runtimeFiles = packageFiles.filter(
     (file) => classify(file.path) === "runtime",
   );
   const configFiles = packageFiles.filter(
     (file) => classify(file.path) === "config",
+  );
+  const resourceFiles = packageFiles.filter(
+    (file) => classify(file.path) === "resources",
   );
 
   const runtime = {
@@ -270,6 +304,10 @@ async function main() {
   const config = {
     bytes: configFiles.reduce((total, file) => total + file.bytes, 0),
     sha256: manifestDigest(configFiles),
+  };
+  const resources = {
+    bytes: resourceFiles.reduce((total, file) => total + file.bytes, 0),
+    sha256: manifestDigest(resourceFiles),
   };
   const packageArtifact = {
     fileCount: packageFiles.length,
@@ -296,6 +334,7 @@ async function main() {
     artifacts: {
       runtime,
       config,
+      resources,
       package: packageArtifact,
     },
     sourcemap: toPosix(path.relative(ROOT, sourcemapPath)),

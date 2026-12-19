@@ -1,0 +1,311 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ok } from "../src/platform/types.ts";
+import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import { createGalleryApp } from "../src/view/ui/index.ts";
+
+const ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const OUT_DIR = path.join(ROOT, "evidence", "b00", "ui");
+const WIDTH = 750;
+const HEIGHT = 1334;
+
+function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function num(value) {
+  return Math.round(value * 100) / 100;
+}
+
+function createSvgContext() {
+  let ops = [];
+  let path = [];
+  const state = {
+    fillStyle: "#000000",
+    strokeStyle: "#000000",
+    lineWidth: 1,
+    globalAlpha: 1,
+    font: "10px sans-serif",
+    textAlign: "left",
+    textBaseline: "top",
+  };
+  const stack = [];
+  const push = (markup) => ops.push(markup);
+
+  const context = {
+    get fillStyle() {
+      return state.fillStyle;
+    },
+    set fillStyle(value) {
+      state.fillStyle = value;
+    },
+    get strokeStyle() {
+      return state.strokeStyle;
+    },
+    set strokeStyle(value) {
+      state.strokeStyle = value;
+    },
+    get lineWidth() {
+      return state.lineWidth;
+    },
+    set lineWidth(value) {
+      state.lineWidth = value;
+    },
+    get globalAlpha() {
+      return state.globalAlpha;
+    },
+    set globalAlpha(value) {
+      state.globalAlpha = value;
+    },
+    get font() {
+      return state.font;
+    },
+    set font(value) {
+      state.font = value;
+    },
+    get textAlign() {
+      return state.textAlign;
+    },
+    set textAlign(value) {
+      state.textAlign = value;
+    },
+    get textBaseline() {
+      return state.textBaseline;
+    },
+    set textBaseline(value) {
+      state.textBaseline = value;
+    },
+    setTransform(a, b, c, d) {
+      if (a === 1 && b === 0 && c === 0 && d === 1) {
+        ops = [];
+        path = [];
+      }
+    },
+    save() {
+      stack.push({ ...state });
+    },
+    restore() {
+      const previous = stack.pop();
+      if (previous) {
+        Object.assign(state, previous);
+      }
+    },
+    fillRect(x, y, width, height) {
+      if (width <= 0 || height <= 0) {
+        return;
+      }
+      push(
+        `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="${esc(state.fillStyle)}" fill-opacity="${num(state.globalAlpha)}"/>`,
+      );
+    },
+    strokeRect(x, y, width, height) {
+      push(
+        `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="none" stroke="${esc(state.strokeStyle)}" stroke-width="${num(state.lineWidth)}" stroke-opacity="${num(state.globalAlpha)}"/>`,
+      );
+    },
+    beginPath() {
+      path = [];
+    },
+    arc(cx, cy, radius, start, end) {
+      path.push({ cx, cy, radius, start, end });
+    },
+    fill() {
+      for (const item of path) {
+        if (item.end - item.start >= Math.PI * 2 - 0.001) {
+          push(
+            `<circle cx="${num(item.cx)}" cy="${num(item.cy)}" r="${num(item.radius)}" fill="${esc(state.fillStyle)}" fill-opacity="${num(state.globalAlpha)}"/>`,
+          );
+        } else {
+          const sx = item.cx + item.radius * Math.cos(item.start);
+          const sy = item.cy + item.radius * Math.sin(item.start);
+          const ex = item.cx + item.radius * Math.cos(item.end);
+          const ey = item.cy + item.radius * Math.sin(item.end);
+          const large = item.end - item.start > Math.PI ? 1 : 0;
+          const sweep = item.end > item.start ? 1 : 0;
+          push(
+            `<path d="M ${num(sx)} ${num(sy)} A ${num(item.radius)} ${num(item.radius)} 0 ${large} ${sweep} ${num(ex)} ${num(ey)} L ${num(item.cx)} ${num(item.cy)} Z" fill="${esc(state.fillStyle)}" fill-opacity="${num(state.globalAlpha)}"/>`,
+          );
+        }
+      }
+      path = [];
+    },
+    stroke() {
+      for (const item of path) {
+        const sx = item.cx + item.radius * Math.cos(item.start);
+        const sy = item.cy + item.radius * Math.sin(item.start);
+        const ex = item.cx + item.radius * Math.cos(item.end);
+        const ey = item.cy + item.radius * Math.sin(item.end);
+        const large = item.end - item.start > Math.PI ? 1 : 0;
+        const sweep = item.end > item.start ? 1 : 0;
+        push(
+          `<path d="M ${num(sx)} ${num(sy)} A ${num(item.radius)} ${num(item.radius)} 0 ${large} ${sweep} ${num(ex)} ${num(ey)}" fill="none" stroke="${esc(state.strokeStyle)}" stroke-width="${num(state.lineWidth)}" stroke-opacity="${num(state.globalAlpha)}"/>`,
+        );
+      }
+      path = [];
+    },
+    fillText(text, x, y) {
+      const match = /^(?:(bold|normal)\s+)?(\d+(?:\.\d+)?)px\s+(.+)$/.exec(
+        state.font,
+      );
+      const weight = match?.[1] === "bold" ? "bold" : "normal";
+      const size = match ? Number(match[2]) : 16;
+      const family = match?.[3] ?? "sans-serif";
+      const anchor =
+        state.textAlign === "center"
+          ? "middle"
+          : state.textAlign === "right"
+            ? "end"
+            : "start";
+      const baseline =
+        state.textBaseline === "middle"
+          ? "central"
+          : state.textBaseline === "bottom"
+            ? "text-after-edge"
+            : "text-before-edge";
+      push(
+        `<text x="${num(x)}" y="${num(y)}" font-size="${num(size)}" font-family="${esc(family)}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="${baseline}" fill="${esc(state.fillStyle)}" fill-opacity="${num(state.globalAlpha)}">${esc(text)}</text>`,
+      );
+    },
+  };
+
+  return {
+    context,
+    toSvg() {
+      return [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`,
+        `<rect width="${WIDTH}" height="${HEIGHT}" fill="#F3E4BD"/>`,
+        ...ops,
+        "</svg>",
+      ].join("\n");
+    },
+  };
+}
+
+function createManualScheduler() {
+  let nextId = 1;
+  const pending = new Map();
+  return {
+    request(callback) {
+      const id = nextId;
+      nextId += 1;
+      pending.set(id, callback);
+      return id;
+    },
+    cancel(id) {
+      pending.delete(id);
+    },
+    runOnce() {
+      const callbacks = [...pending.values()];
+      pending.clear();
+      for (const callback of callbacks) {
+        callback();
+      }
+    },
+  };
+}
+
+function touchEvent(x, y) {
+  return { changedTouches: [{ identifier: 1, screenX: x, screenY: y }] };
+}
+
+function tapLogical(platform, x, y) {
+  platform.emitTouch("start", touchEvent(x * 0.5, y * 0.5));
+  platform.emitTouch("end", touchEvent(x * 0.5, y * 0.5));
+}
+
+function renderScenario(actions) {
+  const svg = createSvgContext();
+  const base = createLocalPlatform();
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext(type) {
+      return type === "2d" ? svg.context : null;
+    },
+  };
+  const platform = {
+    ...base,
+    canvas: {
+      ...base.canvas,
+      createCanvas() {
+        return ok(canvas);
+      },
+    },
+  };
+  const scheduler = createManualScheduler();
+  let clock = 0;
+  const app = createGalleryApp(platform, { scheduler, now: () => clock });
+  app.boot();
+  scheduler.runOnce();
+  actions({ app, platform, scheduler, tick(delta) { clock += delta; } });
+  scheduler.runOnce();
+  const result = app.getGalleryState();
+  app.dispose();
+  return { svg: svg.toSvg(), state: result };
+}
+
+const scenarios = [
+  {
+    file: "gallery-750x1334",
+    title: "B-00 组件画廊 750×1334 基准",
+    actions() {},
+  },
+  {
+    file: "gallery-accessibility",
+    title: "B-00 组件画廊 大字+高对比+减少动效",
+    actions({ platform }) {
+      tapLogical(platform, 131.5, 166);
+      tapLogical(platform, 374.5, 166);
+      tapLogical(platform, 617.5, 166);
+    },
+  },
+  {
+    file: "OVL-04-confirm-danger",
+    title: "OVL-04 通用二次确认（危险语气，默认焦点取消）",
+    actions({ platform }) {
+      tapLogical(platform, 617.5, 296);
+    },
+  },
+  {
+    file: "OVL-03-toast-failure",
+    title: "OVL-03 原因提示条（失败，目标高亮）",
+    actions({ platform }) {
+      tapLogical(platform, 283, 426);
+    },
+  },
+  {
+    file: "OVL-03-toast-success",
+    title: "OVL-03 原因提示条（成功，1.5s 自动消失）",
+    actions({ platform }) {
+      tapLogical(platform, 191, 1046);
+    },
+  },
+];
+
+await mkdir(OUT_DIR, { recursive: true });
+const summary = [];
+for (const scenario of scenarios) {
+  const { svg, state } = renderScenario(scenario.actions);
+  const svgPath = path.join(OUT_DIR, `${scenario.file}.svg`);
+  await writeFile(svgPath, svg, "utf8");
+  summary.push({
+    file: scenario.file,
+    title: scenario.title,
+    bytes: Buffer.byteLength(svg),
+    state,
+  });
+}
+await writeFile(
+  path.join(OUT_DIR, "render-summary.json"),
+  `${JSON.stringify({ schemaVersion: 1, viewport: "750x1334", scenarios: summary }, null, 2)}\n`,
+  "utf8",
+);
+console.log(JSON.stringify({ outDir: path.relative(ROOT, OUT_DIR), count: summary.length }));

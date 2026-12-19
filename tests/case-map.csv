@@ -6,34 +6,34 @@ TC-AV-04,验收用例 v2.0.1,§B,E,尝试回目标方向，禁止立即反向抖
 TC-AV-05,验收用例 v2.0.1,§B,E,允许非后退的横向绕行；仍无路则等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
 TC-AV-06,验收用例 v2.0.1,§B,E,按优先级顺序预留；失败者重算一次；不重叠/不互换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
 TC-AV-08,验收用例 v2.0.1,§B,N,"己方只取 `(q,r-1)`、`(q+1,r-1)`，敌方只取 `(q,r+1)`、`(q-1,r+1)`；四个候选与当前格距离均为 1；不得出现 `(q-1,r-1)`/`(q+1,r+1)`",JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-BAR-01,验收用例 v2.0.1,§G,N,只有兵营一个持字区，兵营区 12 格全部可用；无候选区、无库存面板/格、无存字/取字入口,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-02,验收用例 v2.0.1,§G,N,不自动补字；上轮未用字仍在原槽,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-03,验收用例 v2.0.1,§G,N,扣 4 金，随机出 1 张字牌进空槽；兵营满时失败且不扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-04,验收用例 v2.0.1,§G,N,不另付金币，占粮并进入队列；可本回合或后续回合出战,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-05,验收用例 v2.0.1,§G,N,本轮不用直接锁定，字牌跨回合保留、可下回合使用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-06,验收用例 v2.0.1,§G,N,农字不另付金币直接招农；姓名字 0 金拼名召将；齐名才可召，同字取最小槽 ID,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-07,验收用例 v2.0.1,§G,N,固定 4 金，可抽回同字；空槽不可置换；不提供丢弃,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-08,验收用例 v2.0.1,§G,E,金币不足、兵营满、缺字、粮不足均提示原因，不扣字/金、不消耗随机抽样,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-09,验收用例 v2.0.1,§G,N,首版没有招贤科技/扩槽；兵营固定 12 格，全部可用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-10,验收用例 v2.0.1,§G,E,同名已在场/排队不可再召；阵亡后姓名重新入池；容量满失败不扣配方/金币,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-11,验收用例 v2.0.1,§G,N,持字状态只含 `barracks_slots[]`，无 `candidate_slots`/`inventory`；同 seed/orders 复现抽字与召将,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-12,验收用例 v2.0.1,§G,N,`characters.cost_gold` 与 `units.cost_gold` 均为 0；抽字 4 金只由 `economy_params.recruit_draw_cost_gold` 收取；出战/招农不再扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
+TC-BAR-01,验收用例 v2.0.1,§G,N,只有兵营一个持字区，兵营区 12 格全部可用；无候选区、无库存面板/格、无存字/取字入口,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 兵营固定 12 格全可用、唯一持字区，无候选区/库存/存字取字字段
+TC-BAR-02,验收用例 v2.0.1,§G,N,不自动补字；上轮未用字仍在原槽,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 回合推进不补字，上轮未用字仍在原槽
+TC-BAR-03,验收用例 v2.0.1,§G,N,扣 4 金，随机出 1 张字牌进空槽；兵营满时失败且不扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 征兵扣 4 金抽 1 张入空槽；12 格满失败不扣金、不消耗随机
+TC-BAR-04,验收用例 v2.0.1,§G,N,不另付金币，占粮并进入队列；可本回合或后续回合出战,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 兵种字出战 0 金、占粮并进 pending_entry 队列；无人数硬上限；阵亡释放占用不回退容量
+TC-BAR-05,验收用例 v2.0.1,§G,N,本轮不用直接锁定，字牌跨回合保留、可下回合使用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 字牌跨回合原槽保留，后续回合仍可出战
+TC-BAR-06,验收用例 v2.0.1,§G,N,农字不另付金币直接招农；姓名字 0 金拼名召将；齐名才可召，同字取最小槽 ID,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 农字 0 金招农、姓名字 0 金自动合成/召将、齐名才可召、同字取最小槽 ID
+TC-BAR-07,验收用例 v2.0.1,§G,N,固定 4 金，可抽回同字；空槽不可置换；不提供丢弃,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 单张置换 4 金、可抽回同字、空槽不可置换、无丢弃接口
+TC-BAR-08,验收用例 v2.0.1,§G,E,金币不足、兵营满、缺字、粮不足均提示原因，不扣字/金、不消耗随机抽样,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 缺金/满营/空槽/粮不足/田位满/缺字/容量满/非 prep 阶段均失败回滚且不消耗随机
+TC-BAR-09,验收用例 v2.0.1,§G,N,首版没有招贤科技/扩槽；兵营固定 12 格，全部可用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 首版无招贤/扩槽，兵营固定 12 格
+TC-BAR-10,验收用例 v2.0.1,§G,E,同名已在场/排队不可再召；阵亡后姓名重新入池；容量满失败不扣配方/金币,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 同名在场/排队不可再召、阵亡后姓名重新入池、容量满不扣配方/金币
+TC-BAR-11,验收用例 v2.0.1,§G,N,持字状态只含 `barracks_slots[]`，无 `candidate_slots`/`inventory`；同 seed/orders 复现抽字与召将,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,部分覆盖,C-04 持字结构仅 barracks_slots[]、无 candidate/inventory，同 seed 抽字可复现；回放/存档集成由 C-11 承接
+TC-BAR-12,验收用例 v2.0.1,§G,N,`characters.cost_gold` 与 `units.cost_gold` 均为 0；抽字 4 金只由 `economy_params.recruit_draw_cost_gold` 收取；出战/招农不再扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 校验 characters/units cost_gold=0，抽字 4 金只取 recruit_draw_cost_gold，出战/招农 0 金
 TC-BAR-13,验收用例 v2.0.1,§G,N,单击兵种字/已集成武将=出战（0 金，占粮）、单击农字=招农（0 金）；未集成武将单击只提示缺字；长按牌面 400ms=换字/置换 4 金（松手扣费）；第二字到位自动合成不扣金；空槽不可换字,JYKJ-71,B-11,B-10;C-04,node:test,,evidence/b11/verification.md,待实现,
-TC-BAR-14,验收用例 v2.0.1,§G,N,`draw_weight` 为逐字权重（每兵种字16/姓名字8/农字4），有效池归一化；不先抽类别再抽字,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-15,验收用例 v2.0.1,§G,E,首版不提供免费清槽；姓名未齐占槽，齐名召将消耗后释放；只能 4 金单张置换；姓名软保底按 §10.2 启用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
-TC-BAR-16,验收用例 v2.0.1,§G,N,召将后武将从本方部署区最前两行合法空格生成（己方25–26，敌方3–4），不走入场队列；无空位则等待,JYKJ-58,C-04,B-11;C-10;E-07,node:test,,evidence/c04/verification.md,待实现,
+TC-BAR-14,验收用例 v2.0.1,§G,N,`draw_weight` 为逐字权重（每兵种字16/姓名字8/农字4），有效池归一化；不先抽类别再抽字,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 有效池按逐字权重 16/8/4 归一化，非先抽类别再抽字
+TC-BAR-15,验收用例 v2.0.1,§G,E,首版不提供免费清槽；姓名未齐占槽，齐名召将消耗后释放；只能 4 金单张置换；姓名软保底按 §10.2 启用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 未齐姓名占槽、无免费清槽、齐名自动合成释放一槽、仅 4 金置换
+TC-BAR-16,验收用例 v2.0.1,§G,N,召将后武将从本方部署区最前两行合法空格生成（己方25–26，敌方3–4），不走入场队列；无空位则等待,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 武将部署后按部署区最前两行 col 升序同列 row 升序取空格；无位等待重试；不走入场队列
 TC-CBT-01,验收用例 v2.0.1,§D,N,上限 13 秒 / 130 tick；先结算第 130 tick 再判胜负,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
 TC-CBT-02,验收用例 v2.0.1,§D,E,合法出手即使本 tick 阵亡仍结算；双墙同破判平,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
 TC-DET-01,验收用例 v2.0.1,§I,N,单位位置/占用/胜负完全一致,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
 TC-DET-02,验收用例 v2.0.1,§I,N,流场、A*、避让、阵位结果一致,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
 TC-DET-03,验收用例 v2.0.1,§I,E,模拟层无 float 位置；使用整数/定点,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
-TC-DROP-01,验收用例 v2.0.1,§G,N,`drop_weight` 为 0–1（0.5/0.3/0.06/0.05/0.05/0.04）；`drop_bonus_chance=0.30`；归一化后相对比例与旧值一致,JYKJ-79,C-10,C-04;E-07,node:test,,evidence/c10/verification.md,待实现,
+TC-DROP-01,验收用例 v2.0.1,§G,N,`drop_weight` 为 0–1（0.5/0.3/0.06/0.05/0.05/0.04）；`drop_bonus_chance=0.30`；归一化后相对比例与旧值一致,JYKJ-79,C-10,C-04;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 预校验配置掉落权重 0–1、drop_bonus_chance=0.30、归一化比例一致；实际掉落发放在 C-10 接入
 TC-ECON-01,验收用例 v2.0.1,§H,N,首轮 30+28=58；10 轮 30+10×28=310；每轮发 28 不含首轮重复,JYKJ-58,C-04,C-05;C-09,node:test,,evidence/c04/verification.md,待实现,
 TC-ERR-01,验收用例 v2.0.1,§H,E,缺金币、粮不足、缺字、容量满、重复召将、兵营已满、置换空槽、锁定后操作均提示原因且不扣资源,JYKJ-71,B-11,B-10;C-04,node:test + 抖音开发者工具/真机,,evidence/b11/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
-TC-FARM-01,验收用例 v2.0.1,§G,E,仅玩家侧显示屯田：己方城墙下方 UI 条带，不占 600 格、不与部署区重叠；基础4位、广屯最多7位；农夫不可攻击,JYKJ-58,C-04,B-10,node:test,,evidence/c04/verification.md,待实现,
-TC-FARM-02,验收用例 v2.0.1,§G,N,敌方不显示屯田区/农夫/产量；敌方农场内部结算不进入界面或公开信息,JYKJ-58,C-04,B-10,node:test,,evidence/c04/verification.md,待实现,
-TC-FOOD-01,验收用例 v2.0.1,§G,N,每产粮位每周期 `food_capacity_current += 8`（精耕追加）；只加当前容量、不加上限；达到 `food_cap` 溢出丢弃,JYKJ-58,C-04,B-10,node:test,,evidence/c04/verification.md,待实现,
-TC-FOOD-02,验收用例 v2.0.1,§G,E,`food_cap_add` 同时加 `food_capacity_current` 与 `food_cap`；`farm_yield_add` 只加 `food_capacity_current`；阵亡释放占用不回退容量,JYKJ-58,C-04,B-10,node:test,,evidence/c04/verification.md,待实现,
+TC-FARM-01,验收用例 v2.0.1,§G,E,仅玩家侧显示屯田：己方城墙下方 UI 条带，不占 600 格、不与部署区重叠；基础4位、广屯最多7位；农夫不可攻击,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,部分覆盖,C-04 核心：基础 4 位、广屯最多 7 位、农夫不入单位/目标池；UI 屯田条带显示由 B-10 承接
+TC-FARM-02,验收用例 v2.0.1,§G,N,敌方不显示屯田区/农夫/产量；敌方农场内部结算不进入界面或公开信息,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,部分覆盖,C-04 双方农场状态独立、农夫不计入食物/单位；敌方不显示与公开信息过滤由 B-10 承接
+TC-FOOD-01,验收用例 v2.0.1,§G,N,每产粮位每周期 `food_capacity_current += 8`（精耕追加）；只加当前容量、不加上限；达到 `food_cap` 溢出丢弃,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 每产粮位每周期 +8 只加 food_capacity_current、到 food_cap 溢出丢弃、招募后下轮首产
+TC-FOOD-02,验收用例 v2.0.1,§G,E,`food_cap_add` 同时加 `food_capacity_current` 与 `food_cap`；`farm_yield_add` 只加 `food_capacity_current`；阵亡释放占用不回退容量,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 food_cap_add 同加当前/上限；farm_yield_add 只改每产粮位产量并只加当前容量；阵亡释放占用不回退容量
 TC-FORM-01,验收用例 v2.0.1,§E,N,槽位按 hex 偏移排位；前/后排加成按 v2.0 §6.1,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-02,验收用例 v2.0.1,§E,N,偏移与数据文档 D5 一致；人数按配置表青龙 4/4、蛇矛 3/3、八卦 6/6，八卦维持门槛 4,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-03,验收用例 v2.0.1,§E,E,按 hex 距离 ≤3 判定附近,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
@@ -44,15 +44,15 @@ TC-FORM-07,验收用例 v2.0.1,§E,E,order_key 优先；不抢已入阵成员,JY
 TC-FORM-08,验收用例 v2.0.1,§E,E,立即散阵（大阵/小阵同）,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-09,验收用例 v2.0.1,§E,N,"按 `(q,r)→(5-q,29-r)`、槽位 `(dq,dr)→(-dq,-dr)` 生成；逐槽断言不落界外；禁止出现 `(dq,-dr)` 结果（例：青龙弓兵己方 (0,1) → 敌方 (0,-1)）",JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-10,验收用例 v2.0.1,§E,E,武将距墙/边界不足 2 hex 导致槽位越界时，整阵不成阵并提示,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
-TC-MAP-01,验收用例 v2.0.1,§A,N,固定「折峡回阵 v0.1」20×30 pointy-top odd-r；上下城墙各 2 行、部署各 3 行、战线 20 行；600 逻辑格,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
-TC-MAP-02,验收用例 v2.0.1,§A,N,"80 个镜像岩岸格（mountain）不可通行，中心旋转 `(19-col,29-row)` 成对",JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
-TC-MAP-03,验收用例 v2.0.1,§A,E,首版地形系数恒为 1；无河滩/丘陵效果、无拒马生成；资料页标注「首版无地形效果」,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
+TC-MAP-01,验收用例 v2.0.1,§A,N,固定「折峡回阵 v0.1」20×30 pointy-top odd-r；上下城墙各 2 行、部署各 3 行、战线 20 行；600 逻辑格,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,C-02 加载固定折峡回阵 v0.1：20×30、600 逻辑格、墙/部署/战线行带与冻结 D-02 哈希绑定
+TC-MAP-02,验收用例 v2.0.1,§A,N,"80 个镜像岩岸格（mountain）不可通行，中心旋转 `(19-col,29-row)` 成对",JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,"C-02 校验 80 个 mountain 全部 blocked 且按 (19-col,29-row) 成对镜像"
+TC-MAP-03,验收用例 v2.0.1,§A,E,首版地形系数恒为 1；无河滩/丘陵效果、无拒马生成；资料页标注「首版无地形效果」,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,部分覆盖,C-02 覆盖数据侧：terrainEffects 为空、地形系数恒 1、无拒马；资料页「首版无地形效果」标注由后续页面承接
 TC-MAP-04,验收用例 v2.0.1,§A,N,"`q=col-floor(row/2), r=row`；距离 `max(abs(dq),abs(dr),abs(dq+dr))`",JYKJ-54,C-01,C-02;D-02,node:test,tests/hex.test.mjs,evidence/c01/verification.md,已覆盖（本地单测）,C-01 odd-r/axial 与 hex 距离纯函数；全 600 格与距离公式单测；地图加载/连通性由 C-02 承接
 TC-MAP-05,验收用例 v2.0.1,§A,N,`hex_size=18`、中心距 31.177px（定点 31177）、行距 27px；token 18px 落在 hex 内；网格逻辑宽 628×819，奇数行末格可右伸半格，由地图缩放处理且不影响坐标/射程,JYKJ-54,C-01,C-02;D-02,node:test,tests/hex.test.mjs,evidence/c01/verification.md,已覆盖（本地单测）,C-01 定点像素换算与 18px/31177/27px/628×819 常量单测；渲染缩放由后续战斗页承接
-TC-MAP-06,验收用例 v2.0.1,§A,E,"己方 (9,29)(10,28)+内(9,27)；敌方 (10,0)(9,1)+内(10,2)；门格纯视觉、blocked、不承载单位；内入场格是唯一出生/入场格；墙不可走",JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
-TC-MAP-07,验收用例 v2.0.1,§A,E,行列范围外视为非格；A*/流场均视为 blocked,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
-TC-MAP-08,验收用例 v2.0.1,§A,E,战线岩岸后 320 可通行 hex；100/120 单位不拦截部署/入场/模拟,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
-TC-MAP-09,验收用例 v2.0.1,§A,N,600−80墙−80岩岸=440 可通行；战线 320；100/320=31.25%、120/320=37.5%,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
+TC-MAP-06,验收用例 v2.0.1,§A,E,"己方 (9,29)(10,28)+内(9,27)；敌方 (10,0)(9,1)+内(10,2)；门格纯视觉、blocked、不承载单位；内入场格是唯一出生/入场格；墙不可走",JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,C-02 校验 4 门格纯视觉 blocked、双方唯一内入场格可通行、80 墙体格不可走及墙前 20 格
+TC-MAP-07,验收用例 v2.0.1,§A,E,行列范围外视为非格；A*/流场均视为 blocked,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,C-02 校验行列外与非整数坐标返回非格且 isBlocked=true，BFS 不越界
+TC-MAP-08,验收用例 v2.0.1,§A,E,战线岩岸后 320 可通行 hex；100/120 单位不拦截部署/入场/模拟,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,部分覆盖,C-02 覆盖地图侧：战线 320 可通行、100/120 单位可占部署/战线格且不阻断内入场格与连通性；实际移动/模拟整合由 C-03/C-05 承接
+TC-MAP-09,验收用例 v2.0.1,§A,N,600−80墙−80岩岸=440 可通行；战线 320；100/320=31.25%、120/320=37.5%,JYKJ-57,C-02,C-01;D-02,node:test,tests/map.test.mjs,evidence/c02/verification.md,已覆盖（本地单测）,C-02 校验 600−80墙−80岩岸=440 可通行、战线 320、100/320=31.25%、120/320=37.5%
 TC-META-01,验收用例 v2.0.1,§J,N,图鉴保留武将+装备两类：各类碎片进度（X/N）、解锁状态与三态（未解锁/可解锁/已拥有）、装备归属与「允许留空」；资料页展示 4 兵种、3 阵法、地图信息（标注无地形效果）、科技族数值,JYKJ-65,B-03,B-04;C-10,node:test,,evidence/b03/verification.md,待实现,
 TC-META-02,验收用例 v2.0.1,§J,E,张飞无甲、诸葛亮无武器显示为允许留空，不视为缺失,JYKJ-65,B-03,B-04;C-10,node:test,,evidence/b03/verification.md,待实现,
 TC-META-03,验收用例 v2.0.1,§J,N,按门槛顺序排队展示，可逐条确认或跳过，不阻塞返回,JYKJ-65,B-03,B-04;C-10,node:test,,evidence/b03/verification.md,待实现,
@@ -71,7 +71,7 @@ TC-PATH-04,验收用例 v2.0.1,§C,N,35→112、40→128、45→144、70→224 m
 TC-PATH-05,验收用例 v2.0.1,§C,E,先保持流场主方向，受阻后确定性侧移；不左右抖动,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
 TC-PATH-06,验收用例 v2.0.1,§C,E,同一 seed/orders 下流场重建与移动路径一致,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
 TC-PATH-07,验收用例 v2.0.1,§C,N,指向敌方墙前可攻击墙的开放格；排除门格、墙体、内入场格、出生格,JYKJ-61,C-03,C-01;C-02;E-07,node:test,,evidence/c03/verification.md,待实现,
-TC-PITY-01,验收用例 v2.0.1,§G,N,每将连续未出姓名抽数达 K=6 后，下一次征兵抽字直接触发保底，必出该将仍未持有的高分字并强制本次为姓名；未触发抽字仍 16/8/4；多将同时命中按配置顺序,JYKJ-58,C-04,C-02;E-07,node:test,,evidence/c04/verification.md,待实现,
+TC-PITY-01,验收用例 v2.0.1,§G,N,每将连续未出姓名抽数达 K=6 后，下一次征兵抽字直接触发保底，必出该将仍未持有的高分字并强制本次为姓名；未触发抽字仍 16/8/4；多将同时命中按配置顺序,JYKJ-58,C-04,C-02;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 K=6 后下一次征兵直接触发保底，必出该将缺失高分字、不消耗常规抽样；多将按已选顺序
 TC-PRE-01,验收用例 v2.0.1,§J,E,未选将、未解锁、装备不匹配、同件重复、沿用阵容缺项均阻止开局并逐项提示；一键回退默认可用,JYKJ-64,B-04,B-02;C-01,node:test,,evidence/b04/verification.md,待实现,
 TC-PRE-02,验收用例 v2.0.1,§J,N,单套保存/沿用/临时修改互不污染；多带武将扩大姓名池提示可见,JYKJ-64,B-04,B-02;C-01,node:test,,evidence/b04/verification.md,待实现,
 TC-RES-01,验收用例 v2.0.1,§J,N,失败至少一条公开信息可解释的原因；奖励区显示碎片/池空/首胜/距解锁差距,JYKJ-84,B-15,B-03;C-10;C-11,node:test,,evidence/b15/verification.md,待实现,

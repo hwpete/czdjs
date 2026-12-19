@@ -27,8 +27,17 @@ export interface DouyinInnerAudioContextLike {
   offError?(listener: (error: unknown) => void): void;
 }
 
+export interface DouyinImageLike {
+  src: string;
+  width?: number;
+  height?: number;
+  onload?(listener: () => void): void;
+  onerror?(listener: (error: unknown) => void): void;
+}
+
 export interface DouyinRuntime {
   createCanvas?(): DouyinCanvasLike;
+  createImage?(): DouyinImageLike;
   getSystemInfoSync?(): PlatformSystemInfo;
   onTouchStart?(listener: DouyinTouchHandler): void;
   onTouchMove?(listener: DouyinTouchHandler): void;

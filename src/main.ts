@@ -1,4 +1,4 @@
 import { createDouyinPlatform } from "./platform/douyin/index.ts";
-import { bootDemoApp } from "./app/demo.ts";
+import { bootGalleryApp } from "./view/ui/gallery.ts";
 
-bootDemoApp(createDouyinPlatform());
+bootGalleryApp(createDouyinPlatform());

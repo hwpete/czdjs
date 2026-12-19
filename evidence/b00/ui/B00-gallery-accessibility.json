@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-64;UI-AC-85;UI-AC-107",
+  "screenId": "B-00",
+  "stateId": "gallery-accessibility",
+  "expected": "开启大字/高对比/减少动效后：正文与说明 ×1.25、行高 ×1.2、字号不低于 20；边线增强；无脉冲/补间动画但状态仍清楚",
+  "steps": [
+    "启动 B-00 组件画廊",
+    "依次点按偏好开关：大字、高对比、动效"
+  ],
+  "actual": "偏好读取为 开/开/减少；正文字号 28→35、说明 22→28、字牌 42→53/30→38、行高 1.4→1.68；高对比边线 L1 2px/L2 3px；减少动效时长归零、按下缩放 1、脉冲关闭；画廊重排后无溢出，状态仍以文字+描边表达。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "5139d3d + 未提交工作区（B-00 改动）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b00/ui/gallery-accessibility.png",
+  "notes": "大字模式大卡（120–132）由 B-10/B-11 落地；本单提供令牌与字牌字号放大钩子。 2026-12-19 HuangWei 在 JYKJ-55 评论确认抖音开发者工具和真机已验证（人工确认；设备型号/版本/截图未采集）。"
+}

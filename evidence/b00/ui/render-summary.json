@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "gallery-750x1334",
+      "title": "B-00 组件画廊 750×1334 基准",
+      "bytes": 55496,
+      "state": {
+        "preferences": {
+          "largeText": false,
+          "highContrast": false,
+          "reducedMotion": false
+        },
+        "lastAction": "就绪",
+        "confirmResult": "无",
+        "confirmCalls": 0,
+        "cancelCalls": 0,
+        "selectedRow": 0,
+        "selectedGlyph": 1,
+        "toastVisible": false,
+        "toastTone": null,
+        "safeArea": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0,
+          "contentWidth": 750,
+          "contentHeight": 1334
+        },
+        "bodyFontSize": 28,
+        "reducedMotion": false,
+        "gateProcessing": false
+      }
+    },
+    {
+      "file": "gallery-accessibility",
+      "title": "B-00 组件画廊 大字+高对比+减少动效",
+      "bytes": 60656,
+      "state": {
+        "preferences": {
+          "largeText": true,
+          "highContrast": true,
+          "reducedMotion": true
+        },
+        "lastAction": "动效：减少",
+        "confirmResult": "无",
+        "confirmCalls": 0,
+        "cancelCalls": 0,
+        "selectedRow": 0,
+        "selectedGlyph": 1,
+        "toastVisible": false,
+        "toastTone": null,
+        "safeArea": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0,
+          "contentWidth": 750,
+          "contentHeight": 1334
+        },
+        "bodyFontSize": 35,
+        "reducedMotion": true,
+        "gateProcessing": false
+      }
+    },
+    {
+      "file": "OVL-04-confirm-danger",
+      "title": "OVL-04 通用二次确认（危险语气，默认焦点取消）",
+      "bytes": 63135,
+      "state": {
+        "preferences": {
+          "largeText": false,
+          "highContrast": false,
+          "reducedMotion": false
+        },
+        "lastAction": "打开：退出确认",
+        "confirmResult": "无",
+        "confirmCalls": 0,
+        "cancelCalls": 0,
+        "selectedRow": 0,
+        "selectedGlyph": 1,
+        "toastVisible": false,
+        "toastTone": null,
+        "safeArea": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0,
+          "contentWidth": 750,
+          "contentHeight": 1334
+        },
+        "bodyFontSize": 28,
+        "reducedMotion": false,
+        "gateProcessing": false
+      }
+    },
+    {
+      "file": "OVL-03-toast-failure",
+      "title": "OVL-03 原因提示条（失败，目标高亮）",
+      "bytes": 57942,
+      "state": {
+        "preferences": {
+          "largeText": false,
+          "highContrast": false,
+          "reducedMotion": false
+        },
+        "lastAction": "提示：操作失败",
+        "confirmResult": "无",
+        "confirmCalls": 0,
+        "cancelCalls": 0,
+        "selectedRow": 0,
+        "selectedGlyph": 1,
+        "toastVisible": true,
+        "toastTone": "failure",
+        "safeArea": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0,
+          "contentWidth": 750,
+          "contentHeight": 1334
+        },
+        "bodyFontSize": 28,
+        "reducedMotion": false,
+        "gateProcessing": false
+      }
+    },
+    {
+      "file": "OVL-03-toast-success",
+      "title": "OVL-03 原因提示条（成功，1.5s 自动消失）",
+      "bytes": 57129,
+      "state": {
+        "preferences": {
+          "largeText": false,
+          "highContrast": false,
+          "reducedMotion": false
+        },
+        "lastAction": "提示：已保存",
+        "confirmResult": "无",
+        "confirmCalls": 0,
+        "cancelCalls": 0,
+        "selectedRow": 0,
+        "selectedGlyph": 1,
+        "toastVisible": true,
+        "toastTone": "success",
+        "safeArea": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0,
+          "contentWidth": 750,
+          "contentHeight": 1334
+        },
+        "bodyFontSize": 28,
+        "reducedMotion": false,
+        "gateProcessing": false
+      }
+    }
+  ]
+}

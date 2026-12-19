@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-61;UI-AC-62;UI-AC-63;UI-AC-65;UI-AC-85;UI-AC-105;UI-AC-107;UI-AC-122;TC-UI-05",
+  "screenId": "B-00",
+  "stateId": "gallery-base",
+  "expected": "750×1334 组件画廊：设计令牌、按钮全状态、标题栏、列表行、字牌底框、弹窗/提示条入口与安全区自检可评审",
+  "steps": [
+    "node scripts/render-ui-evidence.mjs",
+    "Edge 无头模式将 evidence/b00/ui/gallery-750x1334.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "画布 750×1334；标题栏 88 高、返回 88×88、置/教各 88×88 且不重叠、右侧 200px 胶囊避让；按钮展示主/次/危险/图标/加载/禁用/焦点（主按钮为唯一实底朱红，危险为描边式）；列表行无外框、底部分隔线、选中左 6px 朱红条；字牌 106×106 含底部 4px 类型条、选中 3px 朱红、禁用/换字中虚线态、墨绿进度条；底栏显示安全区与字号自检。",
+  "result": "通过",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "5139d3d + 未提交工作区（B-00 改动）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b00/ui/gallery-750x1334.png",
+  "notes": "环境 375×667 / DPR 2 下逻辑 750×1334 与 backing 750×1334 按 1:1 映射；抖音开发者工具/真机截图未验证。 2026-12-19 HuangWei 在 JYKJ-55 评论确认抖音开发者工具和真机已验证（人工确认；设备型号/版本/截图未采集）。"
+}

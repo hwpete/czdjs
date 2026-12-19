@@ -1,0 +1,1498 @@
+{
+  "version": "0.1",
+  "base_design_version": "1.5",
+  "units": "pixels",
+  "anchor_space": "normalized",
+  "atlases": {
+    "battle": {
+      "file": "runtime/atlas/battle_v01.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 110428,
+      "sha256": "35e884a3ac0bfb8e10f66bed541216098611052ed294c9c2996809aa919b5ee7"
+    },
+    "ui": {
+      "file": "runtime/atlas/ui_v01.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 150744,
+      "sha256": "6f6c87067a2872280f6bd27ea44bad1e2e7685a0b2bc77e5254ec666b25b73ee"
+    }
+  },
+  "sprites": [
+    {
+      "group": "token",
+      "id": "unit_daodun_ally_24",
+      "label": "刀盾",
+      "png": "runtime/sprites/token/unit_daodun_ally_24.png",
+      "svg": "source/svg/token/unit_daodun_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2533,
+      "sha256": "f2cc6e32a7448aed8d98a7cd312f4ab6721dffb37313bd2fdb84973e2376c64c",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        700,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_daodun_ally_16",
+      "label": "刀盾",
+      "png": "runtime/sprites/token/unit_daodun_ally_16.png",
+      "svg": "source/svg/token/unit_daodun_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 1729,
+      "sha256": "28355c028d61c72b17b67f4bccb6d53aaa42ceab8de531cfc373a2a5b45c71e6",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        380,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_daodun_enemy_24",
+      "label": "刀盾",
+      "png": "runtime/sprites/token/unit_daodun_enemy_24.png",
+      "svg": "source/svg/token/unit_daodun_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3507,
+      "sha256": "cec4d0eec6f25824d6900cd14f6f95ad0054d4dc9fcb12e83b7287f90fa4face",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        756,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_daodun_enemy_16",
+      "label": "刀盾",
+      "png": "runtime/sprites/token/unit_daodun_enemy_16.png",
+      "svg": "source/svg/token/unit_daodun_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2187,
+      "sha256": "c7b7cc4af0cc19d4bc7f202a9fa29a025a6054f0091ed03b43df3a51c2196b09",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        420,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_changqiang_ally_24",
+      "label": "长枪",
+      "png": "runtime/sprites/token/unit_changqiang_ally_24.png",
+      "svg": "source/svg/token/unit_changqiang_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2634,
+      "sha256": "864826760f4bca91c02b61572fb3d116c354f9147ad9ff8b8f66d8bcc57e07d7",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        588,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_changqiang_ally_16",
+      "label": "长枪",
+      "png": "runtime/sprites/token/unit_changqiang_ally_16.png",
+      "svg": "source/svg/token/unit_changqiang_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 1662,
+      "sha256": "388f0fb219a6d3b882c236320de381d22bddacb24f7fce51e2ae9ce5ecfa416e",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        300,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_changqiang_enemy_24",
+      "label": "长枪",
+      "png": "runtime/sprites/token/unit_changqiang_enemy_24.png",
+      "svg": "source/svg/token/unit_changqiang_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3561,
+      "sha256": "e71a0ae8142f41e69c6b342cf2cc20efe025c3c82399f59f374cb873da3b1c0a",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        644,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_changqiang_enemy_16",
+      "label": "长枪",
+      "png": "runtime/sprites/token/unit_changqiang_enemy_16.png",
+      "svg": "source/svg/token/unit_changqiang_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2136,
+      "sha256": "6fa8768f3eea7f64e9c827b7a9f13074019280c685478626560d11d7af3e3ab8",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        340,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_gongbing_ally_24",
+      "label": "弓",
+      "png": "runtime/sprites/token/unit_gongbing_ally_24.png",
+      "svg": "source/svg/token/unit_gongbing_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2794,
+      "sha256": "764182c726dcfc3b2d08a4d7bf0575fc8a78665b415456a6ddd97fe633e4c545",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        812,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_gongbing_ally_16",
+      "label": "弓",
+      "png": "runtime/sprites/token/unit_gongbing_ally_16.png",
+      "svg": "source/svg/token/unit_gongbing_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 1899,
+      "sha256": "456754d38234ababdb7da26e5d14b8256bc4d588dac0162a75a19cc544ddff4a",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        460,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_gongbing_enemy_24",
+      "label": "弓",
+      "png": "runtime/sprites/token/unit_gongbing_enemy_24.png",
+      "svg": "source/svg/token/unit_gongbing_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3830,
+      "sha256": "93459d97f604ad6b34f65676166796f388c3c502c0ad7a85eab4fa58a46f0197",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        868,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_gongbing_enemy_16",
+      "label": "弓",
+      "png": "runtime/sprites/token/unit_gongbing_enemy_16.png",
+      "svg": "source/svg/token/unit_gongbing_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2383,
+      "sha256": "bb2304300b3ce9698b8870ca62a9379bd10f690540b4147a4f5b2edd62ad8320",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        500,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_qibing_ally_24",
+      "label": "骑",
+      "png": "runtime/sprites/token/unit_qibing_ally_24.png",
+      "svg": "source/svg/token/unit_qibing_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2644,
+      "sha256": "71bedfc5b7533988e31470b0593d351e66bf5cb821cd42f344cc7a758c673e84",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        924,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_qibing_ally_16",
+      "label": "骑",
+      "png": "runtime/sprites/token/unit_qibing_ally_16.png",
+      "svg": "source/svg/token/unit_qibing_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 1701,
+      "sha256": "4c71f340c02da29149d924df12d30237503e1561aa83bd68afbd953663991b55",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        540,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_qibing_enemy_24",
+      "label": "骑",
+      "png": "runtime/sprites/token/unit_qibing_enemy_24.png",
+      "svg": "source/svg/token/unit_qibing_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3662,
+      "sha256": "e7b140d9198401727676f878c4ea8afc5fe777bea5b3a54431af73e702c0384e",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        4,
+        340,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "token",
+      "id": "unit_qibing_enemy_16",
+      "label": "骑",
+      "png": "runtime/sprites/token/unit_qibing_enemy_16.png",
+      "svg": "source/svg/token/unit_qibing_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2203,
+      "sha256": "a411453f94c7be17b5d44f76ae73c30ab8875f5bb957ff6a2916f81539e02330",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        580,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_guanyu_ally_24",
+      "label": "关羽",
+      "png": "runtime/sprites/pivot/gen_guanyu_ally_24.png",
+      "svg": "source/svg/pivot/gen_guanyu_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3185,
+      "sha256": "3e9e09337cfb01e151f37e8ab1e3299e04f99043a243385e5839a160e9860ba2",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        252,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_guanyu_ally_16",
+      "label": "关羽",
+      "png": "runtime/sprites/pivot/gen_guanyu_ally_16.png",
+      "svg": "source/svg/pivot/gen_guanyu_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2039,
+      "sha256": "29b6f91273e11d2687b5735c53447c9414873f9899cece0c51d2b43eae6dcee9",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        60,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_guanyu_enemy_24",
+      "label": "关羽",
+      "png": "runtime/sprites/pivot/gen_guanyu_enemy_24.png",
+      "svg": "source/svg/pivot/gen_guanyu_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3835,
+      "sha256": "07c94c4b9487fcd93b585d9d5e099b2f6ac66f64a583525cecc7f6ee95d68b9d",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        308,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_guanyu_enemy_16",
+      "label": "关羽",
+      "png": "runtime/sprites/pivot/gen_guanyu_enemy_16.png",
+      "svg": "source/svg/pivot/gen_guanyu_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2359,
+      "sha256": "7997576a7e032cc6d201b0f80b3da6656d160b2f8a27f02137ffce9c05e5d34b",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        100,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhangfei_ally_24",
+      "label": "张飞",
+      "png": "runtime/sprites/pivot/gen_zhangfei_ally_24.png",
+      "svg": "source/svg/pivot/gen_zhangfei_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3696,
+      "sha256": "9aee52144b810bdffeb8060b735c24464376a331217003c34c19a952b8ddb186",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        364,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhangfei_ally_16",
+      "label": "张飞",
+      "png": "runtime/sprites/pivot/gen_zhangfei_ally_16.png",
+      "svg": "source/svg/pivot/gen_zhangfei_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2252,
+      "sha256": "7798eaad440c7660bb69c0b80d02bbd58f7c16ff32a73eed63ba35e43223abb7",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        140,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhangfei_enemy_24",
+      "label": "张飞",
+      "png": "runtime/sprites/pivot/gen_zhangfei_enemy_24.png",
+      "svg": "source/svg/pivot/gen_zhangfei_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4343,
+      "sha256": "b6f2ad5356c9219705621a6f6bfc6a5df4e39319b6288843ab0bad714eabfaf3",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        420,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhangfei_enemy_16",
+      "label": "张飞",
+      "png": "runtime/sprites/pivot/gen_zhangfei_enemy_16.png",
+      "svg": "source/svg/pivot/gen_zhangfei_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2530,
+      "sha256": "e29fa917ab159516cc4e3af2b359bceb9c979b11c6de4628d7fe2a43a24bbc48",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        180,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhugeliang_ally_24",
+      "label": "诸葛亮",
+      "png": "runtime/sprites/pivot/gen_zhugeliang_ally_24.png",
+      "svg": "source/svg/pivot/gen_zhugeliang_ally_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3819,
+      "sha256": "681ad634b487452dd472b5d7bc2765c063df4bc679a2752b8fe6d3f546f32427",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        476,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhugeliang_ally_16",
+      "label": "诸葛亮",
+      "png": "runtime/sprites/pivot/gen_zhugeliang_ally_16.png",
+      "svg": "source/svg/pivot/gen_zhugeliang_ally_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2260,
+      "sha256": "4a3c7eac25563bef7e13682251c61c05952449cc6fc0da8b92d13e9fbc21e099",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        220,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhugeliang_enemy_24",
+      "label": "诸葛亮",
+      "png": "runtime/sprites/pivot/gen_zhugeliang_enemy_24.png",
+      "svg": "source/svg/pivot/gen_zhugeliang_enemy_24.svg",
+      "size": [
+        48,
+        48
+      ],
+      "logical": [
+        24,
+        24
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4430,
+      "sha256": "a1235ae221fa2ee1f253fbda8199f5538b7e1323ed6b23a964c6a3a43afd74eb",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        532,
+        172,
+        48,
+        48
+      ]
+    },
+    {
+      "group": "pivot",
+      "id": "gen_zhugeliang_enemy_16",
+      "label": "诸葛亮",
+      "png": "runtime/sprites/pivot/gen_zhugeliang_enemy_16.png",
+      "svg": "source/svg/pivot/gen_zhugeliang_enemy_16.svg",
+      "size": [
+        32,
+        32
+      ],
+      "logical": [
+        16,
+        16
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2608,
+      "sha256": "1af8446decc4834b20f38e6c13a27d2dc2b037bcf243fa9f004481ee0e7c621f",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        260,
+        340,
+        32,
+        32
+      ]
+    },
+    {
+      "group": "portrait",
+      "id": "gen_guanyu_portrait",
+      "label": "关羽",
+      "png": "runtime/sprites/portrait/gen_guanyu_portrait.png",
+      "svg": "source/svg/portrait/gen_guanyu_portrait.svg",
+      "size": [
+        192,
+        192
+      ],
+      "logical": [
+        96,
+        96
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 35040,
+      "sha256": "cb1a4a06c69c5583b80d717a9fe0cc7286ffc9cf95c1a4fc4590104654296dbd",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        4,
+        4,
+        192,
+        192
+      ]
+    },
+    {
+      "group": "portrait",
+      "id": "gen_zhangfei_portrait",
+      "label": "张飞",
+      "png": "runtime/sprites/portrait/gen_zhangfei_portrait.png",
+      "svg": "source/svg/portrait/gen_zhangfei_portrait.svg",
+      "size": [
+        192,
+        192
+      ],
+      "logical": [
+        96,
+        96
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 34021,
+      "sha256": "726c9f24302c03a68bef39eb36ba78ae68a24395f4e0814b6b3f0886d5eaf742",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        204,
+        4,
+        192,
+        192
+      ]
+    },
+    {
+      "group": "portrait",
+      "id": "gen_zhugeliang_portrait",
+      "label": "诸葛亮",
+      "png": "runtime/sprites/portrait/gen_zhugeliang_portrait.png",
+      "svg": "source/svg/portrait/gen_zhugeliang_portrait.svg",
+      "size": [
+        192,
+        192
+      ],
+      "logical": [
+        96,
+        96
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 37266,
+      "sha256": "5f132a57089fac6bee974d19331fd43f2be0014b0482f702c3cbdf5720c24e4b",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        404,
+        4,
+        192,
+        192
+      ]
+    },
+    {
+      "group": "terrain",
+      "id": "terr_shoal",
+      "label": "河滩",
+      "png": "runtime/sprites/terrain/terr_shoal.png",
+      "svg": "source/svg/terrain/terr_shoal.svg",
+      "size": [
+        240,
+        160
+      ],
+      "logical": [
+        120,
+        80
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "bytes": 13338,
+      "sha256": "9086123b76da3c1e3590818365823bbc1de2ce8ac1e377af83356cd1797e1f9d",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        4,
+        172,
+        240,
+        160
+      ]
+    },
+    {
+      "group": "terrain",
+      "id": "terr_hill",
+      "label": "丘陵",
+      "png": "runtime/sprites/terrain/terr_hill.png",
+      "svg": "source/svg/terrain/terr_hill.svg",
+      "size": [
+        240,
+        160
+      ],
+      "logical": [
+        120,
+        80
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "bytes": 13279,
+      "sha256": "a977233423ae6d4a81c87077fc6cdb0c66a5082cd6f845fdb1955b9d475e1424",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        748,
+        4,
+        240,
+        160
+      ]
+    },
+    {
+      "group": "terrain",
+      "id": "terr_barricade_intact",
+      "label": "营寨拒马 · 完好",
+      "png": "runtime/sprites/terrain/terr_barricade_intact.png",
+      "svg": "source/svg/terrain/terr_barricade_intact.svg",
+      "size": [
+        240,
+        160
+      ],
+      "logical": [
+        120,
+        80
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "bytes": 18055,
+      "sha256": "a934692637afff519d0d217022622a6c4196e3efbd18a2101447f12cfe780362",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        500,
+        4,
+        240,
+        160
+      ]
+    },
+    {
+      "group": "terrain",
+      "id": "terr_barricade_damaged",
+      "label": "营寨拒马 · 受损",
+      "png": "runtime/sprites/terrain/terr_barricade_damaged.png",
+      "svg": "source/svg/terrain/terr_barricade_damaged.svg",
+      "size": [
+        240,
+        160
+      ],
+      "logical": [
+        120,
+        80
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "bytes": 18074,
+      "sha256": "f7ea3126f0a738bce4060147f4583a64213c18a4ff4594c43bdf6e4386d56244",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        4,
+        4,
+        240,
+        160
+      ]
+    },
+    {
+      "group": "terrain",
+      "id": "terr_barricade_destroyed",
+      "label": "营寨拒马 · 摧毁",
+      "png": "runtime/sprites/terrain/terr_barricade_destroyed.png",
+      "svg": "source/svg/terrain/terr_barricade_destroyed.svg",
+      "size": [
+        240,
+        160
+      ],
+      "logical": [
+        120,
+        80
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "bytes": 10915,
+      "sha256": "bfca1357ce6ab62499b75b18c2884c9dab3b48405321c70dd203f9161caedc00",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "battle",
+      "rect": [
+        252,
+        4,
+        240,
+        160
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_gold",
+      "label": "金币",
+      "png": "runtime/sprites/ui/ico_gold.png",
+      "svg": "source/svg/ui/ico_gold.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4288,
+      "sha256": "807f5eb4bd56ac44ede5aa1d97f8413494258cb166cba324a289688e2e7ca5fe",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        92,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_grain",
+      "label": "粮",
+      "png": "runtime/sprites/ui/ico_grain.png",
+      "svg": "source/svg/ui/ico_grain.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4138,
+      "sha256": "c1a7ef2ebf88649d9c9dc93d35537907387bc827af53f843c9ba3902370f50e2",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        180,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_farm",
+      "label": "屯田",
+      "png": "runtime/sprites/ui/ico_farm.png",
+      "svg": "source/svg/ui/ico_farm.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 3934,
+      "sha256": "8a77868810f0b7282767c88faa1a11c239834cfec7eac6675b7b13cedf50b676",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        4,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_tech",
+      "label": "科技",
+      "png": "runtime/sprites/ui/ico_tech.png",
+      "svg": "source/svg/ui/ico_tech.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2771,
+      "sha256": "f7ad2caa1f6916cb856f9dee901cacb2a6857c11205e600507f5ffa1dc4c391d",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        532,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_lock",
+      "label": "锁定",
+      "png": "runtime/sprites/ui/ico_lock.png",
+      "svg": "source/svg/ui/ico_lock.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2973,
+      "sha256": "bb5fd117447a5361638b3ad3ccd6f289e5d9144e45e05c55af863b14d150dc39",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        268,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_settings",
+      "label": "设置",
+      "png": "runtime/sprites/ui/ico_settings.png",
+      "svg": "source/svg/ui/ico_settings.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4648,
+      "sha256": "79c94754d3f15ccec8ce8e6e033e8e4b5ac1a693824128937f4b8c19c2f12551",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        356,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "ui",
+      "id": "ico_share",
+      "label": "分享",
+      "png": "runtime/sprites/ui/ico_share.png",
+      "svg": "source/svg/ui/ico_share.svg",
+      "size": [
+        80,
+        80
+      ],
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 2473,
+      "sha256": "a6188b35bcc97771546772bdc1031bcee27715bdab9a282ee0e07648834c9d73",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        444,
+        388,
+        80,
+        80
+      ]
+    },
+    {
+      "group": "tile",
+      "id": "frame_unit",
+      "label": "兵种字底框",
+      "png": "runtime/sprites/tile/frame_unit.png",
+      "svg": "source/svg/tile/frame_unit.svg",
+      "size": [
+        128,
+        144
+      ],
+      "logical": [
+        64,
+        72
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4564,
+      "sha256": "392c1c2056400cc6730fd2d484b2775bdd70fa6be5028bc2edbcf8ef5004068e",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        868,
+        204,
+        128,
+        144
+      ]
+    },
+    {
+      "group": "tile",
+      "id": "frame_name",
+      "label": "姓名字底框",
+      "png": "runtime/sprites/tile/frame_name.png",
+      "svg": "source/svg/tile/frame_name.svg",
+      "size": [
+        128,
+        144
+      ],
+      "logical": [
+        64,
+        72
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4441,
+      "sha256": "3f35acc6e8ad4fa9382602215e07874d7d04431fd3581b4c8d34b43090255cce",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        732,
+        204,
+        128,
+        144
+      ]
+    },
+    {
+      "group": "tile",
+      "id": "frame_farm",
+      "label": "农字底框",
+      "png": "runtime/sprites/tile/frame_farm.png",
+      "svg": "source/svg/tile/frame_farm.svg",
+      "size": [
+        128,
+        144
+      ],
+      "logical": [
+        64,
+        72
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 4212,
+      "sha256": "b9527d702b1e8cd54b58b19f2c712c0cbd13b0edd6e1167d82d17048ca0801a3",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        596,
+        204,
+        128,
+        144
+      ]
+    },
+    {
+      "group": "formation",
+      "id": "form_qinglong",
+      "label": "青龙偃月阵",
+      "png": "runtime/sprites/formation/form_qinglong.png",
+      "svg": "source/svg/formation/form_qinglong.svg",
+      "size": [
+        288,
+        176
+      ],
+      "logical": [
+        144,
+        88
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 10842,
+      "sha256": "68da7cebf263ec31e00d078594377c8d475929b04c64d687664fe64f662236b3",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        4,
+        204,
+        288,
+        176
+      ]
+    },
+    {
+      "group": "formation",
+      "id": "form_shemao",
+      "label": "蛇矛突阵",
+      "png": "runtime/sprites/formation/form_shemao.png",
+      "svg": "source/svg/formation/form_shemao.svg",
+      "size": [
+        288,
+        176
+      ],
+      "logical": [
+        144,
+        88
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 8519,
+      "sha256": "44ab081b82b4498db1fc55b72af5bfb684262ce4d3786472373f03afc663e247",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        300,
+        204,
+        288,
+        176
+      ]
+    },
+    {
+      "group": "formation",
+      "id": "form_bagua",
+      "label": "八卦阵",
+      "png": "runtime/sprites/formation/form_bagua.png",
+      "svg": "source/svg/formation/form_bagua.svg",
+      "size": [
+        288,
+        176
+      ],
+      "logical": [
+        144,
+        88
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "bytes": 13732,
+      "sha256": "e3530c6403f5d29a963b99a659181a60ea9a9d5c9dd65ed0fe81e94bf82764c1",
+      "source": "original_vector",
+      "license": "LicenseRef-ZZSG-Project",
+      "atlas": "ui",
+      "rect": [
+        604,
+        4,
+        288,
+        176
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "assetId": "zhexia_huizhen_v0.1",
+  "visualOnly": true,
+  "viewportPx": [
+    720,
+    960
+  ],
+  "imageTopLeftPx": [
+    0,
+    0
+  ],
+  "layersBackToFront": [
+    "zhexia_board.png",
+    "zhexia_terrain.png",
+    "zhexia_fortifications.png"
+  ],
+  "preview": "zhexia_preview.png",
+  "source": "zhexia_master.svg",
+  "mapData": "zhexia_huizhen_v0.1.map.json",
+  "hexAlignment": {
+    "layout": "pointy-odd-r",
+    "columns": 20,
+    "rows": 30,
+    "radiusPx": 18,
+    "cell00CenterPx": [
+      56.0251,
+      88.5
+    ],
+    "columnStepPx": 31.1769,
+    "rowStepPx": 27,
+    "oddRowShiftPx": 15.5885
+  }
+}
