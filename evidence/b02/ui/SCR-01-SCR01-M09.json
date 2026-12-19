@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "caseId": "U41;U43;UI-AC-待补",
+  "screenId": "SCR-01",
+  "stateId": "SCR01-M09",
+  "title": "SCR-01-SCR01-M09",
+  "expected": "左列展开：100宽悬浮「‹ 收起」+商城/月卡/活动（即将开放）+资料/百科独立分组；默认收起；未开放入口进「即将开放」空态。",
+  "actual": "本地 Canvas→SVG 渲染（750×1334，安全区 44/34）；状态 SCR01-M09。",
+  "result": "通过（本地）",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG，非抖音开发者工具/真机）",
+    "viewport": "750x1334",
+    "safeArea": {
+      "top": 44,
+      "bottom": 34
+    },
+    "platform": "未验证"
+  },
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b02/ui/SCR-01-SCR01-M09.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊由 E-09 承接。"
+}

@@ -537,3 +537,65 @@ node scripts/render-b05-evidence.mjs   # 生成 evidence/b05/ui/*.svg、*.json �
 ```
 
 本地 Canvas→SVG→Edge 无头 PNG 证据与未验证项见 `evidence/b05/verification.md`；B-02 主界面/局内入口接线、抖音真机画面与真实平台音频/振动/客服回调由 E-09 与对应接入承接。
+
+---
+
+# B-02 首页/主界面（SCR-01）
+
+对应 `ui_design/字战三国_UI设计规格_v0.1.md` §0.8/§0.9/§0.10/§0.11/§5.2/§13.1（U41/U42/U43/U49/U50）、`ui_design/字战三国_UI状态表_v0.1.csv` SCR-01（SCR01-M01–M11）与 `sys_design/字战三国_游戏系统设计_v2.0.md` §3.2。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/core/home/index.ts` | SCR-01 常量/状态 ID/文案、基础态判定 `resolveHomeBaseStateId`、`evaluateHomeLoadout`、原因条模型、天梯/侧边栏占位口径、5s 无弹窗窗口 |
+| `src/core/home/reference.ts` | 资料/百科只读模型（兵种/地图/三阵法/科技族三阶 + 空态） |
+| `src/view/pages/home.ts` | `computeHomeLayout`/`drawHome`/`hitTestHome`/`createHomePage`/`openHomePage`：SCR-01/01b/01c 布局、绘制、命中、状态切换与子页导航 |
+| `src/view/pages/reference.ts` | `computeReferenceLayout`/`drawReference`/`hitTestReference`/`createReferencePage`/`openReferencePage`：资料/百科只读页与空态 |
+| `src/config/loaded-tables.ts` | 运行时校验并加载 16 张冻结配置表（`src/main.ts` 使用） |
+| `tests/home.test.mjs` | 14 项单测：状态/布局/安全区/大字/高对比/减少动效/命中/导航闭环/返回确认/空态/边界 |
+
+## 口径与边界
+
+- 11 条状态：M01 默认、M02 回流、M03 无合法阵容、M04 天梯未开放、M05 选人机、M06 玩家禁用、M07 系统返回、M08 资料/百科、M09 左列展开/收起、M10 首局强制教学未完成（仅路由守卫，正常态不可达）、M11 教学暂停态（继续教学/首局教学，人机与普通对局锁定）。
+- 首版仅 AI 本地对局；玩家按钮保持 260×138 同尺寸，仅虚线降饱和+「未开放」，点击只给原因条；天梯只显示「天梯未开放」，不出现 0 分/假段位；商城/月卡/活动复用 B-07「即将开放」空态，不摆假商品/价格/入口；侧边栏复访仅占位（U50），无奖励/任务/红点、不接入平台。
+- 左列默认收起为 72×88「› 展开」把手（热区 88）；展开为 100 宽悬浮「‹ 收起」+ 商城/月卡/活动 + 独立分组资料/百科；品牌与模式组按 375 居中，不与左列重叠。
+- 无合法阵容：人机入口给「去配置阵容」原因条并跳 SCR-02，不直接开局；存档修复回流后恢复可开局；模式只在本会话记忆，不写存档。
+- 系统返回/根页返回复用 B-09 `quit-game` 退出确认（OVL-04），确认/取消单次结算；进入后前 5 秒不自动打开任何弹层/公告或自动播音乐。
+- 资料/百科只读：兵种/地图/三阵法/科技族三阶来自冻结配置，地图标注「首版无地形效果」；未取数显示「暂无资料数据」+ 返回；不改阵容/设置。
+- 未接网络/服务端/微信/支付/广告/云存档；`home.ts`/`reference.ts` 不直接调用 `tt.*`/`wx.*`。
+
+## 使用示例
+
+```ts
+import { createHomePage } from "../view/pages/index.ts";
+
+// src/main.ts 在 B-01 onRoute === "SCR-01" 时装配：
+const home = createHomePage({
+  app,
+  tables,                    // loadValidatedTables() 校验后的 16 张表
+  saveStore,
+  onStartMatch(event) {},    // B-08 匹配页接入点
+  onRequireTeaching(event) {}, // B-16 强制教学接入点
+  onContinueTeaching(event) {}, // B-16 暂停续教接入点
+  onOpenTutorial(event) {},  // B-16 重看教学接入点
+  onExitConfirmed(event) {}, // 确认退出后由宿主 exitMiniProgram
+});
+app.replacePage(home);
+```
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/home.test.mjs
+npm.cmd test
+npm.cmd run config:check
+npm.cmd run assets:check
+npm.cmd run test:map
+npm.cmd run build:douyin
+npm.cmd run package:check
+node scripts/render-b02-evidence.mjs   # 生成 evidence/b02/ui/*.svg、*.json 与 render-summary.json
+```
+
+本地渲染证据与未验证项见 `evidence/b02/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊、触控与 B-08/B-16 联调由 E-09 及对应工单承接。

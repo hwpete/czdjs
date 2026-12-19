@@ -590,3 +590,6 @@ export type {
   SettingsTextItemLayout,
   SettingsVibrationLike,
 } from "./settings.ts";
+
+export * from "./home.ts";
+export * from "./reference.ts";

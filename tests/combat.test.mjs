@@ -48,6 +48,8 @@ const tableNames = [
   "pathfinding",
   "hex_grid",
   "techs",
+  "formations",
+  "formation_slots",
 ];
 const tables = {};
 for (const name of tableNames) {

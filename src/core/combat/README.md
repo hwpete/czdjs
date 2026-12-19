@@ -58,6 +58,17 @@ const pending = engine.getState();     // 位置、HP、伤害结果、城墙/�
 - **单位属性扩展**：输入支持 `attackPctFixed` / `hpPctFixed`（定点 ×1000，1000=100%）/`defenseFlat`/`attackIntervalPct`，并叠加 C-07 `getUnitTechModifiers`；C-06/C-10 可把阵法/装备加成换算后传入。`setSideTechState` 会重算攻击与生命上限，当前 HP 仅按新上限截断、不补血。
 - **确定性**：无随机数消费、无浮点、无墙钟/集合迭代顺序依赖；`combatDigest(state)` 使用 canonical SHA-256 摘要，`CombatTickResult` 按 `order_key` 输出攻击顺序，可逐 tick 重放比对。
 
+## C-06 阵法与散兵补足接入（JYKJ-75）
+
+`stepTick` 在行军后、攻击快照前执行成阵判定与排位，在扣血后执行补位/溃散缓冲/散阵；`src/core/formation/` 提供冻结配置解析与纯规则函数。
+
+- **成阵/排位**：三阵法槽位按 D5 生成，敌方 `(-dq,-dr)`；入阵半径 3 hex；排位中将领原地不动，成员按占格快照走六邻步到槽位（不穿行/不换位/不跟入同 tick 腾出的格），全员同 tick 到位且未接敌才 `formed` 并按槽位分配加成；取消回退散兵、同 tick 不重试。
+- **补位/散阵**：小阵未接敌成员阵亡找 3 hex 内同兵种未接敌散兵补位（新成员到位才拿加成）；接敌中阵亡进入 3 tick 半档加成缓冲（不补位/不恢复/不收新成员）；将领阵亡、补位失败、大阵低于维持门槛立即/到期散阵。
+- **散兵补足**：`scatter_line`（同类近战六邻列阵攻击间隔 ×0.92，最低 500ms）、关羽击杀回 6% 最大生命、张飞 15% 击退 1 hex（隔离 `Xorshift32Stream`，`effectSeed` 可固定）、诸葛亮每名射程内接敌友军 −5% 间隔最多 3 层；入阵/排位暂停，散阵恢复。
+- **失败建议**：缺兵种/距离不足/接敌/槽位受阻/补位失败各一条公开信息建议，同原因 30 tick 冷却。
+- **新增状态/事件**：`CombatState.formations`、`scatterLineUnitIds`；`CombatTickResult.formationEvents`、`advice`；单位状态 `formationId/formationSlotIndex/scatterLine/soloActive/soloIntervalStacks`。
+- **已知边界**：已成阵的行军按 C-03 流场推进（未实现阵形模板保持/偏离成员走回槽位的专用移动）；首版无拒马，成员转攻拒马立即散阵分支不可达；`effectSeed` 默认固定常量，C-11 回放应显式传入派生种子。
+
 ## 与下游衔接
 
 - **C-06**：在 `stepTick` 同 tick 事件序中承接成阵/补位/散阵与阵法加成；本模块已提供单位修正字段、`order_key` 攻击序、逐 tick 状态与事件。

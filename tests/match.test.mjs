@@ -1,0 +1,784 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  MATCH_BATTLE_MS,
+  MATCH_BATTLE_SECONDS,
+  MATCH_MAX_TICKS,
+  MATCH_PREP_MS,
+  MATCH_PREP_SECONDS,
+  MATCH_REVEAL_MS,
+  MATCH_REVEAL_SECONDS,
+  MATCH_ROUNDS_TOTAL,
+  MatchConfigError,
+  createMatch,
+  createMatchConfig,
+} from "../src/core/match/index.ts";
+import { createBarracksConfig } from "../src/core/barracks/index.ts";
+import { applyTechResourceEffects } from "../src/core/tech/index.ts";
+import { canonicalSerialize, validateReplay } from "../src/core/replay/index.ts";
+import { PRNG_VERSION } from "../src/core/rng/index.ts";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+async function readAllTables() {
+  const dir = path.join(ROOT, "config", "generated", "tables");
+  const names = (await readdir(dir))
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => name.replace(/\.json$/, ""));
+  const tables = {};
+  for (const name of names) {
+    tables[name] = JSON.parse(await readFile(path.join(dir, `${name}.json`), "utf8"));
+  }
+  return tables;
+}
+
+const tables = await readAllTables();
+const barracksConfig = createBarracksConfig(tables);
+const characterById = new Map(tables.characters.map((row) => [row.id, row]));
+
+function makeMatch(overrides = {}) {
+  const seed = overrides.matchSeed ?? 20261219;
+  const events = overrides.events ?? [];
+  const match = createMatch({
+    tables,
+    matchSeed: seed,
+    ...overrides,
+    onEvent: (event) => {
+      events.push(event);
+      overrides.onEvent?.(event);
+    },
+  });
+  return { match, events };
+}
+
+function fastForwardToRound3Prep(match) {
+  match.start(0);
+  match.update(15000);
+  match.update(17000);
+  match.update(30000);
+  match.update(45000);
+  match.update(47000);
+  match.update(60000);
+}
+
+test("C-09 config pins 15s prep, 2s reveal, 13s battle, 130 ticks and 10 rounds", () => {
+  const config = createMatchConfig(tables);
+  assert.equal(config.prepSeconds, MATCH_PREP_SECONDS);
+  assert.equal(config.prepMs, MATCH_PREP_MS);
+  assert.equal(config.revealSeconds, MATCH_REVEAL_SECONDS);
+  assert.equal(config.revealMs, MATCH_REVEAL_MS);
+  assert.equal(config.battleSeconds, MATCH_BATTLE_SECONDS);
+  assert.equal(config.battleMs, MATCH_BATTLE_MS);
+  assert.equal(config.tickMs, 100);
+  assert.equal(config.maxTicks, MATCH_MAX_TICKS);
+  assert.equal(config.roundsTotal, MATCH_ROUNDS_TOTAL);
+  assert.equal(config.techIntervalRounds, 3);
+
+  function tampered(key, value) {
+    return {
+      ...tables,
+      mode_params: tables.mode_params.map((row) =>
+        row.key === key ? { ...row, value } : row,
+      ),
+    };
+  }
+  assert.throws(() => createMatchConfig(tampered("prep_seconds", 20)), MatchConfigError);
+  assert.throws(() => createMatchConfig(tampered("reveal_seconds", 1)), MatchConfigError);
+  assert.throws(() => createMatchConfig(tampered("battle_max_seconds", 15)), MatchConfigError);
+  assert.throws(() => createMatchConfig(tampered("rounds_total", 9)), MatchConfigError);
+  assert.throws(() => createMatchConfig(tampered("tech_interval_rounds", 2)), MatchConfigError);
+});
+
+test("C-09 start enters round 1 prep with fixed economy and 15s deadline", () => {
+  const { match, events } = makeMatch();
+  assert.equal(match.getState().phase, "match_init");
+  assert.equal(match.getState().started, false);
+  const snap = match.start(1000);
+  assert.equal(snap.phase, "prep");
+  assert.equal(snap.started, true);
+  assert.equal(snap.round, 1);
+  assert.equal(snap.roundsTotal, 10);
+  assert.equal(snap.phaseEndsAt, 16000);
+  assert.equal(snap.remainingMs, 15000);
+  assert.equal(snap.remainingSeconds, 15);
+  assert.equal(snap.techRound, false);
+  assert.equal(snap.playerLocked, false);
+  assert.equal(snap.aiLocked, false);
+  assert.equal(snap.walls.player.hp, 5000);
+  assert.equal(snap.walls.player.maxHp, 5000);
+  assert.equal(snap.walls.ai.hp, 5000);
+  assert.deepEqual(
+    snap.transitions.map((entry) => [entry.from, entry.to]),
+    [
+      ["match_init", "round_start"],
+      ["round_start", "prep"],
+    ],
+  );
+  const player = match.getSideState("player");
+  const ai = match.getSideState("ai");
+  assert.equal(player.resource.gold, 58);
+  assert.equal(ai.resource.gold, 58);
+  assert.equal(player.resource.round, 1);
+  assert.equal(player.resource.phase, "prep");
+  assert.equal(ai.resource.phase, "prep");
+  assert.equal(player.resource.barracksSlots.length, 12);
+  assert.equal(player.resource.farmSlots.length, 4);
+  assert.equal(
+    events.filter((event) => event.type === "round_start").length,
+    1,
+  );
+  assert.equal(
+    events.find((event) => event.type === "round_start").firstRound,
+    true,
+  );
+});
+
+test("C-09 countdown advances in real milliseconds and rejects actions at deadline", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  let snap = match.update(1000);
+  assert.equal(snap.remainingMs, 14000);
+  assert.equal(snap.remainingSeconds, 14);
+  snap = match.update(14999);
+  assert.equal(snap.remainingMs, 1);
+  assert.equal(snap.remainingSeconds, 1);
+  snap = match.update(15000);
+  assert.equal(snap.phase, "reveal");
+  assert.equal(snap.playerLocked, true);
+  assert.equal(snap.aiLocked, true);
+  assert.equal(snap.playerLockedByTimeout, true);
+  assert.equal(snap.aiLockedByTimeout, true);
+  assert.equal(snap.remainingMs, 2000);
+  const recruitAfterDeadline = match.recruit("player", 15000);
+  assert.equal(recruitAfterDeadline.ok, false);
+  assert.equal(recruitAfterDeadline.code, "WRONG_PHASE");
+  const orders = match.getOrders();
+  assert.deepEqual(orders.map((order) => order.side), ["player", "ai"]);
+  assert.ok(orders.every((order) => order.action === "lock"));
+  assert.ok(orders.every((order) => order.timeoutLock === true));
+  assert.ok(orders.every((order) => order.tick === 150));
+  assert.deepEqual(
+    snap.transitions.map((entry) => entry.to),
+    ["round_start", "prep", "reveal"],
+  );
+  assert.equal(snap.reveal.round, 1);
+  assert.equal(snap.reveal.player.units.length, 0);
+  assert.equal(snap.reveal.ai.units.length, 0);
+});
+
+test("C-09 early lock on tech round atomically commits provisional tech and applies resources", () => {
+  const { match } = makeMatch();
+  fastForwardToRound3Prep(match);
+  let snap = match.getState();
+  assert.equal(snap.phase, "prep");
+  assert.equal(snap.round, 3);
+  assert.equal(snap.techRound, true);
+  const playerSide = match.getSideState("player");
+  assert.ok(playerSide.techOffer);
+  assert.equal(playerSide.techOffer.options.length, 3);
+  assert.ok(playerSide.techOffer.defaultOptionId);
+  const provisional =
+    playerSide.techOffer.options.find(
+      (option) => option.optionId !== playerSide.techOffer.defaultOptionId,
+    ) ?? playerSide.techOffer.options[0];
+  const selected = match.setProvisionalTech("player", provisional.optionId);
+  assert.equal(selected.ok, true);
+  assert.equal(match.getSideTechState("player").confirmedOptionId, null);
+  const resourceBefore = match.getSideResourceState("player");
+  const ordersBeforeLock = match.getOrders().length;
+
+  const locked = match.lock("player", 61000);
+  assert.equal(locked.ok, true);
+  assert.equal(locked.result.timeout, false);
+  assert.equal(locked.result.tech.applied, true);
+  assert.equal(locked.result.tech.alreadyConfirmed, false);
+  assert.equal(locked.result.tech.optionId, provisional.optionId);
+  assert.equal(locked.result.tech.usedDefault, false);
+  assert.equal(locked.result.tech.delta.techId, provisional.optionId);
+
+  const techAfter = match.getSideTechState("player");
+  assert.equal(techAfter.confirmedOptionId, provisional.optionId);
+  assert.equal(techAfter.selected[provisional.familyId].techId, provisional.optionId);
+  assert.equal(techAfter.selected[provisional.familyId].tier, provisional.tier);
+  const resourceAfter = match.getSideResourceState("player");
+  const expectedResource = applyTechResourceEffects(
+    resourceBefore,
+    locked.result.tech.delta,
+    { farmSlotsMax: barracksConfig.farmSlotsMax },
+  );
+  assert.equal(resourceAfter.foodCapacityCurrent, expectedResource.foodCapacityCurrent);
+  assert.equal(resourceAfter.foodCap, expectedResource.foodCap);
+  assert.equal(resourceAfter.farmYieldPerSlot, expectedResource.farmYieldPerSlot);
+  assert.equal(resourceAfter.farmSlots.length, expectedResource.farmSlots.length);
+  assert.equal(resourceAfter.gold, resourceBefore.gold);
+
+  snap = match.getState();
+  assert.equal(snap.phase, "lock_wait");
+  assert.equal(snap.playerLocked, true);
+  assert.equal(snap.aiLocked, false);
+  const orders = match.getOrders().slice(ordersBeforeLock);
+  assert.deepEqual(
+    orders.map((order) => [order.side, order.action, order.timeoutLock, order.defaultChoice]),
+    [
+      ["player", "tech_confirm", false, false],
+      ["player", "lock", false, false],
+    ],
+  );
+  assert.equal(orders[1].payload.techCommittedOptionId, provisional.optionId);
+
+  // AI can still prepare and lock during player's lock wait.
+  const aiLock = match.lock("ai", 62000);
+  assert.equal(aiLock.ok, true);
+  snap = match.getState();
+  assert.equal(snap.phase, "reveal");
+  assert.equal(snap.reveal.player.tech.optionId, provisional.optionId);
+  assert.equal(snap.reveal.player.tech.trigger, "lock");
+  assert.equal(snap.reveal.player.tech.usedDefault, false);
+  const aiOffer = match.getSideState("ai").techOffer;
+  assert.equal(snap.reveal.ai.tech.optionId, aiOffer.defaultOptionId);
+  assert.equal(snap.reveal.ai.tech.trigger, "lock");
+  assert.equal(snap.reveal.ai.tech.usedDefault, true);
+  assert.equal(snap.phaseEndsAt, 64000);
+});
+
+test("C-09 already-confirmed tech is not reapplied on lock (TC-TECH-01)", () => {
+  const { match } = makeMatch();
+  fastForwardToRound3Prep(match);
+  const playerSide = match.getSideState("player");
+  const option = playerSide.techOffer.options[1];
+  const ordersBefore = match.getOrders().length;
+  const confirmed = match.confirmTech("player", option.optionId, 61000);
+  assert.equal(confirmed.ok, true);
+  assert.equal(confirmed.result.applied, true);
+  assert.equal(confirmed.result.trigger, "confirm");
+  const techBefore = match.getSideTechState("player");
+  const resourceBefore = match.getSideResourceState("player");
+  assert.equal(techBefore.confirmedOptionId, option.optionId);
+  assert.equal(techBefore.selected[option.familyId].techId, option.optionId);
+
+  const duplicate = match.confirmTech("player", option.optionId, 61500);
+  assert.equal(duplicate.ok, true);
+  assert.equal(duplicate.result.applied, false);
+  assert.equal(duplicate.result.alreadyConfirmed, true);
+
+  const locked = match.lock("player", 62000);
+  assert.equal(locked.ok, true);
+  assert.equal(locked.result.tech.applied, false);
+  assert.equal(locked.result.tech.alreadyConfirmed, true);
+  const techAfter = match.getSideTechState("player");
+  const resourceAfter = match.getSideResourceState("player");
+  assert.deepEqual(techAfter.selected, techBefore.selected);
+  assert.equal(techAfter.wallShieldQuota, techBefore.wallShieldQuota);
+  assert.equal(techAfter.wallShieldRemaining, techBefore.wallShieldRemaining);
+  assert.equal(resourceAfter.foodCapacityCurrent, resourceBefore.foodCapacityCurrent);
+  assert.equal(resourceAfter.gold, resourceBefore.gold);
+  const orders = match.getOrders().slice(ordersBefore);
+  assert.deepEqual(orders.map((order) => order.action), ["tech_confirm", "lock"]);
+});
+
+test("C-09 timeout commits provisional or default tech and locks in one atomic frame", () => {
+  const { match } = makeMatch();
+  fastForwardToRound3Prep(match);
+  const playerOffer = match.getSideState("player").techOffer;
+  const aiOffer = match.getSideState("ai").techOffer;
+  const playerProvisional =
+    playerOffer.options.find(
+      (option) => option.optionId !== playerOffer.defaultOptionId,
+    ) ?? playerOffer.options[0];
+  assert.equal(match.setProvisionalTech("player", playerProvisional.optionId).ok, true);
+  const ordersBefore = match.getOrders().length;
+
+  const snap = match.update(75000);
+  assert.equal(snap.phase, "reveal");
+  assert.equal(snap.playerLockedByTimeout, true);
+  assert.equal(snap.aiLockedByTimeout, true);
+  assert.equal(snap.remainingMs, 2000);
+  assert.equal(
+    match.getSideTechState("player").confirmedOptionId,
+    playerProvisional.optionId,
+  );
+  assert.equal(
+    match.getSideTechState("ai").confirmedOptionId,
+    aiOffer.defaultOptionId,
+  );
+  assert.equal(snap.reveal.player.tech.optionId, playerProvisional.optionId);
+  assert.equal(snap.reveal.player.tech.trigger, "timeout");
+  assert.equal(snap.reveal.player.tech.usedDefault, false);
+  assert.equal(snap.reveal.ai.tech.optionId, aiOffer.defaultOptionId);
+  assert.equal(snap.reveal.ai.tech.trigger, "timeout");
+  assert.equal(snap.reveal.ai.tech.usedDefault, true);
+
+  const orders = match.getOrders().slice(ordersBefore);
+  const playerTech = orders.find(
+    (order) => order.side === "player" && order.action === "tech_confirm",
+  );
+  const aiTech = orders.find(
+    (order) => order.side === "ai" && order.action === "tech_confirm",
+  );
+  assert.equal(playerTech.timeoutLock, true);
+  assert.equal(playerTech.defaultChoice, false);
+  assert.equal(playerTech.payload.trigger, "timeout");
+  assert.equal(playerTech.payload.optionId, playerProvisional.optionId);
+  assert.equal(aiTech.timeoutLock, true);
+  assert.equal(aiTech.defaultChoice, true);
+  assert.equal(aiTech.payload.optionId, aiOffer.defaultOptionId);
+  const locks = orders.filter((order) => order.action === "lock");
+  assert.equal(locks.length, 2);
+  assert.ok(locks.every((order) => order.timeoutLock === true));
+  assert.ok(locks.every((order) => order.tick === 750));
+  assert.equal(snap.transitions.some((entry) => entry.to === "lock_wait"), false);
+  assert.equal(snap.transitions.at(-1).to, "reveal");
+});
+
+test("C-09 AI locking first keeps player in prep; player lock wait blocks player actions", () => {
+  const first = makeMatch();
+  first.match.start(0);
+  const aiLock = first.match.lock("ai", 2000);
+  assert.equal(aiLock.ok, true);
+  let snap = first.match.getState();
+  assert.equal(snap.phase, "prep");
+  assert.equal(snap.aiLocked, true);
+  assert.equal(snap.playerLocked, false);
+  assert.equal(first.match.getSideState("ai").resource.phase, "lock_wait");
+  assert.equal(first.match.getSideState("player").resource.phase, "prep");
+  assert.equal(first.match.getSideState("ai").canAct, false);
+  assert.equal(first.match.getSideState("player").canAct, true);
+  assert.equal(first.match.recruit("player", 2500).ok, true);
+  const playerLock = first.match.lock("player", 3000);
+  assert.equal(playerLock.ok, true);
+  snap = first.match.getState();
+  assert.equal(snap.phase, "reveal");
+  assert.equal(snap.phaseEndsAt, 5000);
+  const revealTransitions = snap.transitions
+    .filter((entry) => entry.at === 3000)
+    .map((entry) => [entry.from, entry.to]);
+  assert.deepEqual(revealTransitions, [
+    ["prep", "lock_wait"],
+    ["lock_wait", "reveal"],
+  ]);
+
+  const second = makeMatch();
+  second.match.start(0);
+  const playerLock2 = second.match.lock("player", 1000);
+  assert.equal(playerLock2.ok, true);
+  snap = second.match.getState();
+  assert.equal(snap.phase, "lock_wait");
+  assert.equal(second.match.recruit("player", 1500).ok, false);
+  assert.equal(second.match.lock("player", 1500).code, "SIDE_LOCKED");
+  assert.equal(second.match.recruit("ai", 1500).ok, true);
+  const aiLock2 = second.match.lock("ai", 2000);
+  assert.equal(aiLock2.ok, true);
+  snap = second.match.getState();
+  assert.equal(snap.phase, "reveal");
+  assert.equal(snap.phaseEndsAt, 4000);
+});
+
+test("C-09 reveal lasts 2s, battle 13s/130 ticks, then next round starts with economy", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  match.update(15000);
+  assert.equal(match.getState().phase, "reveal");
+  assert.equal(match.getState().remainingMs, 2000);
+  assert.equal(match.update(16999).phase, "reveal");
+  const battle = match.update(17000);
+  assert.equal(battle.phase, "battle");
+  assert.equal(battle.remainingMs, 13000);
+  const record = match.getBattleRecord(1);
+  assert.ok(record);
+  assert.equal(record.round, 1);
+  assert.equal(record.startedAt, 17000);
+  assert.equal(record.result.ticks, 130);
+  assert.equal(record.durationMs, 13000);
+  assert.equal(record.endedAt, 30000);
+  assert.equal(record.ticks.length, 130);
+  assert.ok(record.result.digest.match(/^[0-9a-f]{64}$/));
+  assert.equal(match.update(29999).phase, "battle");
+  const nextRound = match.update(30000);
+  assert.equal(nextRound.phase, "prep");
+  assert.equal(nextRound.round, 2);
+  assert.equal(nextRound.remainingMs, 15000);
+  assert.equal(nextRound.phaseEndsAt, 45000);
+  assert.equal(match.getSideResourceState("player").gold, 58 + 28);
+  assert.equal(match.getSideResourceState("ai").gold, 58 + 28);
+  assert.equal(match.getSideState("player").resource.round, 2);
+  assert.deepEqual(
+    nextRound.transitions
+      .filter((entry) => entry.at === 30000)
+      .map((entry) => [entry.from, entry.to]),
+    [
+      ["battle", "round_check"],
+      ["round_check", "round_start"],
+      ["round_start", "prep"],
+    ],
+  );
+});
+
+test("C-09 full AI-local match reaches settle after 10 rounds with no rewards for draw", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  const snap = match.update(400000);
+  assert.equal(snap.phase, "settle");
+  assert.equal(snap.round, 10);
+  assert.equal(snap.result.outcome, "draw");
+  assert.equal(snap.result.reason, "ratio_draw");
+  assert.equal(snap.result.winner, null);
+  assert.equal(snap.result.rewardsEligible, false);
+  assert.equal(snap.result.countsStats, true);
+  assert.equal(snap.result.writesFirstWin, false);
+  assert.equal(snap.result.resumeOnNextLaunch, false);
+  assert.equal(snap.result.aborted, false);
+  assert.equal(match.getBattleRecord().round, 10);
+  const records = [];
+  for (let round = 1; round <= 10; round += 1) {
+    records.push(match.getBattleRecord(round));
+  }
+  assert.ok(records.every((record) => record && record.result.ticks === 130));
+  const techOrders = match.getOrders().filter((order) => order.action === "tech_confirm");
+  assert.equal(techOrders.length, 6);
+  assert.ok(techOrders.every((order) => order.timeoutLock === true));
+  assert.ok(techOrders.every((order) => order.defaultChoice === true));
+  const lockOrders = match.getOrders().filter((order) => order.action === "lock");
+  assert.equal(lockOrders.length, 20);
+  assert.equal(match.recruit("player", 400000).ok, false);
+  assert.equal(match.getState(400001).phase, "settle");
+});
+
+test("C-09 abort during prep settles as aborted with no rewards/stats and rejects further actions", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  assert.equal(match.recruit("player", 100).ok, true);
+  const aborted = match.abort("quit", 2000);
+  assert.equal(aborted.ok, true);
+  assert.equal(aborted.result.outcome, "aborted");
+  assert.equal(aborted.result.reason, "quit");
+  assert.equal(aborted.result.aborted, true);
+  assert.equal(aborted.result.abortReason, "quit");
+  assert.equal(aborted.result.rewardsEligible, false);
+  assert.equal(aborted.result.countsStats, false);
+  assert.equal(aborted.result.writesFirstWin, false);
+  assert.equal(aborted.result.resumeOnNextLaunch, false);
+  const snap = match.getState();
+  assert.equal(snap.phase, "settle");
+  assert.equal(snap.result.outcome, "aborted");
+  assert.deepEqual(
+    snap.transitions.slice(-2).map((entry) => [entry.from, entry.to]),
+    [
+      ["prep", "abort"],
+      ["abort", "settle"],
+    ],
+  );
+  const again = match.abort("quit", 3000);
+  assert.equal(again.ok, false);
+  assert.equal(again.code, "MATCH_ENDED");
+  assert.equal(match.lock("ai", 3000).code, "MATCH_ENDED");
+  assert.equal(match.getOrders().length, 1);
+});
+
+test("C-09 process kill voids the match without rewards, stats, first win or resume", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  assert.equal(match.lock("player", 1000).ok, true);
+  assert.equal(match.getState().phase, "lock_wait");
+  const result = match.handleProcessKilled(2000);
+  assert.equal(result.outcome, "aborted");
+  assert.equal(result.reason, "process_killed");
+  assert.equal(result.abortReason, "process_killed");
+  assert.equal(result.rewardsEligible, false);
+  assert.equal(result.countsStats, false);
+  assert.equal(result.writesFirstWin, false);
+  assert.equal(result.resumeOnNextLaunch, false);
+  const snap = match.getState();
+  assert.equal(snap.phase, "settle");
+  assert.deepEqual(
+    snap.transitions.slice(-2).map((entry) => [entry.from, entry.to]),
+    [
+      ["lock_wait", "abort"],
+      ["abort", "settle"],
+    ],
+  );
+  assert.equal(match.handleProcessKilled(3000), result);
+
+  const battleKill = makeMatch();
+  battleKill.match.start(0);
+  battleKill.match.update(15000);
+  battleKill.match.update(17000);
+  assert.equal(battleKill.match.getState().phase, "battle");
+  const killed = battleKill.match.handleProcessKilled(18000);
+  assert.equal(killed.reason, "process_killed");
+  assert.equal(killed.rewardsEligible, false);
+  assert.equal(battleKill.match.getState().phase, "settle");
+});
+
+test("C-09 background time keeps running; returning foreground catches up without pausing", () => {
+  const first = makeMatch();
+  first.match.start(0);
+  first.match.update(5000);
+  first.match.onAppHide(6000);
+  let snap = first.match.getState();
+  assert.equal(snap.hidden, true);
+  assert.equal(snap.remainingMs, 9000);
+  snap = first.match.onAppShow(10000);
+  assert.equal(snap.hidden, false);
+  assert.equal(snap.phase, "prep");
+  assert.equal(snap.remainingMs, 5000);
+  assert.equal(snap.playerLocked, false);
+  const showEvent = first.events.find((event) => event.type === "app_show");
+  assert.equal(showEvent.elapsedMs, 4000);
+
+  const second = makeMatch();
+  second.match.start(0);
+  second.match.onAppHide(5000);
+  snap = second.match.onAppShow(20000);
+  assert.equal(snap.phase, "battle");
+  assert.equal(snap.playerLockedByTimeout, true);
+  assert.equal(snap.aiLockedByTimeout, true);
+  assert.equal(snap.remainingMs, 10000);
+  const orders = second.match.getOrders();
+  assert.equal(orders.length, 2);
+  assert.ok(orders.every((order) => order.timeoutLock === true && order.tick === 150));
+  const transitions = snap.transitions.map((entry) => [entry.from, entry.to, entry.at]);
+  assert.deepEqual(transitions, [
+    ["match_init", "round_start", 0],
+    ["round_start", "prep", 0],
+    ["prep", "reveal", 15000],
+    ["reveal", "battle", 17000],
+  ]);
+  assert.equal(second.match.getOrders().every((order) => order.tick === 150), true);
+
+  const third = makeMatch();
+  third.match.start(0);
+  third.match.onAppHide(1000);
+  snap = third.match.onAppShow(110000);
+  assert.equal(snap.phase, "battle");
+  assert.equal(snap.round, 4);
+  assert.equal(snap.remainingMs, 10000);
+  assert.equal(snap.playerLockedByTimeout, true);
+  assert.equal(third.match.getOrders().length, 10);
+  assert.equal(
+    third.match.getOrders().filter((order) => order.action === "tech_confirm").length,
+    2,
+  );
+});
+
+test("C-09 prep actions are transactional, record replay-compatible orders and reject illegal states", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  const initialGold = match.getSideResourceState("player").gold;
+  const emptyDeploy = match.deploySlot("player", 0, 100);
+  assert.equal(emptyDeploy.ok, false);
+  assert.equal(emptyDeploy.code, "EMPTY_SLOT");
+  assert.equal(match.getSideResourceState("player").gold, initialGold);
+  assert.equal(match.getOrders().length, 0);
+
+  const firstRecruit = match.recruit("player", 100);
+  assert.equal(firstRecruit.ok, true);
+  assert.equal(firstRecruit.result.goldBefore, 58);
+  assert.equal(firstRecruit.result.goldAfter, 54);
+  assert.equal(match.getSideResourceState("player").gold, 54);
+  assert.equal(match.getOrders().length, 1);
+  const order = match.getOrders()[0];
+  assert.equal(order.side, "player");
+  assert.equal(order.round, 1);
+  assert.equal(order.phase, "prep");
+  assert.equal(order.action, "recruit");
+  assert.equal(order.timeoutLock, false);
+  assert.equal(order.defaultChoice, false);
+  assert.equal(order.seq, 1);
+  assert.equal(order.confirmSeq, 1);
+  assert.equal(order.tick, 1);
+  assert.equal(order.payload.slotIndex, firstRecruit.result.entry.slotIndex);
+  assert.equal(order.payload.charId, firstRecruit.result.entry.charId);
+  assert.doesNotThrow(() => canonicalSerialize(order.payload));
+
+  // Same seed on the other side uses independent draw stream.
+  const aiRecruit = match.recruit("ai", 100);
+  assert.equal(aiRecruit.ok, true);
+  assert.equal(match.getOrders()[1].side, "ai");
+  assert.equal(match.getOrders()[1].confirmSeq, 1);
+
+  // Wrong phase / invalid side do not mutate state or add orders.
+  const badSide = match.recruit("spectator", 200);
+  assert.equal(badSide.ok, false);
+  assert.equal(badSide.code, "INVALID_SIDE");
+  const beforeOrders = match.getOrders().length;
+  const beforeGold = match.getSideResourceState("player").gold;
+  const badSlot = match.refreshSlot("player", 99, 200);
+  assert.equal(badSlot.ok, false);
+  assert.equal(badSlot.code, "INVALID_SLOT");
+  assert.equal(match.getOrders().length, beforeOrders);
+  assert.equal(match.getSideResourceState("player").gold, beforeGold);
+
+  const refresh = match.refreshSlot("player", firstRecruit.result.entry.slotIndex, 300);
+  assert.equal(refresh.ok, true);
+  assert.equal(refresh.result.goldAfter, beforeGold - 4);
+  assert.equal(match.getOrders().at(-1).action, "refresh");
+  assert.equal(match.getOrders().at(-1).payload.slotIndex, firstRecruit.result.entry.slotIndex);
+
+  // Fill barracks and verify BARRACKS_FULL keeps gold/orders unchanged.
+  let guard = 0;
+  while (match.getSideResourceState("player").barracksSlots.some((slot) => slot === null)) {
+    guard += 1;
+    assert.ok(guard < 20);
+    const result = match.recruit("player", 300 + guard);
+    assert.equal(result.ok, true);
+  }
+  const fullGold = match.getSideResourceState("player").gold;
+  const fullOrders = match.getOrders().length;
+  const full = match.recruit("player", 400);
+  assert.equal(full.ok, false);
+  assert.equal(full.code, "BARRACKS_FULL");
+  assert.equal(match.getSideResourceState("player").gold, fullGold);
+  assert.equal(match.getOrders().length, fullOrders);
+
+  // Find a unit card and deploy it; deploy frees its slot and records an order.
+  const slots = match.getSideResourceState("player").barracksSlots;
+  const unitSlot = slots.findIndex((cardId) => {
+    if (cardId === null) return false;
+    return characterById.get(cardId)?.char_type === "unit";
+  });
+  assert.ok(unitSlot >= 0, "seed fixture should contain a unit card");
+  const deploy = match.deploySlot("player", unitSlot, 500);
+  assert.equal(deploy.ok, true);
+  assert.equal(deploy.action, "deploy_unit");
+  assert.equal(match.getSideResourceState("player").units.length, 1);
+  assert.equal(match.getOrders().at(-1).action, "deploy_unit");
+  assert.ok(match.getOrders().at(-1).payload.entityId.startsWith("ally_unit_"));
+
+  // Validate recorded orders against E-07 replay contract.
+  const orders = match.getOrders();
+  for (let index = 1; index < orders.length; index += 1) {
+    assert.ok(orders[index].seq > orders[index - 1].seq);
+  }
+  const perSide = { player: 0, ai: 0 };
+  for (const item of orders) {
+    assert.ok(item.confirmSeq > perSide[item.side]);
+    perSide[item.side] = item.confirmSeq;
+  }
+  const replay = {
+    schemaVersion: 1,
+    header: {
+      matchSeed: 20261219,
+      configVersion: "2.0.0",
+      configDigest: "a".repeat(64),
+      simVersion: "match-sim.v1",
+      prngVersion: PRNG_VERSION,
+    },
+    openingSnapshot: {
+      mode: { mode: "ai_local" },
+      map: { id: "zhexia_huizhen_v0.1" },
+      player: { lineup: [], equipment: [], initialGold: 58, initialFood: 24, barracks: new Array(12).fill(null) },
+      ai: { lineup: [], equipment: [], initialGold: 58, initialFood: 24, barracks: new Array(12).fill(null) },
+    },
+    orders: orders.map((item) => ({ ...item })),
+  };
+  const validation = validateReplay(replay);
+  assert.equal(validation.ok, true, JSON.stringify(validation));
+});
+
+test("C-09 deployed units enter battle and battle outcome syncs back to side resources", () => {
+  const { match } = makeMatch();
+  match.start(0);
+  let unitSlot = -1;
+  for (let index = 0; index < 12 && unitSlot < 0; index += 1) {
+    const result = match.recruit("player", 100 + index);
+    assert.equal(result.ok, true);
+    const slotIndex = result.result.entry.slotIndex;
+    const cardId = match.getSideResourceState("player").barracksSlots[slotIndex];
+    if (cardId !== null && characterById.get(cardId)?.char_type === "unit") {
+      unitSlot = slotIndex;
+    }
+  }
+  assert.ok(unitSlot >= 0, "seed fixture should contain a unit card");
+  const deployed = match.deploySlot("player", unitSlot, 500);
+  assert.equal(deployed.ok, true);
+  const entityId = deployed.result.entity.id;
+  assert.equal(match.getSideResourceState("player").units[0].status, "pending_entry");
+
+  assert.equal(match.lock("player", 1000).ok, true);
+  assert.equal(match.lock("ai", 1000).ok, true);
+  match.update(3000);
+  assert.equal(match.getState().phase, "battle");
+  const record = match.getBattleRecord(1);
+  assert.ok(record);
+  assert.ok(record.result.state.units.some((unit) => unit.id === entityId));
+  assert.ok(
+    record.ticks.some((tick) =>
+      tick.entries.some((entry) => entry.unitId === entityId),
+    ),
+  );
+  match.update(16000);
+  assert.equal(match.getState().round, 2);
+  const units = match.getSideResourceState("player").units;
+  assert.equal(units.length, 1);
+  assert.equal(units[0].id, entityId);
+  assert.equal(units[0].status, "on_field");
+  assert.ok(units[0].cell);
+  assert.equal(units[0].cell.col >= 0 && units[0].cell.col < 20, true);
+  assert.equal(units[0].cell.row >= 0 && units[0].cell.row < 30, true);
+});
+
+test("C-09 public snapshot hides AI private state until reveal", () => {
+  const { match } = makeMatch();
+  fastForwardToRound3Prep(match);
+  assert.equal(match.recruit("ai", 60100).ok, true);
+  const publicSnap = match.getState();
+  const serialized = JSON.stringify(publicSnap);
+  assert.equal("player" in publicSnap && "resource" in publicSnap.player, false);
+  assert.equal("ai" in publicSnap, false);
+  assert.equal(publicSnap.reveal, null);
+  assert.equal(serialized.includes("barracksSlots"), false);
+  assert.equal(serialized.includes("techOffer"), false);
+  assert.equal(serialized.includes("gold"), false);
+  const playerSide = match.getSideState("player");
+  assert.equal(playerSide.side, "player");
+  assert.ok(playerSide.resource.barracksSlots.length === 12);
+  assert.ok(playerSide.techOffer);
+  assert.equal("ai" in playerSide, false);
+  // AI private state is only available through explicit side accessor.
+  const aiSide = match.getSideState("ai");
+  assert.equal(aiSide.side, "ai");
+  assert.ok(aiSide.resource.units.length === 0);
+  assert.equal(aiSide.resource.barracksSlots.filter((slot) => slot !== null).length, 1);
+  // After both lock, reveal exposes only results, not barracks/private resources.
+  assert.equal(match.lock("ai", 60200).ok, true);
+  assert.equal(match.lock("player", 60300).ok, true);
+  const revealSnap = match.getState();
+  assert.equal(revealSnap.phase, "reveal");
+  assert.ok(revealSnap.reveal);
+  assert.equal(revealSnap.reveal.ai.units.length, 0);
+  assert.equal(revealSnap.reveal.ai.generals.length, 0);
+  const revealText = JSON.stringify(revealSnap);
+  assert.equal(revealText.includes("barracksSlots"), false);
+  assert.equal(revealText.includes("gold"), false);
+});
+
+test("C-09 same seed and orders produce identical orders, battle digests and results", () => {
+  function run() {
+    const { match } = makeMatch({ matchSeed: 777 });
+    match.start(0);
+    match.recruit("player", 100);
+    match.recruit("ai", 100);
+    match.recruit("player", 200);
+    match.recruit("ai", 200);
+    match.lock("player", 1000);
+    match.lock("ai", 1000);
+    match.update(3000);
+    match.update(16000);
+    return {
+      orders: match.getOrders(),
+      digest1: match.getBattleRecord(1).result.digest,
+      round2: match.getSideState("player").resource,
+      state: match.getState(),
+    };
+  }
+  const left = run();
+  const right = run();
+  assert.deepEqual(left.orders, right.orders);
+  assert.equal(left.digest1, right.digest1);
+  assert.equal(left.round2.gold, right.round2.gold);
+  assert.equal(left.state.phase, right.state.phase);
+  assert.equal(left.state.round, right.state.round);
+});

@@ -2,6 +2,10 @@ import {
   createMovementConfig,
   type MovementConfig,
 } from "../movement/index.ts";
+import {
+  createFormationConfig,
+  type FormationConfig,
+} from "../formation/index.ts";
 
 export const COMBAT_TICK_MS = 100 as const;
 export const COMBAT_FIXED_SCALE = 1000 as const;
@@ -50,6 +54,7 @@ export interface CombatConfig {
   readonly wallDamageCoefFixed: number;
   readonly wallAttackRange: number;
   readonly formationJoinRadius: number;
+  readonly formationConfig: FormationConfig;
   readonly targetPriority: "nearest_front_low_hp";
   readonly winRule: "wall_first_then_ratio";
   readonly doubleWallResult: "draw";
@@ -503,6 +508,7 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
   const unitById = new Map(units.map((def) => [def.id, def]));
   const generalById = new Map(generals.map((def) => [def.id, def]));
   const movementConfig = createMovementConfig(tables);
+  const formationConfig = createFormationConfig(tables);
 
   return Object.freeze({
     tickMs,
@@ -514,6 +520,7 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
     wallDamageCoefFixed,
     wallAttackRange,
     formationJoinRadius,
+    formationConfig,
     targetPriority,
     winRule,
     doubleWallResult,

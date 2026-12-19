@@ -132,6 +132,20 @@ npm.cmd run package:check
 - C-03 复用：`MovementEngine` 新增 `removeUnits()` 供阵亡当 tick 释放占用；战斗内使用 `MovementEngine` 处理入场/行军/占位与 `yielded` 标记。C-06 阵法、C-08 AI、C-09 状态机与 C-11 回放整合尚未接入。
 - 验证：`node --test tests/combat.test.mjs` 15 项（覆盖 TC-CBT/TC-ORD/TC-SHLD/TC-TGT/TC-WIN）、`typecheck`、`npm.cmd test` 通过；证据见 `evidence/c05/verification.md`。抖音真机表现由 B-14/E-09 承接，未验证。
 
+## B-02 首页/主界面（SCR-01）
+
+- `src/core/home/` 提供主界面模型：SCR-01 11 条状态 ID 与基础态判定优先级（强制教学未完成 M10 → 教学暂停 M11 → 无合法阵容 M03 → 回流 M02 → 默认 M01）、会话模式记忆、无合法阵容提示（复用 `validateLoadout`/冻结配置）、天梯「未开放」语义、侧边栏复访占位（U50：仅占位、无奖励/任务）。`reference.ts` 从冻结配置生成资料/百科只读模型（兵种 / 地图 / 三阵法 / 科技族三阶；地图标注「首版无地形效果」），配置缺失时输出空态。
+- `src/view/pages/home.ts` 实现 SCR-01 / SCR-01b / SCR-01c：顶栏 104（头像+个人信息、设置/教程 88×88、胶囊避让 166×52）、品牌「字战三国」+ 规则线、模式区（人机默认/玩家虚线降饱和「未开放」；教学暂停态主位改「继续教学/首局教学」）、天梯未开放、底部导航 110（阵容/对局/图鉴）、左列默认收起 72×88「› 展开」/展开 100 宽悬浮（‹ 收起 + 商城/月卡/活动「即将开放」+ 资料/百科）、侧边栏复访虚线占位；点击无合法阵容人机给「去配置阵容」原因条并跳 SCR-02，不直接开局；玩家/天梯只给原因条；系统返回复用 B-09 `quit-game` 确认；进入后前 5 秒无自动弹层/无自动音乐；接入 OVL-06、SCR-10、SCR-02、SCR-03、SCR-15/16/17、资料/百科与 B-08/教程回调（B-16 教学页与 B-08 匹配页未落地前仅输出事件/日志）。
+- `src/view/pages/reference.ts` 实现资料/百科只读页：标题栏返回、分组列表（兵种、地图、三阵法、科技族三阶）、滚动可达全部内容、未取数空态「暂无资料数据」+ 返回；不改阵容/设置。
+- 数据与入口：`src/config/loaded-tables.ts` 通过 `validateLoadedConfig` 校验并打包 16 张冻结配置表供主界面/资料页使用；`src/main.ts` 在 B-01 路由 `SCR-01` 时 `replacePage` 主界面（`SCR-11` 仍留待 B-16）。
+- 本地验证：`node --test tests/home.test.mjs`（14 项）、`npm.cmd test`（328/328）、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin`、`package:check` 通过；本地 SVG/PNG 证据见 `evidence/b02/verification.md` 与 `evidence/b02/ui/`。**抖音开发者工具/真机画面、真实平台安全区/胶囊、触控与教学/匹配页联调未验证**，由 B-08/B-16/E-09 承接。
+
+## C-09 回合状态机（AI 本地版）
+
+- `src/core/match/index.ts` 提供冻结配置驱动的 AI 本地对局状态机：`MatchInit→RoundStart→Prep→LockWait→Reveal→Battle→RoundCheck→Settle/Abort`、15s 备战/2s 公开/13s（130 tick）战斗、第 3/6/9 轮双方独立科技流抽三选一、提前锁定与超时原子提交科技（暂选优先，否则默认项；已确认不重复应用）、兵营动作事务与订单记录、公开摘要/私有信息隔离、前后台不暂停倒计时与回到前台按原截止时刻补结算、杀进程作废不恢复、主动退出/异常无奖励不计战绩；接口与下游衔接见 `src/core/match/README.md`。
+- `tests/match.test.mjs`（16 项）覆盖 TC-TECH-01、状态转移/计时、原子提交、超时默认、AI 先锁/锁定等待、10 轮完整对局、退出/杀进程、前后台补结算、备战事务与 E-07 回放订单校验、可见性边界与固定种子确定性；验证记录见 `evidence/c09/verification.md`。
+- 已知边界：AI 决策（C-08）、UI 页面（B-08/B-13/B-14/B-15）、局外奖励/战绩持久化（C-10）、回放文件整合（C-11）、教学局不限时（B-16）与抖音真机表现（E-09）由后续子单承接；不含真人联网/断线恢复。
+
 ## 产物边界
 
 ```text
