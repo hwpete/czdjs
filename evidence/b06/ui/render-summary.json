@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "OVL-06-authorized",
+      "title": "OVL-06 个人信息 · 已授权平台头像昵称",
+      "bytes": 13120,
+      "status": "authorized",
+      "renameState": "idle"
+    },
+    {
+      "file": "OVL-06-unauthorized",
+      "title": "OVL-06 个人信息 · 未授权（本地默认资料）",
+      "bytes": 13119,
+      "status": "unauthorized",
+      "renameState": "idle"
+    },
+    {
+      "file": "OVL-06-nosave",
+      "title": "OVL-06 个人信息 · 无存档（默认资料，不阻塞）",
+      "bytes": 13134,
+      "status": "no_save",
+      "renameState": "idle"
+    },
+    {
+      "file": "OVL-06-rename-editing",
+      "title": "OVL-06 个人信息 · 改名中",
+      "bytes": 20913,
+      "status": "unauthorized",
+      "renameState": "editing"
+    },
+    {
+      "file": "OVL-06-rename-success",
+      "title": "OVL-06 个人信息 · 改名成功（只写本地）",
+      "bytes": 13333,
+      "status": "unauthorized",
+      "renameState": "success"
+    },
+    {
+      "file": "OVL-06-rename-failure-sensitive",
+      "title": "OVL-06 个人信息 · 改名失败（敏感词，保留原名）",
+      "bytes": 21350,
+      "status": "unauthorized",
+      "renameState": "failure"
+    }
+  ]
+}

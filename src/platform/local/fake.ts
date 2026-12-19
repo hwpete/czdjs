@@ -30,6 +30,7 @@ export type LocalPlatformMethod =
   | "lifecycle.onShow"
   | "lifecycle.onHide"
   | "lifecycle.onBack"
+  | "lifecycle.exitMiniProgram"
   | "storage.getItem"
   | "storage.setItem"
   | "storage.removeItem"
@@ -270,6 +271,9 @@ export function createLocalPlatform(
             }),
           );
         });
+      },
+      exitMiniProgram() {
+        return consume("lifecycle.exitMiniProgram", [], () => ok(undefined));
       },
     },
     storage: {

@@ -1,0 +1,113 @@
+{
+  "file": "B11-R07",
+  "title": "粮不足：只拦出战并写需/余/缺/占用",
+  "caseId": "TC-BAR-08;UI-AC-13;UI-AC-118",
+  "expected": "占满 24/24 时该牌降饱和标「粮不足」，原因条「粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）」，不扣字/金。",
+  "checks": [
+    "24/24",
+    "粮不足",
+    "粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）"
+  ],
+  "missing": [],
+  "state": {
+    "stateId": "SCR05-P04",
+    "gold": 58,
+    "foodUsed": 24,
+    "foodCap": 24,
+    "locked": "none",
+    "selectedSlot": 0,
+    "notice": {
+      "tone": "failure",
+      "text": "粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）"
+    },
+    "history": [
+      {
+        "sequence": 1,
+        "action": "card",
+        "ok": false,
+        "code": "FOOD_INSUFFICIENT",
+        "slotIndex": 0,
+        "goldBefore": 58,
+        "goldAfter": 58,
+        "at": 0,
+        "notice": {
+          "tone": "failure",
+          "text": "粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）"
+        }
+      }
+    ]
+  },
+  "scene": {
+    "stateId": "SCR05-P04",
+    "round": 1,
+    "roundsTotal": 10,
+    "phaseLabel": "备战",
+    "countdownSeconds": 15,
+    "gold": 58,
+    "foodUsed": 24,
+    "foodCap": 24,
+    "foodShort": true,
+    "goldShort": false,
+    "pendingEntry": 1,
+    "enemyWall": {
+      "hp": 5000,
+      "maxHp": 5000
+    },
+    "allyWall": {
+      "hp": 5000,
+      "maxHp": 5000
+    },
+    "farmSlots": [
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      }
+    ],
+    "barracks": [
+      {
+        "kind": "troop",
+        "state": "food_short",
+        "glyph": "刀",
+        "stateText": "粮不足"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "pageIndex": 0,
+    "selectedSlot": 0,
+    "notice": {
+      "tone": "failure",
+      "text": "粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）"
+    },
+    "lockState": "none",
+    "tokens": [
+      {
+        "col": 4,
+        "row": 24,
+        "glyph": "刀",
+        "side": "ally",
+        "kind": "unit",
+        "hpRatio": 1
+      }
+    ],
+    "recruitCost": 4,
+    "swapCost": 4
+  }
+}

@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+﻿import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -237,9 +237,65 @@ const UI_STATUS_OVERRIDES = Object.freeze({
     status: "阻塞（待确认）",
     notes: "B-17 保留页，首版无联网/重连入口，不纳入首版验收",
   },
+  "UI-AC-46": {
+    status: "部分覆盖",
+    notes: "B-01 本地单测+状态帧覆盖 LD01/LD02/LD03 错误原因主位/错误码辅助/重试返回/版本不兼容不覆盖旧存档；抖音真机与真实平台环境未验证",
+  },
+  "UI-AC-131": {
+    status: "部分覆盖",
+    notes: "B-01 本地单测+状态帧覆盖三号信息「待发行提供」、适龄占位不写死 8+、健康忠告全文、最短 3s 默认；实际编号/最终适龄等级/平台 CADPA 标准图标待发行合规提供，真机未验证",
+  },
+  "UI-AC-94": {
+    status: "部分覆盖",
+    notes: "B-06 本地单测+状态帧覆盖 OVL-06 已授权/未授权/无存档/改名成功失败与 88 热区；tests/profile.test.mjs；B-02 主界面头像入口、平台输入法与真机未验证",
+  },
+  "UI-AC-22": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测+状态帧覆盖 SCR-06 三卡/默认项角标/共用倒计时展示（tests/tech-ui.test.mjs、evidence/b12）；C-09 状态机计时与真机未验证",
+  },
+  "UI-AC-23": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测覆盖暂选后关闭再打开保留暂选与共用倒计时不变；状态帧 SCR06-T02/T06；C-09 实机计时与真机未验证",
+  },
+  "UI-AC-24": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测覆盖超时自动确认暂选并提示（调用 C-07 resolveTechDeadline）；C-09 时钟驱动与真机未验证",
+  },
+  "UI-AC-25": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测+状态帧覆盖超时无暂选应用默认项并提示「已应用默认项」；C-09 时钟驱动与真机未验证",
+  },
+  "UI-AC-26": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测覆盖已确认后其他卡禁用不可改选、重复确认不重复应用；真机未验证",
+  },
+  "UI-AC-27": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测+详情覆盖同族升阶显示替换旧档与差值（当前 T1 → T2 替换旧档）；复用 C-07 事务；真机未验证",
+  },
+  "UI-AC-28": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测+状态帧覆盖池不足 2 卡提示与空池跳过提示、不报错卡死；C-09 池耗尽实际流程与真机未验证",
+  },
+  "UI-AC-49": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测+状态帧覆盖 OVL-05 方向/等级/效果/目标/档位变化/叠加/时长/生效；×(88)/点空白收起；真机未验证",
+  },
+  "UI-AC-72": {
+    status: "部分覆盖",
+    notes: "B-12 本地单测+状态帧覆盖点详情按钮/长按展开、关闭≠确认/放弃、计时不重置；OVL-05 详情内确认该卡；真机未验证",
+  },
+  "UI-AC-38": {
+    status: "部分覆盖",
+    notes: "B-05 本地单测+状态帧覆盖 SCR-10 设置项即时生效/跨局持久化/恢复默认只重置偏好/88 热区（tests/settings.test.mjs、evidence/b05）；B-02 主界面与局内入口接线、抖音真机未验证",
+  },
+  "UI-AC-39": {
+    status: "部分覆盖",
+    notes: "B-05 本地单测覆盖局内打开设置不暂停倒计时（state.countdownPaused=false 且调用方倒计时继续）；C-09 真实回合计时与抖音真机未验证",
+  },
   "UI-AC-68": {
     status: "阻塞（待确认）",
-    notes: "U17 默认不做；未获游戏设计师/决策人批准前不实现 +5s",
+    notes: "U17 默认不做；未获游戏设计师/决策人批准前不实现 +5s；B-05 仅在帮助与提示以非控件说明展示待确认口径，不提供开关",
   },
 });
 
@@ -281,6 +337,12 @@ const TC_PREFIX_RULES = Object.freeze({
 });
 
 const COVERED = Object.freeze({
+  "TC-UI-06": {
+    status: "部分覆盖",
+    test_files: "tests/boot.test.mjs",
+    evidence_path: "evidence/b01/verification.md",
+    notes: "B-01 本地覆盖：三号标签齐全且值「待发行提供」不伪造编号、健康忠告全文、适龄「待发行合规确认（8+/12+ 复核）」不写死 8+、最短展示 3s 默认、无假百分比；真实发行编号/最终适龄等级/平台 CADPA 标准图标与抖音真机未验证",
+  },
   "TC-MAP-01": {
     test_files: "tests/map.test.mjs",
     evidence_path: "evidence/c02/verification.md",
@@ -581,9 +643,74 @@ const COVERED = Object.freeze({
     notes: "单套预设保存/重启沿用已由 tests/loadout.test.mjs 覆盖；多带武将姓名池提示由 B-02 承接",
   },
   "TC-TECH-01": {
-    test_files: "tests/tech.test.mjs",
+    test_files: "tests/tech.test.mjs;tests/tech-ui.test.mjs",
     evidence_path: "evidence/c07/verification.md",
-    notes: "C-07 提前锁定/超时同一原子事务取暂选（无则默认通用项）并立即生效；已确认科技不重复应用；科技不占金币（本地单测，C-09 状态机/UI 联动待后续）",
+    notes: "C-07 提前锁定/超时同一原子事务取暂选（无则默认通用项）并立即生效；已确认科技不重复应用；科技不占金币；B-12 tests/tech-ui.test.mjs 补充提前锁定/超时与 SCR-06 面板联动；C-09 状态机接入/真机待后续",
+  },
+  "TC-CBT-01": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 第 130 tick 攻击先结算再判胜负；未破墙 non-final 返回 ongoing/tick_limit",
+  },
+  "TC-CBT-02": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 同 tick 互杀双方合法出手均结算；双墙同破判平",
+  },
+  "TC-ORD-01": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 同 confirm_seq 跨方按 unit_id 排序不使用阵营序；同输入重放摘要一致",
+  },
+  "TC-ORD-02": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 视觉门格恒空；每 tick 每方内入场格最多放行 1 单位且被占时留队列",
+  },
+  "TC-SHLD-01": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 护盾档位 500/1000/1800、升级补差 120→620、跨轮保留且不自动恢复",
+  },
+  "TC-SHLD-02": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 护盾先承伤再溢出扣墙血、不计入墙血比例、不吸收单位伤害",
+  },
+  "TC-TGT-01": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 目标优先级距离→靠前→低 HP→order_key",
+  },
+  "TC-TGT-02": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 近战仅六邻接距离 1 可打",
+  },
+  "TC-TGT-03": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 远程 range_value 按 hex 距离判定",
+  },
+  "TC-TGT-04": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 攻墙距离 1 hex；远程不越射程内敌兵攻墙",
+  },
+  "TC-TGT-05": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 首版禁拒马；目标选择仅有单位/城墙两类",
+  },
+  "TC-TGT-06": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 农夫不可选中、不占战场格/目标池/占位",
+  },
+  "TC-WIN-01": {
+    test_files: "tests/combat.test.mjs",
+    evidence_path: "evidence/c05/verification.md",
+    notes: "C-05 末轮墙血比例相同判平、交叉相乘、无加赛无次级判据",
   },
 });
 

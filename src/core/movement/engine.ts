@@ -494,6 +494,26 @@ export class MovementEngine {
     this.units = next;
   }
 
+  removeUnits(unitIds: readonly string[]): readonly string[] {
+    this.requireIdle();
+    const removeSet = new Set<string>(unitIds);
+    if (removeSet.size === 0) return Object.freeze([]);
+    const removed: string[] = [];
+    const remaining: InternalUnit[] = [];
+    for (const unit of this.units) {
+      if (removeSet.has(unit.id)) {
+        removed.push(unit.id);
+        this.pathCache.delete(unit.id);
+      } else {
+        remaining.push(unit);
+      }
+    }
+    if (removed.length > 0) {
+      this.units = remaining;
+    }
+    return Object.freeze(removed);
+  }
+
   updateUnit(
     unitId: string,
     patch: Partial<

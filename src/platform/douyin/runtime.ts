@@ -27,12 +27,16 @@ export interface DouyinInnerAudioContextLike {
   offError?(listener: (error: unknown) => void): void;
 }
 
+export type DouyinImageListener = (event?: unknown) => void;
+
 export interface DouyinImageLike {
   src: string;
   width?: number;
   height?: number;
-  onload?(listener: () => void): void;
-  onerror?(listener: (error: unknown) => void): void;
+  onload?: unknown;
+  onerror?: unknown;
+  addEventListener?(type: "load" | "error", listener: DouyinImageListener): void;
+  removeEventListener?(type: "load" | "error", listener: DouyinImageListener): void;
 }
 
 export type DouyinHostCallback = (result?: unknown) => void;
@@ -82,6 +86,7 @@ export interface DouyinRuntime {
   getUserInfo?(options: DouyinGetUserInfoOptions): void;
   authenticateRealName?(options: DouyinCallbackOptions): void;
   onKeyDown?(listener: DouyinKeyHandler): void;
+  exitMiniProgram?(): void;
   offKeyDown?(listener?: DouyinKeyHandler): void;
 }
 

@@ -454,6 +454,11 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
         }
       });
     },
+    exitMiniProgram(): PlatformResult<void> {
+      return invokeHostVoid(resolveRecord(), "exitMiniProgram", [
+        { isFullExit: true },
+      ]);
+    },
   };
 
   const storage = {

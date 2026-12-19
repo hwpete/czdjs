@@ -1,0 +1,130 @@
+{
+  "file": "B11-R11",
+  "title": "锁定本回合：只读遮罩，后续操作全部拒绝",
+  "caseId": "TC-BAR-08;UI-AC-16",
+  "expected": "锁定后显示「已锁定」「等待对手…」，倒计时「—」；再点征兵/卡牌/换字均被拒绝且资源不变。",
+  "checks": [
+    "58",
+    "已锁定",
+    "等待对手…",
+    "锁定后不可再操作",
+    "—"
+  ],
+  "missing": [],
+  "state": {
+    "stateId": "SCR05-P11",
+    "gold": 58,
+    "foodUsed": 0,
+    "foodCap": 24,
+    "locked": "locked",
+    "selectedSlot": null,
+    "notice": {
+      "tone": "failure",
+      "text": "已锁定，不可再操作"
+    },
+    "history": [
+      {
+        "sequence": 1,
+        "action": "lock",
+        "ok": true,
+        "code": null,
+        "slotIndex": null,
+        "goldBefore": 58,
+        "goldAfter": 58,
+        "at": 0,
+        "notice": null
+      },
+      {
+        "sequence": 2,
+        "action": "recruit",
+        "ok": false,
+        "code": "LOCKED",
+        "slotIndex": null,
+        "goldBefore": 58,
+        "goldAfter": 58,
+        "at": 10,
+        "notice": {
+          "tone": "failure",
+          "text": "已锁定，不可再操作"
+        }
+      },
+      {
+        "sequence": 3,
+        "action": "card",
+        "ok": false,
+        "code": "LOCKED",
+        "slotIndex": 0,
+        "goldBefore": 58,
+        "goldAfter": 58,
+        "at": 20,
+        "notice": {
+          "tone": "failure",
+          "text": "已锁定，不可再操作"
+        }
+      }
+    ]
+  },
+  "scene": {
+    "stateId": "SCR05-P11",
+    "round": 1,
+    "roundsTotal": 10,
+    "phaseLabel": "已锁定",
+    "countdownSeconds": 15,
+    "gold": 58,
+    "foodUsed": 0,
+    "foodCap": 24,
+    "foodShort": false,
+    "goldShort": false,
+    "pendingEntry": 0,
+    "enemyWall": {
+      "hp": 5000,
+      "maxHp": 5000
+    },
+    "allyWall": {
+      "hp": 5000,
+      "maxHp": 5000
+    },
+    "farmSlots": [
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      }
+    ],
+    "barracks": [
+      {
+        "kind": "troop",
+        "state": "normal",
+        "glyph": "刀"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "pageIndex": 0,
+    "selectedSlot": null,
+    "notice": {
+      "tone": "failure",
+      "text": "已锁定，不可再操作"
+    },
+    "lockState": "locked",
+    "tokens": [],
+    "recruitCost": 4,
+    "swapCost": 4
+  }
+}

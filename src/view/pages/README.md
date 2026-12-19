@@ -239,6 +239,59 @@ node scripts/render-b10-evidence.mjs   # 生成 evidence/b10/ui/*.svg、*.json �
 
 ---
 
+# B-11 备战页动作与字牌交互（SCR-05 子单）
+
+对应 `ui_design/字战三国_UI设计规格_v0.1.md` §5.6.3/§6.2（R14/R23）、`ui_design/字战三国_UI状态表_v0.1.csv` SCR-05 P02–P06/P17–P25、`sys_design/字战三国_游戏系统设计_v2.0.md` §3.6/§6.6 与 `sys_design/字战三国_验收用例_v2.0.md` TC-BAR-03/04/06/07/08/13。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/view/pages/prep-actions.ts` | `createPrepSession`：持有 C-04 `SideResourceState`/`BarracksConfig`/随机流，封装征兵（4 金）、单击出战/招农/缺字提示、长按 400ms 换字（松手提交）、自动合成、锁定/超时只读、回合推进，生成与 B-10 一致的 `PrepSceneModel` 并记录操作历史；`createPrepActionsPage`/`openPrepActionsPage`：在 B-10 布局/绘制上接入指针手势（400ms 分界、取消/移出、滑动翻页 200ms 防误触）、规则弹层、翻页、锁定、返回与状态探针 |
+| `tests/prep-actions.test.mjs` | 15 项单测：资源不误扣、随机抽样不消耗、400ms 分界、取消、自动合成、锁定不可撤销、翻页/规则/返回/滑动防误触、app shell 集成 |
+| `scripts/render-b11-evidence.mjs` | 11 个真实动作状态帧 SVG/JSON（`evidence/b11/ui/*`） |
+
+## 口径与边界
+
+- 交互以 R14/TC-BAR-13 为准：**单击**兵种字/已集成武将=出战（0 金，兵种占 1 粮、武将占 2 粮）；单击农字=招农（0 金）；未集成武将单击只提示缺字并选中；**长按牌面 400ms** 进入「换字中」，松手才扣 4 金并 240ms 出新字；空位不可换字；`<400ms` 按单击处理。旧描述中的「长按出战/独立置换按钮」已被 R14 与 U48 取代，未实现独立按钮/热区。
+- 征兵、换字、出战、招农全部复用 `src/core/barracks` 事务；失败不扣金/字、不占资源、不消耗随机抽样；操作即提交且已提交不可撤销；锁定后 `phase=lock_wait`，所有备战动作返回 `LOCKED`。
+- 自动合成由 C-04 在征兵/换字落字时完成，不另扣金；「已合成」角标 1.2s；未集成姓名字置灰并显示 `缺X a/b`；牌面不显示金币额度，征兵费用只在征兵按钮。
+- 缺金显示差额「还差 N 金」并禁用征兵/换字，但 0 金出战/招农仍可用；粮不足只拦出战并写「出战需 X · 余 Y · 缺 Z（占 x/上限 y）」，不拦征兵/换字；兵营满提示「兵营已满：无空槽，不扣金」；屯田位满提示「屯田位已满，无法招农」。
+- 仍未接网络/服务端/微信/支付/广告/云存档；`src/main.ts` 未替换，B-11 页面通过 `openPrepActionsPage(app, options)` 供 C-09/B-02 接入。
+
+## 使用示例
+
+```ts
+import { createPrepSession, openPrepActionsPage } from "../view/pages/index.ts";
+
+const session = createPrepSession({
+  config: createBarracksConfig(tables),
+  selectedGenerals: ["gen_guanyu"],
+  seed: matchSeed,
+});
+const page = openPrepActionsPage(app, {
+  session,
+  tables,
+  systemInfo: platform.canvas.getSystemInfo().value,
+  onAction(event) {
+    // back / tech / settings / lock / page 等交给 B-12/C-09
+  },
+});
+```
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/prep-actions.test.mjs
+npm.cmd test
+node scripts/render-b11-evidence.mjs   # 生成 evidence/b11/ui/*.svg、*.json 与 render-summary.json
+```
+
+本地渲染证据与未验证项见 `evidence/b11/verification.md`；抖音真机触控/帧率与平台输入由 E-09 承接。
+
+---
+
 # B-09 退出/离局确认（SCR-13）+ 通用二次确认（OVL-04）
 
 对应 `ui_design/字战三国_UI设计规格_v0.1.md` §5.14/§5.20/§13、UI-AC-47/40/50/105、R21/R23 与 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-13 / SCR13-E01、SCR04-M05、SCR10-ST04；清档/恢复默认/主动退出规则见 `sys_design/字战三国_游戏系统设计_v2.0.md` §3.6/§6.8/§7。
@@ -285,3 +338,202 @@ node scripts/render-b09-evidence.mjs   # 生成 evidence/b09/ui/*.svg、*.json �
 ```
 
 本地 Canvas→SVG→Edge 无头 PNG 证据与未验证项见 `evidence/b09/verification.md`；抖音开发者工具/真机画面与业务状态接入由 B-02/B-05/C-09/C-10/E-09 承接。
+
+---
+
+# B-01 启动/加载页（SCR-00）
+
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-00（`SCR00-LD01`/`LD02`/`LD03`/`LD05`）、`ui_design/字战三国_UI设计规格_v0.1.md` §0.11/§0.16/§5.1/§5.21/§12.1/§12.7（R19/R24 · D-04）与 `sys_design/字战三国_游戏系统设计_v2.0.md` §8.9。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/core/boot/constants.ts` | 状态/文案/时长常量：最短 3s、进入延迟 300ms、5s 无弹窗窗口、三号信息标识标签与「待发行提供」、健康忠告全文、加载/失败/版本不兼容文案、辅助错误码 |
+| `src/core/boot/loader.ts` | `runBootLoad({ resources, save })`：汇总资源加载与存档加载结果，映射失败/版本不兼容/教学完成状态 |
+| `src/core/boot/model.ts` | `createBootModel`：启动状态机（loading → failure/version_incompatible 或 routing → entered）、教学路由、不自动播音乐、弹窗时间窗 |
+| `src/view/pages/boot.ts` | 布局/绘制/命中、适龄占位解析（复用 `core/compliance`）、`createBootPage` / `openBootPage` |
+
+## 口径
+
+- **LD01**：品牌插画预留区（240×120 虚线）→「字战三国」→ 三号信息标识三格（标签固定，值均「待发行提供」，不伪造编号）→ 健康忠告全文 → 适龄「适龄提示 · 待发行合规确认（8+/12+ 复核）」（不写死 8+，上线替换平台/CADPA 标准图标与文案）→ 循环加载条（无百分比）+「加载中…（最短展示 3s，完成后自动进入）」。
+- **时间**：加载提前完成也等满 3s；满 3s 且加载完成后再等 300ms 自动进入；`routing` 态即 `SCR00-LD05`；加载失败/版本不兼容立即切换。
+- **LD02**：主信息=可行动原因，错误码为辅助小字（`E-102` 资源；`S-102`/`S-103` 存档读取/损坏，本地辅助码待确认）；「重试 / 返回」；通用失败不出现「升级」。
+- **LD03**：独立分支「版本不兼容」，提示升级或迁移失败并明示「不会覆盖旧存档」；未来版本存档读取零写入。
+- **LD05 / 首启路由**：`teaching.completed=false` → `SCR-11`，`true` → `SCR-01`；仅经 `onRoute` 回调输出目标，不自行弹窗；首 5 秒 `allowPopups=false` 且 `autoPlayMusic=false`；加载/路由期间返回键被吞掉。
+- **边界**：页面不导入抖音宿主、不播放音频；资源/存档由 `src/main.ts` 注入（`createDouyinResourceHost` + `RUNTIME_RESOURCE_MANIFEST`、`createSaveStore`）；`src/main.ts` 已启动本页，`onRoute` 暂只输出路由目标与 `__gameAutomation__` 状态，真实跳转待 B-16/B-02 页面落地后接入。
+
+## 使用示例
+
+```ts
+import { createBootPage } from "../view/pages/index.ts";
+import { runBootLoad } from "../core/boot/index.ts";
+
+const page = createBootPage({
+  load: () =>
+    runBootLoad({
+      resources: loader,
+      save: saveStore,
+    }),
+  onRoute(event) {
+    // event.route === "SCR-11"（教学未完成）| "SCR-01"（已完成）
+  },
+  onBack(event) {
+    // 失败/版本不兼容态的「返回」或系统返回
+  },
+});
+```
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/boot.test.mjs
+npm.cmd test
+node scripts/render-b01-evidence.mjs   # 生成 evidence/b01/ui/*.svg、*.json 与 render-summary.json
+```
+
+状态帧 PNG、验收用例映射与未验证项见 `evidence/b01/verification.md`；抖音真机、平台标准适龄图标与后续路由联调由 C-12/E-09/B-16/B-02 承接。
+
+## B-06 个人信息（OVL-06）
+
+- **文件**：`src/core/profile/index.ts`（只读资料视图、昵称校验与本地改名提交）、`src/view/pages/profile.ts`（OVL-06 个人信息浮层与改名弹窗）、`tests/profile.test.mjs`。
+- **状态**：已授权（平台头像昵称）/ 未授权（本地默认）/ 无存档（默认资料，不阻塞）/ 改名中 / 改名成功 / 改名失败（长度、字符、敏感词、重复、本地保存失败）。
+- **数据来源**：仅读取本地存档 `player_profile` / `meta` / `unlocked` / `save_version`；解锁进度总数来自冻结配置 `generals`、`equipment`（可注入 `tables`）。不新增统计真值，不采集手机号/真实姓名/位置/通讯录等额外隐私。
+- **昵称规则**：`2–12` 字符（中文/字母/数字），敏感词过滤，重复校验；只写本地 `player_profile.nickname`，失败保留原名、提示原因、不扣资源。
+- **敏感词数据源**：`DEFAULT_PROFILE_SENSITIVE_WORDS` 为本地内置最小词表（占位）；U21/D-04 未指定正式词源，待产品/合规确认后通过 `options.sensitiveWords` 注入替换。
+- **待确认项**：`等级` 字段本地存档与设计均未定义具体数值，当前显示占位 `—`（不摆假数值）；平台头像图未拉取，头像以昵称首字占位展示。
+- **入口**：`openProfilePage(app, options)` 供 B-02 主界面头像/设置页入口调用；点击「改名」打开输入弹窗，草稿可通过 `page.setRenameDraft()`、平台输入法回调 `options.onRequestTextInput` 或测试驱动编辑（统一 Platform 接口当前无文本输入 API，尚未接入抖音输入法）。
+- **协议与隐私**：底部「协议与隐私：用户协议 · 隐私政策 ›」为占位入口，默认提示正文由法务/发行提供，支持 `onOpenAgreement` 回调。
+- **验证**：`npm.cmd run typecheck`、`node --test tests/profile.test.mjs`、`npm.cmd test`、`npm.cmd run test:map`、`npm.cmd run config:check`、`npm.cmd run assets:check`、`npm.cmd run build:douyin`、`npm.cmd run package:check`；本地状态帧：`node scripts/render-b06-evidence.mjs`（生成 `evidence/b06/ui/*.svg`、`*.json`、`render-summary.json`，PNG 由 Edge 无头渲染）。
+- **证据与未验证项**：`evidence/b06/verification.md`。
+
+---
+
+# B-12 科技三选一（SCR-06）+ 已选科技只读（SCR-05i）+ 科技详情（OVL-05）
+
+对应 `ui_design/字战三国_UI设计规格_v0.1.md` §5.6.6/§5.7/§12.3/§12.4（UI-AC-22~28、49、72、97）、`ui_design/字战三国_UI状态表_v0.1.csv` SCR-06（T01–T07）/SCR-05i（V01–V02）/OVL-05（TD01）、`sys_design/字战三国_游戏系统设计_v2.0.md` §4/§6.7/§8.6 与 `sys_design/字战三国_开发文档_设计侧规格_v2.0.md` §3.6/§6.7/§8.9。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/view/pages/tech.ts` | `createTechSession`：对接 C-07（`drawTechOffer` / `setProvisionalTech` / `previewTechChoice` / `confirmTech` / `closeTechPanel` / `commitTechOnLock` / `resolveTechDeadline`）并记录提示与最近结算；`buildTechOfferModel` / `buildTechDetailModel` / `buildTechCardView` 将科技配置转为名称、方向·等级、收益、对象短标签、默认项、暂选/已确认/禁用与升阶替换说明；`computeTechChoiceLayout` / `drawTechChoicePanel` / `hitTestTechChoice` 实现 SCR-06（三卡横排 224×240、默认角标、暂选朱红 3px 描边、已确认锁定、关闭≠确认、池不足/空池、共用倒计时、顶部信息条）；`computeTechDetailLayout` / `drawTechDetail` / `hitTestTechDetail` 实现 OVL-05（方向·等级/档位变化/差值/叠加/时长/生效/默认项说明，点空白或 × 收起，确认按钮只确认当前卡）；`createTechChoicePage` / `openTechChoicePage`，暴露 `handleDeadline()` / `handleLock()` / `openDetail()` / `closeDetail()` / `reopen()` |
+| `src/view/pages/tech-readonly.ts` | SCR-05i 只读弹层：`buildSelectedTechViews`（只取 `selected`，按已确认顺序，不读 `offer`）、`computeTechReadonlyLayout`、`drawTechReadonly`、`hitTestTechReadonly`、`createTechReadonlyPage` / `openTechReadonlyPage`；标题「已选科技」+「已生效科技 · N 项」、条目名称/方向·阶/效果/适用对象/已生效、明确空态「暂无已生效科技」、底部「只读查看 · 关闭返回备战」+「关闭」按钮；×/关闭/点空白/系统返回均仅关闭 |
+
+## 口径与边界
+
+- SCR-06 是候选三选一：仅第 3/6/9 轮（提供给 `openRound` 的 round 由 C-07 校验）；默认项取抽牌结果 `defaultOptionId`（首版为通用族牌），卡面「默认」角标与「默认项：未选时自动采用」说明，不把默认项当作已拥有。
+- 点击卡片=暂选（仅预览，不产生收益、不改资源/CD-07 即时效果）；点「确认科技」按显式选择→暂选→默认项确认；已确认后其他卡禁用且不可改选；重复确认不重复应用。
+- 关闭面板（× 或系统返回）只调用 `closeTechPanel` 并标记 `panelClosed`：不确认、不放弃、保留暂选、不改调用方提供的共用倒计时；`reopen()` 恢复暂选与面板。
+- 超时/提前锁定：`page.handleDeadline()` / `page.handleLock()` 调用 C-07 `resolveTechDeadline` / `commitTechOnLock`，分别提示「已自动确认暂选科技：X」「已应用默认项：X」「已随锁定确认暂选科技：X」「已随锁定应用默认项：X」，并通过 `onResolve` 输出 trigger/applied/usedProvisional/tech 供 C-09 原子提交与资源生效；已确认后重复超时/锁定不重复应用、不重复派发 `onResolve`（本地可测的联动接口，完整 C-09 状态机与计时归属仍由 C-09 承接）。
+- 升阶只展示替换：`档位变化` 显示「当前 T1 → T2（替换旧档）」，`差值` 显示较当前档净差（如 +6%）；`config.family`/`rowForTier` 驱动，不硬编码效果值；未拥有显示「未拥有 → T1」。
+- OVL-05 由卡片右下「详情 ›」（88×88 热区）或长按卡片打开，不改变暂选；×/点空白/系统返回仅收起；详情内「确认科技」确认该卡并收起；已确认后打开详情为只读（按钮「已确认」禁用）。
+- SCR-05i 只列已生效科技且不展示候选/不改选/不写科技状态；空态明确显示「暂无已生效科技」与空态说明，不显示任何候选科技名称。
+- 可访问性：关闭/详情/确认按钮热区 ≥88×88，`closeHitRect`/`closeButton` 高 88；倒计时 ≤5s 警告色；大字模式卡高 276、面板与详情按安全区收敛；高对比走 B-00 令牌；减少动效不引入新动画。
+- 边界：不接抖音宿主/网络/服务端/微信/支付/广告/云存档；不修改 `src/main.ts`；`src/view/pages/prep.ts` 的「技」入口仍发出 `tech` 动作，由 C-09/B-02 在 `onAction` 中根据 `offer`/`confirmedOptionId` 打开 `openTechChoicePage` 或 `openTechReadonlyPage`。
+
+## 使用示例
+
+```ts
+import { createTechChoicePage, createTechReadonlyPage } from "../view/pages/index.ts";
+
+// 备战页 onAction type === "tech"：有未确认 offer 打开三选一，否则打开只读已选
+const page = createTechChoicePage({
+  config,                 // createTechConfig(tables)
+  state: techState,       // C-07 SideTechState（由 C-09/会话持有）
+  round: 6,
+  stream: streams.tech("player"),
+  tables,                 // 可选：用于 units 名称解析对象短标签
+  prepScene,              // 可选：复用备战背景
+  remainingSeconds: () => matchRemainingSeconds(),
+  onResolve(event) {
+    // C-09：以原子事务应用 event.tech（applyTechResourceEffects / 下一轮军费 / 护盾）
+  },
+  onClose() {
+    // 返回备战
+  },
+});
+// C-09 到点 / 提前锁定：
+page.handleDeadline(); // or page.handleLock();
+
+const readonly = createTechReadonlyPage({
+  techState,
+  tables,
+  prepScene,
+  onClose() { /* 返回备战，不重置倒计时 */ },
+});
+```
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/tech-ui.test.mjs
+npm.cmd test
+node scripts/render-b12-evidence.mjs   # 生成 evidence/b12/ui/*.svg、*.json 与 render-summary.json
+```
+
+本地 Canvas→SVG→Edge 无头 PNG 证据与未验证项见 `evidence/b12/verification.md`；抖音开发者工具/真机画面、触控与字体由 E-09 承接，C-09 状态机/计时联调由 C-09 承接。
+
+---
+
+# B-05 设置页（SCR-10）
+
+对应 `ui_design/字战三国_UI设计规格_v0.1.md` §5.11/§12.6/§12.7（R12/R19/R21，UI-AC-38/39/61/64/68）与 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-10（`SCR10-ST01`–`SCR10-ST06`）、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md` §3.8/§8.14、`字战三国_游戏系统设计_v2.0.md` §3.8。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/core/settings/index.ts` | 设置项定义与默认值（`music/sfx/vibration=true`，`reduced_effects/large_text/high_contrast=false`）、分组/行/状态 ID 常量、U17 延长倒计时待确认口径与音频切后台脚注文案、纯函数偏好读写、`commitPreferenceChange`（写存档 `settings`，失败返回降级记录且不改存档）、`commitRestoreDefaultPreferences`（只重置 6 项偏好，保留养成/碎片/战绩/`help_seen`/`feedback`/`version`） |
+| `src/view/pages/settings.ts` | SCR-10 页面：分组列表（声音/反馈/画面/可读性/帮助与提示/其他）、开关/分段选择/整行动作/只读信息行、1px `line/list` 实色分隔线、滚动与拖拽防误触、88 高触控行、安全区与大字体重排、高对比/简化动效即时主题、恢复默认复用 B-09 `restore-defaults` 确认框、版本与占位入口、失败降级记录、`createSettingsPage` / `openSettingsPage(app, options)` |
+| `tests/settings.test.mjs` | 11 项单测：定义与 U17 非控件、偏好提交与恢复默认不动养成、即时生效/持久化/跨会话恢复/音频振动同步、恢复默认二次确认、局内不暂停倒计时、保存/音频/振动/入口失败降级、占位入口、布局安全区/大字/高对比/滚动可达、AppShell 集成、本地边界静态检查 |
+| `scripts/render-b05-evidence.mjs` | 6 个状态帧 SVG/JSON（`evidence/b05/ui/*`） |
+
+## 口径与边界
+
+- 设置项即时生效、跨局保留：全部写入本地存档 `settings`（`music/sfx/vibration/reduced_effects/large_text/high_contrast`），不新增存档字段、不改存档格式；`large_text/high_contrast/reduced_effects` 即时重建页面主题并触发 `onPreferencesChange`。
+- 音频与振动实际播放由 A-02/C-12 接口承接：页面只通过 `audioService.setSettings({music,sfx})` 与 `vibrationService.setEnabled(vibration)` 同步开关状态，不直接调用平台宿主音频/振动 API；服务异常写入 `degradeRecords`。
+- 恢复默认二次确认复用 B-09 `restore-defaults` 场景（OVL-04）；确认后只重置上述 6 项偏好，`help_seen`/`feedback`/`version` 与碎片、解锁、阵容装备、战绩、教学、首胜标记、已结算对局 ID 全部保留。
+- 局内打开不暂停倒计时：页面无定时器，`countdownPaused` 恒为 `false`；调用方可传 `remainingSeconds` 只读读取，状态 `stateId=SCR10-ST02`（局外为 `SCR10-ST01`）。
+- U17「延长倒计时 +5s」未拍板：不进入交互设置行、不提供开关，只在「帮助与提示」组以非交互说明文字展示；`header` 音频切后台策略作为脚注展示（切后台暂停全部音频、回前台恢复音乐且不重播短音效、iOS 静音键跟随平台）。
+- 帮助与提示下为整行 88px 列表项「联系客服 ›」「用户协议 / 隐私政策 ›」；协议正文/客服入口为占位，未接入法务正文或平台 IM，点击默认提示占位，支持 `onOpenCustomerService`/`onOpenAgreement` 回调。
+- 版本行只读展示存档 `settings.version`（默认 `v2.0`）；意见反馈/个人信息入口支持回调，默认提示占位；不伪造反馈链路或隐私数据。
+- 内容高度在 750×1334 下超过首屏，支持拖拽滚动与滚动条，滚动到任意位置均可达全部行且命中坐标随滚动更新；行高 88、分段热区 ≥88；不引入网络/服务端/微信/支付/广告/云存档。
+
+## 使用示例
+
+```ts
+import { openSettingsPage } from "../view/pages/index.ts";
+
+openSettingsPage(app, {
+  saveStore,                 // createSaveStore(...)，已 load 或由页面首次 load
+  context: "lobby",          // 局内传 "in_game"，倒计时由调用方继续推进
+  audioService,              // A-02 createAudioService(...) 可选
+  vibrationService,          // A-02 createVibrationService(...) 可选
+  onPreferencesChange(prefs, theme) {
+    // 调用方按 theme 重绘其他页面
+  },
+  onOpenProfile() {
+    // B-02 接入 openProfilePage(app, ...)
+  },
+  onOpenAgreement() {},
+  onOpenCustomerService() {},
+  onOpenFeedback() {},
+  onBack(source, state) {
+    // source: "title" | "system"；返回后自动 popPage
+  },
+});
+```
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/settings.test.mjs
+npm.cmd test
+node scripts/render-b05-evidence.mjs   # 生成 evidence/b05/ui/*.svg、*.json 与 render-summary.json
+```
+
+本地 Canvas→SVG→Edge 无头 PNG 证据与未验证项见 `evidence/b05/verification.md`；B-02 主界面/局内入口接线、抖音真机画面与真实平台音频/振动/客服回调由 E-09 与对应接入承接。

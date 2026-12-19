@@ -1,0 +1,1657 @@
+import type { AppShell } from "../../app/index.ts";
+import type { Page, RenderContext, TouchInput } from "../../app/types.ts";
+import {
+  type BarracksConfig,
+  type OperationFailure,
+  type ResourceFailureCode,
+  type SideResourceState,
+  type SynthesisInfo,
+  advanceRound as advanceBarracksRound,
+  createSideResourceState,
+  deployGeneralFromSlot,
+  deployUnitFromSlot,
+  foodRemaining,
+  foodUsed as computeFoodUsed,
+  performSlotAction,
+  recruitDraw,
+  recruitFarmer,
+  refreshSlot,
+  setPhase,
+} from "../../core/barracks/index.ts";
+import { MatchRandomStreams } from "../../core/rng/index.ts";
+import type { Xorshift32Stream } from "../../core/rng/index.ts";
+import type { PlatformSystemInfo } from "../../platform/types.ts";
+import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
+import { computeSafeAreaInsets } from "../ui/safe-area.ts";
+import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import { createTheme } from "../ui/tokens.ts";
+import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
+import {
+  PREP_BARRACKS_PAGE_COUNT,
+  PREP_BARRACKS_PAGE_SIZE,
+  PREP_FARM_FULL_NOTICE,
+  PREP_RULES_TITLE,
+  PREP_SCREEN_ID,
+  PREP_PAGE_ID,
+  buildPrepRulesModel,
+  computePrepLayoutForScene,
+  computePrepRulesLayout,
+  drawPrep,
+  drawPrepRulesModal,
+  hitTestPrep,
+  hitTestPrepRules,
+  hitTestPrepRulesCloseButton,
+  normalizePrepScene,
+} from "./prep.ts";
+import type {
+  PrepActionEvent,
+  PrepCardKind,
+  PrepCardModel,
+  PrepFarmSlotModel,
+  PrepHitTarget,
+  PrepLayout,
+  PrepLockState,
+  PrepNoticeModel,
+  PrepRulesLayout,
+  PrepRulesModel,
+  PrepSceneModel,
+  PrepTables,
+  PrepTokenModel,
+} from "./prep.ts";
+
+export const PREP_LONG_PRESS_MS = 400;
+export const PREP_POINTER_MOVE_TOLERANCE = 12;
+export const PREP_SWIPE_THRESHOLD = 40;
+export const PREP_SWIPE_TAP_BLOCK_MS = 200;
+export const PREP_SWAP_REVEAL_MS = 240;
+export const PREP_BADGE_MS = 1200;
+export const PREP_NOTICE_MS = 1500;
+
+export const PREP_NOTICE_BARRACKS_FULL = "兵营已满：无空槽，不扣金";
+export const PREP_NOTICE_EMPTY_POOL = "字库异常：有效池为空";
+export const PREP_NOTICE_LOCKED = "已锁定，不可再操作";
+export const PREP_NOTICE_SWAP_HOLD = "长按 400ms · 松手扣 4 金重掷该格";
+export const PREP_NOTICE_SWAP_CANCELLED = "已取消换字，不扣金";
+export const PREP_NOTICE_NO_FARM_CHAR = "兵营中没有「农」字，无法招农";
+
+export type PrepActionKind =
+  | "recruit"
+  | "card"
+  | "swap-begin"
+  | "swap-commit"
+  | "swap-cancel"
+  | "lock"
+  | "advance"
+  | "farm";
+
+export interface PrepActionResult {
+  readonly ok: boolean;
+  readonly action: PrepActionKind | "noop";
+  readonly code: ResourceFailureCode | "LOCKED" | "EMPTY_SLOT" | null;
+  readonly notice: PrepNoticeModel | null;
+  readonly goldBefore: number;
+  readonly goldAfter: number;
+  readonly slotIndex: number | null;
+  readonly synthesis: SynthesisInfo | null;
+}
+
+export interface PrepActionRecord {
+  readonly sequence: number;
+  readonly action: PrepActionKind | "noop";
+  readonly ok: boolean;
+  readonly code: string | null;
+  readonly slotIndex: number | null;
+  readonly goldBefore: number;
+  readonly goldAfter: number;
+  readonly at: number;
+  readonly notice: PrepNoticeModel | null;
+}
+
+export interface PrepSessionOptions {
+  readonly config: BarracksConfig;
+  readonly state?: SideResourceState;
+  readonly selectedGenerals?: readonly string[];
+  readonly stream?: Xorshift32Stream;
+  readonly seed?: number;
+  readonly round?: number;
+  readonly gold?: number;
+  readonly roundsTotal?: number;
+  readonly countdownSeconds?: number;
+  readonly now?: () => number;
+  readonly enemyWall?: PrepSceneModel["enemyWall"];
+  readonly allyWall?: PrepSceneModel["allyWall"];
+  readonly enemyTokens?: readonly PrepTokenModel[];
+  readonly initialPageIndex?: number;
+}
+
+export interface PrepSession {
+  readonly config: BarracksConfig;
+  readonly selectedGenerals: readonly string[];
+  getResourceState(): SideResourceState;
+  getLockState(): PrepLockState;
+  getSelectedSlot(): number | null;
+  getPageIndex(): number;
+  setPageIndex(index: number): void;
+  getSwapState(): PrepSwapView | null;
+  getHistory(): readonly PrepActionRecord[];
+  getLastResult(): PrepActionResult | null;
+  getScene(now?: number): PrepSceneModel;
+  recruit(now?: number): PrepActionResult;
+  clickCard(slotIndex: number, now?: number): PrepActionResult;
+  clickFarmSlot(slotIndex: number, now?: number): PrepActionResult;
+  beginSwap(slotIndex: number, now?: number): PrepActionResult;
+  commitSwap(now?: number): PrepActionResult;
+  cancelSwap(now?: number): PrepActionResult;
+  lock(now?: number): PrepActionResult;
+  setLockState(lockState: PrepLockState, now?: number): void;
+  advanceRound(now?: number): PrepActionResult;
+}
+
+export interface PrepSwapView {
+  readonly slotIndex: number;
+  readonly phase: "holding" | "revealing";
+  readonly startedAt: number;
+}
+
+interface NoticeEntry {
+  readonly notice: PrepNoticeModel;
+  readonly until: number;
+}
+
+interface SlotEffect {
+  readonly slotIndex: number;
+  readonly until: number;
+}
+
+interface SwapEntry {
+  slotIndex: number;
+  phase: "holding" | "revealing";
+  startedAt: number;
+  revealAt: number;
+  oldGlyph: string;
+  oldKind: PrepCardKind;
+  entry: { readonly glyph: string; readonly slotIndex: number } | null;
+  synthesis: SynthesisInfo | null;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function normalizePageIndex(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return clamp(Math.trunc(value), 0, PREP_BARRACKS_PAGE_COUNT - 1);
+}
+
+export function createPrepSession(options: PrepSessionOptions): PrepSession {
+  const config = options.config;
+  const selectedGenerals = Object.freeze(
+    options.selectedGenerals
+      ? [...options.selectedGenerals]
+      : [...(config.generals.filter((general) => general.enabled).slice(0, 1).map((general) => general.id))],
+  );
+  let resourceState: SideResourceState =
+    options.state ??
+    createSideResourceState(config, {
+      selectedGenerals,
+      round: options.round ?? 1,
+      phase: "prep",
+      gold: options.gold,
+    });
+  const stream: Xorshift32Stream =
+    options.stream ??
+    new MatchRandomStreams(options.seed ?? 20261219).draw("player");
+  const nowFn = options.now ?? Date.now;
+  let lockState: PrepLockState = "none";
+  let selectedSlot: number | null = null;
+  let pageIndex = normalizePageIndex(options.initialPageIndex ?? 0);
+  let noticeEntry: NoticeEntry | null = null;
+  let newEffect: SlotEffect | null = null;
+  let fusedEffect: SlotEffect | null = null;
+  let swapEntry: SwapEntry | null = null;
+  let stateId = "SCR05-P01";
+  let lastResult: PrepActionResult | null = null;
+  const history: PrepActionRecord[] = [];
+
+  const expireEffects = (now: number): void => {
+    if (noticeEntry && now >= noticeEntry.until) {
+      noticeEntry = null;
+    }
+    if (newEffect && now >= newEffect.until) {
+      newEffect = null;
+    }
+    if (fusedEffect && now >= fusedEffect.until) {
+      fusedEffect = null;
+    }
+    if (
+      swapEntry &&
+      swapEntry.phase === "revealing" &&
+      now >= swapEntry.revealAt
+    ) {
+      const finished = swapEntry;
+      swapEntry = null;
+      if (finished.synthesis) {
+        fusedEffect = {
+          slotIndex: finished.synthesis.integratedSlotIndex,
+          until: now + PREP_BADGE_MS,
+        };
+      } else if (finished.entry) {
+        newEffect = {
+          slotIndex: finished.entry.slotIndex,
+          until: now + PREP_BADGE_MS,
+        };
+      }
+    }
+  };
+
+  const setNotice = (
+    tone: PrepNoticeModel["tone"],
+    text: string,
+    now: number,
+  ): PrepNoticeModel => {
+    const notice: PrepNoticeModel = Object.freeze({ tone, text });
+    noticeEntry = { notice, until: now + PREP_NOTICE_MS };
+    return notice;
+  };
+
+  const clearNotice = (): void => {
+    noticeEntry = null;
+  };
+
+  const record = (
+    result: PrepActionResult,
+    at: number,
+  ): PrepActionResult => {
+    lastResult = result;
+    history.push(
+      Object.freeze({
+        sequence: history.length + 1,
+        action: result.action,
+        ok: result.ok,
+        code: result.code,
+        slotIndex: result.slotIndex,
+        goldBefore: result.goldBefore,
+        goldAfter: result.goldAfter,
+        at,
+        notice: result.notice,
+      }),
+    );
+    return result;
+  };
+
+  const failureResult = (
+    action: PrepActionKind,
+    code: ResourceFailureCode | "LOCKED" | "EMPTY_SLOT",
+    notice: PrepNoticeModel | null,
+    slotIndex: number | null,
+    at: number,
+    goldBefore = resourceState.gold,
+  ): PrepActionResult =>
+    record(
+      {
+        ok: false,
+        action,
+        code,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex,
+        synthesis: null,
+      },
+      at,
+    );
+
+  const describeFailure = (failure: OperationFailure): string => {
+    switch (failure.code) {
+      case "NOT_ENOUGH_GOLD": {
+        const required = Number(failure.details?.required ?? config.recruitDrawCostGold);
+        const gold = Number(failure.details?.gold ?? resourceState.gold);
+        return `金币不足，还差 ${Math.max(0, required - gold)} 金`;
+      }
+      case "BARRACKS_FULL":
+        return PREP_NOTICE_BARRACKS_FULL;
+      case "FOOD_INSUFFICIENT": {
+        const required = Number(failure.details?.required ?? 0);
+        const remaining = Number(
+          failure.details?.remaining ?? foodRemaining(resourceState),
+        );
+        const used = Number(
+          failure.details?.foodUsed ?? computeFoodUsed(resourceState),
+        );
+        const cap = Number(
+          failure.details?.foodCapacityCurrent ??
+            resourceState.foodCapacityCurrent,
+        );
+        const short = Math.max(0, required - remaining);
+        return `粮不足：出战需 ${required} · 余 ${remaining} · 缺 ${short}（占 ${used}/${cap}）`;
+      }
+      case "FARM_SLOTS_FULL":
+      case "INVALID_FARM_SLOT":
+        return PREP_FARM_FULL_NOTICE;
+      case "EMPTY_POOL":
+        return PREP_NOTICE_EMPTY_POOL;
+      case "NAME_INCOMPLETE": {
+        const generalId =
+          typeof failure.details?.generalId === "string"
+            ? failure.details.generalId
+            : null;
+        const missingRaw = failure.details?.missingCharIds;
+        const missingIds = Array.isArray(missingRaw)
+          ? missingRaw.filter((value): value is string => typeof value === "string")
+          : [];
+        const missingGlyphs = missingIds
+          .map((charId) => config.character(charId)?.glyph ?? "")
+          .join("");
+        const recipe = generalId ? config.recipeFor(generalId).filter((entry) => entry.required) : [];
+        const total = recipe.length;
+        const heldCount = Math.max(0, total - missingIds.length);
+        if (missingGlyphs.length > 0 || total > 0) {
+          return `缺${missingGlyphs} ${heldCount}/${total}，集齐自动合成`;
+        }
+        return "缺姓名字，集齐自动合成";
+      }
+      case "DUPLICATE_GENERAL":
+        return "该武将已出战或待入场";
+      case "GENERAL_CAPACITY_FULL":
+        return "武将容量已满，无法出战";
+      case "INVALID_PHASE":
+        return PREP_NOTICE_LOCKED;
+      case "EMPTY_SLOT":
+        return "该格为空，无法操作";
+      case "INVALID_SLOT":
+      case "NOT_UNIT_CHAR":
+      case "NOT_FARM_CHAR":
+      case "NOT_GENERAL_CARD":
+      case "INVALID_SLOT_CONTENT":
+      default:
+        return "该牌当前不可操作";
+    }
+  };
+
+  const lockedNotice = (): PrepNoticeModel =>
+    Object.freeze({ tone: "failure", text: PREP_NOTICE_LOCKED });
+
+  const syncStateId = (): void => {
+    const occupied = resourceState.barracksSlots.filter((slot) => slot !== null).length;
+    if (lockState !== "none") {
+      stateId = lockState === "timeout" ? "SCR05-P12" : "SCR05-P11";
+      return;
+    }
+    if (swapEntry?.phase === "holding") {
+      stateId = "SCR05-P19";
+      return;
+    }
+    if (noticeEntry?.notice.tone === "failure") {
+      const text = noticeEntry.notice.text;
+      if (text.startsWith("兵营已满")) stateId = "SCR05-P05";
+      else if (text.startsWith("金币不足")) stateId = "SCR05-P02";
+      else if (text.startsWith("粮不足")) stateId = "SCR05-P04";
+      else if (text.startsWith("屯田位已满")) stateId = "SCR05-P06";
+      else if (text.startsWith("字库异常")) stateId = "SCR05-P08";
+      else if (text.startsWith("换字失败")) stateId = "SCR05-P22";
+    } else if (occupied === 0) {
+      stateId = "SCR05-P23";
+    } else if (fusedEffect) {
+      stateId = "SCR05-P17";
+    } else if (selectedSlot !== null) {
+      const selectedCard = resourceState.barracksSlots[selectedSlot];
+      if (selectedCard !== null && config.character(selectedCard)?.charType === "name") {
+        stateId = "SCR05-P03";
+      }
+    }
+  };
+
+  const applyFailure = (
+    action: PrepActionKind,
+    failure: OperationFailure,
+    slotIndex: number | null,
+    at: number,
+    prefix = "",
+  ): PrepActionResult => {
+    const text = `${prefix}${describeFailure(failure)}`;
+    const tone: PrepNoticeModel["tone"] =
+      failure.code === "NAME_INCOMPLETE" ? "info" : "failure";
+    const notice = setNotice(tone, text, at);
+    syncStateId();
+    return failureResult(action, failure.code, notice, slotIndex, at);
+  };
+
+  const recruit = (now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    if (lockState !== "none") {
+      const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
+      syncStateId();
+      return failureResult("recruit", "LOCKED", notice, null, now);
+    }
+    const goldBefore = resourceState.gold;
+    const result = recruitDraw(resourceState, config, stream);
+    if (!result.ok) {
+      return applyFailure("recruit", result, null, now);
+    }
+    resourceState = result.state;
+    const synthesis = result.synthesis;
+    if (synthesis) {
+      newEffect = null;
+      fusedEffect = {
+        slotIndex: synthesis.integratedSlotIndex,
+        until: now + PREP_BADGE_MS,
+      };
+      const generalName = config.general(synthesis.generalId)?.name ?? synthesis.generalId;
+      setNotice("success", `已合成${generalName}，不扣金 · 可直接单击出战`, now);
+    } else {
+      newEffect = { slotIndex: result.entry.slotIndex, until: now + PREP_BADGE_MS };
+      setNotice(
+        "success",
+        `征兵成功：扣 ${config.recruitDrawCostGold} 金，抽到「${result.entry.glyph}」入空槽`,
+        now,
+      );
+    }
+    syncStateId();
+    const notice = noticeEntry?.notice ?? null;
+    return record(
+      {
+        ok: true,
+        action: "recruit",
+        code: null,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex: synthesis?.integratedSlotIndex ?? result.entry.slotIndex,
+        synthesis,
+      },
+      now,
+    );
+  };
+
+  const clickCard = (slotIndex: number, now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (lockState !== "none") {
+      const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
+      syncStateId();
+      return failureResult("card", "LOCKED", notice, slotIndex, now);
+    }
+    if (
+      !Number.isSafeInteger(slotIndex) ||
+      slotIndex < 0 ||
+      slotIndex >= resourceState.barracksSlots.length
+    ) {
+      return failureResult("card", "EMPTY_SLOT", null, slotIndex, now);
+    }
+    const cardId = resourceState.barracksSlots[slotIndex];
+    if (cardId === null) {
+      selectedSlot = null;
+      syncStateId();
+      return failureResult("card", "EMPTY_SLOT", null, slotIndex, now);
+    }
+    selectedSlot = slotIndex;
+    const character = config.character(cardId);
+    const general = config.general(cardId);
+    let result: ReturnType<typeof performSlotAction>;
+    if (general) {
+      result = deployGeneralFromSlot(resourceState, config, slotIndex, "ally");
+    } else if (character?.charType === "unit") {
+      result = deployUnitFromSlot(resourceState, config, slotIndex, "ally");
+    } else if (character?.charType === "farm") {
+      result = recruitFarmer(resourceState, config, slotIndex, "ally");
+    } else {
+      result = performSlotAction(resourceState, config, slotIndex, "ally");
+    }
+    if (!result.ok) {
+      return applyFailure("card", result, slotIndex, now);
+    }
+    resourceState = result.state;
+    if (newEffect?.slotIndex === slotIndex) newEffect = null;
+    if (fusedEffect?.slotIndex === slotIndex) fusedEffect = null;
+    selectedSlot = null;
+    if (result.action === "deploy_unit") {
+      const glyph = character?.glyph ?? "";
+      setNotice(
+        "success",
+        `「${glyph}」出战 · 占粮 ${result.foodSlot} · 0 金`,
+        now,
+      );
+    } else if (result.action === "deploy_general") {
+      const name = general?.name ?? general?.id ?? "";
+      setNotice(
+        "success",
+        `「${name}」出战 · 占粮 ${result.foodSlot} · 待入场`,
+        now,
+      );
+    } else if (result.action === "recruit_farmer") {
+      setNotice(
+        "success",
+        `招农成功 · 占田位 ${result.farmSlotIndex + 1} · 0 金`,
+        now,
+      );
+    }
+    syncStateId();
+    const notice = noticeEntry?.notice ?? null;
+    return record(
+      {
+        ok: true,
+        action: "card",
+        code: null,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex,
+        synthesis: null,
+      },
+      now,
+    );
+  };
+
+  const clickFarmSlot = (slotIndex: number, now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (lockState !== "none") {
+      const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
+      syncStateId();
+      return failureResult("farm", "LOCKED", notice, slotIndex, now);
+    }
+    if (slotIndex < 0 || slotIndex >= resourceState.farmSlots.length) {
+      return failureResult("farm", "INVALID_FARM_SLOT", null, slotIndex, now);
+    }
+    if (resourceState.farmSlots[slotIndex].farmerId !== null) {
+      const notice = setNotice("info", "该田位已有农夫", now);
+      syncStateId();
+      return failureResult("farm", "FARM_SLOTS_FULL", notice, slotIndex, now);
+    }
+    let farmerSlot = -1;
+    for (let index = 0; index < resourceState.barracksSlots.length; index += 1) {
+      const cardId = resourceState.barracksSlots[index];
+      if (cardId === null) continue;
+      if (config.character(cardId)?.charType === "farm") {
+        farmerSlot = index;
+        break;
+      }
+    }
+    if (farmerSlot < 0) {
+      const notice = setNotice("info", PREP_NOTICE_NO_FARM_CHAR, now);
+      syncStateId();
+      return failureResult("farm", "NOT_FARM_CHAR", notice, slotIndex, now);
+    }
+    const result = recruitFarmer(
+      resourceState,
+      config,
+      farmerSlot,
+      "ally",
+      slotIndex,
+    );
+    if (!result.ok) {
+      return applyFailure("farm", result, farmerSlot, now);
+    }
+    resourceState = result.state;
+    if (newEffect?.slotIndex === farmerSlot) newEffect = null;
+    if (selectedSlot === farmerSlot) selectedSlot = null;
+    setNotice(
+      "success",
+      `招农成功 · 占田位 ${result.farmSlotIndex + 1} · 0 金`,
+      now,
+    );
+    syncStateId();
+    const notice = noticeEntry?.notice ?? null;
+    return record(
+      {
+        ok: true,
+        action: "farm",
+        code: null,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex: farmerSlot,
+        synthesis: null,
+      },
+      now,
+    );
+  };
+
+  const beginSwap = (slotIndex: number, now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (lockState !== "none") {
+      const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
+      syncStateId();
+      return failureResult("swap-begin", "LOCKED", notice, slotIndex, now);
+    }
+    if (
+      !Number.isSafeInteger(slotIndex) ||
+      slotIndex < 0 ||
+      slotIndex >= resourceState.barracksSlots.length
+    ) {
+      return failureResult("swap-begin", "EMPTY_SLOT", null, slotIndex, now);
+    }
+    const cardId = resourceState.barracksSlots[slotIndex];
+    if (cardId === null) {
+      const notice = setNotice("failure", "空位不可换字", now);
+      syncStateId();
+      return failureResult("swap-begin", "EMPTY_SLOT", notice, slotIndex, now);
+    }
+    if (resourceState.gold < config.refreshCostGold) {
+      const shortfall = config.refreshCostGold - resourceState.gold;
+      const notice = setNotice(
+        "failure",
+        `金币不足，还差 ${shortfall} 金 · 无法换字`,
+        now,
+      );
+      syncStateId();
+      return failureResult("swap-begin", "NOT_ENOUGH_GOLD", notice, slotIndex, now, goldBefore);
+    }
+    const oldGlyph = currentCardGlyph(cardId);
+    const oldKind = buildCard(slotIndex)?.kind ?? "troop";
+    selectedSlot = slotIndex;
+    swapEntry = {
+      slotIndex,
+      phase: "holding",
+      startedAt: now,
+      revealAt: 0,
+      oldGlyph,
+      oldKind,
+      entry: null,
+      synthesis: null,
+    };
+    setNotice("info", PREP_NOTICE_SWAP_HOLD, now);
+    syncStateId();
+    const notice = noticeEntry?.notice ?? null;
+    return record(
+      {
+        ok: true,
+        action: "swap-begin",
+        code: null,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex,
+        synthesis: null,
+      },
+      now,
+    );
+  };
+
+  const cancelSwap = (now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (!swapEntry || swapEntry.phase !== "holding") {
+      return record(
+        {
+          ok: false,
+          action: "swap-cancel",
+          code: "INVALID_PHASE",
+          notice: null,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex: swapEntry?.slotIndex ?? null,
+          synthesis: null,
+        },
+        now,
+      );
+    }
+    const slotIndex = swapEntry.slotIndex;
+    swapEntry = null;
+    const notice = setNotice("info", PREP_NOTICE_SWAP_CANCELLED, now);
+    syncStateId();
+    return record(
+      {
+        ok: true,
+        action: "swap-cancel",
+        code: null,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex,
+        synthesis: null,
+      },
+      now,
+    );
+  };
+
+  const commitSwap = (now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (!swapEntry || swapEntry.phase !== "holding") {
+      return record(
+        {
+          ok: false,
+          action: "swap-commit",
+          code: "INVALID_PHASE",
+          notice: null,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex: swapEntry?.slotIndex ?? null,
+          synthesis: null,
+        },
+        now,
+      );
+    }
+    const slotIndex = swapEntry.slotIndex;
+    const result = refreshSlot(resourceState, config, stream, slotIndex);
+    if (!result.ok) {
+      swapEntry = null;
+      return applyFailure("swap-commit", result, slotIndex, now, "换字失败：");
+    }
+    resourceState = result.state;
+    const synthesis = result.synthesis;
+    if (newEffect?.slotIndex === slotIndex) newEffect = null;
+    if (fusedEffect?.slotIndex === slotIndex) fusedEffect = null;
+    swapEntry = {
+      slotIndex,
+      phase: "revealing",
+      startedAt: now - PREP_SWAP_REVEAL_MS,
+      revealAt: now + PREP_SWAP_REVEAL_MS,
+      oldGlyph: currentCardGlyph(result.previousCardId),
+      oldKind: swapEntry.oldKind,
+      entry: { glyph: result.entry.glyph, slotIndex: result.entry.slotIndex },
+      synthesis,
+    };
+    if (synthesis) {
+      const generalName = config.general(synthesis.generalId)?.name ?? synthesis.generalId;
+      setNotice("success", `已合成${generalName}，不扣金 · 可直接单击出战`, now);
+    } else {
+      setNotice(
+        "success",
+        `换字成功：扣 ${config.refreshCostGold} 金，抽到「${result.entry.glyph}」`,
+        now,
+      );
+    }
+    syncStateId();
+    const notice = noticeEntry?.notice ?? null;
+    return record(
+      {
+        ok: true,
+        action: "swap-commit",
+        code: null,
+        notice,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex,
+        synthesis,
+      },
+      now,
+    );
+  };
+
+  const lock = (now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (lockState !== "none") {
+      return record(
+        {
+          ok: false,
+          action: "lock",
+          code: "LOCKED",
+          notice: null,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex: null,
+          synthesis: null,
+        },
+        now,
+      );
+    }
+    if (swapEntry?.phase === "holding") {
+      swapEntry = null;
+    }
+    lockState = "locked";
+    resourceState = setPhase(resourceState, "lock_wait");
+    clearNotice();
+    syncStateId();
+    return record(
+      {
+        ok: true,
+        action: "lock",
+        code: null,
+        notice: null,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex: null,
+        synthesis: null,
+      },
+      now,
+    );
+  };
+
+  const setLockState = (next: PrepLockState, now = nowFn()): void => {
+    expireEffects(now);
+    if (swapEntry?.phase === "holding") {
+      swapEntry = null;
+    }
+    lockState = next;
+    if (next !== "none") {
+      resourceState = setPhase(resourceState, "lock_wait");
+      clearNotice();
+    }
+    syncStateId();
+  };
+
+  const advanceRound = (now = nowFn()): PrepActionResult => {
+    expireEffects(now);
+    const goldBefore = resourceState.gold;
+    if (lockState !== "none" || resourceState.phase !== "prep") {
+      return failureResult("advance", "LOCKED", null, null, now);
+    }
+    const result = advanceBarracksRound(resourceState, config);
+    resourceState = result.state;
+    newEffect = null;
+    fusedEffect = null;
+    selectedSlot = null;
+    syncStateId();
+    return record(
+      {
+        ok: true,
+        action: "advance",
+        code: null,
+        notice: null,
+        goldBefore,
+        goldAfter: resourceState.gold,
+        slotIndex: null,
+        synthesis: null,
+      },
+      now,
+    );
+  };
+
+  function currentCardGlyph(cardId: string | null): string {
+    if (cardId === null) return "";
+    const character = config.character(cardId);
+    if (character) return character.glyph;
+    const general = config.general(cardId);
+    if (general) return general.name;
+    return "";
+  }
+
+  const buildCard = (slotIndex: number): PrepCardModel | null => {
+    const cardId = resourceState.barracksSlots[slotIndex];
+    if (cardId === null) return null;
+    const remainingFood = foodRemaining(resourceState);
+    const character = config.character(cardId);
+    if (character) {
+      if (character.charType === "unit") {
+        const unit = character.unitId ? config.unit(character.unitId) : null;
+        if (unit && remainingFood < unit.foodSlot) {
+          return {
+            kind: "troop",
+            state: "food_short",
+            glyph: character.glyph,
+            stateText: "粮不足",
+          };
+        }
+        return { kind: "troop", state: "normal", glyph: character.glyph };
+      }
+      if (character.charType === "farm") {
+        return { kind: "farmer", state: "normal", glyph: character.glyph };
+      }
+      const generalId = character.generalId;
+      if (generalId === null) {
+        return { kind: "general", state: "pending", glyph: character.glyph };
+      }
+      const recipe = config
+        .recipeFor(generalId)
+        .filter((entry) => entry.required);
+      const heldIds = new Set<string>();
+      for (const slot of resourceState.barracksSlots) {
+        if (slot !== null) heldIds.add(slot);
+      }
+      const heldRecipe = recipe.filter((entry) => heldIds.has(entry.charId));
+      const missingRecipe = recipe.filter((entry) => !heldIds.has(entry.charId));
+      const missingGlyphs = missingRecipe
+        .map((entry) => config.character(entry.charId)?.glyph ?? "")
+        .join("");
+      const heldGlyphs = heldRecipe
+        .map((entry) => config.character(entry.charId)?.glyph ?? "")
+        .join("");
+      if (missingRecipe.length === 0) {
+        const general = config.general(generalId);
+        return {
+          kind: "general",
+          state: "ready",
+          glyph: general?.name ?? heldGlyphs,
+          stateText: "可出战",
+        };
+      }
+      return {
+        kind: "general",
+        state: "pending",
+        glyph: heldGlyphs || character.glyph,
+        dimGlyph: missingGlyphs,
+        stateText: `缺${missingGlyphs} ${heldRecipe.length}/${recipe.length}`,
+      };
+    }
+    const general = config.general(cardId);
+    if (general) {
+      if (remainingFood < general.foodSlot) {
+        return {
+          kind: "general",
+          state: "food_short",
+          glyph: general.name,
+          stateText: "粮不足",
+        };
+      }
+      return {
+        kind: "general",
+        state: "ready",
+        glyph: general.name,
+        stateText: "可出战",
+      };
+    }
+    return null;
+  };
+
+  const buildBarracks = (now: number): (PrepCardModel | null)[] => {
+    const cards: (PrepCardModel | null)[] = [];
+    for (let index = 0; index < resourceState.barracksSlots.length; index += 1) {
+      let card = buildCard(index);
+      if (card !== null && newEffect && newEffect.slotIndex === index) {
+        if (card.state === "pending") {
+          card = { ...card, badge: "新" };
+        } else if (card.state !== "food_short") {
+          card = { ...card, state: "new" };
+        }
+      }
+      if (card !== null && fusedEffect && fusedEffect.slotIndex === index) {
+        card = { ...card, state: "fused", stateText: "可出战" };
+      }
+      if (swapEntry && swapEntry.slotIndex === index) {
+        const progress =
+          swapEntry.phase === "holding"
+            ? clamp((now - swapEntry.startedAt) / PREP_LONG_PRESS_MS, 0, 1)
+            : clamp(
+                (now - (swapEntry.revealAt - PREP_SWAP_REVEAL_MS)) /
+                  PREP_SWAP_REVEAL_MS,
+                0,
+                1,
+              );
+        card = {
+          kind: card?.kind ?? swapEntry.oldKind,
+          state: "swapping",
+          glyph: swapEntry.oldGlyph || card?.glyph || "",
+          stateText: "换字中",
+          swapProgress: progress,
+          selected: selectedSlot === index,
+        };
+      }
+      cards.push(card);
+    }
+    return cards;
+  };
+
+  const buildFarmSlots = (): PrepFarmSlotModel[] => {
+    const slots: PrepFarmSlotModel[] = [];
+    for (const slot of resourceState.farmSlots) {
+      if (slot.farmerId === null || slot.plantedRound === null) {
+        slots.push({ state: "empty" });
+        continue;
+      }
+      const producing =
+        slot.plantedRound + config.farmFirstYieldDelay <= resourceState.round;
+      slots.push(
+        producing
+          ? { state: "producing", progress: 1, yieldPerRound: 1 }
+          : { state: "tilling", progress: 0.5 },
+      );
+    }
+    return slots;
+  };
+
+  const buildTokens = (): PrepTokenModel[] => {
+    const tokens: PrepTokenModel[] = [...(options.enemyTokens ?? [])].map((token) => ({
+      ...token,
+    }));
+    let pendingIndex = 0;
+    for (const entity of resourceState.units) {
+      const glyph =
+        entity.kind === "general"
+          ? (config.general(entity.refId)?.name ?? entity.refId).slice(0, 1)
+          : (config.characters.find(
+              (character) => character.unitId === entity.refId,
+            )?.glyph ?? "兵");
+      let col: number;
+      let row: number;
+      if (entity.cell) {
+        col = entity.cell.col;
+        row = entity.cell.row;
+      } else if (entity.kind === "general") {
+        col = clamp(8 + pendingIndex, 0, 19);
+        row = 25;
+      } else {
+        col = clamp(4 + pendingIndex, 0, 19);
+        row = 24;
+      }
+      pendingIndex += 1;
+      tokens.push({
+        col,
+        row,
+        glyph,
+        side: "ally",
+        kind: entity.kind,
+        hpRatio: 1,
+      });
+    }
+    return tokens;
+  };
+
+  const buildScene = (now: number): PrepSceneModel => {
+    expireEffects(now);
+    const occupied = resourceState.barracksSlots.filter((slot) => slot !== null).length;
+    const pendingEntry = resourceState.units.filter(
+      (entity) =>
+        entity.status === "pending_entry" || entity.status === "awaiting_spawn",
+    ).length;
+    const farmSlots = buildFarmSlots();
+    const barracks = buildBarracks(now);
+    const foodShort = barracks.some(
+      (card) => card !== null && card.state === "food_short",
+    );
+    const goldShort = resourceState.gold < config.recruitDrawCostGold;
+    syncStateId();
+    return normalizePrepScene({
+      stateId,
+      round: resourceState.round,
+      roundsTotal: options.roundsTotal ?? 10,
+      phaseLabel: lockState === "none" ? "备战" : lockState === "timeout" ? "超时" : "已锁定",
+      countdownSeconds: options.countdownSeconds ?? 15,
+      gold: resourceState.gold,
+      foodUsed: computeFoodUsed(resourceState),
+      foodCap: resourceState.foodCapacityCurrent,
+      foodShort,
+      goldShort,
+      pendingEntry,
+      enemyWall: options.enemyWall ?? { hp: 5000, maxHp: 5000 },
+      allyWall: options.allyWall ?? { hp: 5000, maxHp: 5000 },
+      farmSlots,
+      barracks,
+      pageIndex,
+      selectedSlot,
+      notice: noticeEntry?.notice ?? null,
+      lockState,
+      tokens: buildTokens(),
+      recruitCost: config.recruitDrawCostGold,
+      swapCost: config.refreshCostGold,
+    });
+  };
+
+  return {
+    config,
+    selectedGenerals,
+    getResourceState(): SideResourceState {
+      return resourceState;
+    },
+    getLockState(): PrepLockState {
+      return lockState;
+    },
+    getSelectedSlot(): number | null {
+      return selectedSlot;
+    },
+    getPageIndex(): number {
+      return pageIndex;
+    },
+    setPageIndex(index: number): void {
+      pageIndex = normalizePageIndex(index);
+    },
+    getSwapState(): PrepSwapView | null {
+      if (!swapEntry) return null;
+      return Object.freeze({
+        slotIndex: swapEntry.slotIndex,
+        phase: swapEntry.phase,
+        startedAt: swapEntry.startedAt,
+      });
+    },
+    getHistory(): readonly PrepActionRecord[] {
+      return Object.freeze([...history]);
+    },
+    getLastResult(): PrepActionResult | null {
+      return lastResult;
+    },
+    getScene(now = nowFn()): PrepSceneModel {
+      return buildScene(now);
+    },
+    recruit,
+    clickCard,
+    clickFarmSlot,
+    beginSwap,
+    commitSwap,
+    cancelSwap,
+    lock,
+    setLockState,
+    advanceRound,
+  };
+}
+
+export interface PrepActionsPageOptions {
+  readonly session: PrepSession;
+  readonly theme?: UiTheme;
+  readonly preferences?: UiPreferences;
+  readonly systemInfo?: PlatformSystemInfo;
+  readonly tables?: PrepTables;
+  readonly selectedGeneralIds?: readonly string[];
+  readonly rulesModel?: PrepRulesModel;
+  readonly onAction?: (event: PrepActionEvent) => void;
+  readonly onBack?: (source: "tap" | "system") => void;
+  readonly onLock?: () => void;
+  readonly now?: () => number;
+}
+
+export interface PrepActionsPageState {
+  readonly stateId: string;
+  readonly screenId: typeof PREP_SCREEN_ID;
+  readonly pageId: typeof PREP_PAGE_ID;
+  readonly round: number;
+  readonly roundsTotal: number;
+  readonly phaseLabel: string;
+  readonly countdownText: string;
+  readonly countdownUrgent: boolean;
+  readonly gold: number;
+  readonly foodUsed: number;
+  readonly foodCap: number;
+  readonly pendingEntry: number;
+  readonly enemyWall: PrepSceneModel["enemyWall"];
+  readonly allyWall: PrepSceneModel["allyWall"];
+  readonly pageIndex: number;
+  readonly pageCount: number;
+  readonly barracksOccupied: number;
+  readonly barracksCapacity: number;
+  readonly selectedSlot: number | null;
+  readonly farmSlotStates: readonly PrepFarmSlotModel["state"][];
+  readonly farmYieldCount: number;
+  readonly locked: PrepLockState;
+  readonly rulesOpen: boolean;
+  readonly notice: PrepNoticeModel | null;
+  readonly lastAction: string | null;
+  readonly actionCount: number;
+  readonly lastPageSource: string | null;
+  readonly swap: PrepSwapView | null;
+  readonly history: readonly PrepActionRecord[];
+  readonly lastResult: PrepActionResult | null;
+  readonly safeArea: SafeAreaInsets;
+  readonly layout: PrepLayout;
+  readonly scene: PrepSceneModel;
+}
+
+export interface PrepActionsPage extends Page {
+  getSession(): PrepSession;
+  getScene(): PrepSceneModel;
+  setScene(scene: PrepSceneModel): void;
+  getPageIndex(): number;
+  setPageIndex(index: number): void;
+  openRules(): void;
+  closeRules(): void;
+  getState(): PrepActionsPageState;
+}
+
+interface PressState {
+  readonly startX: number;
+  readonly startY: number;
+  readonly startAt: number;
+  readonly target: PrepHitTarget | null;
+  longPressStarted: boolean;
+  cancelled: boolean;
+}
+
+export function createPrepActionsPage(
+  options: PrepActionsPageOptions,
+): PrepActionsPage {
+  const session = options.session;
+  const theme = options.theme ?? createTheme(options.preferences);
+  const nowFn = options.now ?? Date.now;
+  let safeArea: SafeAreaInsets = Object.freeze({
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    contentWidth: LOGICAL_WIDTH,
+    contentHeight: 1334,
+  });
+  let rulesOpen = false;
+  let rulesModel: PrepRulesModel | null = options.rulesModel ?? null;
+  let rulesLayout: PrepRulesLayout | null = null;
+  let lastAction: string | null = null;
+  let actionCount = 0;
+  let lastPageSource: string | null = null;
+  let lastSwipeAt: number | null = null;
+  let suppressNextTap = false;
+  let press: PressState | null = null;
+
+  const sceneNow = (frameNow?: number): number => {
+    if (options.now) return options.now();
+    if (typeof frameNow === "number") return frameNow;
+    return nowFn();
+  };
+
+  const computeLayout = (now = nowFn()): PrepLayout =>
+    computePrepLayoutForScene(theme, session.getScene(now), {
+      safeTop: safeArea.top,
+      safeBottom: safeArea.bottom,
+    });
+
+  const emit = (event: PrepActionEvent): void => {
+    lastAction = event.type;
+    actionCount += 1;
+    options.onAction?.(event);
+  };
+
+  const ensureRulesModel = (): PrepRulesModel => {
+    if (rulesModel === null) {
+      rulesModel = buildPrepRulesModel(
+        options.tables,
+        options.selectedGeneralIds ?? session.selectedGenerals,
+      );
+    }
+    return rulesModel;
+  };
+
+  const ensureRulesLayout = (): PrepRulesLayout => {
+    rulesLayout = computePrepRulesLayout(theme, ensureRulesModel(), {
+      safeTop: safeArea.top,
+      safeBottom: safeArea.bottom,
+    });
+    return rulesLayout;
+  };
+
+  const openRules = (): void => {
+    rulesOpen = true;
+    ensureRulesLayout();
+  };
+
+  const closeRules = (): void => {
+    rulesOpen = false;
+  };
+
+  const changePage = (nextIndex: number, source: "pager" | "swipe"): void => {
+    session.setPageIndex(nextIndex);
+    lastPageSource = source;
+    lastAction = "page";
+    actionCount += 1;
+    options.onAction?.({
+      type: "page",
+      source,
+      pageIndex: session.getPageIndex(),
+      stateId: session.getScene(nowFn()).stateId,
+    });
+  };
+
+  const handleTap = (input: TouchInput, now: number): boolean => {
+    if (rulesOpen) {
+      if (!rulesLayout) ensureRulesLayout();
+      const layout = rulesLayout!;
+      const closeHit = hitTestPrepRules(layout, input.x, input.y);
+      if (closeHit === "close" || closeHit === "backdrop") {
+        closeRules();
+        return true;
+      }
+      if (hitTestPrepRulesCloseButton(layout, input.x, input.y)) {
+        closeRules();
+        return true;
+      }
+      return true;
+    }
+    const layout = computeLayout(now);
+    const pageIndex = session.getPageIndex();
+    const target = hitTestPrep(layout, pageIndex, input.x, input.y);
+    if (!target) return false;
+    if (target.type === "back") {
+      emit({ type: "back", source: "tap", stateId: session.getScene(now).stateId });
+      options.onBack?.("tap");
+      return true;
+    }
+    if (session.getLockState() !== "none") {
+      return true;
+    }
+    switch (target.type) {
+      case "tech":
+        emit({ type: "tech", source: "tap", stateId: session.getScene(now).stateId });
+        return true;
+      case "settings":
+        emit({ type: "settings", source: "tap", stateId: session.getScene(now).stateId });
+        return true;
+      case "page-prev":
+        changePage(pageIndex - 1, "pager");
+        return true;
+      case "page-next":
+        changePage(pageIndex + 1, "pager");
+        return true;
+      case "recruit": {
+        session.recruit(now);
+        const scene = session.getScene(now);
+        emit({
+          type: "recruit",
+          source: "tap",
+          pageIndex,
+          stateId: scene.stateId,
+        });
+        return true;
+      }
+      case "lock": {
+        session.lock(now);
+        const scene = session.getScene(now);
+        emit({
+          type: "lock",
+          source: "tap",
+          pageIndex,
+          stateId: scene.stateId,
+        });
+        options.onLock?.();
+        return true;
+      }
+      case "rules":
+        openRules();
+        return true;
+      case "card": {
+        const card = session.getScene(now).barracks[target.slotIndex];
+        if (!card) return true;
+        session.clickCard(target.slotIndex, now);
+        const scene = session.getScene(now);
+        emit({
+          type: "card",
+          source: "tap",
+          slotIndex: target.slotIndex,
+          pageIndex,
+          stateId: scene.stateId,
+        });
+        return true;
+      }
+      case "farm": {
+        const slot = session.getScene(now).farmSlots[target.slotIndex];
+        if (!slot) return true;
+        session.clickFarmSlot(target.slotIndex, now);
+        const scene = session.getScene(now);
+        emit({
+          type: "farm",
+          source: "tap",
+          slotIndex: target.slotIndex,
+          pageIndex,
+          stateId: scene.stateId,
+        });
+        return true;
+      }
+    }
+  };
+
+  const handleLongPress = (input: TouchInput, now: number): boolean => {
+    if (rulesOpen || !press) return true;
+    if (session.getLockState() !== "none") return true;
+    if (press.cancelled) return true;
+    if (!press.target || press.target.type !== "card") return true;
+    const elapsed =
+      typeof input.durationMs === "number" && input.durationMs > 0
+        ? input.durationMs
+        : input.timestamp - press.startAt;
+    if (elapsed < PREP_LONG_PRESS_MS) return true;
+    const slotIndex = press.target.slotIndex;
+    const card = session.getScene(now).barracks[slotIndex];
+    if (!card) return true;
+    const result = session.beginSwap(slotIndex, now);
+    if (result.ok) {
+      press.longPressStarted = true;
+      const scene = session.getScene(now);
+      emit({
+        type: "card-long-press",
+        source: "longPress",
+        slotIndex,
+        pageIndex: session.getPageIndex(),
+        stateId: scene.stateId,
+      });
+    }
+    return true;
+  };
+
+  const handleStart = (input: TouchInput, now: number): boolean => {
+    if (rulesOpen) return true;
+    const layout = computeLayout(now);
+    const target = hitTestPrep(
+      layout,
+      session.getPageIndex(),
+      input.x,
+      input.y,
+    );
+    press = {
+      startX: input.x,
+      startY: input.y,
+      startAt: input.timestamp,
+      target,
+      longPressStarted: false,
+      cancelled: false,
+    };
+    suppressNextTap = false;
+    return true;
+  };
+
+  const handleMove = (input: TouchInput, now: number): boolean => {
+    if (!press) return true;
+    const dx = input.x - press.startX;
+    const dy = input.y - press.startY;
+    if (Math.hypot(dx, dy) <= PREP_POINTER_MOVE_TOLERANCE) return true;
+    press.cancelled = true;
+    if (press.longPressStarted) {
+      press.longPressStarted = false;
+      session.cancelSwap(now);
+    }
+    return true;
+  };
+
+  const handleCancel = (now: number): boolean => {
+    if (press?.longPressStarted) {
+      session.cancelSwap(now);
+    }
+    press = null;
+    return true;
+  };
+
+  const handleEnd = (input: TouchInput, now: number): boolean => {
+    if (rulesOpen) {
+      press = null;
+      return true;
+    }
+    const active = press;
+    if (!active) return true;
+    press = null;
+    const dx = input.x - active.startX;
+    const dy = input.y - active.startY;
+    const layout = computeLayout(now);
+    const inBarracksBand =
+      active.startY >= layout.barracksRect.y - 16 &&
+      active.startY <= layout.barracksRect.y + layout.barracksRect.height + 16 &&
+      active.startX >= 20 &&
+      active.startX <= LOGICAL_WIDTH - 20;
+    if (
+      inBarracksBand &&
+      !active.longPressStarted &&
+      session.getLockState() === "none" &&
+      Math.abs(dx) >= PREP_SWIPE_THRESHOLD &&
+      Math.abs(dx) > Math.abs(dy)
+    ) {
+      suppressNextTap = true;
+      lastSwipeAt = input.timestamp;
+      changePage(session.getPageIndex() + (dx < 0 ? 1 : -1), "swipe");
+      return true;
+    }
+    if (active.longPressStarted) {
+      session.commitSwap(now);
+      return true;
+    }
+    if (
+      !active.cancelled &&
+      active.target !== null &&
+      active.target.type === "card" &&
+      input.timestamp - active.startAt >= PREP_LONG_PRESS_MS
+    ) {
+      const slotIndex = active.target.slotIndex;
+      const card = session.getScene(now).barracks[slotIndex];
+      if (card) {
+        const begun = session.beginSwap(slotIndex, now);
+        if (begun.ok) {
+          session.commitSwap(now);
+          emit({
+            type: "card-long-press",
+            source: "longPress",
+            slotIndex,
+            pageIndex: session.getPageIndex(),
+            stateId: session.getScene(now).stateId,
+          });
+        }
+      }
+    }
+    return true;
+  };
+
+  const page: PrepActionsPage = {
+    id: PREP_PAGE_ID,
+    render(frame: RenderContext) {
+      safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
+      const now = sceneNow(frame.now);
+      const scene = session.getScene(now);
+      const layout = computePrepLayoutForScene(theme, scene, {
+        safeTop: safeArea.top,
+        safeBottom: safeArea.bottom,
+      });
+      drawPrep(frame.context, theme, layout, scene, session.getPageIndex());
+      if (rulesOpen) {
+        const model = ensureRulesModel();
+        const modalLayout = ensureRulesLayout();
+        drawPrepRulesModal(frame.context, theme, model, modalLayout);
+      }
+    },
+    onInput(input: TouchInput) {
+      const now = options.now ? options.now() : nowFn();
+      if (input.type === "start") {
+        return handleStart(input, now);
+      }
+      if (input.type === "move") {
+        return handleMove(input, now);
+      }
+      if (input.type === "cancel") {
+        return handleCancel(now);
+      }
+      if (input.type === "end") {
+        return handleEnd(input, now);
+      }
+      if (input.type === "longPress") {
+        return handleLongPress(input, now);
+      }
+      if (input.type === "tap") {
+        if (rulesOpen) {
+          return handleTap(input, now);
+        }
+        if (suppressNextTap) {
+          suppressNextTap = false;
+          return true;
+        }
+        if (
+          lastSwipeAt !== null &&
+          input.timestamp - lastSwipeAt >= 0 &&
+          input.timestamp - lastSwipeAt < PREP_SWIPE_TAP_BLOCK_MS
+        ) {
+          return true;
+        }
+        return handleTap(input, now);
+      }
+      return false;
+    },
+    update(_deltaMs: number, at: number) {
+      const now = options.now ? options.now() : at;
+      session.getScene(now);
+    },
+    handleBack() {
+      if (rulesOpen) {
+        closeRules();
+        return true;
+      }
+      emit({ type: "back", source: "system", stateId: session.getScene(nowFn()).stateId });
+      options.onBack?.("system");
+      return options.onAction !== undefined || options.onBack !== undefined;
+    },
+    getSession() {
+      return session;
+    },
+    getScene() {
+      return session.getScene(nowFn());
+    },
+    setScene(scene: PrepSceneModel) {
+      void scene;
+    },
+    getPageIndex() {
+      return session.getPageIndex();
+    },
+    setPageIndex(index: number) {
+      session.setPageIndex(index);
+    },
+    openRules,
+    closeRules,
+    getState() {
+      const now = nowFn();
+      const scene = session.getScene(now);
+      const layout = computePrepLayoutForScene(theme, scene, {
+        safeTop: safeArea.top,
+        safeBottom: safeArea.bottom,
+      });
+      const countdown = resolveCountdownFromScene(scene);
+      let occupied = 0;
+      for (const card of scene.barracks) {
+        if (card !== null) occupied += 1;
+      }
+      return Object.freeze({
+        stateId: scene.stateId,
+        screenId: PREP_SCREEN_ID,
+        pageId: PREP_PAGE_ID,
+        round: scene.round,
+        roundsTotal: scene.roundsTotal,
+        phaseLabel: scene.phaseLabel,
+        countdownText: countdown.text,
+        countdownUrgent: countdown.urgent,
+        gold: scene.gold,
+        foodUsed: scene.foodUsed,
+        foodCap: scene.foodCap,
+        pendingEntry: scene.pendingEntry,
+        enemyWall: scene.enemyWall,
+        allyWall: scene.allyWall,
+        pageIndex: session.getPageIndex(),
+        pageCount: PREP_BARRACKS_PAGE_COUNT,
+        barracksOccupied: occupied,
+        barracksCapacity: PREP_BARRACKS_PAGE_SIZE * PREP_BARRACKS_PAGE_COUNT,
+        selectedSlot: session.getSelectedSlot(),
+        farmSlotStates: scene.farmSlots.map((slot) => slot.state),
+        farmYieldCount: scene.farmSlots.reduce(
+          (total, slot) =>
+            total + (slot.state === "producing" ? slot.yieldPerRound ?? 1 : 0),
+          0,
+        ),
+        locked: session.getLockState(),
+        rulesOpen,
+        notice: scene.notice ?? null,
+        lastAction,
+        actionCount,
+        lastPageSource,
+        swap: session.getSwapState(),
+        history: session.getHistory(),
+        lastResult: session.getLastResult(),
+        safeArea,
+        layout,
+        scene,
+      });
+    },
+  };
+  return page;
+}
+
+function resolveCountdownFromScene(scene: PrepSceneModel): {
+  readonly text: string;
+  readonly urgent: boolean;
+} {
+  const lockState = scene.lockState ?? "none";
+  if (lockState !== "none") return { text: "—", urgent: false };
+  const seconds = Math.max(0, Math.floor(scene.countdownSeconds));
+  return {
+    text: `${String(seconds).padStart(2, "0")}s`,
+    urgent: seconds <= 5,
+  };
+}
+
+export function openPrepActionsPage(
+  app: AppShell,
+  options: PrepActionsPageOptions,
+): PrepActionsPage {
+  const page = createPrepActionsPage(options);
+  app.pushPage(page);
+  return page;
+}
+
+export { PREP_RULES_TITLE };

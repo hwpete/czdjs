@@ -1,0 +1,22 @@
+{
+  "file": "SCR-05i-SCR05I-V02",
+  "title": "已选科技只读（SCR-05i）：空态「暂无已生效科技」",
+  "caseId": "SCR05I-V02",
+  "expected": "无已生效科技时显示明确空状态「暂无已生效科技」；不展示任何候选科技、不展示暂选/默认；可关闭返回备战。",
+  "checks": [
+    "已选科技",
+    "已生效科技 · 0 项",
+    "暂无已生效科技",
+    "只读查看 · 关闭返回备战",
+    "关闭"
+  ],
+  "missing": [],
+  "forbidden": [],
+  "state": {
+    "stateId": "SCR05I-V02",
+    "screenId": "SCR-05i",
+    "optionCount": 0,
+    "closed": false,
+    "items": []
+  }
+}

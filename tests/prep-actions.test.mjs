@@ -1,0 +1,840 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  PREP_BADGE_MS,
+  PREP_NOTICE_BARRACKS_FULL,
+  PREP_NOTICE_SWAP_CANCELLED,
+  PREP_NOTICE_SWAP_HOLD,
+  PREP_SWAP_REVEAL_MS,
+  createPrepActionsPage,
+  createPrepSession,
+  openPrepActionsPage,
+} from "../src/view/pages/index.ts";
+import { createTheme } from "../src/view/ui/index.ts";
+import {
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  computeViewport,
+} from "../src/view/canvas/viewport.ts";
+import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import { createApp } from "../src/app/index.ts";
+import {
+  createBarracksConfig,
+  createSideResourceState,
+  effectiveDrawPool,
+  foodUsed,
+} from "../src/core/barracks/index.ts";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TABLE_NAMES = [
+  "barracks",
+  "economy_params",
+  "mode_params",
+  "map",
+  "characters",
+  "units",
+  "generals",
+  "name_recipes",
+  "drops_unlocks",
+];
+const tables = {};
+for (const name of TABLE_NAMES) {
+  tables[name] = JSON.parse(
+    await readFile(
+      path.join(ROOT, "config", "generated", "tables", `${name}.json`),
+      "utf8",
+    ),
+  );
+}
+const config = createBarracksConfig(tables);
+const DEFAULT_SYS = {
+  screenWidth: 750,
+  screenHeight: 1334,
+  pixelRatio: 1,
+  safeArea: { left: 0, top: 44, right: 750, bottom: 1300 },
+};
+
+function emptySlots() {
+  return new Array(config.barracksSlots).fill(null);
+}
+
+function stateWithSlots(slots, overrides = {}) {
+  const list = emptySlots();
+  for (const [index, value] of slots) {
+    list[index] = value;
+  }
+  return {
+    ...createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] }),
+    barracksSlots: Object.freeze(list),
+    ...overrides,
+  };
+}
+
+function fixedStream(targetId) {
+  let used = 0;
+  let raw = 0;
+  return {
+    nextUint32() {
+      used += 1;
+      return raw;
+    },
+    get calls() {
+      return used;
+    },
+    prepare(currentState) {
+      const pool = effectiveDrawPool(config, currentState)
+        .filter((entry) => entry.weight > 0)
+        .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+      const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
+      const bucket = Math.floor(0xffffffff / total);
+      const index = pool.findIndex((entry) => entry.id === targetId);
+      if (index < 0) throw new Error(`target ${targetId} is not in pool`);
+      let cumulative = 0;
+      for (let i = 0; i < index; i += 1) cumulative += pool[i].weight;
+      used = 0;
+      raw = 1 + bucket * cumulative;
+      return this;
+    },
+  };
+}
+
+function createClock(start = 0) {
+  let current = start;
+  return {
+    now: () => current,
+    set(value) {
+      current = value;
+    },
+    advance(ms) {
+      current += ms;
+    },
+  };
+}
+
+function makeSession(options = {}) {
+  const clock = options.clock ?? createClock();
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    now: clock.now,
+    ...options.sessionOptions,
+  });
+  return { session, clock };
+}
+
+function touch(type, x, y, timestamp = 0, durationMs = 0) {
+  return {
+    type,
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId: 1,
+    timestamp,
+    durationMs,
+  };
+}
+
+function createRecordingContext() {
+  const context = {
+    fillStyle: "#000000",
+    strokeStyle: "#000000",
+    lineWidth: 1,
+    globalAlpha: 1,
+    font: "10px sans-serif",
+    textAlign: "left",
+    textBaseline: "top",
+    setTransform() {},
+    save() {},
+    restore() {
+      this.globalAlpha = 1;
+    },
+    fillRect() {},
+    strokeRect() {},
+    beginPath() {},
+    arc() {},
+    fill() {},
+    stroke() {},
+    moveTo() {},
+    lineTo() {},
+    closePath() {},
+    fillText() {},
+  };
+  return context;
+}
+
+function renderPage(page) {
+  const viewport = computeViewport(DEFAULT_SYS);
+  page.render({
+    context: createRecordingContext(),
+    viewport,
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight: LOGICAL_HEIGHT,
+    now: 0,
+  });
+}
+
+function makePage(options = {}) {
+  const clock = options.clock ?? createClock();
+  const { session } = options.session
+    ? { session: options.session }
+    : makeSession({ clock, sessionOptions: options.sessionOptions });
+  const page = createPrepActionsPage({
+    session,
+    systemInfo: DEFAULT_SYS,
+    now: clock.now,
+    tables,
+    selectedGeneralIds: ["gen_guanyu"],
+    ...options.pageOptions,
+  });
+  renderPage(page);
+  return { page, session, clock };
+}
+
+function cardCenter(layout, slotIndex) {
+  const pageIndex = Math.floor(slotIndex / 6);
+  return {
+    pageIndex,
+    x: layout.cardRects[slotIndex % 6].x + 40,
+    y: layout.cardRects[slotIndex % 6].y + 40,
+  };
+}
+
+test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金且不消耗随机抽样", () => {
+  const { session, clock } = makeSession();
+  const stream = fixedStream("char_daodun").prepare(session.getResourceState());
+  const recruited = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    stream,
+    now: clock.now,
+  }).recruit(0);
+  assert.equal(recruited.ok, true);
+  assert.equal(recruited.goldBefore, 58);
+  assert.equal(recruited.goldAfter, 54);
+  assert.equal(recruited.slotIndex, 0);
+  assert.equal(recruited.notice.text, "征兵成功：扣 4 金，抽到「刀」入空槽");
+  const done = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"]]),
+  });
+  const freshStream = fixedStream("char_daodun");
+  const freshSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"]]),
+    stream: freshStream,
+    now: () => 0,
+  });
+  const state = freshSession.getResourceState();
+  assert.equal(state.barracksSlots[0], "char_daodun");
+  void done;
+
+  const fullSlots = Array.from({ length: 12 }, () => "char_daodun");
+  const fullStream = fixedStream("char_daodun");
+  const fullSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots(fullSlots.map((id, index) => [index, id])),
+    stream: fullStream,
+    now: () => 0,
+  });
+  const fullResult = fullSession.recruit(0);
+  assert.equal(fullResult.ok, false);
+  assert.equal(fullResult.code, "BARRACKS_FULL");
+  assert.equal(fullResult.goldBefore, 58);
+  assert.equal(fullResult.goldAfter, 58);
+  assert.equal(fullStream.calls, 0);
+  assert.equal(fullResult.notice.text, PREP_NOTICE_BARRACKS_FULL);
+  assert.equal(fullSession.getResourceState().gold, 58);
+  assert.equal(
+    fullSession.getResourceState().barracksSlots.filter((slot) => slot !== null).length,
+    12,
+  );
+
+  const poorStream = fixedStream("char_daodun");
+  const poorSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([], { gold: 2 }),
+    stream: poorStream,
+    now: () => 0,
+  });
+  const poorResult = poorSession.recruit(0);
+  assert.equal(poorResult.ok, false);
+  assert.equal(poorResult.code, "NOT_ENOUGH_GOLD");
+  assert.equal(poorResult.goldAfter, 2);
+  assert.equal(poorStream.calls, 0);
+  assert.equal(poorResult.notice.text, "金币不足，还差 2 金");
+  assert.equal(poorSession.getScene(0).stateId, "SCR05-P02");
+  assert.equal(poorSession.getScene(0).goldShort, true);
+});
+
+test("新抽卡标记「新」1.2s，过期回 normal；牌面不带金币额度", () => {
+  const { session } = makeSession({ clock: createClock(1000) });
+  const stream = fixedStream("char_daodun").prepare(session.getResourceState());
+  const s = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    stream,
+    now: () => 1000,
+  });
+  s.recruit(1000);
+  const fresh = s.getScene(1000);
+  assert.equal(fresh.barracks[0].state, "new");
+  assert.equal(fresh.barracks[0].glyph, "刀");
+  const expired = s.getScene(1000 + PREP_BADGE_MS);
+  assert.equal(expired.barracks[0].state, "normal");
+});
+
+test("TC-BAR-04 / TC-BAR-13 单击兵种字/已集成武将 0 金出战并占粮；出战后槽位为空", () => {
+  const unitSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"]]),
+    now: () => 0,
+  });
+  const unitResult = unitSession.clickCard(0, 0);
+  assert.equal(unitResult.ok, true);
+  assert.equal(unitResult.goldBefore, 58);
+  assert.equal(unitResult.goldAfter, 58);
+  assert.equal(unitResult.notice.text, "「刀」出战 · 占粮 1 · 0 金");
+  const unitState = unitSession.getResourceState();
+  assert.equal(unitState.barracksSlots[0], null);
+  assert.equal(unitState.units.length, 1);
+  assert.equal(unitState.units[0].kind, "unit");
+  assert.equal(foodUsed(unitState), 1);
+  const scene = unitSession.getScene(0);
+  assert.equal(scene.barracks[0], null);
+  assert.equal(scene.foodUsed, 1);
+  assert.equal(scene.pendingEntry, 1);
+  assert.ok(scene.tokens.some((token) => token.glyph === "刀" && token.side === "ally"));
+
+  const generalSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[2, "gen_guanyu"]]),
+    now: () => 0,
+  });
+  assert.equal(generalSession.getScene(0).barracks[2].state, "ready");
+  assert.equal(generalSession.getScene(0).barracks[2].glyph, "关羽");
+  assert.equal(generalSession.getScene(0).barracks[2].stateText, "可出战");
+  const generalResult = generalSession.clickCard(2, 0);
+  assert.equal(generalResult.ok, true);
+  assert.equal(generalResult.goldAfter, 58);
+  assert.equal(generalResult.notice.text, "「关羽」出战 · 占粮 2 · 待入场");
+  assert.equal(generalSession.getResourceState().barracksSlots[2], null);
+  assert.equal(generalSession.getResourceState().units[0].kind, "general");
+  assert.equal(foodUsed(generalSession.getResourceState()), 2);
+});
+
+test("TC-BAR-13 未集成武将单击只提示缺字，不扣资源不改牌面；第二字自动合成不扣金", () => {
+  const incomplete = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[1, "char_guan"]]),
+    now: () => 0,
+  });
+  const scene = incomplete.getScene(0);
+  assert.equal(scene.barracks[1].state, "pending");
+  assert.equal(scene.barracks[1].glyph, "关");
+  assert.equal(scene.barracks[1].dimGlyph, "羽");
+  assert.equal(scene.barracks[1].stateText, "缺羽 1/2");
+  const result = incomplete.clickCard(1, 0);
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "NAME_INCOMPLETE");
+  assert.equal(result.goldAfter, 58);
+  assert.equal(result.notice.tone, "info");
+  assert.equal(result.notice.text, "缺羽 1/2，集齐自动合成");
+  assert.equal(incomplete.getResourceState().barracksSlots[1], "char_guan");
+  assert.equal(incomplete.getSelectedSlot(), 1);
+  assert.equal(incomplete.getScene(0).stateId, "SCR05-P03");
+
+  const autoState = stateWithSlots([[0, "char_guan"]]);
+  const stream = fixedStream("char_yu").prepare(autoState);
+  const autoSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: autoState,
+    stream,
+    now: () => 0,
+  });
+  const recruitResult = autoSession.recruit(0);
+  assert.equal(recruitResult.ok, true);
+  assert.equal(recruitResult.goldBefore, 58);
+  assert.equal(recruitResult.goldAfter, 54);
+  assert.ok(recruitResult.synthesis);
+  assert.equal(recruitResult.synthesis.generalId, "gen_guanyu");
+  assert.equal(recruitResult.synthesis.integratedSlotIndex, 0);
+  assert.equal(autoSession.getResourceState().barracksSlots[0], "gen_guanyu");
+  assert.equal(autoSession.getResourceState().barracksSlots[1], null);
+  assert.equal(recruitResult.notice.text, "已合成关羽，不扣金 · 可直接单击出战");
+  const fused = autoSession.getScene(0);
+  assert.equal(fused.stateId, "SCR05-P17");
+  assert.equal(fused.barracks[0].state, "fused");
+  assert.equal(fused.barracks[0].stateText, "可出战");
+  assert.equal(fused.barracks[0].glyph, "关羽");
+  const ready = autoSession.getScene(PREP_BADGE_MS);
+  assert.equal(ready.barracks[0].state, "ready");
+  // 可直接单击已集成武将出战。
+  const deployed = autoSession.clickCard(0, PREP_BADGE_MS);
+  assert.equal(deployed.ok, true);
+  assert.equal(autoSession.getResourceState().gold, 54);
+  assert.equal(foodUsed(autoSession.getResourceState()), 2);
+});
+
+test("TC-BAR-06 农字单击 0 金招农占屯田位；屯田位满失败不扣资源", () => {
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[3, "char_nong"]]),
+    now: () => 0,
+  });
+  const result = session.clickCard(3, 0);
+  assert.equal(result.ok, true);
+  assert.equal(result.goldAfter, 58);
+  assert.equal(result.notice.text, "招农成功 · 占田位 1 · 0 金");
+  const state = session.getResourceState();
+  assert.equal(state.barracksSlots[3], null);
+  assert.equal(state.farmSlots[0].farmerId !== null, true);
+  const scene = session.getScene(0);
+  assert.equal(scene.farmSlots[0].state, "tilling");
+  assert.equal(scene.barracks[3], null);
+
+  const fullFarm = createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] });
+  const fullFarmSlots = fullFarm.farmSlots.map((slot, index) => ({
+    farmerId: `ally_farmer_${index + 1}`,
+    plantedRound: 1,
+  }));
+  const fullSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[3, "char_nong"]], { farmSlots: Object.freeze(fullFarmSlots) }),
+    now: () => 0,
+  });
+  const fullResult = fullSession.clickCard(3, 0);
+  assert.equal(fullResult.ok, false);
+  assert.equal(fullResult.code, "FARM_SLOTS_FULL");
+  assert.equal(fullResult.goldAfter, 58);
+  assert.equal(fullResult.notice.text, "屯田位已满，无法招农");
+  assert.equal(fullSession.getResourceState().barracksSlots[3], "char_nong");
+  assert.equal(fullSession.getScene(0).stateId, "SCR05-P06");
+
+  const farmSlotSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[3, "char_nong"]]),
+    now: () => 0,
+  });
+  const farmTap = farmSlotSession.clickFarmSlot(2, 0);
+  assert.equal(farmTap.ok, true);
+  assert.equal(farmSlotSession.getResourceState().farmSlots[2].farmerId !== null, true);
+  assert.equal(farmSlotSession.getResourceState().gold, 58);
+});
+
+test("TC-BAR-08 粮不足只拦出战，提示需/余/缺与占用，不扣字/金、不消耗抽样", () => {
+  const base = createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] });
+  const fullFoodState = stateWithSlots([[0, "char_daodun"]], {
+    foodCapacityCurrent: 24,
+    units: Object.freeze([
+      {
+        id: "ally_unit_1",
+        kind: "unit",
+        refId: "unit_daodun",
+        sourceCardId: "char_daodun",
+        foodSlot: 24,
+        status: "pending_entry",
+        cell: null,
+      },
+    ]),
+  });
+  assert.equal(
+    stateWithSlots([[0, "char_daodun"]], { foodCapacityCurrent: 24 }).foodCapacityCurrent,
+    24,
+  );
+  const stream = fixedStream("char_daodun");
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: fullFoodState,
+    stream,
+    now: () => 0,
+  });
+  const scene = session.getScene(0);
+  assert.equal(scene.foodUsed, 24);
+  assert.equal(scene.foodCap, 24);
+  assert.equal(scene.foodShort, true);
+  assert.equal(scene.barracks[0].state, "food_short");
+  assert.equal(scene.barracks[0].stateText, "粮不足");
+  const result = session.clickCard(0, 0);
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "FOOD_INSUFFICIENT");
+  assert.equal(result.notice.text, "粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）");
+  assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
+  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(session.getResourceState().units.length, 1);
+  assert.equal(stream.calls, 0);
+  assert.equal(session.getScene(0).stateId, "SCR05-P04");
+
+  // 缺粮不拦征兵。
+  stream.prepare(session.getResourceState());
+  const recruited = session.recruit(0);
+  assert.equal(recruited.ok, true);
+  assert.equal(session.getResourceState().units.length, 1);
+  void base;
+});
+
+test("TC-BAR-07 单张置换固定 4 金可抽回同字；空槽不可置换；失败不扣金不改牌", () => {
+  const stream = fixedStream("char_daodun");
+  const state = stateWithSlots([[0, "char_daodun"]]);
+  stream.prepare(state);
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state,
+    stream,
+    now: () => 0,
+  });
+  const begun = session.beginSwap(0, 0);
+  assert.equal(begun.ok, true);
+  assert.equal(begun.goldAfter, 58);
+  assert.equal(session.getResourceState().gold, 58);
+  const holdingScene = session.getScene(0);
+  assert.equal(holdingScene.barracks[0].state, "swapping");
+  assert.equal(holdingScene.barracks[0].stateText, "换字中");
+  assert.equal(holdingScene.notice.text, PREP_NOTICE_SWAP_HOLD);
+  const committed = session.commitSwap(0);
+  assert.equal(committed.ok, true);
+  assert.equal(committed.goldBefore, 58);
+  assert.equal(committed.goldAfter, 54);
+  assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
+  const revealing = session.getScene(0);
+  assert.equal(revealing.barracks[0].state, "swapping");
+  const revealed = session.getScene(PREP_SWAP_REVEAL_MS);
+  assert.equal(revealed.barracks[0].state, "new");
+  assert.equal(revealed.barracks[0].glyph, "刀");
+
+  const emptySession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([]),
+    now: () => 0,
+  });
+  const emptyResult = emptySession.beginSwap(5, 0);
+  assert.equal(emptyResult.ok, false);
+  assert.equal(emptyResult.code, "EMPTY_SLOT");
+  assert.equal(emptySession.getResourceState().gold, 58);
+  assert.equal(emptySession.getHistory().length, 1);
+  assert.equal(emptySession.getHistory()[0].ok, false);
+
+  const poorSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"]], { gold: 3 }),
+    stream: fixedStream("char_daodun"),
+    now: () => 0,
+  });
+  const poorResult = poorSession.beginSwap(0, 0);
+  assert.equal(poorResult.ok, false);
+  assert.equal(poorResult.code, "NOT_ENOUGH_GOLD");
+  assert.equal(poorResult.notice.text, "金币不足，还差 1 金 · 无法换字");
+  assert.equal(poorSession.getResourceState().gold, 3);
+  assert.equal(poorSession.getResourceState().barracksSlots[0], "char_daodun");
+});
+
+test("置换补齐第二字自动合成不扣合成费；已确认操作不可撤销", () => {
+  const state = stateWithSlots([[0, "char_guan"], [1, "char_nong"]]);
+  const stream = fixedStream("char_yu").prepare(state);
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state,
+    stream,
+    now: () => 0,
+  });
+  assert.equal(session.beginSwap(1, 0).ok, true);
+  const committed = session.commitSwap(0);
+  assert.equal(committed.ok, true);
+  assert.equal(committed.goldAfter, 54);
+  assert.ok(committed.synthesis);
+  assert.equal(session.getResourceState().barracksSlots[0], "gen_guanyu");
+  assert.equal(session.getResourceState().barracksSlots[1], null);
+  const scene = session.getScene(PREP_SWAP_REVEAL_MS);
+  assert.equal(scene.barracks[0].state, "fused");
+  assert.equal(scene.barracks[0].stateText, "可出战");
+  // 已提交不可撤销：再次 commit 不产生第二笔操作。
+  const historyBefore = session.getHistory().length;
+  const again = session.commitSwap(PREP_SWAP_REVEAL_MS);
+  assert.equal(again.ok, false);
+  assert.equal(session.getHistory().length, historyBefore + 1);
+  assert.equal(session.getResourceState().gold, 54);
+});
+
+test("锁定后所有备战动作被拒绝且不可撤销；超时态只读", () => {
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"], [1, "char_nong"]]),
+    now: () => 0,
+  });
+  const locked = session.lock(0);
+  assert.equal(locked.ok, true);
+  assert.equal(session.getLockState(), "locked");
+  assert.equal(session.getResourceState().phase, "lock_wait");
+  assert.equal(session.getScene(0).stateId, "SCR05-P11");
+  assert.equal(session.getScene(0).phaseLabel, "已锁定");
+  const before = session.getResourceState();
+  assert.equal(session.recruit(0).code, "LOCKED");
+  assert.equal(session.clickCard(0, 0).code, "LOCKED");
+  assert.equal(session.beginSwap(0, 0).code, "LOCKED");
+  assert.equal(session.lock(0).code, "LOCKED");
+  assert.equal(session.getResourceState(), before);
+  const timeoutSession = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"]]),
+    now: () => 0,
+  });
+  timeoutSession.setLockState("timeout", 0);
+  assert.equal(timeoutSession.getScene(0).stateId, "SCR05-P12");
+  assert.equal(timeoutSession.clickCard(0, 0).code, "LOCKED");
+});
+
+test("回合推进保留未用字牌；上回合招农下回合开始产粮", () => {
+  const state = stateWithSlots([[0, "char_daodun"], [1, "char_nong"]], { round: 1 });
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state,
+    now: () => 0,
+  });
+  assert.equal(session.clickCard(1, 0).ok, true);
+  assert.equal(session.getScene(0).farmSlots[0].state, "tilling");
+  const advanced = session.advanceRound(0);
+  assert.equal(advanced.ok, true);
+  assert.equal(session.getResourceState().round, 2);
+  assert.equal(session.getResourceState().gold, 58 + 28);
+  assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
+  assert.equal(session.getScene(0).farmSlots[0].state, "producing");
+});
+
+test("手势：单击=出战；400ms 分界（399ms 仍单击，400ms 长按进入换字中）松手才扣金", () => {
+  // 399ms 短按：单击出战，0 金，不换字。
+  const tapRun = makePage({
+    sessionOptions: { state: stateWithSlots([[0, "char_daodun"]]) },
+  });
+  const layout1 = tapRun.page.getState().layout;
+  const c1 = cardCenter(layout1, 0);
+  tapRun.clock.set(0);
+  tapRun.page.onInput(touch("start", c1.x, c1.y, 0));
+  tapRun.clock.set(399);
+  tapRun.page.onInput(touch("end", c1.x, c1.y, 399));
+  tapRun.page.onInput(touch("tap", c1.x, c1.y, 399, 399));
+  assert.equal(tapRun.session.getResourceState().gold, 58);
+  assert.equal(tapRun.session.getResourceState().barracksSlots[0], null);
+  assert.equal(tapRun.session.getResourceState().units.length, 1);
+  assert.equal(tapRun.session.getSwapState(), null);
+
+  // 400ms 长按：进入换字中但未扣金；松手提交扣 4 金；240ms 后出新字。
+  const stream = fixedStream("char_daodun");
+  const holdState = stateWithSlots([[0, "char_daodun"]]);
+  stream.prepare(holdState);
+  const holdRun = makePage({
+    sessionOptions: { state: holdState, stream },
+  });
+  const layout2 = holdRun.page.getState().layout;
+  const c2 = cardCenter(layout2, 0);
+  holdRun.clock.set(1000);
+  holdRun.page.onInput(touch("start", c2.x, c2.y, 1000));
+  holdRun.clock.set(1400);
+  holdRun.page.onInput(touch("longPress", c2.x, c2.y, 1400, 400));
+  assert.equal(holdRun.session.getSwapState().phase, "holding");
+  assert.equal(holdRun.session.getResourceState().gold, 58);
+  assert.equal(holdRun.page.getState().scene.barracks[0].state, "swapping");
+  assert.equal(holdRun.page.getState().scene.barracks[0].stateText, "换字中");
+  assert.equal(holdRun.session.getHistory().at(-1).action, "swap-begin");
+  holdRun.clock.set(1420);
+  holdRun.page.onInput(touch("end", c2.x, c2.y, 1420));
+  assert.equal(holdRun.session.getResourceState().gold, 54);
+  assert.equal(holdRun.session.getSwapState().phase, "revealing");
+  assert.equal(holdRun.session.getHistory().at(-1).action, "swap-commit");
+  assert.equal(holdRun.page.getState().scene.barracks[0].state, "swapping");
+  holdRun.clock.set(1420 + PREP_SWAP_REVEAL_MS);
+  assert.equal(holdRun.page.getState().scene.barracks[0].state, "new");
+  assert.equal(holdRun.session.getResourceState().gold, 54);
+});
+
+test("手势取消：长按中 cancel/移出/松手前取消均不扣金、不改牌、不消耗随机", () => {
+  const stream = fixedStream("char_daodun");
+  const state = stateWithSlots([[0, "char_daodun"]]);
+  stream.prepare(state);
+  const { page, session, clock } = makePage({
+    sessionOptions: { state, stream },
+  });
+  const layout = page.getState().layout;
+  const c = cardCenter(layout, 0);
+
+  clock.set(0);
+  page.onInput(touch("start", c.x, c.y, 0));
+  clock.set(400);
+  page.onInput(touch("longPress", c.x, c.y, 400, 400));
+  assert.equal(session.getSwapState().phase, "holding");
+  page.onInput(touch("cancel", c.x, c.y, 400));
+  assert.equal(session.getSwapState(), null);
+  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
+  assert.equal(session.getHistory().at(-1).action, "swap-cancel");
+  assert.equal(session.getHistory().at(-1).ok, true);
+  assert.equal(page.getState().notice.text, PREP_NOTICE_SWAP_CANCELLED);
+  assert.equal(stream.calls, 0);
+
+  // 长按后移动超过容差视为取消。
+  clock.set(1000);
+  page.onInput(touch("start", c.x, c.y, 1000));
+  clock.set(1400);
+  page.onInput(touch("longPress", c.x, c.y, 1400, 400));
+  clock.set(1410);
+  page.onInput(touch("move", c.x + 40, c.y, 1410));
+  assert.equal(session.getSwapState(), null);
+  clock.set(1420);
+  page.onInput(touch("end", c.x + 40, c.y, 1420));
+  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
+  assert.equal(stream.calls, 0);
+
+  // 400ms 到点未收到 longPress、松手时直接判定长按换字并提交一次。
+  clock.set(2000);
+  page.onInput(touch("start", c.x, c.y, 2000));
+  clock.set(2450);
+  page.onInput(touch("end", c.x, c.y, 2450));
+  assert.equal(session.getResourceState().gold, 54);
+  assert.equal(session.getHistory().at(-1).action, "swap-commit");
+  assert.equal(session.getSwapState().phase, "revealing");
+  assert.equal(page.getState().lastAction, "card-long-press");
+});
+
+test("页面：征兵按钮、规则弹层、翻页、锁定、返回与滑动防误触", () => {
+  const events = [];
+  const { page, session, clock } = makePage({
+    sessionOptions: { state: stateWithSlots([[0, "char_daodun"]]) },
+    pageOptions: { onAction: (event) => events.push(event) },
+  });
+  const layout = page.getState().layout;
+  clock.set(10);
+  page.onInput(touch("tap", layout.recruitButton.x + 20, layout.recruitButton.y + 20, 10));
+  assert.equal(session.getResourceState().gold, 54);
+  assert.equal(events.at(-1).type, "recruit");
+  assert.equal(events.at(-1).source, "tap");
+
+  page.onInput(touch("tap", layout.rulesButton.x + 20, layout.rulesButton.y + 20, 20));
+  assert.equal(page.getState().rulesOpen, true);
+  assert.equal(page.handleBack(), true);
+  assert.equal(page.getState().rulesOpen, false);
+  assert.equal(events.some((event) => event.type === "back"), false);
+  page.handleBack();
+  assert.equal(events.at(-1).type, "back");
+  assert.equal(events.at(-1).source, "system");
+
+  // 翻页后点选页 2 槽位，槽位索引按页换算。
+  const pager = page.getState().layout.pager;
+  page.onInput(touch("tap", pager.nextHitRect.x + 40, pager.nextHitRect.y + 40, 30));
+  assert.equal(page.getState().pageIndex, 1);
+  assert.equal(events.at(-1).type, "page");
+  assert.equal(events.at(-1).source, "pager");
+
+  // 横滑翻页后 200ms 内点击被吞掉。
+  const midY = layout.cardRects[0].y + 40;
+  clock.set(1000);
+  page.onInput(touch("start", 400, midY, 1000));
+  page.onInput(touch("end", 600, midY, 1010));
+  assert.equal(page.getState().pageIndex, 0);
+  assert.equal(page.getState().lastPageSource, "swipe");
+  const before = page.getState().actionCount;
+  page.onInput(touch("tap", layout.cardRects[0].x + 20, layout.cardRects[0].y + 20, 1020));
+  assert.equal(page.getState().actionCount, before);
+
+  // 锁定后只读，仅返回可点。
+  clock.set(2000);
+  page.onInput(touch("tap", layout.lockButton.x + 20, layout.lockButton.y + 20, 2000));
+  assert.equal(session.getLockState(), "locked");
+  assert.equal(page.getState().locked, "locked");
+  const goldBefore = session.getResourceState().gold;
+  page.onInput(touch("tap", layout.recruitButton.x + 20, layout.recruitButton.y + 20, 2010));
+  assert.equal(session.getResourceState().gold, goldBefore);
+  page.onInput(touch("tap", layout.backRect.x + 40, layout.backRect.y + 40, 2020));
+  assert.equal(events.at(-1).type, "back");
+  assert.equal(events.at(-1).source, "tap");
+});
+
+test("openPrepActionsPage integrates with app shell and local platform", () => {
+  const platform = createLocalPlatform();
+  let nextId = 1;
+  const pending = new Map();
+  const scheduler = {
+    request(callback) {
+      const id = nextId;
+      nextId += 1;
+      pending.set(id, callback);
+      return id;
+    },
+    cancel(id) {
+      pending.delete(id);
+    },
+  };
+  let clock = 0;
+  const app = createApp({
+    platform,
+    scheduler,
+    now: () => clock,
+  });
+  app.boot();
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    state: stateWithSlots([[0, "char_daodun"]]),
+    now: () => clock,
+  });
+  const page = openPrepActionsPage(app, {
+    session,
+    systemInfo: DEFAULT_SYS,
+    now: () => clock,
+  });
+  const callback = [...pending.values()][0];
+  if (callback) callback();
+  const layout = page.getState().layout;
+  const c = cardCenter(layout, 0);
+  const screenX = c.x * 0.5;
+  const screenY = c.y * 0.5;
+  platform.emitTouch("start", {
+    changedTouches: [{ identifier: 1, screenX, screenY }],
+  });
+  clock = 50;
+  platform.emitTouch("end", {
+    changedTouches: [{ identifier: 1, screenX, screenY }],
+  });
+  assert.equal(session.getResourceState().barracksSlots[0], null);
+  assert.equal(session.getResourceState().units.length, 1);
+  assert.equal(app.getState().currentPageId, "SCR-05");
+  app.dispose();
+});
+
+test("prep-actions 模块复用 core/barracks，不含平台宿主/网络/支付依赖", async () => {
+  const source = await readFile(
+    path.join(ROOT, "src/view/pages/prep-actions.ts"),
+    "utf8",
+  );
+  assert.equal(/from ".*core\/barracks/.test(source), true);
+  assert.equal(/from ".*platform\/douyin/.test(source), false);
+  assert.equal(/\b(requestPayment|requestMidasPayment|tt\.pay|wx\.requestPayment)\b/.test(source), false);
+  assert.equal(source.includes("功能暂未实现"), false);
+  assert.equal(/from ".*core\/tech\//.test(source), false);
+  const prepSource = await readFile(
+    path.join(ROOT, "src/view/pages/prep.ts"),
+    "utf8",
+  );
+  assert.equal(/from ".*core\/barracks/.test(prepSource), false);
+});

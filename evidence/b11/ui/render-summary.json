@@ -1,0 +1,98 @@
+{
+  "module": "B-11 备战页动作与字牌交互（SCR-05 子单）",
+  "generatedAt": "2026-12-19T10:54:23.135Z",
+  "frames": 11,
+  "passed": 11,
+  "failed": 0,
+  "errors": [],
+  "framesDetail": [
+    {
+      "file": "B11-R01.svg",
+      "png": "B11-R01.png",
+      "title": "征兵成功：扣 4 金抽「刀」入空槽",
+      "caseId": "TC-BAR-03;UI-AC-118",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R02.svg",
+      "png": "B11-R02.png",
+      "title": "兵营已满：点征兵不扣金",
+      "caseId": "TC-BAR-03;TC-BAR-08",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R03.svg",
+      "png": "B11-R03.png",
+      "title": "缺金币：征兵/换字禁用写差额，已集成武将仍可单击出战",
+      "caseId": "TC-BAR-08;UI-AC-12;UI-AC-118",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R04.svg",
+      "png": "B11-R04.png",
+      "title": "单击兵种字出战：0 金占粮 1，槽位立即为空",
+      "caseId": "TC-BAR-04;TC-BAR-13;UI-AC-116",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R05.svg",
+      "png": "B11-R05.png",
+      "title": "自动合成：第二字到位合成关羽，不扣合成费",
+      "caseId": "TC-BAR-13;UI-AC-117",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R06.svg",
+      "png": "B11-R06.png",
+      "title": "待招募武将单击：只提示缺字不扣费",
+      "caseId": "TC-BAR-13;UI-AC-117",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R07.svg",
+      "png": "B11-R07.png",
+      "title": "粮不足：只拦出战并写需/余/缺/占用",
+      "caseId": "TC-BAR-08;UI-AC-13;UI-AC-118",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R08.svg",
+      "png": "B11-R08.png",
+      "title": "长按 400ms 换字中：松手前不扣金",
+      "caseId": "TC-BAR-07;TC-BAR-13;UI-AC-115",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R09.svg",
+      "png": "B11-R09.png",
+      "title": "换字松手扣 4 金，240ms 出新字「弓」",
+      "caseId": "TC-BAR-07;UI-AC-15;UI-AC-115",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R10.svg",
+      "png": "B11-R10.png",
+      "title": "屯田位满：招农失败不扣资源",
+      "caseId": "TC-BAR-06;TC-BAR-08;UI-AC-15",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "B11-R11.svg",
+      "png": "B11-R11.png",
+      "title": "锁定本回合：只读遮罩，后续操作全部拒绝",
+      "caseId": "TC-BAR-08;UI-AC-16",
+      "pass": true,
+      "missing": []
+    }
+  ]
+}

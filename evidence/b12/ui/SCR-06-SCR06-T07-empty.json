@@ -1,0 +1,42 @@
+{
+  "file": "SCR-06-SCR06-T07-empty",
+  "title": "科技三选一：空池（跳过科技并记录）",
+  "caseId": "UI-AC-28;SCR06-T07",
+  "expected": "空池时显示「本回合跳过科技」，不渲染卡片、不卡死；确认按钮禁用。",
+  "checks": [
+    "本回合跳过科技",
+    "选择科技",
+    "确认科技",
+    "09s"
+  ],
+  "missing": [],
+  "forbidden": [],
+  "state": {
+    "stateId": "SCR06-T07",
+    "screenId": "SCR-06",
+    "round": 6,
+    "roundsTotal": 10,
+    "remainingText": "09s",
+    "remainingSeconds": 9,
+    "countdownUrgent": false,
+    "gold": 58,
+    "foodUsed": 5,
+    "foodCap": 24,
+    "poolStatus": "empty",
+    "optionCount": 0,
+    "defaultOptionId": null,
+    "provisionalOptionId": null,
+    "confirmedOptionId": null,
+    "panelClosed": false,
+    "closed": false,
+    "banner": {
+      "tone": "info",
+      "text": "本回合跳过科技"
+    },
+    "cards": [],
+    "detailOpen": false,
+    "detailOptionId": null,
+    "detail": null,
+    "lastResolution": null
+  }
+}

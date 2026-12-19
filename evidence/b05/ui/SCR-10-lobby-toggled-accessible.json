@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-38;UI-AC-61",
+  "screenId": "SCR-10",
+  "stateId": "SCR10-ST04",
+  "expected": "无障碍项默认关；开启大字/高对比/简化动效立即重排，不静默强制开启，不改变战果",
+  "steps": [
+    "node scripts/render-b05-evidence.mjs（本地替身存档 + createSettingsPage 状态构造）",
+    "Edge 无头模式将 evidence/b05/ui/<file>.svg 渲染为 750×1334 PNG"
+  ],
+  "actual": "关闭音乐/音效/震动后对应行为关；开启简化动效/大字牌/高对比后主题字号放大、配色切换为高对比色板、动效时长归零；行高仍为 88，内容在安全区可视区内滚动。",
+  "result": "通过（本地渲染）",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "deviceModel": "local-node",
+    "osVersion": "Windows",
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证",
+    "baseLibraryVersion": "未验证",
+    "viewport": "750x1334",
+    "dpr": 2,
+    "safeArea": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  },
+  "buildCommit": "01bc9ac + 未提交阶段 6 改动（B-05）",
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b05/ui/SCR-10-lobby-toggled-accessible.png",
+  "state": {
+    "screenId": "SCR-10",
+    "stateId": "SCR10-ST01",
+    "context": "lobby",
+    "values": {
+      "music": false,
+      "sfx": false,
+      "vibration": false,
+      "reduced_effects": true,
+      "large_text": true,
+      "high_contrast": true
+    },
+    "version": "v2.0",
+    "persistence": "save",
+    "scrollOffset": 0,
+    "maxScroll": 426,
+    "restoreConfirmOpen": false,
+    "countdownPaused": false,
+    "remainingSeconds": null,
+    "degradeCount": 0
+  },
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；主界面与局内入口接线、平台真实音频/振动/客服回调未验证。"
+}

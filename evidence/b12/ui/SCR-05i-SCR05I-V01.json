@@ -1,0 +1,59 @@
+{
+  "file": "SCR-05i-SCR05I-V01",
+  "title": "已选科技只读（SCR-05i）：已生效 2 项",
+  "caseId": "SCR05I-V01",
+  "expected": "只读弹层「已选科技」+ 条目数 2 项；只列已生效：强弩 军事·T2 攻击 +14% 适用对象：弓兵；加固 城防·T1 城墙减伤 +8% 适用对象：己方城墙；每行「已生效」；底部「只读查看 · 关闭返回备战」+ 关闭按钮；不展示候选/不改选。",
+  "checks": [
+    "已选科技",
+    "已生效科技 · 2 项",
+    "强弩",
+    "军事 · T2",
+    "攻击 +14%",
+    "适用对象：弓兵",
+    "加固",
+    "城防 · T1",
+    "城墙减伤 +8%",
+    "适用对象：己方城墙",
+    "已生效",
+    "只读查看 · 关闭返回备战",
+    "关闭"
+  ],
+  "missing": [],
+  "forbidden": [],
+  "state": {
+    "stateId": "SCR05I-V01",
+    "screenId": "SCR-05i",
+    "optionCount": 2,
+    "closed": false,
+    "items": [
+      {
+        "techId": "tech_m1_t2",
+        "familyId": "tech_m1",
+        "name": "强弩",
+        "glyph": "强",
+        "directionLabel": "军事",
+        "tier": 2,
+        "tierText": "T2",
+        "directionTierText": "军事 · T2",
+        "effectText": "攻击 +14%",
+        "targetLabel": "弓兵",
+        "targetText": "适用对象：弓兵",
+        "appliedLabel": "已生效"
+      },
+      {
+        "techId": "tech_d1_t1",
+        "familyId": "tech_d1",
+        "name": "加固",
+        "glyph": "加",
+        "directionLabel": "城防",
+        "tier": 1,
+        "tierText": "T1",
+        "directionTierText": "城防 · T1",
+        "effectText": "城墙减伤 +8%",
+        "targetLabel": "己方城墙",
+        "targetText": "适用对象：己方城墙",
+        "appliedLabel": "已生效"
+      }
+    ]
+  }
+}

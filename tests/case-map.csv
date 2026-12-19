@@ -22,8 +22,8 @@ TC-BAR-13,验收用例 v2.0.1,§G,N,单击兵种字/已集成武将=出战（0 �
 TC-BAR-14,验收用例 v2.0.1,§G,N,`draw_weight` 为逐字权重（每兵种字16/姓名字8/农字4），有效池归一化；不先抽类别再抽字,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 有效池按逐字权重 16/8/4 归一化，非先抽类别再抽字
 TC-BAR-15,验收用例 v2.0.1,§G,E,首版不提供免费清槽；姓名未齐占槽，齐名召将消耗后释放；只能 4 金单张置换；姓名软保底按 §10.2 启用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 未齐姓名占槽、无免费清槽、齐名自动合成释放一槽、仅 4 金置换
 TC-BAR-16,验收用例 v2.0.1,§G,N,召将后武将从本方部署区最前两行合法空格生成（己方25–26，敌方3–4），不走入场队列；无空位则等待,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 武将部署后按部署区最前两行 col 升序同列 row 升序取空格；无位等待重试；不走入场队列
-TC-CBT-01,验收用例 v2.0.1,§D,N,上限 13 秒 / 130 tick；先结算第 130 tick 再判胜负,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-CBT-02,验收用例 v2.0.1,§D,E,合法出手即使本 tick 阵亡仍结算；双墙同破判平,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
+TC-CBT-01,验收用例 v2.0.1,§D,N,上限 13 秒 / 130 tick；先结算第 130 tick 再判胜负,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 第 130 tick 攻击先结算再判胜负；未破墙 non-final 返回 ongoing/tick_limit
+TC-CBT-02,验收用例 v2.0.1,§D,E,合法出手即使本 tick 阵亡仍结算；双墙同破判平,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 同 tick 互杀双方合法出手均结算；双墙同破判平
 TC-DET-01,验收用例 v2.0.1,§I,N,单位位置/占用/胜负完全一致,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
 TC-DET-02,验收用例 v2.0.1,§I,N,流场、A*、避让、阵位结果一致,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
 TC-DET-03,验收用例 v2.0.1,§I,E,模拟层无 float 位置；使用整数/定点,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
@@ -62,8 +62,8 @@ TC-OCC-03,验收用例 v2.0.1,§B,E,不可穿行；必须绕行或等待,JYKJ-61
 TC-OCC-04,验收用例 v2.0.1,§B,N,到达前仍占旧 hex；新 hex 为预留；到达后切换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 planTick 阶段旧格仍占用、新格为预留；commitTick 后切换占用并清预留
 TC-OCC-05,验收用例 v2.0.1,§B,E,阵亡当 tick 释放；取消立即释放预留,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 deadUnitIds 当 tick 释放占格；cancelReservation 立即释放预留且单位等待
 TC-OCC-06,验收用例 v2.0.1,§B,E,岩岸与墙占格不可走；阵位不额外阻挡；门格不可进入，内入场格只接收本轮入场、不参与中途穿行,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 岩岸/墙/门格不进流场与 A*；内入场格仅可出发不参与中途穿行；阵位不额外阻挡
-TC-ORD-01,验收用例 v2.0.1,§F,N,双方 `confirm_seq` 相同时按全局唯一 `unit_id` 排序；不使用阵营序；回放同序复现,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-ORD-02,验收用例 v2.0.1,§F,E,2 门格纯视觉；每 tick 每方只能从内入场格放行 1 个单位,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
+TC-ORD-01,验收用例 v2.0.1,§F,N,双方 `confirm_seq` 相同时按全局唯一 `unit_id` 排序；不使用阵营序；回放同序复现,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 同 confirm_seq 跨方按 unit_id 排序不使用阵营序；同输入重放摘要一致
+TC-ORD-02,验收用例 v2.0.1,§F,E,2 门格纯视觉；每 tick 每方只能从内入场格放行 1 个单位,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 视觉门格恒空；每 tick 每方内入场格最多放行 1 单位且被占时留队列
 TC-PATH-01,验收用例 v2.0.1,§C,N,共享一张流场；单位数增加不线性增加寻路成本,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 每阵营共享缓存流场；1 与 20 单位首 tick 均仅构建 1 次，流场表大小与单位数无关
 TC-PATH-02,验收用例 v2.0.1,§C,E,启用 A* 后备；每 tick ≤8 条，按 order_key 轮流,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 局部目标 A* 每 tick 上限 8 条，按 order_key 顺序/游标轮转服务
 TC-PATH-03,验收用例 v2.0.1,§C,N,流场在 10 tick 内重建；A* 在目标变化/卡住时重算,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 流场周期每 10 tick 重建、目标变化立即重建；A* 在目标变化/卡住阈值后重算
@@ -92,15 +92,15 @@ TC-SCT-07,验收用例 v2.0.1,§F,N,半档加成维持 3 tick 后归零散阵；
 TC-SCT-08,验收用例 v2.0.1,§F,E,领阵武将阵亡、成员转攻拒马立即散阵；大阵仍留空位继续作战,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-SCT-09,验收用例 v2.0.1,§F,N,各并列一条下一步建议；不泄露对手信息、不重复刷屏,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-SCT-10,验收用例 v2.0.1,§F,E,§6 成阵判定、取消排位、补位与散阵触发在无散兵补足参与时与旧基线一致,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
-TC-SHLD-01,验收用例 v2.0.1,§D,N,`wall_shield_add` 500/1000/1800；升级仅补档位差（剩余 120 升二阶→620）；跨轮保留、无自动恢复,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-SHLD-02,验收用例 v2.0.1,§D,E,护盾先承伤、溢出扣墙血；不计入墙血比例；不吸收单位伤害,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TECH-01,验收用例 v2.0.1,§H,N,未确认科技时点锁定：暂选（无则默认项）与已确认操作同一事务提交，当轮立即生效；已确认科技不重复应用,JYKJ-62,C-07,C-04;C-09,node:test,tests/tech.test.mjs,evidence/c07/verification.md,已覆盖（本地单测）,C-07 提前锁定/超时同一原子事务取暂选（无则默认通用项）并立即生效；已确认科技不重复应用；科技不占金币（本地单测，C-09 状态机/UI 联动待后续）
-TC-TGT-01,验收用例 v2.0.1,§D,N,最近→更靠前→低 HP→order_key,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TGT-02,验收用例 v2.0.1,§D,N,仅六邻接（距离 1）可打,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TGT-03,验收用例 v2.0.1,§D,N,`range_value` 按 hex 距离判定,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TGT-04,验收用例 v2.0.1,§D,E,距离 1 hex；远程不越兵攻墙,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TGT-05,验收用例 v2.0.1,§D,E,战场不生成拒马；目标选择不出现拒马分支,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
-TC-TGT-06,验收用例 v2.0.1,§D,E,农夫在城内屯田行，不进入战场格/目标池；近战/远程均不能选中农夫；屯田位不参与占位/接敌,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
+TC-SHLD-01,验收用例 v2.0.1,§D,N,`wall_shield_add` 500/1000/1800；升级仅补档位差（剩余 120 升二阶→620）；跨轮保留、无自动恢复,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 护盾档位 500/1000/1800、升级补差 120→620、跨轮保留且不自动恢复
+TC-SHLD-02,验收用例 v2.0.1,§D,E,护盾先承伤、溢出扣墙血；不计入墙血比例；不吸收单位伤害,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 护盾先承伤再溢出扣墙血、不计入墙血比例、不吸收单位伤害
+TC-TECH-01,验收用例 v2.0.1,§H,N,未确认科技时点锁定：暂选（无则默认项）与已确认操作同一事务提交，当轮立即生效；已确认科技不重复应用,JYKJ-62,C-07,C-04;C-09,node:test,tests/tech.test.mjs;tests/tech-ui.test.mjs,evidence/c07/verification.md,已覆盖（本地单测）,C-07 提前锁定/超时同一原子事务取暂选（无则默认通用项）并立即生效；已确认科技不重复应用；科技不占金币；B-12 tests/tech-ui.test.mjs 补充提前锁定/超时与 SCR-06 面板联动；C-09 状态机接入/真机待后续
+TC-TGT-01,验收用例 v2.0.1,§D,N,最近→更靠前→低 HP→order_key,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 目标优先级距离→靠前→低 HP→order_key
+TC-TGT-02,验收用例 v2.0.1,§D,N,仅六邻接（距离 1）可打,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 近战仅六邻接距离 1 可打
+TC-TGT-03,验收用例 v2.0.1,§D,N,`range_value` 按 hex 距离判定,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 远程 range_value 按 hex 距离判定
+TC-TGT-04,验收用例 v2.0.1,§D,E,距离 1 hex；远程不越兵攻墙,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 攻墙距离 1 hex；远程不越射程内敌兵攻墙
+TC-TGT-05,验收用例 v2.0.1,§D,E,战场不生成拒马；目标选择不出现拒马分支,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 首版禁拒马；目标选择仅有单位/城墙两类
+TC-TGT-06,验收用例 v2.0.1,§D,E,农夫在城内屯田行，不进入战场格/目标池；近战/远程均不能选中农夫；屯田位不参与占位/接敌,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 农夫不可选中、不占战场格/目标池/占位
 TC-TUT-01,验收用例 v2.0.1,§H,N,按 §8.5 脚本发字并依 R14 操作：1 刀单击出战→2 农单击招农→3 关+羽自动合成后单击已集成关羽出战→4 刀×2+弓单击出战并带到关羽 3 hex 内→5 成阵→6 攻墙；每步完成才推进,JYKJ-83,B-16,B-12;C-04;C-05;C-06;C-07;C-09,node:test + 抖音开发者工具/真机,,evidence/b16/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-TUT-02,验收用例 v2.0.1,§H,E,第 1–4 步不生成敌军；第 5 步成阵后才生成刀盾 2 名并推进,JYKJ-83,B-16,B-12;C-04;C-05;C-06;C-07;C-09,node:test + 抖音开发者工具/真机,,evidence/b16/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-TUT-03,验收用例 v2.0.1,§H,E,用错字只重试当前步骤，不写普通进度、不发碎片,JYKJ-83,B-16,B-12;C-04;C-05;C-06;C-07;C-09,node:test + 抖音开发者工具/真机,,evidence/b16/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
@@ -109,9 +109,9 @@ TC-UI-02,验收用例 v2.0.1,§H,N,展示双方武将与「折峡回阵」；首
 TC-UI-03,验收用例 v2.0.1,§H,N,田位「开垦中」、产量进度、距下次产粮回合；广屯/丰仓/精耕即时反映,JYKJ-67,B-10,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b10/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-UI-04,验收用例 v2.0.1,§H,N,摘要与结算数据一致；只读本地，无跨设备,JYKJ-79,C-10,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/c10/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-UI-05,验收用例 v2.0.1,§H,N,设计基准 750×1334；战场逻辑视口 720×960、左右各 46，外侧各 15 边框；90+960+280=1330，余 4px 由安全区吸收,JYKJ-55,B-00,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b00/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
-TC-UI-06,验收用例 v2.0.1,§H,N,信息标识三格（批准文号/网络游戏出版号/著作权登记号）标签齐全、值显示「待发行提供」且不伪造编号；健康忠告全文；适龄显示「待发行合规确认（8+/12+ 复核）」或发行确认后的最终值，不写死 8+；上线使用平台/CADPA 标准适龄图标与文案；最短展示 3s 默认（U54）,JYKJ-68,B-01,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b01/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
+TC-UI-06,验收用例 v2.0.1,§H,N,信息标识三格（批准文号/网络游戏出版号/著作权登记号）标签齐全、值显示「待发行提供」且不伪造编号；健康忠告全文；适龄显示「待发行合规确认（8+/12+ 复核）」或发行确认后的最终值，不写死 8+；上线使用平台/CADPA 标准适龄图标与文案；最短展示 3s 默认（U54）,JYKJ-68,B-01,B-09;C-12,node:test + 抖音开发者工具/真机,tests/boot.test.mjs,evidence/b01/verification.md,部分覆盖,B-01 本地覆盖：三号标签齐全且值「待发行提供」不伪造编号、健康忠告全文、适龄「待发行合规确认（8+/12+ 复核）」不写死 8+、最短展示 3s 默认、无假百分比；真实发行编号/最终适龄等级/平台 CADPA 标准图标与抖音真机未验证
 TC-UI-07,验收用例 v2.0.1,§H,N,平台托管组件占位：调用抖音官方实名/防沉迷组件，不自绘身份表单、不采集证件信息；未成年人时段/时长/宵禁按平台实时规则触发，不写死时段；平台不可用/拒绝时展示占位与降级说明，不伪造通过结果,JYKJ-63,C-12,B-09,node:test + 抖音开发者工具/真机,,evidence/c12/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
-TC-WIN-01,验收用例 v2.0.1,§D,N,墙血比例相同直接判平，不加赛；不引入对墙伤害/成阵次数等次级判据,JYKJ-73,C-05,C-03;E-07,node:test,,evidence/c05/verification.md,待实现,
+TC-WIN-01,验收用例 v2.0.1,§D,N,墙血比例相同直接判平，不加赛；不引入对墙伤害/成阵次数等次级判据,JYKJ-73,C-05,C-03;E-07,node:test,tests/combat.test.mjs,evidence/c05/verification.md,已覆盖（本地单测）,C-05 末轮墙血比例相同判平、交叉相乘、无加赛无次级判据
 UI-AC-01,UI设计规格 v0.1,§12.1,UI,进入阵容页并标缺项，不直接开局,JYKJ-74,B-02,B-01;B-08;B-09,抖音开发者工具/真机,,evidence/b02/verification.md,待实现,状态: SCR-01/SCR01-M03
 UI-AC-02,UI设计规格 v0.1,§12.1,UI,显示上下镜像双方阵容；点「进入战斗」进入局内初始化，信息条完整,JYKJ-77,B-08,B-01;B-09,抖音开发者工具/真机,,evidence/b08/verification.md,待实现,涉及屏幕: SCR-04
 UI-AC-03,UI设计规格 v0.1,§12.1,UI,回主界面（对局页），阵容沿用,JYKJ-74,B-02,B-01;B-08;B-09,抖音开发者工具/真机,,evidence/b02/verification.md,待实现,状态: SCR-01/SCR01-M02
@@ -133,13 +133,13 @@ UI-AC-18,UI设计规格 v0.1,§12.3,UI,槽位 9→10 当轮可用,JYKJ-67,B-10,B
 UI-AC-19,UI设计规格 v0.1,§12.3,UI,提示下轮生效，不在当轮补,JYKJ-67,B-10,B-11;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,
 UI-AC-20,UI设计规格 v0.1,§12.3,UI,兵营 12 格（2 页）与锁定全部可点，不落手势区,JYKJ-67,B-10,B-11;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,
 UI-AC-21,UI设计规格 v0.1,§12.3,UI,页码两格常显且可点、焦点可见，滑动不触发购买,JYKJ-67,B-10,B-11;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,
-UI-AC-22,UI设计规格 v0.1,§12.4,UI,三卡 + 默认项角标 + 共用倒计时,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,状态: SCR-06/SCR06-T01
-UI-AC-23,UI设计规格 v0.1,§12.4,UI,暂选保留、计时未重置,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,"状态: SCR-06/SCR06-T02, SCR-06/SCR06-T06"
-UI-AC-24,UI设计规格 v0.1,§12.4,UI,自动确认暂选,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,状态: SCR-06/SCR06-T04
-UI-AC-25,UI设计规格 v0.1,§12.4,UI,自动应用默认项并提示,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,状态: SCR-06/SCR06-T05
-UI-AC-26,UI设计规格 v0.1,§12.4,UI,不可改选,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,状态: SCR-06/SCR06-T03
-UI-AC-27,UI设计规格 v0.1,§12.4,UI,展示替换而非累加,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,
-UI-AC-28,UI设计规格 v0.1,§12.4,UI,跳过并提示，不卡死,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,状态: SCR-06/SCR06-T07
+UI-AC-22,UI设计规格 v0.1,§12.4,UI,三卡 + 默认项角标 + 共用倒计时,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,状态: SCR-06/SCR06-T01；B-12 本地单测+状态帧覆盖 SCR-06 三卡/默认项角标/共用倒计时展示（tests/tech-ui.test.mjs、evidence/b12）；C-09 状态机计时与真机未验证
+UI-AC-23,UI设计规格 v0.1,§12.4,UI,暂选保留、计时未重置,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,"状态: SCR-06/SCR06-T02, SCR-06/SCR06-T06；B-12 本地单测覆盖暂选后关闭再打开保留暂选与共用倒计时不变；状态帧 SCR06-T02/T06；C-09 实机计时与真机未验证"
+UI-AC-24,UI设计规格 v0.1,§12.4,UI,自动确认暂选,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,状态: SCR-06/SCR06-T04；B-12 本地单测覆盖超时自动确认暂选并提示（调用 C-07 resolveTechDeadline）；C-09 时钟驱动与真机未验证
+UI-AC-25,UI设计规格 v0.1,§12.4,UI,自动应用默认项并提示,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,状态: SCR-06/SCR06-T05；B-12 本地单测+状态帧覆盖超时无暂选应用默认项并提示「已应用默认项」；C-09 时钟驱动与真机未验证
+UI-AC-26,UI设计规格 v0.1,§12.4,UI,不可改选,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,状态: SCR-06/SCR06-T03；B-12 本地单测覆盖已确认后其他卡禁用不可改选、重复确认不重复应用；真机未验证
+UI-AC-27,UI设计规格 v0.1,§12.4,UI,展示替换而非累加,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,B-12 本地单测+详情覆盖同族升阶显示替换旧档与差值（当前 T1 → T2 替换旧档）；复用 C-07 事务；真机未验证
+UI-AC-28,UI设计规格 v0.1,§12.4,UI,跳过并提示，不卡死,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,状态: SCR-06/SCR06-T07；B-12 本地单测+状态帧覆盖池不足 2 卡提示与空池跳过提示、不报错卡死；C-09 池耗尽实际流程与真机未验证
 UI-AC-29,UI设计规格 v0.1,§12.5,UI,20×30 六边格折峡回阵、己下敌上、上下墙 row 0–1/28–29、部署 2–4/25–27、战线 5–24 三战术带（无城门指示；首版无地形效果/拒马）,JYKJ-82,B-14,B-10;C-05;C-06,抖音开发者工具/真机,,evidence/b14/verification.md,待实现,
 UI-AC-30,UI设计规格 v0.1,§12.5,UI,首版不启用地形效果、不显示地形底纹/状态图标；仅保留后续版本定义,JYKJ-82,B-14,B-10;C-05;C-06,抖音开发者工具/真机,,evidence/b14/verification.md,阻塞（待确认）,首版无地形效果，仅保留后续版本定义；不纳入首版验收
 UI-AC-31,UI设计规格 v0.1,§12.5,UI,详情正确；血条显示；松开/关闭后隐藏,JYKJ-82,B-14,B-10;C-05;C-06,抖音开发者工具/真机,,evidence/b14/verification.md,待实现,
@@ -149,18 +149,18 @@ UI-AC-34,UI设计规格 v0.1,§12.5,UI,token 18px→LOD 13px、血条默认隐�
 UI-AC-35,UI设计规格 v0.1,§12.5,UI,展示判平/比例判胜，原因明确,JYKJ-82,B-14,B-10;C-05;C-06,抖音开发者工具/真机,,evidence/b14/verification.md,待实现,"状态: SCR-08/SCR08-B06, SCR-08/SCR08-B07"
 UI-AC-36,UI设计规格 v0.1,§12.6,UI,展示碎片/首胜/解锁,JYKJ-84,B-15,C-10;C-12,抖音开发者工具/真机,,evidence/b15/verification.md,待实现,状态: SCR-09/SCR09-S01
 UI-AC-37,UI设计规格 v0.1,§12.6,UI,不展示未获得碎片,JYKJ-84,B-15,C-10;C-12,抖音开发者工具/真机,,evidence/b15/verification.md,待实现,状态: SCR-09/SCR09-S02
-UI-AC-38,UI设计规格 v0.1,§12.6,UI,立即重排，跨局保留,JYKJ-69,B-05,C-10;C-12,抖音开发者工具/真机,,evidence/b05/verification.md,待实现,状态: SCR-10/SCR10-ST01
-UI-AC-39,UI设计规格 v0.1,§12.6,UI,倒计时继续,JYKJ-69,B-05,C-10;C-12,抖音开发者工具/真机,,evidence/b05/verification.md,待实现,状态: SCR-10/SCR10-ST02
+UI-AC-38,UI设计规格 v0.1,§12.6,UI,立即重排，跨局保留,JYKJ-69,B-05,C-10;C-12,抖音开发者工具/真机,,evidence/b05/verification.md,部分覆盖,状态: SCR-10/SCR10-ST01；B-05 本地单测+状态帧覆盖 SCR-10 设置项即时生效/跨局持久化/恢复默认只重置偏好/88 热区（tests/settings.test.mjs、evidence/b05）；B-02 主界面与局内入口接线、抖音真机未验证
+UI-AC-39,UI设计规格 v0.1,§12.6,UI,倒计时继续,JYKJ-69,B-05,C-10;C-12,抖音开发者工具/真机,,evidence/b05/verification.md,部分覆盖,状态: SCR-10/SCR10-ST02；B-05 本地单测覆盖局内打开设置不暂停倒计时（state.countdownPaused=false 且调用方倒计时继续）；C-09 真实回合计时与抖音真机未验证
 UI-AC-40,UI设计规格 v0.1,§12.6,UI,掉局不掉碎片不清养成,JYKJ-84,B-15,C-10;C-12,抖音开发者工具/真机,,evidence/b15/verification.md,待实现,状态: SCR-09/SCR09-S03
 UI-AC-41,UI设计规格 v0.1,§12.6,UI,**6 步**顺序正确（征兵推进→招农产粮→拼名召将→配齐编制→成阵→攻墙）；1–4 步无敌军、第 5 步成阵后生成教学敌军；不限时,JYKJ-83,B-16,C-10;C-12,抖音开发者工具/真机,,evidence/b16/verification.md,待实现,
 UI-AC-42,UI设计规格 v0.1,§12.6,UI,恢复回合/锁定,JYKJ-66,B-17,C-10;C-12,抖音开发者工具/真机,,evidence/b17/verification.md,阻塞（待确认）,B-17 保留页，首版无联网/重连入口，不纳入首版验收
 UI-AC-43,UI设计规格 v0.1,§12.6,UI,说明不可补做,JYKJ-84,B-15,C-10;C-12,抖音开发者工具/真机,,evidence/b15/verification.md,阻塞（待确认）,B-17 保留页，首版无联网/重连入口，不纳入首版验收
 UI-AC-44,UI设计规格 v0.1,§12.6,UI,下轮生效，不追溯,JYKJ-66,B-17,C-10;C-12,抖音开发者工具/真机,,evidence/b17/verification.md,阻塞（待确认）,B-17 保留页，首版无联网/重连入口，不纳入首版验收
 UI-AC-45,UI设计规格 v0.1,§12.6,UI,不重复扣费,JYKJ-71,B-11,C-10;C-12,抖音开发者工具/真机,,evidence/b11/verification.md,待实现,
-UI-AC-46,UI设计规格 v0.1,§12.1,UI,显示脱敏错误 + 重试/返回；不覆盖旧存档,JYKJ-68,B-01,B-08;B-09,抖音开发者工具/真机,,evidence/b01/verification.md,待实现,"状态: SCR-00/SCR00-LD01, SCR-00/SCR00-LD02, SCR-00/SCR00-LD03"
+UI-AC-46,UI设计规格 v0.1,§12.1,UI,显示脱敏错误 + 重试/返回；不覆盖旧存档,JYKJ-68,B-01,B-08;B-09,抖音开发者工具/真机,,evidence/b01/verification.md,部分覆盖,"状态: SCR-00/SCR00-LD01, SCR-00/SCR00-LD02, SCR-00/SCR00-LD03；B-01 本地单测+状态帧覆盖 LD01/LD02/LD03 错误原因主位/错误码辅助/重试返回/版本不兼容不覆盖旧存档；抖音真机与真实平台环境未验证"
 UI-AC-47,UI设计规格 v0.1,§12.1,UI,模态可见，含「掉局不掉碎片、不清养成」；默认焦点在继续,JYKJ-60,B-09,B-01;B-08,抖音开发者工具/真机,,evidence/b09/verification.md,待实现,状态: SCR-13/SCR13-E01
 UI-AC-48,UI设计规格 v0.1,§12.5,UI,详情正确、血条临时显示；浮层可关闭且不挡城墙/倒计时,JYKJ-82,B-14,B-10;C-05;C-06,抖音开发者工具/真机,,evidence/b14/verification.md,待实现,"状态: SCR-08/SCR08-B01, OVL-02/OVL02-U01"
-UI-AC-49,UI设计规格 v0.1,§12.4,UI,显示方向/等级/效果/目标；点空白或关闭收起,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,状态: OVL-05/OVL05-TD01
+UI-AC-49,UI设计规格 v0.1,§12.4,UI,显示方向/等级/效果/目标；点空白或关闭收起,JYKJ-72,B-12,C-07;C-09,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,状态: OVL-05/OVL05-TD01；B-12 本地单测+状态帧覆盖 OVL-05 方向/等级/效果/目标/档位变化/叠加/时长/生效；×(88)/点空白收起；真机未验证
 UI-AC-50,UI设计规格 v0.1,§12.6,UI,危险确认模态样式一致；默认焦点在取消/继续,JYKJ-60,B-09,C-10;C-12,抖音开发者工具/真机,,evidence/b09/verification.md,待实现,涉及屏幕: OVL-04
 UI-AC-51,UI设计规格 v0.1,§12.6,UI,显示「奖励含随机加成」小字；不显示概率与权重,JYKJ-84,B-15,C-10;C-12,抖音开发者工具/真机,,evidence/b15/verification.md,待实现,
 UI-AC-52,UI设计规格 v0.1,§12.1,UI,进入对局匹配页（沿用当前模式与阵容），不直接跳初始化；不再要求一次规则确认,JYKJ-77,B-08,B-01;B-09,抖音开发者工具/真机,,evidence/b08/verification.md,待实现,
@@ -179,11 +179,11 @@ UI-AC-64,UI设计规格 v0.1,§12.7,UI,无补间/粒子/脉冲；阶段与倒计
 UI-AC-65,UI设计规格 v0.1,§12.7,UI,可点组件 **≥88×88 设计像素（44pt）**；图标视觉 48、热区外扩；相邻热区不重叠,JYKJ-55,B-00,,抖音开发者工具/真机,,evidence/b00/verification.md,待实现,
 UI-AC-66,UI设计规格 v0.1,§12.7,UI,页码胶囊、科技详情、单位查看均可用按钮完成,JYKJ-55,B-00,,抖音开发者工具/真机,,evidence/b00/verification.md,待实现,
 UI-AC-67,UI设计规格 v0.1,§12.7,UI,200ms 去重与「处理中」；横滑后 200ms 不触发资源操作,JYKJ-55,B-00,,抖音开发者工具/真机,,evidence/b00/verification.md,待实现,
-UI-AC-68,UI设计规格 v0.1,§12.7,UI,默认关；开启 +5s（规则变更待拍板，未批准不实现）,JYKJ-69,B-05,B-00;B-14;E-09,抖音开发者工具/真机,,evidence/b05/verification.md,阻塞（待确认）,状态: SCR-10/SCR10-ST03；U17 默认不做；未获游戏设计师/决策人批准前不实现 +5s
+UI-AC-68,UI设计规格 v0.1,§12.7,UI,默认关；开启 +5s（规则变更待拍板，未批准不实现）,JYKJ-69,B-05,B-00;B-14;E-09,抖音开发者工具/真机,,evidence/b05/verification.md,阻塞（待确认）,状态: SCR-10/SCR10-ST03；U17 默认不做；未获游戏设计师/决策人批准前不实现 +5s；B-05 仅在帮助与提示以非控件说明展示待确认口径，不提供开关
 UI-AC-69,UI设计规格 v0.1,§12.7,UI,>5/≤5/0/教学分别播报正确文案,JYKJ-67,B-10,,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,状态: SCR-05/SCR05-P15
 UI-AC-70,UI设计规格 v0.1,§12.7,UI,焦点卡放大 1.06、页码常显、滑动不购买,JYKJ-67,B-10,,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,
 UI-AC-71,UI设计规格 v0.1,§12.7,UI,页码胶囊 ‹ › 与横滑都可翻页且页码同步；翻页不清空另一页；不遮挡倒计时与锁定,JYKJ-67,B-10,,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,
-UI-AC-72,UI设计规格 v0.1,§12.7,UI,点卡展开；关闭≠确认/放弃；计时不重置,JYKJ-72,B-12,,抖音开发者工具/真机,,evidence/b12/verification.md,待实现,
+UI-AC-72,UI设计规格 v0.1,§12.7,UI,点卡展开；关闭≠确认/放弃；计时不重置,JYKJ-72,B-12,,抖音开发者工具/真机,,evidence/b12/verification.md,部分覆盖,B-12 本地单测+状态帧覆盖点详情按钮/长按展开、关闭≠确认/放弃、计时不重置；OVL-05 详情内确认该卡；真机未验证
 UI-AC-73,UI设计规格 v0.1,§12.7,UI,低端机 ≤3s 至可交互（目标；待实测）,JYKJ-85,E-09,,抖音开发者工具/真机,,evidence/e09/verification.md,待实现,
 UI-AC-74,UI设计规格 v0.1,§12.7,UI,P50 ≥50FPS、P95 ≤33ms（100 token 场景）,JYKJ-85,E-09,,抖音开发者工具/真机,,evidence/e09/verification.md,待实现,
 UI-AC-75,UI设计规格 v0.1,§12.7,UI,峰值 ≤150MB；连续 10 局后回落,JYKJ-85,E-09,,抖音开发者工具/真机,,evidence/e09/verification.md,待实现,
@@ -205,7 +205,7 @@ UI-AC-90,UI设计规格 v0.1,§12.7,UI,人机可进 SCR-04；玩家半区置灰 
 UI-AC-91,UI设计规格 v0.1,§12.7,UI,显示「即将开放」+ 返回；不显示未定奖励；不再写「功能暂未实现」,JYKJ-59,B-07,,抖音开发者工具/真机,,evidence/b07/verification.md,待实现,状态: SCR-15/SCR15-AC01
 UI-AC-92,UI设计规格 v0.1,§12.7,UI,显示「即将开放」；不可购买；不显示未定价格/概率；不再写「功能暂未实现」,JYKJ-59,B-07,,抖音开发者工具/真机,,evidence/b07/verification.md,待实现,状态: SCR-16/SCR16-SH01
 UI-AC-93,UI设计规格 v0.1,§12.7,UI,显示「即将开放」；不可开通；不再写「功能暂未实现」,JYKJ-59,B-07,,抖音开发者工具/真机,,evidence/b07/verification.md,待实现,状态: SCR-17/SCR17-MC01
-UI-AC-94,UI设计规格 v0.1,§12.7,UI,头像打开→OVL-06；昵称/等级/战绩/隐私占位；关闭不挡关键按钮,JYKJ-70,B-06,,抖音开发者工具/真机,,evidence/b06/verification.md,待实现,状态: OVL-06/OVL06-PR01
+UI-AC-94,UI设计规格 v0.1,§12.7,UI,头像打开→OVL-06；昵称/等级/战绩/隐私占位；关闭不挡关键按钮,JYKJ-70,B-06,,抖音开发者工具/真机,,evidence/b06/verification.md,部分覆盖,状态: OVL-06/OVL06-PR01；B-06 本地单测+状态帧覆盖 OVL-06 已授权/未授权/无存档/改名成功失败与 88 热区；tests/profile.test.mjs；B-02 主界面头像入口、平台输入法与真机未验证
 UI-AC-95,UI设计规格 v0.1,§12.7,UI,显示「天梯未开放」，点击给原因条；不显示 0 分/假段位,JYKJ-74,B-02,,抖音开发者工具/真机,,evidence/b02/verification.md,待实现,状态: SCR-01/SCR01-M04
 UI-AC-96,UI设计规格 v0.1,§12.7,UI,手机画框内只有玩家界面；状态对照、评审备注在画框外,JYKJ-45,D-01,,抖音开发者工具/真机,,evidence/d01/verification.md,待实现,
 UI-AC-97,UI设计规格 v0.1,§12.7,UI,兵营默认/自动合成/出战离槽/长按换字/征兵入槽/缺金/粮不足/第 2 页/已选科技（只读）各自独立帧；OVL-07a/b/c 三阵法；等待/公开、常规/高密度、重连三态（标首版不可达）；15/16/17 各一帧未实现,JYKJ-45,D-01,B-04,抖音开发者工具/真机,,evidence/d01/verification.md,待实现,涉及屏幕: OVL-07
@@ -242,4 +242,4 @@ UI-AC-127,UI设计规格 v0.1,§12.7,UI,顶栏「教学 N/6 · 强制」；步�
 UI-AC-128,UI设计规格 v0.1,§12.7,UI,"三阵法六边格按 v2.0 §6.1 axial 偏移（青龙：刀盾/关羽/刀盾 + 弓兵；蛇矛：长枪/张飞/长枪；八卦：长枪在前、刀盾/诸葛亮/刀盾、弓兵×2 在后）；敌方镜像 (dq,dr)→(−dq,−dr)；半径 3 hex；不显示示意/XXX/待定",JYKJ-64,B-04,,抖音开发者工具/真机,,evidence/b04/verification.md,待实现,涉及屏幕: OVL-07
 UI-AC-129,UI设计规格 v0.1,§12.7,UI,图鉴保留武将/装备两 tab、三态与碎片进度；v2.0 §7/§8 文档已由 D-04 回写为「武将+装备」，UI 以本规格 §5.4 为准,JYKJ-65,B-03,,抖音开发者工具/真机,,evidence/b03/verification.md,待实现,
 UI-AC-130,UI设计规格 v0.1,§12.7,UI,平台托管组件占位卡完整（标题/说明「调用平台组件，本稿略」/返回）；不自绘身份表单、不采集证件；不写死时段；平台不可用/拒绝时显示降级说明、不伪造通过结果,JYKJ-63,C-12,,抖音开发者工具/真机,,evidence/c12/verification.md,待实现,状态: SCR-18/SCR18-P01
-UI-AC-131,UI设计规格 v0.1,§12.7,UI,信息标识三格标签齐全、值「待发行提供」且不伪造编号；适龄不写死 8+（待发行合规确认 8+/12+ 复核）；上线使用平台/CADPA 标准适龄图标与文案；健康忠告全文；最短展示 3s 默认,JYKJ-68,B-01,,抖音开发者工具/真机,,evidence/b01/verification.md,待实现,涉及屏幕: SCR-00
+UI-AC-131,UI设计规格 v0.1,§12.7,UI,信息标识三格标签齐全、值「待发行提供」且不伪造编号；适龄不写死 8+（待发行合规确认 8+/12+ 复核）；上线使用平台/CADPA 标准适龄图标与文案；健康忠告全文；最短展示 3s 默认,JYKJ-68,B-01,,抖音开发者工具/真机,,evidence/b01/verification.md,部分覆盖,涉及屏幕: SCR-00；B-01 本地单测+状态帧覆盖三号信息「待发行提供」、适龄占位不写死 8+、健康忠告全文、最短 3s 默认；实际编号/最终适龄等级/平台 CADPA 标准图标待发行合规提供，真机未验证

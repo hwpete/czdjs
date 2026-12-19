@@ -144,6 +144,7 @@ export interface PlatformLifecycleApi {
   ): PlatformResult<PlatformSubscription>;
   onHide(listener: () => void): PlatformResult<PlatformSubscription>;
   onBack(listener: () => void): PlatformResult<PlatformSubscription>;
+  exitMiniProgram(): PlatformResult<void>;
 }
 
 export interface PlatformUserProfile {

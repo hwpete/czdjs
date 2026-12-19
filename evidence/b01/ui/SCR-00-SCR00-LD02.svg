@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
+<text x="375" y="540" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">加载失败</text>
+<text x="375" y="581" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">资源校验未通过，可重试或返回</text>
+<text x="375" y="642" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">错误码 E-102</text>
+<rect x="116.5" y="696" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="112.5" y="700" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="116.5" cy="700" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="128.5" y="696" width="493" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="621.5" y="696" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="621.5" y="700" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="633.5" cy="700" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="112.5" y="712" width="16" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="128.5" y="712" width="493" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="621.5" y="712" width="16" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="116.5" y="776" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="112.5" y="776" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="116.5" cy="788" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="128.5" y="776" width="493" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="621.5" y="776" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="621.5" y="776" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="633.5" cy="788" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="116.5" y="696" width="517" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="116.5" y="790" width="517" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="112.5" y="700" width="2" height="88" fill="#8F463B" fill-opacity="1"/>
+<rect x="635.5" y="700" width="2" height="88" fill="#8F463B" fill-opacity="1"/>
+<path d="M 113.5 700 A 3 3 0 0 1 116.5 697" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<path d="M 633.5 697 A 3 3 0 0 1 636.5 700" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<path d="M 636.5 788 A 3 3 0 0 1 633.5 791" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<path d="M 116.5 791 A 3 3 0 0 1 113.5 788" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="744" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">重试</text>
+<rect x="116.5" y="812" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112.5" y="816" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="116.5" cy="816" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128.5" y="812" width="493" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="621.5" y="812" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="621.5" y="816" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="633.5" cy="816" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112.5" y="828" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128.5" y="828" width="493" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="621.5" y="828" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="116.5" y="884" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="112.5" y="884" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="116.5" cy="896" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="128.5" y="884" width="493" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="621.5" y="884" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="621.5" y="884" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="633.5" cy="896" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="116.5" y="812" width="517" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="116.5" y="898" width="517" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="112.5" y="816" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="635.5" y="816" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 113.5 816 A 3 3 0 0 1 116.5 813" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 633.5 813 A 3 3 0 0 1 636.5 816" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 636.5 896 A 3 3 0 0 1 633.5 899" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 116.5 899 A 3 3 0 0 1 113.5 896" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="856" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">返回</text>
+</svg>

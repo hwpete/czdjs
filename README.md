@@ -79,7 +79,7 @@ npm.cmd run package:check
 ## B-07 未开放占位页（SCR-15/16/17）
 
 - `src/view/pages/coming-soon.ts` 提供活动/商城/月卡三入口共用「即将开放」空态模板（标题栏返回 + 页面名 + 角标、图标 64、标题、说明、返回按钮）及 `openComingSoon(app, kind)`；文案按 D-04 统一「即将开放」，不摆假商品/价格/未定权益，不接购买/支付/奖励/掉落。
-- `src/view/pages/coming-soon-demo.ts` 提供三入口 → 空态页 → 标题栏返回/返回按钮/系统返回的演示根页，`__comingSoonApp__`/`__gameAutomation__` 暴露状态；`src/main.ts` 自 B-09 起改启动退出/确认预览（B-09 临时入口，B-02 接入时替换），该演示仍通过 `bootComingSoonDemoApp` 保留，B-02 直接复用 `openComingSoon`。
+- `src/view/pages/coming-soon-demo.ts` 提供三入口 → 空态页 → 标题栏返回/返回按钮/系统返回的演示根页，`__comingSoonApp__`/`__gameAutomation__` 暴露状态；`src/main.ts` 自 B-09 起曾改启动退出/确认预览，阶段 6 B-01 起改为启动 SCR-00 启动加载页；该演示仍通过 `bootComingSoonDemoApp` 保留，B-02 直接复用 `openComingSoon`。
 - `tests/coming-soon.test.mjs` 覆盖三屏文案、布局/安全区/大字偏好、渲染文本、命中区、三入口跳转与三种返回路径、模块解耦；接口说明见 `src/view/pages/README.md`，本地渲染证据见 `evidence/b07/verification.md` 与 `evidence/b07/ui/`。真机/抖音开发者工具画面未验证，由 E-09 承接。
 
 ## B-03 图鉴装备页（SCR-03a/03b）
@@ -117,7 +117,7 @@ npm.cmd run package:check
 
 - `src/view/pages/confirm.ts` 提供可复用确认弹窗与 AI 局退出说明：SCR-13 `SCR13-E01`（「退出本局？」+「无奖励、不计战绩、掉局不掉碎片、不清养成；本轮操作不再结算」+「继续对局 / 退出并结算」，默认焦点在继续、危险描边、遮罩内实时倒计时胶囊）与 OVL-04 场景预置（`quit-game` 退出游戏、`cancel-match` 取消匹配、`restore-defaults` 恢复默认设置、`clear-save` 清除存档）及自定义 `createConfirmScene`。
 - 对外入口：`openConfirmScene(app, theme, sceneOrId, options)`、`openExitConfirm`（SCR-13，`remainingSeconds` 由调用方实时提供，打开弹层不暂停页面/倒计时）、`openQuitGameConfirm`、`openRestoreDefaultsConfirm`、`openClearSaveConfirm`；确认/取消/遮罩/系统返回均单次结算并关闭，`dismissible=false` 时遮罩/返回无效。仅回调，不实现退出、清档、恢复默认或离局结算业务状态。
-- **临时预览入口（回应“为什么还是未开放入口演示”）**：此前 `src/main.ts` 仍启动 B-07 `bootComingSoonDemoApp`，而 B-02 首页在阶段 7 尚未开始，所以抖音开发者工具只能看到旧演示页；现新增 `src/view/pages/confirm-demo.ts`（`bootConfirmDemoApp`/`createConfirmDemoApp`）并在 `src/main.ts` 启动：根页显示「B-09 退出/确认预览」+ 实时 15s 倒计时 + 5 个场景按钮（SCR-13 退出本局、OVL-04 退出游戏/取消匹配/恢复默认/清除存档），点按即打开对应弹层并展示结果，`__confirmDemoApp__` 暴露状态；B-02 落地时替换。
+- **临时预览入口（回应“为什么还是未开放入口演示”）**：阶段 5 时 `src/main.ts` 仍启动 B-07 `bootComingSoonDemoApp`，而 B-02 首页在阶段 7 尚未开始，所以新增 `src/view/pages/confirm-demo.ts`（`bootConfirmDemoApp`/`createConfirmDemoApp`）供抖音开发者工具验收 SCR-13/OVL-04；阶段 6 起 `src/main.ts` 已改启动 B-01 SCR-00 启动加载页，预览演示保留供回归/自动化，B-02 落地时替换成功路由目标。
 - `tests/confirm.test.mjs`（9 项）覆盖场景文案与焦点规则、布局/安全区/大字偏好/按钮 ≥88、渲染与倒计时、交互单次结算、倒计时继续与 AppShell 复用、模块静态边界、预览入口启动与交互；本地渲染证据见 `evidence/b09/verification.md` 与 `evidence/b09/ui/`。抖音开发者工具/真机画面与业务状态接入由 B-02/B-05/C-09/C-10/E-09 承接。
 
 ## C-07 科技系统
@@ -125,6 +125,12 @@ npm.cmd run package:check
 - `src/core/tech/index.ts` 提供冻结配置驱动的 11 族 33 行科技配置读取与校验、第 3/6/9 轮三选一（1 通用 + 2 个不同非通用族，默认项为通用族）、暂选/预览/确认/关闭、提前锁定与超时默认原子提交、同族升阶替换、即时资源/名额/护盾/减伤效果、双方独立科技随机流与回放快照；接口与下游衔接见 `src/core/tech/README.md`。
 - `tests/tech.test.mjs`（18 项）覆盖配置校验、三选一与默认、暂选/关闭/确认、锁定/超时默认、升阶替换与净差、扩容/屯田位/产量/军费、城墙减伤与瓮城护盾、满阶移出池与随机流隔离；`npm.cmd test` 231/231 通过，`config:check`、`build:douyin`、`package:check` 通过。
 - 验证记录见 `evidence/c07/verification.md`。B-12 界面、C-09 状态机与 C-05 战斗伤害接入，以及抖音开发者工具/真机验证尚未执行。
+
+## C-05 战斗模拟
+
+- `src/core/combat/` 提供冻结配置驱动的确定性战斗模拟：同 tick 快照事件序（入场→行军→接敌/攻击快照→汇总扣血→阵亡释放→攻墙→胜负检查）、`order_key=(confirm_seq,unit_id)` 跨方稳定排序、目标优先级 `nearest_front_low_hp`、六边射程/攻墙 1 hex/远程不越兵攻墙、整数伤害公式、城墙/护盾（复用 C-07 `applyTechWallDamage`）、每 tick 每方由唯一内入场格放行 1 单位与武将部署区生成、农夫不可选中/不占格、无拒马分支、130 tick 先结算再判定、双墙同破判平、末轮墙血比例交叉相乘判平；公共入口 `createCombatConfig` / `CombatEngine` / `simulateBattle` / `combatDigest`，接口与下游衔接见 `src/core/combat/README.md`。
+- C-03 复用：`MovementEngine` 新增 `removeUnits()` 供阵亡当 tick 释放占用；战斗内使用 `MovementEngine` 处理入场/行军/占位与 `yielded` 标记。C-06 阵法、C-08 AI、C-09 状态机与 C-11 回放整合尚未接入。
+- 验证：`node --test tests/combat.test.mjs` 15 项（覆盖 TC-CBT/TC-ORD/TC-SHLD/TC-TGT/TC-WIN）、`typecheck`、`npm.cmd test` 通过；证据见 `evidence/c05/verification.md`。抖音真机表现由 B-14/E-09 承接，未验证。
 
 ## 产物边界
 

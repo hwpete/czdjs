@@ -1,0 +1,118 @@
+{
+  "module": "B-12 科技三选一（SCR-06）+ 已选科技只读（SCR-05i）+ 科技详情（OVL-05）",
+  "generatedAt": "2026-12-19T11:17:12.703Z",
+  "frames": 12,
+  "passed": 12,
+  "failed": 0,
+  "errors": [],
+  "framesDetail": [
+    {
+      "file": "SCR-06-SCR06-T01.svg",
+      "png": "SCR-06-SCR06-T01.png",
+      "title": "科技三选一：未选（三卡 + 默认角标 + 共用倒计时）",
+      "caseId": "UI-AC-22;SCR06-T01",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T02.svg",
+      "png": "SCR-06-SCR06-T02.png",
+      "title": "科技三选一：暂选（朱红描边 +「暂选」，仅预览）",
+      "caseId": "UI-AC-23;SCR06-T02",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T03.svg",
+      "png": "SCR-06-SCR06-T03.png",
+      "title": "科技三选一：已确认（锁定不可改选）",
+      "caseId": "UI-AC-26;SCR06-T03",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T04.svg",
+      "png": "SCR-06-SCR06-T04.png",
+      "title": "科技三选一：超时·有暂选（自动确认暂选）",
+      "caseId": "UI-AC-24;SCR06-T04",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T05.svg",
+      "png": "SCR-06-SCR06-T05.png",
+      "title": "科技三选一：超时·无暂选（应用默认项并提示）",
+      "caseId": "UI-AC-25;SCR06-T05",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T06.svg",
+      "png": "SCR-06-SCR06-T06.png",
+      "title": "科技三选一：关闭面板（不确认、不重置计时，返回备战背景）",
+      "caseId": "UI-AC-23;SCR06-T06",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T07-short.svg",
+      "png": "SCR-06-SCR06-T07-short.png",
+      "title": "科技三选一：池不足（2 张可选，提示「本轮可选科技不足」）",
+      "caseId": "UI-AC-28;SCR06-T07",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-06-SCR06-T07-empty.svg",
+      "png": "SCR-06-SCR06-T07-empty.png",
+      "title": "科技三选一：空池（跳过科技并记录）",
+      "caseId": "UI-AC-28;SCR06-T07",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "OVL-05-OVL05-TD01.svg",
+      "png": "OVL-05-OVL05-TD01.png",
+      "title": "科技卡详情（OVL-05）：强弩 T2（当前 T1 → 升阶替换）",
+      "caseId": "UI-AC-49;UI-AC-72;OVL05-TD01",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "OVL-05-OVL05-TD01-default.svg",
+      "png": "OVL-05-OVL05-TD01-default.png",
+      "title": "科技卡详情（OVL-05）：默认项「扩军」+ 默认采用说明",
+      "caseId": "UI-AC-49;UI-AC-72;OVL05-TD01",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-05i-SCR05I-V01.svg",
+      "png": "SCR-05i-SCR05I-V01.png",
+      "title": "已选科技只读（SCR-05i）：已生效 2 项",
+      "caseId": "SCR05I-V01",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    },
+    {
+      "file": "SCR-05i-SCR05I-V02.svg",
+      "png": "SCR-05i-SCR05I-V02.png",
+      "title": "已选科技只读（SCR-05i）：空态「暂无已生效科技」",
+      "caseId": "SCR05I-V02",
+      "pass": true,
+      "missing": [],
+      "forbidden": []
+    }
+  ]
+}

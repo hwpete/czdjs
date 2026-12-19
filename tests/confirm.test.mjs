@@ -867,7 +867,10 @@ test("B-09 preview entry boots SCR-13/OVL-04 scenarios and keeps countdown runni
   booted.dispose();
 
   const main = await readFile(path.join(ROOT, "src/main.ts"), "utf8");
-  assert.ok(main.includes("bootConfirmDemoApp"));
+  assert.ok(main.includes("createBootPage"));
+  assert.ok(main.includes("runBootLoad"));
+  assert.equal(main.includes("bootConfirmDemoApp"), false);
   assert.equal(main.includes("bootComingSoonDemoApp"), false);
+  assert.equal(main.includes("createConfirmDemoApp"), false);
   assert.equal(/reconnect|SCR-12/i.test(main), false);
 });

@@ -1,0 +1,105 @@
+{
+  "file": "B11-R03",
+  "title": "缺金币：征兵/换字禁用写差额，已集成武将仍可单击出战",
+  "caseId": "TC-BAR-08;UI-AC-12;UI-AC-118",
+  "expected": "金 2 红显「还差 2 金」，征兵按钮禁用「征兵 · 还差 2 金」，原因条提示金币不足。",
+  "checks": [
+    "2",
+    "还差 2 金",
+    "征兵 · 还差 2 金",
+    "金币不足，还差 2 金"
+  ],
+  "missing": [],
+  "state": {
+    "stateId": "SCR05-P02",
+    "gold": 2,
+    "foodUsed": 0,
+    "foodCap": 24,
+    "locked": "none",
+    "selectedSlot": null,
+    "notice": {
+      "tone": "failure",
+      "text": "金币不足，还差 2 金"
+    },
+    "history": [
+      {
+        "sequence": 1,
+        "action": "recruit",
+        "ok": false,
+        "code": "NOT_ENOUGH_GOLD",
+        "slotIndex": null,
+        "goldBefore": 2,
+        "goldAfter": 2,
+        "at": 0,
+        "notice": {
+          "tone": "failure",
+          "text": "金币不足，还差 2 金"
+        }
+      }
+    ]
+  },
+  "scene": {
+    "stateId": "SCR05-P02",
+    "round": 1,
+    "roundsTotal": 10,
+    "phaseLabel": "备战",
+    "countdownSeconds": 15,
+    "gold": 2,
+    "foodUsed": 0,
+    "foodCap": 24,
+    "foodShort": false,
+    "goldShort": true,
+    "pendingEntry": 0,
+    "enemyWall": {
+      "hp": 5000,
+      "maxHp": 5000
+    },
+    "allyWall": {
+      "hp": 5000,
+      "maxHp": 5000
+    },
+    "farmSlots": [
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      },
+      {
+        "state": "empty"
+      }
+    ],
+    "barracks": [
+      null,
+      {
+        "kind": "general",
+        "state": "ready",
+        "glyph": "关羽",
+        "stateText": "可出战"
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "pageIndex": 0,
+    "selectedSlot": null,
+    "notice": {
+      "tone": "failure",
+      "text": "金币不足，还差 2 金"
+    },
+    "lockState": "none",
+    "tokens": [],
+    "recruitCost": 4,
+    "swapCost": 4
+  }
+}

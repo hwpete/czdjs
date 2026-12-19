@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "SCR-10-lobby-default",
+      "title": "SCR-10 设置 · 局外默认（顶部）",
+      "bytes": 18252,
+      "stateId": "SCR10-ST01",
+      "values": {
+        "music": true,
+        "sfx": true,
+        "vibration": true,
+        "reduced_effects": false,
+        "large_text": false,
+        "high_contrast": false
+      }
+    },
+    {
+      "file": "SCR-10-lobby-toggled-accessible",
+      "title": "SCR-10 设置 · 大字/高对比/简化动效开启",
+      "bytes": 17087,
+      "stateId": "SCR10-ST01",
+      "values": {
+        "music": false,
+        "sfx": false,
+        "vibration": false,
+        "reduced_effects": true,
+        "large_text": true,
+        "high_contrast": true
+      }
+    },
+    {
+      "file": "SCR-10-help-entry-rows",
+      "title": "SCR-10 设置 · 帮助与提示（联系客服/协议隐私）",
+      "bytes": 15812,
+      "stateId": "SCR10-ST01",
+      "values": {
+        "music": true,
+        "sfx": true,
+        "vibration": true,
+        "reduced_effects": false,
+        "large_text": false,
+        "high_contrast": false
+      }
+    },
+    {
+      "file": "SCR-10-restore-defaults-confirm",
+      "title": "SCR-10 设置 · 恢复默认二次确认",
+      "bytes": 22335,
+      "stateId": "SCR10-ST01",
+      "values": {
+        "music": false,
+        "sfx": true,
+        "vibration": true,
+        "reduced_effects": false,
+        "large_text": true,
+        "high_contrast": false
+      }
+    },
+    {
+      "file": "SCR-10-in-game",
+      "title": "SCR-10 设置 · 局内打开（不暂停倒计时）",
+      "bytes": 18252,
+      "stateId": "SCR10-ST02",
+      "values": {
+        "music": true,
+        "sfx": true,
+        "vibration": true,
+        "reduced_effects": false,
+        "large_text": false,
+        "high_contrast": false
+      }
+    },
+    {
+      "file": "SCR-10-scrolled-bottom",
+      "title": "SCR-10 设置 · 底部（恢复默认/版本/反馈/个人信息/音频脚注）",
+      "bytes": 15812,
+      "stateId": "SCR10-ST01",
+      "values": {
+        "music": true,
+        "sfx": true,
+        "vibration": true,
+        "reduced_effects": false,
+        "large_text": false,
+        "high_contrast": false
+      }
+    }
+  ]
+}

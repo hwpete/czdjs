@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "SCR-00-SCR00-LD01",
+      "title": "SCR-00 启动/加载 · 加载中（最短 3s，无假百分比）",
+      "stateId": "SCR00-LD01",
+      "phase": "loading",
+      "route": null,
+      "bytes": 12303
+    },
+    {
+      "file": "SCR-00-SCR00-LD05",
+      "title": "SCR-00 启动/加载 · 首启首局路由（加载完成 300ms 后自动进入）",
+      "stateId": "SCR00-LD05",
+      "phase": "routing",
+      "route": "SCR-11",
+      "bytes": 12313
+    },
+    {
+      "file": "SCR-00-SCR00-LD02",
+      "title": "SCR-00 启动/加载 · 加载失败",
+      "stateId": "SCR00-LD02",
+      "phase": "failure",
+      "route": null,
+      "bytes": 5347
+    },
+    {
+      "file": "SCR-00-SCR00-LD03",
+      "title": "SCR-00 启动/加载 · 版本不兼容",
+      "stateId": "SCR00-LD03",
+      "phase": "version_incompatible",
+      "route": null,
+      "bytes": 5576
+    }
+  ]
+}
