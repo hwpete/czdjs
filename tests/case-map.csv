@@ -47,8 +47,8 @@ TC-FORM-10,验收用例 v2.0.1,§E,E,武将距墙/边界不足 2 hex 导致槽�
 TC-MAP-01,验收用例 v2.0.1,§A,N,固定「折峡回阵 v0.1」20×30 pointy-top odd-r；上下城墙各 2 行、部署各 3 行、战线 20 行；600 逻辑格,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
 TC-MAP-02,验收用例 v2.0.1,§A,N,"80 个镜像岩岸格（mountain）不可通行，中心旋转 `(19-col,29-row)` 成对",JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
 TC-MAP-03,验收用例 v2.0.1,§A,E,首版地形系数恒为 1；无河滩/丘陵效果、无拒马生成；资料页标注「首版无地形效果」,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
-TC-MAP-04,验收用例 v2.0.1,§A,N,"`q=col-floor(row/2), r=row`；距离 `max(abs(dq),abs(dr),abs(dq+dr))`",JYKJ-54,C-01,C-02;D-02,node:test,,evidence/c01/verification.md,待实现,
-TC-MAP-05,验收用例 v2.0.1,§A,N,`hex_size=18`、中心距 31.177px（定点 31177）、行距 27px；token 18px 落在 hex 内；网格逻辑宽 628×819，奇数行末格可右伸半格，由地图缩放处理且不影响坐标/射程,JYKJ-54,C-01,C-02;D-02,node:test,,evidence/c01/verification.md,待实现,
+TC-MAP-04,验收用例 v2.0.1,§A,N,"`q=col-floor(row/2), r=row`；距离 `max(abs(dq),abs(dr),abs(dq+dr))`",JYKJ-54,C-01,C-02;D-02,node:test,tests/hex.test.mjs,evidence/c01/verification.md,已覆盖（本地单测）,C-01 odd-r/axial 与 hex 距离纯函数；全 600 格与距离公式单测；地图加载/连通性由 C-02 承接
+TC-MAP-05,验收用例 v2.0.1,§A,N,`hex_size=18`、中心距 31.177px（定点 31177）、行距 27px；token 18px 落在 hex 内；网格逻辑宽 628×819，奇数行末格可右伸半格，由地图缩放处理且不影响坐标/射程,JYKJ-54,C-01,C-02;D-02,node:test,tests/hex.test.mjs,evidence/c01/verification.md,已覆盖（本地单测）,C-01 定点像素换算与 18px/31177/27px/628×819 常量单测；渲染缩放由后续战斗页承接
 TC-MAP-06,验收用例 v2.0.1,§A,E,"己方 (9,29)(10,28)+内(9,27)；敌方 (10,0)(9,1)+内(10,2)；门格纯视觉、blocked、不承载单位；内入场格是唯一出生/入场格；墙不可走",JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
 TC-MAP-07,验收用例 v2.0.1,§A,E,行列范围外视为非格；A*/流场均视为 blocked,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,
 TC-MAP-08,验收用例 v2.0.1,§A,E,战线岩岸后 320 可通行 hex；100/120 单位不拦截部署/入场/模拟,JYKJ-57,C-02,C-01;D-02,node:test,,evidence/c02/verification.md,待实现,

@@ -281,6 +281,16 @@ const TC_PREFIX_RULES = Object.freeze({
 });
 
 const COVERED = Object.freeze({
+  "TC-MAP-04": {
+    test_files: "tests/hex.test.mjs",
+    evidence_path: "evidence/c01/verification.md",
+    notes: "C-01 odd-r/axial 与 hex 距离纯函数；全 600 格与距离公式单测；地图加载/连通性由 C-02 承接",
+  },
+  "TC-MAP-05": {
+    test_files: "tests/hex.test.mjs",
+    evidence_path: "evidence/c01/verification.md",
+    notes: "C-01 定点像素换算与 18px/31177/27px/628×819 常量单测；渲染缩放由后续战斗页承接",
+  },
   "TC-SAVE-01": {
     test_files: "tests/save.test.mjs",
     evidence_path: "evidence/e08/verification.md",

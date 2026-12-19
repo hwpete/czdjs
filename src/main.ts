@@ -1,4 +1,4 @@
 import { createDouyinPlatform } from "./platform/douyin/index.ts";
-import { bootstrapProbe } from "./probe.ts";
+import { bootDemoApp } from "./app/demo.ts";
 
-bootstrapProbe(createDouyinPlatform());
+bootDemoApp(createDouyinPlatform());

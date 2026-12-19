@@ -1,6 +1,6 @@
 # 拆字定江山 · 抖音小游戏
 
-当前仓库包含 E-02 最小构建基线、E-03 宿主探针、E-04 平台适配层骨架与 E-06 配置管线：包含工具链、平台配置、宿主探针入口、统一平台接口、抖音适配器、本地替身、v2.0 数据表 schema/CSV/JSON 产物及构建/包体检查脚本，不包含玩法实现或历史任务文件。
+当前仓库包含 E-02 最小构建基线、E-03 宿主探针、E-04 平台适配层骨架、E-06 配置管线与 A-01 应用壳：包含工具链、平台配置、统一平台接口、抖音适配器、本地替身、页面栈/弹层/输入/渲染循环/错误边界骨架、v2.0 数据表 schema/CSV/JSON 产物及构建/包体检查脚本，不包含玩法实现或历史任务文件。
 
 ## 环境锁定
 
@@ -36,9 +36,8 @@ npm.cmd run package:check
 
 ## E-03 宿主探针
 
-- `src/main.ts` 仅导入 `src/probe.ts`；探针创建竖屏 Canvas 2D，以 750×1334 逻辑坐标按 DPR 与窗口比例绘制，记录安全区、触摸 start/move/end/cancel 回调，并运行 5 秒的 100 token + 120 单位轻量风险探针。
-- 运行时通过 `globalThis.__gameAutomation__.getState()` 暴露只读状态快照；该探针结果只用于 E-03 宿主风险检查，不替代 E-09 真机性能验收。
-- 导入 `dist/douyin/` 到抖音开发者工具即可运行；当前实测记录与未验证项见 `evidence/s0/env.md`。
+- 探针实现保留在 `src/probe.ts`（E-03 验证时由 `src/main.ts` 导入）；A-01 起 `src/main.ts` 改为启动应用壳演示。探针创建竖屏 Canvas 2D，以 750×1334 逻辑坐标按 DPR 与窗口比例绘制，记录安全区、触摸 start/move/end/cancel 回调，并运行 5 秒的 100 token + 120 单位轻量风险探针。
+- E-03 验证记录与未验证项见 `evidence/s0/env.md`；探针结果不替代 E-09 真机性能验收。
 
 ## E-04 平台适配层
 
@@ -47,6 +46,13 @@ npm.cmd run package:check
 - 本地替身在 `src/platform/local/fake.ts`：`createLocalPlatform()` 提供默认成功路径，`failNext(method, code)` / `enqueue(method, result)` 注入失败或自定义结果，`emitTouch` / `emitShow` / `emitHide` / `emitAudioError` 触发监听回调。
 - `src/core/session.ts` 展示最小核心会话：只有适配层返回成功时才更新核心状态；取消、失败、超时、暂不可用或无权限时保持原状态并返回失败结果，可选能力不可用时由调用方静默或明确降级。
 - `npm.cmd test` 运行 `tests/*.test.mjs`，不依赖真实抖音宿主：覆盖每类能力的成功/失败注入、异常到失败码映射及模块边界静态检查。
+
+## A-01 应用壳
+
+- `src/app/` 提供页面栈（`page-stack.ts`）、弹层管理（`overlay-manager.ts`）、触摸输入分发（`input-dispatcher.ts`，支持单击、长按 400ms、移动容差、取消）、Canvas 帧循环（`render-loop.ts`）、错误边界（`error-boundary.ts`）与组装入口 `createApp`（`index.ts`）；`src/view/canvas/viewport.ts` 负责 750×1334 逻辑视口与 backing Canvas 创建。
+- 平台交互全部经 `Platform` 接口；返回键通过 `app.back()` 处理（弹层→页面→页面栈→根页面返回 `false` 交宿主）。`src/main.ts` 启动 `src/app/demo.ts` 的最小演示（主页→详情→返回→通用弹层），不包含业务页面。
+- 接口说明与使用示例见 `src/app/README.md`；`tests/app-shell.test.mjs` 覆盖本地替身下启动→页面切换→返回→弹层链路、输入手势、帧循环暂停/恢复与错误边界恢复。
+- 验证结果与未验证项见 `evidence/a01/verification.md`；抖音开发者工具/真机上的实际画面与返回键接入未验证，后续由 B-00/B-01/B-02 与 E-09 承接。
 
 ## E-06 配置管线与数据表
 
