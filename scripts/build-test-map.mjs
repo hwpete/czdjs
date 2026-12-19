@@ -1,0 +1,822 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DESIGN_DIR =
+  process.env.ZZDJS_DESIGN_DIR ?? path.resolve(ROOT, "..", "zzdjs_design");
+const ACCEPTANCE_PATH = path.join(
+  DESIGN_DIR,
+  "sys_design",
+  "字战三国_验收用例_v2.0.md",
+);
+const UI_SPEC_PATH = path.join(
+  DESIGN_DIR,
+  "ui_design",
+  "字战三国_UI设计规格_v0.1.md",
+);
+const UI_STATE_PATH = path.join(
+  DESIGN_DIR,
+  "ui_design",
+  "字战三国_UI状态表_v0.1.csv",
+);
+const OUTPUT_PATH = path.join(ROOT, "tests", "case-map.csv");
+
+const HEADER = [
+  "case_id",
+  "source",
+  "source_ref",
+  "type",
+  "summary",
+  "owner_ticket",
+  "owner_task",
+  "related_tasks",
+  "automation",
+  "test_files",
+  "evidence_path",
+  "status",
+  "notes",
+];
+
+const TASK_TO_TICKET = Object.freeze({
+  "D-01": "JYKJ-45",
+  "D-02": "JYKJ-46",
+  "D-03": "JYKJ-47",
+  "D-04": "JYKJ-48",
+  "T-00": "JYKJ-52",
+  "E-07": "JYKJ-50",
+  "E-08": "JYKJ-51",
+  "A-01": "JYKJ-53",
+  "C-01": "JYKJ-54",
+  "B-00": "JYKJ-55",
+  "A-02": "JYKJ-56",
+  "C-02": "JYKJ-57",
+  "C-04": "JYKJ-58",
+  "B-07": "JYKJ-59",
+  "B-09": "JYKJ-60",
+  "C-03": "JYKJ-61",
+  "C-07": "JYKJ-62",
+  "C-12": "JYKJ-63",
+  "B-04": "JYKJ-64",
+  "B-03": "JYKJ-65",
+  "B-17": "JYKJ-66",
+  "B-10": "JYKJ-67",
+  "B-01": "JYKJ-68",
+  "B-05": "JYKJ-69",
+  "B-06": "JYKJ-70",
+  "B-11": "JYKJ-71",
+  "B-12": "JYKJ-72",
+  "C-05": "JYKJ-73",
+  "B-02": "JYKJ-74",
+  "C-06": "JYKJ-75",
+  "C-09": "JYKJ-76",
+  "B-08": "JYKJ-77",
+  "C-08": "JYKJ-78",
+  "C-10": "JYKJ-79",
+  "C-11": "JYKJ-80",
+  "B-13": "JYKJ-81",
+  "B-14": "JYKJ-82",
+  "B-16": "JYKJ-83",
+  "B-15": "JYKJ-84",
+  "E-09": "JYKJ-85",
+  "T-01": "JYKJ-86",
+});
+const KNOWN_TICKETS = new Set(Object.values(TASK_TO_TICKET));
+
+const SCREEN_TO_TASK = Object.freeze({
+  "SCR-00": "B-01",
+  "SCR-01": "B-02",
+  "SCR-02": "B-04",
+  "SCR-03": "B-03",
+  "SCR-04": "B-08",
+  "SCR-05": "B-10",
+  "SCR-06": "B-12",
+  "SCR-07": "B-13",
+  "SCR-08": "B-14",
+  "SCR-09": "B-15",
+  "SCR-10": "B-05",
+  "SCR-11": "B-16",
+  "SCR-12": "B-17",
+  "SCR-13": "B-09",
+  "SCR-15": "B-07",
+  "SCR-16": "B-07",
+  "SCR-17": "B-07",
+  "SCR-18": "C-12",
+  "OVL-02": "B-14",
+  "OVL-03": "B-00",
+  "OVL-04": "B-09",
+  "OVL-05": "B-12",
+  "OVL-06": "B-06",
+  "OVL-07": "B-04",
+});
+
+const UI_SECTION_RELATED = Object.freeze({
+  "12.1": ["B-01", "B-08", "B-09"],
+  "12.2": ["B-03", "C-01"],
+  "12.3": ["B-11", "C-04", "C-07"],
+  "12.4": ["C-07", "C-09"],
+  "12.5": ["C-05", "C-06", "B-10"],
+  "12.6": ["C-10", "C-12"],
+  "12.7": ["B-00", "E-09", "B-14"],
+});
+
+const UI_SECTION_DEFAULT = Object.freeze({
+  "12.1": "B-02",
+  "12.2": "B-04",
+  "12.3": "B-10",
+  "12.4": "B-12",
+  "12.5": "B-14",
+  "12.6": "B-15",
+  "12.7": "B-00",
+});
+
+const UI_ID_TASK_OVERRIDES = Object.freeze({
+  "UI-AC-11": "B-11",
+  "UI-AC-12": "B-11",
+  "UI-AC-13": "B-11",
+  "UI-AC-14": "B-11",
+  "UI-AC-15": "B-11",
+  "UI-AC-17": "C-09",
+  "UI-AC-44": "B-17",
+  "UI-AC-45": "B-11",
+  "UI-AC-50": "B-09",
+  "UI-AC-57": "B-17",
+  "UI-AC-61": "B-00",
+  "UI-AC-62": "B-00",
+  "UI-AC-63": "B-00",
+  "UI-AC-64": "B-00",
+  "UI-AC-65": "B-00",
+  "UI-AC-66": "B-00",
+  "UI-AC-67": "B-00",
+  "UI-AC-69": "B-10",
+  "UI-AC-70": "B-10",
+  "UI-AC-71": "B-10",
+  "UI-AC-72": "B-12",
+  "UI-AC-73": "E-09",
+  "UI-AC-74": "E-09",
+  "UI-AC-75": "E-09",
+  "UI-AC-76": "E-09",
+  "UI-AC-77": "D-01",
+  "UI-AC-78": "D-01",
+  "UI-AC-79": "D-01",
+  "UI-AC-80": "B-02",
+  "UI-AC-81": "B-10",
+  "UI-AC-82": "B-12",
+  "UI-AC-83": "B-14",
+  "UI-AC-84": "B-15",
+  "UI-AC-85": "B-00",
+  "UI-AC-86": "E-09",
+  "UI-AC-87": "B-14",
+  "UI-AC-88": "B-05",
+  "UI-AC-89": "B-02",
+  "UI-AC-90": "B-02",
+  "UI-AC-91": "B-07",
+  "UI-AC-92": "B-07",
+  "UI-AC-93": "B-07",
+  "UI-AC-94": "B-06",
+  "UI-AC-95": "B-02",
+  "UI-AC-96": "D-01",
+  "UI-AC-97": "D-01",
+  "UI-AC-98": "B-00",
+  "UI-AC-99": "B-14",
+  "UI-AC-100": "B-14",
+  "UI-AC-101": "B-07",
+  "UI-AC-102": "B-01",
+  "UI-AC-103": "B-12",
+  "UI-AC-104": "B-10",
+  "UI-AC-105": "B-00",
+  "UI-AC-106": "B-10",
+  "UI-AC-107": "B-00",
+  "UI-AC-108": "B-14",
+  "UI-AC-109": "B-02",
+  "UI-AC-115": "B-11",
+  "UI-AC-116": "B-11",
+  "UI-AC-117": "B-11",
+  "UI-AC-118": "B-11",
+  "UI-AC-119": "B-10",
+  "UI-AC-120": "B-02",
+  "UI-AC-121": "B-14",
+  "UI-AC-122": "B-00",
+  "UI-AC-123": "B-10",
+  "UI-AC-124": "B-10",
+  "UI-AC-125": "B-10",
+  "UI-AC-126": "B-14",
+  "UI-AC-127": "B-16",
+  "UI-AC-128": "B-04",
+  "UI-AC-129": "B-03",
+  "UI-AC-130": "C-12",
+  "UI-AC-131": "B-01",
+});
+
+const UI_STATUS_OVERRIDES = Object.freeze({
+  "UI-AC-30": {
+    status: "阻塞（待确认）",
+    notes: "首版无地形效果，仅保留后续版本定义；不纳入首版验收",
+  },
+  "UI-AC-33": {
+    status: "阻塞（待确认）",
+    notes: "首版无拒马，仅保留后续版本定义；不纳入首版验收",
+  },
+  "UI-AC-42": {
+    status: "阻塞（待确认）",
+    notes: "B-17 保留页，首版无联网/重连入口，不纳入首版验收",
+  },
+  "UI-AC-43": {
+    status: "阻塞（待确认）",
+    notes: "B-17 保留页，首版无联网/重连入口，不纳入首版验收",
+  },
+  "UI-AC-44": {
+    status: "阻塞（待确认）",
+    notes: "B-17 保留页，首版无联网/重连入口，不纳入首版验收",
+  },
+  "UI-AC-56": {
+    status: "阻塞（待确认）",
+    notes: "B-17 保留页，首版无联网/重连入口，不纳入首版验收",
+  },
+  "UI-AC-57": {
+    status: "阻塞（待确认）",
+    notes: "B-17 保留页，首版无联网/重连入口，不纳入首版验收",
+  },
+  "UI-AC-68": {
+    status: "阻塞（待确认）",
+    notes: "U17 默认不做；未获游戏设计师/决策人批准前不实现 +5s",
+  },
+});
+
+const TC_UI_TASK = Object.freeze({
+  "TC-UI-01": "B-10",
+  "TC-UI-02": "B-01",
+  "TC-UI-03": "B-10",
+  "TC-UI-04": "C-10",
+  "TC-UI-05": "B-00",
+  "TC-UI-06": "B-01",
+  "TC-UI-07": "C-12",
+});
+
+const TC_PREFIX_RULES = Object.freeze({
+  OCC: { task: "C-03", related: ["C-01", "C-02", "E-07"] },
+  AV: { task: "C-03", related: ["C-01", "C-02", "E-07"] },
+  PATH: { task: "C-03", related: ["C-01", "C-02", "E-07"] },
+  TGT: { task: "C-05", related: ["C-03", "E-07"] },
+  CBT: { task: "C-05", related: ["C-03", "E-07"] },
+  WIN: { task: "C-05", related: ["C-03", "E-07"] },
+  SHLD: { task: "C-05", related: ["C-03", "E-07"] },
+  ORD: { task: "C-05", related: ["C-03", "E-07"] },
+  FORM: { task: "C-06", related: ["C-05", "C-01"] },
+  SCT: { task: "C-06", related: ["C-05", "C-01"] },
+  BAR: { task: "C-04", related: ["C-10", "B-11", "E-07"] },
+  PITY: { task: "C-04", related: ["E-07", "C-02"] },
+  ECON: { task: "C-04", related: ["C-05", "C-09"] },
+  FARM: { task: "C-04", related: ["B-10"] },
+  FOOD: { task: "C-04", related: ["B-10"] },
+  DROP: { task: "C-10", related: ["C-04", "E-07"] },
+  TECH: { task: "C-07", related: ["C-09", "C-04"] },
+  TUT: { task: "B-16", related: ["B-12", "C-04", "C-05", "C-06", "C-07", "C-09"] },
+  ERR: { task: "B-11", related: ["C-04", "B-10"] },
+  DET: { task: "C-11", related: ["E-07", "E-08", "C-09"] },
+  SAVE: { task: "E-08", related: ["E-07", "C-10", "C-11"] },
+  PRE: { task: "B-04", related: ["B-02", "C-01"] },
+  RES: { task: "B-15", related: ["C-10", "C-11", "B-03"] },
+  META: { task: "B-03", related: ["C-10", "B-04"] },
+});
+
+const COVERED = Object.freeze({
+  "TC-SAVE-01": {
+    test_files: "tests/save.test.mjs",
+    evidence_path: "evidence/e08/verification.md",
+    notes: "E-08 默认档案首次落盘与重载；UI 展示由 B-01/B-02 后续承接",
+  },
+  "TC-SAVE-05": {
+    test_files: "tests/save.test.mjs",
+    evidence_path: "evidence/e08/verification.md",
+    notes: "E-08 结算幂等与重载保留；C-10 奖励计算由后续接入",
+  },
+  "TC-SAVE-06": {
+    test_files: "tests/save.test.mjs",
+    evidence_path: "evidence/e08/verification.md",
+    notes: "E-08 双槽损坏/清档确认/回退备份；后续 UI 确认弹窗由 B-09 接入",
+  },
+});
+
+const ALLOWED_STATUS = new Set([
+  "已覆盖（本地单测）",
+  "待实现",
+  "部分覆盖",
+  "阻塞（待确认）",
+]);
+
+function fail(message) {
+  console.error(`test-map: ${message}`);
+  process.exitCode = 1;
+}
+
+function parseMarkdownRow(line) {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) {
+    return null;
+  }
+  const inner = trimmed.slice(1, -1);
+  const cells = inner.split("|").map((cell) => cell.trim());
+  return cells;
+}
+
+function cleanText(value) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function taskDir(task) {
+  return task.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function relatedOf(tasks, primary) {
+  return [...new Set(tasks.filter((task) => task && task !== primary))]
+    .sort()
+    .join(";");
+}
+
+function buildTcRows(acceptanceText) {
+  const rows = [];
+  let section = "";
+  for (const line of acceptanceText.split(/\r?\n/)) {
+    const heading = line.match(/^##\s+([A-Z])\.\s*(.+?)\s*$/);
+    if (heading) {
+      section = heading[1];
+      continue;
+    }
+    const cells = parseMarkdownRow(line);
+    if (!cells || cells.length < 4) {
+      continue;
+    }
+    const id = cells[0];
+    if (!/^TC-[A-Z]+-\d+$/.test(id)) {
+      continue;
+    }
+    const type = cells[1];
+    const expected = cleanText(cells[3]);
+    if (!["N", "E"].includes(type) || expected.length === 0) {
+      throw new Error(`无法解析验收用例行: ${line}`);
+    }
+    const prefix = id.replace(/^TC-([A-Z]+)-\d+$/, "$1");
+    let task;
+    let related;
+    if (id in TC_UI_TASK) {
+      task = TC_UI_TASK[id];
+      related = ["B-09", "C-12"].concat(
+        prefix === "TUT" ? ["C-04", "C-05", "C-06", "C-07", "C-09"] : [],
+      );
+    } else if (prefix === "MAP") {
+      if (id === "TC-MAP-04" || id === "TC-MAP-05") {
+        task = "C-01";
+        related = ["C-02", "D-02"];
+      } else {
+        task = "C-02";
+        related = ["C-01", "D-02"];
+      }
+    } else if (prefix === "BAR" && id === "TC-BAR-13") {
+      task = "B-11";
+      related = ["B-10", "C-04"];
+    } else if (prefix in TC_PREFIX_RULES) {
+      task = TC_PREFIX_RULES[prefix].task;
+      related = TC_PREFIX_RULES[prefix].related;
+    } else {
+      throw new Error(`无工单映射规则: ${id}`);
+    }
+    const isUiLike =
+      id.startsWith("TC-UI-") || id.startsWith("TC-TUT-") || id === "TC-ERR-01";
+    const automation =
+      id.startsWith("TC-UI-") || id.startsWith("TC-TUT-")
+        ? "node:test + 抖音开发者工具/真机"
+        : id === "TC-ERR-01"
+          ? "node:test + 抖音开发者工具/真机"
+          : "node:test";
+    const covered = COVERED[id];
+    rows.push({
+      case_id: id,
+      source: "验收用例 v2.0.1",
+      source_ref: `§${section}`,
+      type,
+      summary: expected,
+      owner_ticket: TASK_TO_TICKET[task],
+      owner_task: task,
+      related_tasks: relatedOf(related, task),
+      automation,
+      test_files: covered?.test_files ?? "",
+      evidence_path:
+        covered?.evidence_path ??
+        `evidence/${taskDir(task)}/verification.md`,
+      status: covered ? "已覆盖（本地单测）" : "待实现",
+      notes: covered?.notes ?? (isUiLike ? "需 UI 状态帧/真机或模拟器证据" : ""),
+    });
+  }
+  return rows;
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"') {
+        if (text[index + 1] === '"') {
+          field += '"';
+          index += 1;
+        } else {
+          quoted = false;
+        }
+      } else {
+        field += char;
+      }
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(field);
+      field = "";
+    } else if (char === "\n") {
+      row.push(field);
+      field = "";
+      if (row.some((cell) => cell.length > 0)) {
+        rows.push(row);
+      }
+      row = [];
+    } else if (char !== "\r") {
+      field += char;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    if (row.some((cell) => cell.length > 0)) {
+      rows.push(row);
+    }
+  }
+  if (rows.length === 0) {
+    return [];
+  }
+  const header = rows[0].map((key, index) =>
+    index === 0 ? key.replace(/^\uFEFF/, "") : key,
+  );
+  return rows.slice(1).map((cells) => {
+    const record = {};
+    header.forEach((key, index) => {
+      record[key] = cells[index] ?? "";
+    });
+    return record;
+  });
+}
+
+function buildUiRows(uiSpecText, uiStateCsv) {
+  const stateRows = parseCsv(uiStateCsv);
+  const acToStates = new Map();
+  for (const state of stateRows) {
+    const refs = `${state["关联验收"] ?? ""}`.match(/UI-AC-\d+/g) ?? [];
+    for (const raw of refs) {
+      const id = `UI-AC-${String(Number(raw.split("-").pop())).padStart(2, "0")}`;
+      if (!acToStates.has(id)) {
+        acToStates.set(id, []);
+      }
+      acToStates.get(id).push({
+        screen: state["屏幕ID"],
+        stateId: state["状态ID"],
+      });
+    }
+  }
+
+  const definitions = [];
+  let section = "";
+  for (const line of uiSpecText.split(/\r?\n/)) {
+    const heading = line.match(/^###\s+(12\.\d+)\b(.*)$/);
+    if (heading) {
+      section = heading[1];
+      continue;
+    }
+    if (/^##\s+/.test(line) && !/^###\s+12\./.test(line)) {
+      if (section) {
+        break;
+      }
+      continue;
+    }
+    const cells = parseMarkdownRow(line);
+    if (!cells || cells.length < 4) {
+      continue;
+    }
+    const id = cells[0];
+    if (!/^UI-AC-\d+$/.test(id)) {
+      continue;
+    }
+    definitions.push({
+      id,
+      section,
+      step: cleanText(cells[1]),
+      expected: cleanText(cells[2]),
+      ref: cleanText(cells[3]),
+    });
+  }
+
+  const rows = [];
+  for (const definition of definitions) {
+    const stateRefs = acToStates.get(definition.id) ?? [];
+    const csvScreens = stateRefs.map((entry) => entry.screen);
+    const textScreens =
+      `${definition.step} ${definition.expected}`.match(
+        /(?:SCR|OVL)-\d+/g,
+      ) ?? [];
+    const screens = [...new Set([...csvScreens, ...textScreens])];
+    let primaryScreen = screens.find((screen) => screen in SCREEN_TO_TASK);
+    let task =
+      UI_ID_TASK_OVERRIDES[definition.id] ??
+      (primaryScreen ? SCREEN_TO_TASK[primaryScreen] : null);
+
+    const text = `${definition.step} ${definition.expected}`;
+    if (!task) {
+      if (/教学/.test(text)) {
+        task = "B-16";
+      } else if (/断线|重连/.test(text)) {
+        task = "B-17";
+      } else if (/设置/.test(text)) {
+        task = "B-05";
+      } else if (/退出|离局/.test(text)) {
+        task = "B-09";
+      } else if (/匹配/.test(text)) {
+        task = "B-08";
+      } else if (/结算|碎片|首胜|解锁/.test(text)) {
+        task = "B-15";
+      } else {
+        task = UI_SECTION_DEFAULT[definition.section];
+      }
+    }
+    if (!task || !(task in TASK_TO_TICKET)) {
+      throw new Error(`无工单映射规则: ${definition.id} (§${definition.section})`);
+    }
+    const sectionRelated =
+      definition.section === "12.7" && definition.id in UI_ID_TASK_OVERRIDES
+        ? []
+        : UI_SECTION_RELATED[definition.section] ?? [];
+    const related = [
+      ...sectionRelated,
+      ...screens.map((screen) => SCREEN_TO_TASK[screen]).filter(Boolean),
+    ];
+    const stateNote = stateRefs.length
+      ? `状态: ${stateRefs.map((entry) => `${entry.screen}/${entry.stateId}`).join(", ")}`
+      : screens.length
+        ? `涉及屏幕: ${screens.join(", ")}`
+        : "";
+    const statusOverride = UI_STATUS_OVERRIDES[definition.id];
+    rows.push({
+      case_id: definition.id,
+      source: "UI设计规格 v0.1",
+      source_ref: `§${definition.section}`,
+      type: "UI",
+      summary: definition.expected,
+      owner_ticket: TASK_TO_TICKET[task],
+      owner_task: task,
+      related_tasks: relatedOf(related, task),
+      automation: "抖音开发者工具/真机",
+      test_files: "",
+      evidence_path: `evidence/${taskDir(task)}/verification.md`,
+      status: statusOverride?.status ?? "待实现",
+      notes: statusOverride
+        ? [stateNote, statusOverride.notes].filter(Boolean).join("；")
+        : stateNote,
+    });
+  }
+  return rows;
+}
+
+function naturalCompare(left, right) {
+  const leftMatch = left.match(/^([A-Z]+(?:-[A-Z]+)?)-(\d+)$/);
+  const rightMatch = right.match(/^([A-Z]+(?:-[A-Z]+)?)-(\d+)$/);
+  if (leftMatch && rightMatch) {
+    if (leftMatch[1] !== rightMatch[1]) {
+      return leftMatch[1] < rightMatch[1] ? -1 : 1;
+    }
+    const diff = Number(leftMatch[2]) - Number(rightMatch[2]);
+    if (diff !== 0) {
+      return diff;
+    }
+  }
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function csvEscape(value) {
+  const text = String(value ?? "");
+  if (/[",\n\r]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+function serializeRows(rows) {
+  const lines = [HEADER.join(",")];
+  for (const row of rows) {
+    lines.push(HEADER.map((key) => csvEscape(row[key])).join(","));
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+function validateRows(rows, { requireCoveredFiles = true } = {}) {
+  const errors = [];
+  const seen = new Set();
+  for (const row of rows) {
+    if (seen.has(row.case_id)) {
+      errors.push(`重复 case_id: ${row.case_id}`);
+    }
+    seen.add(row.case_id);
+    for (const key of HEADER) {
+      if (row[key] === undefined) {
+        errors.push(`${row.case_id}: 缺少列 ${key}`);
+      }
+    }
+    if (!/^JYKJ-\d+$/.test(row.owner_ticket ?? "") || !KNOWN_TICKETS.has(row.owner_ticket)) {
+      errors.push(`${row.case_id}: owner_ticket 非已知工单 ${row.owner_ticket}`);
+    }
+    if (!(row.owner_task in TASK_TO_TICKET)) {
+      errors.push(`${row.case_id}: owner_task 未知 ${row.owner_task}`);
+    }
+    if (!ALLOWED_STATUS.has(row.status)) {
+      errors.push(`${row.case_id}: status 非法 ${row.status}`);
+    }
+    if (!(row.summary ?? "").trim()) {
+      errors.push(`${row.case_id}: summary 为空`);
+    }
+    if (!/^evidence\/[a-z0-9]+\//.test(row.evidence_path ?? "")) {
+      errors.push(`${row.case_id}: evidence_path 必须以 evidence/<task>/ 开头`);
+    }
+    if (row.status === "已覆盖（本地单测）") {
+      if (!row.test_files) {
+        errors.push(`${row.case_id}: 已覆盖但未写 test_files`);
+      }
+    }
+  }
+  if (requireCoveredFiles) {
+    return errors;
+  }
+  return errors;
+}
+
+function findTicketUsage(rows) {
+  return {
+    total: rows.length,
+    tc: rows.filter((row) => row.case_id.startsWith("TC-")).length,
+    ui: rows.filter((row) => row.case_id.startsWith("UI-AC-")).length,
+  };
+}
+
+async function generateRows() {
+  const [acceptanceText, uiSpecText, uiStateCsv] = await Promise.all([
+    readFile(ACCEPTANCE_PATH, "utf8"),
+    readFile(UI_SPEC_PATH, "utf8"),
+    readFile(UI_STATE_PATH, "utf8"),
+  ]);
+  const rows = [
+    ...buildTcRows(acceptanceText),
+    ...buildUiRows(uiSpecText, uiStateCsv),
+  ].sort((left, right) => naturalCompare(left.case_id, right.case_id));
+  const errors = validateRows(rows);
+  if (errors.length > 0) {
+    throw new Error(`生成结果校验失败:\n- ${errors.join("\n- ")}`);
+  }
+  return rows;
+}
+
+async function readExistingRows() {
+  const text = await readFile(OUTPUT_PATH, "utf8");
+  const trimmed = text.replace(/^\uFEFF/, "");
+  const lines = trimmed.split(/\r?\n/).filter((line) => line.length > 0);
+  if (lines.length === 0) {
+    return { text: trimmed, rows: [] };
+  }
+  if (lines[0] !== HEADER.join(",")) {
+    return { text: trimmed, rows: [], headerError: "表头不匹配" };
+  }
+  return { text: trimmed, rows: parseCsv(trimmed) };
+}
+
+async function checkCoveredFiles(rows) {
+  const { access } = await import("node:fs/promises");
+  const errors = [];
+  for (const row of rows) {
+    if (row.status === "已覆盖（本地单测）") {
+      for (const relativePath of row.test_files.split(";").filter(Boolean)) {
+        try {
+          await access(path.join(ROOT, relativePath));
+        } catch {
+          errors.push(`${row.case_id}: test_files 不存在 ${relativePath}`);
+        }
+      }
+      try {
+        await access(path.join(ROOT, row.evidence_path));
+      } catch {
+        errors.push(`${row.case_id}: evidence_path 不存在 ${row.evidence_path}`);
+      }
+    }
+  }
+  return errors;
+}
+
+async function main() {
+  const args = new Set(process.argv.slice(2));
+  const designReady = await Promise.all([
+    readFile(ACCEPTANCE_PATH, "utf8").then(() => true).catch(() => false),
+    readFile(UI_SPEC_PATH, "utf8").then(() => true).catch(() => false),
+    readFile(UI_STATE_PATH, "utf8").then(() => true).catch(() => false),
+  ]).then((flags) => flags.every(Boolean));
+
+  if (args.has("--write")) {
+    if (!designReady) {
+      fail(`设计目录不存在或缺少基线文件: ${DESIGN_DIR}`);
+      return;
+    }
+    const rows = await generateRows();
+    await writeFile(OUTPUT_PATH, serializeRows(rows), "utf8");
+    const usage = findTicketUsage(rows);
+    console.log(
+      `test-map: WROTE tests/case-map.csv (${usage.total} rows: ${usage.tc} TC + ${usage.ui} UI-AC)`,
+    );
+    return;
+  }
+
+  if (!args.has("--check")) {
+    console.log(
+      "用法: node scripts/build-test-map.mjs --write | --check\n" +
+        "环境变量 ZZDJS_DESIGN_DIR 可覆盖设计目录（默认 ../zzdjs_design）",
+    );
+    return;
+  }
+
+  if (!designReady) {
+    const existing = await readExistingRows();
+    const errors =
+      existing.headerError !== undefined
+        ? [existing.headerError]
+        : validateRows(existing.rows);
+    const fileErrors = errors.length === 0 ? await checkCoveredFiles(existing.rows) : [];
+    if (errors.length > 0 || fileErrors.length > 0) {
+      for (const error of [...errors, ...fileErrors]) {
+        console.error(`- ${error}`);
+      }
+      fail("结构校验失败");
+      return;
+    }
+    console.log(
+      `test-map: SKIP design coverage (设计目录不存在: ${DESIGN_DIR}); 结构校验 PASS (${existing.rows.length} rows)`,
+    );
+    return;
+  }
+
+  const rows = await generateRows();
+  const expected = serializeRows(rows);
+  let actual = "";
+  try {
+    actual = await readFile(OUTPUT_PATH, "utf8");
+  } catch {
+    fail("tests/case-map.csv 不存在，请运行 npm run test:map:build");
+    return;
+  }
+  if (actual.replace(/^\uFEFF/, "") !== expected) {
+    const actualRows = await readExistingRows();
+    const expectedIds = new Set(rows.map((row) => row.case_id));
+    const actualIds = new Set(actualRows.rows.map((row) => row.case_id));
+    const missing = [...expectedIds].filter((id) => !actualIds.has(id));
+    const extra = [...actualIds].filter((id) => !expectedIds.has(id));
+    const expectedLines = expected.split("\n");
+    const actualLines = actual.replace(/^\uFEFF/, "").split("\n");
+    let firstDiff = -1;
+    for (let index = 0; index < Math.max(expectedLines.length, actualLines.length); index += 1) {
+      if (expectedLines[index] !== actualLines[index]) {
+        firstDiff = index;
+        break;
+      }
+    }
+    fail("tests/case-map.csv 与设计基线/规则不一致，请运行 npm run test:map:build");
+    if (missing.length > 0) {
+      console.error(`- 缺少用例: ${missing.join(", ")}`);
+    }
+    if (extra.length > 0) {
+      console.error(`- 多余用例: ${extra.join(", ")}`);
+    }
+    if (firstDiff >= 0) {
+      console.error(`- 首个差异在第 ${firstDiff + 1} 行`);
+      console.error(`  期望: ${expectedLines[firstDiff] ?? "<EOF>"}`);
+      console.error(`  实际: ${actualLines[firstDiff] ?? "<EOF>"}`);
+    }
+    return;
+  }
+  const fileErrors = await checkCoveredFiles(rows);
+  if (fileErrors.length > 0) {
+    for (const error of fileErrors) {
+      console.error(`- ${error}`);
+    }
+    fail("已覆盖用例的证据/测试文件缺失");
+    return;
+  }
+  const usage = findTicketUsage(rows);
+  console.log(
+    `test-map: PASS (${usage.total} rows: ${usage.tc} TC + ${usage.ui} UI-AC)`,
+  );
+}
+
+await main();

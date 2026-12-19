@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "runId": "",
+  "ticket": "",
+  "configVersion": "",
+  "configDigest": "",
+  "buildCommit": "",
+  "buildMode": "release",
+  "environment": {
+    "tool": "douyin-devtools",
+    "deviceModel": "",
+    "osVersion": "",
+    "douyinVersion": "",
+    "ideVersion": "",
+    "baseLibraryVersion": "",
+    "screen": "",
+    "dpr": null,
+    "safeArea": null
+  },
+  "fixture": {
+    "id": "",
+    "matchSeed": null,
+    "ticks": null
+  },
+  "samples": [
+    {
+      "scenario": "",
+      "warmupSeconds": 10,
+      "sampleSeconds": 60,
+      "repeat": 3,
+      "avgFps": null,
+      "p50Fps": null,
+      "frameP95Ms": null,
+      "frameP99Ms": null,
+      "simTickP95Ms": null,
+      "simTickP99Ms": null,
+      "memoryPeakMb": null,
+      "result": "未执行"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "TC-XXX-01",
+      "expected": "",
+      "actual": "",
+      "result": "未执行",
+      "evidence": ""
+    }
+  ],
+  "artifacts": {
+    "screenshots": [],
+    "recordings": [],
+    "rawSamples": []
+  },
+  "unverified": [],
+  "notes": ""
+}

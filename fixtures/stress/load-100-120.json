@@ -1,0 +1,2052 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "load_100_120_v1",
+  "description": "T-00 固定 100 可见 token / 120 模拟单位 / 联压 / 10 局内存夹具；坐标取自折峡回阵 v0.1 战线可通行格，供 B-14/C-03/C-05/E-09 复用。",
+  "configVersion": "2.0.0",
+  "configDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+  "matchSeed": 20261218,
+  "ticks": 130,
+  "map": {
+    "mapId": "zhexia_huizhen_v0.1",
+    "cols": 20,
+    "rows": 30,
+    "passableCells": 440,
+    "lanePassableCells": 320,
+    "mountainCells": 80,
+    "wallOrGateCells": 80,
+    "sourceFile": "map_design/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
+    "sha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249"
+  },
+  "lod": {
+    "defaultPx": 18,
+    "densePx": 13,
+    "denseThresholdTokens": 100,
+    "bloodBarDefaultVisible": false,
+    "generalBloodBarVisible": true
+  },
+  "scenarios": [
+    {
+      "id": "render_only_100",
+      "tokens": 100,
+      "simUnits": 0,
+      "purpose": "100 token 仅渲染；验证 LOD 18/13、全量绘制与帧率"
+    },
+    {
+      "id": "sim_only_120",
+      "tokens": 0,
+      "simUnits": 120,
+      "purpose": "120 单位仅模拟；验证 tick P95/P99 与确定性摘要"
+    },
+    {
+      "id": "combined_100_120",
+      "tokens": 100,
+      "simUnits": 120,
+      "purpose": "100 token + 120 单位联压；验证 FPS/帧间隔/内存与同夹具摘要"
+    },
+    {
+      "id": "memory_10_matches",
+      "tokens": 100,
+      "simUnits": 120,
+      "matches": 10,
+      "purpose": "同一进程连续 10 局，记录峰值与回菜单稳态回落"
+    }
+  ],
+  "thresholds": {
+    "combinedAvgFpsMin": 50,
+    "combinedP50FpsMin": 50,
+    "frameP95MsMax": 33,
+    "frameP99HardFailMs": 100,
+    "renderOnlyAvgFpsMin": 30,
+    "renderOnlyFrameP95MsMax": 33,
+    "renderOnlyFrameP99MsMax": 50,
+    "simTickP95MsMax": 5,
+    "simTickP99MsMax": 16,
+    "memoryPeakMBMax": 150,
+    "memoryGrowthPctMax": 10,
+    "memoryGrowthMBMax": 32
+  },
+  "tokens": [
+    {
+      "id": "tok_player_001",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 0,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_002",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 1,
+      "row": 5
+    },
+    {
+      "id": "tok_player_003",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 2,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_004",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 3,
+      "row": 5
+    },
+    {
+      "id": "tok_player_005",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 4,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_006",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 5,
+      "row": 5
+    },
+    {
+      "id": "tok_player_007",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 6,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_008",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 7,
+      "row": 5
+    },
+    {
+      "id": "tok_player_009",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 8,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_010",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 9,
+      "row": 5
+    },
+    {
+      "id": "tok_player_011",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 10,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_012",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 11,
+      "row": 5
+    },
+    {
+      "id": "tok_player_013",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 12,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_014",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 5
+    },
+    {
+      "id": "tok_player_015",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "glyph": "诸",
+      "col": 14,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_016",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 5
+    },
+    {
+      "id": "tok_player_017",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 16,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_018",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 17,
+      "row": 5
+    },
+    {
+      "id": "tok_player_019",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 5
+    },
+    {
+      "id": "tok_ai_020",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 19,
+      "row": 5
+    },
+    {
+      "id": "tok_player_021",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 0,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_022",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 1,
+      "row": 6
+    },
+    {
+      "id": "tok_player_023",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 2,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_024",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 3,
+      "row": 6
+    },
+    {
+      "id": "tok_player_025",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 4,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_026",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 5,
+      "row": 6
+    },
+    {
+      "id": "tok_player_027",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 6,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_028",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 7,
+      "row": 6
+    },
+    {
+      "id": "tok_player_029",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 8,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_030",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "glyph": "诸",
+      "col": 9,
+      "row": 6
+    },
+    {
+      "id": "tok_player_031",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 10,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_032",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 11,
+      "row": 6
+    },
+    {
+      "id": "tok_player_033",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 12,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_034",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 6
+    },
+    {
+      "id": "tok_player_035",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 14,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_036",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 6
+    },
+    {
+      "id": "tok_player_037",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 16,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_038",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 17,
+      "row": 6
+    },
+    {
+      "id": "tok_player_039",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 6
+    },
+    {
+      "id": "tok_ai_040",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 19,
+      "row": 6
+    },
+    {
+      "id": "tok_player_041",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 0,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_042",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 1,
+      "row": 7
+    },
+    {
+      "id": "tok_player_043",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 2,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_044",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 3,
+      "row": 7
+    },
+    {
+      "id": "tok_player_045",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "glyph": "诸",
+      "col": 4,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_046",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 5,
+      "row": 7
+    },
+    {
+      "id": "tok_player_047",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 6,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_048",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 7,
+      "row": 7
+    },
+    {
+      "id": "tok_player_049",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 8,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_050",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 9,
+      "row": 7
+    },
+    {
+      "id": "tok_player_051",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 10,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_052",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 11,
+      "row": 7
+    },
+    {
+      "id": "tok_player_053",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 12,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_054",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 7
+    },
+    {
+      "id": "tok_player_055",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 14,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_056",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 7
+    },
+    {
+      "id": "tok_player_057",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 16,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_058",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 17,
+      "row": 7
+    },
+    {
+      "id": "tok_player_059",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 7
+    },
+    {
+      "id": "tok_ai_060",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "glyph": "诸",
+      "col": 19,
+      "row": 7
+    },
+    {
+      "id": "tok_player_061",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 8,
+      "row": 8
+    },
+    {
+      "id": "tok_ai_062",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 9,
+      "row": 8
+    },
+    {
+      "id": "tok_player_063",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 10,
+      "row": 8
+    },
+    {
+      "id": "tok_ai_064",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 11,
+      "row": 8
+    },
+    {
+      "id": "tok_player_065",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 12,
+      "row": 8
+    },
+    {
+      "id": "tok_ai_066",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 8
+    },
+    {
+      "id": "tok_player_067",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 14,
+      "row": 8
+    },
+    {
+      "id": "tok_ai_068",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 8
+    },
+    {
+      "id": "tok_player_069",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 16,
+      "row": 8
+    },
+    {
+      "id": "tok_ai_070",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 17,
+      "row": 8
+    },
+    {
+      "id": "tok_player_071",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 8
+    },
+    {
+      "id": "tok_ai_072",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 19,
+      "row": 8
+    },
+    {
+      "id": "tok_player_073",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 12,
+      "row": 9
+    },
+    {
+      "id": "tok_ai_074",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 9
+    },
+    {
+      "id": "tok_player_075",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "glyph": "诸",
+      "col": 14,
+      "row": 9
+    },
+    {
+      "id": "tok_ai_076",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 9
+    },
+    {
+      "id": "tok_player_077",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 16,
+      "row": 9
+    },
+    {
+      "id": "tok_ai_078",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 17,
+      "row": 9
+    },
+    {
+      "id": "tok_player_079",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 9
+    },
+    {
+      "id": "tok_ai_080",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 19,
+      "row": 9
+    },
+    {
+      "id": "tok_player_081",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 12,
+      "row": 10
+    },
+    {
+      "id": "tok_ai_082",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 10
+    },
+    {
+      "id": "tok_player_083",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 14,
+      "row": 10
+    },
+    {
+      "id": "tok_ai_084",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 10
+    },
+    {
+      "id": "tok_player_085",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 16,
+      "row": 10
+    },
+    {
+      "id": "tok_ai_086",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 17,
+      "row": 10
+    },
+    {
+      "id": "tok_player_087",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 10
+    },
+    {
+      "id": "tok_ai_088",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 19,
+      "row": 10
+    },
+    {
+      "id": "tok_player_089",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 8,
+      "row": 11
+    },
+    {
+      "id": "tok_ai_090",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "glyph": "诸",
+      "col": 9,
+      "row": 11
+    },
+    {
+      "id": "tok_player_091",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 10,
+      "row": 11
+    },
+    {
+      "id": "tok_ai_092",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 11,
+      "row": 11
+    },
+    {
+      "id": "tok_player_093",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 12,
+      "row": 11
+    },
+    {
+      "id": "tok_ai_094",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 13,
+      "row": 11
+    },
+    {
+      "id": "tok_player_095",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "glyph": "张",
+      "col": 14,
+      "row": 11
+    },
+    {
+      "id": "tok_ai_096",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "glyph": "骑",
+      "col": 15,
+      "row": 11
+    },
+    {
+      "id": "tok_player_097",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "glyph": "刀",
+      "col": 16,
+      "row": 11
+    },
+    {
+      "id": "tok_ai_098",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "glyph": "枪",
+      "col": 17,
+      "row": 11
+    },
+    {
+      "id": "tok_player_099",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "glyph": "弓",
+      "col": 18,
+      "row": 11
+    },
+    {
+      "id": "tok_ai_100",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "glyph": "关",
+      "col": 19,
+      "row": 11
+    }
+  ],
+  "simUnits": [
+    {
+      "id": "sim_player_001",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 0,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_002",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 1,
+      "row": 12
+    },
+    {
+      "id": "sim_player_003",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 2,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_004",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 3,
+      "row": 12
+    },
+    {
+      "id": "sim_player_005",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 4,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_006",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 5,
+      "row": 12
+    },
+    {
+      "id": "sim_player_007",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "maxHp": 260,
+      "col": 6,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_008",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 7,
+      "row": 12
+    },
+    {
+      "id": "sim_player_009",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 8,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_010",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 9,
+      "row": 12
+    },
+    {
+      "id": "sim_player_011",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 10,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_012",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 11,
+      "row": 12
+    },
+    {
+      "id": "sim_player_013",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 12,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_014",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "maxHp": 300,
+      "col": 13,
+      "row": 12
+    },
+    {
+      "id": "sim_player_015",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 14,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_016",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 15,
+      "row": 12
+    },
+    {
+      "id": "sim_player_017",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 16,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_018",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 17,
+      "row": 12
+    },
+    {
+      "id": "sim_player_019",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 18,
+      "row": 12
+    },
+    {
+      "id": "sim_ai_020",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 19,
+      "row": 12
+    },
+    {
+      "id": "sim_player_021",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "maxHp": 200,
+      "col": 0,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_022",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 1,
+      "row": 13
+    },
+    {
+      "id": "sim_player_023",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 2,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_024",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 3,
+      "row": 13
+    },
+    {
+      "id": "sim_player_025",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 4,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_026",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 5,
+      "row": 13
+    },
+    {
+      "id": "sim_player_027",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 6,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_028",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "maxHp": 260,
+      "col": 7,
+      "row": 13
+    },
+    {
+      "id": "sim_player_029",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 8,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_030",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 9,
+      "row": 13
+    },
+    {
+      "id": "sim_player_031",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 10,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_032",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 11,
+      "row": 13
+    },
+    {
+      "id": "sim_player_033",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 12,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_034",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 13,
+      "row": 13
+    },
+    {
+      "id": "sim_player_035",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "maxHp": 300,
+      "col": 14,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_036",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 15,
+      "row": 13
+    },
+    {
+      "id": "sim_player_037",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 16,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_038",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 17,
+      "row": 13
+    },
+    {
+      "id": "sim_player_039",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 18,
+      "row": 13
+    },
+    {
+      "id": "sim_ai_040",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 19,
+      "row": 13
+    },
+    {
+      "id": "sim_player_041",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 0,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_042",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "maxHp": 200,
+      "col": 1,
+      "row": 14
+    },
+    {
+      "id": "sim_player_043",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 2,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_044",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 3,
+      "row": 14
+    },
+    {
+      "id": "sim_player_045",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 4,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_046",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 5,
+      "row": 14
+    },
+    {
+      "id": "sim_player_047",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 6,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_048",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 7,
+      "row": 14
+    },
+    {
+      "id": "sim_player_049",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "maxHp": 260,
+      "col": 8,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_050",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 9,
+      "row": 14
+    },
+    {
+      "id": "sim_player_051",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 10,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_052",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 11,
+      "row": 14
+    },
+    {
+      "id": "sim_player_053",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 12,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_054",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 13,
+      "row": 14
+    },
+    {
+      "id": "sim_player_055",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 14,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_056",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "maxHp": 300,
+      "col": 15,
+      "row": 14
+    },
+    {
+      "id": "sim_player_057",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 16,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_058",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 17,
+      "row": 14
+    },
+    {
+      "id": "sim_player_059",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 18,
+      "row": 14
+    },
+    {
+      "id": "sim_ai_060",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 19,
+      "row": 14
+    },
+    {
+      "id": "sim_player_061",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 0,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_062",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 1,
+      "row": 15
+    },
+    {
+      "id": "sim_player_063",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "maxHp": 200,
+      "col": 2,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_064",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 3,
+      "row": 15
+    },
+    {
+      "id": "sim_player_065",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 4,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_066",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 5,
+      "row": 15
+    },
+    {
+      "id": "sim_player_067",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 6,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_068",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 7,
+      "row": 15
+    },
+    {
+      "id": "sim_player_069",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 8,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_070",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "maxHp": 260,
+      "col": 9,
+      "row": 15
+    },
+    {
+      "id": "sim_player_071",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 10,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_072",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 11,
+      "row": 15
+    },
+    {
+      "id": "sim_player_073",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 12,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_074",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 13,
+      "row": 15
+    },
+    {
+      "id": "sim_player_075",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 14,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_076",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 15,
+      "row": 15
+    },
+    {
+      "id": "sim_player_077",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "maxHp": 300,
+      "col": 16,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_078",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 17,
+      "row": 15
+    },
+    {
+      "id": "sim_player_079",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 18,
+      "row": 15
+    },
+    {
+      "id": "sim_ai_080",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 19,
+      "row": 15
+    },
+    {
+      "id": "sim_player_081",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 0,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_082",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 1,
+      "row": 16
+    },
+    {
+      "id": "sim_player_083",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 2,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_084",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "maxHp": 200,
+      "col": 3,
+      "row": 16
+    },
+    {
+      "id": "sim_player_085",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 4,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_086",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 5,
+      "row": 16
+    },
+    {
+      "id": "sim_player_087",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 6,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_088",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 7,
+      "row": 16
+    },
+    {
+      "id": "sim_player_089",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 8,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_090",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 9,
+      "row": 16
+    },
+    {
+      "id": "sim_player_091",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "maxHp": 260,
+      "col": 10,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_092",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 11,
+      "row": 16
+    },
+    {
+      "id": "sim_player_093",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 12,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_094",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 13,
+      "row": 16
+    },
+    {
+      "id": "sim_player_095",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 14,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_096",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 15,
+      "row": 16
+    },
+    {
+      "id": "sim_player_097",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 16,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_098",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "maxHp": 300,
+      "col": 17,
+      "row": 16
+    },
+    {
+      "id": "sim_player_099",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 18,
+      "row": 16
+    },
+    {
+      "id": "sim_ai_100",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 19,
+      "row": 16
+    },
+    {
+      "id": "sim_player_101",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 0,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_102",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 1,
+      "row": 17
+    },
+    {
+      "id": "sim_player_103",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 2,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_104",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 3,
+      "row": 17
+    },
+    {
+      "id": "sim_player_105",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhugeliang",
+      "maxHp": 200,
+      "col": 4,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_106",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 5,
+      "row": 17
+    },
+    {
+      "id": "sim_player_107",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 6,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_108",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 7,
+      "row": 17
+    },
+    {
+      "id": "sim_player_109",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 8,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_110",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 9,
+      "row": 17
+    },
+    {
+      "id": "sim_player_111",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 10,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_112",
+      "side": "ai",
+      "entityKind": "general",
+      "entityId": "gen_guanyu",
+      "maxHp": 260,
+      "col": 11,
+      "row": 17
+    },
+    {
+      "id": "sim_player_113",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 12,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_114",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 13,
+      "row": 17
+    },
+    {
+      "id": "sim_player_115",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_gongbing",
+      "maxHp": 60,
+      "col": 14,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_116",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 15,
+      "row": 17
+    },
+    {
+      "id": "sim_player_117",
+      "side": "player",
+      "entityKind": "unit",
+      "entityId": "unit_daodun",
+      "maxHp": 120,
+      "col": 16,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_118",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_changqiang",
+      "maxHp": 90,
+      "col": 17,
+      "row": 17
+    },
+    {
+      "id": "sim_player_119",
+      "side": "player",
+      "entityKind": "general",
+      "entityId": "gen_zhangfei",
+      "maxHp": 300,
+      "col": 18,
+      "row": 17
+    },
+    {
+      "id": "sim_ai_120",
+      "side": "ai",
+      "entityKind": "unit",
+      "entityId": "unit_qibing",
+      "maxHp": 80,
+      "col": 19,
+      "row": 17
+    }
+  ]
+}

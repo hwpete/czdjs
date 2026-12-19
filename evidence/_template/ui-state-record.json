@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-XX",
+  "screenId": "SCR-XX",
+  "stateId": "",
+  "expected": "",
+  "steps": [],
+  "actual": "",
+  "result": "未执行",
+  "environment": {
+    "tool": "douyin-devtools",
+    "deviceModel": "",
+    "osVersion": "",
+    "douyinVersion": "",
+    "ideVersion": "",
+    "baseLibraryVersion": "",
+    "viewport": "750x1334",
+    "dpr": null,
+    "safeArea": null
+  },
+  "buildCommit": "",
+  "configVersion": "",
+  "screenshot": "",
+  "notes": ""
+}

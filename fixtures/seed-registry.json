@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "seed_registry_v1",
+  "description": "T-00 固定种子与夹具登记表；后续工单复用种子/夹具时不得静默改值，变更需记录版本与理由。",
+  "configVersion": "2.0.0",
+  "configDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+  "prng": {
+    "algorithm": "xorshift32",
+    "version": "xorshift32.v1",
+    "referenceVectors": {
+      "path": "fixtures/rng/reference-vectors.json",
+      "matchSeeds": [
+        0,
+        1,
+        12345,
+        4294967295
+      ]
+    }
+  },
+  "replay": {
+    "schemaVersion": 1,
+    "matchSeed": 20261218,
+    "simVersion": "sim.v1",
+    "goldenReplay": "fixtures/replay/golden-replay.json",
+    "goldenTrace": "fixtures/replay/golden-trace.json"
+  },
+  "stress": {
+    "matchSeed": 20261218,
+    "fixture": "fixtures/stress/load-100-120.json",
+    "tokens": 100,
+    "simUnits": 120,
+    "ticks": 130,
+    "memoryMatches": 10
+  }
+}
