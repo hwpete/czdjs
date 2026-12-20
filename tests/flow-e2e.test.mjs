@@ -1,0 +1,466 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createGameRuntime } from "../src/game/runtime.ts";
+import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import {
+  BATTLE_PAGE_ID,
+  DEX_PAGE_ID,
+  HOME_PAGE_ID,
+  MATCH_PAGE_ID,
+  PREP_PAGE_ID,
+  REVEAL_PAGE_ID,
+  RESULT_PAGE_ID,
+  TUTORIAL_PAGE_ID,
+  TECH_CHOICE_PAGE_ID,
+  computeConfirmLayout,
+  computeHomeLayout,
+  getConfirmScene,
+  hitTestHome,
+} from "../src/view/pages/index.ts";
+import { createTheme } from "../src/view/ui/index.ts";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CONFIG_VERSION = "2.0.0";
+
+async function readAllTables() {
+  const dir = path.join(ROOT, "config", "generated", "tables");
+  const names = (await readdir(dir))
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => name.replace(/\.json$/, ""));
+  const tables = {};
+  for (const name of names) {
+    tables[name] = JSON.parse(
+      await readFile(path.join(dir, `${name}.json`), "utf8"),
+    );
+  }
+  return tables;
+}
+
+const tables = await readAllTables();
+
+function createManualScheduler() {
+  let nextId = 1;
+  const pending = new Map();
+  return {
+    request(callback) {
+      const id = nextId;
+      nextId += 1;
+      pending.set(id, callback);
+      return id;
+    },
+    cancel(id) {
+      pending.delete(id);
+    },
+    runOnce() {
+      const callbacks = [...pending.values()];
+      pending.clear();
+      for (const callback of callbacks) {
+        callback();
+      }
+    },
+    get pendingCount() {
+      return pending.size;
+    },
+  };
+}
+
+async function flush() {
+  await Promise.resolve();
+  await Promise.resolve();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function centerOf(rect) {
+  return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+}
+
+function touchEvent(x, y, id = 1) {
+  return {
+    changedTouches: [{ identifier: id, screenX: x, screenY: y }],
+  };
+}
+
+function createClock() {
+  return {
+    now: 0,
+    advance(ms) {
+      this.now += ms;
+      return this.now;
+    },
+  };
+}
+
+function createRuntime(options = {}) {
+  const platform = createLocalPlatform({
+    initialStorage: options.initialStorage,
+  });
+  const scheduler = createManualScheduler();
+  const clock = createClock();
+  const logs = [];
+  const errors = [];
+  const runtime = createGameRuntime({
+    platform,
+    resources: { loadAll: async () => ({ failed: [] }) },
+    tables,
+    configVersion: CONFIG_VERSION,
+    now: () => clock.now,
+    scheduler,
+    matchSeed: options.matchSeed ?? 20261220,
+    onLog: (message) => logs.push(message),
+    onError: (message) => errors.push(message),
+  });
+  const tapLogical = (x, y) => {
+    const screenX = x * 0.5;
+    const screenY = y * 0.5;
+    platform.emitTouch("start", touchEvent(screenX, screenY));
+    platform.emitTouch("end", touchEvent(screenX, screenY));
+  };
+  const tapCenter = (rect) => {
+    const point = centerOf(rect);
+    tapLogical(point.x, point.y);
+  };
+  const frames = async (totalMs, stepMs = 100) => {
+    let elapsed = 0;
+    while (elapsed < totalMs) {
+      const advance = Math.min(stepMs, totalMs - elapsed);
+      clock.advance(advance);
+      elapsed += advance;
+      scheduler.runOnce();
+    }
+    await flush();
+  };
+  return {
+    runtime,
+    platform,
+    scheduler,
+    clock,
+    logs,
+    errors,
+    tapLogical,
+    tapCenter,
+    frames,
+  };
+}
+
+async function bootAndFinishTutorial(ctx, options = {}) {
+  const { runtime, scheduler, clock, frames } = ctx;
+  assert.equal(runtime.boot().ok, true);
+  assert.equal(runtime.audioService.getState().unlocked, false);
+  scheduler.runOnce();
+  await flush();
+  scheduler.runOnce();
+  await flush();
+  await frames(3600, 100);
+  assert.equal(runtime.getState().app.currentPageId, TUTORIAL_PAGE_ID);
+  const tutorial = runtime.getPages().tutorial;
+  assert.ok(tutorial);
+  const state = () => tutorial.getState();
+  const highlighted = () => state().barracks.filter((card) => card.highlighted);
+  const advanceUntil = (predicate, limit = 600) => {
+    let guard = 0;
+    while (!predicate() && guard < limit) {
+      tutorial.update(100, clock.now);
+      guard += 1;
+    }
+    assert.ok(guard < limit, "tutorial did not reach expected step");
+  };
+  const card = highlighted()[0];
+  assert.ok(card, "step 1 highlights a card");
+  tutorial.clickCard(card.slotIndex);
+  advanceUntil(() => state().step === 2);
+  tutorial.clickCard(highlighted()[0].slotIndex);
+  assert.equal(state().step, 3);
+  assert.equal(highlighted()[0].kind, "general");
+  tutorial.clickCard(highlighted()[0].slotIndex);
+  assert.equal(state().step, 4);
+  for (let count = 0; count < 3; count += 1) {
+    const current = highlighted()[0];
+    assert.ok(current, "step 4 highlights remaining unit");
+    tutorial.clickCard(current.slotIndex);
+  }
+  advanceUntil(() => state().step === 5);
+  tutorial.clickLock();
+  advanceUntil(() => state().step === 6);
+  advanceUntil(() => state().completed);
+  tutorial.returnHome();
+  await flush();
+  assert.equal(runtime.getState().app.currentPageId, HOME_PAGE_ID);
+  assert.equal(
+    runtime.saveStore.getState()?.save.teaching.completed,
+    true,
+    "tutorial completion unlocks normal play",
+  );
+  if (options.startMatch !== false) {
+    const layout = computeHomeLayout(createTheme());
+    const aiButton = layout.modeButtons.find((button) => button.id === "ai");
+    assert.ok(aiButton);
+    ctx.tapCenter(aiButton.visualRect);
+    await flush();
+    assert.equal(runtime.getState().app.currentPageId, MATCH_PAGE_ID);
+    assert.equal(
+      runtime.audioService.getState().unlocked,
+      true,
+      "first user gesture unlocks audio",
+    );
+  }
+}
+
+async function waitForMatchEntry(ctx, options = {}) {
+  const { runtime, frames } = ctx;
+  const matchedAtStart = ctx.clock.now;
+  let guard = 0;
+  while (
+    runtime.getState().app.currentPageId === MATCH_PAGE_ID &&
+    ctx.clock.now - matchedAtStart < 5000 &&
+    guard < 100
+  ) {
+    await frames(100, 100);
+    guard += 1;
+  }
+  assert.equal(
+    runtime.getState().app.currentPageId,
+    PREP_PAGE_ID,
+    `logs=${ctx.logs.slice(-12).join(" | ")} errors=${ctx.errors.join(" | ")} match=${JSON.stringify(runtime.getPages().match?.getState().phase)}`,
+  );
+  const session = runtime.getState().session;
+  assert.equal(session.active, true);
+  assert.equal(session.phase, "prep");
+  assert.equal(session.round, 1);
+  if (options.tapEnter) {
+    assert.ok(runtime.getPages().match?.getState().enterBattleEvents.length === 1);
+  }
+}
+
+function playPrepRound(ctx, options = {}) {
+  const { runtime, clock, tapCenter } = ctx;
+  const prep = runtime.getPages().prep;
+  if (!prep) return { round: null, techOpened: false };
+  const match = runtime.getMatch();
+  assert.ok(match);
+  const round = prep.getState().round;
+  let techOpened = false;
+  if (match.getSideState("player").techOffer && !options.skipTech) {
+    const layout = prep.getState().layout;
+    tapCenter(layout.techRect);
+    const techPage = runtime.getPages().tech;
+    assert.ok(techPage, "tech round opens B-12 tech choice");
+    assert.equal(runtime.getState().app.currentPageId, TECH_CHOICE_PAGE_ID);
+    const techState = techPage.getState();
+    assert.ok(techState.cards.length >= 1);
+    const cardRect = techState.layout?.cardRects[0];
+    assert.ok(cardRect);
+    tapCenter(cardRect);
+    const confirmRect = techPage.getState().layout?.confirmButton;
+    assert.ok(confirmRect);
+    tapCenter(confirmRect);
+    techOpened = true;
+    techPage.handleBack();
+    flush();
+  }
+  // Recruit up to the barracks capacity or until gold runs out.
+  for (let guard = 0; guard < 20; guard += 1) {
+    const state = prep.getState();
+    if (state.gold < 4 || state.barracksOccupied >= state.barracksCapacity) break;
+    tapCenter(state.layout.recruitButton);
+  }
+  // Deploy every playable card (troops, integrated generals, farmers).
+  for (let pass = 0; pass < 4; pass += 1) {
+    for (let page = 0; page < 2; page += 1) {
+      prep.setPageIndex(page);
+      for (let local = 0; local < 6; local += 1) {
+        const slot = page * 6 + local;
+        const state = prep.getState();
+        const card = state.scene.barracks[slot];
+        if (!card || (card.kind === "general" && card.state === "pending")) continue;
+        if (card.state === "food_short" || card.state === "swapping") continue;
+        const rect = state.layout.cardRects[local];
+        if (!rect) continue;
+        tapCenter(rect);
+      }
+    }
+  }
+  prep.setPageIndex(0);
+  const beforeLock = runtime.getState().app.currentPageId;
+  assert.equal(beforeLock, PREP_PAGE_ID);
+  const lockRect = prep.getState().layout.lockButton;
+  tapCenter(lockRect);
+  return { round, techOpened, clockAtLock: clock.now };
+}
+
+async function advanceUntilPage(ctx, targetPredicate, maxMs = 20000) {
+  const { runtime, frames } = ctx;
+  let elapsed = 0;
+  while (elapsed < maxMs) {
+    const current = runtime.getState().app.currentPageId;
+    if (targetPredicate(current, runtime)) return current;
+    await frames(500, 500);
+    elapsed += 500;
+  }
+  return runtime.getState().app.currentPageId;
+}
+
+async function playMatchToResult(ctx, options = {}) {
+  const rounds = [];
+  let techOpened = false;
+  let guard = 0;
+  while (guard < 40) {
+    guard += 1;
+    const current = ctx.runtime.getState().app.currentPageId;
+    if (current === RESULT_PAGE_ID) break;
+    if (current === PREP_PAGE_ID) {
+      const result = playPrepRound(ctx, options);
+      rounds.push(result.round);
+      techOpened = techOpened || result.techOpened;
+      await flush();
+      const afterLock = ctx.runtime.getState().app.currentPageId;
+      if (afterLock === PREP_PAGE_ID) {
+        // Lock tap did not route (for example a failure); advance frames.
+        await ctx.frames(200, 100);
+      }
+      await advanceUntilPage(
+        ctx,
+        (page) =>
+          page === REVEAL_PAGE_ID ||
+          page === BATTLE_PAGE_ID ||
+          page === RESULT_PAGE_ID,
+        3000,
+      );
+      continue;
+    }
+    if (current === REVEAL_PAGE_ID) {
+      await advanceUntilPage(
+        ctx,
+        (page) => page === BATTLE_PAGE_ID || page === RESULT_PAGE_ID || page === PREP_PAGE_ID,
+        20000,
+      );
+      continue;
+    }
+    if (current === BATTLE_PAGE_ID) {
+      await advanceUntilPage(
+        ctx,
+        (page) => page === RESULT_PAGE_ID || page === PREP_PAGE_ID,
+        20000,
+      );
+      continue;
+    }
+    await ctx.frames(500, 500);
+  }
+  assert.equal(
+    ctx.runtime.getState().app.currentPageId,
+    RESULT_PAGE_ID,
+    `rounds=${rounds.join(",")} logs=${ctx.logs.slice(-25).join(" | ")}`,
+  );
+  return { rounds, techOpened };
+}
+
+test("E2E: first boot empty storage -> tutorial -> home -> AI match -> full round set -> settled reward -> replay/home", async () => {
+  const ctx = createRuntime({ matchSeed: 20261220 });
+  await bootAndFinishTutorial(ctx);
+  await waitForMatchEntry(ctx);
+  const home = ctx.runtime.getPages().home;
+  assert.ok(home);
+  const result = await playMatchToResult(ctx);
+  assert.ok(result.rounds.length >= 1, "at least one prep round completed");
+  assert.ok(result.rounds.includes(3), "round 3 tech round was played");
+  assert.equal(result.techOpened, true, "B-12 tech choice was opened and confirmed");
+  const resultPage = ctx.runtime.getPages().result;
+  assert.ok(resultPage);
+  const state = resultPage.getState();
+  const saveAfter = ctx.runtime.saveStore.getState()?.save;
+  assert.ok(saveAfter);
+  const settledMatchId = ctx.runtime.getState().session.matchId;
+  assert.ok(settledMatchId);
+  assert.equal(state.outcome, "player_win");
+  assert.equal(state.settlementApplied, true);
+  assert.equal(state.settlementDuplicate, false);
+  assert.ok(state.fragmentsEarned >= 1, "win grants at least one fragment");
+  assert.equal(saveAfter.meta.wins, 1);
+  assert.equal(saveAfter.meta.matches_played, 1);
+  assert.ok(ctx.runtime.vibrationService.getState().attempted >= 1);
+  // Open dex from the result flow and return to the result page.
+  resultPage.openDex();
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, DEX_PAGE_ID);
+  ctx.runtime.app.back();
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, RESULT_PAGE_ID);
+  const winsBefore = saveAfter.meta.wins;
+  const fragmentsBefore = JSON.stringify(saveAfter.fragments);
+  assert.equal(ctx.runtime.showResultAgain(), true);
+  await flush();
+  const duplicate = ctx.runtime.getPages().result.getState();
+  assert.equal(duplicate.settlementDuplicate, true);
+  assert.equal(duplicate.settlementApplied, false);
+  const saveDuplicate = ctx.runtime.saveStore.getState().save;
+  assert.equal(saveDuplicate.meta.wins, winsBefore);
+  assert.equal(JSON.stringify(saveDuplicate.fragments), fragmentsBefore);
+  assert.deepEqual(ctx.errors, []);
+
+  // Replay from result returns to matchmaking without confirmation.
+  ctx.runtime.getPages().result.clickReplay();
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, MATCH_PAGE_ID);
+  assert.equal(ctx.runtime.getState().session.active, false);
+  await waitForMatchEntry(ctx);
+  assert.notEqual(ctx.runtime.getState().session.matchId, settledMatchId);
+
+  // Exit the replay through SCR-13 and return home from the abort result.
+  const replayPrep = ctx.runtime.getPages().prep;
+  assert.ok(replayPrep);
+  ctx.tapCenter(replayPrep.getState().layout.backRect);
+  await flush();
+  const exitLayout = computeConfirmLayout(
+    createTheme(),
+    getConfirmScene("SCR13-E01"),
+    { remainingSeconds: 15 },
+  );
+  ctx.tapCenter(exitLayout.confirmRect);
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, RESULT_PAGE_ID);
+  assert.equal(ctx.runtime.getPages().result.getState().outcome, "aborted");
+  ctx.runtime.getPages().result.clickHome();
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
+  assert.equal(ctx.runtime.getState().session.active, false);
+  assert.deepEqual(ctx.errors, []);
+});
+
+test("E2E: mid-match quit aborts without rewards, stats or clearing progression", async () => {
+  const ctx = createRuntime({ matchSeed: 20261220 });
+  await bootAndFinishTutorial(ctx);
+  // Play one round to obtain a result first via a fresh runtime-free path:
+  const before = ctx.runtime.saveStore.getState()?.save;
+  assert.ok(before);
+  const metaBefore = { ...before.meta };
+  const fragmentsBefore = JSON.stringify(before.fragments);
+  await waitForMatchEntry(ctx);
+  // Trigger the in-game system back key; prep consumes it into SCR-13.
+  ctx.platform.emitBack();
+  await flush();
+  assert.ok(ctx.runtime.getState().app.overlays.length > 0, "system back opens exit confirm overlay");
+  const exitLayout = computeConfirmLayout(
+    createTheme(),
+    getConfirmScene("SCR13-E01"),
+    { remainingSeconds: 15 },
+  );
+  ctx.tapCenter(exitLayout.confirmRect);
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, RESULT_PAGE_ID);
+  const resultState = ctx.runtime.getPages().result.getState();
+  assert.equal(resultState.outcome, "aborted");
+  assert.equal(resultState.stateId, "SCR09-S03");
+  assert.equal(resultState.settlementApplied, false);
+  assert.equal(resultState.fragmentsEarned, 0);
+  const saveAfter = ctx.runtime.saveStore.getState().save;
+  assert.deepEqual(saveAfter.meta, metaBefore);
+  assert.equal(JSON.stringify(saveAfter.fragments), fragmentsBefore);
+  assert.equal(saveAfter.teaching.completed, true);
+  // Return home from the abort result page.
+  ctx.runtime.getPages().result.clickHome();
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
+  assert.deepEqual(ctx.errors, []);
+});

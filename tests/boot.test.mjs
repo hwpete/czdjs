@@ -701,11 +701,12 @@ test("back on failure/version invokes handler with source; back during loading i
 
 test("production entry src/main.ts boots SCR-00 boot page instead of B-09 preview", async () => {
   const main = await readFile(path.join(ROOT, "src", "main.ts"), "utf8");
-  assert.ok(main.includes("createBootPage"));
-  assert.ok(main.includes("runBootLoad"));
+  const runtime = await readFile(path.join(ROOT, "src", "game", "runtime.ts"), "utf8");
+  assert.ok(runtime.includes("createBootPage"));
+  assert.ok(runtime.includes("runBootLoad"));
   assert.ok(main.includes("createDouyinPlatform"));
   assert.ok(main.includes("createSaveStore"));
-  assert.ok(main.includes("exitMiniProgram"));
+  assert.ok(runtime.includes("exitMiniProgram"));
   assert.equal(main.includes("bootConfirmDemoApp"), false);
   assert.equal(main.includes("confirm-demo"), false);
   assert.equal(main.includes("bootComingSoonDemoApp"), false);

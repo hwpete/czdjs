@@ -972,10 +972,12 @@ test("home/reference stay within platform and module boundaries; production entr
   const referenceCore = await readFile(path.join(ROOT, "src/core/home/reference.ts"), "utf8");
   assert.equal(/\btt\.|\bwx\./.test(referenceCore), false);
   const main = await readFile(path.join(ROOT, "src/main.ts"), "utf8");
-  assert.ok(main.includes("createHomePage"));
-  assert.ok(main.includes('event.route === "SCR-01"'));
-  assert.ok(main.includes("app.replacePage(home)"));
+  const runtime = await readFile(path.join(ROOT, "src", "game", "runtime.ts"), "utf8");
+  assert.ok(runtime.includes("createHomePage"));
+  assert.ok(runtime.includes('event.route === "SCR-01"'));
+  assert.ok(runtime.includes("app.replacePage(home)"));
   assert.ok(main.includes("loadValidatedTables"));
+  assert.ok(main.includes("createGameRuntime"));
 });
 
 test("base state resolution follows teaching/loadout/history priority", () => {

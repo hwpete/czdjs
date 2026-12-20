@@ -733,11 +733,12 @@ test("match delay, generator normalization and default AI lineup are determinist
 
 test("main wires home start-match to match page and enter-battle hand-off", async () => {
   const main = await readFile(path.join(ROOT, "src", "main.ts"), "utf8");
-  assert.ok(main.includes("openMatchFromHome"));
-  assert.ok(main.includes("openMatchPage(app"));
-  assert.ok(main.includes("onStartMatch(event)"));
-  assert.ok(main.includes("onEnterBattle(enterEvent)"));
-  assert.ok(main.includes("route=SCR-05 pending B-13/B-14 integration"));
+  const runtime = await readFile(path.join(ROOT, "src", "game", "runtime.ts"), "utf8");
+  assert.ok(runtime.includes("openMatchFromHome"));
+  assert.ok(runtime.includes("createMatchPage("));
+  assert.ok(runtime.includes("onStartMatch(event)"));
+  assert.ok(runtime.includes("onEnterBattle(enterEvent"));
+  assert.ok(runtime.includes("startMatchSession(enterEvent)"));
   assert.ok(main.includes("__matchPage__"));
   const matchSource = await readFile(
     path.join(ROOT, "src", "view", "pages", "match.ts"),

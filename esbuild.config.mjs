@@ -175,7 +175,7 @@ async function main() {
     sourcemap: "external",
     sourcesContent: true,
     legalComments: "none",
-    minify: false,
+    minifyWhitespace: true,
     logLevel: "info",
   });
 

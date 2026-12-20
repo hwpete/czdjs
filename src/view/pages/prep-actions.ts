@@ -20,6 +20,7 @@ import {
 } from "../../core/barracks/index.ts";
 import { MatchRandomStreams } from "../../core/rng/index.ts";
 import type { Xorshift32Stream } from "../../core/rng/index.ts";
+import type { MatchController, MatchSide } from "../../core/match/index.ts";
 import type { PlatformSystemInfo } from "../../platform/types.ts";
 import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
@@ -122,6 +123,8 @@ export interface PrepSessionOptions {
   readonly allyWall?: PrepSceneModel["allyWall"];
   readonly enemyTokens?: readonly PrepTokenModel[];
   readonly initialPageIndex?: number;
+  readonly match?: MatchController;
+  readonly matchSide?: MatchSide;
 }
 
 export interface PrepSession {
@@ -190,8 +193,11 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       ? [...options.selectedGenerals]
       : [...(config.generals.filter((general) => general.enabled).slice(0, 1).map((general) => general.id))],
   );
+  const match = options.match ?? null;
+  const matchSide: MatchSide = options.matchSide ?? "player";
   let resourceState: SideResourceState =
     options.state ??
+    match?.getSideResourceState(matchSide) ??
     createSideResourceState(config, {
       selectedGenerals,
       round: options.round ?? 1,
@@ -212,6 +218,32 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
   let stateId = "SCR05-P01";
   let lastResult: PrepActionResult | null = null;
   const history: PrepActionRecord[] = [];
+
+  const syncMatch = (now?: number): void => {
+    if (!match) return;
+    if (now !== undefined) {
+      match.update(now);
+    }
+    resourceState = match.getSideResourceState(matchSide);
+    const sideState = match.getSideState(matchSide);
+    if (!sideState.locked) {
+      lockState = "none";
+    } else {
+      lockState = sideState.lockedByTimeout ? "timeout" : "locked";
+    }
+  };
+
+  const matchFailure = (failure: {
+    readonly code: string;
+    readonly message: string;
+    readonly details?: Readonly<Record<string, unknown>>;
+  }): OperationFailure =>
+    Object.freeze({
+      ok: false as const,
+      code: failure.code as ResourceFailureCode,
+      message: failure.message,
+      ...(failure.details !== undefined ? { details: failure.details } : {}),
+    });
 
   const expireEffects = (now: number): void => {
     if (noticeEntry && now >= noticeEntry.until) {
@@ -418,12 +450,64 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const recruit = (now = nowFn()): PrepActionResult => {
     expireEffects(now);
+    syncMatch(now);
     if (lockState !== "none") {
       const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
       syncStateId();
       return failureResult("recruit", "LOCKED", notice, null, now);
     }
     const goldBefore = resourceState.gold;
+    if (match) {
+      const outcome = match.recruit(matchSide, now);
+      if (!outcome.ok) {
+        return applyFailure("recruit", matchFailure(outcome), null, now);
+      }
+      resourceState = match.getSideResourceState(matchSide);
+      const result = outcome.result;
+      if (!result.ok) {
+        return applyFailure("recruit", result, null, now);
+      }
+      const synthesis = result.synthesis;
+      if (synthesis) {
+        newEffect = null;
+        fusedEffect = {
+          slotIndex: synthesis.integratedSlotIndex,
+          until: now + PREP_BADGE_MS,
+        };
+        const generalName =
+          config.general(synthesis.generalId)?.name ?? synthesis.generalId;
+        setNotice(
+          "success",
+          `已合成${generalName}，不扣金 · 可直接单击出战`,
+          now,
+        );
+      } else {
+        newEffect = {
+          slotIndex: result.entry.slotIndex,
+          until: now + PREP_BADGE_MS,
+        };
+        setNotice(
+          "success",
+          `征兵成功：扣 ${config.recruitDrawCostGold} 金，抽到「${result.entry.glyph}」入空槽`,
+          now,
+        );
+      }
+      syncStateId();
+      const notice = noticeEntry?.notice ?? null;
+      return record(
+        {
+          ok: true,
+          action: "recruit",
+          code: null,
+          notice,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex: synthesis?.integratedSlotIndex ?? result.entry.slotIndex,
+          synthesis,
+        },
+        now,
+      );
+    }
     const result = recruitDraw(resourceState, config, stream);
     if (!result.ok) {
       return applyFailure("recruit", result, null, now);
@@ -465,6 +549,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const clickCard = (slotIndex: number, now = nowFn()): PrepActionResult => {
     expireEffects(now);
+    syncMatch(now);
     const goldBefore = resourceState.gold;
     if (lockState !== "none") {
       const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
@@ -487,6 +572,56 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     selectedSlot = slotIndex;
     const character = config.character(cardId);
     const general = config.general(cardId);
+    if (match) {
+      const outcome = match.deploySlot(matchSide, slotIndex, now);
+      if (!outcome.ok) {
+        return applyFailure("card", matchFailure(outcome), slotIndex, now);
+      }
+      resourceState = match.getSideResourceState(matchSide);
+      const deployed = outcome.result;
+      if (!deployed.ok) {
+        return applyFailure("card", deployed, slotIndex, now);
+      }
+      if (newEffect?.slotIndex === slotIndex) newEffect = null;
+      if (fusedEffect?.slotIndex === slotIndex) fusedEffect = null;
+      selectedSlot = null;
+      if (deployed.action === "deploy_unit") {
+        const glyph = character?.glyph ?? "";
+        setNotice(
+          "success",
+          `「${glyph}」出战 · 占粮 ${deployed.foodSlot} · 0 金`,
+          now,
+        );
+      } else if (deployed.action === "deploy_general") {
+        const name = general?.name ?? general?.id ?? "";
+        setNotice(
+          "success",
+          `「${name}」出战 · 占粮 ${deployed.foodSlot} · 待入场`,
+          now,
+        );
+      } else {
+        setNotice(
+          "success",
+          `招农成功 · 占田位 ${deployed.farmSlotIndex + 1} · 0 金`,
+          now,
+        );
+      }
+      syncStateId();
+      const notice = noticeEntry?.notice ?? null;
+      return record(
+        {
+          ok: true,
+          action: "card",
+          code: null,
+          notice,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex,
+          synthesis: null,
+        },
+        now,
+      );
+    }
     let result: ReturnType<typeof performSlotAction>;
     if (general) {
       result = deployGeneralFromSlot(resourceState, config, slotIndex, "ally");
@@ -544,6 +679,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const clickFarmSlot = (slotIndex: number, now = nowFn()): PrepActionResult => {
     expireEffects(now);
+    syncMatch(now);
     const goldBefore = resourceState.gold;
     if (lockState !== "none") {
       const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
@@ -571,6 +707,39 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       const notice = setNotice("info", PREP_NOTICE_NO_FARM_CHAR, now);
       syncStateId();
       return failureResult("farm", "NOT_FARM_CHAR", notice, slotIndex, now);
+    }
+    if (match) {
+      const outcome = match.recruitFarmer(matchSide, farmerSlot, slotIndex, now);
+      if (!outcome.ok) {
+        return applyFailure("farm", matchFailure(outcome), farmerSlot, now);
+      }
+      resourceState = match.getSideResourceState(matchSide);
+      const farmed = outcome.result;
+      if (!farmed.ok) {
+        return applyFailure("farm", farmed, farmerSlot, now);
+      }
+      if (newEffect?.slotIndex === farmerSlot) newEffect = null;
+      if (selectedSlot === farmerSlot) selectedSlot = null;
+      setNotice(
+        "success",
+        `招农成功 · 占田位 ${farmed.farmSlotIndex + 1} · 0 金`,
+        now,
+      );
+      syncStateId();
+      const notice = noticeEntry?.notice ?? null;
+      return record(
+        {
+          ok: true,
+          action: "farm",
+          code: null,
+          notice,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex: farmerSlot,
+          synthesis: null,
+        },
+        now,
+      );
     }
     const result = recruitFarmer(
       resourceState,
@@ -609,6 +778,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const beginSwap = (slotIndex: number, now = nowFn()): PrepActionResult => {
     expireEffects(now);
+    syncMatch(now);
     const goldBefore = resourceState.gold;
     if (lockState !== "none") {
       const notice = setNotice("failure", PREP_NOTICE_LOCKED, now);
@@ -708,6 +878,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const commitSwap = (now = nowFn()): PrepActionResult => {
     expireEffects(now);
+    syncMatch(now);
     const goldBefore = resourceState.gold;
     if (!swapEntry || swapEntry.phase !== "holding") {
       return record(
@@ -725,12 +896,33 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       );
     }
     const slotIndex = swapEntry.slotIndex;
-    const result = refreshSlot(resourceState, config, stream, slotIndex);
-    if (!result.ok) {
-      swapEntry = null;
-      return applyFailure("swap-commit", result, slotIndex, now, "换字失败：");
+    let refreshed: {
+      readonly previousCardId: string;
+      readonly entry: { readonly glyph: string; readonly slotIndex: number };
+      readonly synthesis: SynthesisInfo | null;
+    };
+    if (match) {
+      const outcome = match.refreshSlot(matchSide, slotIndex, now);
+      if (!outcome.ok) {
+        swapEntry = null;
+        return applyFailure("swap-commit", matchFailure(outcome), slotIndex, now, "换字失败：");
+      }
+      resourceState = match.getSideResourceState(matchSide);
+      if (!outcome.result.ok) {
+        swapEntry = null;
+        return applyFailure("swap-commit", matchFailure(outcome.result), slotIndex, now, "换字失败：");
+      }
+      refreshed = outcome.result;
+    } else {
+      const local = refreshSlot(resourceState, config, stream, slotIndex);
+      if (!local.ok) {
+        swapEntry = null;
+        return applyFailure("swap-commit", local, slotIndex, now, "换字失败：");
+      }
+      resourceState = local.state;
+      refreshed = local;
     }
-    resourceState = result.state;
+    const result = refreshed;
     const synthesis = result.synthesis;
     if (newEffect?.slotIndex === slotIndex) newEffect = null;
     if (fusedEffect?.slotIndex === slotIndex) fusedEffect = null;
@@ -773,6 +965,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const lock = (now = nowFn()): PrepActionResult => {
     expireEffects(now);
+    syncMatch(now);
     const goldBefore = resourceState.gold;
     if (lockState !== "none") {
       return record(
@@ -791,6 +984,31 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     }
     if (swapEntry?.phase === "holding") {
       swapEntry = null;
+    }
+    if (match) {
+      const outcome = match.lock(matchSide, now);
+      if (!outcome.ok) {
+        return failureResult("lock", "LOCKED", null, null, now);
+      }
+      lockState = match.getSideState(matchSide).lockedByTimeout
+        ? "timeout"
+        : "locked";
+      resourceState = match.getSideResourceState(matchSide);
+      clearNotice();
+      syncStateId();
+      return record(
+        {
+          ok: true,
+          action: "lock",
+          code: null,
+          notice: null,
+          goldBefore,
+          goldAfter: resourceState.gold,
+          slotIndex: null,
+          synthesis: null,
+        },
+        now,
+      );
     }
     lockState = "locked";
     resourceState = setPhase(resourceState, "lock_wait");
@@ -1032,6 +1250,8 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const buildScene = (now: number): PrepSceneModel => {
     expireEffects(now);
+    syncMatch(now);
+    const matchSnapshot = match ? match.getState() : null;
     const occupied = resourceState.barracksSlots.filter((slot) => slot !== null).length;
     const pendingEntry = resourceState.units.filter(
       (entity) =>
@@ -1046,18 +1266,32 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     syncStateId();
     return normalizePrepScene({
       stateId,
-      round: resourceState.round,
-      roundsTotal: options.roundsTotal ?? 10,
+      round: matchSnapshot ? matchSnapshot.round : resourceState.round,
+      roundsTotal: matchSnapshot
+        ? matchSnapshot.roundsTotal
+        : options.roundsTotal ?? 10,
       phaseLabel: lockState === "none" ? "备战" : lockState === "timeout" ? "超时" : "已锁定",
-      countdownSeconds: options.countdownSeconds ?? 15,
+      countdownSeconds: matchSnapshot
+        ? matchSnapshot.remainingSeconds
+        : options.countdownSeconds ?? 15,
       gold: resourceState.gold,
       foodUsed: computeFoodUsed(resourceState),
       foodCap: resourceState.foodCapacityCurrent,
       foodShort,
       goldShort,
       pendingEntry,
-      enemyWall: options.enemyWall ?? { hp: 5000, maxHp: 5000 },
-      allyWall: options.allyWall ?? { hp: 5000, maxHp: 5000 },
+      enemyWall: matchSnapshot
+        ? {
+            hp: matchSnapshot.walls.ai.hp,
+            maxHp: matchSnapshot.walls.ai.maxHp,
+          }
+        : options.enemyWall ?? { hp: 5000, maxHp: 5000 },
+      allyWall: matchSnapshot
+        ? {
+            hp: matchSnapshot.walls.player.hp,
+            maxHp: matchSnapshot.walls.player.maxHp,
+          }
+        : options.allyWall ?? { hp: 5000, maxHp: 5000 },
       farmSlots,
       barracks,
       pageIndex,
@@ -1074,9 +1308,11 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     config,
     selectedGenerals,
     getResourceState(): SideResourceState {
+      if (match) syncMatch();
       return resourceState;
     },
     getLockState(): PrepLockState {
+      if (match) syncMatch();
       return lockState;
     },
     getSelectedSlot(): number | null {
