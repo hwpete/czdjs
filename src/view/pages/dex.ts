@@ -169,7 +169,7 @@ export function computeDexLayout(
     width: LOGICAL_WIDTH,
     safeTop,
     capsule: input.capsule,
-    hasBack: true,
+    hasBack: false,
     centerTitle: true,
     title: DEX_TITLE,
   });
@@ -624,7 +624,7 @@ export function drawDex(
   drawTitleBar(context, theme, {
     width: LOGICAL_WIDTH,
     safeTop: layout.titleBar.safeTop,
-    hasBack: true,
+    hasBack: false,
     centerTitle: true,
     title: DEX_TITLE,
   });

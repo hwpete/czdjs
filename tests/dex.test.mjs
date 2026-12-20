@@ -489,10 +489,7 @@ test("B-03 layout: 4-column 3:4 grid, ≥88 tabs, global nav, no scaling on unlo
   assert.equal(layout.titleBar.title, DEX_TITLE);
   const titleCenterX = layout.titleBar.titleRect.x + layout.titleBar.titleRect.width / 2;
   assert.equal(titleCenterX, LOGICAL_WIDTH / 2);
-  assert.ok(layout.titleBar.backRect);
-  assert.ok(
-    layout.titleBar.titleRect.x >= layout.titleBar.backRect.x + layout.titleBar.backRect.width,
-  );
+  assert.equal(layout.titleBar.backRect, null);
   assert.ok(
     layout.titleBar.titleRect.x + layout.titleBar.titleRect.width <=
       layout.titleBar.capsuleRect.x - 8,
@@ -739,12 +736,13 @@ test("B-03 interaction: owned opens detail with 前往阵容; locked opens read-
   assert.equal(page.handleBack(), true);
   assert.deepEqual(backs, ["system"]);
 
-  // Title back tap also triggers page back when no modal.
-  touch(page, "tap", 40, 40);
-  assert.deepEqual(backs, ["system", "title"]);
+  // Title area has no back button; tapping top-left does nothing.
+  assert.equal(hitTestDex(layout, 40, 40), null);
+  assert.equal(touch(page, "tap", 40, 40), false);
+  assert.deepEqual(backs, ["system"]);
 });
 
-test("B-03 hitTestDex exposes back/tab/cell/empty/nav and nav 图鉴 stays on page", () => {
+test("B-03 hitTestDex exposes tab/cell/empty/nav without a title back button and nav 图鉴 stays on page", () => {
   const { store } = createStoreWithSave({
     fragments: { frag_zhangfei: 3 },
   });
@@ -757,8 +755,9 @@ test("B-03 hitTestDex exposes back/tab/cell/empty/nav and nav 图鉴 stays on pa
     },
   });
   const layout = layoutFor(page);
-  const backHit = hitTestDex(layout, 40, 40);
-  assert.equal(backHit.kind, "back");
+  assert.equal(layout.titleBar.backRect, null);
+  const backAreaHit = hitTestDex(layout, 40, 40);
+  assert.equal(backAreaHit, null);
   const tabHit = hitTestDex(
     layout,
     layout.tabs[1].rect.x + 10,
@@ -888,7 +887,7 @@ test("B-03 openDexPage integrates app page stack, toast on unlock and back pop",
   assert.equal(app.getState().currentPageId, "root");
   assert.deepEqual(backs, ["system"]);
 
-  // Re-open and tap title back → pop with "title".
+  // Re-open: no title back button; title-area tap stays on page, system back still pops.
   clock += 500;
   const secondPage = openDexPage(app, {
     tables,
@@ -899,9 +898,13 @@ test("B-03 openDexPage integrates app page stack, toast on unlock and back pop",
   });
   scheduler.runOnce();
   const reopenedLayout = layoutFor(secondPage);
-  const backCenter = centerOf(reopenedLayout.titleBar.backRect);
-  tapLogical(backCenter.x, backCenter.y);
-  assert.equal(reopenedLayout.titleBar.backRect.width, 88);
+  assert.equal(reopenedLayout.titleBar.backRect, null);
+  assert.equal(hitTestDex(reopenedLayout, 40, 40), null);
+  tapLogical(40, 40);
+  assert.equal(app.getState().currentPageId, DEX_PAGE_ID);
+  assert.deepEqual(backs, ["system"]);
+  assert.equal(app.back(), true);
+  scheduler.runOnce();
   assert.equal(app.getState().currentPageId, "root");
-  assert.deepEqual(backs, ["system", "title"]);
+  assert.deepEqual(backs, ["system", "system"]);
 });

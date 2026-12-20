@@ -21,8 +21,8 @@
 
 ### 2. 图鉴页（SCR-03a/03b）
 - `src/view/pages/dex.ts`
-  - `layoutTitleBar`/`drawTitleBar` 启用 `centerTitle: true`；标题「图鉴」中心 x = 375，`titleRect` 宽 92（x=329..421），返回按钮 8..96，不与返回/右侧控件重叠。
-  - 保留返回按钮与既有返回逻辑。
+  - `layoutTitleBar`/`drawTitleBar` 启用 `centerTitle: true`；标题「图鉴」中心 x = 375，`titleRect` 宽 92（x=329..421），不与右侧/胶囊区重叠。
+  - 去掉返回按钮（`hasBack: false`，`titleBar.backRect === null`）；标题区点击无返回命中，系统返回仍按页面规则弹出。
 
 ### 3. 去掉所有操作提示弹窗/toast/原因浮层
 - `src/view/pages/loadout.ts`、`dex.ts`、`profile.ts`、`settings.ts`
@@ -63,8 +63,8 @@
   - 长按已出战槽位打开武将详情（武器/盔甲分区、留空 + 当前可装备项），空槽长按无动作。
   - `openLoadoutPage` 保存后停留 `SCR-02`、无 `saved` 返回、无 toast overlay，底栏导航与系统返回仍可用。
 - `tests/dex.test.mjs`
-  - 图鉴标题居中 x=375、`titleRect` 不与返回/胶囊区重叠、绘制文本中心 x=375。
-  - 解锁确认后无 toast overlay，`lastNotice` 保留静默日志。
+  - 图鉴标题居中 x=375、`titleRect` 不与胶囊区重叠、绘制文本中心 x=375、`backRect === null`。
+  - 标题区点按无命中/不返回；`openDexPage` 标题区点按停留在本页，系统返回仍弹出；解锁确认后无 toast overlay，`lastNotice` 保留静默日志。
 - `tests/profile.test.mjs`
   - 页面不再绘制 `lastNotice` 提示条；`openProfilePage` 改名成功无 toast overlay、页面不离开。
 - `tests/settings.test.mjs`
@@ -82,9 +82,9 @@
 | 命令 | 退出码 | 实际结果 |
 |---|---:|---|
 | `npm.cmd run typecheck` | 0 | 通过，无类型错误 |
-| `npm.cmd test` | 0 | tests 461 / pass 461 / fail 0 |
-| `npm.cmd run build:douyin` | 0 | PASS：72 files，2,621,151 bytes，package sha256 `82c6e44c95c9f9ba9cac954a238d820c638ee9d5057966c69ee27698353a891d` |
-| `npm.cmd run package:check` | 0 | PASS：72 files，2,621,151 bytes，sha256 同上 |
+| `npm.cmd test` | 0 | tests 467 / pass 467 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS：72 files，2,625,462 bytes，package sha256 `0a38e0a0b60f090611608f47731d12d44692cf23391752f64634b69bcfdab0a9` |
+| `npm.cmd run package:check` | 0 | PASS：72 files，2,625,462 bytes，sha256 同上 |
 | `npm.cmd run assets:check` | 0 | PASS：49 resources，1,368,520 bytes，audio 975,348 bytes |
 | `npm.cmd run config:check` | 0 | PASS：config_version 2.0.0，35 artifacts |
 | `npm.cmd run test:map` | 0 | PASS：244 rows（113 TC + 131 UI-AC） |

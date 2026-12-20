@@ -40,7 +40,7 @@
     "title": "图鉴",
     "titleRenderX": 375,
     "expectedTitleCenterX": 375,
-    "hasBackButton": true,
+    "hasBackButton": false,
     "titleHintText": "收集 1/7",
     "titleRect": {
       "x": 329,
@@ -48,12 +48,7 @@
       "width": 92,
       "height": 88
     },
-    "backRect": {
-      "x": 8,
-      "y": 0,
-      "width": 88,
-      "height": 88
-    }
+    "backRect": null
   },
   "toastPolicy": {
     "pageToastHooksRemoved": [
