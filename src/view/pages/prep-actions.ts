@@ -30,6 +30,7 @@ import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import {
   PREP_BARRACKS_PAGE_COUNT,
   PREP_BARRACKS_PAGE_SIZE,
+  PREP_DRAWER_MS,
   PREP_FARM_FULL_NOTICE,
   PREP_RULES_TITLE,
   PREP_SCREEN_ID,
@@ -43,6 +44,7 @@ import {
   hitTestPrepRules,
   hitTestPrepRulesCloseButton,
   normalizePrepScene,
+  resolvePrepMapCamera,
 } from "./prep.ts";
 import type {
   PrepActionEvent,
@@ -52,6 +54,7 @@ import type {
   PrepHitTarget,
   PrepLayout,
   PrepLockState,
+  PrepMapCamera,
   PrepNoticeModel,
   PrepRulesLayout,
   PrepRulesModel,
@@ -1361,6 +1364,7 @@ export interface PrepActionsPageOptions {
   readonly tables?: PrepTables;
   readonly selectedGeneralIds?: readonly string[];
   readonly rulesModel?: PrepRulesModel;
+  readonly mapCamera?: PrepMapCamera | null;
   readonly onAction?: (event: PrepActionEvent) => void;
   readonly onBack?: (source: "tap" | "system") => void;
   readonly onLock?: () => void;
@@ -1401,6 +1405,8 @@ export interface PrepActionsPageState {
   readonly safeArea: SafeAreaInsets;
   readonly layout: PrepLayout;
   readonly scene: PrepSceneModel;
+  readonly mapCamera: PrepMapCamera;
+  readonly drawerProgress: number;
 }
 
 export interface PrepActionsPage extends Page {
@@ -1448,6 +1454,14 @@ export function createPrepActionsPage(
   let lastPageSource: string | null = null;
   let lastSwipeAt: number | null = null;
   let suppressNextTap = false;
+  let drawerStartedAt: number | null = null;
+
+  const drawerProgressAt = (now: number): number => {
+    if (theme.preferences.reducedMotion) return 1;
+    if (drawerStartedAt === null) drawerStartedAt = now;
+    const elapsed = Math.max(0, now - drawerStartedAt);
+    return Math.max(0, Math.min(1, elapsed / PREP_DRAWER_MS));
+  };
   let press: PressState | null = null;
 
   const sceneNow = (frameNow?: number): number => {
@@ -1736,6 +1750,9 @@ export function createPrepActionsPage(
 
   const page: PrepActionsPage = {
     id: PREP_PAGE_ID,
+    onEnter() {
+      if (drawerStartedAt === null) drawerStartedAt = nowFn();
+    },
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const now = sceneNow(frame.now);
@@ -1745,7 +1762,17 @@ export function createPrepActionsPage(
         safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
-      drawPrep(frame.context, theme, layout, scene, session.getPageIndex());
+      const mapCamera = resolvePrepMapCamera(layout, options.mapCamera ?? null);
+      const drawerProgress = drawerProgressAt(now);
+      drawPrep(
+        frame.context,
+        theme,
+        layout,
+        scene,
+        session.getPageIndex(),
+        mapCamera,
+        drawerProgress,
+      );
       if (rulesOpen) {
         const model = ensureRulesModel();
         const modalLayout = ensureRulesLayout();
@@ -1869,6 +1896,8 @@ export function createPrepActionsPage(
         safeArea,
         layout,
         scene,
+        mapCamera: resolvePrepMapCamera(layout, options.mapCamera ?? null),
+        drawerProgress: drawerProgressAt(now),
       });
     },
   };

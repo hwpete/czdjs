@@ -31,6 +31,7 @@ import {
   buildPrepRulesModel,
   computeFarmSlotRects,
   computeFarmYieldCount,
+  computePrepDrawerOffsets,
   computePrepLayoutForScene,
   computePrepRulesLayout,
   createDefaultPrepScene,
@@ -293,14 +294,43 @@ test("top bar draws round/phase/timer and places tech/settings left of capsule a
   const page = makePage();
   const layout = page.getState().layout;
   assert.ok(layout.contentRight <= 750 - 16);
-  assert.ok(layout.statusChipRect.x >= layout.settingsRect.x + 88);
+  assert.ok(layout.statusChipRect.x >= layout.rulesButton.x + 88);
   assert.ok(layout.statusChipRect.x + layout.statusChipRect.width <= layout.timerRect.x - 8 + 0.01);
   assert.ok(layout.timerRect.x + layout.timerRect.width <= layout.contentRight + 0.01);
   assert.equal(layout.techRect.x < layout.settingsRect.x, true);
-  assert.equal(layout.settingsRect.x < layout.statusChipRect.x, true);
+  assert.equal(layout.settingsRect.x < layout.rulesButton.x, true);
+  assert.equal(layout.rulesButton.x, layout.settingsRect.x + layout.settingsRect.width);
+  assert.equal(layout.rulesButton.y, layout.settingsRect.y);
+  assert.equal(layout.recruitButton.width, layout.lockButton.width);
+  assert.equal(
+    layout.lockButton.x - (layout.recruitButton.x + layout.recruitButton.width),
+    8,
+  );
+  assert.equal(layout.recruitButton.x, layout.actionsRect.x);
+  assert.equal(
+    layout.lockButton.x + layout.lockButton.width,
+    layout.actionsRect.x + layout.actionsRect.width,
+  );
+  // Rules glyph uses the same icon-button style as settings (48px visual).
+  const iconRecorder = renderPage(page);
+  const rulesText = iconRecorder
+    .texts()
+    .find((entry) => entry.text === PREP_RULES_LABEL);
+  const settingsText = iconRecorder
+    .texts()
+    .find((entry) => entry.text === "置");
+  assert.ok(rulesText);
+  assert.ok(settingsText);
+  assert.equal(rulesText.fillStyle, settingsText.fillStyle);
+  assert.equal(rulesText.font, settingsText.font);
+  assert.equal(layout.rulesButton.width, 88);
+  assert.equal(layout.rulesButton.height, 88);
+  assert.equal(layout.rulesButton.x < layout.statusChipRect.x, true);
   assert.equal(layout.backRect.width, 88);
   assert.equal(layout.techRect.width, 88);
   assert.equal(layout.settingsRect.width, 88);
+  assert.ok(renderPage(page).textStrings().includes(PREP_RECRUIT_LABEL));
+  assert.ok(renderPage(page).textStrings().includes("4金币"));
   const texts = renderPage(page).textStrings();
   assert.ok(texts.includes("第 3/10 回合 · 备战"));
   assert.ok(texts.includes("15s"));
@@ -348,6 +378,84 @@ test("countdown states: >5s normal, <=5s urgent, locked placeholder", () => {
   const normalRecorder = renderPage(normalPage);
   const normalTimer = normalRecorder.texts().find((entry) => entry.text === "06s");
   assert.equal(normalTimer.fillStyle, token(theme, "text/primary"));
+});
+
+test("prep map camera defaults to 200% ally entry and keeps a provided previous-round camera", () => {
+  const defaultPage = makePage();
+  const defaultCamera = defaultPage.getState().mapCamera;
+  assert.equal(defaultCamera.zoom, 2);
+  assert.ok(defaultCamera.panX !== 0 || defaultCamera.panY !== 0);
+  const layout = defaultPage.getState().layout;
+  const entry = zhexiaMap.entryCell("ally");
+  const entryBase = tokenCanvasCenter(layout, entry.col, entry.row);
+  // Default 200% camera centers the ally entry cell inside the stage.
+  const centerX =
+    layout.stageRect.x + layout.stageRect.width / 2 +
+    (entryBase.x - (layout.stageRect.x + layout.stageRect.width / 2)) * 0;
+  assert.equal(centerX, layout.stageRect.x + layout.stageRect.width / 2);
+  const projectedEntryX =
+    layout.stageRect.x +
+    layout.stageRect.width / 2 +
+    (entryBase.x - (layout.stageRect.x + layout.stageRect.width / 2)) * defaultCamera.zoom +
+    defaultCamera.panX;
+  const projectedEntryY =
+    layout.stageRect.y +
+    layout.stageRect.height / 2 +
+    (entryBase.y - (layout.stageRect.y + layout.stageRect.height / 2)) * defaultCamera.zoom +
+    defaultCamera.panY;
+  assert.ok(Math.abs(projectedEntryX - (layout.stageRect.x + layout.stageRect.width / 2)) < 1e-6);
+  assert.ok(Math.abs(projectedEntryY - (layout.stageRect.y + layout.stageRect.height / 2)) < 1e-6);
+
+  const custom = makePage({}, { mapCamera: { zoom: 1.37, panX: 30, panY: -20 } });
+  assert.deepEqual(custom.getState().mapCamera, { zoom: 1.37, panX: 30, panY: -20 });
+  const clamped = makePage({}, { mapCamera: { zoom: 9, panX: 0, panY: 0 } });
+  assert.equal(clamped.getState().mapCamera.zoom, 3);
+});
+
+test("prep drawers slide in from top and bottom edges instead of popping in", () => {
+  const theme = createTheme();
+  const page = makePage();
+  const layout = page.getState().layout;
+  const startOffsets = computePrepDrawerOffsets(layout, 0);
+  assert.ok(startOffsets.topOffset < 0, "top bar starts above the screen");
+  assert.ok(
+    Math.abs(startOffsets.topOffset) >= layout.topBarRect.height,
+    "top bar is fully hidden above before sliding in",
+  );
+  assert.ok(startOffsets.bottomOffset > 0, "bottom drawer starts below the screen");
+  assert.ok(
+    startOffsets.bottomOffset >= layout.height - layout.farmRect.y,
+    "bottom drawer is fully hidden below before sliding in",
+  );
+  const midOffsets = computePrepDrawerOffsets(layout, 0.5);
+  assert.ok(midOffsets.topOffset < 0 && midOffsets.topOffset > startOffsets.topOffset);
+  assert.ok(midOffsets.bottomOffset > 0 && midOffsets.bottomOffset < startOffsets.bottomOffset);
+  const endOffsets = computePrepDrawerOffsets(layout, 1);
+  assert.equal(endOffsets.topOffset, 0);
+  assert.equal(endOffsets.bottomOffset, 0);
+
+  const scene = createDefaultPrepScene();
+  const translations = [];
+  const recorder = createRecordingContext();
+  const translateContext = {
+    ...recorder.context,
+    translate(x, y) {
+      translations.push({ x, y });
+    },
+  };
+  drawPrep(translateContext, theme, layout, scene, 0, null, 0);
+  assert.equal(translations.length, 2, "top and bottom drawers each translate");
+  assert.equal(translations[0].x, 0);
+  assert.ok(Math.abs(translations[0].y - startOffsets.topOffset) < 1e-9);
+  assert.ok(Math.abs(translations[1].y - startOffsets.bottomOffset) < 1e-9);
+  translations.length = 0;
+  drawPrep(translateContext, theme, layout, scene, 0, null, 1);
+  assert.equal(translations.length, 0, "no translation once drawers are open");
+
+  // reduced_effects skips the drawer animation.
+  const reducedTheme = createTheme({ reducedMotion: true });
+  drawPrep(translateContext, reducedTheme, layout, scene, 0, null, 0);
+  assert.equal(translations.length, 0);
 });
 
 test("battlefield renders 20x30 hex map without grid strokes, wall bands and wait count", () => {
@@ -638,7 +746,9 @@ test("gold shortage state shows shortfall, disables recruit and keeps 0-cost dep
   const texts = recorder.textStrings();
   assert.ok(texts.includes("2"));
   assert.ok(texts.includes("还差 2 金"));
-  assert.ok(texts.includes("征兵 · 还差 2 金"));
+  assert.ok(texts.includes(PREP_RECRUIT_LABEL));
+  assert.ok(texts.includes("4金币 · 还差 2 金"));
+  assert.ok(texts.includes("4金币 · 还差 2 金"));
   assert.ok(texts.includes("可出战"));
   assert.equal(texts.includes("金币不足，还差 2 金 · 可单击关羽出战"), false);
   const goldEntry = recorder
@@ -648,8 +758,12 @@ test("gold shortage state shows shortfall, disables recruit and keeps 0-cost dep
   // Recruit is disabled visually: text uses disabled color.
   const recruitEntry = recorder
     .texts()
-    .find((entry) => entry.text === "征兵 · 还差 2 金");
+    .find((entry) => entry.text === PREP_RECRUIT_LABEL);
   assert.equal(recruitEntry.fillStyle, token(theme, "text/disabled"));
+  const recruitHint = recorder
+    .texts()
+    .find((entry) => entry.text === "4金币 · 还差 2 金");
+  assert.equal(recruitHint.fillStyle, token(theme, "text/disabled"));
   // Tapping the recruit button still emits an action for B-11 to reject.
   const before = page.getState().actionCount;
   page.onInput(tapCenter(page.getState().layout.recruitButton));
@@ -871,7 +985,8 @@ test("all SCR-05 state frames render expected state copy", () => {
       );
     }
     // Every frame renders base chrome.
-    assert.ok(texts.includes(PREP_RECRUIT_LABEL) || texts.includes("征兵 · 还差"), frame.stateId);
+    assert.ok(texts.includes(PREP_RECRUIT_LABEL), frame.stateId);
+    assert.ok(texts.some((text) => text.includes("4金币")), frame.stateId);
     assert.ok(texts.includes(PREP_RULES_LABEL));
     assert.ok(texts.includes(PREP_LOCK_LABEL));
   }

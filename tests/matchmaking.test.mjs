@@ -310,34 +310,49 @@ test("match page renders matching and success frames with mirror squads and no e
     autoEnterLabel: "2s",
     autoEnterSeconds: 2,
     autoEnterProgress: 1,
+    matchIntroProgress: 0.5,
   });
-  for (const expected of [
+  // Merged A transition: success plays the single battle-map zoom
+  // (100%->200%) together with 对局开始, mode and both lineups; no
+  // enter button, countdown/time or success copy.
+  for (const forbidden of [
     MATCH_READY_TEXT,
     MATCH_SUCCESS_HINT,
     MATCH_ENTER_BATTLE_LABEL,
+    MATCH_CANCEL_LABEL,
     "2s",
-    "我方",
-    "对手",
     "VS",
-    "我",
-    "AI",
-    "✓ 已就绪",
-    ...ai.members.map((member) => member.name),
-    ...player.map((member) => member.name),
+    "已就绪",
+    "设置",
+    "图鉴",
+    "去调整",
   ]) {
-    assert.ok(success.texts.some((text) => text.includes(expected)), `missing success text: ${expected}`);
+    assert.equal(
+      success.texts.some((text) => text.includes(forbidden)),
+      false,
+      `success must not show: ${forbidden}`,
+    );
   }
   const successJoined = success.texts.join("\n");
-  assert.equal(successJoined.includes(MATCH_CANCEL_LABEL), false);
-  assert.equal(successJoined.includes("去调整"), false);
-  assert.equal(successJoined.includes("设置"), false);
-  assert.equal(successJoined.includes("图鉴"), false);
-  // Only one primary action rectangle exists: the real "进入战斗" button at the bottom.
+  assert.ok(successJoined.includes("对局开始"));
+  assert.equal(successJoined.includes("人机 · 第 1 回合"), false);
+  assert.equal(successJoined.includes("第 1 回合"), false);
+  assert.ok(successJoined.includes("点击跳过"));
+  for (const member of [...player, ...ai.members]) {
+    assert.ok(
+      successJoined.includes(member.name),
+      `success intro must show lineup member: ${member.name}`,
+    );
+  }
+  assert.equal(successJoined.includes(MATCH_TITLE), false, "merged intro replaces match topbar");
+  // No enter-battle action rectangle on the success screen.
   const enterHit = hitTestMatch(layout, "success", 375, layout.actionRect.y + 44);
-  assert.deepEqual(enterHit, { kind: "enter-battle" });
+  assert.equal(enterHit, null);
+  // The map scene draws map cells (hex arcs/fills) during the success camera.
+  assert.ok(success.ops.some((entry) => entry.op === "arc"));
 });
 
-test("matching uses AI instant timing and auto-enters battle after the 2s success countdown", () => {
+test("matching uses AI instant timing and auto-enters battle after the success camera intro", () => {
   let clock = 1000;
   const phaseEvents = [];
   const enterEvents = [];
@@ -417,7 +432,7 @@ test("matching uses AI instant timing and auto-enters battle after the 2s succes
   assert.equal(page.getState().lastEnterSource, "auto");
 });
 
-test("tap on 进入战斗 enters immediately and suppresses the auto-enter event", () => {
+test("merged A intro: success tap skips, back is swallowed, auto-enter fires once", () => {
   let clock = 0;
   const enterEvents = [];
   const page = createMatchPage({
@@ -431,18 +446,43 @@ test("tap on 进入战斗 enters immediately and suppresses the auto-enter event
   page.update?.(0, clock);
   const layout = page.getState().layout;
   assert.equal(page.getState().phase, "success");
+  // Back key during the intro is swallowed and does not exit/cancel.
+  assert.equal(page.handleBack?.(), true);
+  assert.equal(page.getState().cancelConfirmOpen, false);
+  assert.equal(enterEvents.length, 0);
   const point = centerOf(layout.actionRect);
   assert.equal(page.onInput?.(tapInput(point.x, point.y, clock)), true);
   assert.equal(enterEvents.length, 1);
   assert.equal(enterEvents[0].source, "tap");
   assert.equal(enterEvents[0].auto, false);
-  assert.equal(page.getState().enterEmitted, true);
-  clock = MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS;
-  page.update?.(0, clock);
-  assert.equal(enterEvents.length, 1);
   // Further taps after entry do not emit again.
   page.onInput?.(tapInput(point.x, point.y, clock));
   assert.equal(enterEvents.length, 1);
+
+  // Without a tap, auto-enter fires once after the 1500ms intro.
+  let autoClock = 0;
+  const autoEvents = [];
+  const autoPage = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => autoClock,
+    onEnterBattle: (event) => autoEvents.push(event),
+  });
+  autoPage.onEnter?.();
+  autoClock = MATCH_AI_MATCH_DELAY_MS;
+  autoPage.update?.(0, autoClock);
+  assert.equal(autoPage.getState().phase, "success");
+  autoClock = MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS - 1;
+  autoPage.update?.(0, autoClock);
+  assert.equal(autoEvents.length, 0);
+  autoClock = MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS;
+  autoPage.update?.(0, autoClock);
+  assert.equal(autoEvents.length, 1);
+  assert.equal(autoEvents[0].source, "auto");
+  assert.equal(autoEvents[0].auto, true);
+  autoClock += 5000;
+  autoPage.update?.(0, autoClock);
+  assert.equal(autoEvents.length, 1);
 });
 
 test("cancel confirm cancels back to home without consuming resources or recording a loss", () => {
@@ -511,26 +551,13 @@ test("cancel confirm cancels back to home without consuming resources or recordi
   assert.equal(state.phase, "success");
   assert.equal(state.stateId, MATCH_STATE_IDS.success);
 
-  // Cancel from success: back button also routes through SCR-04c.
-  const backPoint = centerOf(page.getState().layout.backHitRect);
-  tapLogical(fake, backPoint.x, backPoint.y);
-  scheduler.runOnce();
-  assert.deepEqual(app.getState().overlays, ["confirm:cancel-match"]);
-  assert.equal(page.getState().cancelConfirmOpen, true);
-  const confirmPoint = centerOf(confirmLayout.confirmRect);
-  tapLogical(fake, confirmPoint.x, confirmPoint.y);
-  scheduler.runOnce();
+  // During the merged A intro (success) the back key is swallowed:
+  // no cancel confirm opens and the match page stays active.
+  assert.equal(page.handleBack?.(), true);
+  assert.equal(page.getState().cancelConfirmOpen, false);
   assert.deepEqual(app.getState().overlays, []);
-  state = page.getState();
-  assert.equal(state.stateId, MATCH_STATE_IDS.canceled);
-  assert.equal(state.canceled, true);
-  assert.equal(cancelEvents.length, 1);
-  assert.equal(cancelEvents[0].reason, "confirmed");
-  assert.equal(cancelEvents[0].confirmReason, "confirm");
-  assert.equal(cancelEvents[0].resourcesConsumed, false);
-  assert.equal(cancelEvents[0].lossRecorded, false);
-  assert.equal(app.getState().currentPageId, "SCR-01");
-  assert.deepEqual(app.getState().pageStack, ["SCR-01"]);
+  assert.equal(page.getState().phase, "success");
+  assert.equal(cancelEvents.length, 0);
   app.dispose();
 });
 

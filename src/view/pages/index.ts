@@ -218,11 +218,13 @@ export {
   PREP_SWAP_COST_GOLD,
   PREP_TECH_LABEL,
   PREP_TOP_BAR_HEIGHT,
+  PREP_DRAWER_MS,
   PREP_URGENT_SECONDS,
   buildPrepRulesModel,
   computeFarmSlotRects,
   computeFarmYieldCount,
   computePrepLayout,
+  computePrepDrawerOffsets,
   computePrepLayoutForScene,
   computePrepRulesLayout,
   createDefaultPrepScene,
@@ -676,6 +678,7 @@ export * from "./home.ts";
 export * from "./reference.ts";
 export * from "./lock-reveal.ts";
 export * from "../../core/reveal/index.ts";
+export * from "./match-intro.ts";
 export * from "./battle.ts";
 export * from "../../core/battle/index.ts";
 export * from "./tutorial.ts";

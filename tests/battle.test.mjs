@@ -24,6 +24,7 @@ import {
   BATTLE_BROADCAST_MAX,
   BATTLE_FORMATION_BADGE_MS,
   BATTLE_INJURY_LABELS,
+  BATTLE_OPENING_MS,
   BATTLE_PAGE_ID,
   BATTLE_ROUND_END_MS,
   BATTLE_SCREEN_ID,
@@ -32,6 +33,7 @@ import {
   BATTLE_TOKEN_PX,
   BATTLE_UNIT_STATE_LABELS,
   BATTLE_ZOOM_BASE,
+  BATTLE_ZOOM_DEFAULT,
   BATTLE_ZOOM_MAX,
   BATTLE_ZOOM_MIN,
   FORMATION_FAILURE_LABELS,
@@ -51,6 +53,7 @@ import {
   BATTLE_TOP_BAR_HEIGHT,
   buildBattleDetailRows,
   computeBattleLayout,
+  computeBattleMapEntryCamera,
   createBattlePage,
   drawBattle,
   hitTestBattle,
@@ -378,6 +381,12 @@ function createRecordingContext() {
     beginPath() {
       push("beginPath", []);
     },
+    rect(...args) {
+      push("rect", args);
+    },
+    clip() {
+      push("clip", []);
+    },
     arc(...args) {
       push("arc", args);
     },
@@ -429,6 +438,28 @@ function unitPoint(layout, cell) {
     x: layout.stageRect.x + point.x * layout.stageScale,
     y: layout.stageRect.y + point.y * layout.stageScale,
   };
+}
+
+function cameraPoint(layout, point) {
+  const centerX = layout.stageRect.x + layout.stageRect.width / 2;
+  const centerY = layout.stageRect.y + layout.stageRect.height / 2;
+  return {
+    x: centerX + (point.x - centerX) * layout.zoom + layout.panX,
+    y: centerY + (point.y - centerY) * layout.zoom + layout.panY,
+  };
+}
+
+function unitScreenPoint(layout, cell) {
+  return cameraPoint(layout, unitPoint(layout, cell));
+}
+
+function allyEntryCell() {
+  const entry = zhexiaMap.entryCell("ally");
+  return { q: entry.col - Math.floor(entry.row / 2), r: entry.row };
+}
+
+function allyEntryScreenPoint(layout) {
+  return unitScreenPoint(layout, allyEntryCell());
 }
 
 function createManualScheduler() {
@@ -716,7 +747,6 @@ test("battle layout fits 750x1334 for all preference/safe-area combos and keeps 
           chipText: "第 10/10 回合 · 战斗",
           timerText: "12.5s",
           zoom: 1,
-          zoomExpanded: true,
           detail,
           selectedAnchor: anchorPoint,
         },
@@ -752,28 +782,27 @@ test("battle layout fits 750x1334 for all preference/safe-area combos and keeps 
         1334 - insets.safeBottom,
       );
       for (const band of [layout.enemyWallBandRect, layout.allyWallBandRect]) {
-        assert.ok(band.x >= layout.stageRect.x - 0.5);
+        assert.ok(band.x >= layout.fieldRect.x - 0.5);
         assert.ok(
           band.x + band.width <=
-            layout.stageRect.x + layout.stageRect.width + 0.5,
+            layout.fieldRect.x + layout.fieldRect.width + 0.5,
+        );
+        assert.ok(band.y >= layout.fieldRect.y - 0.5);
+        assert.ok(
+          band.y + band.height <=
+            layout.fieldRect.y + layout.fieldRect.height + 0.5,
         );
       }
-      assert.equal(layout.zoomToggleRect.width, 88);
-      assert.equal(layout.zoomToggleRect.height, 88);
-      assert.ok(layout.zoomToggleRect.y >= layout.enemyWallBandRect.y + layout.enemyWallBandRect.height);
-      assert.ok(layout.zoomToggleRect.y + layout.zoomToggleRect.height <= layout.allyWallBandRect.y);
-      for (const rect of [
-        layout.zoomPlusRect,
-        layout.zoomResetRect,
-        layout.zoomMinusRect,
-      ]) {
-        assert.equal(rect.width, 88);
-        assert.equal(rect.height, 88);
-        assert.ok(rect.x >= layout.fieldRect.x);
-        assert.ok(rect.x + rect.width <= layout.fieldRect.x + layout.fieldRect.width);
-        assert.ok(rect.y >= layout.fieldRect.y);
-        assert.ok(rect.y + rect.height <= layout.opsRect.y);
-      }
+      // Wall HP bands stay pinned to the top/bottom edges of the battle window.
+      assert.equal(layout.enemyWallBandRect.y, layout.fieldRect.y + 8);
+      assert.equal(
+        layout.allyWallBandRect.y + layout.allyWallBandRect.height,
+        layout.fieldRect.y + layout.fieldRect.height - 8,
+      );
+      assert.equal("zoomToggleRect" in layout, false);
+      assert.equal("zoomPlusRect" in layout, false);
+      assert.equal("zoomResetRect" in layout, false);
+      assert.equal("zoomMinusRect" in layout, false);
       assert.ok(layout.detailRect !== null);
       assert.equal(layout.detailCloseVisualRect.width, BATTLE_DETAIL_CLOSE_VISUAL);
       assert.equal(layout.detailCloseVisualRect.height, BATTLE_DETAIL_CLOSE_VISUAL);
@@ -815,7 +844,6 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
       chipText: "第 1/10 回合 · 战斗",
       timerText: "9.9s",
       zoom: 1,
-      zoomExpanded: false,
     },
     { safeTop: 44, safeBottom: 34 },
   );
@@ -834,7 +862,6 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     "待入场 0",
     BATTLE_AUTO_HINT,
     "tick 1",
-    "缩放 1.0×",
     "成阵：青龙偃月阵",
     "青龙偃月阵",
     "◆",
@@ -849,8 +876,24 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
   for (const forbidden of ["暂停", "倍速", "城门", "队列", "拒马"]) {
     assert.equal(joined.includes(forbidden), false, forbidden);
   }
-  // No interactive buttons beyond back/settings/zoom in the status bar.
+  // No zoom buttons or extra controls in the status bar.
   assert.equal(joined.includes("锁定"), false);
+  assert.equal(joined.includes("缩放"), false);
+  assert.equal(joined.includes("进入战斗"), false);
+  // Map drawing is clipped to the battle display window.
+  const clipIndex = rendered.ops.findIndex((entry) => entry.op === "clip");
+  assert.ok(clipIndex > 0);
+  const clipRect = rendered.ops
+    .slice(0, clipIndex)
+    .reverse()
+    .find((entry) => entry.op === "rect");
+  assert.deepEqual(clipRect.args, [
+    layout.fieldRect.x,
+    layout.fieldRect.y,
+    layout.fieldRect.width,
+    layout.fieldRect.height,
+  ]);
+  assert.ok(rendered.ops.slice(clipIndex + 1).some((entry) => entry.op === "restore"));
 
   const detail = buildBattleUnitDetail(view, "g1", tables);
   const detailLayout = computeBattleLayout(
@@ -918,6 +961,7 @@ test("tap/longPress opens OVL-02, × and blank close, overlap picks nearest, zoo
     controller,
     tables,
     now: () => clock,
+    round: 1,
     onUnitSelect: (event) => selectEvents.push(event),
     onUnitDetailClose: (event) => closeEvents.push(event),
     onZoomChange: (event) => zoomEvents.push(event),
@@ -928,14 +972,35 @@ test("tap/longPress opens OVL-02, × and blank close, overlap picks nearest, zoo
   assert.equal(state.screenId, BATTLE_SCREEN_ID);
   assert.equal(state.stateId, BATTLE_STATE_IDS.battle);
   assert.equal(state.tick, 1);
-  assert.equal(state.zoom, 1);
-  assert.equal(state.zoomExpanded, false);
+  // Battle starts immediately at the default 200% ally-entry view.
+  assert.equal(state.zoom, BATTLE_ZOOM_DEFAULT);
   assert.equal(state.selectedUnitId, null);
   assert.equal(state.detail, null);
+  const entryScreen = allyEntryScreenPoint(state.layout);
+  const stageCenter = centerOf(state.layout.stageRect);
+  assert.ok(Math.abs(entryScreen.x - stageCenter.x) < 1e-6);
+  assert.ok(Math.abs(entryScreen.y - stageCenter.y) < 1e-6);
+
+  // Pinch back out to 100% full map so the full battlefield is inspectable.
+  const overviewFocal = centerOf(state.layout.fieldRect);
+  page.onInput?.({ ...tapInput(overviewFocal.x - 100, overviewFocal.y, "start", clock), pointerId: 20 });
+  page.onInput?.({ ...tapInput(overviewFocal.x + 100, overviewFocal.y, "start", clock), pointerId: 21 });
+  page.onInput?.({ ...tapInput(overviewFocal.x - 50, overviewFocal.y, "move", clock), pointerId: 20 });
+  page.onInput?.({ ...tapInput(overviewFocal.x + 50, overviewFocal.y, "move", clock), pointerId: 21 });
+  page.onInput?.({ ...tapInput(overviewFocal.x - 50, overviewFocal.y, "end", clock), pointerId: 20 });
+  page.onInput?.({ ...tapInput(overviewFocal.x + 50, overviewFocal.y, "end", clock), pointerId: 21 });
+  state = page.getState();
+  assert.equal(state.zoom, 1);
+  assert.equal(state.panX, 0);
+  assert.equal(state.panY, 0);
+  // Fresh gesture clears pinch tap suppression.
+  page.onInput?.({ ...tapInput(10, 10, "start", clock), pointerId: 22 });
+  page.onInput?.({ ...tapInput(10, 10, "end", clock), pointerId: 22 });
+  state = page.getState();
 
   const g1Token = state.view.tokens.find((token) => token.id === "g1");
   const u3Token = state.view.tokens.find((token) => token.id === "u3");
-  const g1Point = unitPoint(state.layout, g1Token.cell);
+  const g1Point = unitScreenPoint(state.layout, g1Token.cell);
   assert.equal(page.onInput?.(tapInput(g1Point.x, g1Point.y, "tap", clock)), true);
   state = page.getState();
   assert.equal(state.selectedUnitId, "g1");
@@ -964,7 +1029,7 @@ test("tap/longPress opens OVL-02, × and blank close, overlap picks nearest, zoo
   assert.equal(closeEvents[0].source, "close");
 
   // Long press opens detail and stays open after release.
-  const u3Point = unitPoint(state.layout, u3Token.cell);
+  const u3Point = unitScreenPoint(state.layout, u3Token.cell);
   page.onInput?.(tapInput(u3Point.x, u3Point.y, "longPress", clock));
   state = page.getState();
   assert.equal(state.selectedUnitId, "u3");
@@ -982,9 +1047,9 @@ test("tap/longPress opens OVL-02, × and blank close, overlap picks nearest, zoo
   assert.equal(closeEvents[closeEvents.length - 1].source, "blank");
 
   // Overlapping 88 hit zones: choose the unit nearest to the touch.
-  const g1Base = unitPoint(state.layout, g1Token.cell);
+  const g1Base = unitScreenPoint(state.layout, g1Token.cell);
   const u2Token = state.view.tokens.find((token) => token.id === "u2");
-  const u2Base = unitPoint(state.layout, u2Token.cell);
+  const u2Base = unitScreenPoint(state.layout, u2Token.cell);
   const nearG1 = {
     x: g1Base.x + (u2Base.x - g1Base.x) * 0.15,
     y: g1Base.y + (u2Base.y - g1Base.y) * 0.15,
@@ -1002,95 +1067,91 @@ test("tap/longPress opens OVL-02, × and blank close, overlap picks nearest, zoo
   assert.equal(state.selectedUnitId, "u2");
   assert.ok(closeEvents.some((event) => event.source === "reselect"));
 
-  // Blank close then zoom flow.
+  // Blank close then gesture-only zoom flow (no zoom buttons).
   page.onInput?.(tapInput(blankPoint.x, blankPoint.y, "tap", clock));
   state = page.getState();
   assert.equal(state.selectedUnitId, null);
 
-  const toggle = centerOf(state.layout.zoomToggleRect);
-  page.onInput?.(tapInput(toggle.x, toggle.y, "tap", clock));
-  state = page.getState();
-  assert.equal(state.zoomExpanded, true);
-  assert.ok(zoomEvents.some((event) => event.expanded === true));
-
-  const plus = centerOf(state.layout.zoomPlusRect);
-  for (let index = 0; index < 8; index += 1) {
-    page.onInput?.(tapInput(plus.x, plus.y, "tap", clock));
-  }
+  const field = state.layout.fieldRect;
+  const focal = { x: field.x + 250, y: field.y + 400 };
+  page.onInput?.({ ...tapInput(focal.x - 50, focal.y, "start", clock), pointerId: 1 });
+  page.onInput?.({ ...tapInput(focal.x + 50, focal.y, "start", clock), pointerId: 2 });
+  page.onInput?.({ ...tapInput(focal.x - 200, focal.y, "move", clock), pointerId: 1 });
+  page.onInput?.({ ...tapInput(focal.x + 200, focal.y, "move", clock), pointerId: 2 });
   state = page.getState();
   assert.equal(state.zoom, BATTLE_ZOOM_MAX);
-  assert.equal(state.zoomExpanded, true);
+  assert.ok(zoomEvents.length > 0);
+  page.onInput?.({ ...tapInput(focal.x - 200, focal.y, "end", clock), pointerId: 1 });
+  page.onInput?.({ ...tapInput(focal.x + 200, focal.y, "end", clock), pointerId: 2 });
 
-  // Pan is clamped inside the map while zoomed.
-  const field = state.layout.fieldRect;
+  // Pan is clamped to the visible battle window while zoomed.
   const startX = field.x + 200;
   const startY = field.y + 150;
-  const maxPanX =
-    (state.layout.stageRect.width * (BATTLE_ZOOM_MAX - 1)) / 2;
-  const maxPanY =
-    (state.layout.stageRect.height * (BATTLE_ZOOM_MAX - 1)) / 2;
+  const entryBase = unitPoint(state.layout, allyEntryCell());
+  const stageCenterNow = centerOf(state.layout.stageRect);
+  const maxPanX = Math.max(
+    0,
+    (state.layout.stageRect.width * BATTLE_ZOOM_MAX - field.width) / 2,
+    Math.abs((entryBase.x - stageCenterNow.x) * BATTLE_ZOOM_MAX),
+  );
+  const maxPanY = Math.max(
+    0,
+    (state.layout.stageRect.height * BATTLE_ZOOM_MAX - field.height) / 2,
+    Math.abs((entryBase.y - stageCenterNow.y) * BATTLE_ZOOM_MAX),
+  );
   page.onInput?.({
     ...tapInput(startX, startY, "start", clock),
-    pointerId: 2,
+    pointerId: 3,
   });
   page.onInput?.({
     ...tapInput(startX + 2000, startY + 2000, "move", clock),
-    pointerId: 2,
+    pointerId: 3,
   });
   page.onInput?.({
     ...tapInput(startX + 2000, startY + 2000, "end", clock),
-    pointerId: 2,
+    pointerId: 3,
   });
   state = page.getState();
   assert.equal(state.panX, maxPanX);
   assert.equal(state.panY, maxPanY);
   assert.equal(state.lastAction, "pan");
 
-  // Zoom does not change unit hit testing (base coordinates remain valid).
-  const zoomedU3Point = unitPoint(
-    computeBattleLayout(
-      createTheme(),
-      { zoom: 1 },
-      { safeTop: state.safeArea.top, safeBottom: state.safeArea.bottom },
-    ),
-    u3Token.cell,
-  );
-  // At zoom 1.6 hitTestBattle uses base coordinates (field contains base point).
-  const hitAtZoom = hitTestBattle(
-    state.layout,
-    state.view,
-    zoomedU3Point.x,
-    zoomedU3Point.y,
-  );
-  assert.notEqual(hitAtZoom, null);
-  assert.equal(hitAtZoom.kind, "unit");
-
-  const minus = centerOf(state.layout.zoomMinusRect);
-  page.onInput?.(tapInput(minus.x, minus.y, "tap", clock));
-  state = page.getState();
-  assert.equal(state.zoom, 1.5);
-
-  const reset = centerOf(state.layout.zoomResetRect);
-  page.onInput?.(tapInput(reset.x, reset.y, "tap", clock));
-  state = page.getState();
-  assert.equal(state.zoom, BATTLE_ZOOM_BASE);
-  assert.equal(state.panX, 0);
-  assert.equal(state.panY, 0);
-
-  // Map can shrink below base zoom to inspect the full battlefield.
-  for (let index = 0; index < 5; index += 1) {
-    const minusNow = centerOf(page.getState().layout.zoomMinusRect);
-    page.onInput?.(tapInput(minusNow.x, minusNow.y, "tap", clock));
-  }
+  // Pinch far out clamps at 40% and resets pan to zero.
+  page.onInput?.({ ...tapInput(focal.x - 100, focal.y, "start", clock), pointerId: 4 });
+  page.onInput?.({ ...tapInput(focal.x + 100, focal.y, "start", clock), pointerId: 5 });
+  page.onInput?.({ ...tapInput(focal.x - 0.5, focal.y, "move", clock), pointerId: 4 });
+  page.onInput?.({ ...tapInput(focal.x + 0.5, focal.y, "move", clock), pointerId: 5 });
   state = page.getState();
   assert.equal(state.zoom, BATTLE_ZOOM_MIN);
   assert.equal(state.panX, 0);
   assert.equal(state.panY, 0);
+  page.onInput?.({ ...tapInput(focal.x - 0.5, focal.y, "end", clock), pointerId: 4 });
+  page.onInput?.({ ...tapInput(focal.x + 0.5, focal.y, "end", clock), pointerId: 5 });
 
-  const toggleAgain = centerOf(state.layout.zoomToggleRect);
-  page.onInput?.(tapInput(toggleAgain.x, toggleAgain.y, "tap", clock));
+  // Panning is blocked at 100% or below.
+  page.onInput?.({
+    ...tapInput(startX, startY, "start", clock),
+    pointerId: 6,
+  });
+  page.onInput?.({
+    ...tapInput(startX + 200, startY + 200, "move", clock),
+    pointerId: 6,
+  });
+  page.onInput?.({
+    ...tapInput(startX + 200, startY + 200, "end", clock),
+    pointerId: 6,
+  });
   state = page.getState();
-  assert.equal(state.zoomExpanded, false);
+  assert.equal(state.panX, 0);
+  assert.equal(state.panY, 0);
+
+  // Zoomed-out panorama keeps the map centered and hit-testable at 40%.
+  const minU3Point = unitScreenPoint(state.layout, u3Token.cell);
+  assert.deepEqual(
+    hitTestBattle(state.layout, state.view, minU3Point.x, minU3Point.y),
+    { kind: "unit", unitId: "u3" },
+  );
+  assert.equal("zoomToggleRect" in state.layout, false);
 });
 
 test("formation/scatter broadcasts cap at 3, fade, and general advice clears after forming", () => {
@@ -1309,6 +1370,203 @@ test("back opens SCR-13 exit confirm; cancel keeps battle, confirm aborts and po
   assert.equal(exitEvents[0].result.aborted, true);
   assert.equal(match.getResult()?.outcome, "aborted");
   app.dispose();
+});
+
+test("default 200% ally-entry view, continuous pinch zoom and world anchored hit testing", () => {
+  const record = buildFormationRecord({
+    maxTicks: 10,
+    hpBySlot: { 2: 110, 3: 55, 4: 15 },
+  });
+  let clock = 1000;
+  const controller = createStubController(record);
+  const page = createBattlePage({
+    controller,
+    tables,
+    now: () => clock,
+    round: 1,
+  });
+  page.onEnter?.();
+  let state = page.getState();
+  assert.equal(state.zoom, BATTLE_ZOOM_DEFAULT);
+  const stageCenterAtEntry = centerOf(state.layout.stageRect);
+  const entryAtEntry = allyEntryScreenPoint(state.layout);
+  assert.ok(Math.abs(entryAtEntry.x - stageCenterAtEntry.x) < 1e-6);
+  assert.ok(Math.abs(entryAtEntry.y - stageCenterAtEntry.y) < 1e-6);
+
+  // Pinch: closing distance 100 -> 68.5 scales by a continuous 0.685x from
+  // 200% (to 1.37), anchored at the ally entry held at the window center.
+  const focal = centerOf(state.layout.fieldRect);
+  const anchorBase = unitPoint(state.layout, allyEntryCell());
+  page.onInput?.({
+    ...tapInput(focal.x - 50, focal.y, "start", clock),
+    pointerId: 1,
+  });
+  page.onInput?.({
+    ...tapInput(focal.x + 50, focal.y, "start", clock),
+    pointerId: 2,
+  });
+  page.onInput?.({
+    ...tapInput(focal.x - 34.25, focal.y, "move", clock),
+    pointerId: 1,
+  });
+  page.onInput?.({
+    ...tapInput(focal.x + 34.25, focal.y, "move", clock),
+    pointerId: 2,
+  });
+  state = page.getState();
+  const expectedZoom = BATTLE_ZOOM_DEFAULT * 0.685;
+  assert.ok(Math.abs(state.zoom - expectedZoom) < 1e-9);
+  assert.notEqual(Math.round(state.zoom * 10) / 10, state.zoom);
+  const anchored = cameraPoint(state.layout, anchorBase);
+  assert.ok(Math.abs(anchored.x - focal.x) < 1e-6);
+  assert.ok(Math.abs(anchored.y - focal.y) < 1e-6);
+
+  // Hit testing matches a visible token at the continuous zoom.
+  const fieldAtZoom = state.layout.fieldRect;
+  const visibleToken = state.view.tokens.find((entry) => {
+    if (entry.dead || entry.hp <= 0 || entry.status !== "on_field" || entry.cell === null) {
+      return false;
+    }
+    const screen = unitScreenPoint(state.layout, entry.cell);
+    return (
+      screen.x >= fieldAtZoom.x &&
+      screen.x <= fieldAtZoom.x + fieldAtZoom.width &&
+      screen.y >= fieldAtZoom.y &&
+      screen.y <= fieldAtZoom.y + fieldAtZoom.height
+    );
+  });
+  assert.ok(visibleToken !== undefined);
+  const tokenPoint = unitScreenPoint(state.layout, visibleToken.cell);
+  assert.deepEqual(
+    hitTestBattle(state.layout, state.view, tokenPoint.x, tokenPoint.y),
+    { kind: "unit", unitId: visibleToken.id },
+  );
+
+  // Lifting both fingers does not fire a unit selection tap.
+  page.onInput?.({
+    ...tapInput(focal.x - 34.25, focal.y, "end", clock),
+    pointerId: 1,
+  });
+  page.onInput?.({
+    ...tapInput(focal.x + 34.25, focal.y, "end", clock),
+    pointerId: 2,
+  });
+  page.onInput?.({
+    ...tapInput(tokenPoint.x, tokenPoint.y, "tap", clock),
+    pointerId: 2,
+  });
+  state = page.getState();
+  assert.equal(state.selectedUnitId, null);
+  // After a fresh gesture starts, taps select again at the zoomed camera location.
+  page.onInput?.({ ...tapInput(10, 10, "start", clock), pointerId: 3 });
+  page.onInput?.({ ...tapInput(10, 10, "end", clock), pointerId: 3 });
+  page.onInput?.({
+    ...tapInput(tokenPoint.x, tokenPoint.y, "tap", clock),
+    pointerId: 3,
+  });
+  state = page.getState();
+  assert.equal(state.selectedUnitId, visibleToken.id);
+
+  // Match-success preview camera: 100% full map -> 200% centered ally entry.
+  const matchRect = { x: 8, y: 132, width: 734, height: 1100 };
+  const camStart = computeBattleMapEntryCamera(matchRect, 0);
+  const camMid = computeBattleMapEntryCamera(matchRect, 0.5);
+  const camEnd = computeBattleMapEntryCamera(matchRect, 1);
+  assert.equal(camStart.zoom, 1);
+  assert.equal(camStart.panX, 0);
+  assert.equal(camStart.panY, 0);
+  assert.equal(camEnd.zoom, BATTLE_ZOOM_DEFAULT);
+  assert.ok(camMid.zoom > 1 && camMid.zoom < BATTLE_ZOOM_DEFAULT);
+  const matchScale = Math.min(
+    matchRect.width / 720,
+    matchRect.height / 960,
+  );
+  const entryOffset = axialToOffset({
+    q: zhexiaMap.entryCell("ally").col - Math.floor(zhexiaMap.entryCell("ally").row / 2),
+    r: zhexiaMap.entryCell("ally").row,
+  });
+  const entryPixel = pixelFixedToPx(
+    offsetToPixelFixed(entryOffset),
+  );
+  const entryBaseX = entryPixel.x * matchScale - (720 * matchScale) / 2;
+  const entryBaseY = entryPixel.y * matchScale - (960 * matchScale) / 2;
+  const entryScreenX =
+    matchRect.x + matchRect.width / 2 + entryBaseX * camEnd.zoom + camEnd.panX;
+  const entryScreenY =
+    matchRect.y + matchRect.height / 2 + entryBaseY * camEnd.zoom + camEnd.panY;
+  assert.ok(
+    Math.abs(entryScreenX - (matchRect.x + matchRect.width / 2)) < 1e-6,
+  );
+  assert.ok(
+    Math.abs(entryScreenY - (matchRect.y + matchRect.height / 2)) < 1e-6,
+  );
+
+  // Later rounds also open directly at the same 200% ally-entry view.
+  const laterRoundPage = createBattlePage({
+    controller: createStubController({ ...record, round: 2, startedAt: clock }),
+    tables,
+    now: () => clock,
+    round: 2,
+  });
+  laterRoundPage.onEnter?.();
+  const laterState = laterRoundPage.getState();
+  assert.equal(laterState.zoom, BATTLE_ZOOM_DEFAULT);
+  const laterEntry = allyEntryScreenPoint(laterState.layout);
+  const laterCenter = centerOf(laterState.layout.stageRect);
+  assert.ok(Math.abs(laterEntry.x - laterCenter.x) < 1e-6);
+  assert.ok(Math.abs(laterEntry.y - laterCenter.y) < 1e-6);
+});
+
+test("battle B opening overlay: 500ms brightness fade with no text that never consumes battle timing", () => {
+  let clock = 1000;
+  const record = buildFormationRecord({ maxTicks: 130 });
+  const controller = createStubController(record);
+  const page = createBattlePage({
+    controller,
+    tables,
+    now: () => clock,
+    round: 1,
+    entryOpeningMs: BATTLE_OPENING_MS,
+  });
+  page.onEnter?.();
+  assert.equal(page.getState().openingProgress, 0);
+  clock = 1250;
+  page.update?.(250, clock);
+  const mid = page.getState();
+  assert.ok(Math.abs(mid.openingProgress - 0.5) < 1e-9);
+  assert.equal(mid.elapsedMs, 250, "battle timer advances during the opening");
+  clock = 1500;
+  page.update?.(250, clock);
+  assert.equal(page.getState().openingProgress, 1);
+
+  const theme = createTheme();
+  const layout = computeBattleLayout(theme, { zoom: BATTLE_ZOOM_DEFAULT }, { safeTop: 44, safeBottom: 34 });
+  const view = buildBattleView(record, tables, { elapsedMs: 0 });
+  const atStart = renderBattleFrame(theme, layout, view, { openingProgress: 0 });
+  const halfway = renderBattleFrame(theme, layout, view, { openingProgress: 0.5 });
+  const atEnd = renderBattleFrame(theme, layout, view, { openingProgress: 1 });
+  assert.deepEqual(atStart.texts, atEnd.texts, "opening adds no text");
+  assert.deepEqual(halfway.texts, atEnd.texts, "opening adds no text");
+  assert.ok(atStart.ops.length > atEnd.ops.length, "overlay covers the frame at start");
+  assert.ok(halfway.ops.length > atEnd.ops.length, "overlay still partially covers at 50%");
+  const startFill = atStart.ops[atStart.ops.length - 2];
+  const endFill = atEnd.ops[atEnd.ops.length - 1];
+  assert.equal(startFill.op, "fillRect");
+  assert.ok(startFill.globalAlpha === 1);
+  assert.ok(atEnd.ops.length < atStart.ops.length);
+  void endFill;
+
+  const reduced = createBattlePage({
+    controller,
+    tables,
+    now: () => clock,
+    round: 1,
+    preferences: { reducedMotion: true },
+    entryOpeningMs: BATTLE_OPENING_MS,
+  });
+  reduced.onEnter?.();
+  assert.equal(reduced.getState().openingProgress, 1, "reduced_effects skips the overlay");
+  assert.equal(controller.getResult(), null, "opening never alters match result");
 });
 
 test("battle static boundaries: no host API, network, save, payment or private side reads", async () => {

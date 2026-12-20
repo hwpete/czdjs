@@ -96,6 +96,7 @@ export interface PlatformCanvas2DContext {
   ): void;
   save(): void;
   restore(): void;
+  translate?(x: number, y: number): void;
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
   beginPath(): void;

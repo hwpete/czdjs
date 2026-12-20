@@ -67,7 +67,8 @@ export const TUTORIAL_CARD_HEIGHT = 106;
 export const TUTORIAL_CARD_GAP = 8;
 export const TUTORIAL_PAGE_SIZE = 6;
 export const TUTORIAL_ACTION_HEIGHT = 88;
-export const TUTORIAL_RECRUIT_LABEL = "征兵 · 抽新牌 4 金";
+export const TUTORIAL_RECRUIT_LABEL = "征兵";
+export const TUTORIAL_RECRUIT_COST_HINT = "4金币";
 export const TUTORIAL_NOTICE_HEIGHT = 48;
 export const TUTORIAL_COMPLETED_RETURN_LABEL = "返回主界面";
 export const TUTORIAL_STATS_LABELS = Object.freeze([
@@ -1116,6 +1117,7 @@ function drawOps(
       id: "tutorial-recruit",
       rect: layout.recruitButtonRect,
       label: TUTORIAL_RECRUIT_LABEL,
+      sublabel: TUTORIAL_RECRUIT_COST_HINT,
       variant: "primary",
     });
     return;

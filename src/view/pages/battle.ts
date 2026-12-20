@@ -33,10 +33,9 @@ import {
   BATTLE_STATE_IDS,
   BATTLE_TOKEN_PX,
   BATTLE_ZOOM_BASE,
-  BATTLE_ZOOM_LABEL_PREFIX,
+  BATTLE_ZOOM_DEFAULT,
   BATTLE_ZOOM_MAX,
   BATTLE_ZOOM_MIN,
-  BATTLE_ZOOM_STEP,
   UNIT_DETAIL_OVERLAY_ID,
   buildBattleUnitDetail,
   buildBattleView,
@@ -79,14 +78,11 @@ export const BATTLE_FIELD_WIDTH = 726;
 export const BATTLE_STAGE_WIDTH = 720;
 export const BATTLE_STAGE_HEIGHT = 960;
 export const BATTLE_OPS_HEIGHT = 72;
-export const BATTLE_ZOOM_BUTTON_SIZE = 88;
+export const BATTLE_TOP_BUTTON_SIZE = 88;
 export const BATTLE_DETAIL_CLOSE_VISUAL = 48;
 export const BATTLE_DETAIL_TAP_SLOP = 44;
 export const BATTLE_BACK_LABEL = "‹";
 export const BATTLE_SETTINGS_LABEL = "置";
-export const BATTLE_ZOOM_PLUS_LABEL = "＋";
-export const BATTLE_ZOOM_MINUS_LABEL = "－";
-export const BATTLE_ZOOM_RESET_LABEL = "⌂";
 
 const MID_INJURY_COLOR = "#B5651D";
 
@@ -194,7 +190,8 @@ export interface BattleLayoutInput {
   readonly chipText?: string;
   readonly timerText?: string;
   readonly zoom?: number;
-  readonly zoomExpanded?: boolean;
+  readonly panX?: number;
+  readonly panY?: number;
   readonly roundEnd?: boolean;
   readonly detail?: BattleUnitDetailView | null;
   readonly selectedAnchor?: { readonly x: number; readonly y: number } | null;
@@ -232,12 +229,9 @@ export interface BattleLayout {
   readonly broadcastRect: Rect;
   readonly broadcastRowHeight: number;
   readonly broadcastFontSize: number;
-  readonly zoomToggleRect: Rect;
-  readonly zoomPlusRect: Rect;
-  readonly zoomResetRect: Rect;
-  readonly zoomMinusRect: Rect;
-  readonly zoomExpanded: boolean;
   readonly zoom: number;
+  readonly panX: number;
+  readonly panY: number;
   readonly detailRect: Rect | null;
   readonly detailCloseVisualRect: Rect | null;
   readonly detailCloseHitRect: Rect | null;
@@ -307,7 +301,8 @@ export function computeBattleLayout(
     BATTLE_ZOOM_MIN,
     Math.min(BATTLE_ZOOM_MAX, input.zoom ?? BATTLE_ZOOM_BASE),
   );
-  const zoomExpanded = input.zoomExpanded === true;
+  const panX = input.panX ?? 0;
+  const panY = input.panY ?? 0;
   const roundEnd = input.roundEnd === true;
   const chipText = input.chipText ?? "第 1/10 回合 · 战斗";
   const timerText = input.timerText ?? "0.0s";
@@ -322,13 +317,13 @@ export function computeBattleLayout(
   const backRect: Rect = Object.freeze({
     x: 8,
     y: safeTop,
-    width: BATTLE_ZOOM_BUTTON_SIZE,
+    width: BATTLE_TOP_BUTTON_SIZE,
     height: BATTLE_TOP_BAR_HEIGHT,
   });
   const settingsRect: Rect = Object.freeze({
     x: 96,
     y: safeTop,
-    width: BATTLE_ZOOM_BUTTON_SIZE,
+    width: BATTLE_TOP_BUTTON_SIZE,
     height: BATTLE_TOP_BAR_HEIGHT,
   });
   const contentRight = getCapsuleAwareContentRight(
@@ -384,7 +379,6 @@ export function computeBattleLayout(
     height: fieldHeight,
   });
   const stageScale = Math.min(
-    1,
     fieldRect.width / BATTLE_STAGE_WIDTH,
     fieldRect.height / BATTLE_STAGE_HEIGHT,
   );
@@ -396,18 +390,18 @@ export function computeBattleLayout(
     width: stageWidth,
     height: stageHeight,
   });
-  const wallBandX = stageRect.x + 8 * stageScale;
-  const wallBandWidth = (BATTLE_STAGE_WIDTH - 16) * stageScale;
+  const wallBandInset = 8;
+  const wallBandWidth = fieldRect.width - wallBandInset * 2;
   const wallBandHeight = 56 * stageScale;
   const enemyWallBandRect: Rect = Object.freeze({
-    x: wallBandX,
-    y: stageRect.y + 72 * stageScale,
+    x: fieldRect.x + wallBandInset,
+    y: fieldRect.y + wallBandInset,
     width: wallBandWidth,
     height: wallBandHeight,
   });
   const allyWallBandRect: Rect = Object.freeze({
-    x: wallBandX,
-    y: stageRect.y + (BATTLE_STAGE_HEIGHT - 72 - 56) * stageScale,
+    x: fieldRect.x + wallBandInset,
+    y: fieldRect.y + fieldRect.height - wallBandInset - wallBandHeight,
     width: wallBandWidth,
     height: wallBandHeight,
   });
@@ -420,33 +414,6 @@ export function computeBattleLayout(
   });
   const broadcastRowHeight = 34;
   const broadcastFontSize = largeText ? 22 : 20;
-
-  const zoomToggleRect: Rect = Object.freeze({
-    x: fieldRect.x + fieldRect.width - 8 - BATTLE_ZOOM_BUTTON_SIZE,
-    y: fieldRect.y + fieldRect.height / 2 - BATTLE_ZOOM_BUTTON_SIZE / 2,
-    width: BATTLE_ZOOM_BUTTON_SIZE,
-    height: BATTLE_ZOOM_BUTTON_SIZE,
-  });
-  const zoomColumnX = zoomToggleRect.x - 8 - BATTLE_ZOOM_BUTTON_SIZE;
-  const zoomCenterY = fieldRect.y + fieldRect.height / 2;
-  const zoomPlusRect: Rect = Object.freeze({
-    x: zoomColumnX,
-    y: zoomCenterY - 132 - BATTLE_ZOOM_BUTTON_SIZE / 2,
-    width: BATTLE_ZOOM_BUTTON_SIZE,
-    height: BATTLE_ZOOM_BUTTON_SIZE,
-  });
-  const zoomResetRect: Rect = Object.freeze({
-    x: zoomColumnX,
-    y: zoomCenterY - BATTLE_ZOOM_BUTTON_SIZE / 2,
-    width: BATTLE_ZOOM_BUTTON_SIZE,
-    height: BATTLE_ZOOM_BUTTON_SIZE,
-  });
-  const zoomMinusRect: Rect = Object.freeze({
-    x: zoomColumnX,
-    y: zoomCenterY + 132 - BATTLE_ZOOM_BUTTON_SIZE / 2,
-    width: BATTLE_ZOOM_BUTTON_SIZE,
-    height: BATTLE_ZOOM_BUTTON_SIZE,
-  });
 
   let detailRect: Rect | null = null;
   let detailCloseVisualRect: Rect | null = null;
@@ -541,12 +508,9 @@ export function computeBattleLayout(
     broadcastRect,
     broadcastRowHeight,
     broadcastFontSize,
-    zoomToggleRect,
-    zoomPlusRect,
-    zoomResetRect,
-    zoomMinusRect,
-    zoomExpanded,
     zoom,
+    panX,
+    panY,
     detailRect,
     detailCloseVisualRect,
     detailCloseHitRect,
@@ -840,9 +804,6 @@ function drawBattlefieldBase(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: BattleLayout,
-  zoom: number,
-  panX: number,
-  panY: number,
 ): void {
   const field = layout.fieldRect;
   fillRoundedRect(
@@ -864,6 +825,34 @@ function drawBattlefieldBase(
     token(theme, "line/strong"),
     theme.stroke.l1,
   );
+}
+
+function beginBattlefieldClip(
+  context: PlatformCanvas2DContext,
+  layout: BattleLayout,
+): boolean {
+  if (
+    typeof context.rect !== "function" ||
+    typeof context.clip !== "function"
+  ) {
+    return false;
+  }
+  const field = layout.fieldRect;
+  context.save();
+  context.beginPath();
+  context.rect(field.x, field.y, field.width, field.height);
+  context.clip();
+  return true;
+}
+
+function drawBattlefieldCells(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: BattleLayout,
+  zoom: number,
+  panX: number,
+  panY: number,
+): void {
   const scale = layout.stageScale * zoom;
   const plainFill = token(theme, "bg/base");
   const wallFill = token(theme, "line/strong");
@@ -1245,74 +1234,6 @@ function drawFormationBadges(
   }
 }
 
-function drawZoomControls(
-  context: PlatformCanvas2DContext,
-  theme: UiTheme,
-  layout: BattleLayout,
-): void {
-  const zoomLabel = `${BATTLE_ZOOM_LABEL_PREFIX} ${layout.zoom.toFixed(1)}×`;
-  const toggle = layout.zoomToggleRect;
-  fillRoundedRect(
-    context,
-    toggle.x,
-    toggle.y,
-    toggle.width,
-    toggle.height,
-    theme.radius.button,
-    token(theme, "bg/raised"),
-  );
-  strokeRoundedRect(
-    context,
-    toggle.x,
-    toggle.y,
-    toggle.width,
-    toggle.height,
-    theme.radius.button,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  const zoomFontSize = fitFontSize(
-    zoomLabel,
-    theme.typography.caption,
-    toggle.width - 12,
-    12,
-  );
-  drawText(
-    context,
-    zoomLabel,
-    toggle.x + toggle.width / 2,
-    toggle.y + toggle.height / 2,
-    {
-      size: zoomFontSize,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
-  if (!layout.zoomExpanded) return;
-  drawButton(context, theme, {
-    id: "battle-zoom-plus",
-    rect: layout.zoomPlusRect,
-    label: BATTLE_ZOOM_PLUS_LABEL,
-    variant: "secondary",
-    state: layout.zoom >= BATTLE_ZOOM_MAX ? "disabled" : "normal",
-  });
-  drawButton(context, theme, {
-    id: "battle-zoom-reset",
-    rect: layout.zoomResetRect,
-    label: BATTLE_ZOOM_RESET_LABEL,
-    variant: "secondary",
-  });
-  drawButton(context, theme, {
-    id: "battle-zoom-minus",
-    rect: layout.zoomMinusRect,
-    label: BATTLE_ZOOM_MINUS_LABEL,
-    variant: "secondary",
-    state: layout.zoom <= BATTLE_ZOOM_MIN ? "disabled" : "normal",
-  });
-}
-
 function drawDetailCard(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -1495,11 +1416,140 @@ function pointInRect(rect: Rect, x: number, y: number): boolean {
   );
 }
 
+export interface BattleMapCameraView {
+  readonly zoom: number;
+  readonly panX: number;
+  readonly panY: number;
+}
+
+export function computeBattleMapEntryCamera(
+  rect: Rect,
+  progress: number,
+): BattleMapCameraView {
+  const clamped = clamp(progress, 0, 1);
+  const eased = clamped * clamped * (3 - 2 * clamped);
+  const scale = Math.min(
+    rect.width / BATTLE_STAGE_WIDTH,
+    rect.height / BATTLE_STAGE_HEIGHT,
+  );
+  const entry = zhexiaMap.entryCell("ally");
+  const point = pixelFixedToPx(
+    offsetToPixelFixed(
+      axialToOffset({
+        q: entry.col - Math.floor(entry.row / 2),
+        r: entry.row,
+      }),
+    ),
+  );
+  const dx = point.x * scale - (BATTLE_STAGE_WIDTH * scale) / 2;
+  const dy = point.y * scale - (BATTLE_STAGE_HEIGHT * scale) / 2;
+  const endZoom = BATTLE_ZOOM_DEFAULT;
+  return Object.freeze({
+    zoom: 1 + (endZoom - 1) * eased,
+    panX: eased === 0 ? 0 : -dx * endZoom * eased,
+    panY: eased === 0 ? 0 : -dy * endZoom * eased,
+  });
+}
+
+export function drawBattleMapCamera(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  rect: Rect,
+  camera: BattleMapCameraView,
+): void {
+  fillRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    0,
+    token(theme, "bg/raised2"),
+  );
+  strokeRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    0,
+    token(theme, "line/strong"),
+    theme.stroke.l1,
+  );
+  const scale = Math.min(
+    rect.width / BATTLE_STAGE_WIDTH,
+    rect.height / BATTLE_STAGE_HEIGHT,
+  );
+  const centerX = rect.x + rect.width / 2;
+  const centerY = rect.y + rect.height / 2;
+  const cellRadius = 18 * scale * camera.zoom;
+  const plainFill = token(theme, "bg/base");
+  const wallFill = token(theme, "line/strong");
+  const mountainFill = token(theme, "text/disabled");
+  const clipRect = context.rect;
+  const clipPath = context.clip;
+  const clipped = typeof clipRect === "function" && typeof clipPath === "function";
+  if (clipped) {
+    context.save();
+    context.beginPath();
+    clipRect.call(context, rect.x, rect.y, rect.width, rect.height);
+    clipPath.call(context);
+  }
+  for (const cell of zhexiaMap.cells) {
+    const point = pixelFixedToPx(
+      offsetToPixelFixed(
+        axialToOffset({
+          q: cell.col - Math.floor(cell.row / 2),
+          r: cell.row,
+        }),
+      ),
+    );
+    const baseX = point.x * scale - (BATTLE_STAGE_WIDTH * scale) / 2;
+    const baseY = point.y * scale - (BATTLE_STAGE_HEIGHT * scale) / 2;
+    const cx = centerX + baseX * camera.zoom + camera.panX;
+    const cy = centerY + baseY * camera.zoom + camera.panY;
+    let fill: string;
+    if (cell.terrain === "wall") {
+      fill = wallFill;
+    } else if (cell.terrain === "mountain") {
+      fill = mountainFill;
+    } else if (cell.terrain === "gate") {
+      fill =
+        cell.region === "enemy_wall"
+          ? token(theme, "enemy/red")
+          : token(theme, "ally/blue");
+    } else {
+      fill = plainFill;
+    }
+    drawHexCell(context, cx, cy, cellRadius, fill);
+  }
+  if (clipped) {
+    context.restore();
+  }
+}
+
 export interface BattleRenderExtras {
   readonly detail?: BattleUnitDetailView | null;
   readonly elapsedMs?: number;
   readonly panX?: number;
   readonly panY?: number;
+  readonly openingProgress?: number;
+}
+
+function drawEntryOpeningOverlay(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: BattleLayout,
+  progress: number,
+): void {
+  const clamped = clamp(progress, 0, 1);
+  const alpha = 1 - clamped * clamped * (3 - 2 * clamped);
+  if (alpha <= 0) return;
+  context.save();
+  context.globalAlpha = alpha;
+  context.fillStyle = token(theme, "bg/overlay");
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
+  context.restore();
 }
 
 export function drawBattle(
@@ -1510,8 +1560,8 @@ export function drawBattle(
   extras: BattleRenderExtras = {},
 ): void {
   const zoom = layout.zoom;
-  const panX = extras.panX ?? 0;
-  const panY = extras.panY ?? 0;
+  const panX = extras.panX ?? layout.panX;
+  const panY = extras.panY ?? layout.panY;
   const detail = extras.detail ?? null;
   const elapsedMs = extras.elapsedMs ?? 0;
 
@@ -1522,8 +1572,10 @@ export function drawBattle(
   context.restore();
 
   drawTopBar(context, theme, layout);
-  drawBattlefieldBase(context, theme, layout, zoom, panX, panY);
+  drawBattlefieldBase(context, theme, layout);
 
+  const clipped = beginBattlefieldClip(context, layout);
+  drawBattlefieldCells(context, theme, layout, zoom, panX, panY);
   if (view !== null) {
     drawFormationLines(context, theme, layout, view, zoom, panX, panY);
     const drawable = view.tokens.filter(
@@ -1564,6 +1616,9 @@ export function drawBattle(
     drawFormationBadges(context, theme, layout, view, zoom, panX, panY, elapsedMs);
     drawBroadcasts(context, theme, layout, view);
   }
+  if (clipped) {
+    context.restore();
+  }
 
   drawWallBand(
     context,
@@ -1602,20 +1657,19 @@ export function drawBattle(
     layout.stageScale,
   );
 
-  drawZoomControls(context, theme, layout);
   if (detail !== null) {
     drawDetailCard(context, theme, layout, detail);
   }
   drawOps(context, theme, layout, view);
+  const openingProgress = extras.openingProgress;
+  if (openingProgress !== undefined && openingProgress < 1) {
+    drawEntryOpeningOverlay(context, theme, layout, openingProgress);
+  }
 }
 
 export type BattleHitTarget =
   | { readonly kind: "back" }
   | { readonly kind: "settings" }
-  | { readonly kind: "zoom-toggle" }
-  | { readonly kind: "zoom-plus" }
-  | { readonly kind: "zoom-reset" }
-  | { readonly kind: "zoom-minus" }
   | { readonly kind: "detail-close" }
   | { readonly kind: "unit"; readonly unitId: string };
 
@@ -1639,7 +1693,13 @@ export function hitTestBattleUnit(
     ) {
       continue;
     }
-    const center = cellCenterBase(layout, entry.cell);
+    const center = stagePoint(
+      layout,
+      cellCenterBase(layout, entry.cell),
+      layout.zoom,
+      layout.panX,
+      layout.panY,
+    );
     const dx = x - center.x;
     const dy = y - center.y;
     if (Math.abs(dx) > slop || Math.abs(dy) > slop) continue;
@@ -1663,14 +1723,6 @@ export function hitTestBattle(
 ): BattleHitTarget | null {
   if (pointInRect(layout.backRect, x, y)) return { kind: "back" };
   if (pointInRect(layout.settingsRect, x, y)) return { kind: "settings" };
-  if (pointInRect(layout.zoomToggleRect, x, y)) {
-    return { kind: "zoom-toggle" };
-  }
-  if (layout.zoomExpanded) {
-    if (pointInRect(layout.zoomPlusRect, x, y)) return { kind: "zoom-plus" };
-    if (pointInRect(layout.zoomResetRect, x, y)) return { kind: "zoom-reset" };
-    if (pointInRect(layout.zoomMinusRect, x, y)) return { kind: "zoom-minus" };
-  }
   if (
     layout.detailCloseHitRect !== null &&
     pointInRect(layout.detailCloseHitRect, x, y)
@@ -1731,7 +1783,6 @@ export interface BattleZoomEvent {
   readonly pageId: typeof BATTLE_PAGE_ID;
   readonly screenId: typeof BATTLE_SCREEN_ID;
   readonly zoom: number;
-  readonly expanded: boolean;
   readonly panX: number;
   readonly panY: number;
   readonly at: number;
@@ -1765,6 +1816,12 @@ export interface BattleExitConfirmedEvent {
   readonly result: MatchResult;
 }
 
+export interface BattleCameraState {
+  readonly zoom: number;
+  readonly panX: number;
+  readonly panY: number;
+}
+
 export interface BattlePageOptions {
   readonly controller: MatchController;
   readonly tables?: Readonly<Record<string, readonly Record<string, unknown>[]>>;
@@ -1774,6 +1831,9 @@ export interface BattlePageOptions {
   readonly systemInfo?: PlatformSystemInfo;
   readonly now?: () => number;
   readonly round?: number;
+  readonly initialCamera?: BattleCameraState | null;
+  readonly entryOpeningMs?: number;
+  readonly onCameraChange?: (camera: BattleCameraState) => void;
   readonly onStateChange?: (event: BattleStateEvent) => void;
   readonly onBack?: (event: BattleBackEvent) => void;
   readonly onSettings?: (event: BattleSettingsEvent) => void;
@@ -1801,9 +1861,9 @@ export interface BattlePageState {
   readonly tokenSizePx: number;
   readonly injurySizePx: number;
   readonly zoom: number;
-  readonly zoomExpanded: boolean;
   readonly panX: number;
   readonly panY: number;
+  readonly openingProgress: number;
   readonly selectedUnitId: string | null;
   readonly detail: BattleUnitDetailView | null;
   readonly visibleBroadcasts: readonly BattleBroadcast[];
@@ -1847,17 +1907,42 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   let lastPhase = "battle";
   let lastRoundEndActive = false;
   let lastElapsedMs = 0;
+  const entryOpeningMs =
+    typeof options.entryOpeningMs === "number" &&
+    Number.isFinite(options.entryOpeningMs)
+      ? Math.max(0, options.entryOpeningMs)
+      : 0;
+  let enteredAt: number | null = null;
+  let lastOpeningProgress = 1;
   let lastAction: string | null = null;
   let selectedUnitId: string | null = null;
   let zoom = BATTLE_ZOOM_BASE as number;
   let panX = 0;
   let panY = 0;
-  let zoomExpanded = false;
   let roundEndEmitted = false;
   let finishEmitted = false;
   let exitConfirmOpen = false;
   const seenStateIds: string[] = [];
   const stateEvents: BattleStateEvent[] = [];
+  const initialCamera = options.initialCamera ?? null;
+  if (initialCamera !== null) {
+    zoom = clamp(
+      Number.isFinite(initialCamera.zoom) ? initialCamera.zoom : BATTLE_ZOOM_BASE,
+      BATTLE_ZOOM_MIN,
+      BATTLE_ZOOM_MAX,
+    );
+    panX = Number.isFinite(initialCamera.panX) ? initialCamera.panX : 0;
+    panY = Number.isFinite(initialCamera.panY) ? initialCamera.panY : 0;
+  }
+  const activePointers = new Map<number, { readonly x: number; readonly y: number }>();
+  let suppressTap = false;
+  let pinch: {
+    readonly pointerIds: readonly [number, number];
+    readonly startDist: number;
+    readonly startZoom: number;
+    readonly anchorBaseX: number;
+    readonly anchorBaseY: number;
+  } | null = null;
   let drag: {
     readonly pointerId: number;
     readonly startX: number;
@@ -1867,6 +1952,34 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     moved: boolean;
     blocked: boolean;
   } | null = null;
+
+  const entryTargetPan = (
+    zoomValue: number,
+  ): { readonly panX: number; readonly panY: number } => {
+    const baseLayout = computeBattleLayout(
+      theme,
+      {
+        stateId: lastStateId ?? BATTLE_STATE_IDS.battle,
+        chipText: lastChipText,
+        timerText: lastTimerText,
+        zoom: zoomValue,
+        roundEnd: lastRoundEndActive,
+      },
+      { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
+    );
+    const entry = zhexiaMap.entryCell("ally");
+    const cell = {
+      q: entry.col - Math.floor(entry.row / 2),
+      r: entry.row,
+    };
+    const base = cellCenterBase(baseLayout, cell);
+    const centerX = baseLayout.stageRect.x + baseLayout.stageRect.width / 2;
+    const centerY = baseLayout.stageRect.y + baseLayout.stageRect.height / 2;
+    return {
+      panX: -(base.x - centerX) * zoomValue,
+      panY: -(base.y - centerY) * zoomValue,
+    };
+  };
 
   const clampPan = (
     nextX: number,
@@ -1880,7 +1993,6 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         chipText: lastChipText,
         timerText: lastTimerText,
         zoom: nextZoom,
-        zoomExpanded,
         roundEnd: lastRoundEndActive,
       },
       { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
@@ -1888,12 +2000,36 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     if (nextZoom <= BATTLE_ZOOM_BASE) {
       return { panX: 0, panY: 0 };
     }
-    const extraX = (base.stageRect.width * (nextZoom - 1)) / 2;
-    const extraY = (base.stageRect.height * (nextZoom - 1)) / 2;
+    const entryPan = entryTargetPan(nextZoom);
+    const extraX = Math.max(
+      0,
+      (base.stageRect.width * nextZoom - base.fieldRect.width) / 2,
+      Math.abs(entryPan.panX),
+    );
+    const extraY = Math.max(
+      0,
+      (base.stageRect.height * nextZoom - base.fieldRect.height) / 2,
+      Math.abs(entryPan.panY),
+    );
     return {
       panX: clamp(nextX, -extraX, extraX),
       panY: clamp(nextY, -extraY, extraY),
     };
+  };
+
+  const emitCamera = (at: number): void => {
+    const camera: BattleCameraState = Object.freeze({ zoom, panX, panY });
+    options.onCameraChange?.(camera);
+    options.onZoomChange?.(
+      Object.freeze({
+        pageId: BATTLE_PAGE_ID,
+        screenId: BATTLE_SCREEN_ID,
+        zoom,
+        panX,
+        panY,
+        at,
+      }),
+    );
   };
 
   const computeLayoutFor = (
@@ -1914,7 +2050,8 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         chipText: lastChipText,
         timerText: lastTimerText,
         zoom,
-        zoomExpanded,
+        panX,
+        panY,
         roundEnd: lastRoundEndActive,
         detail: null,
         selectedAnchor: null,
@@ -1928,7 +2065,13 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         token = view.deadTokens.find((entry) => entry.id === detail.unitId);
       }
       if (token !== undefined && token.cell !== null) {
-        anchor = cellCenterBase(provisional, token.cell);
+        anchor = stagePoint(
+          provisional,
+          cellCenterBase(provisional, token.cell),
+          zoom,
+          panX,
+          panY,
+        );
       }
     }
     const layout = computeBattleLayout(
@@ -1938,7 +2081,8 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         chipText: lastChipText,
         timerText: lastTimerText,
         zoom,
-        zoomExpanded,
+        panX,
+        panY,
         roundEnd: lastRoundEndActive,
         detail,
         selectedAnchor: anchor,
@@ -1972,6 +2116,11 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   const tick = (at: number): void => {
     const effective = Math.max(at, lastNow);
     lastNow = effective;
+    if (entryOpeningMs > 0 && enteredAt !== null && !theme.preferences.reducedMotion) {
+      lastOpeningProgress = clamp((effective - enteredAt) / entryOpeningMs, 0, 1);
+    } else {
+      lastOpeningProgress = 1;
+    }
     controller.update(effective);
     const snapshot = controller.getState(effective);
     if (battleRound === null) {
@@ -1990,9 +2139,9 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     }
     const rawElapsed = Math.max(0, effective - record.startedAt);
     const viewElapsed = Math.min(rawElapsed, record.durationMs);
+    const endedAt = record.startedAt + record.durationMs;
     lastElapsedMs = viewElapsed;
     lastView = buildBattleView(record, tables, { elapsedMs: viewElapsed });
-    const endedAt = record.startedAt + record.durationMs;
     lastRoundEndActive = effective >= endedAt;
     lastPhase = snapshot.phase;
     lastChipText = `第 ${record.round}/${roundsTotal} 回合 · 战斗`;
@@ -2090,11 +2239,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   };
 
   const applyZoom = (nextZoom: number, at: number): void => {
-    const clamped = clamp(
-      Math.round(nextZoom * 10) / 10,
-      BATTLE_ZOOM_MIN,
-      BATTLE_ZOOM_MAX,
-    );
+    const clamped = clamp(nextZoom, BATTLE_ZOOM_MIN, BATTLE_ZOOM_MAX);
     zoom = clamped;
     if (zoom <= BATTLE_ZOOM_BASE) {
       panX = 0;
@@ -2104,18 +2249,8 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       panX = clampedPan.panX;
       panY = clampedPan.panY;
     }
-    lastAction = `zoom-${zoom.toFixed(1)}`;
-    options.onZoomChange?.(
-      Object.freeze({
-        pageId: BATTLE_PAGE_ID,
-        screenId: BATTLE_SCREEN_ID,
-        zoom,
-        expanded: zoomExpanded,
-        panX,
-        panY,
-        at,
-      }),
-    );
+    lastAction = `zoom-${Math.round(zoom * 100)}%`;
+    emitCamera(at);
   };
 
   const requestExit = (source: "tap" | "system"): void => {
@@ -2177,7 +2312,14 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     onEnter() {
       if (!entered) {
         entered = true;
-        tick(now());
+        enteredAt = now();
+        tick(enteredAt);
+        if (initialCamera === null) {
+          zoom = BATTLE_ZOOM_DEFAULT;
+          const targetPan = entryTargetPan(zoom);
+          panX = targetPan.panX;
+          panY = targetPan.panY;
+        }
       }
     },
     update(_deltaMs: number, at: number) {
@@ -2191,26 +2333,98 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         elapsedMs: lastElapsedMs,
         panX,
         panY,
+        openingProgress: lastOpeningProgress,
       });
     },
     onInput(input: TouchInput) {
-      if (input.type === "start") {
-        tick(now());
+      const beginPinchOrUpdate = (): void => {
+        const entries = [...activePointers.entries()];
+        const first = entries[0];
+        const second = entries[1];
+        if (first === undefined || second === undefined) {
+          pinch = null;
+          return;
+        }
+        const p1 = first[1];
+        const p2 = second[1];
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const dist = Math.max(1, Math.hypot(p1.x - p2.x, p1.y - p2.y));
         const { layout } = computeLayoutFor(lastView);
-        const controlHit = hitTestBattle(layout, lastView, input.x, input.y);
-        drag = {
-          pointerId: input.pointerId,
-          startX: input.x,
-          startY: input.y,
-          startPanX: panX,
-          startPanY: panY,
-          moved: false,
-          blocked: controlHit !== null || zoom <= BATTLE_ZOOM_BASE,
+        const stageCx = layout.stageRect.x + layout.stageRect.width / 2;
+        const stageCy = layout.stageRect.y + layout.stageRect.height / 2;
+        pinch = {
+          pointerIds: [first[0], second[0]],
+          startDist: dist,
+          startZoom: zoom,
+          anchorBaseX: stageCx + (midX - stageCx - panX) / zoom,
+          anchorBaseY: stageCy + (midY - stageCy - panY) / zoom,
         };
+        drag = null;
+        suppressTap = true;
+      };
+
+      if (input.type === "start") {
+        if (activePointers.size === 0) {
+          suppressTap = false;
+          pinch = null;
+        }
+        tick(now());
+        activePointers.set(input.pointerId, { x: input.x, y: input.y });
+        const { layout } = computeLayoutFor(lastView);
+        if (activePointers.size === 1) {
+          const controlHit = hitTestBattle(layout, lastView, input.x, input.y);
+          drag = {
+            pointerId: input.pointerId,
+            startX: input.x,
+            startY: input.y,
+            startPanX: panX,
+            startPanY: panY,
+            moved: false,
+            blocked: controlHit !== null || zoom <= BATTLE_ZOOM_BASE,
+          };
+        } else if (activePointers.size === 2) {
+          beginPinchOrUpdate();
+        } else {
+          drag = null;
+          suppressTap = true;
+        }
         return false;
       }
       if (input.type === "move") {
+        if (activePointers.has(input.pointerId)) {
+          activePointers.set(input.pointerId, { x: input.x, y: input.y });
+        }
+        if (pinch !== null) {
+          const first = activePointers.get(pinch.pointerIds[0]);
+          const second = activePointers.get(pinch.pointerIds[1]);
+          if (first !== undefined && second !== undefined) {
+            const midX = (first.x + second.x) / 2;
+            const midY = (first.y + second.y) / 2;
+            const dist = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+            const nextZoom = clamp(
+              pinch.startZoom * (dist / pinch.startDist),
+              BATTLE_ZOOM_MIN,
+              BATTLE_ZOOM_MAX,
+            );
+            const { layout } = computeLayoutFor(lastView);
+            const stageCx = layout.stageRect.x + layout.stageRect.width / 2;
+            const stageCy = layout.stageRect.y + layout.stageRect.height / 2;
+            const desiredPanX =
+              midX - stageCx - (pinch.anchorBaseX - stageCx) * nextZoom;
+            const desiredPanY =
+              midY - stageCy - (pinch.anchorBaseY - stageCy) * nextZoom;
+            const clampedPan = clampPan(desiredPanX, desiredPanY, nextZoom);
+            zoom = nextZoom;
+            panX = clampedPan.panX;
+            panY = clampedPan.panY;
+            lastAction = "pinch-zoom";
+            emitCamera(lastNow);
+          }
+          return true;
+        }
         if (drag === null || drag.blocked) return false;
+        if (drag.pointerId !== input.pointerId) return false;
         const dx = input.x - drag.startX;
         const dy = input.y - drag.startY;
         if (!drag.moved && Math.hypot(dx, dy) < 8) return false;
@@ -2219,14 +2433,26 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         panX = clampedPan.panX;
         panY = clampedPan.panY;
         lastAction = "pan";
+        options.onCameraChange?.(Object.freeze({ zoom, panX, panY }));
         return true;
       }
       if (input.type === "end" || input.type === "cancel") {
+        activePointers.delete(input.pointerId);
+        const wasPinch = pinch !== null;
+        if (wasPinch) {
+          pinch = null;
+          drag = null;
+          suppressTap = true;
+          return true;
+        }
         const wasDrag = drag?.moved === true;
         drag = null;
         return wasDrag;
       }
       if (input.type !== "tap" && input.type !== "longPress") return false;
+      if (suppressTap || pinch !== null || activePointers.size > 1) {
+        return true;
+      }
       tick(now());
       const { layout, detail } = computeLayoutFor(lastView);
       const hit = hitTestBattle(layout, lastView, input.x, input.y);
@@ -2245,36 +2471,6 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
               at: lastNow,
             }),
           );
-          return true;
-        }
-        if (hit.kind === "zoom-toggle") {
-          zoomExpanded = !zoomExpanded;
-          lastAction = zoomExpanded ? "zoom-expand" : "zoom-collapse";
-          options.onZoomChange?.(
-            Object.freeze({
-              pageId: BATTLE_PAGE_ID,
-              screenId: BATTLE_SCREEN_ID,
-              zoom,
-              expanded: zoomExpanded,
-              panX,
-              panY,
-              at: lastNow,
-            }),
-          );
-          return true;
-        }
-        if (hit.kind === "zoom-plus") {
-          applyZoom(zoom + BATTLE_ZOOM_STEP, lastNow);
-          return true;
-        }
-        if (hit.kind === "zoom-minus") {
-          applyZoom(zoom - BATTLE_ZOOM_STEP, lastNow);
-          return true;
-        }
-        if (hit.kind === "zoom-reset") {
-          panX = 0;
-          panY = 0;
-          applyZoom(BATTLE_ZOOM_BASE, lastNow);
           return true;
         }
         if (hit.kind === "detail-close") {
@@ -2323,9 +2519,9 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         tokenSizePx: lastView?.tokenSizePx ?? BATTLE_TOKEN_PX,
         injurySizePx: lastView?.injurySizePx ?? 10,
         zoom,
-        zoomExpanded,
         panX,
         panY,
+        openingProgress: lastOpeningProgress,
         selectedUnitId,
         detail,
         visibleBroadcasts: lastView?.visibleBroadcasts ?? Object.freeze([]),

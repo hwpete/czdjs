@@ -36,9 +36,10 @@ export const BATTLE_FORMATION_BADGE_MS = 1200 as const;
 export const BATTLE_FORMATION_BADGE_FADE_MS = 300 as const;
 export const BATTLE_ROUND_END_MS = 800 as const;
 export const BATTLE_ZOOM_BASE = 1 as const;
-export const BATTLE_ZOOM_MIN = 0.6 as const;
-export const BATTLE_ZOOM_MAX = 1.6 as const;
-export const BATTLE_ZOOM_STEP = 0.1 as const;
+export const BATTLE_ZOOM_MIN = 0.4 as const;
+export const BATTLE_ZOOM_MAX = 3 as const;
+export const BATTLE_ZOOM_DEFAULT = 2 as const;
+export const BATTLE_OPENING_MS = 500 as const;
 export const FORMATION_JOIN_RADIUS_HEX = 3 as const;
 
 export const BATTLE_AUTO_HINT = "自动战斗中 · 不可操作";

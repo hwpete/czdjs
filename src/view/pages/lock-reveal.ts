@@ -1029,6 +1029,71 @@ function drawLockedCoverBase(
   context.restore();
 }
 
+export type LockRevealPresentation = "page" | "modal";
+
+export function drawLockRevealModal(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: LockRevealLayout,
+  view: LockRevealView,
+  background?: () => void,
+): void {
+  if (background) {
+    background();
+  } else {
+    context.save();
+    context.globalAlpha = 1;
+    context.fillStyle = token(theme, "bg/base");
+    context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
+    context.restore();
+  }
+  context.save();
+  context.globalAlpha = 0.55;
+  context.fillStyle = token(theme, "bg/overlay");
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
+  context.restore();
+  if (layout.stateId === REVEAL_STATE_IDS.reveal) {
+    drawRevealOverlay(context, theme, layout, view);
+  } else {
+    drawWaitOverlay(context, theme, layout, view);
+  }
+  const ops = layout.opsRect;
+  if (layout.stateId === REVEAL_STATE_IDS.wait) {
+    drawText(
+      context,
+      view.waitOpLabel,
+      LOGICAL_WIDTH / 2,
+      ops.y + ops.height / 2,
+      {
+        size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
+        color: "#E7D5AC",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+    return;
+  }
+  drawButton(context, theme, {
+    id: "reveal-skip",
+    rect: layout.skipButtonRect,
+    label: view.skipLabel,
+    variant: "secondary",
+    state: view.skipAllowed ? "normal" : "disabled",
+  });
+  drawText(
+    context,
+    view.autoHint,
+    layout.autoHintX,
+    layout.autoHintY,
+    {
+      size: layout.autoHintSize,
+      color: "#E7D5AC",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+}
+
 export function drawLockReveal(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -1156,6 +1221,8 @@ export interface LockRevealPageOptions {
   readonly now?: () => number;
   readonly autoLockAi?: boolean;
   readonly aiLockDelayMs?: number;
+  readonly presentation?: LockRevealPresentation;
+  readonly background?: (frame: RenderContext) => void;
   readonly onStateChange?: (event: LockRevealStateEvent) => void;
   readonly onBack?: (event: LockRevealBackEvent) => void;
   readonly onSettings?: (event: LockRevealSettingsEvent) => void;
@@ -1167,6 +1234,7 @@ export interface LockRevealPageOptions {
 export interface LockRevealPageState {
   readonly pageId: typeof REVEAL_PAGE_ID;
   readonly screenId: typeof REVEAL_SCREEN_ID;
+  readonly presentation: LockRevealPresentation;
   readonly stateId: LockRevealStateId;
   readonly phase: LockRevealView["phase"];
   readonly round: number;
@@ -1202,6 +1270,7 @@ export function createLockRevealPage(
   const tables = options.tables ?? {};
   const controller = options.controller;
   const autoLockAi = options.autoLockAi !== false;
+  const presentation: LockRevealPresentation = options.presentation ?? "page";
   const requestedDelay = options.aiLockDelayMs ?? REVEAL_DEFAULT_AI_LOCK_DELAY_MS;
   const aiLockDelayMs = Number.isFinite(requestedDelay)
     ? Math.max(0, requestedDelay)
@@ -1397,6 +1466,16 @@ export function createLockRevealPage(
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const view = currentView(frame.now);
       const layout = currentLayout(view);
+      if (presentation === "modal") {
+        drawLockRevealModal(
+          frame.context,
+          theme,
+          layout,
+          view,
+          options.background ? () => options.background!(frame) : undefined,
+        );
+        return;
+      }
       drawLockReveal(frame.context, theme, layout, view);
     },
     onInput(input: TouchInput) {
@@ -1407,10 +1486,12 @@ export function createLockRevealPage(
       const hit = hitTestLockReveal(layout, input.x, input.y);
       if (!hit) return false;
       if (hit.kind === "back") {
+        if (presentation === "modal") return true;
         requestExit("tap");
         return true;
       }
       if (hit.kind === "settings") {
+        if (presentation === "modal") return true;
         const stateId = view.stateId ?? lastStateId ?? REVEAL_STATE_IDS.wait;
         lastAction = "settings";
         options.onSettings?.(
@@ -1453,6 +1534,7 @@ export function createLockRevealPage(
       return Object.freeze({
         pageId: REVEAL_PAGE_ID,
         screenId: REVEAL_SCREEN_ID,
+        presentation,
         stateId,
         phase: view.phase,
         round: view.round,

@@ -92,6 +92,12 @@ import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import { openConfirmScene } from "./confirm.ts";
 import type { ConfirmCancelReason, ConfirmResolveEvent } from "./confirm.ts";
+import {
+  MATCH_INTRO_REDUCED_DURATION_MS,
+  computeMatchIntroCamera,
+  computeMatchIntroLayout,
+  drawMatchIntro,
+} from "./match-intro.ts";
 
 export const MATCH_TOPBAR_TITLE = MATCH_TITLE;
 export const MATCH_AUTO_ENTER_SECONDS = 2;
@@ -175,6 +181,7 @@ export interface MatchViewModel {
   readonly autoEnterLabel: string;
   readonly autoEnterSeconds: number;
   readonly autoEnterProgress?: number;
+  readonly matchIntroProgress?: number;
   readonly now?: number;
   readonly matchElapsedMs?: number;
 }
@@ -261,7 +268,7 @@ export interface MatchPageState {
   readonly failureReason: string | null;
   readonly attempt: number;
   readonly matchDelayMs: number;
-  readonly autoEnterMs: typeof MATCH_AUTO_ENTER_MS;
+  readonly autoEnterMs: number;
   readonly matchRemainingMs: number;
   readonly autoEnterRemainingMs: number;
   readonly autoEnterSeconds: number;
@@ -1195,6 +1202,33 @@ export function drawMatch(
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
+  if (model.phase === "success") {
+    const playerMembers = normalizeLineupMembers(model.playerGenerals);
+    const aiMembers = model.aiGenerals
+      ? normalizeLineupMembers(model.aiGenerals)
+      : [];
+    const introLayout = computeMatchIntroLayout({
+      topStart: layout.safeTop,
+      bottomSafe: layout.safeBottom,
+      logicalHeight: layout.logicalHeight,
+    });
+    const reducedMotion = theme.preferences.reducedMotion;
+    const progress = reducedMotion
+      ? 1
+      : Math.max(0, Math.min(1, model.matchIntroProgress ?? 0));
+    const camera = computeMatchIntroCamera(introLayout, progress, reducedMotion);
+    drawMatchIntro(
+      context,
+      theme,
+      introLayout,
+      camera,
+      { player: playerMembers, ai: aiMembers },
+      progress,
+      reducedMotion,
+    );
+    return;
+  }
+
   // Top bar: back / title / capsule reserve; R16 removes the settings icon.
   drawButton(context, theme, {
     id: "match-back",
@@ -1253,41 +1287,6 @@ export function drawMatch(
     return;
   }
 
-  if (model.phase === "success") {
-    const ready = aiMembers ?? [];
-    drawSquad(context, theme, layout.opponent, {
-      heading: MATCH_OPPONENT_HEADING,
-      stat: MATCH_OPPONENT_READY_STAT,
-      statReady: true,
-      isOpponent: true,
-      pending: false,
-      members: ready,
-    });
-    drawSuccessMiddle(context, theme, layout, model);
-    drawSquad(context, theme, layout.player, {
-      heading: MATCH_PLAYER_HEADING,
-      stat: MATCH_PLAYER_READY_STAT,
-      statReady: true,
-      isOpponent: false,
-      pending: false,
-      members: playerMembers,
-    });
-    drawButton(context, theme, {
-      id: "match-enter-battle",
-      rect: layout.actionRect,
-      label: MATCH_ENTER_BATTLE_LABEL,
-      variant: "primary",
-    });
-    drawCountdownBadge(
-      context,
-      theme,
-      layout,
-      model.autoEnterLabel,
-      model.autoEnterProgress,
-    );
-    return;
-  }
-
   drawSquad(context, theme, layout.opponent, {
     heading: MATCH_OPPONENT_HEADING,
     stat: MATCH_OPPONENT_PENDING_STAT,
@@ -1323,9 +1322,6 @@ export function hitTestMatch(
     return null;
   }
   if (phase === "success") {
-    if (inside(layout.actionRect, x, y)) {
-      return Object.freeze({ kind: "enter-battle" as const });
-    }
     return null;
   }
   if (phase === "failed") {
@@ -1365,6 +1361,9 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   const app = options.app ?? null;
   const theme = options.theme ?? createTheme(options.preferences);
   const matchDelayMs = normalizeMatchDelayMs(options.matchDelayMs);
+  const successDurationMs = theme.preferences.reducedMotion
+    ? MATCH_INTRO_REDUCED_DURATION_MS
+    : MATCH_AUTO_ENTER_MS;
   const aiSeed = resolveAiSeed(options.aiSeed);
   const maxOpponentGenerals = Math.max(
     1,
@@ -1428,6 +1427,13 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       autoEnterDeadline === null
         ? 0
         : Math.max(0, autoEnterDeadline - lastNow);
+    const introProgress =
+      phase === "success" && readyAt !== null
+        ? Math.max(
+            0,
+            Math.min(1, (lastNow - readyAt) / successDurationMs),
+          )
+        : 0;
     const autoEnterSeconds =
       autoEnterDeadline === null
         ? 0
@@ -1446,6 +1452,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         0,
         Math.min(1, remaining / MATCH_AUTO_ENTER_MS),
       ),
+      matchIntroProgress: introProgress,
       now: lastNow,
       matchElapsedMs:
         startedAt === null ? 0 : Math.max(0, lastNow - startedAt),
@@ -1560,7 +1567,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
           aiGenerals = result.members;
           failureReason = null;
           readyAt = startedAt + matchDelayMs;
-          autoEnterDeadline = readyAt + MATCH_AUTO_ENTER_MS;
+          autoEnterDeadline = readyAt + successDurationMs;
           lastAction = "match-ready";
           emitPhase(nowMs);
         } else {
@@ -1694,6 +1701,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       if (input.type !== "tap") return false;
       tick(now());
       if (cancelConfirmOpen || canceled) return true;
+      if (phase === "success" && !enterEmitted) {
+        emitEnterBattle("tap", now());
+        return true;
+      }
       const layout = computeLayout();
       const hit = hitTestMatch(layout, phase, input.x, input.y);
       if (!hit) return false;
@@ -1703,10 +1714,6 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       }
       if (hit.kind === "cancel") {
         requestCancel();
-        return true;
-      }
-      if (hit.kind === "enter-battle") {
-        emitEnterBattle("tap", now());
         return true;
       }
       if (hit.kind === "retry") {
@@ -1728,6 +1735,9 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       }
       if (phase === "failed") {
         cancelMatch("failed-return", null);
+        return true;
+      }
+      if (phase === "success") {
         return true;
       }
       requestCancel();
@@ -1760,7 +1770,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         failureReason,
         attempt,
         matchDelayMs,
-        autoEnterMs: MATCH_AUTO_ENTER_MS,
+        autoEnterMs: successDurationMs,
         matchRemainingMs,
         autoEnterRemainingMs: remaining,
         autoEnterSeconds: view.autoEnterSeconds,

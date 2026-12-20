@@ -26,6 +26,7 @@ import { createMetaCatalog, createMetaService } from "../src/core/meta/index.ts"
 import { createSaveStore } from "../src/core/save/index.ts";
 import {
   TUTORIAL_ACTION_HEIGHT,
+  TUTORIAL_RECRUIT_LABEL,
   computeTutorialLayout,
   createTutorialPage,
   drawTutorial,
@@ -827,7 +828,8 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   const initialRender = renderPage(page);
   assert.ok(initialRender.texts.includes("教学 1/6 · 强制"));
   assert.ok(initialRender.texts.includes(TUTORIAL_PAUSE_LABEL));
-  assert.ok(initialRender.texts.includes("征兵 · 抽新牌 4 金"));
+  assert.ok(initialRender.texts.includes(TUTORIAL_RECRUIT_LABEL));
+  assert.ok(initialRender.texts.includes("4金币"));
   assert.ok(initialRender.texts.some((text) => text.includes("首局强制 · 步骤 1/6")));
   assert.ok(initialRender.texts.includes("刀"));
   assert.ok(initialRender.texts.includes("空田"));

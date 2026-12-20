@@ -212,14 +212,20 @@ async function waitForMatchEntry(ctx, options = {}) {
   const { runtime, frames } = ctx;
   const matchedAtStart = ctx.clock.now;
   let guard = 0;
+  let sawIntro = false;
   while (
     runtime.getState().app.currentPageId === MATCH_PAGE_ID &&
-    ctx.clock.now - matchedAtStart < 5000 &&
+    ctx.clock.now - matchedAtStart < 8000 &&
     guard < 100
   ) {
+    if (runtime.getState().match?.phase === "success") {
+      sawIntro = true;
+      assert.equal(runtime.getState().session.active, false, "match clock waits for intro");
+    }
     await frames(100, 100);
     guard += 1;
   }
+  assert.equal(sawIntro, true, "match success plays the single A intro transition");
   assert.equal(
     runtime.getState().app.currentPageId,
     PREP_PAGE_ID,
@@ -425,6 +431,89 @@ test("E2E: first boot empty storage -> tutorial -> home -> AI match -> full roun
   await flush();
   assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
   assert.equal(ctx.runtime.getState().session.active, false);
+  assert.deepEqual(ctx.errors, []);
+});
+
+test("E2E: next round prep and battle inherit the previous round ending battle camera", async () => {
+  const ctx = createRuntime({ matchSeed: 20261220 });
+  await bootAndFinishTutorial(ctx);
+  await waitForMatchEntry(ctx);
+  const prep1 = ctx.runtime.getPages().prep;
+  assert.ok(prep1);
+  assert.equal(prep1.getState().round, 1);
+  assert.equal(prep1.getState().mapCamera.zoom, 2, "round 1 prep defaults to 200%");
+
+  playPrepRound(ctx);
+  await flush();
+  const afterLock = await advanceUntilPage(
+    ctx,
+    (page) =>
+      page === REVEAL_PAGE_ID || page === BATTLE_PAGE_ID || page === RESULT_PAGE_ID,
+    3000,
+  );
+  if (afterLock === REVEAL_PAGE_ID) {
+    const revealPage = ctx.runtime.getPages().reveal;
+    assert.ok(revealPage);
+    assert.equal(
+      revealPage.getState().presentation,
+      "modal",
+      "lock result is shown as a modal over the prep background",
+    );
+    await advanceUntilPage(
+      ctx,
+      (page) => page === BATTLE_PAGE_ID || page === RESULT_PAGE_ID,
+      8000,
+    );
+  }
+  const battle1 = ctx.runtime.getPages().battle;
+  assert.ok(battle1);
+  const field = battle1.getState().layout.fieldRect;
+  const fx = field.x + field.width / 2;
+  const fy = field.y + field.height / 2;
+  const touch = (x, y, type, pointerId) => ({
+    type,
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId,
+    timestamp: ctx.clock.now,
+    durationMs: type === "longPress" ? 450 : 0,
+  });
+  battle1.onInput?.(touch(fx - 50, fy, "start", 1));
+  battle1.onInput?.(touch(fx + 50, fy, "start", 2));
+  battle1.onInput?.(touch(fx - 34.25, fy, "move", 1));
+  battle1.onInput?.(touch(fx + 34.25, fy, "move", 2));
+  battle1.onInput?.(touch(fx - 34.25, fy, "end", 1));
+  battle1.onInput?.(touch(fx + 34.25, fy, "end", 2));
+  const saved = battle1.getState();
+  assert.ok(Math.abs(saved.zoom - 2 * 0.685) < 1e-9);
+  const endingCamera = { zoom: saved.zoom, panX: saved.panX, panY: saved.panY };
+
+  await advanceUntilPage(
+    ctx,
+    (page) => page === PREP_PAGE_ID || page === RESULT_PAGE_ID,
+    20000,
+  );
+  assert.equal(ctx.runtime.getState().app.currentPageId, PREP_PAGE_ID);
+  const prep2 = ctx.runtime.getPages().prep;
+  assert.ok(prep2);
+  assert.equal(prep2.getState().round, 2);
+  assert.deepEqual(prep2.getState().mapCamera, endingCamera, "prep keeps previous ending camera");
+
+  playPrepRound(ctx);
+  await flush();
+  await advanceUntilPage(
+    ctx,
+    (page) => page === BATTLE_PAGE_ID || page === RESULT_PAGE_ID,
+    8000,
+  );
+  const battle2 = ctx.runtime.getPages().battle;
+  assert.ok(battle2);
+  assert.equal(battle2.getState().round, 2);
+  assert.equal(battle2.getState().zoom, endingCamera.zoom);
+  assert.equal(battle2.getState().panX, endingCamera.panX);
+  assert.equal(battle2.getState().panY, endingCamera.panY);
   assert.deepEqual(ctx.errors, []);
 });
 

@@ -438,6 +438,72 @@ test("input dispatcher emits tap/longPress/cancel and cancels gestures on move",
   assert.equal(inputs.length, 3);
 });
 
+test("input dispatcher tracks concurrent pointers for pinch gestures", () => {
+  const fake = createLocalPlatform();
+  const viewport = computeViewport(fake.canvas.getSystemInfo().value);
+  const inputs = [];
+  const dispatcher = createInputDispatcher({
+    viewport,
+    onInput(input) {
+      inputs.push(input);
+    },
+    now: () => 1000,
+  });
+
+  dispatcher.handleTouch("start", {
+    changedTouches: [{ identifier: 1, screenX: 100, screenY: 200 }],
+    touches: [{ identifier: 1, screenX: 100, screenY: 200 }],
+  });
+  dispatcher.handleTouch("start", {
+    changedTouches: [{ identifier: 2, screenX: 200, screenY: 200 }],
+    touches: [
+      { identifier: 1, screenX: 100, screenY: 200 },
+      { identifier: 2, screenX: 200, screenY: 200 },
+    ],
+  });
+  assert.deepEqual(
+    inputs.map((input) => `${input.type}:${input.pointerId}`),
+    ["start:1", "start:2"],
+  );
+  assert.equal(dispatcher.isPressed(), true);
+
+  dispatcher.handleTouch("move", {
+    touches: [
+      { identifier: 1, screenX: 80, screenY: 200 },
+      { identifier: 2, screenX: 220, screenY: 200 },
+    ],
+  });
+  assert.deepEqual(
+    inputs.slice(2).map((input) => `${input.type}:${input.pointerId}`),
+    ["move:1", "move:2"],
+  );
+
+  dispatcher.handleTouch("end", {
+    changedTouches: [{ identifier: 1, screenX: 80, screenY: 200 }],
+    touches: [{ identifier: 2, screenX: 220, screenY: 200 }],
+  });
+  assert.equal(
+    inputs.filter((input) => input.type === "end" && input.pointerId === 1).length,
+    1,
+  );
+  assert.equal(
+    inputs.some((input) => input.type === "tap" && input.pointerId === 1),
+    false,
+  );
+  assert.equal(dispatcher.isPressed(), true);
+
+  dispatcher.handleTouch("end", {
+    changedTouches: [{ identifier: 2, screenX: 220, screenY: 200 }],
+    touches: [],
+  });
+  assert.equal(
+    inputs.filter((input) => input.type === "end" && input.pointerId === 2).length,
+    1,
+  );
+  assert.equal(dispatcher.isPressed(), false);
+  dispatcher.dispose();
+});
+
 test("error boundary isolates render and input failures and recovers on back/tap", () => {
   const fake = createLocalPlatform();
   const scheduler = createManualScheduler();

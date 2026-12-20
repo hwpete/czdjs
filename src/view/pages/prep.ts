@@ -46,6 +46,7 @@ import type {
 export const PREP_SCREEN_ID = "SCR-05" as const;
 export const PREP_PAGE_ID = "SCR-05" as const;
 
+export const PREP_DRAWER_MS = 320 as const;
 export const PREP_TOP_BAR_HEIGHT = 88;
 export const PREP_FIELD_X = 12;
 export const PREP_FIELD_WIDTH = 726;
@@ -77,8 +78,9 @@ export const PREP_MAX_FARM_SLOTS = 7;
 
 export const PREP_HINT_LEFT = "单击=出战/招农 · 占粮 1/2";
 export const PREP_HINT_RIGHT = "长按 400ms = 重掷该格 4 金";
-export const PREP_RECRUIT_LABEL = "征兵 · 抽新牌 4 金";
-export const PREP_RULES_LABEL = "规则";
+export const PREP_RECRUIT_LABEL = "征兵";
+export const PREP_RECRUIT_COST_HINT = "4金币";
+export const PREP_RULES_LABEL = "规";
 export const PREP_LOCK_LABEL = "锁定本回合";
 export const PREP_BACK_LABEL = "‹";
 export const PREP_TECH_LABEL = "技";
@@ -416,6 +418,12 @@ export function computePrepLayout(
     width: 88,
     height: 88,
   });
+  const rulesRect: Rect = Object.freeze({
+    x: 272,
+    y: safeTop,
+    width: PREP_RULES_BUTTON_WIDTH,
+    height: 88,
+  });
 
   const contentRight = getCapsuleAwareContentRight(
     options.capsule,
@@ -541,7 +549,7 @@ export function computePrepLayout(
   const hintLeftX = titleRect.x + 8;
   const hintRightX = titleRect.x + titleRect.width - 8;
 
-  const topLeftEnd = settingsRect.x + settingsRect.width;
+  const topLeftEnd = rulesRect.x + rulesRect.width;
   const timerFontSize = theme.typography.h3;
   const timerTextSample = "00s";
   const timerWidth = Math.max(
@@ -619,33 +627,20 @@ export function computePrepLayout(
     height: PREP_ACTION_HEIGHT,
   });
   const actionsGap = 8;
-  const rulesButton: Rect = Object.freeze({
-    x: actionsRect.x + 0,
-    y: actionsRect.y,
-    width: PREP_RULES_BUTTON_WIDTH,
-    height: PREP_ACTION_HEIGHT,
-  });
-  const availableActionWidth = actionsRect.width - PREP_RULES_BUTTON_WIDTH - actionsGap * 2;
-  const recruitWidth = Math.round(availableActionWidth / 2.15);
-  const lockWidth = availableActionWidth - recruitWidth;
+  const actionWidth = Math.floor((actionsRect.width - actionsGap) / 2);
   const recruitButton: Rect = Object.freeze({
     x: actionsRect.x,
     y: actionsRect.y,
-    width: recruitWidth,
+    width: actionWidth,
     height: PREP_ACTION_HEIGHT,
-  });
-  // Place rules between recruit and lock.
-  const recruitButtonRect = recruitButton;
-  const rulesButtonRect: Rect = Object.freeze({
-    ...rulesButton,
-    x: recruitButtonRect.x + recruitButtonRect.width + actionsGap,
   });
   const lockButton: Rect = Object.freeze({
-    x: rulesButtonRect.x + rulesButtonRect.width + actionsGap,
+    x: recruitButton.x + recruitButton.width + actionsGap,
     y: actionsRect.y,
-    width: lockWidth,
+    width: actionsRect.width - actionWidth - actionsGap,
     height: PREP_ACTION_HEIGHT,
   });
+  const rulesButton: Rect = rulesRect;
 
   const stageCenterY = fieldRect.y + stageAreaHeight / 2;
   const lockedCardWidth = 480;
@@ -696,8 +691,8 @@ export function computePrepLayout(
     cardRects: Object.freeze(cardRects),
     cardHeight,
     actionsRect,
-    recruitButton: recruitButtonRect,
-    rulesButton: rulesButtonRect,
+    recruitButton,
+    rulesButton,
     lockButton,
     lockedCoverRect: Object.freeze({
       x: 0,
@@ -1047,11 +1042,72 @@ export function tokenCanvasCenter(
   };
 }
 
+export interface PrepMapCamera {
+  readonly zoom: number;
+  readonly panX: number;
+  readonly panY: number;
+}
+
+export const PREP_MAP_ZOOM_MIN = 0.4 as const;
+export const PREP_MAP_ZOOM_MAX = 3 as const;
+export const PREP_MAP_ZOOM_DEFAULT = 2 as const;
+
+export function computePrepDefaultMapCamera(layout: PrepLayout): PrepMapCamera {
+  const entry = zhexiaMap.entryCell("ally");
+  const stagePoint = hexCellCenterInStage(entry.col, entry.row);
+  const baseX =
+    stagePoint.x * layout.stageScale -
+    (PREP_STAGE_LOGICAL_WIDTH * layout.stageScale) / 2;
+  const baseY =
+    stagePoint.y * layout.stageScale -
+    (PREP_STAGE_LOGICAL_HEIGHT * layout.stageScale) / 2;
+  return Object.freeze({
+    zoom: PREP_MAP_ZOOM_DEFAULT,
+    panX: -baseX * PREP_MAP_ZOOM_DEFAULT,
+    panY: -baseY * PREP_MAP_ZOOM_DEFAULT,
+  });
+}
+
+export function resolvePrepMapCamera(
+  layout: PrepLayout,
+  camera?: PrepMapCamera | null,
+): PrepMapCamera {
+  if (
+    !camera ||
+    typeof camera.zoom !== "number" ||
+    !Number.isFinite(camera.zoom)
+  ) {
+    return computePrepDefaultMapCamera(layout);
+  }
+  return Object.freeze({
+    zoom: clamp(camera.zoom, PREP_MAP_ZOOM_MIN, PREP_MAP_ZOOM_MAX),
+    panX: Number.isFinite(camera.panX) ? camera.panX : 0,
+    panY: Number.isFinite(camera.panY) ? camera.panY : 0,
+  });
+}
+
+function prepCameraStagePoint(
+  layout: PrepLayout,
+  camera: PrepMapCamera,
+  stagePoint: { readonly x: number; readonly y: number },
+): { readonly x: number; readonly y: number } {
+  const scale = layout.stageScale;
+  const baseX =
+    stagePoint.x * scale - (PREP_STAGE_LOGICAL_WIDTH * scale) / 2;
+  const baseY =
+    stagePoint.y * scale - (PREP_STAGE_LOGICAL_HEIGHT * scale) / 2;
+  return {
+    x: layout.stageRect.x + layout.stageRect.width / 2 + baseX * camera.zoom + camera.panX,
+    y: layout.stageRect.y + layout.stageRect.height / 2 + baseY * camera.zoom + camera.panY,
+  };
+}
+
 function drawPrepBattlefield(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: PrepLayout,
   scene: PrepSceneModel,
+  cameraInput?: PrepMapCamera | null,
 ): void {
   const field = layout.fieldRect;
   fillRoundedRect(
@@ -1075,16 +1131,40 @@ function drawPrepBattlefield(
   );
 
   const scale = layout.stageScale;
-  const stage = layout.stageRect;
+  const camera = resolvePrepMapCamera(layout, cameraInput);
+  const cameraScale = scale * camera.zoom;
   const plainFill = token(theme, "bg/base");
   const wallFill = token(theme, "line/strong");
   const mountainFill = token(theme, "text/disabled");
+  const mapViewport: Rect = Object.freeze({
+    x: field.x,
+    y: field.y,
+    width: field.width,
+    height: Math.max(0, field.height - PREP_FARM_ROW_HEIGHT),
+  });
+  const clipContext = context as PlatformCanvas2DContext & {
+    rect?: (x: number, y: number, width: number, height: number) => void;
+    clip?: () => void;
+  };
+  const canClip =
+    typeof clipContext.rect === "function" &&
+    typeof clipContext.clip === "function";
+  if (canClip) {
+    context.save();
+    context.beginPath();
+    clipContext.rect!(
+      mapViewport.x,
+      mapViewport.y,
+      mapViewport.width,
+      mapViewport.height,
+    );
+    clipContext.clip!();
+  }
 
   // Static frame: cells are filled without grid outlines (UI-AC-122).
   for (const cell of zhexiaMap.cells) {
     const center = hexCellCenterInStage(cell.col, cell.row);
-    const x = stage.x + center.x * scale;
-    const y = stage.y + center.y * scale;
+    const point = prepCameraStagePoint(layout, camera, center);
     let fill: string;
     if (cell.terrain === "wall") {
       fill = wallFill;
@@ -1098,7 +1178,10 @@ function drawPrepBattlefield(
     } else {
       fill = plainFill;
     }
-    drawHexPolygon(context, x, y, 18 * scale, fill);
+    drawHexPolygon(context, point.x, point.y, 18 * cameraScale, fill);
+  }
+  if (canClip) {
+    context.restore();
   }
 
   // Wall bands overlay row 0-1 / 28-29 with HP value and ratio.
@@ -1123,21 +1206,36 @@ function drawPrepBattlefield(
     scale,
   );
 
-  // Tokens: 18 logical px diameter, scaled with the stage (U26).
+  // Tokens: 18 logical px diameter, scaled with the stage (U26) and camera.
+  if (canClip) {
+    context.save();
+    context.beginPath();
+    clipContext.rect!(
+      mapViewport.x,
+      mapViewport.y,
+      mapViewport.width,
+      mapViewport.height,
+    );
+    clipContext.clip!();
+  }
   for (const marker of scene.tokens ?? []) {
     if (!isOffsetInGrid(marker.col, marker.row)) {
       continue;
     }
-    const center = tokenCanvasCenter(layout, marker.col, marker.row);
-    const radius = 9 * scale;
-    const glyphSize = Math.max(8, 11 * scale);
+    const center = prepCameraStagePoint(
+      layout,
+      camera,
+      hexCellCenterInStage(marker.col, marker.row),
+    );
+    const radius = 9 * cameraScale;
+    const glyphSize = Math.max(8, 11 * cameraScale);
     const isGeneral = marker.kind === "general";
     const color =
       marker.side === "enemy"
         ? token(theme, "enemy/red")
         : token(theme, "ally/blue");
     if (marker.side === "enemy") {
-      const side = 18 * scale;
+      const side = 18 * cameraScale;
       fillRoundedRect(
         context,
         center.x - side / 2,
@@ -1168,10 +1266,10 @@ function drawPrepBattlefield(
       family: "serif",
     });
     if (isGeneral) {
-      const barWidth = 28 * scale;
-      const barHeight = 5 * scale;
+      const barWidth = 28 * cameraScale;
+      const barHeight = 5 * cameraScale;
       const barX = center.x - barWidth / 2;
-      const barY = center.y + radius + 3 * scale;
+      const barY = center.y + radius + 3 * cameraScale;
       context.save();
       context.fillStyle = token(theme, "bg/raised");
       context.fillRect(barX, barY, barWidth, barHeight);
@@ -1192,6 +1290,9 @@ function drawPrepBattlefield(
         1,
       );
     }
+  }
+  if (canClip) {
+    context.restore();
   }
 }
 
@@ -1619,6 +1720,12 @@ function drawTopBar(
     id: "prep-settings",
     rect: layout.settingsRect,
     label: PREP_SETTINGS_LABEL,
+    variant: "icon",
+  });
+  drawButton(context, theme, {
+    id: "prep-rules",
+    rect: layout.rulesButton,
+    label: PREP_RULES_LABEL,
     variant: "icon",
   });
 
@@ -2223,23 +2330,17 @@ function drawOps(
     );
   }
 
-  // Action row: recruit (wood), rules (88x88), lock (only solid primary).
-  const recruitLabel = goldShort
-    ? `征兵 · 还差 ${goldShortfall} 金`
-    : PREP_RECRUIT_LABEL;
+  // Action row: recruit (wood), lock (only solid primary).
+  const recruitHint = goldShort
+    ? `${PREP_RECRUIT_COST_HINT} · 还差 ${goldShortfall} 金`
+    : PREP_RECRUIT_COST_HINT;
   drawButton(context, theme, {
     id: "prep-recruit",
     rect: layout.recruitButton,
-    label: recruitLabel,
+    label: PREP_RECRUIT_LABEL,
+    sublabel: recruitHint,
     variant: "secondary",
     state: locked || goldShort ? "disabled" : "normal",
-  });
-  drawButton(context, theme, {
-    id: "prep-rules",
-    rect: layout.rulesButton,
-    label: PREP_RULES_LABEL,
-    variant: "secondary",
-    state: locked ? "disabled" : "normal",
   });
   drawButton(context, theme, {
     id: "prep-lock",
@@ -2393,12 +2494,47 @@ function drawLockedCover(
   );
 }
 
+export function computePrepDrawerOffsets(
+  layout: PrepLayout,
+  progress: number,
+): { readonly topOffset: number; readonly bottomOffset: number } {
+  const clamped = clamp(progress, 0, 1);
+  const eased = 1 - Math.pow(1 - clamped, 3);
+  const topHidden = layout.topBarRect.y + layout.topBarRect.height + 16;
+  const bottomHidden = layout.height - layout.farmRect.y + 16;
+  const remaining = 1 - eased;
+  return {
+    topOffset: remaining === 0 ? 0 : -topHidden * remaining,
+    bottomOffset: remaining === 0 ? 0 : bottomHidden * remaining,
+  };
+}
+
+function drawWithVerticalOffset(
+  context: PlatformCanvas2DContext,
+  offsetY: number,
+  draw: () => void,
+): void {
+  if (
+    Math.abs(offsetY) < 0.01 ||
+    typeof context.translate !== "function"
+  ) {
+    draw();
+    return;
+  }
+  context.save();
+  context.translate(0, offsetY);
+  draw();
+  context.restore();
+}
+
 export function drawPrep(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: PrepLayout,
   scene: PrepSceneModel,
   pageIndex: number,
+  mapCamera?: PrepMapCamera | null,
+  drawerProgress = 1,
 ): void {
   context.save();
   context.globalAlpha = 1;
@@ -2406,10 +2542,19 @@ export function drawPrep(
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.height);
   context.restore();
 
-  drawTopBar(context, theme, layout, scene);
-  drawPrepBattlefield(context, theme, layout, scene);
-  drawPrepFarmRow(context, theme, layout, scene);
-  drawOps(context, theme, layout, scene, pageIndex);
+  drawPrepBattlefield(context, theme, layout, scene, mapCamera);
+
+  const offsets = computePrepDrawerOffsets(
+    layout,
+    theme.preferences.reducedMotion ? 1 : drawerProgress,
+  );
+  drawWithVerticalOffset(context, offsets.topOffset, () => {
+    drawTopBar(context, theme, layout, scene);
+  });
+  drawWithVerticalOffset(context, offsets.bottomOffset, () => {
+    drawPrepFarmRow(context, theme, layout, scene);
+    drawOps(context, theme, layout, scene, pageIndex);
+  });
 
   const lockState = scene.lockState ?? "none";
   if (lockState !== "none") {
@@ -2453,6 +2598,9 @@ export function hitTestPrep(
     }
     if (pointInRect(layout.settingsRect, x, y)) {
       return { type: "settings" };
+    }
+    if (pointInRect(layout.rulesButton, x, y)) {
+      return { type: "rules" };
     }
     return null;
   }
@@ -2523,6 +2671,7 @@ export interface PrepPageOptions {
   readonly preferences?: UiPreferences;
   readonly theme?: UiTheme;
   readonly systemInfo?: PlatformSystemInfo;
+  readonly mapCamera?: PrepMapCamera | null;
   readonly onAction?: (event: PrepActionEvent) => void;
 }
 
@@ -2557,6 +2706,8 @@ export interface PrepPageState {
   readonly lastSwipeAt: number | null;
   readonly safeArea: SafeAreaInsets;
   readonly layout: PrepLayout;
+  readonly mapCamera: PrepMapCamera;
+  readonly drawerProgress: number;
 }
 
 export interface PrepPage extends Page {
@@ -2603,6 +2754,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   let lastSwipeAt: number | null = null;
   let suppressNextTap = false;
   let pressStart: { readonly x: number; readonly y: number } | null = null;
+  let drawerStartedAt: number | null = null;
+  let lastDrawerProgress = 1;
 
   const computeLayout = (currentScene: PrepSceneModel = scene): PrepLayout =>
     computePrepLayoutForScene(theme, currentScene, {
@@ -2803,7 +2956,20 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const layout = computeLayout();
-      drawPrep(frame.context, theme, layout, scene, pageIndex);
+      const mapCamera = resolvePrepMapCamera(layout, options.mapCamera ?? null);
+      if (drawerStartedAt === null) drawerStartedAt = frame.now;
+      lastDrawerProgress = theme.preferences.reducedMotion
+        ? 1
+        : clamp((frame.now - drawerStartedAt) / PREP_DRAWER_MS, 0, 1);
+      drawPrep(
+        frame.context,
+        theme,
+        layout,
+        scene,
+        pageIndex,
+        mapCamera,
+        lastDrawerProgress,
+      );
       if (rulesOpen) {
         const model = ensureRulesModel();
         const modalLayout = ensureRulesLayout();
@@ -2931,6 +3097,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         lastSwipeAt,
         safeArea,
         layout,
+        mapCamera: resolvePrepMapCamera(layout, options.mapCamera ?? null),
+        drawerProgress: lastDrawerProgress,
       });
     },
   };

@@ -773,6 +773,25 @@ test("页面：征兵按钮、规则弹层、翻页、锁定、返回与滑动�
   assert.equal(events.at(-1).source, "tap");
 });
 
+test("prep actions page slides drawers out over 320ms each round entry", () => {
+  const clock = createClock(1000);
+  const { page } = makePage({ clock });
+  assert.equal(page.getState().drawerProgress, 0);
+  clock.advance(160);
+  assert.ok(Math.abs(page.getState().drawerProgress - 0.5) < 1e-9);
+  clock.advance(160);
+  assert.equal(page.getState().drawerProgress, 1);
+  clock.advance(2000);
+  assert.equal(page.getState().drawerProgress, 1);
+
+  const reducedClock = createClock(1000);
+  const reduced = makePage({
+    clock: reducedClock,
+    pageOptions: { preferences: { reducedMotion: true } },
+  });
+  assert.equal(reduced.page.getState().drawerProgress, 1);
+});
+
 test("openPrepActionsPage integrates with app shell and local platform", () => {
   const platform = createLocalPlatform();
   let nextId = 1;

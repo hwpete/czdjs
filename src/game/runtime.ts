@@ -30,6 +30,7 @@ import type {
   PlatformSystemInfo,
 } from "../platform/types.ts";
 import {
+  BATTLE_OPENING_MS,
   BATTLE_PAGE_ID,
   DEX_PAGE_ID,
   HOME_PAGE_ID,
@@ -59,7 +60,9 @@ import {
   REVEAL_PAGE_ID,
 } from "../view/pages/index.ts";
 import { createTheme } from "../view/ui/tokens.ts";
+import type { UiPreferences } from "../view/ui/tokens.ts";
 import type {
+  BattleCameraState,
   BattlePage,
   BootPage,
   BootRouteEvent,
@@ -285,6 +288,15 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     vibrationService.setEnabled(saved.vibration);
   };
 
+  const readUiPreferences = (): UiPreferences => {
+    const saved = saveStore.getState()?.save?.settings;
+    return {
+      reducedMotion: saved?.reduced_effects === true,
+      largeText: saved?.large_text === true,
+      highContrast: saved?.high_contrast === true,
+    };
+  };
+
   const exitMiniProgram = (source: string): void => {
     const exited = platform.lifecycle.exitMiniProgram();
     if (!exited.ok) {
@@ -298,6 +310,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   let bootPage: BootPage;
   let homePage: HomePage | null = null;
   let matchPage: MatchPage | null = null;
+  let pendingMatchSeed: number | null = null;
   let tutorialPage: TutorialPage | null = null;
   let prepPage: PrepActionsPage | null = null;
   let prepSession: PrepSession | null = null;
@@ -309,6 +322,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   let battlePage: BattlePage | null = null;
   let battleRound: number | null = null;
   let battleFinishedHandled = false;
+  let lastBattleCamera: BattleCameraState | null = null;
   let resultPage: ResultPage | null = null;
   let exitConfirmOpen = false;
   let pendingReconcile = false;
@@ -369,6 +383,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     selectedGeneralIds = Object.freeze([]);
     lastResult = null;
     resultPage = null;
+    lastBattleCamera = null;
     clearMatchPages();
   };
 
@@ -508,16 +523,24 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     mode: "push" | "replace",
   ): void => {
     clearMatchSession();
+    pendingMatchSeed = null;
     matchPage = createMatchPage({
       app,
       tables,
       systemInfo,
+      preferences: readUiPreferences(),
       now,
       playerGeneralIds: selectedGenerals,
       onPhaseChange(phaseEvent: MatchPhaseEvent) {
         log(
           `[CZDJS] match phase=${phaseEvent.phase} state=${phaseEvent.stateId} attempt=${phaseEvent.attempt}`,
         );
+        if (phaseEvent.phase === "success" && pendingMatchSeed === null) {
+          pendingMatchSeed =
+            options.matchSeed !== undefined
+              ? options.matchSeed
+              : defaultSeedFor(phaseEvent.at, matchCounter + 1);
+        }
       },
       onCancelMatch(cancelEvent: MatchCancelEvent) {
         log(
@@ -569,12 +592,16 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   });
 
   const startMatchSession = (event: MatchEnterBattleEvent): void => {
+    const introSeed = pendingMatchSeed;
+    pendingMatchSeed = null;
     clearMatchSession();
     matchCounter += 1;
     const seed =
-      options.matchSeed !== undefined
-        ? options.matchSeed
-        : defaultSeedFor(now(), matchCounter);
+      introSeed !== null
+        ? introSeed
+        : options.matchSeed !== undefined
+          ? options.matchSeed
+          : defaultSeedFor(now(), matchCounter);
     const id = `match_${seed}_${matchCounter}`;
     selectedGeneralIds = Object.freeze([...event.playerGeneralIds]);
     let created: MatchController;
@@ -901,7 +928,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       session: prepSession,
       tables,
       systemInfo,
+      preferences: readUiPreferences(),
       selectedGeneralIds: selectedGeneralIds,
+      mapCamera: lastBattleCamera,
       now,
       onAction: handlePrepAction,
       onBack(source) {
@@ -919,6 +948,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
 
   const showRevealForRound = (round: number): void => {
     if (!match) return;
+    const backgroundPrepPage = prepPage;
     prepPage = null;
     prepSession = null;
     prepRound = null;
@@ -933,6 +963,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       now,
       autoLockAi: true,
       aiLockDelayMs: 600,
+      presentation: "modal",
+      background(frame) {
+        backgroundPrepPage?.render(frame);
+      },
       onStateChange(event) {
         log(`[CZDJS] reveal state=${event.stateId} phase=${event.phase} round=${event.round}`);
       },
@@ -976,6 +1010,12 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       systemInfo,
       now,
       round,
+      preferences: readUiPreferences(),
+      entryOpeningMs: BATTLE_OPENING_MS,
+      initialCamera: lastBattleCamera,
+      onCameraChange(camera) {
+        lastBattleCamera = camera;
+      },
       onSettings() {
         sfx("ui_tap");
         openInGameSettings();

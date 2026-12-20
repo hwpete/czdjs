@@ -25,6 +25,7 @@ import {
   createLockRevealPage,
   computeLockRevealLayout,
   drawLockReveal,
+  drawLockRevealModal,
   hitTestLockReveal,
   openLockRevealPage,
   resolveLockRevealStateId,
@@ -690,6 +691,92 @@ test("back opens SCR-13 exit confirm; cancel resumes, confirm aborts with quit r
   assert.equal(exitEvents[0].result.aborted, true);
   assert.equal(match.getResult()?.outcome, "aborted");
   app.dispose();
+});
+
+test("modal presentation keeps the previous background and only pops a round-result dialog", () => {
+  const theme = createTheme();
+  const match = makeMatch();
+  match.lock("player", 1000);
+  const waitView = buildLockRevealView(match.getState(1000), tables);
+  const waitLayout = computeLockRevealLayout(
+    theme,
+    { stateId: waitView.stateId, chipText: waitView.chipText },
+    { safeTop: 44, safeBottom: 34 },
+  );
+  let waitBackgroundCalls = 0;
+  const waitRecorder = createRecordingContext();
+  drawLockRevealModal(
+    waitRecorder.context,
+    theme,
+    waitLayout,
+    waitView,
+    () => {
+      waitBackgroundCalls += 1;
+    },
+  );
+  assert.equal(waitBackgroundCalls, 1);
+  const waitTexts = waitRecorder.ops
+    .filter((entry) => entry.op === "fillText")
+    .map((entry) => entry.text);
+  for (const expected of [
+    REVEAL_WAIT_TITLE,
+    REVEAL_WAIT_HINT,
+    REVEAL_WAIT_OP_LABEL,
+    REVEAL_PLAYER_LOCKED_LABEL,
+    REVEAL_AI_PREPARING_LABEL,
+  ]) {
+    assert.ok(waitTexts.some((text) => text.includes(expected)), `missing modal wait text: ${expected}`);
+  }
+  assert.equal(waitTexts.join("\n").includes(REVEAL_SKIP_LABEL), false);
+
+  match.lock("ai", 2000);
+  const revealView = buildLockRevealView(match.getState(2000), tables);
+  const revealLayout = computeLockRevealLayout(
+    theme,
+    { stateId: revealView.stateId, chipText: revealView.chipText },
+    { safeTop: 44, safeBottom: 34 },
+  );
+  let revealBackgroundCalls = 0;
+  const revealRecorder = createRecordingContext();
+  drawLockRevealModal(
+    revealRecorder.context,
+    theme,
+    revealLayout,
+    revealView,
+    () => {
+      revealBackgroundCalls += 1;
+    },
+  );
+  assert.equal(revealBackgroundCalls, 1);
+  const revealTexts = revealRecorder.ops
+    .filter((entry) => entry.op === "fillText")
+    .map((entry) => entry.text);
+  for (const expected of [
+    REVEAL_TITLE,
+    REVEAL_PLAYER_HEADING,
+    REVEAL_AI_HEADING,
+    REVEAL_PRIVACY_NOTE,
+    REVEAL_SKIP_LABEL,
+    REVEAL_AUTO_HINT,
+  ]) {
+    assert.ok(revealTexts.some((text) => text.includes(expected)), `missing modal reveal text: ${expected}`);
+  }
+  assert.equal(revealTexts.join("\n").includes(REVEAL_WAIT_TITLE), false);
+  assert.equal(revealTexts.join("\n").includes(REVEAL_WAIT_OP_LABEL), false);
+
+  const modalPage = createLockRevealPage({
+    controller: makeMatch(),
+    tables,
+    now: () => 0,
+    presentation: "modal",
+  });
+  assert.equal(modalPage.getState().presentation, "modal");
+  const pageMode = createLockRevealPage({
+    controller: makeMatch(),
+    tables,
+    now: () => 0,
+  });
+  assert.equal(pageMode.getState().presentation, "page");
 });
 
 test("reveal page static boundaries: no host API, network, save, payment or private enemy reads", async () => {
