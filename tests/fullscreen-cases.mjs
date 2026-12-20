@@ -793,7 +793,7 @@ test("F-06 all page layouts stay between topStart and bottomSafe on measured 400
   assert.ok(overlayConfirm.cardRect.y + overlayConfirm.cardRect.height <= BOTTOM);
 
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const dexView = createDexPage({ tables, saveStore: store, theme }).getState().view;
   const dex = computeDexLayout(theme, { ...base, view: dexView });
@@ -802,7 +802,7 @@ test("F-06 all page layouts stay between topStart and bottomSafe on measured 400
 
 test("dex layout uses tall viewport and navigation sits at bottom", async () => {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const page = createDexPage({ tables, saveStore: store, theme });
   const view = page.getState().view;
@@ -821,7 +821,7 @@ test("dex layout uses tall viewport and navigation sits at bottom", async () => 
 
 test("loadout page layout reactivates bottom anchoring on 400x890", async () => {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const page = createLoadoutPage({ tables, saveStore: store, theme });
   const state = page.getState();

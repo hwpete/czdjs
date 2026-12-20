@@ -717,7 +717,7 @@ export function createBarracksConfig(
   );
 
   const config: BarracksConfig = Object.freeze({
-    configVersion: options.configVersion ?? "2.0.0",
+    configVersion: options.configVersion ?? "2.0.1",
     barracksSlots,
     recruitDrawCostGold,
     refreshCostGold,

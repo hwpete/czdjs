@@ -86,7 +86,7 @@ const catalog = createLoadoutCatalog(tables);
 
 function createStoreWithSave(overrides) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   if (overrides) {
     const updated = store.update((draft) => {
@@ -1123,7 +1123,7 @@ test("B-04 swapping/replacement updates slots and bottom status without duplicat
 
 test("B-04 openLoadoutPage saves in place without back or operation toast", () => {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const scheduler = {
     pending: new Map(),

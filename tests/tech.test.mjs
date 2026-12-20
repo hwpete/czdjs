@@ -58,6 +58,8 @@ for (const name of tableNames) {
 }
 const config = createTechConfig(tables);
 const barracksConfig = createBarracksConfig(tables);
+const FIRST_ROUND_GOLD = barracksConfig.goldStart + barracksConfig.goldPerRound;
+const GOLD_PER_ROUND = barracksConfig.goldPerRound;
 
 function freshState() {
   return createTechState();
@@ -332,7 +334,7 @@ test("confirm uses provisional then default, applies once, and never spends gold
   assert.equal(outcome.result.tech.techId, provisionalOption.techId);
   assert.equal(outcome.techState.confirmedOptionId, provisionalOption.optionId);
   assert.equal(outcome.resourceState.gold, resource.gold);
-  assert.equal(outcome.resourceState.gold, 58);
+  assert.equal(outcome.resourceState.gold, FIRST_ROUND_GOLD);
 
   const repeated = confirmTech(
     config,
@@ -565,13 +567,13 @@ test("gold_per_round_add applies from next round only and never touches tech gol
   });
   const t1 = confirmFamily(tech, 3, "tech_g3");
   tech = t1.state;
-  assert.equal(resource.gold, 58);
+  assert.equal(resource.gold, FIRST_ROUND_GOLD);
   assert.equal(computeGoldBonusPerRound(tech), 3);
   assert.equal(t1.tech.goldPerRoundAdd, 3);
   const next = advanceRound(resource, barracksConfig, {
     goldBonus: computeGoldBonusPerRound(tech),
   });
-  assert.equal(next.state.gold, 58 + 28 + 3);
+  assert.equal(next.state.gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND + 3);
 
   const t2 = confirmFamily(tech, 6, "tech_g3");
   tech = t2.state;
@@ -579,8 +581,8 @@ test("gold_per_round_add applies from next round only and never touches tech gol
   assert.equal(t2.tech.goldPerRoundAdd, 3);
 
   // Existing gold was not retroactively topped up by the upgrade.
-  assert.equal(resource.gold, 58);
-  assert.equal(next.state.gold, 89);
+  assert.equal(resource.gold, FIRST_ROUND_GOLD);
+  assert.equal(next.state.gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND + 3);
 });
 
 test("瓮城 shield: quota per tier, upgrade adds delta without reset, persists, absorbs before wall", () => {

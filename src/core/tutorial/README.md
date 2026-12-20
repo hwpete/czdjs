@@ -40,7 +40,7 @@ tut.pause();              // 强制/重看：暂停教学并返回主界面暂�
 
 ## 边界与口径
 
-- **初始金币 100**：脚本发字免费，所有教学操作 0 金；完成全程金币不减少；不消费局外资源/碎片/首胜、不计普通战绩、不发普通碎片；结算统计固定 `fragmentsEarned=0`、`firstWinConsumed=false`、`statsRecorded=false`、`externalResourcesConsumed=false`。
+- **初始金币 24**：与普通局新首轮值一致（D-05，`8+16`）；脚本发字免费，所有教学操作 0 金；完成全程金币不减少；不消费局外资源/碎片/首胜、不计普通战绩、不发普通碎片；结算统计固定 `fragmentsEarned=0`、`firstWinConsumed=false`、`statsRecorded=false`、`externalResourcesConsumed=false`。
 - **敌军波次**：第 1–4 步及第 5 步锁定前均不生成敌军；第 5 步成阵生效（`formed` 事件/状态）后才生成 2 名刀盾（`unit_daodun`）并开始推进；第 6 步完成于首次攻城伤害/破墙。
 - **用错字重试**：点击非当前目标（空槽/其他按钮/非当前操作）只恢复当前步骤快照并提示「用错字：已重试当前步骤，不影响普通进度」；已完成步骤与本地存档进度不变、不调用 `onStepComplete`、不发碎片。
 - **续教**：强制模式按本地存档 `teaching.completed_steps` 的连续前缀确定性重建前序步骤（卡字、屯田、出战单位、成阵/敌军状态），从第一个未完成步骤继续；前缀步骤不重复回调进度。

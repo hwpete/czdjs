@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "status": "ready",
-  "configVersion": "2.0.0",
-  "contentDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+  "configVersion": "2.0.1",
+  "contentDigest": "b76a3628236c014e4a84063f271e89e015477bba9cddd2214fc754359d53e9ad",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "9522b514f31705b33707bc8f6eb9534362d701181e75c42fb5d040b5eb7bc685",
+  "manifestSha256": "f29625514ecb49a19619e34f2d7dd6d606fa999d951f691ec212e4d9c181cba8",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
@@ -63,8 +63,8 @@
     "economy_params": {
       "path": "config/generated/tables/economy_params.json",
       "rows": 12,
-      "bytes": 691,
-      "sha256": "283f62eabb399407c7881920ae98fb1b7f4b60f029a912119a9d6e98119fe3d9"
+      "bytes": 690,
+      "sha256": "9450432c0a2cad5b109d38a5c4ec46087a3ae3173595ccf9acc1f57577a1291a"
     },
     "mode_params": {
       "path": "config/generated/tables/mode_params.json",
@@ -105,8 +105,8 @@
   },
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
-    "bytes": 19597,
-    "sha256": "069c0e2fae753816ef5b969efffb74bbe634f364a15f461463c9680fcca56b92"
+    "bytes": 19157,
+    "sha256": "6bb7a9e5c1de580647f49c18632a6d9114c1dd8108af1106b6d42c977605be67"
   },
   "resourcesManifest": "config/resources.json"
 }

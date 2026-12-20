@@ -49,7 +49,7 @@ test("real v2.0 baseline converts deterministically and separates pending values
   assert.equal(first.ok, true, first.violations?.map(formatViolation).join("\n"));
   assert.equal(second.ok, true);
 
-  assert.equal(first.schema.configVersion, "2.0.0");
+  assert.equal(first.schema.configVersion, "2.0.1");
   assert.equal(first.sourceSha, first.schema.source.sha256);
   assert.equal(first.contentDigest, second.contentDigest);
   assert.equal(first.runtime.manifestSha256, second.runtime.manifestSha256);
@@ -95,6 +95,12 @@ test("real v2.0 baseline converts deterministically and separates pending values
   assert.equal(economyKeys.includes("farm_yield_per_tick"), false);
   assert.equal(economyKeys.includes("farmer_cap"), false);
   assert.equal(economyKeys.includes("barracks_slots"), false);
+  const economyValue = (key) =>
+    first.runtimeTables.economy_params.find((row) => row.key === key)?.value;
+  assert.equal(economyValue("gold_start"), 8);
+  assert.equal(economyValue("gold_per_round"), 16);
+  assert.equal(economyValue("gold_first_round"), 24);
+  assert.equal(economyValue("gold_10_round_total"), 168);
   const hexKeys = first.runtimeTables.hex_grid.map((row) => row.key);
   assert.equal(hexKeys.includes("hex_origin_x"), false);
   assert.equal(hexKeys.includes("hex_origin_y"), false);
@@ -340,7 +346,7 @@ test("failed rebuild preserves the previous valid artifacts and version binding 
       path.join(tempRoot, "config", "generated", "tables", "units.json"),
     );
 
-    // Same config_version (2.0.0) but different valid content must be rejected.
+    // Same config_version (2.0.1) but different valid content must be rejected.
     const schemaPath = path.join(tempRoot, "config", "schema.json");
     const badSource = await readFile(
       path.join(FIXTURE_DIR, "bad-precision.xlsx"),
@@ -383,7 +389,7 @@ test("failed rebuild preserves the previous valid artifacts and version binding 
     await writeFile(schemaPath, `${JSON.stringify(schema, null, 2)}\n`, "utf8");
     const versionsPath = path.join(tempRoot, "config", "versions.json");
     const versions = JSON.parse(await readFile(versionsPath, "utf8"));
-    versions.versions["2.0.0"] = "f".repeat(64);
+    versions.versions["2.0.1"] = "f".repeat(64);
     await writeFile(versionsPath, `${JSON.stringify(versions, null, 2)}\n`, "utf8");
     const reuse = await buildConfig({ root: tempRoot });
     assert.equal(reuse.ok, false);
@@ -425,7 +431,7 @@ test("check detects artifact drift and unbound config version", async () => {
 
     const versionsPath = path.join(tempRoot, "config", "versions.json");
     const versions = JSON.parse(await readFile(versionsPath, "utf8"));
-    delete versions.versions["2.0.0"];
+    delete versions.versions["2.0.1"];
     await writeFile(versionsPath, `${JSON.stringify(versions, null, 2)}\n`, "utf8");
     await writeFile(unitsPath, unitsText, "utf8");
     const unbound = await checkConfig({ root: tempRoot });

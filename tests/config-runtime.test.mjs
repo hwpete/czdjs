@@ -54,10 +54,11 @@ test("runtime loads validated JSON with traceable config_version, manifest and f
     manifest,
     tables,
     unconfirmed,
-    expectedConfigVersion: "2.0.0",
+    expectedConfigVersion: runtime.configVersion,
   });
   assert.equal(result.ok, true, result.ok ? "" : result.message);
-  assert.equal(result.value.configVersion, "2.0.0");
+  assert.equal(result.value.configVersion, runtime.configVersion);
+  assert.equal(runtime.configVersion, "2.0.1");
   assert.equal(result.value.contentDigest, runtime.contentDigest);
   assert.equal(result.value.tables.units.length, 4);
   assert.equal(result.value.tables.techs.length, 33);

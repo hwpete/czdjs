@@ -68,6 +68,8 @@ for (const name of TABLE_NAMES) {
 }
 
 const config = createBarracksConfig(tables);
+const FIRST_ROUND_GOLD = config.goldStart + config.goldPerRound;
+const GOLD_PER_ROUND = config.goldPerRound;
 const ALL_GENERALS = ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"];
 
 function emptySlots() {
@@ -168,14 +170,14 @@ test("config refuses double cost fields and non-baseline weights", () => {
 
 test("TC-BAR-02 / TC-BAR-05 回合开始不自动补字、未用字跨回合原槽保留、金币按轮发放", () => {
   let state = createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] });
-  assert.equal(state.gold, 58);
+  assert.equal(state.gold, FIRST_ROUND_GOLD);
   state = drawFixed(state, "char_daodun").state;
   assert.equal(state.barracksSlots[0], "char_daodun");
   const slotsBefore = [...state.barracksSlots];
   const round2 = advanceRound(state, config);
   assert.equal(round2.state.round, 2);
-  assert.equal(round2.goldGained, 28);
-  assert.equal(round2.state.gold, state.gold + 28);
+  assert.equal(round2.goldGained, GOLD_PER_ROUND);
+  assert.equal(round2.state.gold, state.gold + GOLD_PER_ROUND);
   assert.deepEqual([...round2.state.barracksSlots], slotsBefore);
   assert.equal(round2.state.barracksSlots[0], "char_daodun");
   let totalState = round2.state;
@@ -183,23 +185,55 @@ test("TC-BAR-02 / TC-BAR-05 回合开始不自动补字、未用字跨回合原�
     totalState = advanceRound(totalState, config).state;
   }
   assert.equal(totalState.round, 10);
-  assert.equal(totalState.gold, 58 - 4 + 9 * 28);
+  assert.equal(totalState.gold, FIRST_ROUND_GOLD - 4 + 9 * GOLD_PER_ROUND);
   let untouched = createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] });
   for (let round = 1; round < 10; round += 1) {
     untouched = advanceRound(untouched, config).state;
   }
-  assert.equal(untouched.gold, 310);
+  assert.equal(untouched.gold, config.goldStart + 10 * config.goldPerRound);
   const deploy = performSlotAction(totalState, config, 0);
   assert.equal(deploy.ok, true);
   assert.equal(deploy.action, "deploy_unit");
 });
 
+test("D-05 经济基线：首轮 24 金恰好征兵 6 次，第 7 次缺金失败且不消耗随机；下轮发 16 金", () => {
+  assert.equal(config.goldStart, 8);
+  assert.equal(config.goldPerRound, 16);
+  assert.equal(FIRST_ROUND_GOLD, 24);
+  assert.equal(config.goldStart + 10 * config.goldPerRound, 168);
+  let state = createSideResourceState(config, {
+    selectedGenerals: ["gen_guanyu"],
+  });
+  assert.equal(state.gold, 24);
+  for (let count = 0; count < 6; count += 1) {
+    const drawn = drawFixed(state, "char_daodun");
+    assert.equal(drawn.ok, true, `first-round draw ${count + 1}`);
+    state = drawn.state;
+  }
+  assert.equal(state.gold, 0);
+  const stream = realDrawStream();
+  const drawsBefore = stream.snapshot().draws;
+  const seventh = recruitDraw(state, config, stream);
+  assert.equal(seventh.ok, false);
+  assert.equal(seventh.code, "NOT_ENOUGH_GOLD");
+  assert.equal(seventh.details.required, 4);
+  assert.equal(stream.snapshot().draws, drawsBefore);
+  assert.equal(state.gold, 0);
+  const nextRound = advanceRound(state, config);
+  assert.equal(nextRound.round, 2);
+  assert.equal(nextRound.goldGained, 16);
+  assert.equal(nextRound.state.gold, 16);
+});
+
 test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；兵营满失败不扣金不消耗随机", () => {
-  let state = createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] });
+  let state = createSideResourceState(config, {
+    selectedGenerals: ["gen_guanyu"],
+    gold: 80,
+  });
   const first = drawFixed(state, "char_daodun");
   assert.equal(first.ok, true);
-  assert.equal(first.goldBefore, 58);
-  assert.equal(first.goldAfter, 54);
+  assert.equal(first.goldBefore, 80);
+  assert.equal(first.goldAfter, 76);
   assert.equal(first.entry.slotIndex, 0);
   assert.equal(first.entry.charId, "char_daodun");
   assert.equal(first.synthesis, null);
@@ -211,7 +245,7 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；兵营满失败不扣金不�
     state = result.state;
   }
   assert.equal(state.barracksSlots.every((slot) => slot !== null), true);
-  assert.equal(state.gold, 58 - 12 * 4);
+  assert.equal(state.gold, 80 - 12 * 4);
   const stream = realDrawStream();
   const drawsBefore = stream.snapshot().draws;
   const stateBefore = state;
@@ -366,8 +400,8 @@ test("TC-BAR-07 单张置换固定 4 金、可抽回同字、空槽不可置换�
   const stream = fixedStream("char_daodun").prepare(state);
   const refreshed = refreshSlot(state, config, stream, 0);
   assert.equal(refreshed.ok, true);
-  assert.equal(refreshed.goldBefore, 58);
-  assert.equal(refreshed.goldAfter, 54);
+  assert.equal(refreshed.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(refreshed.goldAfter, FIRST_ROUND_GOLD - config.refreshCostGold);
   assert.equal(refreshed.entry.charId, "char_daodun");
   assert.equal(refreshed.state.barracksSlots[0], "char_daodun");
   state = refreshed.state;
@@ -415,7 +449,7 @@ test("TC-BAR-08 失败回滚且不消耗随机：缺金/满营/空槽/粮不足/
   assert.equal(foodResult.ok, false);
   assert.equal(foodResult.code, "FOOD_INSUFFICIENT");
   assert.equal(noFood.barracksSlots[0], "char_daodun");
-  assert.equal(noFood.gold, 58);
+  assert.equal(noFood.gold, FIRST_ROUND_GOLD);
 
   const locked = setPhase(base, "lock_wait");
   const lockStream = realDrawStream();
@@ -545,13 +579,13 @@ test("TC-BAR-12 成本字段：characters/units cost_gold=0，抽字仅由 recru
   ]);
   const deploy = performSlotAction(state, config, 0);
   assert.equal(deploy.ok, true);
-  assert.equal(deploy.state.gold, 58);
+  assert.equal(deploy.state.gold, FIRST_ROUND_GOLD);
   const farm = performSlotAction(deploy.state, config, 1);
   assert.equal(farm.ok, true);
-  assert.equal(farm.state.gold, 58);
+  assert.equal(farm.state.gold, FIRST_ROUND_GOLD);
   const general = performSlotAction(farm.state, config, 2);
   assert.equal(general.ok, true);
-  assert.equal(general.state.gold, 58);
+  assert.equal(general.state.gold, FIRST_ROUND_GOLD);
 });
 
 test("TC-BAR-14 抽字权重为逐字权重：兵种 16 / 姓名字 8 / 农 4，按有效池归一化", () => {
@@ -590,7 +624,7 @@ test("TC-BAR-15 槽位挤兑：未齐姓名占槽、无免费清槽、齐名自�
   assert.equal(incomplete.code, "NAME_INCOMPLETE");
   const refresh = refreshSlot(state, config, fixedStream("char_nong").prepare(state), 1);
   assert.equal(refresh.ok, true);
-  assert.equal(refresh.state.gold, 54);
+  assert.equal(refresh.state.gold, FIRST_ROUND_GOLD - config.refreshCostGold);
   assert.equal(refresh.state.barracksSlots[1], "char_nong");
   state = refresh.state;
   const synth = drawFixed(state, "char_yu");
@@ -670,6 +704,7 @@ test("TC-BAR-16 武将出生：部署区最前两行按 col 升序同列 row 升
 test("TC-PITY-01 姓名软保底 K=6：第 7 次征兵直接触发、必出缺失高分字、不消耗常规抽样；多将按配置顺序", () => {
   let state = createSideResourceState(config, {
     selectedGenerals: ["gen_guanyu"],
+    gold: 80,
   });
   for (let draw = 0; draw < 6; draw += 1) {
     const result = drawFixed(state, "char_daodun");

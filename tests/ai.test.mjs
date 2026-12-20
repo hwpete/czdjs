@@ -47,7 +47,7 @@ function makeObservation(overrides = {}) {
     techConfirmed: false,
     selectedGenerals: ["gen_guanyu"],
     round: 1,
-    gold: 58,
+    gold: 24,
     foodCapacityCurrent: 24,
     foodCap: 60,
     farmYieldPerSlot: 3,

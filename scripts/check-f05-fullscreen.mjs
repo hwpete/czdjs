@@ -36,7 +36,7 @@ const runtime = createGameRuntime({
   platform,
   resources: { loadAll: async () => ({ failed: [] }) },
   tables,
-  configVersion: "2.0.0",
+  configVersion: "2.0.1",
   now: () => now,
   scheduler,
   matchSeed: 20261220,

@@ -1,11 +1,11 @@
 [
   {
     "key": "gold_start",
-    "value": 30
+    "value": 8
   },
   {
     "key": "gold_per_round",
-    "value": 28
+    "value": 16
   },
   {
     "key": "farm_gold_cost",
@@ -41,10 +41,10 @@
   },
   {
     "key": "gold_first_round",
-    "value": 58
+    "value": 24
   },
   {
     "key": "gold_10_round_total",
-    "value": 310
+    "value": 168
   }
 ]

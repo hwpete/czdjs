@@ -75,7 +75,7 @@ const catalog = createDexCatalog(tables);
 
 function createStoreWithSave(overrides = {}) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const updated = store.update((draft) => {
     draft.unlocked.generals = [...(overrides.generals ?? ["gen_guanyu"])];
@@ -458,7 +458,7 @@ test("B-03 state SCR03-D05: all unlocked or empty pool keeps extra fragments wit
   };
   const emptyCatalog = createDexCatalog(emptyTables);
   const emptyFake = createLocalPlatform();
-  const emptyStore = createSaveStore(emptyFake, { configVersion: "2.0.0" });
+  const emptyStore = createSaveStore(emptyFake, { configVersion: "2.0.1" });
   assert.equal(emptyStore.load().ok, true);
   const emptyPage = createDexPage({ tables: emptyTables, saveStore: emptyStore });
   const emptyState = emptyPage.getState();
@@ -799,7 +799,7 @@ test("B-03 hitTestDex exposes tab/cell/empty/nav without a title back button and
 
 test("B-03 openDexPage integrates app page stack, toast on unlock and back pop", () => {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const seeded = store.update((draft) => {
     draft.fragments = { frag_zhangfei: 3 };

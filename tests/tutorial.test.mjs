@@ -42,7 +42,7 @@ import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { createApp } from "../src/app/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.0";
+const CONFIG_VERSION = "2.0.1";
 
 async function readAllTables() {
   const dir = path.join(ROOT, "config", "generated", "tables");
@@ -155,9 +155,9 @@ function completeTutorial(tut) {
   return advanceUntil(tut, (s) => s.completed, 300);
 }
 
-test("B-16 core config: 6 fixed steps, script order, gold 100, forced copy and state ids", () => {
+test("B-16 core config: 6 fixed steps, script order, gold 24, forced copy and state ids", () => {
   assert.equal(TUTORIAL_TOTAL_STEPS, 6);
-  assert.equal(TUTORIAL_GOLD_START, 100);
+  assert.equal(TUTORIAL_GOLD_START, 24);
   assert.equal(TUTORIAL_PAGE_ID, "SCR-11");
   assert.equal(TUTORIAL_SCREEN_ID, "SCR-11");
   assert.deepEqual(
@@ -185,7 +185,7 @@ test("B-16 core config: 6 fixed steps, script order, gold 100, forced copy and s
   assert.equal(state.step, 1);
   assert.equal(state.topChip, "教学 1/6 · 强制");
   assert.ok(state.banner.startsWith("首局强制 · 步骤 1/6："));
-  assert.equal(state.gold, 100);
+  assert.equal(state.gold, TUTORIAL_GOLD_START);
   assert.equal(state.foodUsed, 0);
   assert.equal(state.foodCapacity, 24);
   assert.deepEqual(state.barracks.map((card) => card.glyph), ["刀"]);
@@ -219,7 +219,7 @@ test("TC-TUT-01 full 6-step scripted flow: each step completes before advancing"
   const afterStep1 = advanceUntil(tut, (s) => s.step === 2);
   assert.deepEqual(afterStep1.completedSteps, [1]);
   assert.deepEqual(progressed, [1]);
-  assert.equal(afterStep1.gold, 100);
+  assert.equal(afterStep1.gold, TUTORIAL_GOLD_START);
   assert.ok(afterStep1.tokens.some((token) => token.refId === "unit_daodun"));
   assert.equal(afterStep1.enemyCount, 0);
 
@@ -402,7 +402,7 @@ test("TC-TUT-03 wrong action retries only current step without normal progress o
   assert.deepEqual(steps, []);
   assert.equal(state.notice.tone, "warning");
   assert.equal(state.notice.text, TUTORIAL_RETRY_NOTICE);
-  assert.equal(state.gold, 100);
+  assert.equal(state.gold, TUTORIAL_GOLD_START);
   assert.deepEqual(state.barracks.map((card) => card.glyph), ["刀"]);
   assert.equal(state.barracks[0].highlighted, true);
   assert.equal(state.tokens.length, 0);
@@ -422,7 +422,7 @@ test("TC-TUT-03 wrong action retries only current step without normal progress o
   assert.deepEqual(steps, [1]);
   assert.deepEqual(state.barracks.map((card) => card.glyph), ["农"]);
   assert.ok(state.farmSlots.every((slot) => slot.occupied === false));
-  assert.equal(state.gold, 100);
+  assert.equal(state.gold, TUTORIAL_GOLD_START);
 
   // Long-press swap is also a wrong action and does not spend gold or progress.
   assert.equal(tut.longPressSwap(0).ok, false);
@@ -430,7 +430,7 @@ test("TC-TUT-03 wrong action retries only current step without normal progress o
   assert.equal(state.step, 2);
   assert.equal(state.retries, 3);
   assert.deepEqual(state.completedSteps, [1]);
-  assert.equal(state.gold, 100);
+  assert.equal(state.gold, TUTORIAL_GOLD_START);
   assert.deepEqual(state.barracks.map((card) => card.glyph), ["农"]);
 
   playStep2(tut);
@@ -472,7 +472,7 @@ test("wrong action during partial step 4 restores current-step cards and keeps c
   assert.deepEqual(afterRetry.completedSteps, [1, 2, 3]);
   assert.deepEqual(steps, [1, 2, 3]);
   assert.deepEqual(afterRetry.barracks.map((card) => card.glyph), ["刀", "刀", "弓"]);
-  assert.equal(afterRetry.gold, 100);
+  assert.equal(afterRetry.gold, TUTORIAL_GOLD_START);
   assert.equal(afterRetry.notice.text, TUTORIAL_RETRY_NOTICE);
   // The partially deployed step-4 unit is removed; only previous steps remain.
   assert.equal(afterRetry.tokens.filter((token) => token.refId === "unit_daodun").length, 1);

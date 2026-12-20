@@ -251,7 +251,7 @@ const baseTables = Object.fromEntries(
 
 function prepareStore(scenario) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   store.load();
   const updated = store.update((draft) => {
     draft.unlocked.generals = [...(scenario.generals ?? ["gen_guanyu"])];
@@ -567,7 +567,7 @@ for (const scenario of scenarios) {
       safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
     },
     buildCommit: "a7bdc0b + 未提交阶段 5 改动（B-03）",
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/b03/ui/${scenario.file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面、字体与返回键由 E-09 承接。",

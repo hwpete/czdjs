@@ -248,7 +248,7 @@ for (const sceneId of CONFIRM_SCENE_ORDER) {
       safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
     },
     buildCommit: "a7bdc0b + 未提交阶段 5 改动（B-09）",
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/b09/ui/${file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机截图；遮罩下的局内/局外页面由 B-02/B-05/C-09/B-10 等承接页绘制，本组件证据仅渲染模态层。",

@@ -37,6 +37,8 @@ async function readAllTables() {
 
 const tables = await readAllTables();
 const barracksConfig = createBarracksConfig(tables);
+const FIRST_ROUND_GOLD = barracksConfig.goldStart + barracksConfig.goldPerRound;
+const GOLD_PER_ROUND = barracksConfig.goldPerRound;
 const characterById = new Map(tables.characters.map((row) => [row.id, row]));
 
 function makeMatch(overrides = {}) {
@@ -119,8 +121,8 @@ test("C-09 start enters round 1 prep with fixed economy and 15s deadline", () =>
   );
   const player = match.getSideState("player");
   const ai = match.getSideState("ai");
-  assert.equal(player.resource.gold, 58);
-  assert.equal(ai.resource.gold, 58);
+  assert.equal(player.resource.gold, FIRST_ROUND_GOLD);
+  assert.equal(ai.resource.gold, FIRST_ROUND_GOLD);
   assert.equal(player.resource.round, 1);
   assert.equal(player.resource.phase, "prep");
   assert.equal(ai.resource.phase, "prep");
@@ -401,8 +403,8 @@ test("C-09 reveal lasts 2s, battle 13s/130 ticks, then next round starts with ec
   assert.equal(nextRound.round, 2);
   assert.equal(nextRound.remainingMs, 15000);
   assert.equal(nextRound.phaseEndsAt, 45000);
-  assert.equal(match.getSideResourceState("player").gold, 58 + 28);
-  assert.equal(match.getSideResourceState("ai").gold, 58 + 28);
+  assert.equal(match.getSideResourceState("player").gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND);
+  assert.equal(match.getSideResourceState("ai").gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND);
   assert.equal(match.getSideState("player").resource.round, 2);
   assert.deepEqual(
     nextRound.transitions
@@ -575,9 +577,9 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
 
   const firstRecruit = match.recruit("player", 100);
   assert.equal(firstRecruit.ok, true);
-  assert.equal(firstRecruit.result.goldBefore, 58);
-  assert.equal(firstRecruit.result.goldAfter, 54);
-  assert.equal(match.getSideResourceState("player").gold, 54);
+  assert.equal(firstRecruit.result.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(firstRecruit.result.goldAfter, FIRST_ROUND_GOLD - 4);
+  assert.equal(match.getSideResourceState("player").gold, FIRST_ROUND_GOLD - 4);
   assert.equal(match.getOrders().length, 1);
   const order = match.getOrders()[0];
   assert.equal(order.side, "player");
@@ -617,38 +619,46 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
   assert.equal(match.getOrders().at(-1).action, "refresh");
   assert.equal(match.getOrders().at(-1).payload.slotIndex, firstRecruit.result.entry.slotIndex);
 
-  // Fill barracks and verify BARRACKS_FULL keeps gold/orders unchanged.
+  // Fill barracks on a high-gold fixture match so 12 slots are reachable regardless of baseline gold.
+  const richTables = {
+    ...tables,
+    economy_params: tables.economy_params.map((row) =>
+      row.key === "gold_start" ? { ...row, value: 100 } : row,
+    ),
+  };
+  const { match: rich } = makeMatch({ tables: richTables });
+  rich.start(0);
   let guard = 0;
-  while (match.getSideResourceState("player").barracksSlots.some((slot) => slot === null)) {
+  while (rich.getSideResourceState("player").barracksSlots.some((slot) => slot === null)) {
     guard += 1;
     assert.ok(guard < 20);
-    const result = match.recruit("player", 300 + guard);
+    const result = rich.recruit("player", 300 + guard);
     assert.equal(result.ok, true);
   }
-  const fullGold = match.getSideResourceState("player").gold;
-  const fullOrders = match.getOrders().length;
-  const full = match.recruit("player", 400);
+  const fullGold = rich.getSideResourceState("player").gold;
+  const fullOrders = rich.getOrders().length;
+  const full = rich.recruit("player", 400);
   assert.equal(full.ok, false);
   assert.equal(full.code, "BARRACKS_FULL");
-  assert.equal(match.getSideResourceState("player").gold, fullGold);
-  assert.equal(match.getOrders().length, fullOrders);
+  assert.equal(rich.getSideResourceState("player").gold, fullGold);
+  assert.equal(rich.getOrders().length, fullOrders);
 
   // Find a unit card and deploy it; deploy frees its slot and records an order.
-  const slots = match.getSideResourceState("player").barracksSlots;
+  const slots = rich.getSideResourceState("player").barracksSlots;
   const unitSlot = slots.findIndex((cardId) => {
     if (cardId === null) return false;
     return characterById.get(cardId)?.char_type === "unit";
   });
   assert.ok(unitSlot >= 0, "seed fixture should contain a unit card");
-  const deploy = match.deploySlot("player", unitSlot, 500);
+  const deploy = rich.deploySlot("player", unitSlot, 500);
   assert.equal(deploy.ok, true);
   assert.equal(deploy.action, "deploy_unit");
-  assert.equal(match.getSideResourceState("player").units.length, 1);
-  assert.equal(match.getOrders().at(-1).action, "deploy_unit");
-  assert.ok(match.getOrders().at(-1).payload.entityId.startsWith("ally_unit_"));
+  assert.equal(rich.getSideResourceState("player").units.length, 1);
+  assert.equal(rich.getOrders().at(-1).action, "deploy_unit");
+  assert.ok(rich.getOrders().at(-1).payload.entityId.startsWith("ally_unit_"));
 
   // Validate recorded orders against E-07 replay contract.
-  const orders = match.getOrders();
+  const orders = rich.getOrders();
   for (let index = 1; index < orders.length; index += 1) {
     assert.ok(orders[index].seq > orders[index - 1].seq);
   }
@@ -661,7 +671,7 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
     schemaVersion: 1,
     header: {
       matchSeed: 20261219,
-      configVersion: "2.0.0",
+      configVersion: "2.0.1",
       configDigest: "a".repeat(64),
       simVersion: "match-sim.v1",
       prngVersion: PRNG_VERSION,
@@ -669,8 +679,8 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
     openingSnapshot: {
       mode: { mode: "ai_local" },
       map: { id: "zhexia_huizhen_v0.1" },
-      player: { lineup: [], equipment: [], initialGold: 58, initialFood: 24, barracks: new Array(12).fill(null) },
-      ai: { lineup: [], equipment: [], initialGold: 58, initialFood: 24, barracks: new Array(12).fill(null) },
+      player: { lineup: [], equipment: [], initialGold: FIRST_ROUND_GOLD, initialFood: 24, barracks: new Array(12).fill(null) },
+      ai: { lineup: [], equipment: [], initialGold: FIRST_ROUND_GOLD, initialFood: 24, barracks: new Array(12).fill(null) },
     },
     orders: orders.map((item) => ({ ...item })),
   };
@@ -682,7 +692,8 @@ test("C-09 deployed units enter battle and battle outcome syncs back to side res
   const { match } = makeMatch();
   match.start(0);
   let unitSlot = -1;
-  for (let index = 0; index < 12 && unitSlot < 0; index += 1) {
+  const maxDraws = Math.floor(FIRST_ROUND_GOLD / barracksConfig.recruitDrawCostGold);
+  for (let index = 0; index < maxDraws && unitSlot < 0; index += 1) {
     const result = match.recruit("player", 100 + index);
     assert.equal(result.ok, true);
     const slotIndex = result.result.entry.slotIndex;

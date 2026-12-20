@@ -43,7 +43,7 @@ import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 import { createApp } from "../src/app/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.0";
+const CONFIG_VERSION = "2.0.1";
 const PROFILE_PAGE_SOURCE = path.join(
   ROOT,
   "src",
@@ -957,7 +957,7 @@ test("openProfilePage integrates with AppShell and back closes rename before pro
   assert.equal(app.boot().ok, true);
   scheduler.runOnce();
 
-  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const backs = [];
   clock += 500;

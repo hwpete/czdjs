@@ -50,6 +50,9 @@ for (const name of TABLE_NAMES) {
   );
 }
 const config = createBarracksConfig(tables);
+const FIRST_ROUND_GOLD = config.goldStart + config.goldPerRound;
+const GOLD_PER_ROUND = config.goldPerRound;
+const AFTER_ONE_DRAW_GOLD = FIRST_ROUND_GOLD - config.recruitDrawCostGold;
 const DEFAULT_SYS = {
   screenWidth: 750,
   screenHeight: 1334,
@@ -213,8 +216,8 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
     now: clock.now,
   }).recruit(0);
   assert.equal(recruited.ok, true);
-  assert.equal(recruited.goldBefore, 58);
-  assert.equal(recruited.goldAfter, 54);
+  assert.equal(recruited.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(recruited.goldAfter, AFTER_ONE_DRAW_GOLD);
   assert.equal(recruited.slotIndex, 0);
   assert.equal(recruited.notice.text, "征兵成功：扣 4 金，抽到「刀」入空槽");
   const done = createPrepSession({
@@ -246,11 +249,11 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
   const fullResult = fullSession.recruit(0);
   assert.equal(fullResult.ok, false);
   assert.equal(fullResult.code, "BARRACKS_FULL");
-  assert.equal(fullResult.goldBefore, 58);
-  assert.equal(fullResult.goldAfter, 58);
+  assert.equal(fullResult.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(fullResult.goldAfter, FIRST_ROUND_GOLD);
   assert.equal(fullStream.calls, 0);
   assert.equal(fullResult.notice.text, PREP_NOTICE_BARRACKS_FULL);
-  assert.equal(fullSession.getResourceState().gold, 58);
+  assert.equal(fullSession.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(
     fullSession.getResourceState().barracksSlots.filter((slot) => slot !== null).length,
     12,
@@ -300,8 +303,8 @@ test("TC-BAR-04 / TC-BAR-13 单击兵种字/已集成武将 0 金出战并占粮
   });
   const unitResult = unitSession.clickCard(0, 0);
   assert.equal(unitResult.ok, true);
-  assert.equal(unitResult.goldBefore, 58);
-  assert.equal(unitResult.goldAfter, 58);
+  assert.equal(unitResult.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(unitResult.goldAfter, FIRST_ROUND_GOLD);
   assert.equal(unitResult.notice.text, "「刀」出战 · 占粮 1 · 0 金");
   const unitState = unitSession.getResourceState();
   assert.equal(unitState.barracksSlots[0], null);
@@ -325,7 +328,7 @@ test("TC-BAR-04 / TC-BAR-13 单击兵种字/已集成武将 0 金出战并占粮
   assert.equal(generalSession.getScene(0).barracks[2].stateText, "可出战");
   const generalResult = generalSession.clickCard(2, 0);
   assert.equal(generalResult.ok, true);
-  assert.equal(generalResult.goldAfter, 58);
+  assert.equal(generalResult.goldAfter, FIRST_ROUND_GOLD);
   assert.equal(generalResult.notice.text, "「关羽」出战 · 占粮 2 · 待入场");
   assert.equal(generalSession.getResourceState().barracksSlots[2], null);
   assert.equal(generalSession.getResourceState().units[0].kind, "general");
@@ -347,7 +350,7 @@ test("TC-BAR-13 未集成武将单击只提示缺字，不扣资源不改牌面�
   const result = incomplete.clickCard(1, 0);
   assert.equal(result.ok, false);
   assert.equal(result.code, "NAME_INCOMPLETE");
-  assert.equal(result.goldAfter, 58);
+  assert.equal(result.goldAfter, FIRST_ROUND_GOLD);
   assert.equal(result.notice.tone, "info");
   assert.equal(result.notice.text, "缺羽 1/2，集齐自动合成");
   assert.equal(incomplete.getResourceState().barracksSlots[1], "char_guan");
@@ -365,8 +368,8 @@ test("TC-BAR-13 未集成武将单击只提示缺字，不扣资源不改牌面�
   });
   const recruitResult = autoSession.recruit(0);
   assert.equal(recruitResult.ok, true);
-  assert.equal(recruitResult.goldBefore, 58);
-  assert.equal(recruitResult.goldAfter, 54);
+  assert.equal(recruitResult.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(recruitResult.goldAfter, AFTER_ONE_DRAW_GOLD);
   assert.ok(recruitResult.synthesis);
   assert.equal(recruitResult.synthesis.generalId, "gen_guanyu");
   assert.equal(recruitResult.synthesis.integratedSlotIndex, 0);
@@ -383,7 +386,7 @@ test("TC-BAR-13 未集成武将单击只提示缺字，不扣资源不改牌面�
   // 可直接单击已集成武将出战。
   const deployed = autoSession.clickCard(0, PREP_BADGE_MS);
   assert.equal(deployed.ok, true);
-  assert.equal(autoSession.getResourceState().gold, 54);
+  assert.equal(autoSession.getResourceState().gold, AFTER_ONE_DRAW_GOLD);
   assert.equal(foodUsed(autoSession.getResourceState()), 2);
 });
 
@@ -396,7 +399,7 @@ test("TC-BAR-06 农字单击 0 金招农占屯田位；屯田位满失败不扣�
   });
   const result = session.clickCard(3, 0);
   assert.equal(result.ok, true);
-  assert.equal(result.goldAfter, 58);
+  assert.equal(result.goldAfter, FIRST_ROUND_GOLD);
   assert.equal(result.notice.text, "招农成功 · 占田位 1 · 0 金");
   const state = session.getResourceState();
   assert.equal(state.barracksSlots[3], null);
@@ -419,7 +422,7 @@ test("TC-BAR-06 农字单击 0 金招农占屯田位；屯田位满失败不扣�
   const fullResult = fullSession.clickCard(3, 0);
   assert.equal(fullResult.ok, false);
   assert.equal(fullResult.code, "FARM_SLOTS_FULL");
-  assert.equal(fullResult.goldAfter, 58);
+  assert.equal(fullResult.goldAfter, FIRST_ROUND_GOLD);
   assert.equal(fullResult.notice.text, "屯田位已满，无法招农");
   assert.equal(fullSession.getResourceState().barracksSlots[3], "char_nong");
   assert.equal(fullSession.getScene(0).stateId, "SCR05-P06");
@@ -433,7 +436,7 @@ test("TC-BAR-06 农字单击 0 金招农占屯田位；屯田位满失败不扣�
   const farmTap = farmSlotSession.clickFarmSlot(2, 0);
   assert.equal(farmTap.ok, true);
   assert.equal(farmSlotSession.getResourceState().farmSlots[2].farmerId !== null, true);
-  assert.equal(farmSlotSession.getResourceState().gold, 58);
+  assert.equal(farmSlotSession.getResourceState().gold, FIRST_ROUND_GOLD);
 });
 
 test("TC-BAR-08 粮不足只拦出战，提示需/余/缺与占用，不扣字/金、不消耗抽样", () => {
@@ -475,7 +478,7 @@ test("TC-BAR-08 粮不足只拦出战，提示需/余/缺与占用，不扣字/�
   assert.equal(result.code, "FOOD_INSUFFICIENT");
   assert.equal(result.notice.text, "粮不足：出战需 1 · 余 0 · 缺 1（占 24/24）");
   assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
-  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(session.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(session.getResourceState().units.length, 1);
   assert.equal(stream.calls, 0);
   assert.equal(session.getScene(0).stateId, "SCR05-P04");
@@ -501,16 +504,16 @@ test("TC-BAR-07 单张置换固定 4 金可抽回同字；空槽不可置换；�
   });
   const begun = session.beginSwap(0, 0);
   assert.equal(begun.ok, true);
-  assert.equal(begun.goldAfter, 58);
-  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(begun.goldAfter, FIRST_ROUND_GOLD);
+  assert.equal(session.getResourceState().gold, FIRST_ROUND_GOLD);
   const holdingScene = session.getScene(0);
   assert.equal(holdingScene.barracks[0].state, "swapping");
   assert.equal(holdingScene.barracks[0].stateText, "换字中");
   assert.equal(holdingScene.notice.text, PREP_NOTICE_SWAP_HOLD);
   const committed = session.commitSwap(0);
   assert.equal(committed.ok, true);
-  assert.equal(committed.goldBefore, 58);
-  assert.equal(committed.goldAfter, 54);
+  assert.equal(committed.goldBefore, FIRST_ROUND_GOLD);
+  assert.equal(committed.goldAfter, AFTER_ONE_DRAW_GOLD);
   assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
   const revealing = session.getScene(0);
   assert.equal(revealing.barracks[0].state, "swapping");
@@ -527,7 +530,7 @@ test("TC-BAR-07 单张置换固定 4 金可抽回同字；空槽不可置换；�
   const emptyResult = emptySession.beginSwap(5, 0);
   assert.equal(emptyResult.ok, false);
   assert.equal(emptyResult.code, "EMPTY_SLOT");
-  assert.equal(emptySession.getResourceState().gold, 58);
+  assert.equal(emptySession.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(emptySession.getHistory().length, 1);
   assert.equal(emptySession.getHistory()[0].ok, false);
 
@@ -559,7 +562,7 @@ test("置换补齐第二字自动合成不扣合成费；已确认操作不可�
   assert.equal(session.beginSwap(1, 0).ok, true);
   const committed = session.commitSwap(0);
   assert.equal(committed.ok, true);
-  assert.equal(committed.goldAfter, 54);
+  assert.equal(committed.goldAfter, AFTER_ONE_DRAW_GOLD);
   assert.ok(committed.synthesis);
   assert.equal(session.getResourceState().barracksSlots[0], "gen_guanyu");
   assert.equal(session.getResourceState().barracksSlots[1], null);
@@ -571,7 +574,7 @@ test("置换补齐第二字自动合成不扣合成费；已确认操作不可�
   const again = session.commitSwap(PREP_SWAP_REVEAL_MS);
   assert.equal(again.ok, false);
   assert.equal(session.getHistory().length, historyBefore + 1);
-  assert.equal(session.getResourceState().gold, 54);
+  assert.equal(session.getResourceState().gold, AFTER_ONE_DRAW_GOLD);
 });
 
 test("锁定后所有备战动作被拒绝且不可撤销；超时态只读", () => {
@@ -617,7 +620,7 @@ test("回合推进保留未用字牌；上回合招农下回合开始产粮", ()
   const advanced = session.advanceRound(0);
   assert.equal(advanced.ok, true);
   assert.equal(session.getResourceState().round, 2);
-  assert.equal(session.getResourceState().gold, 58 + 28);
+  assert.equal(session.getResourceState().gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND);
   assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
   assert.equal(session.getScene(0).farmSlots[0].state, "producing");
 });
@@ -634,7 +637,7 @@ test("手势：单击=出战；400ms 分界（399ms 仍单击，400ms 长按进�
   tapRun.clock.set(399);
   tapRun.page.onInput(touch("end", c1.x, c1.y, 399));
   tapRun.page.onInput(touch("tap", c1.x, c1.y, 399, 399));
-  assert.equal(tapRun.session.getResourceState().gold, 58);
+  assert.equal(tapRun.session.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(tapRun.session.getResourceState().barracksSlots[0], null);
   assert.equal(tapRun.session.getResourceState().units.length, 1);
   assert.equal(tapRun.session.getSwapState(), null);
@@ -653,19 +656,19 @@ test("手势：单击=出战；400ms 分界（399ms 仍单击，400ms 长按进�
   holdRun.clock.set(1400);
   holdRun.page.onInput(touch("longPress", c2.x, c2.y, 1400, 400));
   assert.equal(holdRun.session.getSwapState().phase, "holding");
-  assert.equal(holdRun.session.getResourceState().gold, 58);
+  assert.equal(holdRun.session.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(holdRun.page.getState().scene.barracks[0].state, "swapping");
   assert.equal(holdRun.page.getState().scene.barracks[0].stateText, "换字中");
   assert.equal(holdRun.session.getHistory().at(-1).action, "swap-begin");
   holdRun.clock.set(1420);
   holdRun.page.onInput(touch("end", c2.x, c2.y, 1420));
-  assert.equal(holdRun.session.getResourceState().gold, 54);
+  assert.equal(holdRun.session.getResourceState().gold, AFTER_ONE_DRAW_GOLD);
   assert.equal(holdRun.session.getSwapState().phase, "revealing");
   assert.equal(holdRun.session.getHistory().at(-1).action, "swap-commit");
   assert.equal(holdRun.page.getState().scene.barracks[0].state, "swapping");
   holdRun.clock.set(1420 + PREP_SWAP_REVEAL_MS);
   assert.equal(holdRun.page.getState().scene.barracks[0].state, "new");
-  assert.equal(holdRun.session.getResourceState().gold, 54);
+  assert.equal(holdRun.session.getResourceState().gold, AFTER_ONE_DRAW_GOLD);
 });
 
 test("手势取消：长按中 cancel/移出/松手前取消均不扣金、不改牌、不消耗随机", () => {
@@ -685,7 +688,7 @@ test("手势取消：长按中 cancel/移出/松手前取消均不扣金、不�
   assert.equal(session.getSwapState().phase, "holding");
   page.onInput(touch("cancel", c.x, c.y, 400));
   assert.equal(session.getSwapState(), null);
-  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(session.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
   assert.equal(session.getHistory().at(-1).action, "swap-cancel");
   assert.equal(session.getHistory().at(-1).ok, true);
@@ -702,7 +705,7 @@ test("手势取消：长按中 cancel/移出/松手前取消均不扣金、不�
   assert.equal(session.getSwapState(), null);
   clock.set(1420);
   page.onInput(touch("end", c.x + 40, c.y, 1420));
-  assert.equal(session.getResourceState().gold, 58);
+  assert.equal(session.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(session.getResourceState().barracksSlots[0], "char_daodun");
   assert.equal(stream.calls, 0);
 
@@ -711,7 +714,7 @@ test("手势取消：长按中 cancel/移出/松手前取消均不扣金、不�
   page.onInput(touch("start", c.x, c.y, 2000));
   clock.set(2450);
   page.onInput(touch("end", c.x, c.y, 2450));
-  assert.equal(session.getResourceState().gold, 54);
+  assert.equal(session.getResourceState().gold, AFTER_ONE_DRAW_GOLD);
   assert.equal(session.getHistory().at(-1).action, "swap-commit");
   assert.equal(session.getSwapState().phase, "revealing");
   assert.equal(page.getState().lastAction, "card-long-press");
@@ -726,7 +729,7 @@ test("页面：征兵按钮、规则弹层、翻页、锁定、返回与滑动�
   const layout = page.getState().layout;
   clock.set(10);
   page.onInput(touch("tap", layout.recruitButton.x + 20, layout.recruitButton.y + 20, 10));
-  assert.equal(session.getResourceState().gold, 54);
+  assert.equal(session.getResourceState().gold, AFTER_ONE_DRAW_GOLD);
   assert.equal(events.at(-1).type, "recruit");
   assert.equal(events.at(-1).source, "tap");
 

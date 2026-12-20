@@ -52,7 +52,7 @@ import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { createApp } from "../src/app/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.0";
+const CONFIG_VERSION = "2.0.1";
 
 async function readAllTables() {
   const dir = path.join(ROOT, "config", "generated", "tables");

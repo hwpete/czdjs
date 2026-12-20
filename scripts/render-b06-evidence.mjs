@@ -16,7 +16,7 @@ const ROOT = path.resolve(
 const OUT_DIR = path.join(ROOT, "evidence", "b06", "ui");
 const WIDTH = 750;
 const HEIGHT = 1334;
-const CONFIG_VERSION = "2.0.0";
+const CONFIG_VERSION = "2.0.1";
 const TABLES = {
   generals: [{ id: "gen_guanyu" }, { id: "gen_zhangfei" }, { id: "gen_zhugeliang" }],
   equipment: [

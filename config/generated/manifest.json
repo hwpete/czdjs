@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.0",
+  "configVersion": "2.0.1",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+  "contentDigest": "b76a3628236c014e4a84063f271e89e015477bba9cddd2214fc754359d53e9ad",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "6f2b481a56c35cdcf7037c801e33f7e3d583e4cc4a2b5a76edc7d13f90ac7ff6",
+    "sha256": "a99ca742a7b0fee81f60afee14d9171cb6837f0ceb220112f09819bf74fec03e",
     "tableSheets": [
       "units",
       "characters",
@@ -35,7 +35,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "25705ea779e403bbfac47f7e6aeb9ec3392fd883a64ee48221caee041b3ad21d"
+    "sha256": "74ec7e64b5a314aea126b85ec313009ed05307daee571781cd5426c7cbca7b59"
   },
   "tables": {
     "units": {
@@ -219,14 +219,14 @@
         "farmer_cap"
       ],
       "provenance": {
-        "confirmed": 4,
-        "provisional": 8,
+        "confirmed": 6,
+        "provisional": 6,
         "pending": 2
       },
-      "csvBytes": 1031,
-      "csvSha256": "213d6c94c41e4316013c7ac5993e821a6efb7b340ddfa267101d2513cceeba25",
-      "jsonBytes": 691,
-      "jsonSha256": "283f62eabb399407c7881920ae98fb1b7f4b60f029a912119a9d6e98119fe3d9"
+      "csvBytes": 1058,
+      "csvSha256": "7631f0031cedbba21b5352b8db578be4e5fc483b057509760813c3757cc544af",
+      "jsonBytes": 690,
+      "jsonSha256": "9450432c0a2cad5b109d38a5c4ec46087a3ae3173595ccf9acc1f57577a1291a"
     },
     "mode_params": {
       "kind": "params",
@@ -483,10 +483,10 @@
   ],
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
-    "bytes": 19597,
-    "sha256": "069c0e2fae753816ef5b969efffb74bbe634f364a15f461463c9680fcca56b92",
+    "bytes": 19157,
+    "sha256": "6bb7a9e5c1de580647f49c18632a6d9114c1dd8108af1106b6d42c977605be67",
     "pendingCount": 5,
-    "provisionalCount": 41
+    "provisionalCount": 39
   },
   "files": [
     {
@@ -506,8 +506,8 @@
     },
     {
       "path": "config/csv/economy_params.csv",
-      "bytes": 1031,
-      "sha256": "213d6c94c41e4316013c7ac5993e821a6efb7b340ddfa267101d2513cceeba25"
+      "bytes": 1058,
+      "sha256": "7631f0031cedbba21b5352b8db578be4e5fc483b057509760813c3757cc544af"
     },
     {
       "path": "config/csv/equipment.csv",
@@ -586,8 +586,8 @@
     },
     {
       "path": "config/generated/tables/economy_params.json",
-      "bytes": 691,
-      "sha256": "283f62eabb399407c7881920ae98fb1b7f4b60f029a912119a9d6e98119fe3d9"
+      "bytes": 690,
+      "sha256": "9450432c0a2cad5b109d38a5c4ec46087a3ae3173595ccf9acc1f57577a1291a"
     },
     {
       "path": "config/generated/tables/equipment.json",
@@ -651,8 +651,8 @@
     },
     {
       "path": "config/generated/unconfirmed.json",
-      "bytes": 19597,
-      "sha256": "069c0e2fae753816ef5b969efffb74bbe634f364a15f461463c9680fcca56b92"
+      "bytes": 19157,
+      "sha256": "6bb7a9e5c1de580647f49c18632a6d9114c1dd8108af1106b6d42c977605be67"
     }
   ]
 }

@@ -173,7 +173,7 @@ function layoutInput(model, extra = {}) {
     round: model.round || 3,
     roundsTotal: 10,
     phaseLabel: "科技",
-    gold: 58,
+    gold: 24,
     foodUsed: 5,
     foodCap: 24,
     remainingSeconds: 9,
@@ -252,7 +252,7 @@ test("SCR-06 opens with three cards, default badge and shared countdown (UI-AC-2
     "关闭 × ≠ 确认；到点自动采用暂选/默认项。",
     "详情 ›",
     "第 3/10 回合 · 科技",
-    "金 58 · 粮 5/24",
+    "金 24 · 粮 5/24",
     "09s",
   ]) {
     assert.ok(texts.includes(expected), `missing text: ${expected}`);

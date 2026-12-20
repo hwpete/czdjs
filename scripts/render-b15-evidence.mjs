@@ -162,7 +162,7 @@ const theme = createTheme();
 function makeService() {
   const platform = createLocalPlatform();
   const store = createSaveStore(platform, {
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     random: deterministicRandom(42),
   });
   const loaded = store.load();
@@ -480,7 +480,7 @@ for (const scenario of scenarios) {
       safeArea: { top: SAFE_TOP, bottom: SAFE_BOTTOM },
       platform: "未验证",
     },
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/b15/ui/${scenario.file}.png`,
     notes: scenario.notes,
   };

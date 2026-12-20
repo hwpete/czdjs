@@ -208,7 +208,7 @@ const scenarios = [];
     stateId: TUTORIAL_STATE_IDS.step1,
     caseId: "TC-TUT-01/UI-AC-41/UI-AC-127",
     expected:
-      "SCR-11a 步骤 1/6 征兵推进：顶栏「教学 1/6 · 强制」+ 金 100/粮 0/24 +「暂停教学」（无跳过）；banner「首局强制 · 步骤 1/6：单击「刀」出战（0 金 · 占粮 1）」；兵营 1/2 仅高亮「刀」并标「点这里」；20×30 折峡回阵六边格 + 敌/己墙带；第 1–4 步无敌军；教学不限时（无倒计时）。",
+      "SCR-11a 步骤 1/6 征兵推进：顶栏「教学 1/6 · 强制」+ 金 24/粮 0/24 +「暂停教学」（无跳过）；banner「首局强制 · 步骤 1/6：单击「刀」出战（0 金 · 占粮 1）」；兵营 1/2 仅高亮「刀」并标「点这里」；20×30 折峡回阵六边格 + 敌/己墙带；第 1–4 步无敌军；教学不限时（无倒计时）。",
     snapshot: tut.getState(),
     tut,
   });
@@ -349,7 +349,7 @@ for (const scenario of scenarios) {
       safeArea: { top: safeTop, bottom: safeBottom },
       platform: "未验证",
     },
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/b16/ui/${scenario.file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊/触控/教学全流程联调由 E-09/T-01 承接。",

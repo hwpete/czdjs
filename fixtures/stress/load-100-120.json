@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "fixtureId": "load_100_120_v1",
   "description": "T-00 固定 100 可见 token / 120 模拟单位 / 联压 / 10 局内存夹具；坐标取自折峡回阵 v0.1 战线可通行格，供 B-14/C-03/C-05/E-09 复用。",
-  "configVersion": "2.0.0",
-  "configDigest": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
+  "configVersion": "2.0.1",
+  "configDigest": "b76a3628236c014e4a84063f271e89e015477bba9cddd2214fc754359d53e9ad",
   "matchSeed": 20261218,
   "ticks": 130,
   "map": {

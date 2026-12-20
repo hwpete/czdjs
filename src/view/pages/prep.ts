@@ -300,7 +300,7 @@ export function createDefaultPrepScene(
     roundsTotal: PREP_DEFAULT_ROUNDS,
     phaseLabel: "备战",
     countdownSeconds: PREP_DEFAULT_PREP_SECONDS,
-    gold: 58,
+    gold: 24,
     foodUsed: 5,
     foodCap: 24,
     pendingEntry: 2,

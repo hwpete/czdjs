@@ -28,7 +28,7 @@ const playerView = match.getSideState("player");
 
 `match_init → round_start → prep → (lock_wait →) reveal → battle → round_check → (round_start | settle)`；`prep/lock_wait/reveal/battle/round_check/match_init` 可 `abort → settle`。`settle` 为终态。
 
-- `start(now)`：`match_init → round_start → prep`，首轮按 C-04 初始值发 58 金（30+28），兵营不补字，田位空；第 2 轮起调用 C-04 `advanceRound` 发 28 金 + C-07 军费加成并结算到期屯田产粮。
+- `start(now)`：`match_init → round_start → prep`，首轮按 C-04 初始值发 24 金（`8+16`），兵营不补字，田位空；第 2 轮起调用 C-04 `advanceRound` 发 16 金 + C-07 军费加成并结算到期屯田产粮。
 - 科技轮（第 3/6/9 轮）在 `round_start` 为双方各自用独立 `player.tech` / `ai.tech` 流抽三选一；`prep` 内嵌科技面板，不额外计时。
 - 玩家锁定后进入 `lock_wait`（`已锁定，等待对手`）；AI 锁定更早时全局仍保持 `prep`，玩家可用满剩余时间。AI 在 `lock_wait` 期间仍可继续备战与确认科技，玩家不可再操作。
 - 双方均锁定（或双方同帧超时）进入 `reveal`，持续 2 秒；`reveal` 只公开本轮新增部队/武将/已生效科技结果（`reveal` 快照），不公开兵营/金币等私有状态。

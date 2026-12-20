@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.0",
+  "configVersion": "2.0.1",
   "pending": [
     {
       "table": "equipment",
@@ -705,24 +705,6 @@
         "round_gate": 0,
         "enabled": true
       }
-    },
-    {
-      "table": "economy_params",
-      "keyField": "key",
-      "key": "key=gold_start",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": 30
-    },
-    {
-      "table": "economy_params",
-      "keyField": "key",
-      "key": "key=gold_per_round",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": 28
     },
     {
       "table": "economy_params",

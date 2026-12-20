@@ -56,7 +56,7 @@ npm.cmd run package:check
 
 ## E-06 配置管线与数据表
 
-- 基线源文件：`sys_design/字战三国_数据表_v2.0.xlsx`（SHA-256 `6f2b481a56c35cdcf7037c801e33f7e3d583e4cc4a2b5a76edc7d13f90ac7ff6`）、`sys_design/字战三国_数据文档_v2.0.md`、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md`。
+- 基线源文件：`sys_design/字战三国_数据表_v2.0.xlsx`（SHA-256 `a99ca742a7b0fee81f60afee14d9171cb6837f0ceb220112f09819bf74fec03e`，D-05 经济数值更新后）、`sys_design/字战三国_数据文档_v2.0.md`、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md`。
 - `config/schema.json`：16 张数据表字段/枚举/范围/引用/复合键/全局 ID/行数契约、`dedupe` 唯一归属与 `save_schema` 说明；`config/csv/` 为规范化 UTF-8 CSV，`config/generated/tables/` 为运行时 JSON。
 - 小数按 schema 以 ×1000 精确转整数；`source` / `status` / `note` 等分析列不进入运行时 JSON；跨表重复参数键比较后只保留 owner 表，不双写。
 - 待确认/建议值单列在 `config/generated/unconfirmed.json`，并与 `manifest.json` 的 `provenance` 计数互相印证；`pendingPolicy=exclude` 的参数待确认项不进入运行时，实体表待确认行保留并显式登记。

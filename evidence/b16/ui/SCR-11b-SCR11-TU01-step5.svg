@@ -15,33 +15,33 @@
 <path d="M 190.5 88 A 21.5 21.5 0 0 1 169 109.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-opacity="1"/>
 <path d="M 38 109.5 A 21.5 21.5 0 0 1 16.5 88" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-opacity="1"/>
 <text x="28" y="88" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">教学 5/6 · 强制</text>
-<text x="205" y="88" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">金 100  ·  粮 6/24</text>
-<rect x="438" y="56" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="434" y="60" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="438" cy="60" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="450" y="56" width="84" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="534" y="56" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="534" y="60" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="546" cy="60" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="434" y="72" width="16" height="32" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="450" y="72" width="84" height="32" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="534" y="72" width="16" height="32" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="438" y="104" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="434" y="104" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="438" cy="116" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="450" y="104" width="84" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="534" y="104" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="534" y="104" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="546" cy="116" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="438" y="56" width="108" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="438" y="118" width="108" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="434" y="60" width="2" height="56" fill="#8A7355" fill-opacity="1"/>
-<rect x="548" y="60" width="2" height="56" fill="#8A7355" fill-opacity="1"/>
-<path d="M 435 60 A 3 3 0 0 1 438 57" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
-<path d="M 546 57 A 3 3 0 0 1 549 60" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
-<path d="M 549 116 A 3 3 0 0 1 546 119" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
-<path d="M 438 119 A 3 3 0 0 1 435 116" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
-<text x="492" y="88" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">暂停教学</text>
+<text x="205" y="88" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">金 24  ·  粮 6/24</text>
+<rect x="622" y="56" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="618" y="60" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="622" cy="60" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="634" y="56" width="84" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="56" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="60" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="60" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="618" y="72" width="16" height="32" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="634" y="72" width="84" height="32" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="72" width="16" height="32" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="104" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="618" y="104" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="622" cy="116" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="634" y="104" width="84" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="104" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="104" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="116" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="622" y="56" width="108" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="622" y="118" width="108" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="618" y="60" width="2" height="56" fill="#8A7355" fill-opacity="1"/>
+<rect x="732" y="60" width="2" height="56" fill="#8A7355" fill-opacity="1"/>
+<path d="M 619 60 A 3 3 0 0 1 622 57" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
+<path d="M 730 57 A 3 3 0 0 1 733 60" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
+<path d="M 733 116 A 3 3 0 0 1 730 119" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
+<path d="M 622 119 A 3 3 0 0 1 619 116" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-opacity="1"/>
+<text x="676" y="88" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">暂停教学</text>
 <rect x="12" y="132" width="726" height="948" fill="#DECBA4" fill-opacity="1"/>
 <rect x="12" y="132" width="726" height="1" fill="#8A7355" fill-opacity="1"/>
 <rect x="12" y="1079" width="726" height="1" fill="#8A7355" fill-opacity="1"/>

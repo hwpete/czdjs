@@ -942,7 +942,7 @@ test("card tap and long-press emit actions without touching resources", () => {
   assert.ok(types.includes("farm"));
   // No transaction logic lives in the page: scene is unchanged.
   const scene = page.getScene();
-  assert.equal(scene.gold, 58);
+  assert.equal(scene.gold, 24);
   assert.equal(scene.barracks[2].state, "pending");
   assert.equal(scene.farmSlots[2].state, "empty");
 });

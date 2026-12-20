@@ -287,7 +287,7 @@ for (const scenario of scenarios) {
       safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
     },
     buildCommit: "a7bdc0b + 未提交阶段 5 改动（C-12）",
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/c12/ui/${scenario.file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机截图；真实平台实名/防沉迷结果由 E-09/真机平台环境验收。",

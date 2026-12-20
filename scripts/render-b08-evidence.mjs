@@ -343,7 +343,7 @@ for (const scenario of scenarios) {
       safeArea: { top: safeTop, bottom: safeBottom },
       platform: "未验证",
     },
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/b08/ui/${scenario.file}.png`,
     notes:
       scenario.stateId === MATCH_STATE_IDS.canceled

@@ -55,7 +55,7 @@ import {
 import { createApp } from "../src/app/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.0";
+const CONFIG_VERSION = "2.0.1";
 const SETTINGS_PAGE_SOURCE = path.join(
   ROOT,
   "src",

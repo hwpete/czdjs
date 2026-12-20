@@ -29,7 +29,7 @@ import { zhexiaMap } from "../map/index.ts";
 export const TUTORIAL_PAGE_ID = "SCR-11" as const;
 export const TUTORIAL_SCREEN_ID = "SCR-11" as const;
 export const TUTORIAL_TOTAL_STEPS = 6 as const;
-export const TUTORIAL_GOLD_START = 100 as const;
+export const TUTORIAL_GOLD_START = 24 as const;
 export const TUTORIAL_FARM_SLOTS = 4 as const;
 export const TUTORIAL_JOIN_RADIUS = 3 as const;
 export const TUTORIAL_TICK_MS = 100 as const;

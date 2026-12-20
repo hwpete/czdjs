@@ -379,7 +379,7 @@ for (const scenario of scenarios) {
         safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
       },
       buildCommit: "a7bdc0b + 未提交阶段 5 改动（B-07）",
-      configVersion: "2.0.0",
+      configVersion: "2.0.1",
       screenshot: `evidence/b07/ui/${scenario.file}.png`,
       notes:
         "本地渲染证据，不替代抖音开发者工具/真机截图；真机画面与返回键接入由后续 B-02/E-09 承接。",

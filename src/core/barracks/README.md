@@ -13,7 +13,7 @@ const state = createSideResourceState(config, {
 });
 ```
 
-- 初始状态：金币 `gold_start + gold_per_round = 58`（第 1 轮）；`foodCapacityCurrent=24`、`foodCap=60`；兵营固定 12 空槽；屯田基础 4 空位；`round=1`、`phase="prep"`。
+- 初始状态：金币 `gold_start + gold_per_round = 24`（第 1 轮，`8+16`）；`foodCapacityCurrent=24`、`foodCap=60`；兵营固定 12 空槽；屯田基础 4 空位；`round=1`、`phase="prep"`。
 - 持字数据只有 `state.barracksSlots[]`（`char_*` 单字或 `gen_*` 已集成武将卡）；无 `candidate_slots` / `inventory`。
 - 所有操作返回新状态且失败时不修改原状态；失败发生在抽样之前，因此不消耗随机流。`phase` 必须为 `prep`（由 C-09 用 `setPhase` 维护）。
 

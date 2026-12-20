@@ -668,7 +668,7 @@ for (const scenario of scenarios) {
       safeArea: { top: safeTop, bottom: safeBottom },
       platform: "未验证",
     },
-    configVersion: "2.0.0",
+    configVersion: "2.0.1",
     screenshot: `evidence/b14/ui/${scenario.file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊/触控/帧率由 E-09 承接。",

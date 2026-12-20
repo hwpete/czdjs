@@ -28,7 +28,7 @@ TC-DET-01,验收用例 v2.0.1,§I,N,单位位置/占用/胜负完全一致,JYKJ-
 TC-DET-02,验收用例 v2.0.1,§I,N,流场、A*、避让、阵位结果一致,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
 TC-DET-03,验收用例 v2.0.1,§I,E,模拟层无 float 位置；使用整数/定点,JYKJ-80,C-11,C-09;E-07;E-08,node:test,,evidence/c11/verification.md,待实现,
 TC-DROP-01,验收用例 v2.0.1,§G,N,`drop_weight` 为 0–1（0.5/0.3/0.06/0.05/0.05/0.04）；`drop_bonus_chance=0.30`；归一化后相对比例与旧值一致,JYKJ-79,C-10,C-04;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 预校验配置掉落权重 0–1、drop_bonus_chance=0.30、归一化比例一致；实际掉落发放在 C-10 接入
-TC-ECON-01,验收用例 v2.0.1,§H,N,首轮 30+28=58；10 轮 30+10×28=310；每轮发 28 不含首轮重复,JYKJ-58,C-04,C-05;C-09,node:test,,evidence/c04/verification.md,待实现,
+TC-ECON-01,验收用例 v2.0.1,§H,N,首轮 8+16=24；10 轮 8+10×16=168；每轮发 16 不含首轮重复（D-05）,JYKJ-58,C-04,C-05;C-09,node:test,,evidence/c04/verification.md,待实现,
 TC-ERR-01,验收用例 v2.0.1,§H,E,缺金币、粮不足、缺字、容量满、重复召将、兵营已满、置换空槽、锁定后操作均提示原因且不扣资源,JYKJ-71,B-11,B-10;C-04,node:test + 抖音开发者工具/真机,,evidence/b11/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-FARM-01,验收用例 v2.0.1,§G,E,仅玩家侧显示屯田：己方城墙下方 UI 条带，不占 600 格、不与部署区重叠；基础4位、广屯最多7位；农夫不可攻击,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,部分覆盖,C-04 核心：基础 4 位、广屯最多 7 位、农夫不入单位/目标池；UI 屯田条带显示由 B-10 承接
 TC-FARM-02,验收用例 v2.0.1,§G,N,敌方不显示屯田区/农夫/产量；敌方农场内部结算不进入界面或公开信息,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,部分覆盖,C-04 双方农场状态独立、农夫不计入食物/单位；敌方不显示与公开信息过滤由 B-10 承接
