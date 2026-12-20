@@ -34,6 +34,7 @@ import {
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
+import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import {
   drawTitleBar,
@@ -102,6 +103,7 @@ export interface CompliancePage extends Page {
 export interface ComplianceLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
   readonly phase?: CompliancePagePhase;
   readonly explanation?: string | null;
   readonly statusNote?: string | null;
@@ -183,6 +185,7 @@ export function computeComplianceLayout(
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
+    capsule: options.capsule,
     hasBack: true,
     title: SCR18_TITLE,
   });
@@ -563,6 +566,7 @@ export function createCompliancePage(
     computeComplianceLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       phase,
       explanation,
       statusNote,

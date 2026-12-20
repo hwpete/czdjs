@@ -42,8 +42,14 @@ import {
   strokeRoundedRect,
   wrapTextLines,
 } from "../ui/draw.ts";
-import { computeSafeAreaInsets } from "../ui/safe-area.ts";
-import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../ui/safe-area.ts";
+import type {
+  LogicalCapsuleRect,
+  SafeAreaInsets,
+} from "../ui/safe-area.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import { hexCellCenterInStage } from "./prep.ts";
@@ -82,6 +88,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
 export interface TutorialLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface TutorialLayout {
@@ -178,7 +185,12 @@ export function computeTutorialLayout(
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
   const largeText = theme.preferences.largeText;
   const topBarRect = rect(0, safeTop, LOGICAL_WIDTH, TUTORIAL_TOPBAR_HEIGHT);
-  const contentRight = LOGICAL_WIDTH - theme.touch.capsuleAvoid;
+  const contentRight = getCapsuleAwareContentRight(
+    options.capsule,
+    safeTop,
+    safeTop + TUTORIAL_TOPBAR_HEIGHT,
+    theme.touch.capsuleAvoid,
+  );
   const actionLabel = snapshot.forced
     ? TUTORIAL_PAUSE_LABEL
     : TUTORIAL_SKIP_LABEL;
@@ -1422,6 +1434,7 @@ export function createTutorialPage(
     computeTutorialLayout(theme, snapshot, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
     });
 
   const performAction = (

@@ -65,8 +65,14 @@ import {
   wrapTextLines,
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
-import { computeSafeAreaInsets } from "../ui/safe-area.ts";
-import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../ui/safe-area.ts";
+import type {
+  LogicalCapsuleRect,
+  SafeAreaInsets,
+} from "../ui/safe-area.ts";
 import {
   openQuitGameConfirm,
 } from "./confirm.ts";
@@ -193,6 +199,7 @@ export interface HomeNoticeLayout {
 export interface HomeLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
   readonly railExpanded?: boolean;
   readonly teachingPaused?: boolean;
   readonly guard?: boolean;
@@ -212,6 +219,7 @@ export interface HomeLayout {
   readonly topbarDividerY: number;
   readonly capsuleRect: Rect;
   readonly capsuleFontSize: number;
+  readonly capsulePlaceholderVisible: boolean;
   readonly avatarCenter: { readonly x: number; readonly y: number };
   readonly avatarRadius: number;
   readonly avatarGlyph: string;
@@ -369,13 +377,22 @@ export function computeHomeLayout(
   const topbarBottom = safeTop + HOME_TOPBAR_HEIGHT;
   const topbarDividerY = topbarBottom - 1;
 
-  const capsuleRect = rect(
-    LOGICAL_WIDTH - 8 - HOME_CAPSULE_WIDTH,
-    topbarCenterY - HOME_CAPSULE_HEIGHT / 2,
-    HOME_CAPSULE_WIDTH,
-    HOME_CAPSULE_HEIGHT,
-  );
+  const hostCapsule = options.capsule ?? null;
+  const capsuleRect = hostCapsule
+    ? rect(
+        hostCapsule.x,
+        hostCapsule.y,
+        hostCapsule.width,
+        hostCapsule.height,
+      )
+    : rect(
+        LOGICAL_WIDTH - 8 - HOME_CAPSULE_WIDTH,
+        topbarCenterY - HOME_CAPSULE_HEIGHT / 2,
+        HOME_CAPSULE_WIDTH,
+        HOME_CAPSULE_HEIGHT,
+      );
   const capsuleFontSize = theme.typography.micro;
+  const capsulePlaceholderVisible = hostCapsule === null;
 
   const avatarCenter = Object.freeze({
     x: CONTENT_MARGIN + HOME_AVATAR_SIZE / 2,
@@ -392,7 +409,12 @@ export function computeHomeLayout(
     88,
   );
 
-  const iconsRightLimit = LOGICAL_WIDTH - 200;
+  const iconsRightLimit = getCapsuleAwareContentRight(
+    hostCapsule,
+    safeTop,
+    safeTop + HOME_TOPBAR_HEIGHT,
+    theme.touch.capsuleAvoid,
+  );
   const tutorialX = iconsRightLimit - 88;
   const settingsX = tutorialX - 12 - 88;
   const settings = buildTopIcon(
@@ -783,6 +805,7 @@ export function computeHomeLayout(
     topbarDividerY,
     capsuleRect,
     capsuleFontSize,
+    capsulePlaceholderVisible,
     avatarCenter,
     avatarRadius,
     avatarGlyph: profileGlyph,
@@ -1406,29 +1429,31 @@ export function drawHome(
     },
   );
 
-  drawDashedRect(
-    context,
-    layout.capsuleRect.x,
-    layout.capsuleRect.y,
-    layout.capsuleRect.width,
-    layout.capsuleRect.height,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-    8,
-    6,
-  );
-  drawText(
-    context,
-    HOME_CAPSULE_LABEL,
-    layout.capsuleRect.x + layout.capsuleRect.width / 2,
-    layout.capsuleRect.y + layout.capsuleRect.height / 2,
-    {
-      size: layout.capsuleFontSize,
-      color: token(theme, "text/secondary"),
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (layout.capsulePlaceholderVisible) {
+    drawDashedRect(
+      context,
+      layout.capsuleRect.x,
+      layout.capsuleRect.y,
+      layout.capsuleRect.width,
+      layout.capsuleRect.height,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+      8,
+      6,
+    );
+    drawText(
+      context,
+      HOME_CAPSULE_LABEL,
+      layout.capsuleRect.x + layout.capsuleRect.width / 2,
+      layout.capsuleRect.y + layout.capsuleRect.height / 2,
+      {
+        size: layout.capsuleFontSize,
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
   context.save();
   context.fillStyle = token(theme, "line/list");
   context.fillRect(0, layout.topbarDividerY, LOGICAL_WIDTH, 1);
@@ -1936,6 +1961,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
     computeHomeLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       railExpanded,
       teachingPaused: !teachingCompleted && teachingPaused,
       guard: baseStateId() === HOME_STATE_IDS.teachingRequired,

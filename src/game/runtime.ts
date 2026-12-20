@@ -190,6 +190,18 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   const systemInfo: PlatformSystemInfo | undefined =
     options.systemInfo ??
     (systemInfoResult && systemInfoResult.ok ? systemInfoResult.value : undefined);
+  if (systemInfo) {
+    const capsule = systemInfo.capsule;
+    log(
+      `[CZDJS] systemInfo screen=${String(systemInfo.screenWidth ?? "?")}x${String(
+        systemInfo.screenHeight ?? "?",
+      )} pixelRatio=${String(systemInfo.pixelRatio ?? "?")} capsule=${
+        capsule
+          ? `${capsule.left},${capsule.top},${capsule.right},${capsule.bottom}`
+          : "unavailable"
+      }`,
+    );
+  }
   const dialogTheme = createTheme({});
   const tables = options.tables;
 

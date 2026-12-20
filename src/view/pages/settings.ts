@@ -49,6 +49,7 @@ import {
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
+import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import {
   drawTitleBar,
@@ -173,6 +174,7 @@ export interface SettingsLayoutInput {
   readonly context?: SettingsContext;
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
   readonly scrollOffset?: number;
   readonly restoreConfirmOpen?: boolean;
 }
@@ -308,6 +310,7 @@ export function computeSettingsLayout(
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
+    capsule: input.capsule,
     hasBack: true,
     title: SETTINGS_TITLE,
   });
@@ -1153,6 +1156,7 @@ export function createSettingsPage(
       context,
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       scrollOffset: offset,
       restoreConfirmOpen: confirmOpen,
     });

@@ -49,6 +49,15 @@ export interface PlatformDeviceScore {
   readonly overall?: number;
 }
 
+export interface PlatformCapsuleRect {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface PlatformSystemInfo {
   readonly system?: string;
   readonly platform?: string;
@@ -64,6 +73,7 @@ export interface PlatformSystemInfo {
   readonly pixelRatio?: number;
   readonly deviceOrientation?: string;
   readonly safeArea?: PlatformSafeArea;
+  readonly capsule?: PlatformCapsuleRect;
   readonly deviceScore?: number | PlatformDeviceScore;
 }
 

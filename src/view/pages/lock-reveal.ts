@@ -44,8 +44,14 @@ import {
   strokeRoundedRect,
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
-import { computeSafeAreaInsets } from "../ui/safe-area.ts";
-import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../ui/safe-area.ts";
+import type {
+  LogicalCapsuleRect,
+  SafeAreaInsets,
+} from "../ui/safe-area.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import { openExitConfirm } from "./confirm.ts";
@@ -74,6 +80,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
 export interface LockRevealLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface LockRevealLayout {
@@ -157,7 +164,12 @@ export function computeLockRevealLayout(
     height: 88,
   });
 
-  const contentRight = LOGICAL_WIDTH - theme.touch.capsuleAvoid;
+  const contentRight = getCapsuleAwareContentRight(
+    options.capsule,
+    safeTop,
+    safeTop + REVEAL_TOP_BAR_HEIGHT,
+    theme.touch.capsuleAvoid,
+  );
   const timerFontSize = theme.typography.h3;
   const timerWidth = Math.max(
     theme.typography.h3 * 1.6,
@@ -1224,7 +1236,7 @@ export function createLockRevealPage(
     return computeLockRevealLayout(
       theme,
       { stateId, chipText: view.chipText },
-      { safeTop: safeArea.top, safeBottom: safeArea.bottom },
+      { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule },
     );
   };
 

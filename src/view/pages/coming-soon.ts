@@ -15,6 +15,7 @@ import {
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
+import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import {
   drawTitleBar,
@@ -92,6 +93,7 @@ export function getComingSoonDefinition(
 export interface ComingSoonLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface ComingSoonLayout {
@@ -133,6 +135,7 @@ export function computeComingSoonLayout(
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
+    capsule: options.capsule,
     hasBack: true,
     title: definition.title,
   });
@@ -418,6 +421,7 @@ export function createComingSoonPage(
       const layout = computeComingSoonLayout(theme, definition, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       });
       drawComingSoon(frame.context, theme, layout);
     },
@@ -428,6 +432,7 @@ export function createComingSoonPage(
       const layout = computeComingSoonLayout(theme, definition, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       });
       const hit = hitTestComingSoon(layout, input.x, input.y);
       if (!hit) {

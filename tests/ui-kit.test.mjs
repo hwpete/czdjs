@@ -1039,6 +1039,101 @@ test("safe area baseline 750x1334 maps to zero insets and notch/landscape insets
   assert.equal(noSafeArea.contentWidth, 750);
 });
 
+test("capsule layout converts to logical px and only avoids the top bar when it overlaps", async () => {
+  const { getCapsuleAwareContentRight } = await import(
+    "../src/view/ui/safe-area.ts"
+  );
+  const viewport = computeViewport({
+    screenWidth: 375,
+    screenHeight: 667,
+    pixelRatio: 2,
+  });
+  const insets = computeSafeAreaInsets(
+    {
+      capsule: {
+        left: 300,
+        right: 340,
+        top: 20,
+        bottom: 50,
+        width: 40,
+        height: 30,
+      },
+    },
+    viewport,
+  );
+  assert.deepEqual(insets.capsule, {
+    x: 600,
+    y: 40,
+    width: 80,
+    height: 60,
+    right: 680,
+    bottom: 100,
+  });
+  // Capsule overlaps 0..88 top bar: keep an 8px gap left of capsule.
+  assert.equal(
+    getCapsuleAwareContentRight(insets.capsule, 0, 88),
+    592,
+  );
+  // Capsule is below the top bar: use normal right margin.
+  assert.equal(
+    getCapsuleAwareContentRight(insets.capsule, 120, 208),
+    734,
+  );
+  // Letterboxed Android: capsule lies above the logical game area.
+  const letterboxed = computeViewport({
+    screenWidth: 375,
+    screenHeight: 812,
+    pixelRatio: 2,
+  });
+  const android = computeSafeAreaInsets(
+    {
+      capsule: {
+        left: 300,
+        right: 340,
+        top: 20,
+        bottom: 50,
+        width: 40,
+        height: 30,
+      },
+    },
+    letterboxed,
+  );
+  assert.ok(android.capsule.y < 0);
+  assert.equal(
+    getCapsuleAwareContentRight(android.capsule, 0, 88),
+    734,
+  );
+});
+
+test("measured Android capsule 400x890 px=3 sits above the logical top bar and keeps normal right margin", async () => {
+  const { getCapsuleAwareContentRight } = await import(
+    "../src/view/ui/safe-area.ts"
+  );
+  const viewport = computeViewport({
+    screenWidth: 400,
+    screenHeight: 890,
+    pixelRatio: 3,
+  });
+  const insets = computeSafeAreaInsets(
+    {
+      capsule: {
+        left: 312.8,
+        right: 392,
+        top: 10,
+        bottom: 42,
+        width: 79.2,
+        height: 32,
+      },
+    },
+    viewport,
+  );
+  assert.ok(Math.abs(insets.capsule.x - 586.5) < 0.05);
+  assert.ok(Math.abs(insets.capsule.y - -148.63) < 0.05);
+  assert.ok(Math.abs(insets.capsule.right - 735) < 0.05);
+  assert.ok(Math.abs(insets.capsule.bottom - -88.63) < 0.05);
+  assert.equal(getCapsuleAwareContentRight(insets.capsule, 0, 88), 734);
+});
+
 // --- action gate (200ms debounce / swipe lock) ----------------------------
 
 test("action gate enforces 200ms duplicate suppression and post-swipe lock", () => {

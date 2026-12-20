@@ -1,4 +1,5 @@
 import type {
+  PlatformCapsuleRect,
   PlatformSafeArea,
   PlatformSystemInfo,
 } from "../../platform/types.ts";
@@ -8,6 +9,15 @@ import type {
 } from "../canvas/viewport.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 
+export interface LogicalCapsuleRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
 export interface SafeAreaInsets {
   readonly top: number;
   readonly right: number;
@@ -15,6 +25,7 @@ export interface SafeAreaInsets {
   readonly left: number;
   readonly contentWidth: number;
   readonly contentHeight: number;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface SafeContentRect {
@@ -84,6 +95,7 @@ export function computeSafeAreaInsets(
     snapshot.offsetX + LOGICAL_WIDTH * snapshot.scale;
   const logicalBottomEdge =
     snapshot.offsetY + LOGICAL_HEIGHT * snapshot.scale;
+  const capsule = resolveLogicalCapsule(systemInfo?.capsule, snapshot);
 
   let left = clamp(
     (edges.left - logicalLeftEdge) / scale,
@@ -123,7 +135,65 @@ export function computeSafeAreaInsets(
     left: round(left),
     contentWidth: round(LOGICAL_WIDTH - left - right),
     contentHeight: round(LOGICAL_HEIGHT - top - bottom),
+    ...(capsule ? { capsule } : {}),
   });
+}
+
+function resolveLogicalCapsule(
+  capsule: PlatformCapsuleRect | undefined,
+  snapshot: ViewportSnapshot,
+): LogicalCapsuleRect | null {
+  if (!capsule) {
+    return null;
+  }
+  const scale = snapshot.scale > 0 ? snapshot.scale : 1;
+  const x = (capsule.left - snapshot.offsetX) / scale;
+  const y = (capsule.top - snapshot.offsetY) / scale;
+  const width = capsule.width / scale;
+  const height = capsule.height / scale;
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return null;
+  }
+  const round = (value: number): number => Math.round(value * 100) / 100;
+  return Object.freeze({
+    x: round(x),
+    y: round(y),
+    width: round(width),
+    height: round(height),
+    right: round(x + width),
+    bottom: round(y + height),
+  });
+}
+
+export const CAPSULE_CONTENT_GAP = 8;
+export const TOP_BAR_NORMAL_RIGHT_MARGIN = 16;
+
+export function getCapsuleAwareContentRight(
+  capsule: LogicalCapsuleRect | null | undefined,
+  topBarTop: number,
+  topBarBottom: number,
+  fallbackCapsuleAvoid: number = 200,
+): number {
+  const normalRight = LOGICAL_WIDTH - TOP_BAR_NORMAL_RIGHT_MARGIN;
+  if (!capsule) {
+    return LOGICAL_WIDTH - fallbackCapsuleAvoid;
+  }
+  const overlapsVertically =
+    capsule.bottom > topBarTop && capsule.y < topBarBottom;
+  if (!overlapsVertically) {
+    return normalRight;
+  }
+  return Math.max(
+    0,
+    Math.min(normalRight, Math.round(capsule.x - CAPSULE_CONTENT_GAP)),
+  );
 }
 
 export function getSafeContentRect(

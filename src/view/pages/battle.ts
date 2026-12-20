@@ -60,8 +60,14 @@ import {
   wrapTextLines,
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
-import { computeSafeAreaInsets } from "../ui/safe-area.ts";
-import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../ui/safe-area.ts";
+import type {
+  LogicalCapsuleRect,
+  SafeAreaInsets,
+} from "../ui/safe-area.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import { openExitConfirm } from "./confirm.ts";
@@ -194,6 +200,7 @@ export interface BattleLayoutInput {
 export interface BattleLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface BattleLayout {
@@ -318,7 +325,12 @@ export function computeBattleLayout(
     width: BATTLE_ZOOM_BUTTON_SIZE,
     height: BATTLE_TOP_BAR_HEIGHT,
   });
-  const contentRight = LOGICAL_WIDTH - theme.touch.capsuleAvoid;
+  const contentRight = getCapsuleAwareContentRight(
+    options.capsule,
+    safeTop,
+    safeTop + BATTLE_TOP_BAR_HEIGHT,
+    theme.touch.capsuleAvoid,
+  );
   const timerFontSize = theme.typography.h3;
   const timerWidth = Math.max(
     theme.typography.h3 * 1.6,
@@ -1864,7 +1876,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         zoomExpanded,
         roundEnd: lastRoundEndActive,
       },
-      { safeTop: safeArea.top, safeBottom: safeArea.bottom },
+      { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule },
     );
     if (nextZoom <= BATTLE_ZOOM_BASE) {
       return { panX: 0, panY: 0 };
@@ -1887,7 +1899,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       selectedUnitId === null || view === null
         ? null
         : buildBattleUnitDetail(view, selectedUnitId, tables);
-    const optionsInsets = { safeTop: safeArea.top, safeBottom: safeArea.bottom };
+    const optionsInsets = { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule };
     const provisional = computeBattleLayout(
       theme,
       {

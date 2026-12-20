@@ -48,6 +48,7 @@ import {
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
+import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import {
   drawTitleBar,
@@ -238,6 +239,7 @@ export interface LoadoutFilterChipLayout {
 export interface LoadoutLayoutInput {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
   readonly slots: readonly (string | null)[];
   readonly selectedSlot: number;
   readonly filter: string;
@@ -284,6 +286,7 @@ export function computeLoadoutLayout(
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
+    capsule: input.capsule,
     hasBack: true,
     title: LOADOUT_TITLE,
   });
@@ -1623,6 +1626,7 @@ export function createLoadoutPage(
     computeLoadoutLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       slots: working.slots,
       selectedSlot: working.selectedSlot,
       filter,

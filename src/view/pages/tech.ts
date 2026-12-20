@@ -42,8 +42,14 @@ import {
   wrapTextLines,
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
-import { computeSafeAreaInsets } from "../ui/safe-area.ts";
-import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../ui/safe-area.ts";
+import type {
+  LogicalCapsuleRect,
+  SafeAreaInsets,
+} from "../ui/safe-area.ts";
 import {
   OVERLAY_MASK_ALPHA,
   createTheme,
@@ -851,6 +857,7 @@ export interface TechChoiceLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
   readonly phaseLabel?: string;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface TechChoiceLayout {
@@ -933,7 +940,12 @@ export function computeTechChoiceLayout(
   const safeTop = Math.max(0, input.options?.safeTop ?? 0);
   const safeBottom = Math.max(0, input.options?.safeBottom ?? 0);
   const largeText = theme.preferences.largeText;
-  const contentRight = LOGICAL_WIDTH - theme.touch.capsuleAvoid;
+  const contentRight = getCapsuleAwareContentRight(
+    input.options?.capsule,
+    safeTop,
+    safeTop + TECH_CHOICE_TOP_BAR_HEIGHT,
+    theme.touch.capsuleAvoid,
+  );
   const topBarRect: Rect = Object.freeze({
     x: 0,
     y: safeTop,
@@ -2373,7 +2385,7 @@ export function createTechChoicePage(
       foodUsed: scene.foodUsed,
       foodCap: scene.foodCap,
       remainingSeconds: currentRemaining(),
-      options: { safeTop: safeArea.top, safeBottom: safeArea.bottom },
+      options: { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule },
     };
   };
 

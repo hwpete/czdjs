@@ -9,6 +9,7 @@ import type {
   PlatformAudioOptions,
   PlatformCanvas,
   PlatformCanvas2DContext,
+  PlatformCapsuleRect,
   PlatformComplianceApi,
   PlatformFailure,
   PlatformProfileApi,
@@ -99,6 +100,72 @@ function asRecord(value: unknown): DouyinRecord | null {
   return value !== null && typeof value === "object"
     ? (value as DouyinRecord)
     : null;
+}
+
+function readCapsuleLayout(
+  record: DouyinRecord | null,
+  screenWidth?: number,
+  pixelRatio?: number,
+): PlatformCapsuleRect | null {
+  const names = [
+    "getMenuButtonLayout",
+    "getMenuButtonBoundingClientRect",
+    "getCustomButtonBoundingClientRect",
+  ];
+  for (const name of names) {
+    const fn = hostFunction(record, name);
+    if (!fn) continue;
+    let raw: unknown;
+    try {
+      raw = fn.call(record);
+    } catch {
+      continue;
+    }
+    const rect = asRecord(raw);
+    if (!rect) continue;
+    let left = rect.left;
+    let right = rect.right;
+    let top = rect.top;
+    let bottom = rect.bottom;
+    let width = rect.width;
+    let height = rect.height;
+    if (
+      typeof left !== "number" ||
+      typeof right !== "number" ||
+      typeof top !== "number" ||
+      typeof bottom !== "number" ||
+      typeof width !== "number" ||
+      typeof height !== "number" ||
+      !Number.isFinite(left) ||
+      !Number.isFinite(right) ||
+      !Number.isFinite(top) ||
+      !Number.isFinite(bottom) ||
+      !Number.isFinite(width) ||
+      !Number.isFinite(height) ||
+      width <= 0 ||
+      height <= 0 ||
+      right <= left ||
+      bottom <= top
+    ) {
+      continue;
+    }
+    if (
+      typeof screenWidth === "number" &&
+      screenWidth > 0 &&
+      typeof pixelRatio === "number" &&
+      pixelRatio > 1 &&
+      right > screenWidth * 1.05
+    ) {
+      left /= pixelRatio;
+      right /= pixelRatio;
+      top /= pixelRatio;
+      bottom /= pixelRatio;
+      width /= pixelRatio;
+      height /= pixelRatio;
+    }
+    return Object.freeze({ left, right, top, bottom, width, height });
+  }
+  return null;
 }
 
 function invokeHost(
@@ -325,7 +392,22 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
       if (!info) {
         return fail("failed", "tt.getSystemInfoSync returned invalid info");
       }
-      return ok(result.value as PlatformSystemInfo);
+      const systemInfo = {
+        ...(result.value as PlatformSystemInfo),
+      } as PlatformSystemInfo;
+      const screenWidth =
+        typeof systemInfo.screenWidth === "number"
+          ? systemInfo.screenWidth
+          : systemInfo.windowWidth;
+      const pixelRatio = systemInfo.pixelRatio;
+      Object.defineProperty(systemInfo, "capsule", {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return readCapsuleLayout(record, screenWidth, pixelRatio) ?? undefined;
+        },
+      });
+      return ok(systemInfo);
     },
     createCanvas(): PlatformResult<PlatformCanvas> {
       const record = resolveRecord();

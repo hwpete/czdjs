@@ -210,3 +210,11 @@ dist/meta/                    # 不进入游戏包
 - `src/core/result/index.ts` 提供 SCR-09 状态/文案常量（`SCR09-S01`–`S06`）与 `buildResultView`：由 C-09 `MatchResultLike` + C-10 `MetaSettlementResult` 生成胜/负/平/离局标题与判定原因（拆墙胜利/城墙被破/末轮比例胜/同破判平/主动离局）、双方城墙余量与关键成阵、奖励行（叠加碎片数、进度、可解锁/已解锁/距解锁还差 X 片）、首胜额外 +1、池空跳过、新解锁队列、失败原因摘要（只基于公开墙血与本局事件）、四级详细数据（伤害/承伤/成阵/拆墙贡献）与「奖励含随机加成」+ 完整说明；不展示概率/权重/具体加成数值。
 - `src/view/pages/result.ts` 实现 SCR-09：宣纸底 + 朱红大字结果、判定原因胶囊、城墙余量面板、获得碎片/结果说明面板、ⓘ 加成说明提示、默认收起的「查看详细数据 ›」、唯一主按钮「再来一局」(96) + 次按钮「返回主界面」(88)；`查看新解锁 ›` 打开新解锁弹窗（知道了/一键跳过/前往图鉴/关闭，逐条确认或跳过且不阻塞返回）；`createResultPage` 首次进入通过 C-10 `meta.settleMatch` 按 `matchId` 幂等发奖（重复进入返回 `duplicate=true` 不重复写盘），`onReplay` 沿用模式与已保存阵容、`onReturnHome`、`onOpenDex` 事件交宿主路由；`openResultPage(app, options)` 接入 AppShell。
 - 本地验证：`node --test tests/result.test.mjs`（12 项）、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin` 通过；`npm.cmd test` 445/446（唯一失败为 F-01 代码预算 1,117,484 > 800,000 B，属阶段 9 JYKJ-87 范围）；本地渲染证据见 `evidence/b15/verification.md` 与 `evidence/b15/ui/`（7 帧 SVG/PNG/JSON）。**未验证**：抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、`src/main.ts` 主流程接入与 B-08/B-10/B-11/B-13/B-14 端到端联调，由 E-09/T-01 承接。
+
+## F-02 胶囊避让区适配修复
+
+- `src/platform/douyin/index.ts`：`getSystemInfo` 通过 `tt.getMenuButtonLayout` 读取真实胶囊，缺失时回退 `getMenuButtonBoundingClientRect`/`getCustomButtonBoundingClientRect`；返回值疑似物理 px 时按 `pixelRatio` 归一化；`PlatformSystemInfo.capsule` 为只读实时 getter。
+- `src/view/ui/safe-area.ts`：`computeSafeAreaInsets` 将胶囊换算到 750×1334 逻辑坐标并附在 insets；`getCapsuleAwareContentRight` 仅在胶囊与顶栏垂直重叠时以 `capsule.x - 8` 为右边界，否则使用正常右边距 734；无胶囊时保留 200px 固定避让降级。
+- `src/view/ui/title-bar.ts` 与教程/备战/战斗/锁定公开/科技/主界面/图鉴/阵容/设置/占位/合规/资料页顶栏接入动态避让；主界面存在真实胶囊时不再渲染「胶囊避让区」占位框。`src/game/runtime.ts` 启动日志输出 `[CZDJS] systemInfo screen=... capsule=...` 便于真机核对。
+- 回归测试：`tests/ui-kit.test.mjs` 覆盖实测 `screen=400x890, pixelRatio=3, capsule=(312.8,10,392,42)`（胶囊位于画布上方黑边，逻辑 y≈-148.63，`contentRight=734`）以及 iPhone 重叠场景；`tests/platform-douyin.test.mjs` 覆盖真实胶囊读取、API 回退与物理 px 归一化。
+- 本地验证：`npm.cmd test`、`typecheck`、`build:douyin`、`package:check` 通过。**未验证**：小米/Android 与 iPhone 抖音开发者工具/真机截图、胶囊与顶栏实际视觉对齐、横竖屏切换；需在真机按 `evidence/f02/verification.md` 步骤补齐证据。

@@ -44,6 +44,7 @@ import { createConfirmOverlay } from "../ui/modal.ts";
 import type { ConfirmOverlay } from "../ui/modal.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
+import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import {
   drawTitleBar,
@@ -123,6 +124,7 @@ export interface DexCellLayout {
 export interface DexLayoutInput {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
   readonly view: DexView;
 }
 
@@ -164,6 +166,7 @@ export function computeDexLayout(
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
+    capsule: input.capsule,
     hasBack: true,
     title: DEX_TITLE,
   });
@@ -1145,6 +1148,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
     computeDexLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
       view: currentView(),
     });
 

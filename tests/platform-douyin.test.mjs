@@ -246,6 +246,56 @@ test("Douyin adapter success paths route through the injected host", async () =>
   ]);
 });
 
+test("Douyin getSystemInfo attaches real capsule layout when available", () => {
+  const host = createHostMock();
+  host.getMenuButtonLayout = () => ({
+    left: 300,
+    right: 360,
+    top: 40,
+    bottom: 72,
+    width: 60,
+    height: 32,
+  });
+  const platform = createDouyinPlatform(host);
+  const info = platform.canvas.getSystemInfo();
+  assert.equal(info.ok, true);
+  assert.deepEqual(info.value.capsule, {
+    left: 300,
+    right: 360,
+    top: 40,
+    bottom: 72,
+    width: 60,
+    height: 32,
+  });
+  const noCapsuleHost = createHostMock();
+  const noCapsule = createDouyinPlatform(noCapsuleHost).canvas.getSystemInfo();
+  assert.equal(noCapsule.ok, true);
+  assert.equal(noCapsule.value.capsule, undefined);
+});
+
+test("Douyin getSystemInfo falls back to bounding-rect API and normalizes physical px", () => {
+  const host = createHostMock();
+  host.getMenuButtonBoundingClientRect = () => ({
+    left: 600,
+    right: 720,
+    top: 40,
+    bottom: 104,
+    width: 120,
+    height: 64,
+  });
+  const platform = createDouyinPlatform(host);
+  const info = platform.canvas.getSystemInfo();
+  assert.equal(info.ok, true);
+  assert.deepEqual(info.value.capsule, {
+    left: 300,
+    right: 360,
+    top: 20,
+    bottom: 52,
+    width: 60,
+    height: 32,
+  });
+});
+
 test("Douyin getStorageSync empty string is treated as missing save slot", () => {
   const host = createHostMock();
   host.getStorageSync = () => "";

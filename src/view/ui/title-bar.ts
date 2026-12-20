@@ -2,6 +2,8 @@ import type { PlatformCanvas2DContext } from "../../platform/types.ts";
 import { drawButton } from "./button.ts";
 import type { ButtonSpec } from "./button.ts";
 import { drawText, fillRoundedRect, strokeRoundedRect } from "./draw.ts";
+import { getCapsuleAwareContentRight } from "./safe-area.ts";
+import type { LogicalCapsuleRect } from "./safe-area.ts";
 import type { Rect } from "./nine-slice.ts";
 import { token } from "./tokens.ts";
 import type { UiTheme } from "./tokens.ts";
@@ -20,6 +22,7 @@ export interface TitleBarLayoutOptions {
   readonly title?: string;
   readonly actions?: readonly TitleBarAction[];
   readonly capsuleAvoid?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
   readonly pressedActionId?: string | null;
   readonly focusedActionId?: string | null;
 }
@@ -57,10 +60,20 @@ export function layoutTitleBar(
   const width = options.width ?? 750;
   const barHeight = options.barHeight ?? theme.layout.titleBarHeight;
   const safeTop = Math.max(0, options.safeTop ?? 0);
-  const capsuleAvoid = options.capsuleAvoid ?? theme.touch.capsuleAvoid;
-  const rightLimit = Math.max(0, width - capsuleAvoid);
   const contentTop = safeTop;
   const contentBottom = safeTop + barHeight;
+  const rightLimit =
+    options.capsuleAvoid !== undefined
+      ? Math.max(0, width - options.capsuleAvoid)
+      : options.capsule !== undefined
+        ? getCapsuleAwareContentRight(
+            options.capsule,
+            contentTop,
+            contentBottom,
+            theme.touch.capsuleAvoid,
+          )
+        : Math.max(0, width - theme.touch.capsuleAvoid);
+  const capsuleAvoid = Math.max(0, width - rightLimit);
   const capsuleRect: Rect = Object.freeze({
     x: width - capsuleAvoid,
     y: contentTop,

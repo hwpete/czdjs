@@ -19,8 +19,14 @@ import {
   wrapTextLines,
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
-import { computeSafeAreaInsets } from "../ui/safe-area.ts";
-import type { SafeAreaInsets } from "../ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../ui/safe-area.ts";
+import type {
+  LogicalCapsuleRect,
+  SafeAreaInsets,
+} from "../ui/safe-area.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import {
@@ -179,6 +185,7 @@ export interface PrepActionEvent {
 export interface PrepLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface PrepPagerLayout {
@@ -408,7 +415,12 @@ export function computePrepLayout(
     height: 88,
   });
 
-  const contentRight = LOGICAL_WIDTH - theme.touch.capsuleAvoid;
+  const contentRight = getCapsuleAwareContentRight(
+    options.capsule,
+    safeTop,
+    safeTop + PREP_TOP_BAR_HEIGHT,
+    theme.touch.capsuleAvoid,
+  );
   const fieldHeight = Math.max(
     600,
     LOGICAL_HEIGHT - safeTop - safeBottom - PREP_TOP_BAR_HEIGHT - PREP_OPS_HEIGHT,
@@ -2594,6 +2606,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     computePrepLayoutForScene(theme, currentScene, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      capsule: safeArea.capsule,
     });
 
   const emit = (event: PrepActionEvent): void => {
