@@ -15,7 +15,7 @@
 - `src/platform/douyin/resources.ts`：抖音图片宿主适配（`tt.createImage` 候选接口），覆盖 API 缺失、抛错、无效返回值、`onerror` 失败路径；不包含逻辑，不导入核心。
 - `src/platform/local/resources.ts`：本地替身资源宿主，可注册文件/图片、`failNextLoadImage` / `failNextReadBytes` 注入失败，供单测使用。
 - `scripts/sync-assets.mjs`：从 `E:\codexProject\zzdjs_design`（可用 `ZZDJS_DESIGN_DIR` 覆盖）同步 `art_design/runtime` 图集、`map_design/zhexia_huizhen_v0.1` 美术层/地图 JSON、`music_design/runtime` 41 条音频到 `assets/`，校验来源摘要并生成 `config/resources.json` 与 `src/assets/generated-manifest.ts`；`--check` 模式只读比对。
-- `scripts/check-package.mjs`：升级资源清单到 schemaVersion 2，逐项校验声明资源的字节与 SHA-256、白名单外文件、分类预算（代码 800,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000，决策 A）与首包 4 MiB / 总包 20 MiB。
+- `scripts/check-package.mjs`：升级资源清单到 schemaVersion 2，逐项校验声明资源的字节与 SHA-256、白名单外文件、分类预算（代码 1,500,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000；代码预算经 HuangWei 批准由 800,000 调整为 1,500,000，见 `evidence/f01/verification.md`；其余为决策 A）与首包 4 MiB / 总包 20 MiB。
 
 ## 使用示例
 

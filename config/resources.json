@@ -11,7 +11,7 @@
     "audioManifestSha256": "1a7d94b21da2cdbb09fc1b0a5be69147926630a22311b7f4a66acd6816508322"
   },
   "budgets": {
-    "codeBytes": 800000,
+    "codeBytes": 1500000,
     "configBytes": 200000,
     "imageBytes": 1500000,
     "audioBytes": 1024000,
