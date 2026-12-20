@@ -32,6 +32,7 @@ import {
   BATTLE_SCREEN_ID,
   BATTLE_STATE_IDS,
   BATTLE_TOKEN_PX,
+  BATTLE_ZOOM_BASE,
   BATTLE_ZOOM_LABEL_PREFIX,
   BATTLE_ZOOM_MAX,
   BATTLE_ZOOM_MIN,
@@ -291,7 +292,7 @@ export function computeBattleLayout(
   const stateId = input.stateId ?? BATTLE_STATE_IDS.battle;
   const zoom = Math.max(
     BATTLE_ZOOM_MIN,
-    Math.min(BATTLE_ZOOM_MAX, input.zoom ?? BATTLE_ZOOM_MIN),
+    Math.min(BATTLE_ZOOM_MAX, input.zoom ?? BATTLE_ZOOM_BASE),
   );
   const zoomExpanded = input.zoomExpanded === true;
   const roundEnd = input.roundEnd === true;
@@ -1829,7 +1830,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   let lastElapsedMs = 0;
   let lastAction: string | null = null;
   let selectedUnitId: string | null = null;
-  let zoom = BATTLE_ZOOM_MIN as number;
+  let zoom = BATTLE_ZOOM_BASE as number;
   let panX = 0;
   let panY = 0;
   let zoomExpanded = false;
@@ -1865,6 +1866,9 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       },
       { safeTop: safeArea.top, safeBottom: safeArea.bottom },
     );
+    if (nextZoom <= BATTLE_ZOOM_BASE) {
+      return { panX: 0, panY: 0 };
+    }
     const extraX = (base.stageRect.width * (nextZoom - 1)) / 2;
     const extraY = (base.stageRect.height * (nextZoom - 1)) / 2;
     return {
@@ -2073,7 +2077,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       BATTLE_ZOOM_MAX,
     );
     zoom = clamped;
-    if (zoom <= BATTLE_ZOOM_MIN) {
+    if (zoom <= BATTLE_ZOOM_BASE) {
       panX = 0;
       panY = 0;
     } else {
@@ -2182,7 +2186,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
           startPanX: panX,
           startPanY: panY,
           moved: false,
-          blocked: controlHit !== null || zoom <= BATTLE_ZOOM_MIN,
+          blocked: controlHit !== null || zoom <= BATTLE_ZOOM_BASE,
         };
         return false;
       }
@@ -2251,7 +2255,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         if (hit.kind === "zoom-reset") {
           panX = 0;
           panY = 0;
-          applyZoom(BATTLE_ZOOM_MIN, lastNow);
+          applyZoom(BATTLE_ZOOM_BASE, lastNow);
           return true;
         }
         if (hit.kind === "detail-close") {

@@ -1068,6 +1068,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
           saveStore,
           systemInfo,
           onNavigate(target) {
+            if (target === "battle") {
+              returnHome();
+              return;
+            }
             if (target === "lineup") {
               openLoadoutPage(app, {
                 tables,

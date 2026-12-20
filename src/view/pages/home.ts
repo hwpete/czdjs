@@ -1992,6 +1992,16 @@ export function createHomePage(options: HomePageOptions): HomePage {
     });
   };
 
+  const popToHome = (): void => {
+    if (!app) return;
+    while (
+      app.getState().currentPageId !== HOME_PAGE_ID &&
+      app.getState().pageStack.length > 1
+    ) {
+      if (!app.popPage()) break;
+    }
+  };
+
   const openLoadout = (): void => {
     noteNav("SCR-02");
     if (!app) return;
@@ -2006,6 +2016,10 @@ export function createHomePage(options: HomePageOptions): HomePage {
       },
       onNavigate(target) {
         if (target === "dex") openDex();
+        else if (target === "battle") {
+          lastAction = "nav-battle";
+          popToHome();
+        }
       },
       onBack() {
         refreshSave();
@@ -2027,6 +2041,10 @@ export function createHomePage(options: HomePageOptions): HomePage {
       systemInfo: options.systemInfo,
       onNavigate(target) {
         if (target === "lineup") openLoadout();
+        else if (target === "battle") {
+          lastAction = "nav-battle";
+          popToHome();
+        }
       },
       onBack() {
         refreshSave();
@@ -2190,7 +2208,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
         return;
       case "nav":
         if (hit.id === "battle") {
-          lastAction = "nav-battle-current";
+          handleModeHit("ai");
         } else if (hit.id === "lineup") {
           lastAction = "nav-lineup";
           openLoadout();

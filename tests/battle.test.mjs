@@ -31,6 +31,7 @@ import {
   BATTLE_TOKEN_LOD_PX,
   BATTLE_TOKEN_PX,
   BATTLE_UNIT_STATE_LABELS,
+  BATTLE_ZOOM_BASE,
   BATTLE_ZOOM_MAX,
   BATTLE_ZOOM_MIN,
   FORMATION_FAILURE_LABELS,
@@ -1071,6 +1072,16 @@ test("tap/longPress opens OVL-02, × and blank close, overlap picks nearest, zoo
 
   const reset = centerOf(state.layout.zoomResetRect);
   page.onInput?.(tapInput(reset.x, reset.y, "tap", clock));
+  state = page.getState();
+  assert.equal(state.zoom, BATTLE_ZOOM_BASE);
+  assert.equal(state.panX, 0);
+  assert.equal(state.panY, 0);
+
+  // Map can shrink below base zoom to inspect the full battlefield.
+  for (let index = 0; index < 5; index += 1) {
+    const minusNow = centerOf(page.getState().layout.zoomMinusRect);
+    page.onInput?.(tapInput(minusNow.x, minusNow.y, "tap", clock));
+  }
   state = page.getState();
   assert.equal(state.zoom, BATTLE_ZOOM_MIN);
   assert.equal(state.panX, 0);
