@@ -20,9 +20,11 @@ import {
   createDefaultSave,
   createSaveStore,
 } from "../src/core/save/index.ts";
+import { createPlatformTextInput } from "../src/platform/keyboard.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import {
   PROFILE_CLOSE_LABEL,
+  PROFILE_KEYBOARD_UNAVAILABLE,
   PROFILE_PAGE_ID,
   PROFILE_RENAME_LABEL,
   PROFILE_RENAME_SAVE_LABEL,
@@ -420,7 +422,7 @@ test("profile page renders authorized, unauthorized and no-save states with requ
     assert.ok(texts.includes("天梯未开放"));
     assert.ok(texts.includes("解锁进度"));
     assert.ok(texts.includes("玩家 ID"));
-    assert.ok(texts.includes("存档版本"));
+    assert.equal(texts.includes("存档版本"), false);
     assert.ok(texts.includes(PROFILE_AGREEMENT_TEXT));
     assert.ok(texts.includes(PROFILE_CLOSE_LABEL));
     assert.ok(texts.some((text) => text.startsWith("等级 —")));
@@ -715,13 +717,13 @@ test("rename flow supports success, failure reasons, back handling and keeps ori
     const page = createProfilePage({ saveStore: store, tables });
     assert.equal(page.openRename(), true);
     assert.equal(page.setRenameDraft(original), true);
-    assert.equal(page.submitRename(), false);
-    assert.equal(page.getState().renameError, "新昵称不能与当前昵称相同");
-    assert.equal(page.getState().renameState, "failure");
-    assert.equal(page.cancelRename(), true);
+    assert.equal(page.submitRename(), true);
     assert.equal(page.getState().renameOpen, false);
+    assert.equal(page.getState().renameError, null);
     assert.equal(page.getState().renameState, "idle");
     assert.equal(page.getState().renameDraft, "");
+    assert.equal(page.getState().lastNotice, null);
+    assert.equal(store.getState().save.player_profile.nickname, original);
   }
 
   {
@@ -829,6 +831,116 @@ test("rename flow supports success, failure reasons, back handling and keeps ori
     page.handleBack();
     assert.deepEqual(backs[2], ["system", originalNickname]);
   }
+});
+
+test("platform keyboard adapter wires show/input/confirm/complete and local stub injection", async () => {
+  const showCalls = [];
+  let autoConfirm = true;
+  let fake;
+  fake = createLocalPlatform({
+    keyboard: {
+      show(options) {
+        showCalls.push(options);
+        if (autoConfirm) {
+          autoConfirm = false;
+          fake.emitKeyboardConfirm("确认名");
+        }
+      },
+      hide() {
+        fake.emitKeyboardComplete("");
+      },
+    },
+  });
+  const requester = createPlatformTextInput(fake);
+  const drafts = [];
+  const confirmed = await requester("旧名", 12, (value) => drafts.push(value));
+  assert.equal(confirmed, "确认名");
+  assert.deepEqual(drafts, ["确认名"]);
+  assert.equal(showCalls.length, 1);
+  assert.equal(showCalls[0].defaultValue, "旧名");
+  assert.equal(showCalls[0].maxLength, 12);
+  assert.equal(fake.calls.some((call) => call.method === "keyboard.showKeyboard"), true);
+  assert.equal(fake.calls.some((call) => call.method === "keyboard.hideKeyboard"), true);
+
+  // onKeyboardComplete also settles the pending input.
+  fake.clearInjected();
+  const completed = requester("旧名", 12);
+  await Promise.resolve();
+  fake.emitKeyboardInput("完成名");
+  fake.emitKeyboardComplete("完成名");
+  assert.equal(await completed, "完成名");
+
+  // Unavailable host degrades as a rejection the page can surface honestly.
+  fake.failNext("keyboard.showKeyboard", "unavailable", "keyboard unavailable");
+  await assert.rejects(requester("旧名", 12), /keyboard unavailable/);
+});
+
+test("rename opens keyboard immediately, updates draft live, saves and silently closes same nickname", async () => {
+  const tables = await loadTables();
+  const fake = createLocalPlatform();
+  const store = createSaveStore(fake, {
+    configVersion: CONFIG_VERSION,
+    random: deterministicRandom(0.37),
+  });
+  assert.equal(store.load().ok, true);
+  const original = store.getState().save.player_profile.nickname;
+  const requests = [];
+  let changeDraft = null;
+  let resolveInput = null;
+  const page = createProfilePage({
+    saveStore: store,
+    tables,
+    onRequestTextInput(current, maxLength, onChange) {
+      requests.push({ current, maxLength });
+      changeDraft = onChange;
+      return new Promise((resolve) => {
+        resolveInput = resolve;
+      });
+    },
+  });
+  assert.equal(page.openRename(), true);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].current, original);
+  assert.equal(requests[0].maxLength, 12);
+  changeDraft("新名甲");
+  assert.equal(page.getState().renameDraft, "新名甲");
+  resolveInput("新名甲");
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(page.getState().renameDraft, "新名甲");
+  assert.equal(page.submitRename(), true);
+  assert.equal(store.getState().save.player_profile.nickname, "新名甲");
+
+  // Same nickname closes editing without an error dialog or toast.
+  const page2 = createProfilePage({
+    saveStore: store,
+    tables,
+    onRequestTextInput(current) {
+      return current;
+    },
+  });
+  assert.equal(page2.openRename(), true);
+  assert.equal(page2.getState().renameDraft, "新名甲");
+  assert.equal(page2.submitRename(), true);
+  assert.equal(page2.getState().renameOpen, false);
+  assert.equal(page2.getState().renameError, null);
+  assert.equal(page2.getState().lastNotice, null);
+  assert.equal(store.getState().save.player_profile.nickname, "新名甲");
+
+  // Keyboard failure gives an honest inline hint and still allows cancel.
+  const page3 = createProfilePage({
+    saveStore: store,
+    tables,
+    onRequestTextInput() {
+      return Promise.reject(new Error("unavailable"));
+    },
+  });
+  assert.equal(page3.openRename(), true);
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(page3.getState().renameError, PROFILE_KEYBOARD_UNAVAILABLE);
+  assert.equal(page3.getState().renameOpen, true);
+  assert.equal(page3.cancelRename(), true);
 });
 
 test("openProfilePage integrates with AppShell and back closes rename before profile", () => {

@@ -440,6 +440,45 @@ test("M01 default, M02 returning and rail expand/collapse M09 work through hit t
   assert.equal(page2.getState().stateId, HOME_STATE_IDS.returning);
 });
 
+test("home expanded rail collapses on blank tap while rail items, collapse button and mode stay active", () => {
+  const { store } = createStore({ teachingCompleted: true });
+  const nav = [];
+  const page = createHomePage({
+    tables,
+    saveStore: store,
+    now: () => 120,
+    onNavigate: (target) => nav.push(target),
+  });
+  const theme = createTheme();
+  const collapsed = computeHomeLayout(theme);
+  const expanded = computeHomeLayout(theme, { railExpanded: true });
+
+  // Expand and tap a blank area outside all interactive regions.
+  page.onInput?.(tapInput(...Object.values(centerOf(collapsed.rail.handleHitRect))));
+  assert.equal(page.getState().railExpanded, true);
+  const blank = { x: 700, y: 600 };
+  assert.equal(hitTestHome(expanded, blank.x, blank.y), null);
+  assert.equal(page.onInput?.(tapInput(blank.x, blank.y)), true);
+  assert.equal(page.getState().railExpanded, false);
+  assert.equal(page.getState().lastAction, "rail-collapse");
+
+  // Expanded rail item still opens its destination instead of collapsing.
+  page.onInput?.(tapInput(...Object.values(centerOf(collapsed.rail.handleHitRect))));
+  assert.equal(page.getState().railExpanded, true);
+  page.onInput?.(tapInput(...Object.values(centerOf(expanded.rail.items[0].visualRect))));
+  assert.equal(page.getState().railExpanded, true);
+  assert.equal(nav[nav.length - 1], "SCR-16");
+
+  // Existing collapse button still collapses.
+  page.onInput?.(tapInput(...Object.values(centerOf(expanded.rail.collapseHitRect))));
+  assert.equal(page.getState().railExpanded, false);
+
+  // Human mode button still starts a match after collapsing.
+  page.onInput?.(tapInput(...Object.values(centerOf(collapsed.modeButtons[0].visualRect))));
+  assert.equal(page.getState().matchEvents.length, 1);
+  assert.equal(page.getState().matchEvents[0].mode, "ai");
+});
+
 test("M06 player disabled shows reason bar only and clears back to base", () => {
   const { store } = createStore({ teachingCompleted: true });
   const notices = [];

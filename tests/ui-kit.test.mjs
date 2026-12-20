@@ -657,7 +657,7 @@ test("openConfirm settles once, closes on confirm/cancel/back and blocks when no
 
 // --- toast / OVL-03 -------------------------------------------------------
 
-test("toast OVL-03 wraps to two lines, defaults to 1.5s success and persistent failure", () => {
+test("toast OVL-03 wraps to two lines and auto-dismisses every tone in 1.5s", () => {
   const theme = createTheme();
   const layout = computeToastLayout(theme, {
     tone: "failure",
@@ -693,13 +693,26 @@ test("toast OVL-03 wraps to two lines, defaults to 1.5s success and persistent f
     message: "金币不足，还差 2 金",
     targetRect: { x: 16, y: 200, width: 231, height: 96 },
   });
-  assert.equal(failure.getState().durationMs, 0);
-  failure.update(60000);
+  assert.equal(failure.getState().durationMs, 1500);
+  failure.update(1400);
   assert.equal(failure.isDismissed(), false);
-  failure.dismiss();
+  failure.update(100);
   assert.equal(failure.isDismissed(), true);
-  failure.dismiss();
-  assert.equal(failure.getState().dismissed, true);
+
+  // Explicit durationMs: 0 remains the only persistent mode when a caller asks for it.
+  const persistent = createToastOverlay(theme, {
+    tone: "failure",
+    title: "操作失败",
+    message: "金币不足，还差 2 金",
+    durationMs: 0,
+  });
+  assert.equal(persistent.getState().durationMs, 0);
+  persistent.update(60000);
+  assert.equal(persistent.isDismissed(), false);
+  persistent.dismiss();
+  assert.equal(persistent.isDismissed(), true);
+  persistent.dismiss();
+  assert.equal(persistent.getState().dismissed, true);
 
   const recorder = createRecordingContext();
   const failureWithTarget = createToastOverlay(theme, {
@@ -736,7 +749,7 @@ test("toast OVL-03 wraps to two lines, defaults to 1.5s success and persistent f
   );
 });
 
-test("openToast is non-blocking, auto-dismisses via render loop and failure stays until action", () => {
+test("openToast is non-blocking and auto-dismisses via render loop for every tone", () => {
   const theme = createTheme();
   const fake = createLocalPlatform();
   const scheduler = createManualScheduler();
@@ -773,12 +786,12 @@ test("openToast is non-blocking, auto-dismisses via render loop and failure stay
     message: "金币不足，还差 2 金",
     targetRect: { x: 16, y: 200, width: 231, height: 96 },
   });
-  for (let index = 0; index < 30; index += 1) {
+  for (let index = 0; index < 20; index += 1) {
     clock += 100;
     scheduler.runOnce();
   }
-  assert.equal(failure.isDismissed(), false);
-  assert.deepEqual(app.getState().overlays, ["toast"]);
+  assert.equal(failure.isDismissed(), true);
+  assert.deepEqual(app.getState().overlays, []);
   app.dispose();
 });
 
@@ -1294,7 +1307,7 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(app.getGalleryState().confirmResult, "取消");
   assert.equal(app.getGalleryState().cancelCalls, 2);
 
-  // Disabled button shows persistent failure toast with target highlight.
+  // Disabled button shows failure toast with target highlight and auto-dismisses.
   tapLogical(fake, 283, 426);
   state = app.getGalleryState();
   assert.equal(state.lastAction, "提示：操作失败");
@@ -1304,9 +1317,9 @@ test("gallery renders components and drives preferences, modal, toast and deboun
     clock += 100;
     scheduler.runOnce();
   }
-  assert.equal(app.getGalleryState().toastVisible, true);
+  assert.equal(app.getGalleryState().toastVisible, false);
 
-  // Replacing with success toast clears the previous failure.
+  // A new success toast shows normally after the failure auto-dismissed.
   tapLogical(fake, 191, 1046);
   state = app.getGalleryState();
   assert.equal(state.toastTone, "success");

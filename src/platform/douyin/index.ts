@@ -12,9 +12,13 @@ import type {
   PlatformCapsuleRect,
   PlatformComplianceApi,
   PlatformFailure,
+  PlatformKeyboardApi,
+  PlatformKeyboardEvent,
+  PlatformKeyboardListener,
   PlatformProfileApi,
   PlatformRealNameStatus,
   PlatformResult,
+  PlatformShowKeyboardOptions,
   PlatformShowOptions,
   PlatformSubscription,
   PlatformSystemInfo,
@@ -709,6 +713,58 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
     },
   };
 
+  const keyboard: PlatformKeyboardApi = {
+    async show(
+      options: PlatformShowKeyboardOptions,
+    ): Promise<PlatformResult<void>> {
+      const record = resolveRecord();
+      const result = await invokeCallbackHost(record, "showKeyboard", {
+        defaultValue: options.defaultValue,
+        maxLength: options.maxLength,
+        multiple: options.multiple === true,
+        confirmHold: options.confirmHold === true,
+        confirmType: options.confirmType ?? "done",
+      });
+      if (!result.ok) {
+        return result;
+      }
+      return ok(undefined);
+    },
+    hide(): PlatformResult<void> {
+      return invokeHostVoid(resolveRecord(), "hideKeyboard", []);
+    },
+    onInput(
+      listener: PlatformKeyboardListener,
+    ): PlatformResult<PlatformSubscription> {
+      return subscribeKeyboard(
+        resolveRecord(),
+        "onKeyboardInput",
+        "offKeyboardInput",
+        listener,
+      );
+    },
+    onConfirm(
+      listener: PlatformKeyboardListener,
+    ): PlatformResult<PlatformSubscription> {
+      return subscribeKeyboard(
+        resolveRecord(),
+        "onKeyboardConfirm",
+        "offKeyboardConfirm",
+        listener,
+      );
+    },
+    onComplete(
+      listener: PlatformKeyboardListener,
+    ): PlatformResult<PlatformSubscription> {
+      return subscribeKeyboard(
+        resolveRecord(),
+        "onKeyboardComplete",
+        "offKeyboardComplete",
+        listener,
+      );
+    },
+  };
+
   return {
     canvas,
     input,
@@ -718,5 +774,24 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
     vibration,
     profile,
     compliance,
+    keyboard,
   };
+}
+
+function readKeyboardValue(event: unknown): string | undefined {
+  const record = asRecord(event);
+  return typeof record?.value === "string" ? record.value : undefined;
+}
+
+function subscribeKeyboard(
+  record: DouyinRecord | null,
+  onName: string,
+  offName: string,
+  listener: PlatformKeyboardListener,
+): PlatformResult<PlatformSubscription> {
+  return subscribeHost(record, onName, offName, (event) => {
+    const parsed: PlatformKeyboardEvent = {};
+    const value = readKeyboardValue(event);
+    listener(value === undefined ? parsed : Object.freeze({ value }));
+  });
 }

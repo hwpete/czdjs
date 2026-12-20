@@ -81,6 +81,7 @@ import type {
   TechReadonlyPage,
   TutorialPage,
 } from "../view/pages/index.ts";
+import { createPlatformTextInput } from "../platform/keyboard.ts";
 import { createMatchTechSession } from "./adapters.ts";
 
 export type GameTableRows = Readonly<
@@ -204,6 +205,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   }
   const dialogTheme = createTheme({});
   const tables = options.tables;
+  const requestTextInput = createPlatformTextInput(platform);
 
   const saveStore =
     options.saveStore ??
@@ -463,6 +465,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       saveStore,
       systemInfo,
       now,
+      onRequestTextInput: requestTextInput,
       onStartMatch(event) {
         openMatchFromHome(event);
       },
@@ -706,6 +709,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
           saveStore,
           tables,
           systemInfo,
+          onRequestTextInput: requestTextInput,
         });
       },
       onBack() {

@@ -89,8 +89,6 @@ export interface SettingsGroupDefinition {
   readonly note: string | null;
 }
 
-export const SETTINGS_COUNTDOWN_PENDING_NOTE =
-  "延长倒计时 +5s 规则变更待拍板（U17），当前默认关、不生效，设置页不提供开关。";
 export const SETTINGS_AUDIO_BACKGROUND_NOTE =
   "切后台自动暂停全部音频；回前台恢复背景音乐且不重播短音效；iOS 静音键策略跟随平台。";
 export const SETTINGS_PENDING_ACTION_NOTICE =
@@ -181,7 +179,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupDefinition[] =
     Object.freeze({
       id: "help",
       label: "帮助与提示",
-      note: SETTINGS_COUNTDOWN_PENDING_NOTE,
+      note: null,
       rows: Object.freeze([
         Object.freeze({
           id: "customer_service",

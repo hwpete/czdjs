@@ -10,7 +10,6 @@ import {
   DEFAULT_SETTINGS_PREFERENCES,
   SETTINGS_AGREEMENT_PENDING_NOTICE,
   SETTINGS_AUDIO_BACKGROUND_NOTE,
-  SETTINGS_COUNTDOWN_PENDING_NOTE,
   SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE,
   SETTINGS_FEEDBACK_PENDING_NOTICE,
   SETTINGS_GROUPS as SETTINGS_GROUP_DEFINITIONS,
@@ -688,166 +687,212 @@ export function drawSettings(
   context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
   context.restore();
 
-  for (const group of layout.groups) {
-    if (!group.renderVisible) continue;
-    drawText(context, group.label, group.labelX, group.labelY, {
-      size: group.labelFontSize,
-      color: token(theme, "text/secondary"),
-      weight: "bold",
-      align: "left",
-      baseline: "middle",
-    });
-  }
-
-  for (const textItem of layout.texts) {
-    if (!textItem.renderVisible) continue;
-    const color =
-      textItem.kind === "footnote"
-        ? token(theme, "text/secondary")
-        : token(theme, "text/secondary");
-    textItem.lines.forEach((line, index) => {
-      drawText(
-        context,
-        line,
-        SETTINGS_ROW_PADDING_X + 4,
-        textItem.rect.y +
-          (textItem.kind === "note" ? 12 : 10) +
-          index * textItem.lineHeight,
-        {
-          size: textItem.fontSize,
-          color,
-          align: "left",
-          baseline: "top",
-        },
-      );
-    });
-  }
-
-  for (const row of layout.rows) {
-    if (!row.renderVisible) continue;
+  const clipContext = context as {
+    rect?: (x: number, y: number, width: number, height: number) => void;
+    clip?: () => void;
+  };
+  const canClip =
+    typeof clipContext.rect === "function" &&
+    typeof clipContext.clip === "function";
+  if (canClip) {
     context.save();
-    context.fillStyle = token(theme, "bg/raised");
-    context.fillRect(row.rect.x, row.rect.y, row.rect.width, row.rect.height);
-    context.fillStyle = token(theme, "line/list");
-    context.fillRect(row.rect.x, row.rect.y + row.rect.height - 1, row.rect.width, 1);
-    context.restore();
+    context.beginPath();
+    clipContext.rect?.(
+      0,
+      layout.viewportTop,
+      LOGICAL_WIDTH,
+      layout.viewportHeight,
+    );
+    clipContext.clip?.();
+  }
+  try {
+    for (const group of layout.groups) {
+      if (!group.renderVisible) continue;
+      drawText(context, group.label, group.labelX, group.labelY, {
+        size: group.labelFontSize,
+        color: token(theme, "text/secondary"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+      });
+    }
 
-    drawText(context, row.label, row.titleX, row.titleY, {
-      size: row.titleFontSize,
-      color: row.titleColor,
-      align: "left",
-      baseline: "middle",
-    });
-
-    if (row.kind === "toggle" && row.switchTrackRect && row.switchThumbRect) {
-      const track = row.switchTrackRect;
-      const thumb = row.switchThumbRect;
-      if (row.switchStateLabel) {
+    for (const textItem of layout.texts) {
+      if (!textItem.renderVisible) continue;
+      const color =
+        textItem.kind === "footnote"
+          ? token(theme, "text/secondary")
+          : token(theme, "text/secondary");
+      textItem.lines.forEach((line, index) => {
         drawText(
           context,
-          row.switchStateLabel,
-          row.switchStateX,
-          row.switchStateY,
+          line,
+          SETTINGS_ROW_PADDING_X + 4,
+          textItem.rect.y +
+            (textItem.kind === "note" ? 12 : 10) +
+            index * textItem.lineHeight,
           {
-            size: theme.typography.caption,
-            color: row.switchOn
-              ? token(theme, "sem/success")
-              : token(theme, "text/secondary"),
-            weight: "bold",
-            align: "right",
-            baseline: "middle",
+            size: textItem.fontSize,
+            color,
+            align: "left",
+            baseline: "top",
           },
         );
-      }
-      fillRoundedRect(
-        context,
-        track.x,
-        track.y,
-        track.width,
-        track.height,
-        theme.radius.pill,
-        row.switchOn
-          ? token(theme, "action/primary")
-          : token(theme, "bg/raised2"),
-      );
-      strokeRoundedRect(
-        context,
-        track.x,
-        track.y,
-        track.width,
-        track.height,
-        theme.radius.pill,
-        token(theme, "line/strong"),
-        theme.stroke.l1,
-      );
-      fillCircle(
-        context,
-        thumb.x + thumb.width / 2,
-        thumb.y + thumb.height / 2,
-        thumb.width / 2,
-        row.switchOn
-          ? token(theme, "text/on-primary")
-          : token(theme, "bg/base"),
-      );
-    } else if (row.kind === "segmented") {
-      for (const segment of row.segments) {
-        const visual = segment.visualRect;
+      });
+    }
+
+    for (const row of layout.rows) {
+      if (!row.renderVisible) continue;
+      context.save();
+      context.fillStyle = token(theme, "bg/raised");
+      context.fillRect(row.rect.x, row.rect.y, row.rect.width, row.rect.height);
+      context.fillStyle = token(theme, "line/list");
+      context.fillRect(row.rect.x, row.rect.y + row.rect.height - 1, row.rect.width, 1);
+      context.restore();
+
+      drawText(context, row.label, row.titleX, row.titleY, {
+        size: row.titleFontSize,
+        color: row.titleColor,
+        align: "left",
+        baseline: "middle",
+      });
+
+      if (row.kind === "toggle" && row.switchTrackRect && row.switchThumbRect) {
+        const track = row.switchTrackRect;
+        const thumb = row.switchThumbRect;
+        if (row.switchStateLabel) {
+          drawText(
+            context,
+            row.switchStateLabel,
+            row.switchStateX,
+            row.switchStateY,
+            {
+              size: theme.typography.caption,
+              color: row.switchOn
+                ? token(theme, "sem/success")
+                : token(theme, "text/secondary"),
+              weight: "bold",
+              align: "right",
+              baseline: "middle",
+            },
+          );
+        }
         fillRoundedRect(
           context,
-          visual.x,
-          visual.y,
-          visual.width,
-          visual.height,
-          theme.radius.button,
-          segment.selected
+          track.x,
+          track.y,
+          track.width,
+          track.height,
+          theme.radius.pill,
+          row.switchOn
             ? token(theme, "action/primary")
             : token(theme, "bg/raised2"),
         );
         strokeRoundedRect(
           context,
-          visual.x,
-          visual.y,
-          visual.width,
-          visual.height,
-          theme.radius.button,
-          segment.selected
-            ? token(theme, "action/primary")
-            : token(theme, "line/strong"),
-          segment.selected ? theme.stroke.selected : theme.stroke.l1,
+          track.x,
+          track.y,
+          track.width,
+          track.height,
+          theme.radius.pill,
+          token(theme, "line/strong"),
+          theme.stroke.l1,
         );
+        fillCircle(
+          context,
+          thumb.x + thumb.width / 2,
+          thumb.y + thumb.height / 2,
+          thumb.width / 2,
+          row.switchOn
+            ? token(theme, "text/on-primary")
+            : token(theme, "bg/base"),
+        );
+      } else if (row.kind === "segmented") {
+        for (const segment of row.segments) {
+          const visual = segment.visualRect;
+          fillRoundedRect(
+            context,
+            visual.x,
+            visual.y,
+            visual.width,
+            visual.height,
+            theme.radius.button,
+            segment.selected
+              ? token(theme, "action/primary")
+              : token(theme, "bg/raised2"),
+          );
+          strokeRoundedRect(
+            context,
+            visual.x,
+            visual.y,
+            visual.width,
+            visual.height,
+            theme.radius.button,
+            segment.selected
+              ? token(theme, "action/primary")
+              : token(theme, "line/strong"),
+            segment.selected ? theme.stroke.selected : theme.stroke.l1,
+          );
+          drawText(
+            context,
+            segment.label,
+            visual.x + visual.width / 2,
+            visual.y + visual.height / 2,
+            {
+              size: theme.typography.caption,
+              color: segment.selected
+                ? token(theme, "text/on-primary")
+                : token(theme, "text/primary"),
+              weight: segment.selected ? "bold" : "normal",
+              align: "center",
+              baseline: "middle",
+            },
+          );
+        }
+      } else if (row.trailingText) {
         drawText(
           context,
-          segment.label,
-          visual.x + visual.width / 2,
-          visual.y + visual.height / 2,
+          row.trailingText,
+          row.trailingX,
+          row.trailingY,
           {
-            size: theme.typography.caption,
-            color: segment.selected
-              ? token(theme, "text/on-primary")
-              : token(theme, "text/primary"),
-            weight: segment.selected ? "bold" : "normal",
-            align: "center",
+            size: row.trailingFontSize,
+            color:
+              row.kind === "action"
+                ? token(theme, "text/secondary")
+                : token(theme, "text/secondary"),
+            weight: row.kind === "action" ? "bold" : "normal",
+            align: "right",
             baseline: "middle",
           },
         );
       }
-    } else if (row.trailingText) {
-      drawText(
+    }
+
+    if (layout.scrollbar) {
+      const { trackRect, thumbRect } = layout.scrollbar;
+      fillRoundedRect(
         context,
-        row.trailingText,
-        row.trailingX,
-        row.trailingY,
-        {
-          size: row.trailingFontSize,
-          color:
-            row.kind === "action"
-              ? token(theme, "text/secondary")
-              : token(theme, "text/secondary"),
-          weight: row.kind === "action" ? "bold" : "normal",
-          align: "right",
-          baseline: "middle",
-        },
+        trackRect.x,
+        trackRect.y,
+        trackRect.width,
+        trackRect.height,
+        theme.radius.pill,
+        token(theme, "bg/raised2"),
       );
+      fillRoundedRect(
+        context,
+        thumbRect.x,
+        thumbRect.y,
+        thumbRect.width,
+        thumbRect.height,
+        theme.radius.pill,
+        token(theme, "line/strong"),
+      );
+    }
+  } finally {
+    if (canClip) {
+      context.restore();
     }
   }
 
@@ -869,28 +914,6 @@ export function drawSettings(
     hasBack: true,
     title: SETTINGS_TITLE,
   });
-
-  if (layout.scrollbar) {
-    const { trackRect, thumbRect } = layout.scrollbar;
-    fillRoundedRect(
-      context,
-      trackRect.x,
-      trackRect.y,
-      trackRect.width,
-      trackRect.height,
-      theme.radius.pill,
-      token(theme, "bg/raised2"),
-    );
-    fillRoundedRect(
-      context,
-      thumbRect.x,
-      thumbRect.y,
-      thumbRect.width,
-      thumbRect.height,
-      theme.radius.pill,
-      token(theme, "line/strong"),
-    );
-  }
 
   if (layout.restoreConfirm) {
     drawConfirmDialog(context, theme, layout.restoreConfirm);
@@ -1540,7 +1563,7 @@ export function openSettingsPage(
         id: "b05-settings-toast",
         tone: notice.tone,
         message: notice.message,
-        durationMs: notice.tone === "success" ? 1500 : 0,
+        durationMs: 1500,
       });
     },
     onBackRequested(source, state) {

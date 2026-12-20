@@ -11,9 +11,13 @@ import type {
   PlatformCanvas2DContext,
   PlatformComplianceApi,
   PlatformFailureCode,
+  PlatformKeyboardApi,
+  PlatformKeyboardEvent,
+  PlatformKeyboardListener,
   PlatformProfileApi,
   PlatformRealNameStatus,
   PlatformResult,
+  PlatformShowKeyboardOptions,
   PlatformShowOptions,
   PlatformSubscription,
   PlatformSystemInfo,
@@ -43,16 +47,27 @@ export type LocalPlatformMethod =
   | "vibration.vibrateLong"
   | "profile.getUserProfile"
   | "compliance.getRealNameStatus"
-  | "compliance.requestRealNameAuth";
+  | "compliance.requestRealNameAuth"
+  | "keyboard.showKeyboard"
+  | "keyboard.hideKeyboard"
+  | "keyboard.onInput"
+  | "keyboard.onConfirm"
+  | "keyboard.onComplete";
 
 export interface LocalCall {
   readonly method: LocalPlatformMethod;
   readonly args: readonly unknown[];
 }
 
+export interface LocalKeyboardStub {
+  show?(options: PlatformShowKeyboardOptions): PlatformResult<void> | void;
+  hide?(): void;
+}
+
 export interface LocalPlatformOptions {
   readonly systemInfo?: PlatformSystemInfo;
   readonly initialStorage?: Readonly<Record<string, string>>;
+  readonly keyboard?: LocalKeyboardStub;
 }
 
 export interface LocalPlatform extends Platform {
@@ -72,6 +87,9 @@ export interface LocalPlatform extends Platform {
   emitHide(): void;
   emitBack(): void;
   emitAudioError(error: PlatformAudioError): void;
+  emitKeyboardInput(value: string): void;
+  emitKeyboardConfirm(value: string): void;
+  emitKeyboardComplete(value: string): void;
 }
 
 const DEFAULT_USER_PROFILE: PlatformUserProfile = Object.freeze({
@@ -118,6 +136,8 @@ function createStubContext(): PlatformCanvas2DContext {
     fillRect() {},
     strokeRect() {},
     beginPath() {},
+    rect() {},
+    clip() {},
     arc() {},
     fill() {},
     stroke() {},
@@ -156,6 +176,9 @@ export function createLocalPlatform(
   const audioErrorListeners = new Set<
     (error: PlatformAudioError) => void
   >();
+  const keyboardInputListeners = new Set<PlatformKeyboardListener>();
+  const keyboardConfirmListeners = new Set<PlatformKeyboardListener>();
+  const keyboardCompleteListeners = new Set<PlatformKeyboardListener>();
   const systemInfo = options.systemInfo ?? DEFAULT_SYSTEM_INFO;
 
   const consume = <T>(
@@ -350,6 +373,84 @@ export function createLocalPlatform(
         );
       },
     } satisfies PlatformComplianceApi,
+    keyboard: {
+      show(
+        keyboardOptions: PlatformShowKeyboardOptions,
+      ): Promise<PlatformResult<void>> {
+        const result = consume(
+          "keyboard.showKeyboard",
+          [keyboardOptions],
+          () => {
+            try {
+              const injected = options.keyboard?.show?.(keyboardOptions);
+              if (
+                injected &&
+                typeof injected === "object" &&
+                "ok" in injected
+              ) {
+                return injected as PlatformResult<void>;
+              }
+              return ok(undefined);
+            } catch (error) {
+              return fail(
+                "failed",
+                error instanceof Error ? error.message : String(error),
+              );
+            }
+          },
+        );
+        return Promise.resolve(result);
+      },
+      hide(): PlatformResult<void> {
+        return consume("keyboard.hideKeyboard", [], () => {
+          try {
+            options.keyboard?.hide?.();
+          } catch (error) {
+            return fail(
+              "failed",
+              error instanceof Error ? error.message : String(error),
+            );
+          }
+          return ok(undefined);
+        });
+      },
+      onInput(
+        listener: PlatformKeyboardListener,
+      ): PlatformResult<PlatformSubscription> {
+        return consume("keyboard.onInput", [], () => {
+          keyboardInputListeners.add(listener);
+          return ok(
+            makeSubscription(() => {
+              keyboardInputListeners.delete(listener);
+            }),
+          );
+        });
+      },
+      onConfirm(
+        listener: PlatformKeyboardListener,
+      ): PlatformResult<PlatformSubscription> {
+        return consume("keyboard.onConfirm", [], () => {
+          keyboardConfirmListeners.add(listener);
+          return ok(
+            makeSubscription(() => {
+              keyboardConfirmListeners.delete(listener);
+            }),
+          );
+        });
+      },
+      onComplete(
+        listener: PlatformKeyboardListener,
+      ): PlatformResult<PlatformSubscription> {
+        return consume("keyboard.onComplete", [], () => {
+          keyboardCompleteListeners.add(listener);
+          return ok(
+            makeSubscription(() => {
+              keyboardCompleteListeners.delete(listener);
+            }),
+          );
+        });
+      },
+    } satisfies PlatformKeyboardApi,
     enqueue(method, ...results) {
       const queue = queues.get(method) ?? [];
       queue.push(...results);
@@ -386,6 +487,24 @@ export function createLocalPlatform(
     emitAudioError(error) {
       for (const listener of [...audioErrorListeners]) {
         listener(error);
+      }
+    },
+    emitKeyboardInput(value: string) {
+      const event: PlatformKeyboardEvent = Object.freeze({ value });
+      for (const listener of [...keyboardInputListeners]) {
+        listener(event);
+      }
+    },
+    emitKeyboardConfirm(value: string) {
+      const event: PlatformKeyboardEvent = Object.freeze({ value });
+      for (const listener of [...keyboardConfirmListeners]) {
+        listener(event);
+      }
+    },
+    emitKeyboardComplete(value: string) {
+      const event: PlatformKeyboardEvent = Object.freeze({ value });
+      for (const listener of [...keyboardCompleteListeners]) {
+        listener(event);
       }
     },
   };

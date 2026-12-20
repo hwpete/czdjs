@@ -7,7 +7,6 @@ import {
   DEFAULT_SETTINGS_PREFERENCES,
   SETTINGS_AGREEMENT_PENDING_NOTICE,
   SETTINGS_AUDIO_BACKGROUND_NOTE,
-  SETTINGS_COUNTDOWN_PENDING_NOTE,
   SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE,
   SETTINGS_FEEDBACK_PENDING_NOTICE,
   SETTINGS_GROUPS,
@@ -178,6 +177,8 @@ function createRecordingContext() {
     save: make("save"),
     restore: make("restore"),
     fillRect: make("fillRect"),
+    rect: make("rect"),
+    clip: make("clip"),
     strokeRect: make("strokeRect"),
     beginPath: make("beginPath"),
     arc: make("arc"),
@@ -274,9 +275,17 @@ test("B-05 settings definitions cover SCR-10 groups, state rows and U17 is not a
   assert.equal(getSettingsRowDefinition("motion").kind, "segmented");
   assert.equal(getSettingsRowDefinition("customer_service").kind, "action");
   assert.equal(getSettingsRowDefinition("version").kind, "info");
-  assert.match(SETTINGS_COUNTDOWN_PENDING_NOTE, /延长倒计时 \+5s/);
-  assert.match(SETTINGS_COUNTDOWN_PENDING_NOTE, /U17/);
-  assert.match(SETTINGS_COUNTDOWN_PENDING_NOTE, /不提供开关/);
+  const helpGroup = SETTINGS_GROUPS.find((group) => group.id === "help");
+  assert.ok(helpGroup);
+  assert.equal(helpGroup.note, null);
+  assert.equal(
+    SETTINGS_GROUPS.some((group) =>
+      /延长倒计时|延迟倒计时/.test(
+        [group.label, group.note ?? "", ...group.rows.map((row) => row.label)].join(""),
+      ),
+    ),
+    false,
+  );
   assert.match(SETTINGS_AUDIO_BACKGROUND_NOTE, /切后台自动暂停全部音频/);
   assert.match(SETTINGS_AUDIO_BACKGROUND_NOTE, /不重播短音效/);
   assert.match(SETTINGS_AUDIO_BACKGROUND_NOTE, /iOS 静音键/);
@@ -961,12 +970,80 @@ test("settings page scrolls by drag, clamps offset, suppresses tap after drag an
     assert.ok(texts.has(required), `missing text: ${required}`);
   }
   const joined = [...texts].join("\n");
-  assert.ok(joined.includes(SETTINGS_COUNTDOWN_PENDING_NOTE.split("（")[0]));
-  assert.ok(joined.includes("不提供开关"));
+  assert.equal(/延长倒计时|延迟倒计时|\+5s/.test(joined), false);
   assert.ok(joined.includes("切后台自动暂停全部音频"));
   assert.equal(/功能暂未实现|敬请期待/.test(joined), false);
   assert.equal(/tt\.|wx\./.test(joined), false);
-  assert.equal(texts.has("延长倒计时 +5s"), false, "note is rendered as wrapped prose, not a control label");
+});
+
+test("SCR-10 scrolling keeps viewport/background stable and clips content to the viewport", () => {
+  const fake = createLocalPlatform();
+  const scheduler = createManualScheduler();
+  let clock = 0;
+  const root = { id: "root", render() {} };
+  const app = createApp({ platform: fake, root, scheduler, now: () => clock });
+  assert.equal(app.boot().ok, true);
+  scheduler.runOnce();
+  const page = openSettingsPage(app, {});
+  scheduler.runOnce();
+  const viewportBefore = JSON.stringify(app.getState().viewport);
+  const canvasCallsBefore = fake.calls.filter(
+    (call) => call.method === "canvas.createCanvas",
+  ).length;
+  const base = layoutFor(page);
+
+  const startY = base.viewportTop + 400;
+  page.onInput(dragInput("start", 375, startY));
+  page.onInput(dragInput("move", 375, startY - 120));
+  page.onInput(dragInput("move", 375, startY - 300));
+  page.onInput(dragInput("end", 375, startY - 300));
+  clock += 100;
+  scheduler.runOnce();
+  page.onInput(dragInput("start", 375, startY - 300));
+  page.onInput(dragInput("move", 375, startY - 200));
+  page.onInput(dragInput("end", 375, startY - 200));
+  clock += 100;
+  scheduler.runOnce();
+
+  assert.equal(JSON.stringify(app.getState().viewport), viewportBefore);
+  assert.equal(
+    fake.calls.filter((call) => call.method === "canvas.createCanvas").length,
+    canvasCallsBefore,
+  );
+  assert.equal(app.getState().errorActive, false);
+
+  const layoutStart = layoutFor(page, { scrollOffset: 0 });
+  const layoutEnd = layoutFor(page, { scrollOffset: layoutStart.maxScroll });
+  for (const key of ["viewportTop", "viewportBottom", "viewportHeight", "contentHeight", "maxScroll"]) {
+    assert.equal(layoutStart[key], layoutEnd[key], key);
+  }
+  assert.deepEqual(layoutStart.titleBar, layoutEnd.titleBar);
+
+  const { context, ops } = createRecordingContext();
+  drawSettings(context, page.getTheme(), layoutStart);
+  assert.ok(
+    ops.some(
+      (entry) =>
+        entry.op === "rect" &&
+        entry.args[0] === 0 &&
+        entry.args[1] === layoutStart.viewportTop &&
+        entry.args[2] === LOGICAL_WIDTH &&
+        entry.args[3] === layoutStart.viewportHeight,
+    ),
+    "settings content is clipped to the fixed viewport",
+  );
+  assert.ok(ops.some((entry) => entry.op === "clip"));
+  const bgFill = ops.find(
+    (entry) =>
+      entry.op === "fillRect" &&
+      entry.args[0] === 0 &&
+      entry.args[1] === 0 &&
+      entry.args[2] === LOGICAL_WIDTH &&
+      entry.args[3] === LOGICAL_HEIGHT,
+  );
+  assert.ok(bgFill);
+  assert.equal(bgFill.fillStyle, page.getTheme().colors["bg/base"]);
+  app.dispose();
 });
 
 test("openSettingsPage integrates with AppShell, toast notices and back/title closures", () => {
@@ -997,9 +1074,12 @@ test("openSettingsPage integrates with AppShell, toast notices and back/title cl
   scheduler.runOnce();
   assert.deepEqual(app.getState().overlays, ["b05-settings-toast"]);
   assert.equal(app.getState().errorActive, false);
-  // Dismiss toast by closing overlay.
-  app.closeOverlay();
-  scheduler.runOnce();
+  // Non-essential notice toast auto-dismisses without a manual tap.
+  for (let index = 0; index < 16; index += 1) {
+    clock += 100;
+    scheduler.runOnce();
+  }
+  assert.deepEqual(app.getState().overlays, []);
 
   // Title bar back closes settings.
   const titleLayout = layoutFor(page);

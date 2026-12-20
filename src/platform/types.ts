@@ -98,6 +98,8 @@ export interface PlatformCanvas2DContext {
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
   beginPath(): void;
+  rect?(x: number, y: number, width: number, height: number): void;
+  clip?(): void;
   arc(
     x: number,
     y: number,
@@ -216,6 +218,32 @@ export interface PlatformVibrationApi {
   vibrateLong(): PlatformResult<void>;
 }
 
+export interface PlatformShowKeyboardOptions {
+  readonly defaultValue: string;
+  readonly maxLength: number;
+  readonly multiple?: boolean;
+  readonly confirmHold?: boolean;
+  readonly confirmType?: "done" | "next" | "search" | "go" | "send";
+}
+
+export interface PlatformKeyboardEvent {
+  readonly value?: string;
+}
+
+export type PlatformKeyboardListener = (event: PlatformKeyboardEvent) => void;
+
+export interface PlatformKeyboardApi {
+  show(options: PlatformShowKeyboardOptions): Promise<PlatformResult<void>>;
+  hide(): PlatformResult<void>;
+  onInput(listener: PlatformKeyboardListener): PlatformResult<PlatformSubscription>;
+  onConfirm(
+    listener: PlatformKeyboardListener,
+  ): PlatformResult<PlatformSubscription>;
+  onComplete(
+    listener: PlatformKeyboardListener,
+  ): PlatformResult<PlatformSubscription>;
+}
+
 export interface Platform {
   readonly canvas: PlatformCanvasApi;
   readonly input: PlatformInputApi;
@@ -225,4 +253,5 @@ export interface Platform {
   readonly vibration: PlatformVibrationApi;
   readonly profile: PlatformProfileApi;
   readonly compliance: PlatformComplianceApi;
+  readonly keyboard: PlatformKeyboardApi;
 }

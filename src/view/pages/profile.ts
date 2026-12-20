@@ -56,6 +56,7 @@ export const PROFILE_RENAME_CANCEL_LABEL = "取消";
 export const PROFILE_RENAME_PLACEHOLDER = "2–12 位中文、字母或数字";
 export const PROFILE_RENAME_HINT =
   "仅写入本地存档；失败保留原名、不扣资源。";
+export const PROFILE_KEYBOARD_UNAVAILABLE = "系统键盘不可用，请稍后重试";
 export const PROFILE_AVATAR_SIZE = 76;
 export const PROFILE_CLOSE_ICON_HIT = 88;
 export const PROFILE_CLOSE_ICON_VISUAL = 48;
@@ -249,14 +250,7 @@ export function computeProfileLayout(
   const noticeFontSize = theme.typography.caption;
   const noticeLineHeight = Math.round(noticeFontSize * theme.lineHeight);
 
-  const labelSamples = [
-    "昵称",
-    "战绩",
-    "段位",
-    "解锁进度",
-    "玩家 ID",
-    "存档版本",
-  ];
+  const labelSamples = ["昵称", "战绩", "段位", "解锁进度", "玩家 ID"];
   let labelWidth = 0;
   for (const sample of labelSamples) {
     labelWidth = Math.max(
@@ -330,14 +324,6 @@ export function computeProfileLayout(
       fontSize: microFontSize,
       lineHeight: microLineHeight,
       maxLines: 2,
-    },
-    {
-      id: "save-version",
-      label: "存档版本",
-      value: view.saveVersionText,
-      fontSize: valueFontSize,
-      lineHeight: valueLineHeight,
-      maxLines: 1,
     },
   ];
 
@@ -1136,6 +1122,7 @@ export interface ProfilePageOptions {
   readonly onRequestTextInput?: (
     current: string,
     maxLength: number,
+    onChange?: (value: string) => void,
   ) => Promise<string | null> | string | null;
   readonly onOpenAgreement?: (kind: "agreement" | "privacy") => void;
   readonly onNotice?: (notice: ProfileNotice) => void;
@@ -1193,6 +1180,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
   let lastNotice: ProfileNotice | null = null;
   let entered = false;
   let safeArea: SafeAreaInsets = DEFAULT_SAFE_AREA;
+  let inputRequestToken = 0;
+  let inputRequestActive = false;
 
   const setRenameState = (next: ProfileRenameState): void => {
     if (renameState === next) return;
@@ -1310,12 +1299,54 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     return source !== "system";
   };
 
+  const requestKeyboardInput = (): void => {
+    if (!renameOpen || inputRequestActive) return;
+    const handler = options.onRequestTextInput;
+    if (!handler) return;
+    inputRequestActive = true;
+    const token = ++inputRequestToken;
+    const isCurrent = (): boolean => renameOpen && token === inputRequestToken;
+    const applyValue = (value: unknown): void => {
+      if (!isCurrent() || typeof value !== "string") return;
+      setRenameDraft(value);
+    };
+    const handleFailure = (): void => {
+      if (token === inputRequestToken) inputRequestActive = false;
+      if (!isCurrent()) return;
+      renameError = PROFILE_KEYBOARD_UNAVAILABLE;
+      setRenameState("failure");
+      notify("info", PROFILE_KEYBOARD_UNAVAILABLE);
+    };
+    try {
+      const result = handler(renameDraft, PROFILE_NICKNAME_MAX, (value) => {
+        applyValue(value);
+      });
+      if (typeof result === "string") {
+        inputRequestActive = false;
+        applyValue(result);
+      } else if (result && typeof result.then === "function") {
+        result.then(
+          (value) => {
+            if (token === inputRequestToken) inputRequestActive = false;
+            if (typeof value === "string") applyValue(value);
+          },
+          () => handleFailure(),
+        );
+      } else {
+        inputRequestActive = false;
+      }
+    } catch {
+      handleFailure();
+    }
+  };
+
   const openRename = (): boolean => {
     if (renameOpen) return false;
     renameOpen = true;
     renameDraft = currentView().nickname;
     renameError = null;
     setRenameState("editing");
+    requestKeyboardInput();
     return true;
   };
 
@@ -1329,6 +1360,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
 
   const cancelRename = (): boolean => {
     if (!renameOpen) return false;
+    inputRequestToken += 1;
+    inputRequestActive = false;
     renameOpen = false;
     renameDraft = "";
     renameError = null;
@@ -1349,6 +1382,15 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       beforeWrite: options.beforeRenameWrite,
     });
     if (!result.ok) {
+      if (result.reason === "duplicate") {
+        inputRequestToken += 1;
+        inputRequestActive = false;
+        renameOpen = false;
+        renameDraft = "";
+        renameError = null;
+        setRenameState("idle");
+        return true;
+      }
       renameError = result.message;
       setRenameState("failure");
       notify("failure", `改名失败：${result.message}`);
@@ -1359,6 +1401,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       if (state) applyStoreState(state);
     }
     nicknameOverride = result.nickname;
+    inputRequestToken += 1;
+    inputRequestActive = false;
     renameOpen = false;
     renameDraft = "";
     renameError = null;
@@ -1385,31 +1429,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       return true;
     }
     if (hit === "draft") {
-      const handler = options.onRequestTextInput;
-      if (!handler) return true;
-      try {
-        const result = handler(renameDraft, PROFILE_NICKNAME_MAX);
-        if (typeof result === "string") {
-          setRenameDraft(result);
-        } else if (result && typeof result.then === "function") {
-          result.then(
-            (value) => {
-              if (renameOpen && typeof value === "string") {
-                setRenameDraft(value);
-              }
-            },
-            () => {
-              renameError = "改名输入不可用，已保留原名";
-              setRenameState("failure");
-              notify("failure", `改名失败：${renameError}`);
-            },
-          );
-        }
-      } catch {
-        renameError = "改名输入不可用，已保留原名";
-        setRenameState("failure");
-        notify("failure", `改名失败：${renameError}`);
-      }
+      requestKeyboardInput();
       return true;
     }
     return true;

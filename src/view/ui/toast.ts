@@ -69,11 +69,8 @@ function toneColor(theme: UiTheme, tone: ToastTone): string {
   }
 }
 
-function defaultDuration(tone: ToastTone): number {
-  if (tone === "success" || tone === "info") {
-    return TOAST_DEFAULT_DURATION_MS;
-  }
-  return TOAST_PERSIST_DURATION_MS;
+function defaultDuration(_tone: ToastTone): number {
+  return TOAST_DEFAULT_DURATION_MS;
 }
 
 export function computeToastLayout(

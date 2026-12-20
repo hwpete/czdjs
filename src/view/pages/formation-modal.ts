@@ -76,10 +76,6 @@ export interface FormationModalLayout {
   readonly legendY: number;
   readonly legendFontSize: number;
   readonly legend: readonly string[];
-  readonly noteTop: number;
-  readonly noteFontSize: number;
-  readonly noteLineHeight: number;
-  readonly noteLines: readonly string[];
   readonly bonusText: string;
   readonly joinRadius: number;
 }
@@ -121,17 +117,12 @@ export function computeFormationModalLayout(
   const bonusLines = wrapTextLines(bonusText, bonusFontSize, innerWidth, 3);
   const legendFontSize = 22;
   const legendLineHeight = Math.round(legendFontSize * theme.lineHeight);
-  const legend = [`武将格（居中高亮）`, `兵种格`];
-  const noteFontSize = 22;
-  const noteLineHeight = Math.round(noteFontSize * theme.lineHeight);
-  const noteText = `槽位按 v2.0 §6.1 axial 偏移；敌方镜像 (dq,dr)→(−dq,−dr)；半径 ${view.joinRadius} hex`;
-  const noteLines = wrapTextLines(noteText, noteFontSize, innerWidth, 2);
+  const legend = [`武将格`, `兵种格`];
 
   const titleRowHeight = MODAL_TITLE_ROW_HEIGHT;
   const gapAfterTitle = 8;
   const gapAfterHex = 20;
   const gapAfterBonus = 14;
-  const gapAfterLegend = 10;
   const cardHeight =
     MODAL_PADDING +
     titleRowHeight +
@@ -141,8 +132,6 @@ export function computeFormationModalLayout(
     bonusLines.length * bonusLineHeight +
     gapAfterBonus +
     legendLineHeight +
-    gapAfterLegend +
-    noteLines.length * noteLineHeight +
     MODAL_PADDING;
   const cardX = (LOGICAL_WIDTH - width) / 2;
   const cardY = Math.max(48, Math.round((LOGICAL_HEIGHT - cardHeight) / 2));
@@ -207,7 +196,6 @@ export function computeFormationModalLayout(
   );
   const bonusTop = hexTop + hexContentHeight + gapAfterHex;
   const legendY = bonusTop + bonusLines.length * bonusLineHeight + gapAfterBonus;
-  const noteTop = legendY + legendLineHeight + gapAfterLegend;
 
   return Object.freeze({
     formationId: view.id,
@@ -235,10 +223,6 @@ export function computeFormationModalLayout(
     legendY,
     legendFontSize,
     legend: Object.freeze(legend),
-    noteTop,
-    noteFontSize,
-    noteLineHeight,
-    noteLines: Object.freeze(noteLines),
     bonusText,
     joinRadius: view.joinRadius,
   });
@@ -488,20 +472,6 @@ export function drawFormationModal(
       legendItemGap;
   }
 
-  for (let index = 0; index < layout.noteLines.length; index += 1) {
-    drawText(
-      context,
-      layout.noteLines[index],
-      card.x + card.width / 2,
-      layout.noteTop + index * layout.noteLineHeight,
-      {
-        size: layout.noteFontSize,
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "top",
-      },
-    );
-  }
 }
 
 export type FormationModalHit = "close" | "dismiss" | "inside";

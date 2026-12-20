@@ -678,7 +678,7 @@ test("B-04 SCR-02 renders required labels and no forbidden placeholder or food/l
   }
 });
 
-test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close and mirror note", () => {
+test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close and clean legend", () => {
   const theme = createTheme();
   const expected = [
     ["form_qinglong", "青龙偃月阵", "OVL07-F01", 4, "前排生命上限 +15%；后排弓兵攻击 +15%"],
@@ -696,8 +696,8 @@ test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close a
     assert.equal(layout.closeHitRect.width, FORMATION_CLOSE_HIT);
     assert.equal(layout.closeHitRect.height, FORMATION_CLOSE_HIT);
     assert.equal(layout.bonusLines.join(""), `加成：${bonus}`);
-    assert.match(layout.noteLines.join(""), /敌方镜像 \(dq,dr\)→\(−dq,−dr\)/);
-    assert.match(layout.noteLines.join(""), /半径 3 hex/);
+    assert.deepEqual([...layout.legend], ["武将格", "兵种格"]);
+    assert.equal(layout.noteLines, undefined);
     assert.equal(layout.cells[0].isGeneral, true);
     assert.equal(layout.cells[0].centerX, layout.cells[0].centerX);
     assert.ok(layout.cardRect.y >= 0);
@@ -715,8 +715,10 @@ test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close a
     for (const line of layout.bonusLines) {
       assert.ok(texts.includes(line));
     }
+    assert.ok(texts.includes("武将格"));
+    assert.ok(texts.includes("兵种格"));
     const joined = texts.join("\n");
-    for (const forbidden of ["示意", "XXX", "数值待定"]) {
+    for (const forbidden of ["示意", "XXX", "数值待定", "槽位按", "居中高亮", "dq", "hex"]) {
       assert.equal(joined.includes(forbidden), false, forbidden);
     }
     assert.equal(

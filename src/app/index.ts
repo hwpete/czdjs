@@ -232,27 +232,45 @@ export function createApp(options: AppShellOptions): AppShell {
       logicalHeight: LOGICAL_HEIGHT,
       now: at,
     });
-    if (errorActive) {
-      drawErrorFallback(context, boundary.getLastError());
-      return;
+    const clip = context as {
+      rect?: (x: number, y: number, width: number, height: number) => void;
+      clip?: () => void;
+    };
+    const canClip =
+      typeof clip.rect === "function" && typeof clip.clip === "function";
+    if (canClip) {
+      context.save();
+      context.beginPath();
+      clip.rect?.(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      clip.clip?.();
     }
-    const page = stack.current();
-    if (page) {
-      const result = boundary.guard("page.render", () => page.render(frame));
-      if (!result.ok) {
-        errorActive = true;
-        drawErrorFallback(context, result.error);
+    try {
+      if (errorActive) {
+        drawErrorFallback(context, boundary.getLastError());
         return;
       }
-    }
-    for (const overlay of overlays.all()) {
-      const result = boundary.guard("overlay.render", () =>
-        overlay.render(frame),
-      );
-      if (!result.ok) {
-        errorActive = true;
-        drawErrorFallback(context, result.error);
-        return;
+      const page = stack.current();
+      if (page) {
+        const result = boundary.guard("page.render", () => page.render(frame));
+        if (!result.ok) {
+          errorActive = true;
+          drawErrorFallback(context, result.error);
+          return;
+        }
+      }
+      for (const overlay of overlays.all()) {
+        const result = boundary.guard("overlay.render", () =>
+          overlay.render(frame),
+        );
+        if (!result.ok) {
+          errorActive = true;
+          drawErrorFallback(context, result.error);
+          return;
+        }
+      }
+    } finally {
+      if (canClip) {
+        context.restore();
       }
     }
   };

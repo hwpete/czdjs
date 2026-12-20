@@ -88,7 +88,21 @@ export interface DouyinRuntime {
   onKeyDown?(listener: DouyinKeyHandler): void;
   exitMiniProgram?(): void;
   offKeyDown?(listener?: DouyinKeyHandler): void;
+  showKeyboard?(options: DouyinCallbackOptions & Record<string, unknown>): void;
+  hideKeyboard?(options?: DouyinCallbackOptions): void;
+  onKeyboardInput?(listener: DouyinKeyboardHandler): void;
+  offKeyboardInput?(listener?: DouyinKeyboardHandler): void;
+  onKeyboardConfirm?(listener: DouyinKeyboardHandler): void;
+  offKeyboardConfirm?(listener?: DouyinKeyboardHandler): void;
+  onKeyboardComplete?(listener: DouyinKeyboardHandler): void;
+  offKeyboardComplete?(listener?: DouyinKeyboardHandler): void;
 }
+
+export interface DouyinKeyboardEventLike {
+  readonly value?: string;
+}
+
+export type DouyinKeyboardHandler = (event: DouyinKeyboardEventLike) => void;
 
 export type DouyinRecord = Record<string, unknown>;
 

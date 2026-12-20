@@ -1746,6 +1746,11 @@ export interface HomePageOptions {
   readonly onExitConfirmed?: (event: HomeExitEvent) => void;
   readonly onNavigate?: (target: HomeNavTarget) => void;
   readonly onNotice?: (notice: HomeNotice) => void;
+  readonly onRequestTextInput?: (
+    current: string,
+    maxLength: number,
+    onChange?: (value: string) => void,
+  ) => Promise<string | null> | string | null;
   readonly onPreferencesChange?: (
     preferences: SettingsPreferences,
     theme: UiTheme,
@@ -1991,6 +1996,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
       systemInfo: options.systemInfo,
       identity: options.identity,
       sensitiveWords: options.sensitiveWords,
+      onRequestTextInput: options.onRequestTextInput,
       onBack() {
         refreshSave();
       },
@@ -2297,6 +2303,12 @@ export function createHomePage(options: HomePageOptions): HomePage {
         if (notice) {
           recordNotice(null);
           lastAction = "notice-dismiss";
+          syncState();
+          return true;
+        }
+        if (railExpanded) {
+          railExpanded = false;
+          lastAction = "rail-collapse";
           syncState();
           return true;
         }

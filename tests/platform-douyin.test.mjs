@@ -373,3 +373,87 @@ test("partial touch registration rolls back already registered listeners", () =>
   assert.equal(result.code, "unavailable");
   assert.equal(removed, 3);
 });
+
+test("Douyin keyboard adapter maps showKeyboard, hideKeyboard and keyboard event subscriptions", async () => {
+  const listeners = {
+    onKeyboardInput: [],
+    offKeyboardInput: [],
+    onKeyboardConfirm: [],
+    offKeyboardConfirm: [],
+    onKeyboardComplete: [],
+    offKeyboardComplete: [],
+  };
+  const calls = [];
+  const host = {
+    showKeyboard(options) {
+      calls.push({ name: "show", options });
+      options.success?.({});
+    },
+    hideKeyboard(options) {
+      calls.push({ name: "hide", options });
+      options?.success?.({});
+    },
+    onKeyboardInput(listener) {
+      listeners.onKeyboardInput.push(listener);
+    },
+    offKeyboardInput(listener) {
+      listeners.offKeyboardInput.push(listener);
+    },
+    onKeyboardConfirm(listener) {
+      listeners.onKeyboardConfirm.push(listener);
+    },
+    offKeyboardConfirm(listener) {
+      listeners.offKeyboardConfirm.push(listener);
+    },
+    onKeyboardComplete(listener) {
+      listeners.onKeyboardComplete.push(listener);
+    },
+    offKeyboardComplete(listener) {
+      listeners.offKeyboardComplete.push(listener);
+    },
+  };
+  const platform = createDouyinPlatform(host);
+  const events = [];
+  const inputSub = platform.keyboard.onInput((event) => events.push(["input", event.value]));
+  const confirmSub = platform.keyboard.onConfirm((event) => events.push(["confirm", event.value]));
+  const completeSub = platform.keyboard.onComplete((event) => events.push(["complete", event.value]));
+  assert.equal(inputSub.ok, true);
+  assert.equal(confirmSub.ok, true);
+  assert.equal(completeSub.ok, true);
+  const shown = await platform.keyboard.show({
+    defaultValue: "主公1234",
+    maxLength: 12,
+    confirmType: "done",
+  });
+  assert.equal(shown.ok, true);
+  assert.deepEqual(calls[0].options, {
+    defaultValue: "主公1234",
+    maxLength: 12,
+    multiple: false,
+    confirmHold: false,
+    confirmType: "done",
+    success: calls[0].options.success,
+    fail: calls[0].options.fail,
+  });
+  for (const listener of listeners.onKeyboardInput) listener({ value: "新名" });
+  for (const listener of listeners.onKeyboardConfirm) listener({ value: "新名" });
+  for (const listener of listeners.onKeyboardComplete) listener({ value: "新名" });
+  assert.deepEqual(events, [
+    ["input", "新名"],
+    ["confirm", "新名"],
+    ["complete", "新名"],
+  ]);
+  assert.equal(platform.keyboard.hide().ok, true);
+  assert.equal(calls[1].name, "hide");
+  inputSub.value.dispose();
+  confirmSub.value.dispose();
+  completeSub.value.dispose();
+  assert.equal(listeners.offKeyboardInput.length, 1);
+  assert.equal(listeners.offKeyboardConfirm.length, 1);
+  assert.equal(listeners.offKeyboardComplete.length, 1);
+
+  const missing = createDouyinPlatform({});
+  assert.equal((await missing.keyboard.show({ defaultValue: "", maxLength: 12 })).code, "unavailable");
+  assert.equal(missing.keyboard.hide().code, "unavailable");
+  assert.equal(missing.keyboard.onInput(() => {}).code, "unavailable");
+});
