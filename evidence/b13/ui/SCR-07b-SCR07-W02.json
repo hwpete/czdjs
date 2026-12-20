@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "caseId": "—",
+  "screenId": "SCR-07",
+  "stateId": "SCR07-W02",
+  "title": "SCR-07b-SCR07-W02",
+  "expected": "公开结果（SCR07-W02）：同一容器位置展示「本轮结果」，分己方/对手列出新兵入场/召出武将/科技选择（仅公开结果，不含私有兵营与操作过程）；底部 88px 含 88 热区「跳过展示」+「展示结束自动进入战斗」；约 2s 后进入战斗。",
+  "actual": "本地 Canvas→SVG 渲染（750×1334，安全区 44/34）；状态 SCR07-W02；回合 3/10；chip=第 3/10 回合 · 公开；skipAllowed=true。",
+  "result": "通过（本地）",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG，非抖音开发者工具/真机）",
+    "viewport": "750x1334",
+    "safeArea": {
+      "top": 44,
+      "bottom": 34
+    },
+    "platform": "未验证"
+  },
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b13/ui/SCR-07b-SCR07-W02.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊/触控由 E-09 承接。"
+}

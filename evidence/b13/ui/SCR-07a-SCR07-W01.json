@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "caseId": "UI-AC-16",
+  "screenId": "SCR-07",
+  "stateId": "SCR07-W01",
+  "title": "SCR-07a-SCR07-W01",
+  "expected": "锁定等待（SCR07-W01）：20×30 折峡回阵战场背景 + 敌/己墙血值与比例；中央「已锁定」+「己方 已锁定 / 对手 准备中…」+「锁定后不可再操作」；底部 72px 状态条「等待对手…」；无跳过展示/无本轮结果/无备战操作。",
+  "actual": "本地 Canvas→SVG 渲染（750×1334，安全区 44/34）；状态 SCR07-W01；回合 3/10；chip=第 3/10 回合 · 等待；skipAllowed=false。",
+  "result": "通过（本地）",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG，非抖音开发者工具/真机）",
+    "viewport": "750x1334",
+    "safeArea": {
+      "top": 44,
+      "bottom": 34
+    },
+    "platform": "未验证"
+  },
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b13/ui/SCR-07a-SCR07-W01.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊/触控由 E-09 承接。"
+}

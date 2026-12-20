@@ -1,0 +1,61 @@
+{
+  "outDir": "evidence/b08/ui",
+  "count": 5,
+  "scenarios": [
+    {
+      "file": "SCR-04a-SCR04-M01",
+      "screenId": "SCR-04",
+      "stateId": "SCR04-M01",
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "failureReasonSample": "AI 阵容生成异常：未找到可用武将配置"
+    },
+    {
+      "file": "SCR-04b-SCR04-M02",
+      "screenId": "SCR-04",
+      "stateId": "SCR04-M02",
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "failureReasonSample": "AI 阵容生成异常：未找到可用武将配置"
+    },
+    {
+      "file": "SCR-01-SCR04-M03",
+      "screenId": "SCR-01",
+      "stateId": "SCR04-M03",
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "failureReasonSample": "AI 阵容生成异常：未找到可用武将配置"
+    },
+    {
+      "file": "SCR-04a-SCR04-M04",
+      "screenId": "SCR-04",
+      "stateId": "SCR04-M04",
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "failureReasonSample": "AI 阵容生成异常：未找到可用武将配置"
+    },
+    {
+      "file": "SCR-04c-SCR04-M05",
+      "screenId": "SCR-04",
+      "stateId": "SCR04-M05",
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "failureReasonSample": "AI 阵容生成异常：未找到可用武将配置"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "caseId": "TC-TUT-01/UI-AC-41/UI-AC-127",
+  "screenId": "SCR-11",
+  "stateId": "SCR11-TU01",
+  "title": "SCR-11a-SCR11-TU01-step1",
+  "expected": "SCR-11a 步骤 1/6 征兵推进：顶栏「教学 1/6 · 强制」+ 金 100/粮 0/24 +「暂停教学」（无跳过）；banner「首局强制 · 步骤 1/6：单击「刀」出战（0 金 · 占粮 1）」；兵营 1/2 仅高亮「刀」并标「点这里」；20×30 折峡回阵六边格 + 敌/己墙带；第 1–4 步无敌军；教学不限时（无倒计时）。",
+  "actual": "本地 Canvas→SVG 渲染（750×1334，安全区 44/34）；模式 forced；步骤 1/6；完成 false；敌军 0；token 0；金 100；粮 0/24；阵型 无。",
+  "result": "通过（本地）",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG，非抖音开发者工具/真机）",
+    "viewport": "750x1334",
+    "safeArea": {
+      "top": 44,
+      "bottom": 34
+    },
+    "platform": "未验证"
+  },
+  "configVersion": "2.0.0",
+  "screenshot": "evidence/b16/ui/SCR-11a-SCR11-TU01-step1.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊/触控/教学全流程联调由 E-09/T-01 承接。"
+}

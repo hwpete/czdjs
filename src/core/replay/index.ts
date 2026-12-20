@@ -699,3 +699,5 @@ export class ReplayDigestRecorder {
     };
   }
 }
+
+export * from "./match.ts";

@@ -1,0 +1,83 @@
+{
+  "outDir": "evidence/b14/ui",
+  "count": 7,
+  "scenarios": [
+    {
+      "file": "SCR-08a-SCR08-B01",
+      "screenId": "SCR-08",
+      "stateId": "SCR08-B01",
+      "tick": 1,
+      "onField": 4,
+      "lod": false,
+      "tokenSizePx": 18,
+      "zoom": 1,
+      "broadcasts": 1
+    },
+    {
+      "file": "SCR-08a-SCR08-B03",
+      "screenId": "SCR-08",
+      "stateId": "SCR08-B03",
+      "tick": 2,
+      "onField": 4,
+      "lod": false,
+      "tokenSizePx": 18,
+      "zoom": 1,
+      "broadcasts": 3
+    },
+    {
+      "file": "SCR-08b-SCR08-B05",
+      "screenId": "SCR-08",
+      "stateId": "SCR08-B05",
+      "tick": 1,
+      "onField": 100,
+      "lod": true,
+      "tokenSizePx": 13,
+      "zoom": 1,
+      "broadcasts": 1
+    },
+    {
+      "file": "SCR-08a-SCR08-B08",
+      "screenId": "SCR-08",
+      "stateId": "SCR08-B08",
+      "tick": 10,
+      "onField": 4,
+      "lod": false,
+      "tokenSizePx": 18,
+      "zoom": 1,
+      "broadcasts": 1
+    },
+    {
+      "file": "SCR-08a-zoom-1.6",
+      "screenId": "SCR-08",
+      "stateId": "SCR08-B01",
+      "tick": 1,
+      "onField": 4,
+      "lod": false,
+      "tokenSizePx": 18,
+      "zoom": 1.6,
+      "broadcasts": 1
+    },
+    {
+      "file": "OVL-02a-general",
+      "screenId": "OVL-02",
+      "stateId": "OVL02-U01",
+      "tick": 1,
+      "onField": 4,
+      "lod": false,
+      "tokenSizePx": 18,
+      "zoom": 1,
+      "broadcasts": 1
+    },
+    {
+      "file": "OVL-02b-unit",
+      "screenId": "OVL-02",
+      "stateId": "OVL02-U01",
+      "tick": 1,
+      "onField": 4,
+      "lod": false,
+      "tokenSizePx": 18,
+      "zoom": 1,
+      "broadcasts": 1
+    }
+  ]
+}

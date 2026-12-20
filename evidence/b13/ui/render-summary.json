@@ -1,0 +1,22 @@
+{
+  "outDir": "evidence/b13/ui",
+  "count": 2,
+  "scenarios": [
+    {
+      "file": "SCR-07a-SCR07-W01",
+      "screenId": "SCR-07",
+      "stateId": "SCR07-W01",
+      "phase": "lock_wait",
+      "chipText": "第 3/10 回合 · 等待",
+      "skipAllowed": false
+    },
+    {
+      "file": "SCR-07b-SCR07-W02",
+      "screenId": "SCR-07",
+      "stateId": "SCR07-W02",
+      "phase": "reveal",
+      "chipText": "第 3/10 回合 · 公开",
+      "skipAllowed": true
+    }
+  ]
+}

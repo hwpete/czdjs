@@ -146,6 +146,26 @@ npm.cmd run package:check
 - `tests/match.test.mjs`（16 项）覆盖 TC-TECH-01、状态转移/计时、原子提交、超时默认、AI 先锁/锁定等待、10 轮完整对局、退出/杀进程、前后台补结算、备战事务与 E-07 回放订单校验、可见性边界与固定种子确定性；验证记录见 `evidence/c09/verification.md`。
 - 已知边界：AI 决策（C-08）、UI 页面（B-08/B-13/B-14/B-15）、局外奖励/战绩持久化（C-10）、回放文件整合（C-11）、教学局不限时（B-16）与抖音真机表现（E-09）由后续子单承接；不含真人联网/断线恢复。
 
+## B-08 对局匹配页（SCR-04a/04b，AI 即时匹配版）
+
+- `src/core/matchmaking/index.ts` 提供 SCR-04 状态/文案常量、AI 即时匹配时长（800–1500ms，默认 1500ms）、成功帧 2 秒自动进入、玩家阵容按冻结 `generals` 表解析、AI 阵容按 `aiSeed` 确定性抽取、失败原因与生成器结果归一化。
+- `src/view/pages/match.ts` 实现 SCR-04a/04b：顶栏 88（返回/标题/胶囊避让，无设置图标）、上下镜像双方阵容（3 槽、头像在方框内、只显武将名）、匹配中「?／待定」+ 匹配环 + 整行 88 次按钮「取消匹配」、成功帧对手亮出 + 「✓ 对手已就绪」+「我方 VS 对手」+ 唯一实底朱红「进入战斗」+ 2s 倒计时环；无底部导航/模式 tab/「去调整」。取消确认复用 B-09 `openConfirmScene(app, theme, "cancel-match")`（SCR-04c / `SCR04-M05`，默认焦点「继续匹配」），确认后回主界面、不扣资源不计败；失败帧原因条 +「重试/返回」。
+- 接入：`src/main.ts` 将主界面 `onStartMatch` → `openMatchPage`；进入战斗（点击或 2 秒自动）事件由宿主记录 `route=SCR-05 pending B-13/B-14 integration`（备战/战斗页由 B-13/B-14 接入，避免 B-08 提前打包 SCR-05 超出代码预算）；取消确认后页面 `popPage()` 回主界面。不接联机/网络/服务端/微信/支付/广告/云存档，不实现真人分支。
+- 本地验证：`node --test tests/matchmaking.test.mjs`（10 项）通过；本地 SVG/PNG/JSON 证据见 `evidence/b08/verification.md` 与 `evidence/b08/ui/`。抖音开发者工具/真机画面、安全区/胶囊、触控与 B-13/B-14/B-15 完整对局联调未验证，由 E-09/T-01 承接。
+
+## B-13 锁定等待/公开（SCR-07）
+
+- `src/core/reveal/index.ts` 提供 SCR-07 状态/文案常量（`SCR07-W01`/`SCR07-W02`）、`resolveLockRevealStateId`、`buildLockRevealView(snapshot, tables)`：只读取 C-09 公开快照与 `reveal` 公开摘要，生成等待/公开两态视图、双方锁定状态文案、敌/己墙血值与比例、己方待入场数、按「己方/对手」分列的 `新兵入场`（兵种计数）/`召出武将`（去重）/`科技选择`（名称+T 阶）公开结果；不读取 `getSideState`/资源/科技选项/兵营/订单，不显示对手或己方私有准备。
+- `src/view/pages/lock-reveal.ts` 实现 SCR-07a/07b：顶栏 88（返回/置/回合阶段胶囊/「—」倒计时，右侧不越 550 胶囊避让）、720×960 折峡回阵 20×30 六边格战场背景 + 上下墙带、中央等待态（「已锁定」+「己方 已锁定」/「对手 准备中…」/「对手 已锁定」+「锁定后不可再操作」）与公开态（同一容器位置「本轮结果」+ 己方/对手三行公开结果 +「只展示结果，不回放操作过程与私有兵营。」）、底部等待 72px「等待对手…」/公开 88px「跳过展示」（≥88 热区）+「展示结束自动进入战斗」；等待与公开均禁用备战操作，返回走 B-09 `openExitConfirm`（SCR-13，确认后 `abort("quit")` 无奖励离开）。
+- 时序与 AI 对手路径：`createLockRevealPage` 驱动 C-09 `update`/`lock`；己方锁定后进入 `lock_wait`，AI 尚未锁定时停在等待态，AI 锁定（含默认 `aiLockDelayMs=600ms` 的本地占位驱动或外部提前锁定）后进入 `reveal`，持续 `reveal_seconds=2` 后由状态机进入 `battle` 并只触发一次 `onEnterBattle`；AI 先锁路径直接进入公开态（无等待帧）。`跳过展示` 仅记录 `onSkipReveal`，不改变 2 秒流程与战果（与 §5.8「跳过不改变流程」一致）。
+- 本地验证：`node --test tests/lock-reveal.test.mjs`（9 项）、`npm.cmd test`、`typecheck`、`build:douyin`、`package:check` 通过；本地渲染证据见 `evidence/b13/verification.md` 与 `evidence/b13/ui/`（`SCR-07a-SCR07-W01`、`SCR-07b-SCR07-W02` SVG/PNG/JSON）。抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、与 B-10 备战/B-14 战斗/C-08 AI 决策/主流程联调未验证，由 E-09/T-01 承接。
+
+## C-08 AI 普通单档
+
+- `src/core/ai/index.ts` 提供确定性、平台无关的首版普通 AI：`createAiConfig` 校验 `ai_difficulty_tiers=1`、`ai_cheat_hidden_info=false` 并读取冻结阵法缺兵种规则；`createAiObservation` 只复制公开快照与己方状态；纯决策 `decideNextAiAction` 按「能召将先召将（容量未满且姓名齐）→ 空田位可招农保底产粮位 → 补齐目标阵法缺兵种 / 剩余金币征兵 / 满营置换非目标兵种 → 否则现有兵种本回合出战 → 剩余金币继续征兵 → 科技主力兵种/已有科技族/通用/默认 → 无合法操作提前锁定」执行；执行器 `createAiController` 只通过 C-09 正式动作事务（`recruit/deploySlot/recruitFarmer/refreshSlot/confirmTech/lock`）操作己方，不调资源、不读对手金币/粮食/兵营/科技暂选/未锁定操作。
+- 决策记录 `getDecisionLog()` 带规则、理由、金币前后、成功/失败码；`getReplayDecisions()` 可 JSON 序列化并与 C-09 `MatchOrder` 逐条一致，同 `matchSeed` + 配置重放得到相同决策与订单。接口与边界见 `src/core/ai/README.md`。
+- 本地验证：`node --test tests/ai.test.mjs`（9 项）、`npm.cmd test`（406/406）、`typecheck`、`build:douyin`、`package:check` 通过；5 个固定种子完整对局均自然结算为 `ai_win`（`wall_broken`/`final_ratio`，第 10 轮），全部 AI 决策 `ok=true` 且与 AI 订单一一对应；证据见 `evidence/c08/verification.md`。抖音真机表现、主流程中驱动 AI（B-13 仍用占位锁定延迟）与 C-11 回放夹具整合未验证，由 T-01/E-09 承接。
+
 ## 产物边界
 
 ```text
@@ -173,3 +193,14 @@ dist/meta/                    # 不进入游戏包
 
 - E-02 验证类型检查、构建、制品边界与包体检查；E-03 已记录模拟器 Canvas/触摸/风险探针，并由决策人确认真机测试成功。未提供的设备版本、逐项日志与真机性能样本仍标为 `未采集`，不据此推定 E-09 通过。
 
+## B-14 战斗页（SCR-08）+ 单位详情（OVL-02）
+
+- `src/core/battle/index.ts`：SCR-08/OVL-02 状态与文案常量、`buildBattleView`（消费 C-05 `CombatTickResult`/`CombatState` 与 C-06 `formations`/`formationEvents`、`BattleRecord`）、`buildBattleBroadcastTimeline`/`visibleBattleBroadcasts`/`visibleFormationBadges`/`formationBadgeAlpha`、`buildBattleUnitDetail`、`classifyInjury`、`buildBattleFormationDefs`（冻结 `formations`/`formation_slots`/`units`/`generals` 名称与编制）、`tickIndexForElapsed`、`resolveBattleStateId`；只消费公开战斗记录与冻结表，不读取私有侧状态。
+- `src/view/pages/battle.ts`：`computeBattleLayout`/`drawBattle`/`hitTestBattle`/`hitTestBattleUnit`/`createBattlePage`/`openBattlePage`、`buildBattleDetailRows`；实现自动战斗绘制、18/13px LOD（在场 ≥100 token）、上下墙带与己方「待入场 N」、成阵连线/阵名徽标 1.2s 淡出/散阵五类原因与建议、顶部汇总播报（最多 3 条）、3 级受伤点 10/7px（轻黄圆/中橙菱/红三角）、武将 2px 金环+常显血条、普通单位血条仅选中/详情临时显示、右侧 88×88「缩放 1.0×」二级入口（＋/⌂/－，1.0–1.6，单指平移限图内，不改命中/战果）、OVL-02 锚定/底部避让详情卡（× 48 可视+88 热区、点空白关闭、长按保持）、72px 只读状态条、回合结束 72px 过渡 0.8s 后触发一次 `onBattleFinished`；返回复用 B-09 `openExitConfirm`（SCR-13，确认后 `abort("quit")` 无奖励离开）。
+- 本地验证：`node --test tests/battle.test.mjs`（9 项）、`npm.cmd test`（422/422）、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin`、`package:check` 通过；本地渲染证据见 `evidence/b14/verification.md` 与 `evidence/b14/ui/`（7 帧 SVG/PNG/JSON）。**未验证**：抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控与帧率、100/120 真实模拟压测、`src/main.ts` 主流程接入与 B-08/B-10/B-11/B-13/B-15 联调，由 E-09/T-01 承接；受伤点数值阈值与「接敌」推导口径待确认（见验证记录）。
+
+## B-16 教学页（SCR-11a/b）
+
+- `src/core/tutorial/index.ts` 提供固定脚本 6 步教学流程（`createTutorial`）：脚本免费发字（刀→农→关/羽→刀/刀/弓）、每步完成才推进；第 1–4 步与第 5 步锁定前不生成敌军，第 5 步成阵生效后才生成 2 名刀盾并推进；用错字只重试当前步骤；教学不限时、不扣局外资源、不发普通碎片、不消耗首胜、不计战绩；复用 C-04 兵营/资源事务、C-05 战斗模拟、C-06 阵法配置（青龙偃月阵/半径 3 hex）与冻结地图/配置表。
+- `src/view/pages/tutorial.ts` 实现 SCR-11a/b：顶栏「教学 N/6 · 强制」+ 金/粮 +「暂停教学」（重看为「跳过」）；banner「首局强制 · 步骤 N/6：…」；20×30 折峡回阵六边格战场 + 敌/己墙带 + token + 屯田四态；兵营卡只高亮当前目标；步骤 5 高亮「锁定本回合」并显示「排位中」；教学完成弹层「教学完成」引导返回主界面；重看跳过弹层「建议完成教学」（继续教学/跳过）。`src/main.ts` 接入 SCR-00 首启强制教学、主界面教程/继续教学、暂停回 SCR-01c 与完成后回主界面解锁人机；教学步骤通过 C-10 `completeTeachingStep` 写入本地存档，用错字重试与重看跳过不写普通进度。
+- 本地验证：`node --test tests/tutorial.test.mjs`（12 项）、`npm.cmd test`、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin`、`package:check` 通过；本地渲染证据见 `evidence/b16/verification.md` 与 `evidence/b16/ui/`（8 帧 SVG/PNG/JSON）。**未验证**：抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、真机教学全流程与 B-08/B-10/B-11/B-12/B-13/B-14/B-15 端到端联调，由 E-09/T-01 承接。

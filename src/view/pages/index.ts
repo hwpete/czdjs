@@ -591,5 +591,91 @@ export type {
   SettingsVibrationLike,
 } from "./settings.ts";
 
+export {
+  MATCH_AUTO_ENTER_SECONDS,
+  MATCH_TOPBAR_TITLE,
+  computeMatchLayout,
+  createMatchPage,
+  drawMatch,
+  hitTestMatch,
+  openMatchPage,
+} from "./match.ts";
+export type {
+  MatchCancelEvent,
+  MatchCancelReason,
+  MatchEnterBattleEvent,
+  MatchHitTarget,
+  MatchHitTargetKind,
+  MatchLayout,
+  MatchLayoutOptions,
+  MatchPage,
+  MatchPageOptions,
+  MatchPageState,
+  MatchPhaseEvent,
+  MatchRetryEvent,
+  MatchSquadLayout,
+  MatchSquadSlotLayout,
+  MatchViewModel,
+  OpenMatchPageOptions,
+} from "./match.ts";
+export {
+  MATCH_ACTION_HEIGHT,
+  MATCH_AI_CONFIG_FAILURE_REASON,
+  MATCH_AI_MATCH_DELAY_MAX_MS,
+  MATCH_AI_MATCH_DELAY_MS,
+  MATCH_AI_MATCH_DELAY_MIN_MS,
+  MATCH_AUTO_ENTER_MS,
+  MATCH_CANCEL_LABEL,
+  MATCH_DEFAULT_AI_SEED,
+  MATCH_ENTER_BATTLE_LABEL,
+  MATCH_FAILED_REASON,
+  MATCH_FRAME_IDS,
+  MATCH_MATCHING_HINT,
+  MATCH_MATCHING_TEXT,
+  MATCH_OPPONENT_HEADING,
+  MATCH_OPPONENT_PENDING_AVATAR,
+  MATCH_OPPONENT_PENDING_NAME,
+  MATCH_PAGE_ID,
+  MATCH_PLAYER_HEADING,
+  MATCH_READY_TEXT,
+  MATCH_RETRY_LABEL,
+  MATCH_RETURN_LABEL,
+  MATCH_SCREEN_ID,
+  MATCH_SLOT_COUNT,
+  MATCH_STATE_IDS,
+  MATCH_SUCCESS_HINT,
+  MATCH_TITLE,
+  MATCH_TOPBAR_HEIGHT,
+  firstGlyph,
+  generateDefaultAiLineup,
+  normalizeAiLineupResult,
+  normalizeLineupMembers,
+  normalizeMatchDelayMs,
+  readGeneralMembers,
+  resolveAiSeed,
+  resolveLineupMembers,
+  resolveMatchFrameId,
+  resolveMatchmakingStateId,
+} from "../../core/matchmaking/index.ts";
+export type {
+  MatchAiLineupContext,
+  MatchAiLineupFailure,
+  MatchAiLineupGenerator,
+  MatchAiLineupResult,
+  MatchAiLineupSuccess,
+  MatchFrameId,
+  MatchLineupMember,
+  MatchStateId,
+  MatchStateInput,
+  MatchmakingPhase,
+  MatchmakingTableRows,
+} from "../../core/matchmaking/index.ts";
+
 export * from "./home.ts";
 export * from "./reference.ts";
+export * from "./lock-reveal.ts";
+export * from "../../core/reveal/index.ts";
+export * from "./battle.ts";
+export * from "../../core/battle/index.ts";
+export * from "./tutorial.ts";
+export * from "../../core/tutorial/index.ts";
