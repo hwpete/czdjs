@@ -348,6 +348,46 @@ test("home layout follows SCR-01 dimensions, safe areas, accessibility and touch
   }
 });
 
+test("home top icons align their visible boxes to the capsule-aware right boundary", () => {
+  const theme = createTheme({});
+  const measured = computeHomeLayout(theme, {
+    safeTop: 0,
+    safeBottom: 0,
+    capsule: {
+      x: 586.5,
+      y: -148.63,
+      width: 148.5,
+      height: 60,
+      right: 735,
+      bottom: -88.63,
+    },
+  });
+  assert.equal(measured.capsulePlaceholderVisible, false);
+  // Capsule sits above the top bar: normal right margin, visible icon flush with it.
+  assert.equal(measured.tutorial.hitRect.x + measured.tutorial.hitRect.width, 734);
+  assert.equal(measured.tutorial.iconRect.x + measured.tutorial.iconRect.width, 734);
+  assert.equal(measured.tutorial.labelCenterX, 712);
+  assert.equal(measured.settings.iconRect.x + measured.settings.iconRect.width, 734 - 88 - 12);
+  // Overlapping iPhone capsule: visible icon and label stay left of capsule.x - 8.
+  const overlapped = computeHomeLayout(theme, {
+    safeTop: 0,
+    safeBottom: 0,
+    capsule: {
+      x: 280,
+      y: 20,
+      width: 100,
+      height: 48,
+      right: 380,
+      bottom: 68,
+    },
+  });
+  assert.equal(overlapped.capsulePlaceholderVisible, false);
+  assert.equal(overlapped.tutorial.hitRect.x + overlapped.tutorial.hitRect.width, 272);
+  assert.equal(overlapped.tutorial.iconRect.x + overlapped.tutorial.iconRect.width, 272);
+  assert.equal(overlapped.tutorial.labelCenterX, 250);
+  assert.equal(overlapped.tutorial.iconRect.x + overlapped.tutorial.iconRect.width <= 272, true);
+});
+
 test("home renders approved SCR-01 content without fake commerce or ladder scores", () => {
   const { store } = createStore({ teachingCompleted: true });
   const page = createHomePage({

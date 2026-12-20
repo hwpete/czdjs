@@ -346,7 +346,9 @@ function buildTopIcon(
   const labelSize = theme.typography.caption;
   const contentHeight = 44 + 4 + labelSize;
   const contentTop = Math.round(centerY - contentHeight / 2);
-  const iconRect = rect(x + (size - 44) / 2, contentTop, 44, 44);
+  const iconTop = contentTop;
+  const iconLeft = x + (size - 44);
+  const iconRect = rect(iconLeft, iconTop, 44, 44);
   const hitRect = rect(x, centerY - size / 2, size, size);
   return Object.freeze({
     id,
@@ -357,7 +359,7 @@ function buildTopIcon(
     iconSize: 44,
     iconGlyphSize: theme.typography.caption,
     labelSize,
-    labelCenterX: x + size / 2,
+    labelCenterX: iconLeft + 22,
     labelTop: contentTop + 48,
   });
 }

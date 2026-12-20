@@ -48,6 +48,25 @@
   - `getMenuButtonBoundingClientRect` 回退读取并按 `pixelRatio` 归一化物理 px。
   - 宿主无胶囊 API 时 `capsule` 为 `undefined`，不抛异常。
 
+## 追加修复（用户反馈「还是不对」）
+
+- 反馈截图：Android 真机（400×890）主界面。胶囊位于顶部黑边、顶栏已使用正常右边距，但主界面「设置/教程」的可见 44px 图标框在 88px 热区内居中，导致可见右边缘停在逻辑 `712`，与胶囊右边缘（逻辑约 `735`）及 `contentRight=734` 相差约 22 逻辑 px，视觉上仍未贴齐右侧。
+- 修复：`src/view/pages/home.ts` 的 `buildTopIcon` 将 44px 可见图标框在 88px 热区内右对齐（可见右边缘 = 热区右边缘 = `contentRight`），标签中心同步对齐图标框中心；88px 热区与点击行为不变。
+- 回归测试：`tests/home.test.mjs` 新增断言——实测参数下主界面隐藏胶囊占位框，教程/设置可见图标框右边缘分别等于 `734` 与 `734-88-12`；iPhone 重叠场景右边缘等于 `capsule.x - 8 = 272`。
+- 复跑结果见下方「追加修复验证」。
+
+### 追加修复验证
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `node --test tests/home.test.mjs` | 0 | tests 16 / pass 16 / fail 0 |
+| `npm.cmd run typecheck` | 0 | 通过，无类型错误 |
+| `npm.cmd test` | 0 | tests 461 / pass 461 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files，2,628,931 bytes，sha256 `477709282ff8af1e7713c623d3fd3220ac5524f01921cfd2aa39fd9741e96d6c`） |
+| `npm.cmd run package:check` | 0 | PASS（72 files，2,628,931 bytes，sha256 `477709282ff8af1e7713c623d3fd3220ac5524f01921cfd2aa39fd9741e96d6c`） |
+
+仍**未验证**：修复后小米/iPhone 真机或开发者工具截图；需重新构建导入 `dist/douyin/` 复核主界面可见图标右边缘与胶囊右边缘对齐。
+
 ## 未验证项与下一步
 
 - **未验证**：抖音开发者工具/小米 Android 与 iPhone 真机截图与实际视觉对齐、胶囊遮挡、点击命中、横竖屏/安全区变化；本环境未执行真机或开发者工具截图。
