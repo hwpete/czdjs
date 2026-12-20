@@ -246,6 +246,15 @@ test("Douyin adapter success paths route through the injected host", async () =>
   ]);
 });
 
+test("Douyin getStorageSync empty string is treated as missing save slot", () => {
+  const host = createHostMock();
+  host.getStorageSync = () => "";
+  const platform = createDouyinPlatform(host);
+  const read = platform.storage.getItem("czdjs.save.slot.a");
+  assert.equal(read.ok, true);
+  assert.equal(read.value, null);
+});
+
 test("missing host methods return unavailable without throwing", () => {
   const empty = createDouyinPlatform({});
   assert.equal(empty.canvas.getSystemInfo().code, "unavailable");

@@ -467,7 +467,11 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
       if (!result.ok) {
         return result;
       }
-      if (result.value === undefined || result.value === null) {
+      if (
+        result.value === undefined ||
+        result.value === null ||
+        result.value === ""
+      ) {
         return ok(null);
       }
       return ok(
