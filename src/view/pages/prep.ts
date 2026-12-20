@@ -2413,9 +2413,6 @@ export function drawPrep(
   if (lockState !== "none") {
     drawLockedCover(context, theme, layout);
   }
-  if (scene.notice && lockState === "none") {
-    drawNotice(context, theme, layout, scene.notice, layout.stageScale);
-  }
 }
 
 export type PrepHitTarget =

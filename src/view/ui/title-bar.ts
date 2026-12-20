@@ -1,7 +1,7 @@
 import type { PlatformCanvas2DContext } from "../../platform/types.ts";
 import { drawButton } from "./button.ts";
 import type { ButtonSpec } from "./button.ts";
-import { drawText, fillRoundedRect, strokeRoundedRect } from "./draw.ts";
+import { drawText, estimateTextWidth, fillRoundedRect, strokeRoundedRect } from "./draw.ts";
 import { getCapsuleAwareContentRight } from "./safe-area.ts";
 import type { LogicalCapsuleRect } from "./safe-area.ts";
 import type { Rect } from "./nine-slice.ts";
@@ -20,6 +20,7 @@ export interface TitleBarLayoutOptions {
   readonly hasBack?: boolean;
   readonly backLabel?: string;
   readonly title?: string;
+  readonly centerTitle?: boolean;
   readonly actions?: readonly TitleBarAction[];
   readonly capsuleAvoid?: number;
   readonly capsule?: LogicalCapsuleRect | null;
@@ -111,12 +112,27 @@ export function layoutTitleBar(
     actionLayouts.length > 0
       ? actionLayouts[0].rect.x - 8
       : rightLimit - 8;
-  const titleRect: Rect = Object.freeze({
-    x: titleLeft,
-    y: contentTop,
-    width: Math.max(0, titleRight - titleLeft),
-    height: barHeight,
-  });
+  let titleRect: Rect;
+  if (options.centerTitle === true) {
+    const measured =
+      options.title !== undefined && options.title.length > 0
+        ? estimateTextWidth(options.title, theme.typography.h3) + 24
+        : 0;
+    const centeredWidth = Math.min(width, Math.max(0, measured));
+    titleRect = Object.freeze({
+      x: (width - centeredWidth) / 2,
+      y: contentTop,
+      width: centeredWidth,
+      height: barHeight,
+    });
+  } else {
+    titleRect = Object.freeze({
+      x: titleLeft,
+      y: contentTop,
+      width: Math.max(0, titleRight - titleLeft),
+      height: barHeight,
+    });
+  }
   return Object.freeze({
     width,
     safeTop,

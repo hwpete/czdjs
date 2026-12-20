@@ -961,10 +961,6 @@ function drawField(
   }
 
   drawFarmRow(context, theme, layout, snapshot);
-
-  if (layout.noticeRect !== null && snapshot.notice !== null) {
-    drawNotice(context, theme, layout.noticeRect, snapshot.notice);
-  }
 }
 
 function drawNotice(

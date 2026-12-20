@@ -785,13 +785,13 @@ test("rename flow supports success, failure reasons, back handling and keeps ori
 
     const layout = computeProfileLayout(theme, {
       view: state.view,
-      notice: state.lastNotice,
     });
     const { context, ops } = createRecordingContext();
     drawProfile(context, theme, layout);
     const texts = renderedTexts(ops);
     assert.ok(texts.includes("新名B"));
-    assert.ok(texts.includes(state.lastNotice.message));
+    assert.equal(texts.includes(state.lastNotice.message), false);
+    assert.equal(page.getState().lastNotice.tone, "success");
 
     assert.equal(page.openRename(), true);
     assert.equal(page.getState().renameDraft, "新名B");
@@ -957,9 +957,12 @@ test("openProfilePage integrates with AppShell and back closes rename before pro
   assert.equal(app.boot().ok, true);
   scheduler.runOnce();
 
+  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  assert.equal(store.load().ok, true);
   const backs = [];
   clock += 500;
   const page = openProfilePage(app, {
+    saveStore: store,
     onBack(source) {
       backs.push(source);
     },
@@ -977,6 +980,16 @@ test("openProfilePage integrates with AppShell and back closes rename before pro
   assert.equal(page.isRenameOpen(), false);
   assert.equal(app.getState().currentPageId, PROFILE_PAGE_ID);
   assert.deepEqual(backs, []);
+
+  // Rename success stays silent (log only, no toast overlay).
+  clock += 500;
+  assert.equal(page.openRename(), true);
+  assert.equal(page.setRenameDraft("主公新名"), true);
+  assert.equal(page.submitRename(), true);
+  scheduler.runOnce();
+  assert.deepEqual(app.getState().overlays, []);
+  assert.equal(page.getState().lastNotice.tone, "success");
+  assert.equal(app.getState().currentPageId, PROFILE_PAGE_ID);
 
   clock += 500;
   tapLogical(

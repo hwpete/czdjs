@@ -837,6 +837,14 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
     "forced mode does not render skip",
   );
 
+  // Wrong action records a silent retry log only; no notice strip is painted.
+  const wrongController = page.getController();
+  assert.equal(wrongController.clickRecruit().ok, false);
+  assert.equal(page.getState().notice.text, TUTORIAL_RETRY_NOTICE);
+  const wrongRender = renderPage(page);
+  assert.equal(wrongRender.texts.includes(TUTORIAL_RETRY_NOTICE), false);
+  assert.equal(wrongRender.texts.some((text) => text.includes("请按提示")), false);
+
   // Page input: empty slot ignored; highlighted card deploys; pause returns home.
   let state = page.getState();
   let layout = computeTutorialLayout(createTheme(), state);

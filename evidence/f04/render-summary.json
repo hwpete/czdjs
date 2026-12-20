@@ -1,0 +1,67 @@
+{
+  "issue": "JYKJ-93 F-04",
+  "evidence": "local recording-context render of current view code",
+  "loadout": {
+    "title": "阵容",
+    "titleRenderX": 375,
+    "expectedTitleCenterX": 375,
+    "titleHintText": "出战 1 位武将",
+    "saveLabel": "保存",
+    "hasBackButton": false,
+    "forbiddenRendered": [],
+    "renderedTextsSample": [
+      "阵容",
+      "出战 1 位武将",
+      "已选 1 名 · 可再上 2 名",
+      "保存",
+      "阵容"
+    ],
+    "slotLongPressDetail": {
+      "generalId": "gen_guanyu",
+      "sections": [
+        {
+          "label": "武器",
+          "options": [
+            "留空",
+            "青龙偃月刀"
+          ]
+        },
+        {
+          "label": "盔甲",
+          "options": [
+            "留空",
+            "玄铁甲"
+          ]
+        }
+      ]
+    }
+  },
+  "dex": {
+    "title": "图鉴",
+    "titleRenderX": 375,
+    "expectedTitleCenterX": 375,
+    "hasBackButton": true,
+    "titleHintText": "收集 1/7",
+    "titleRect": {
+      "x": 329,
+      "y": 0,
+      "width": 92,
+      "height": 88
+    },
+    "backRect": {
+      "x": 8,
+      "y": 0,
+      "width": 88,
+      "height": 88
+    }
+  },
+  "toastPolicy": {
+    "pageToastHooksRemoved": [
+      "openLoadoutPage",
+      "openDexPage",
+      "openProfilePage",
+      "openSettingsPage"
+    ],
+    "retainedComponent": "src/view/ui/toast.ts (gallery demo only)"
+  }
+}

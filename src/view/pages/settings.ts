@@ -58,7 +58,6 @@ import {
 import type { TitleBarLayout } from "../ui/title-bar.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiTheme } from "../ui/tokens.ts";
-import { openToast } from "../ui/toast.ts";
 import type { ToastTone } from "../ui/toast.ts";
 
 export const SETTINGS_PAGE_ID_VALUE = SETTINGS_PAGE_ID;
@@ -1558,14 +1557,6 @@ export function openSettingsPage(
   let page: SettingsPage;
   page = createSettingsPage({
     ...options,
-    onNotice(notice) {
-      openToast(app, page.getTheme(), {
-        id: "b05-settings-toast",
-        tone: notice.tone,
-        message: notice.message,
-        durationMs: 1500,
-      });
-    },
     onBackRequested(source, state) {
       const current = app.getState().currentPageId;
       if (current !== SETTINGS_PAGE_ID) return;

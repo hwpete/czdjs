@@ -464,11 +464,8 @@ export function computeHomeLayout(
     },
   );
 
-  const noticeLayout = options.notice
-    ? computeNoticeLayout(theme, options.notice, topbarBottom)
-    : null;
-  const mainTop =
-    topbarBottom + (noticeLayout ? noticeLayout.rect.height + 8 : 0);
+  const noticeLayout: HomeNoticeLayout | null = null;
+  const mainTop = topbarBottom;
   const mainRect = rect(0, mainTop, LOGICAL_WIDTH, Math.max(0, navY - mainTop));
 
   const brandFontSize = 78;
@@ -2302,12 +2299,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
       const layout = layoutFor();
       const hit = hitTestHome(layout, input.x, input.y);
       if (!hit) {
-        if (notice) {
-          recordNotice(null);
-          lastAction = "notice-dismiss";
-          syncState();
-          return true;
-        }
         if (railExpanded) {
           railExpanded = false;
           lastAction = "rail-collapse";

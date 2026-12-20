@@ -58,7 +58,6 @@ import {
 import type { TitleBarLayout } from "../ui/title-bar.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
-import { openToast } from "../ui/toast.ts";
 import type { ToastTone } from "../ui/toast.ts";
 import {
   computeFormationModalLayout,
@@ -69,10 +68,10 @@ import {
 
 export const LOADOUT_PAGE_ID = "SCR-02";
 export const LOADOUT_SCREEN_ID = "SCR-02";
-export const LOADOUT_TITLE = "阵容与装配";
+export const LOADOUT_TITLE = "阵容";
 export const LOADOUT_SLOT_HEADING = "出战阵容";
 export const LOADOUT_SLOT_HINT = "点列表替换 · 长按看详情";
-export const LOADOUT_SAVE_LABEL = "保存并返回";
+export const LOADOUT_SAVE_LABEL = "保存";
 export const LOADOUT_EMPTY_SLOT_LABEL = "空位 · 点此补入";
 export const LOADOUT_RESET_LABEL = "回退默认";
 export const LOADOUT_FORMATION_HINT = "点击展开阵法 ⓘ";
@@ -287,11 +286,12 @@ export function computeLoadoutLayout(
     width: LOGICAL_WIDTH,
     safeTop,
     capsule: input.capsule,
-    hasBack: true,
+    hasBack: false,
+    centerTitle: true,
     title: LOADOUT_TITLE,
   });
   const selectedCount = input.slots.filter((entry) => entry !== null).length;
-  const titleHintText = `出战 ${selectedCount}`;
+  const titleHintText = `出战 ${selectedCount} 位武将`;
   const titleHintX = titleBar.rightLimit - 8;
   const titleHintY = titleBar.contentTop + titleBar.barHeight / 2;
 
@@ -1141,7 +1141,8 @@ export function drawLoadout(
   drawTitleBar(context, theme, {
     width: LOGICAL_WIDTH,
     safeTop: layout.titleBar.safeTop,
-    hasBack: true,
+    hasBack: false,
+    centerTitle: true,
     title: LOADOUT_TITLE,
   });
   drawText(
@@ -1891,6 +1892,14 @@ export function createLoadoutPage(
         return requestBack("title");
       }
       if (input.type === "longPress") {
+        for (let index = 0; index < layout.slotRects.length; index += 1) {
+          if (!inside(layout.slotRects[index], input.x, input.y)) continue;
+          const generalId = working.slots[index] ?? null;
+          if (generalId) {
+            openDetail(generalId);
+            return true;
+          }
+        }
         for (const rowLayout of layout.rows) {
           if (inside(rowLayout.rect, input.x, input.y)) {
             openDetail(rowLayout.row.id);
@@ -1996,24 +2005,10 @@ export function openLoadoutPage(
   app: AppShell,
   options: OpenLoadoutPageOptions,
 ): LoadoutPage {
-  const theme = options.theme ?? createTheme(options.preferences);
   const page = createLoadoutPage({
     ...options,
-    onNotice(notice) {
-      openToast(app, theme, {
-        id: "b04-toast",
-        tone: notice.tone,
-        message: notice.message,
-        durationMs: 1500,
-      });
-    },
     onSaved(loadout, state) {
       options.onSaved?.(loadout, state);
-      const current = app.getState().currentPageId;
-      if (current === LOADOUT_PAGE_ID) {
-        app.popPage();
-        options.onBack?.("saved", state);
-      }
     },
     onBackRequested(source, state) {
       const current = app.getState().currentPageId;

@@ -533,9 +533,12 @@ test("B-04 SCR-02 layout meets fixed slots, filter hit area, row and global nav 
     rows,
     issues: [],
   });
-  assert.equal(layout.titleBar.backRect.width, 88);
-  assert.equal(layout.titleBar.backRect.height, 88);
-  assert.equal(layout.titleHintText, "出战 1");
+  assert.equal(layout.titleBar.backRect, null);
+  assert.equal(
+    layout.titleBar.titleRect.x + layout.titleBar.titleRect.width / 2,
+    LOGICAL_WIDTH / 2,
+  );
+  assert.equal(layout.titleHintText, "出战 1 位武将");
   assert.equal(layout.slotRects.length, 3);
   assert.ok(layout.slotRects.every((rect) => Math.round(rect.height) === 130));
   assert.equal(layout.filterChips.length, 5);
@@ -642,9 +645,17 @@ test("B-04 SCR-02 renders required labels and no forbidden placeholder or food/l
     fullRows: rows,
   });
   const texts = renderedTexts(ops);
+  const titleEntry = ops.find(
+    (entry) =>
+      entry.op === "fillText" &&
+      entry.text === "阵容" &&
+      entry.textAlign === "center",
+  );
+  assert.ok(titleEntry, "centered title text is rendered");
+  assert.equal(titleEntry.args[1], LOGICAL_WIDTH / 2);
   for (const expected of [
-    "阵容与装配",
-    "出战 1",
+    "阵容",
+    "出战 1 位武将",
     "出战阵容",
     "点列表替换 · 长按看详情",
     "全部",
@@ -665,15 +676,14 @@ test("B-04 SCR-02 renders required labels and no forbidden placeholder or food/l
     "碎片",
     "0/5",
     "已选 1 名 · 可再上 2 名",
-    "保存并返回",
-    "阵容",
+    "保存",
     "对局",
     "图鉴",
   ]) {
     assert.ok(texts.includes(expected) || texts.some((text) => text.includes(expected)), `${expected}`);
   }
   const joined = texts.join("\n");
-  for (const forbidden of ["示意", "XXX", "数值待定", "粮耗", "等级", "出战中", "站位字 W"]) {
+  for (const forbidden of ["示意", "XXX", "数值待定", "粮耗", "等级", "出战中", "站位字 W", "阵容与装配", "保存并返回"]) {
     assert.equal(joined.includes(forbidden), false, forbidden);
   }
 });
@@ -821,6 +831,41 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   touch(page, "tap", centerOf(formationLayout.closeHitRect).x, centerOf(formationLayout.closeHitRect).y);
   assert.equal(page.getState().modal, null);
   assert.deepEqual(page.getState().slots, ["gen_guanyu", "gen_zhangfei", null]);
+
+  // Long press on a deployed slot avatar opens the same general detail (with weapon/armor).
+  layout = layoutFor(page);
+  touch(page, "longPress", centerOf(layout.slotRects[0]).x, centerOf(layout.slotRects[0]).y);
+  state = page.getState();
+  assert.equal(state.modal.type, "detail");
+  assert.equal(state.modal.generalId, "gen_guanyu");
+  assert.equal(state.modalStateId, "SCR02-L01");
+  assert.deepEqual(state.slots, ["gen_guanyu", "gen_zhangfei", null]);
+  const slotDetail = getGeneralDetail(catalog, store.getState().save, {
+    slots: state.slots,
+    equipmentByGeneral: {
+      gen_guanyu: { weapon: null, armor: null },
+      gen_zhangfei: { weapon: null, armor: null },
+    },
+    selectedSlot: state.selectedSlot,
+  }, "gen_guanyu");
+  const slotDetailLayout = computeLoadoutDetailLayout(createTheme(), slotDetail);
+  assert.deepEqual(
+    slotDetailLayout.equipmentSections.map((section) => section.label),
+    ["武器", "盔甲"],
+  );
+  assert.deepEqual(
+    slotDetailLayout.equipmentSections[0].options.map((button) => button.option.name),
+    ["留空", "青龙偃月刀"],
+  );
+  assert.deepEqual(
+    slotDetailLayout.equipmentSections[1].options.map((button) => button.option.name),
+    ["留空", "玄铁甲"],
+  );
+  assert.equal(page.handleBack(), true);
+  assert.equal(page.getState().modal, null);
+  // Long pressing an empty slot stays inert (no detail for null).
+  touch(page, "longPress", centerOf(layout.slotRects[2]).x, centerOf(layout.slotRects[2]).y);
+  assert.equal(page.getState().modal, null);
 
   // Long press opens detail with equipment options and real config effects.
   layout = layoutFor(page);
@@ -1076,7 +1121,7 @@ test("B-04 swapping/replacement updates slots and bottom status without duplicat
   assert.equal(new Set(page.getState().slots).size, 3);
 });
 
-test("B-04 openLoadoutPage integrates app back, toast, save and pop", () => {
+test("B-04 openLoadoutPage saves in place without back or operation toast", () => {
   const fake = createLocalPlatform();
   const store = createSaveStore(fake, { configVersion: "2.0.0" });
   assert.equal(store.load().ok, true);
@@ -1123,58 +1168,43 @@ test("B-04 openLoadoutPage integrates app back, toast, save and pop", () => {
   scheduler.runOnce();
   assert.equal(app.getState().currentPageId, LOADOUT_PAGE_ID);
   assert.equal(app.getState().overlays.length, 0);
-  // Tap save button through app input → saves and pops page.
-  const state = page.getState();
-  const layout = computeLoadoutLayout(createTheme(), {
-    slots: state.slots,
-    selectedSlot: state.selectedSlot,
-    filter: state.filter,
-    rows: state.rows,
-    issues: state.validation.issues,
-  });
+  const layoutForState = (state) =>
+    computeLoadoutLayout(createTheme(), {
+      slots: state.slots,
+      selectedSlot: state.selectedSlot,
+      filter: state.filter,
+      rows: state.rows,
+      issues: state.validation.issues,
+    });
+  let layout = layoutForState(page.getState());
+  assert.equal(layout.titleBar.backRect, null);
+  assert.equal(hitTestLoadout(layout, 40, 40), null);
+  // Tap save button through app input → saves, stays on the page and opens no toast.
   const saveCenter = centerOf(layout.saveButtonRect);
   const event = (x, y) => ({ changedTouches: [{ identifier: 1, screenX: x * 0.5, screenY: y * 0.5 }] });
-  clock += 500;
-  fake.emitTouch("start", event(saveCenter.x, saveCenter.y));
-  fake.emitTouch("end", event(saveCenter.x, saveCenter.y));
-  scheduler.runOnce();
+  const tapLogical = (x, y) => {
+    clock += 500;
+    fake.emitTouch("start", event(x, y));
+    fake.emitTouch("end", event(x, y));
+    scheduler.runOnce();
+  };
+  tapLogical(saveCenter.x, saveCenter.y);
   assert.equal(saves.length, 1);
-  assert.equal(app.getState().currentPageId, "root");
-  assert.deepEqual(backs, ["saved"]);
+  assert.equal(page.getState().savedCount, 1);
+  assert.equal(app.getState().currentPageId, LOADOUT_PAGE_ID);
+  assert.deepEqual(backs, []);
+  assert.deepEqual(app.getState().overlays, []);
 
-  // Re-open, tap nav → callback, tap back title → pops.
-  clock += 500;
-  const second = openLoadoutPage(app, {
-    tables,
-    saveStore: store,
-    onBack(source) {
-      backs.push(source);
-    },
-    onNavigate(target) {
-      navigated = target;
-    },
-  });
-  scheduler.runOnce();
-  const secondState = second.getState();
-  const secondLayout = computeLoadoutLayout(createTheme(), {
-    slots: secondState.slots,
-    selectedSlot: secondState.selectedSlot,
-    filter: secondState.filter,
-    rows: secondState.rows,
-    issues: secondState.validation.issues,
-  });
-  const dexItem = secondLayout.navItems.find((item) => item.id === "dex");
+  // Global bottom nav still works without leaving via save.
+  const dexItem = layout.navItems.find((item) => item.id === "dex");
   const dexCenter = centerOf(dexItem.rect);
-  clock += 500;
-  fake.emitTouch("start", event(dexCenter.x, dexCenter.y));
-  fake.emitTouch("end", event(dexCenter.x, dexCenter.y));
-  scheduler.runOnce();
+  tapLogical(dexCenter.x, dexCenter.y);
   assert.equal(navigated, "dex");
-  // Dismiss the save toast overlay before testing page back routing.
-  app.closeAllOverlays();
-  // Back via system closes page when clean.
+
+  // Back via system still pops when clean (page rule preserved).
   assert.equal(app.back(), true);
   scheduler.runOnce();
   assert.equal(app.getState().currentPageId, "root");
-  assert.equal(backs[backs.length - 1], "system");
+  assert.deepEqual(backs, ["system"]);
+  app.dispose();
 });

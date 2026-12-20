@@ -41,7 +41,6 @@ import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
-import { openToast } from "../ui/toast.ts";
 import type { ToastTone } from "../ui/toast.ts";
 
 export const PROFILE_PAGE_ID = "OVL-06";
@@ -1276,15 +1275,12 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     });
   };
 
-  const computeLayout = (
-    view?: ProfileView,
-    notice: ProfileNotice | null = lastNotice,
-  ): ProfileLayout =>
+  const computeLayout = (view?: ProfileView): ProfileLayout =>
     computeProfileLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
       view: view ?? currentView(),
-      notice,
+      notice: null,
     });
 
   const closeProfile = (source: ProfileCloseSource): boolean => {
@@ -1518,17 +1514,8 @@ export function openProfilePage(
   app: AppShell,
   options: OpenProfilePageOptions,
 ): ProfilePage {
-  const theme = options.theme ?? createTheme(options.preferences);
   const page = createProfilePage({
     ...options,
-    onNotice(notice) {
-      openToast(app, theme, {
-        id: "b06-toast",
-        tone: notice.tone,
-        message: notice.message,
-        durationMs: 1500,
-      });
-    },
     onBackRequested(source, state) {
       const current = app.getState().currentPageId;
       if (current !== PROFILE_PAGE_ID) return;

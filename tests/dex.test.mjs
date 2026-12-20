@@ -487,6 +487,16 @@ test("B-03 layout: 4-column 3:4 grid, ≥88 tabs, global nav, no scaling on unlo
   const theme = createTheme();
   const layout = layoutFor(page, theme);
   assert.equal(layout.titleBar.title, DEX_TITLE);
+  const titleCenterX = layout.titleBar.titleRect.x + layout.titleBar.titleRect.width / 2;
+  assert.equal(titleCenterX, LOGICAL_WIDTH / 2);
+  assert.ok(layout.titleBar.backRect);
+  assert.ok(
+    layout.titleBar.titleRect.x >= layout.titleBar.backRect.x + layout.titleBar.backRect.width,
+  );
+  assert.ok(
+    layout.titleBar.titleRect.x + layout.titleBar.titleRect.width <=
+      layout.titleBar.capsuleRect.x - 8,
+  );
   assert.equal(layout.titleHintText, "收集 1/7");
   assert.equal(layout.tabs.length, 2);
   assert.equal(layout.tabs[0].selected, true);
@@ -567,6 +577,14 @@ test("B-03 render texts cover three states, tab counts, hint and collection", ()
   const { context, ops } = createRecordingContext();
   drawDex(context, createTheme(), layout);
   const texts = renderedTexts(ops);
+  const titleEntry = ops.find(
+    (entry) =>
+      entry.op === "fillText" &&
+      entry.text === DEX_TITLE &&
+      entry.textAlign === "center",
+  );
+  assert.ok(titleEntry, "centered title text is rendered");
+  assert.equal(titleEntry.args[1], LOGICAL_WIDTH / 2);
   assert.ok(texts.includes("图鉴"));
   assert.ok(texts.includes(DEX_TITLE));
   assert.ok(texts.includes("收集 1/7"));
@@ -833,7 +851,7 @@ test("B-03 openDexPage integrates app page stack, toast on unlock and back pop",
   assert.equal(app.getState().currentPageId, DEX_PAGE_ID);
   assert.equal(app.getState().overlays.length, 0);
 
-  // Tap unlockable through app touch input → confirm overlay → tap confirm → toast overlay.
+  // Tap unlockable through app touch input → confirm overlay → tap confirm → unlock without toast/popup.
   const event = (x, y) => ({
     changedTouches: [{ identifier: 1, screenX: x * 0.5, screenY: y * 0.5 }],
   });
@@ -853,10 +871,11 @@ test("B-03 openDexPage integrates app page stack, toast on unlock and back pop",
   assert.equal(unlocked.length, 1);
   assert.deepEqual(unlocked[0].lists.generals, ["gen_guanyu", "gen_zhangfei"]);
   assert.equal(store.getState().save.fragments.frag_zhangfei, 3);
-  assert.equal(app.getState().overlays.length, 1);
+  assert.equal(app.getState().overlays.length, 0);
+  assert.equal(page.getState().lastNotice.tone, "success");
+  assert.match(page.getState().lastNotice.message, /已加入可用列表/);
 
-  // Close the toast overlay and navigate via bottom nav 阵容.
-  app.closeAllOverlays();
+  // No toast layer to dismiss; navigate via bottom nav 阵容.
   layout = layoutFor(page);
   const lineupNav = layout.navItems.find((item) => item.id === "lineup");
   const navCenter = centerOf(lineupNav.rect);

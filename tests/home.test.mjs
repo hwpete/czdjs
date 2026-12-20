@@ -519,7 +519,7 @@ test("home expanded rail collapses on blank tap while rail items, collapse butto
   assert.equal(page.getState().matchEvents[0].mode, "ai");
 });
 
-test("M06 player disabled shows reason bar only and clears back to base", () => {
+test("M06 player disabled logs silently without a reason popup and never blocks the page", () => {
   const { store } = createStore({ teachingCompleted: true });
   const notices = [];
   const page = createHomePage({
@@ -541,18 +541,22 @@ test("M06 player disabled shows reason bar only and clears back to base", () => 
   assert.equal(state.openedPages.length, 0);
   assert.equal(notices.length, 1);
   const rendered = renderPage(page).texts;
-  assert.ok(rendered.includes("玩家对战未开放：首版仅支持人机对战"));
+  assert.equal(rendered.some((text) => text.includes("玩家对战未开放")), false);
   const layoutWithNotice = computeHomeLayout(createTheme(), {
     notice: page.getState().notice,
   });
-  assert.ok(layoutWithNotice.notice.rect.height >= HOME_NOTICE_MIN_HEIGHT);
-  page.onInput?.(tapInput(...Object.values(centerOf(layoutWithNotice.notice.rect))));
-  state = page.getState();
-  assert.equal(state.notice, null);
-  assert.equal(state.stateId, HOME_STATE_IDS.default);
+  assert.equal(layoutWithNotice.notice, null);
+  // Repeated taps keep the page responsive; no notice layer consumes input.
+  page.onInput?.(tapInput(x, y));
+  assert.equal(page.getState().openedPages.length, 0);
+  const ai = layout.modeButtons[0];
+  const aiCenter = centerOf(ai.visualRect);
+  page.onInput?.(tapInput(aiCenter.x, aiCenter.y));
+  assert.equal(page.getState().matchEvents.length, 1);
+  assert.equal(page.getState().matchEvents[0].mode, "ai");
 });
 
-test("M04 ladder displays closed state and gives a reason bar when tapped", () => {
+test("M04 ladder displays closed state without a reason popup when tapped", () => {
   const { store } = createStore({ teachingCompleted: true });
   const page = createHomePage({ tables, saveStore: store, now: () => 400 });
   const { texts } = renderPage(page);
@@ -566,9 +570,15 @@ test("M04 ladder displays closed state and gives a reason bar when tapped", () =
   assert.match(state.notice.text, /天梯未开放/);
   assert.equal(state.ladder.score, null);
   assert.equal(state.ladder.rank, null);
+  const rendered = renderPage(page).texts;
+  assert.equal(rendered.includes(state.notice.text), false);
+  assert.equal(
+    computeHomeLayout(createTheme(), { notice: state.notice }).notice,
+    null,
+  );
 });
 
-test("M03 invalid loadout gives reason bar with go-loadout action and never starts a match", () => {
+test("M03 invalid loadout routes to loadout with silent log and no reason popup", () => {
   const { store } = createStore({
     teachingCompleted: true,
     loadout: {
@@ -607,7 +617,11 @@ test("M03 invalid loadout gives reason bar with go-loadout action and never star
   assert.deepEqual(nav, ["SCR-02"]);
   assert.equal(notices.length, 1);
   assert.equal(openedPages.length, 0);
-  assert.equal(renderPage(page).texts.includes("去配置阵容"), true);
+  assert.equal(renderPage(page).texts.some((text) => text.includes("去配置阵容")), false);
+  assert.equal(
+    computeHomeLayout(createTheme(), { notice: state.notice }).notice,
+    null,
+  );
 
   // Fixing the loadout in the save and refreshing unlocks opening a match (M05).
   const fixed = store.update((draft) => {
@@ -693,15 +707,16 @@ test("M11 paused teaching shows continue-teaching, locks human match and unlocks
   assert.equal(events.length, 1);
   assert.equal(events[0].kind, "continue");
   assert.equal(page.getState().stateId, HOME_STATE_IDS.teachingPaused);
-  // Player remains disabled.
+  // Player remains disabled and logs silently; no notice layer consumes the rail tap.
   page.onInput?.(tapInput(...Object.values(centerOf(layout.modeButtons[1].visualRect))));
   assert.equal(page.getState().stateId, HOME_STATE_IDS.playerDisabled);
-  // Dismiss notice then expand rail to reference even while paused.
-  const noticeLayout = computeHomeLayout(createTheme(), {
-    teachingPaused: true,
-    notice: page.getState().notice,
-  });
-  page.onInput?.(tapInput(...Object.values(centerOf(noticeLayout.notice.rect))));
+  assert.equal(
+    computeHomeLayout(createTheme(), {
+      teachingPaused: true,
+      notice: page.getState().notice,
+    }).notice,
+    null,
+  );
   const baseLayout = computeHomeLayout(createTheme(), { teachingPaused: true });
   page.onInput?.(tapInput(...Object.values(centerOf(baseLayout.rail.handleHitRect))));
   state = page.getState();

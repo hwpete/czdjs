@@ -1046,7 +1046,7 @@ test("SCR-10 scrolling keeps viewport/background stable and clips content to the
   app.dispose();
 });
 
-test("openSettingsPage integrates with AppShell, toast notices and back/title closures", () => {
+test("openSettingsPage integrates with AppShell, silent notices and back/title closures", () => {
   const fake = createLocalPlatform();
   const scheduler = createManualScheduler();
   let clock = 0;
@@ -1063,7 +1063,7 @@ test("openSettingsPage integrates with AppShell, toast notices and back/title cl
   assert.equal(app.getState().currentPageId, "SCR-10");
   assert.equal(page.getState().entered, true);
 
-  // Trigger placeholder toast and confirm it opens an overlay without blocking page.
+  // Placeholder entry only records a silent log; no toast overlay or input blocker.
   const { row } = rowFor(page, "customer_service");
   clock += 500;
   tapLogical(
@@ -1072,14 +1072,10 @@ test("openSettingsPage integrates with AppShell, toast notices and back/title cl
     row.rect.y + row.rect.height / 2,
   );
   scheduler.runOnce();
-  assert.deepEqual(app.getState().overlays, ["b05-settings-toast"]);
-  assert.equal(app.getState().errorActive, false);
-  // Non-essential notice toast auto-dismisses without a manual tap.
-  for (let index = 0; index < 16; index += 1) {
-    clock += 100;
-    scheduler.runOnce();
-  }
   assert.deepEqual(app.getState().overlays, []);
+  assert.equal(page.getState().lastNotice.message, SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE);
+  assert.equal(app.getState().errorActive, false);
+  assert.equal(app.getState().currentPageId, "SCR-10");
 
   // Title bar back closes settings.
   const titleLayout = layoutFor(page);

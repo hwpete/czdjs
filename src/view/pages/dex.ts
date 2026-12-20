@@ -54,7 +54,6 @@ import {
 import type { TitleBarLayout } from "../ui/title-bar.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
-import { openToast } from "../ui/toast.ts";
 import type { ToastTone } from "../ui/toast.ts";
 
 export const DEX_PAGE_ID = "SCR-03";
@@ -168,6 +167,7 @@ export function computeDexLayout(
     safeTop,
     capsule: input.capsule,
     hasBack: true,
+    centerTitle: true,
     title: DEX_TITLE,
   });
   const titleHintX = titleBar.rightLimit - 8;
@@ -621,6 +621,7 @@ export function drawDex(
     width: LOGICAL_WIDTH,
     safeTop: layout.titleBar.safeTop,
     hasBack: true,
+    centerTitle: true,
     title: DEX_TITLE,
   });
   drawText(
@@ -1408,17 +1409,8 @@ export function openDexPage(
   app: AppShell,
   options: OpenDexPageOptions,
 ): DexPage {
-  const theme = options.theme ?? createTheme(options.preferences);
   const page = createDexPage({
     ...options,
-    onNotice(notice) {
-      openToast(app, theme, {
-        id: "b03-toast",
-        tone: notice.tone,
-        message: notice.message,
-        durationMs: 1500,
-      });
-    },
     onBackRequested(source, state) {
       const current = app.getState().currentPageId;
       if (current !== DEX_PAGE_ID) return;

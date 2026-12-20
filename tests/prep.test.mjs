@@ -640,7 +640,7 @@ test("gold shortage state shows shortfall, disables recruit and keeps 0-cost dep
   assert.ok(texts.includes("还差 2 金"));
   assert.ok(texts.includes("征兵 · 还差 2 金"));
   assert.ok(texts.includes("可出战"));
-  assert.ok(texts.includes("金币不足，还差 2 金 · 可单击关羽出战"));
+  assert.equal(texts.includes("金币不足，还差 2 金 · 可单击关羽出战"), false);
   const goldEntry = recorder
     .texts()
     .find((entry) => entry.text === "2" && entry.fillStyle === token(theme, "sem/danger"));
@@ -684,7 +684,7 @@ test("food shortage state shows required/remaining/short and only marks deploy c
   const texts = recorder.textStrings();
   assert.ok(texts.includes("23/24"));
   assert.ok(texts.includes("粮不足"));
-  assert.ok(texts.includes("粮不足：出战需 2 · 余 1 · 缺 1（占 23/24）"));
+  assert.equal(texts.includes("粮不足：出战需 2 · 余 1 · 缺 1（占 23/24）"), false);
   const foodEntry = recorder
     .texts()
     .find((entry) => entry.text === "23/24");
@@ -709,13 +709,13 @@ test("all SCR-05 state frames render expected state copy", () => {
       stateId: "SCR05-P03",
       selectedSlot: 2,
       notice: { tone: "info", text: "缺羽 1/2，集齐自动合成" },
-      expect: ["缺羽 1/2", "缺羽 1/2，集齐自动合成"],
+      expect: ["缺羽 1/2"],
     },
     {
       stateId: "SCR05-P05",
       barracks: fullBarracks,
       notice: { tone: "failure", text: "兵营已满：无空槽，不扣金" },
-      expect: ["兵营已满：无空槽，不扣金"],
+      expect: [],
     },
     {
       stateId: "SCR05-P06",
@@ -726,17 +726,17 @@ test("all SCR-05 state frames render expected state copy", () => {
         { state: "producing", progress: 0.7 },
       ],
       notice: { tone: "failure", text: "屯田位已满，无法招农" },
-      expect: ["每回合 +3 粮", "屯田位已满，无法招农"],
+      expect: ["每回合 +3 粮"],
     },
     {
       stateId: "SCR05-P07",
       notice: { tone: "info", text: "当前无合法操作，可提前锁定等待" },
-      expect: ["当前无合法操作，可提前锁定等待"],
+      expect: [],
     },
     {
       stateId: "SCR05-P08",
       notice: { tone: "failure", text: "字库异常：有效池为空" },
-      expect: ["字库异常：有效池为空"],
+      expect: [],
     },
     {
       stateId: "SCR05-P11",
@@ -768,7 +768,7 @@ test("all SCR-05 state frames render expected state copy", () => {
         ...base.barracks.slice(1),
       ],
       notice: { tone: "success", text: "已合成关羽，不扣金 · 可直接单击出战" },
-      expect: ["已合成", "可出战", "已合成关羽，不扣金 · 可直接单击出战"],
+      expect: ["已合成", "可出战"],
     },
     {
       stateId: "SCR05-P18",
@@ -792,7 +792,7 @@ test("all SCR-05 state frames render expected state copy", () => {
         ...base.barracks.slice(2),
       ],
       notice: { tone: "info", text: "长按 400ms · 松手扣 4 金重掷该格" },
-      expect: ["换字中", "长按 400ms · 松手扣 4 金重掷该格"],
+      expect: ["换字中"],
     },
     {
       stateId: "SCR05-P20",
@@ -801,19 +801,19 @@ test("all SCR-05 state frames render expected state copy", () => {
         ...base.barracks.slice(1),
       ],
       notice: { tone: "success", text: "征兵成功：扣 4 金，抽到「刀」入空槽" },
-      expect: ["新", "征兵成功：扣 4 金，抽到「刀」入空槽"],
+      expect: ["新"],
     },
     {
       stateId: "SCR05-P21",
       selectedSlot: 2,
       barracks: [base.barracks[0], base.barracks[1], null, ...base.barracks.slice(3)],
       notice: { tone: "info", text: "占粮 2" },
-      expect: ["空位", "占粮 2"],
+      expect: ["空位"],
     },
     {
       stateId: "SCR05-P22",
       notice: { tone: "failure", text: "换字失败：退回 4 金，牌面保留原字" },
-      expect: ["换字失败：退回 4 金，牌面保留原字"],
+      expect: [],
     },
     {
       stateId: "SCR05-P23",
@@ -824,12 +824,12 @@ test("all SCR-05 state frames render expected state copy", () => {
       stateId: "SCR05-P24",
       round: 4,
       notice: { tone: "info", text: "未用字跨回合保留" },
-      expect: ["未用字跨回合保留"],
+      expect: [],
     },
     {
       stateId: "SCR05-P25",
       notice: { tone: "success", text: "征兵成功：扣 4 金，抽到「枪」入空槽" },
-      expect: ["征兵成功：扣 4 金，抽到「枪」入空槽"],
+      expect: [],
     },
     {
       stateId: "SCR05-F01",
@@ -861,6 +861,13 @@ test("all SCR-05 state frames render expected state copy", () => {
       assert.ok(
         texts.includes(text),
         `${frame.stateId} should render text: ${text}`,
+      );
+    }
+    if (overrides.notice) {
+      assert.equal(
+        texts.includes(overrides.notice.text),
+        false,
+        `${frame.stateId} must not render operation notice popup`,
       );
     }
     // Every frame renders base chrome.
