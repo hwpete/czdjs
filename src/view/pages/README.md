@@ -812,3 +812,67 @@ npm.cmd run package:check
 
 本地渲染证据与未验证项见 `evidence/b16/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控与端到端联调由 E-09/T-01 承接。
 
+## B-15 结算页（SCR-09）
+
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` `SCR09-S01`–`SCR09-S06`、`ui_design/字战三国_UI设计规格_v0.1.md` §5.10/§0.12 R20（U47/U52）、`sys_design/字战三国_游戏系统设计_v2.0.md` §3.7/§7/§8.7、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md` §3.7 与验收用例 `TC-RES-01/02`、`TC-SAVE-05`、`TC-META-03`、`UI-AC-36/37/40`。
+
+### 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/core/result/index.ts` | SCR-09 状态/文案常量、`buildResultView`（胜/负/平/离局结果、判定原因、城墙余量、关键成阵、奖励行聚合、首胜/池空、失败摘要、详细数据、新解锁队列）、`resolveResultStateId`、`buildResultReasonLabel`、`acknowledgeResultUnlock`/`skipResultUnlocks` |
+| `src/view/pages/result.ts` | `computeResultLayout`/`drawResult`/`hitTestResult`/`createResultPage`/`openResultPage`：SCR-09 布局、绘制、命中与页面状态；首次进入经 C-10 `settleMatch` 按 `matchId` 幂等结算；再来一局/返回主界面/前往图鉴事件；详细数据展开、ⓘ 加成说明、新解锁弹窗 |
+| `tests/result.test.mjs` | 12 项：胜负平离局视图、失败摘要公开事实、胜利碎片/首胜/解锁进度与不展示概率权重、非胜不展示未获得碎片且不改养成、池空静默、重复进入幂等、解锁队列逐条确认/跳过/返回不阻塞、5 偏好×3 安全区布局矩阵、页面交互/命中、AppShell 集成、静态边界 |
+| `scripts/render-b15-evidence.mjs` | 7 帧本地渲染证据 `evidence/b15/ui/*.svg`、`*.json`、`render-summary.json`（PNG 由 Edge 无头生成） |
+
+### 口径与边界
+
+- 胜利：顶部「胜利」+ 判定原因（如「拆墙胜利 · 第 8 回合」）、城墙余量与关键成阵、奖励区展示获得碎片（同名合并 ×N、`进度 n/N · 可解锁/已解锁/距解锁还差 X 片`）、首胜额外 +1；战败/平局显示「本局无碎片奖励」且不展示任何未获得碎片；离局显示「中途退出、无奖励、不计战绩」「掉局不掉碎片、不清养成」。
+- 奖励文案按 U52 取 A：主屏仅「奖励含随机加成」+ ⓘ，完整说明「基础掉落 + 额外概率，不代表固定掉率」仅在 ⓘ 提示；不展示 30% 概率/权重/具体加成数值，不新增录屏/激励视频入口（U47）。
+- 「再来一局」为唯一主按钮 96，事件携带当前模式与已保存阵容交宿主进入 SCR-04（不直接跳初始化、不再二次确认）；「返回主界面」次按钮 88；「去图鉴」为奖励卡内 `查看新解锁 ›`（有新解锁时才出现），打开新解锁弹窗后「知道了」逐条确认、「一键跳过」清空、「前往图鉴」回调 `onOpenDex`、「关闭」保留队列；弹窗打开时系统返回直接跳过队列并返回主界面，不阻塞。
+- 详细数据默认收起，点「查看详细数据 ›」展开伤害/承伤/成阵/拆墙贡献（数据由宿主注入，缺数据时显示「暂无详细数据」）；U16 仍为待确认条目。
+- 幂等：页面首次创建通过 C-10 `meta.settleMatch` 按 `matchId` 结算一次；同一 `matchId` 再次进入返回 `duplicate=true`，不新增碎片/胜场/首胜/历史，页面显示「本局奖励已结算，不重复发放」且不展示碎片行。
+- 边界：不接网络/服务端/微信/支付/广告/云存档；不调用私有对手状态；`src/main.ts` 未接入（与 B-13/B-14 相同策略，交阶段 9 收口/主流程接入）。
+
+### 使用示例
+
+```ts
+import { openResultPage } from "../view/pages/index.ts";
+
+// B-14 onBattleFinished / 主动退出后进入结算：
+const resultPage = openResultPage(app, {
+  result,                    // C-09 MatchResult（outcome/reason/round/rewardsEligible/…）
+  matchId: "match_20261220_001",
+  matchSeed,
+  walls: { player: { hp: 4200, maxHp: 5000 }, enemy: { hp: 0, maxHp: 5000 } },
+  wallRatios: { player: 4200, enemy: 0 }, // 兼容 C-10 wallRatios
+  meta: metaService,         // C-10：按 matchId 幂等结算，重复进入不重复发奖
+  mode: "ai",
+  selectedGeneralIds: ["gen_guanyu"],
+  keyFormations: ["青龙偃月阵"],
+  details: { damageDealt: 3200, damageTaken: 2800, formationsFormed: 1, wallContribution: 3100 },
+  onReplay(event) {
+    // 进入 SCR-04 匹配页，沿用 event.mode 与 event.selectedGeneralIds
+  },
+  onReturnHome(event) {
+    // 回主界面（碎片/解锁/设置保留）
+  },
+  onOpenDex(event) {
+    // 打开 SCR-03 图鉴
+  },
+});
+```
+
+### 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/result.test.mjs
+npm.cmd test
+node scripts/render-b15-evidence.mjs
+npm.cmd run build:douyin
+npm.cmd run package:check
+```
+
+本地渲染证据与未验证项见 `evidence/b15/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、主流程端到端联调由 E-09/T-01 承接。
+

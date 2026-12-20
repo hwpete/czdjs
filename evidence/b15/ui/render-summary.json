@@ -1,0 +1,41 @@
+{
+  "outDir": "evidence/b15/ui",
+  "count": 7,
+  "scenarios": [
+    {
+      "file": "SCR-09-SCR09-S01-win",
+      "stateId": "SCR09-S01",
+      "caseId": "UI-AC-36/TC-RES-01/TC-4.7-04/TC-4.7-07"
+    },
+    {
+      "file": "SCR-09-SCR09-S01-unlocks",
+      "stateId": "SCR09-S01",
+      "caseId": "TC-META-03/UI-AC-36"
+    },
+    {
+      "file": "SCR-09-SCR09-S04-bonus-info",
+      "stateId": "SCR09-S04",
+      "caseId": "UI-AC-待补/§5.10 R20/U52"
+    },
+    {
+      "file": "SCR-09-SCR09-S06-detail",
+      "stateId": "SCR09-S06",
+      "caseId": "§5.10 U16（待确认）"
+    },
+    {
+      "file": "SCR-09-SCR09-S02-loss",
+      "stateId": "SCR09-S02",
+      "caseId": "UI-AC-37/TC-RES-01/TC-4.7-05/TC-4.7-08"
+    },
+    {
+      "file": "SCR-09-SCR09-S02-draw",
+      "stateId": "SCR09-S02",
+      "caseId": "UI-AC-37/TC-4.7-04"
+    },
+    {
+      "file": "SCR-09-SCR09-S03-abort",
+      "stateId": "SCR09-S03",
+      "caseId": "UI-AC-40/TC-RES-02"
+    }
+  ]
+}

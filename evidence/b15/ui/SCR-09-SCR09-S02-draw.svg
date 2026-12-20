@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
+<text x="375" y="88" font-size="56" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">平局</text>
+<rect x="245" y="126" width="260" height="44" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="245" cy="148" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="505" cy="148" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="245" cy="148" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="505" cy="148" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="245" y="126" width="260" height="1" fill="#8F463B" fill-opacity="1"/>
+<rect x="245" y="169" width="260" height="1" fill="#8F463B" fill-opacity="1"/>
+<text x="375" y="148" font-size="20" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">双方城墙同破判平 · 第 5 回合</text>
+<rect x="20" y="182" width="710" height="136" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="186" width="718" height="128" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="186" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="186" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="314" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="314" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="182" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="317" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="186" width="1" height="128" fill="#8A7355" fill-opacity="1"/>
+<rect x="733" y="186" width="1" height="128" fill="#8A7355" fill-opacity="1"/>
+<text x="32" y="205" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">城墙余量</text>
+<text x="32" y="245" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#2F6478" fill-opacity="1">己</text>
+<text x="66" y="245" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">0</text>
+<rect x="145" y="238" width="544" height="14" fill="#DECBA4" fill-opacity="1"/>
+<rect x="142" y="241" width="550" height="8" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="241" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="689" cy="241" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="249" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="689" cy="249" r="3" fill="#DECBA4" fill-opacity="1"/>
+<rect x="145" y="238" width="544" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="145" y="251" width="544" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="142" y="241" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<rect x="691" y="241" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<text x="718" y="245" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#182B31" fill-opacity="1">0%</text>
+<text x="32" y="287" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#8A3B33" fill-opacity="1">敌</text>
+<text x="66" y="287" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">0</text>
+<rect x="145" y="280" width="544" height="14" fill="#DECBA4" fill-opacity="1"/>
+<rect x="142" y="283" width="550" height="8" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="283" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="689" cy="283" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="291" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="689" cy="291" r="3" fill="#DECBA4" fill-opacity="1"/>
+<rect x="145" y="280" width="544" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="145" y="293" width="544" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="142" y="283" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<rect x="691" y="283" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<text x="718" y="287" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#182B31" fill-opacity="1">0%</text>
+<rect x="20" y="330" width="710" height="114" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="334" width="718" height="106" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="334" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="334" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="440" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="440" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="330" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="443" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="334" width="1" height="106" fill="#8A7355" fill-opacity="1"/>
+<rect x="733" y="334" width="1" height="106" fill="#8A7355" fill-opacity="1"/>
+<text x="32" y="359" font-size="24" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">结果说明</text>
+<text x="32" y="398" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">本局无碎片奖励</text>
+<text x="32" y="426" font-size="20" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">双方城墙同破判平</text>
+<text x="24" y="494" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#8F463B" fill-opacity="1">查看详细数据 ›</text>
+<text x="726" y="494" font-size="18" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">伤害 / 承伤 / 拆墙贡献</text>
+<rect x="20" y="1088" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1092" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="20" cy="1092" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1088" width="686" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1088" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1092" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="730" cy="1092" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1104" width="16" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1104" width="686" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1104" width="16" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="1168" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1168" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="20" cy="1180" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1168" width="686" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1168" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1168" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="730" cy="1180" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="1088" width="710" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="1182" width="710" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1092" width="2" height="88" fill="#8F463B" fill-opacity="1"/>
+<rect x="732" y="1092" width="2" height="88" fill="#8F463B" fill-opacity="1"/>
+<text x="375" y="1136" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">再来一局</text>
+<rect x="20" y="1196" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1200" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="1200" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1196" width="686" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1196" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1200" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="1200" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1212" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1212" width="686" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1212" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="1268" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1268" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="1280" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1268" width="686" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1268" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1268" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="1280" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="1196" width="710" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="1282" width="710" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="1200" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="732" y="1200" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<text x="375" y="1240" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">返回主界面</text>
+</svg>
