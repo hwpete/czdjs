@@ -1,0 +1,17 @@
+﻿[CZDJS] systemInfo screen=400x890 pixelRatio=3 capsule=312.8,10,392,42
+{
+  "viewport": {
+    "logicalWidth": 750,
+    "logicalHeight": 1668.75,
+    "screenWidth": 400,
+    "screenHeight": 890,
+    "pixelRatio": 3,
+    "scale": 0.533333,
+    "offsetX": 0,
+    "offsetY": 0,
+    "backingWidth": 1200,
+    "backingHeight": 2670
+  },
+  "page": "SCR-00",
+  "errors": []
+}

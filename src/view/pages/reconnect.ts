@@ -218,12 +218,14 @@ export interface ReconnectActionButton {
 export interface ReconnectLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
 }
 
 export interface ReconnectLayout {
   readonly definition: ReconnectStateDefinition;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly contentTop: number;
   readonly contentBottom: number;
   readonly topBarRect: Rect;
@@ -273,8 +275,9 @@ export function computeReconnectLayout(
   const definition = getReconnectDefinition(stateOrFrame);
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const contentTop = safeTop;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
 
   const topBarRect: Rect = Object.freeze({
     x: TOP_BAR_INSET,
@@ -429,6 +432,7 @@ export function computeReconnectLayout(
     definition,
     safeTop,
     safeBottom,
+    logicalHeight,
     contentTop,
     contentBottom,
     topBarRect,
@@ -471,7 +475,7 @@ export function drawReconnectPage(
   const { definition } = layout;
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   const backdropAlpha = definition.presentation === "overlay" ? 0.35 : 1;
@@ -547,7 +551,7 @@ export function drawReconnectPage(
     context.save();
     context.globalAlpha = OVERLAY_MASK_ALPHA;
     context.fillStyle = token(theme, "bg/overlay");
-    context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
     context.restore();
   }
 
@@ -731,6 +735,7 @@ export function createReconnectPage(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let actionCalls = 0;
   let lastAction: ReconnectActionId | null = null;
@@ -749,6 +754,7 @@ export function createReconnectPage(
       const layout = computeReconnectLayout(theme, definition.stateId, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+        logicalHeight: safeArea.logicalHeight,
       });
       drawReconnectPage(frame.context, theme, layout);
     },
@@ -759,6 +765,7 @@ export function createReconnectPage(
       const layout = computeReconnectLayout(theme, definition.stateId, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+        logicalHeight: safeArea.logicalHeight,
       });
       const actionId = hitTestReconnect(layout, input.x, input.y);
       if (!actionId) {

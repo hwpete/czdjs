@@ -100,12 +100,14 @@ export type ReferenceRow =
 export interface ReferenceLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly scrollOffset?: number;
 }
 
 export interface ReferenceLayout {
   readonly model: ReferenceModel;
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly contentTop: number;
   readonly contentBottom: number;
@@ -138,6 +140,7 @@ export function computeReferenceLayout(
 ): ReferenceLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -146,7 +149,7 @@ export function computeReferenceLayout(
     title: REFERENCE_TITLE,
   });
   const contentTop = titleBar.totalHeight + 8;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom - 8;
+  const contentBottom = logicalHeight - safeBottom - 8;
   const contentHeight = Math.max(0, contentBottom - contentTop);
   const contentRect: Rect = Object.freeze({
     x: 0,
@@ -193,6 +196,7 @@ export function computeReferenceLayout(
     });
     return Object.freeze({
       model,
+      logicalHeight,
       titleBar,
       contentTop,
       contentBottom,
@@ -366,6 +370,7 @@ export function computeReferenceLayout(
 
   return Object.freeze({
     model,
+    logicalHeight,
     titleBar,
     contentTop,
     contentBottom,
@@ -399,7 +404,7 @@ export function drawReference(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTitleBar(context, theme, {
@@ -784,6 +789,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 export function createReferencePage(
@@ -805,6 +811,7 @@ export function createReferencePage(
     computeReferenceLayout(theme, model, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       scrollOffset,
     });

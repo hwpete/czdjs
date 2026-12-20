@@ -103,6 +103,7 @@ export interface CompliancePage extends Page {
 export interface ComplianceLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly phase?: CompliancePagePhase;
   readonly explanation?: string | null;
@@ -110,6 +111,7 @@ export interface ComplianceLayoutOptions {
 }
 
 export interface ComplianceLayout {
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly cardRect: Rect;
   readonly cardPadding: number;
@@ -182,6 +184,7 @@ export function computeComplianceLayout(
   const phase = options.phase ?? "placeholder";
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -244,7 +247,7 @@ export function computeComplianceLayout(
     CARD_PADDING;
 
   const contentTop = titleBar.totalHeight;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
   const centeredTop =
     contentTop + Math.round((contentBottom - contentTop - cardHeight) / 2);
   const cardY = Math.max(contentTop + 16, centeredTop);
@@ -323,6 +326,7 @@ export function computeComplianceLayout(
   }
 
   return Object.freeze({
+    logicalHeight,
     titleBar,
     cardRect,
     cardPadding: CARD_PADDING,
@@ -375,7 +379,7 @@ export function drawCompliance(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTitleBar(context, theme, {
@@ -546,6 +550,7 @@ export function createCompliancePage(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let phase: CompliancePagePhase =
     initialStatus === "certified" ? "certified" : "placeholder";
@@ -566,6 +571,7 @@ export function createCompliancePage(
     computeComplianceLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       phase,
       explanation,

@@ -856,6 +856,7 @@ export function techCardDetailVisualRect(cardRect: Rect): Rect {
 export interface TechChoiceLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly phaseLabel?: string;
   readonly capsule?: LogicalCapsuleRect | null;
 }
@@ -939,6 +940,7 @@ export function computeTechChoiceLayout(
 ): TechChoiceLayout {
   const safeTop = Math.max(0, input.options?.safeTop ?? 0);
   const safeBottom = Math.max(0, input.options?.safeBottom ?? 0);
+  const logicalHeight = input.options?.logicalHeight ?? LOGICAL_HEIGHT;
   const largeText = theme.preferences.largeText;
   const contentRight = getCapsuleAwareContentRight(
     input.options?.capsule,
@@ -1054,7 +1056,7 @@ export function computeTechChoiceLayout(
     footnoteLineHeight * 2 +
     pad;
   const contentTop = topBarRect.y + topBarRect.height;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
   const panelY =
     contentTop + Math.max(0, Math.round((contentBottom - contentTop - panelHeight) / 2));
   const panelRect: Rect = Object.freeze({
@@ -1148,7 +1150,7 @@ export function computeTechChoiceLayout(
 
   return Object.freeze({
     width: LOGICAL_WIDTH,
-    height: LOGICAL_HEIGHT,
+    height: logicalHeight,
     safeTop,
     safeBottom,
     largeText,
@@ -1192,6 +1194,8 @@ export function computeTechChoiceLayout(
 export interface TechDetailLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
+  readonly topBarBottom?: number;
 }
 
 export interface TechDetailRowLayout {
@@ -1242,11 +1246,13 @@ export function computeTechDetailLayout(
   input: {
     readonly safeTop?: number;
     readonly safeBottom?: number;
+    readonly logicalHeight?: number;
     readonly topBarBottom?: number;
   } = {},
 ): TechDetailLayout {
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
+  const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const topBarBottom =
     input.topBarBottom ?? safeTop + TECH_CHOICE_TOP_BAR_HEIGHT;
   const pad = TECH_DETAIL_PADDING;
@@ -1275,7 +1281,7 @@ export function computeTechDetailLayout(
     TECH_CONFIRM_HEIGHT +
     pad;
   const availableTop = topBarBottom + 8;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
   const cardY = Math.max(
     availableTop,
     Math.round(availableTop + (contentBottom - availableTop - cardHeight) / 2),
@@ -1389,7 +1395,7 @@ export function computeTechDetailLayout(
       x: 0,
       y: topBarBottom,
       width: LOGICAL_WIDTH,
-      height: LOGICAL_HEIGHT - topBarBottom,
+      height: logicalHeight - topBarBottom,
     }),
     cardRect,
     innerX,
@@ -2187,10 +2193,12 @@ function renderPrepBackdrop(
   scene: PrepSceneModel,
   safeTop: number,
   safeBottom: number,
+  logicalHeight: number = LOGICAL_HEIGHT,
 ): void {
   const layout = computePrepLayoutForScene(theme, scene, {
     safeTop,
     safeBottom,
+    logicalHeight,
   });
   drawPrep(context, theme, layout, scene, scene.pageIndex ?? 0);
 }
@@ -2336,6 +2344,7 @@ export function createTechChoicePage(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let pressStart: { readonly x: number; readonly y: number } | null = null;
 
@@ -2385,7 +2394,7 @@ export function createTechChoicePage(
       foodUsed: scene.foodUsed,
       foodCap: scene.foodCap,
       remainingSeconds: currentRemaining(),
-      options: { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule },
+      options: { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
     };
   };
 
@@ -2408,6 +2417,7 @@ export function createTechChoicePage(
     computeTechDetailLayout(theme, model, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       topBarBottom: safeArea.top + TECH_CHOICE_TOP_BAR_HEIGHT,
     });
 
@@ -2546,7 +2556,7 @@ export function createTechChoicePage(
       context.save();
       context.globalAlpha = 1;
       context.fillStyle = token(theme, "bg/base");
-      context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();
       renderPrepBackdrop(
         context,
@@ -2554,6 +2564,7 @@ export function createTechChoicePage(
         scene,
         safeArea.top,
         safeArea.bottom,
+        safeArea.logicalHeight,
       );
       if (closed) {
         return;
@@ -2566,7 +2577,7 @@ export function createTechChoicePage(
         0,
         veilTop,
         LOGICAL_WIDTH,
-        LOGICAL_HEIGHT - veilTop,
+        frame.logicalHeight - veilTop,
       );
       context.restore();
       const model = buildModel();

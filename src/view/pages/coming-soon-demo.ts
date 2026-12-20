@@ -36,6 +36,7 @@ const ENTRY_BUTTON_HEIGHT = 104;
 const ENTRY_BUTTON_GAP = 22;
 
 export interface ComingSoonDemoLayout {
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly labelY: number;
   readonly labelFontSize: number;
@@ -48,9 +49,14 @@ export interface ComingSoonDemoLayout {
 
 export function computeComingSoonDemoLayout(
   theme: UiTheme,
-  options: { readonly safeTop?: number; readonly safeBottom?: number } = {},
+  options: {
+    readonly safeTop?: number;
+    readonly safeBottom?: number;
+    readonly logicalHeight?: number;
+  } = {},
 ): ComingSoonDemoLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -84,6 +90,7 @@ export function computeComingSoonDemoLayout(
     3,
   );
   return Object.freeze({
+    logicalHeight,
     titleBar,
     labelY,
     labelFontSize,
@@ -129,6 +136,7 @@ export function createComingSoonDemoApp(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let clicks: Record<ComingSoonKind, number> = {
     activity: 0,
@@ -161,10 +169,11 @@ export function createComingSoonDemoApp(
       const layout = computeComingSoonDemoLayout(theme, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+        logicalHeight: safeArea.logicalHeight,
       });
       frame.context.save();
       frame.context.fillStyle = token(theme, "bg/base");
-      frame.context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      frame.context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
       frame.context.restore();
       drawTitleBar(frame.context, theme, {
         width: LOGICAL_WIDTH,
@@ -210,6 +219,7 @@ export function createComingSoonDemoApp(
       const layout = computeComingSoonDemoLayout(theme, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+        logicalHeight: safeArea.logicalHeight,
       });
       for (const spec of buildEntryButtons(layout)) {
         if (hitTestButton(spec, input.x, input.y)) {

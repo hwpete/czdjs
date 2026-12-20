@@ -82,6 +82,7 @@ export interface FormationModalLayout {
 
 export interface FormationModalLayoutOptions {
   readonly width?: number;
+  readonly logicalHeight?: number;
 }
 
 export function computeFormationModalLayout(
@@ -90,6 +91,7 @@ export function computeFormationModalLayout(
   options: FormationModalLayoutOptions = {},
 ): FormationModalLayout {
   const width = Math.min(options.width ?? 650, LOGICAL_WIDTH - 32);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const innerWidth = width - MODAL_PADDING * 2;
 
   const relative = view.allySlots.map((slot) => ({
@@ -134,7 +136,7 @@ export function computeFormationModalLayout(
     legendLineHeight +
     MODAL_PADDING;
   const cardX = (LOGICAL_WIDTH - width) / 2;
-  const cardY = Math.max(48, Math.round((LOGICAL_HEIGHT - cardHeight) / 2));
+  const cardY = Math.max(48, Math.round((logicalHeight - cardHeight) / 2));
   const cardRect: Rect = Object.freeze({
     x: cardX,
     y: cardY,
@@ -205,7 +207,7 @@ export function computeFormationModalLayout(
       x: 0,
       y: 0,
       width: LOGICAL_WIDTH,
-      height: LOGICAL_HEIGHT,
+      height: logicalHeight,
     }),
     cardRect,
     titleX: cardRect.x + MODAL_PADDING,
@@ -298,7 +300,7 @@ export function drawFormationModal(
   context.save();
   context.globalAlpha = OVERLAY_MASK_ALPHA;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.maskRect.height);
   context.restore();
 
   const card = layout.cardRect;

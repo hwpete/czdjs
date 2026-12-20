@@ -203,6 +203,7 @@ export function createGalleryApp(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let app: GalleryApp | null = null;
 
@@ -573,7 +574,7 @@ export function createGalleryApp(
         0,
         0,
         LOGICAL_WIDTH,
-        LOGICAL_HEIGHT,
+        frame.logicalHeight,
         0,
         token(theme, "bg/base"),
       );

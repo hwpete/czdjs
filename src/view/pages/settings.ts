@@ -172,6 +172,7 @@ export interface SettingsLayoutInput {
   readonly context?: SettingsContext;
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly scrollOffset?: number;
   readonly restoreConfirmOpen?: boolean;
@@ -182,6 +183,7 @@ export interface SettingsLayout {
   readonly context: SettingsContext;
   readonly values: SettingsPreferences;
   readonly version: string;
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly viewportTop: number;
   readonly viewportBottom: number;
@@ -305,6 +307,7 @@ export function computeSettingsLayout(
   const context = input.context === "in_game" ? "in_game" : "lobby";
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
+  const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -313,7 +316,7 @@ export function computeSettingsLayout(
     title: SETTINGS_TITLE,
   });
   const viewportTop = titleBar.totalHeight;
-  const viewportBottom = LOGICAL_HEIGHT - safeBottom;
+  const viewportBottom = logicalHeight - safeBottom;
   const viewportHeight = Math.max(0, viewportBottom - viewportTop);
   const innerWidth = LOGICAL_WIDTH - SETTINGS_ROW_PADDING_X * 2;
   const groupFontSize = theme.typography.caption;
@@ -602,6 +605,7 @@ export function computeSettingsLayout(
     ? computeConfirmLayout(theme, "restore-defaults", {
         safeTop,
         safeBottom,
+        logicalHeight,
       })
     : null;
 
@@ -610,6 +614,7 @@ export function computeSettingsLayout(
     context,
     values,
     version,
+    logicalHeight,
     titleBar,
     viewportTop,
     viewportBottom,
@@ -683,7 +688,7 @@ export function drawSettings(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   const clipContext = context as {
@@ -895,14 +900,14 @@ export function drawSettings(
     }
   }
 
-  if (layout.viewportBottom < LOGICAL_HEIGHT) {
+  if (layout.viewportBottom < layout.logicalHeight) {
     context.save();
     context.fillStyle = token(theme, "bg/base");
     context.fillRect(
       0,
       layout.viewportBottom,
       LOGICAL_WIDTH,
-      LOGICAL_HEIGHT - layout.viewportBottom,
+      layout.logicalHeight - layout.viewportBottom,
     );
     context.restore();
   }
@@ -996,6 +1001,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 function themeFor(preferences: SettingsPreferences): UiTheme {
@@ -1178,6 +1184,7 @@ export function createSettingsPage(
       context,
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       scrollOffset: offset,
       restoreConfirmOpen: confirmOpen,

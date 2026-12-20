@@ -123,11 +123,13 @@ export interface DexCellLayout {
 export interface DexLayoutInput {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly view: DexView;
 }
 
 export interface DexLayout {
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly titleHintText: string;
   readonly titleHintX: number;
@@ -161,6 +163,7 @@ export function computeDexLayout(
 ): DexLayout {
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
+  const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const view = input.view;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
@@ -218,7 +221,7 @@ export function computeDexLayout(
 
   const navRect: Rect = Object.freeze({
     x: 0,
-    y: LOGICAL_HEIGHT - safeBottom - NAV_HEIGHT,
+    y: logicalHeight - safeBottom - NAV_HEIGHT,
     width: LOGICAL_WIDTH,
     height: NAV_HEIGHT,
   });
@@ -287,6 +290,7 @@ export function computeDexLayout(
   }
 
   return Object.freeze({
+    logicalHeight,
     titleBar,
     titleHintText: view.collectionText,
     titleHintX,
@@ -614,7 +618,7 @@ export function drawDex(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTitleBar(context, theme, {
@@ -755,11 +759,13 @@ export interface DexDetailLayout {
   readonly statusLines: readonly string[];
   readonly goLoadoutButtonRect: Rect | null;
   readonly closeButtonRect: Rect;
+  readonly logicalHeight: number;
 }
 
 export function computeDexDetailLayout(
   theme: UiTheme,
   detail: DexDetail,
+  logicalHeight: number = LOGICAL_HEIGHT,
 ): DexDetailLayout {
   const width = Math.min(660, LOGICAL_WIDTH - 32);
   const padding = 28;
@@ -791,7 +797,7 @@ export function computeDexDetailLayout(
     24 +
     DETAIL_BUTTON_HEIGHT +
     padding;
-  const cardY = Math.max(120, Math.round((LOGICAL_HEIGHT - cardHeight) / 2));
+  const cardY = Math.max(120, Math.round((logicalHeight - cardHeight) / 2));
   const cardRect: Rect = Object.freeze({
     x: cardX,
     y: cardY,
@@ -861,6 +867,7 @@ export function computeDexDetailLayout(
     statusLines: Object.freeze(statusLines),
     goLoadoutButtonRect,
     closeButtonRect,
+    logicalHeight,
   });
 }
 
@@ -911,7 +918,7 @@ function drawDetailModal(
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   const card = layout.cardRect;
   fillRoundedRect(
@@ -1136,6 +1143,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
 
   const notify = (tone: ToastTone, message: string): void => {
@@ -1149,6 +1157,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
     computeDexLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       view: currentView(),
     });
@@ -1272,7 +1281,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
       modal = null;
       return true;
     }
-    const layout = computeDexDetailLayout(theme, detail);
+    const layout = computeDexDetailLayout(theme, detail, safeArea.logicalHeight);
     if (inside(layout.closeHitRect, input.x, input.y)) {
       modal = null;
       return true;
@@ -1315,7 +1324,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
           drawDetailModal(
             frame.context,
             theme,
-            computeDexDetailLayout(theme, detail),
+            computeDexDetailLayout(theme, detail, safeArea.logicalHeight),
           );
         }
       }

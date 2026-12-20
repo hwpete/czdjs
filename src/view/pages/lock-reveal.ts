@@ -75,11 +75,13 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 export interface LockRevealLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
@@ -88,6 +90,7 @@ export interface LockRevealLayout {
   readonly stateId: LockRevealStateId;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly topBarRect: Rect;
   readonly backRect: Rect;
   readonly settingsRect: Rect;
@@ -141,6 +144,7 @@ export function computeLockRevealLayout(
 ): LockRevealLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const stateId = input.stateId ?? REVEAL_STATE_IDS.wait;
   const largeText = theme.preferences.largeText;
   const chipText = input.chipText ?? "第 10/10 回合 · 等待";
@@ -206,7 +210,7 @@ export function computeLockRevealLayout(
       : REVEAL_WAIT_OPS_HEIGHT;
   const opsRect: Rect = Object.freeze({
     x: 0,
-    y: LOGICAL_HEIGHT - safeBottom - opsHeight,
+    y: logicalHeight - safeBottom - opsHeight,
     width: LOGICAL_WIDTH,
     height: opsHeight,
   });
@@ -320,6 +324,7 @@ export function computeLockRevealLayout(
     stateId,
     safeTop,
     safeBottom,
+    logicalHeight,
     topBarRect,
     backRect,
     settingsRect,
@@ -1031,7 +1036,7 @@ export function drawLockReveal(
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTopBar(context, theme, layout);
@@ -1236,7 +1241,7 @@ export function createLockRevealPage(
     return computeLockRevealLayout(
       theme,
       { stateId, chipText: view.chipText },
-      { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule },
+      { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
     );
   };
 

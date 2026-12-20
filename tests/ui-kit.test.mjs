@@ -987,6 +987,7 @@ test("safe area baseline 750x1334 maps to zero insets and notch/landscape insets
     left: 0,
     contentWidth: 750,
     contentHeight: 1334,
+    logicalHeight: 1334,
   });
   assert.deepEqual(getSafeContentRect(baseline), {
     x: 0,
@@ -1001,7 +1002,8 @@ test("safe area baseline 750x1334 maps to zero insets and notch/landscape insets
     pixelRatio: 2,
   });
   assert.equal(viewport.scale, 0.5);
-  assert.equal(viewport.offsetY, 72.5);
+  assert.equal(viewport.offsetY, 0);
+  assert.equal(viewport.logicalHeight, 1624);
   const notch = computeSafeAreaInsets(
     {
       safeArea: {
@@ -1015,11 +1017,11 @@ test("safe area baseline 750x1334 maps to zero insets and notch/landscape insets
     },
     viewport,
   );
-  assert.equal(notch.top, 100);
-  assert.equal(notch.bottom, 0);
+  assert.equal(notch.top, 245);
+  assert.equal(notch.bottom, 68);
   assert.equal(notch.left, 0);
   assert.equal(notch.right, 0);
-  assert.equal(notch.contentHeight, 1234);
+  assert.equal(notch.contentHeight, 1311);
 
   const landscapeViewport = computeViewport({
     windowWidth: 667,
@@ -1092,8 +1094,8 @@ test("capsule layout converts to logical px and only avoids the top bar when it 
     getCapsuleAwareContentRight(insets.capsule, 120, 208),
     734,
   );
-  // Letterboxed Android: capsule lies above the logical game area.
-  const letterboxed = computeViewport({
+  // Fullscreen portrait extends under the capsule; overlap keeps an 8px gap.
+  const fullscreen = computeViewport({
     screenWidth: 375,
     screenHeight: 812,
     pixelRatio: 2,
@@ -1109,16 +1111,16 @@ test("capsule layout converts to logical px and only avoids the top bar when it 
         height: 30,
       },
     },
-    letterboxed,
+    fullscreen,
   );
-  assert.ok(android.capsule.y < 0);
+  assert.equal(android.capsule.y, 40);
   assert.equal(
     getCapsuleAwareContentRight(android.capsule, 0, 88),
-    734,
+    592,
   );
 });
 
-test("measured Android capsule 400x890 px=3 sits above the logical top bar and keeps normal right margin", async () => {
+test("measured Android capsule 400x890 px=3 sits inside the fullscreen top bar and avoids it", async () => {
   const { getCapsuleAwareContentRight } = await import(
     "../src/view/ui/safe-area.ts"
   );
@@ -1127,6 +1129,8 @@ test("measured Android capsule 400x890 px=3 sits above the logical top bar and k
     screenHeight: 890,
     pixelRatio: 3,
   });
+  assert.equal(viewport.logicalHeight, 1668.75);
+  assert.equal(viewport.offsetY, 0);
   const insets = computeSafeAreaInsets(
     {
       capsule: {
@@ -1141,10 +1145,10 @@ test("measured Android capsule 400x890 px=3 sits above the logical top bar and k
     viewport,
   );
   assert.ok(Math.abs(insets.capsule.x - 586.5) < 0.05);
-  assert.ok(Math.abs(insets.capsule.y - -148.63) < 0.05);
+  assert.ok(Math.abs(insets.capsule.y - 18.75) < 0.05);
   assert.ok(Math.abs(insets.capsule.right - 735) < 0.05);
-  assert.ok(Math.abs(insets.capsule.bottom - -88.63) < 0.05);
-  assert.equal(getCapsuleAwareContentRight(insets.capsule, 0, 88), 734);
+  assert.ok(Math.abs(insets.capsule.bottom - 78.75) < 0.05);
+  assert.equal(getCapsuleAwareContentRight(insets.capsule, 0, 88), 579);
 });
 
 // --- action gate (200ms debounce / swipe lock) ----------------------------

@@ -204,6 +204,7 @@ export function getConfirmScene(
 export interface ConfirmLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly remainingSeconds?: number | null;
 }
 
@@ -211,6 +212,7 @@ export interface ConfirmLayout {
   readonly scene: ConfirmSceneDefinition;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly countdownRect: Rect | null;
   readonly countdownLabel: string | null;
   readonly countdownFontSize: number;
@@ -259,8 +261,9 @@ export function computeConfirmLayout(
   const scene = getConfirmScene(sceneOrId);
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const contentTop = safeTop;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
   const cardWidth = Math.min(
     CARD_MAX_WIDTH,
     LOGICAL_WIDTH - theme.layout.pagePadding * 2,
@@ -360,6 +363,7 @@ export function computeConfirmLayout(
     scene,
     safeTop,
     safeBottom,
+    logicalHeight,
     countdownRect,
     countdownLabel,
     countdownFontSize,
@@ -401,7 +405,7 @@ export function drawConfirmDialog(
   context.save();
   context.globalAlpha = OVERLAY_MASK_ALPHA;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   if (layout.countdownRect && layout.countdownLabel) {
@@ -668,6 +672,7 @@ export function createConfirmDialogOverlay(
       const remainingSeconds = options.remainingSeconds?.();
       lastLayout = computeConfirmLayout(theme, scene, {
         remainingSeconds: remainingSeconds ?? null,
+        logicalHeight: frame.logicalHeight,
       });
       drawConfirmDialog(frame.context, theme, lastLayout);
     },

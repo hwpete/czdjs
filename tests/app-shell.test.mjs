@@ -13,6 +13,7 @@ import {
 } from "../src/app/index.ts";
 import { DEMO_LAYOUT, createDemoApp } from "../src/app/demo.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import "./fullscreen-cases.mjs";
 
 function createManualScheduler() {
   let nextId = 1;
@@ -73,14 +74,16 @@ test("viewport maps 750x1334 logical space onto device screen and backing canvas
     screenHeight: 800,
     pixelRatio: 3,
   });
-  assert.ok(tall.scale > 0.5);
+  assert.equal(tall.scale, 0.533333);
+  assert.equal(tall.logicalWidth, LOGICAL_WIDTH);
+  assert.equal(tall.logicalHeight, 1500);
+  assert.equal(tall.offsetX, 0);
+  assert.equal(tall.offsetY, 0);
   assert.equal(tall.backingWidth, 1200);
   assert.equal(tall.backingHeight, 2400);
   const center = tall.toLogical(200, 400);
   assert.ok(Math.abs(center.x - 375) < 0.01);
-  assert.ok(Math.abs(center.y - 667) < 0.01);
-  assert.ok(tall.offsetY > 0);
-  assert.equal(tall.offsetX, 0);
+  assert.ok(Math.abs(center.y - 750) < 0.01);
 
   const landscape = computeViewport({
     windowWidth: 667,

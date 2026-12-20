@@ -86,6 +86,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 function rect(x: number, y: number, width: number, height: number): Rect {
@@ -132,6 +133,7 @@ export interface ResultDetailRowLayout {
 export interface ResultLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly detailExpanded?: boolean;
   readonly bonusInfoOpen?: boolean;
 }
@@ -141,6 +143,7 @@ export interface ResultLayout {
   readonly stateId: ResultStateId;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly detailExpanded: boolean;
   readonly bonusInfoOpen: boolean;
   readonly contentX: number;
@@ -198,6 +201,7 @@ export function computeResultLayout(
 ): ResultLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const largeText = theme.preferences.largeText;
   const detailExpanded = options.detailExpanded === true;
   const bonusInfoOpen = options.bonusInfoOpen === true;
@@ -388,7 +392,7 @@ export function computeResultLayout(
   );
   y += RESULT_DETAIL_TOGGLE_HEIGHT;
 
-  const homeY = LOGICAL_HEIGHT - safeBottom - 16 - RESULT_HOME_BUTTON_HEIGHT;
+  const homeY = logicalHeight - safeBottom - 16 - RESULT_HOME_BUTTON_HEIGHT;
   const homeButtonRect = rect(
     contentX,
     homeY,
@@ -433,13 +437,13 @@ export function computeResultLayout(
   const dialogWidth = Math.min(RESULT_UNLOCK_DIALOG_WIDTH, LOGICAL_WIDTH - 100);
   const dialogHeight = Math.min(
     RESULT_UNLOCK_DIALOG_HEIGHT,
-    LOGICAL_HEIGHT - safeTop - safeBottom - 24,
+    logicalHeight - safeTop - safeBottom - 24,
   );
   const dialogY = Math.max(
     safeTop + 12,
     Math.min(
-      (LOGICAL_HEIGHT - dialogHeight) / 2,
-      LOGICAL_HEIGHT - safeBottom - 12 - dialogHeight,
+      (logicalHeight - dialogHeight) / 2,
+      logicalHeight - safeBottom - 12 - dialogHeight,
     ),
   );
   const unlocksDialogRect = rect(
@@ -466,6 +470,7 @@ export function computeResultLayout(
     stateId: view.stateId,
     safeTop,
     safeBottom,
+    logicalHeight,
     detailExpanded,
     bonusInfoOpen,
     contentX,
@@ -940,7 +945,7 @@ function drawUnlockDialog(
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   const dialog = layout.unlocksDialogRect;
   fillRoundedRect(context, dialog.x, dialog.y, dialog.width, dialog.height, 6, token(theme, "bg/base"));
@@ -1017,7 +1022,7 @@ export function drawResult(
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   const titleColor =
@@ -1322,6 +1327,7 @@ export function createResultPage(
     computeResultLayout(theme, view, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       detailExpanded,
       bonusInfoOpen,
     });

@@ -238,6 +238,7 @@ export interface LoadoutFilterChipLayout {
 export interface LoadoutLayoutInput {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly slots: readonly (string | null)[];
   readonly selectedSlot: number;
@@ -247,6 +248,7 @@ export interface LoadoutLayoutInput {
 }
 
 export interface LoadoutLayout {
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly titleHintText: string;
   readonly titleHintX: number;
@@ -282,6 +284,7 @@ export function computeLoadoutLayout(
 ): LoadoutLayout {
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
+  const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -351,7 +354,7 @@ export function computeLoadoutLayout(
   const listTop = filterTop + FILTER_VISUAL_HEIGHT + 20;
   const navRect: Rect = Object.freeze({
     x: 0,
-    y: LOGICAL_HEIGHT - safeBottom - NAV_HEIGHT,
+    y: logicalHeight - safeBottom - NAV_HEIGHT,
     width: LOGICAL_WIDTH,
     height: NAV_HEIGHT,
   });
@@ -440,6 +443,7 @@ export function computeLoadoutLayout(
   }
 
   return Object.freeze({
+    logicalHeight,
     titleBar,
     titleHintText,
     titleHintX,
@@ -495,6 +499,7 @@ export interface LoadoutDetailLayout {
   }[];
   readonly removeButtonRect: Rect | null;
   readonly closeButtonRect: Rect;
+  readonly logicalHeight: number;
 }
 
 const DETAIL_OPTION_HEIGHT = 96;
@@ -506,6 +511,7 @@ const DETAIL_BUTTON_WIDTH = 180;
 export function computeLoadoutDetailLayout(
   theme: UiTheme,
   detail: GeneralDetailView,
+  logicalHeight: number = LOGICAL_HEIGHT,
 ): LoadoutDetailLayout {
   const width = Math.min(660, LOGICAL_WIDTH - 32);
   const padding = 28;
@@ -585,7 +591,7 @@ export function computeLoadoutDetailLayout(
   const hasRemove = detail.selected;
   const bottomRowTop = relativeY;
   const cardHeight = bottomRowTop + DETAIL_BUTTON_HEIGHT + padding;
-  const cardY = Math.max(36, Math.round((LOGICAL_HEIGHT - cardHeight) / 2));
+  const cardY = Math.max(36, Math.round((logicalHeight - cardHeight) / 2));
   const cardRect: Rect = Object.freeze({
     x: cardX,
     y: cardY,
@@ -673,6 +679,7 @@ export function computeLoadoutDetailLayout(
     ]),
     removeButtonRect,
     closeButtonRect,
+    logicalHeight,
   });
 }
 
@@ -1135,7 +1142,7 @@ export function drawLoadout(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTitleBar(context, theme, {
@@ -1343,7 +1350,7 @@ function drawDetailModal(
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   const card = layout.cardRect;
   fillRoundedRect(
@@ -1610,6 +1617,7 @@ export function createLoadoutPage(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
 
   const notify = (tone: ToastTone, message: string): void => {
@@ -1627,6 +1635,7 @@ export function createLoadoutPage(
     computeLoadoutLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       slots: working.slots,
       selectedSlot: working.selectedSlot,
@@ -1774,7 +1783,9 @@ export function createLoadoutPage(
       modal = null;
       return true;
     }
-    const layout = computeFormationModalLayout(theme, view);
+    const layout = computeFormationModalLayout(theme, view, {
+      logicalHeight: safeArea.logicalHeight,
+    });
     const hit = hitTestFormationModal(layout, input.x, input.y);
     if (hit === "close" || hit === "dismiss") {
       modal = null;
@@ -1790,7 +1801,7 @@ export function createLoadoutPage(
       modal = null;
       return true;
     }
-    const layout = computeLoadoutDetailLayout(theme, detail);
+    const layout = computeLoadoutDetailLayout(theme, detail, safeArea.logicalHeight);
     if (inside(layout.closeHitRect, input.x, input.y)) {
       modal = null;
       return true;
@@ -1865,13 +1876,15 @@ export function createLoadoutPage(
       if (modal?.type === "formation") {
         const view = getFormationView(catalog, modal.formationId);
         if (view) {
-          const formationLayout = computeFormationModalLayout(theme, view);
+          const formationLayout = computeFormationModalLayout(theme, view, {
+            logicalHeight: safeArea.logicalHeight,
+          });
           drawFormationModal(frame.context, theme, formationLayout);
         }
       } else if (modal?.type === "detail") {
         const detail = getGeneralDetail(catalog, currentSave, working, modal.generalId);
         if (detail) {
-          const detailLayout = computeLoadoutDetailLayout(theme, detail);
+          const detailLayout = computeLoadoutDetailLayout(theme, detail, safeArea.logicalHeight);
           drawDetailModal(frame.context, theme, detailLayout);
         }
       }

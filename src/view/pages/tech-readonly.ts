@@ -128,6 +128,7 @@ export function techReadonlyCountLabel(count: number): string {
 export interface TechReadonlyLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
 }
 
 export interface TechReadonlyRowLayout {
@@ -192,6 +193,7 @@ export function computeTechReadonlyLayout(
 ): TechReadonlyLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const pad = TECH_READONLY_PADDING;
   const cardWidth = Math.min(TECH_READONLY_WIDTH, LOGICAL_WIDTH - 40);
   const innerWidth = cardWidth - pad * 2;
@@ -231,7 +233,7 @@ export function computeTechReadonlyLayout(
     closeHeight +
     pad;
   const availableTop = safeTop + 16;
-  const availableBottom = LOGICAL_HEIGHT - safeBottom - 16;
+  const availableBottom = logicalHeight - safeBottom - 16;
   const maxCardHeight = Math.max(320, availableBottom - availableTop);
   const height = Math.min(cardHeight, maxCardHeight);
   const cardY = Math.round(
@@ -383,14 +385,14 @@ export function computeTechReadonlyLayout(
   return Object.freeze({
     screenId: TECH_READONLY_SCREEN_ID,
     width: LOGICAL_WIDTH,
-    height: LOGICAL_HEIGHT,
+    height: logicalHeight,
     safeTop,
     safeBottom,
     maskRect: Object.freeze({
       x: 0,
       y: 0,
       width: LOGICAL_WIDTH,
-      height: LOGICAL_HEIGHT,
+      height: logicalHeight,
     }),
     cardRect,
     innerX,
@@ -855,12 +857,14 @@ export function createTechReadonlyPage(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
 
   const computeLayout = (): TechReadonlyLayout =>
     computeTechReadonlyLayout(theme, items, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
     });
 
   const close = (
@@ -887,11 +891,12 @@ export function createTechReadonlyPage(
       context.save();
       context.globalAlpha = 1;
       context.fillStyle = token(theme, "bg/base");
-      context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();
       const prepLayout = computePrepLayoutForScene(theme, scene, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
+        logicalHeight: safeArea.logicalHeight,
       });
       drawPrep(context, theme, prepLayout, scene, scene.pageIndex ?? 0);
       if (closed) return;

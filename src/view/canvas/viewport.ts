@@ -62,14 +62,25 @@ export function computeViewport(
     finitePositive(systemInfo.windowHeight, 667),
   );
   const pixelRatio = finitePositive(systemInfo.pixelRatio, 1);
-  const scale = Math.min(screenWidth / LOGICAL_WIDTH, screenHeight / LOGICAL_HEIGHT);
+  const widthScale = screenWidth / LOGICAL_WIDTH;
+  const heightScale = screenHeight / LOGICAL_HEIGHT;
+  const fillsPortrait =
+    screenHeight >= screenWidth && heightScale >= widthScale;
+  const scale = fillsPortrait
+    ? widthScale
+    : Math.min(widthScale, heightScale);
+  const logicalHeight = fillsPortrait
+    ? round(screenHeight / scale, 4)
+    : LOGICAL_HEIGHT;
   const offsetX = (screenWidth - LOGICAL_WIDTH * scale) / 2;
-  const offsetY = (screenHeight - LOGICAL_HEIGHT * scale) / 2;
+  const offsetY = fillsPortrait
+    ? 0
+    : (screenHeight - LOGICAL_HEIGHT * scale) / 2;
   const backingWidth = Math.max(1, Math.round(screenWidth * pixelRatio));
   const backingHeight = Math.max(1, Math.round(screenHeight * pixelRatio));
   const snapshot: ViewportSnapshot = Object.freeze({
     logicalWidth: LOGICAL_WIDTH,
-    logicalHeight: LOGICAL_HEIGHT,
+    logicalHeight,
     screenWidth,
     screenHeight,
     pixelRatio,

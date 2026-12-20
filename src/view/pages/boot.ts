@@ -87,6 +87,7 @@ export const BOOT_AGE_PENDING_TEXT = resolveBootAgeDisplay().detail;
 export interface BootLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly phase?: BootPhase;
   readonly failure?: Extract<BootLoadResult, { ok: false }> | null;
   readonly ageRating?: Partial<AgeRatingIssuerInfo> | null;
@@ -99,6 +100,7 @@ export interface BootLayout {
   readonly stateId: BootStateId;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly artRect: Rect;
   readonly brandY: number;
   readonly brandFontSize: number;
@@ -168,8 +170,9 @@ export function computeBootLayout(
   const phase = options.phase ?? "loading";
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const contentTop = safeTop;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
   const availableHeight = contentBottom - contentTop;
 
   const brandFontSize = 52;
@@ -347,6 +350,7 @@ export function computeBootLayout(
     stateId: stateIdFor(phase),
     safeTop,
     safeBottom,
+    logicalHeight,
     artRect,
     brandY,
     brandFontSize,
@@ -390,7 +394,7 @@ export function drawBoot(
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   if (layout.phase === "failure" || layout.phase === "version_incompatible") {
@@ -751,6 +755,7 @@ export function createBootPage(options: BootPageOptions): BootPage {
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let started = false;
   let activeAttempt = 0;
@@ -844,6 +849,7 @@ export function createBootPage(options: BootPageOptions): BootPage {
     computeBootLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       phase: snap.phase,
       failure: snap.failure,
       ageRating: options.ageRating,

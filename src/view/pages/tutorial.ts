@@ -83,11 +83,13 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 export interface TutorialLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
@@ -101,6 +103,7 @@ export interface TutorialLayout {
   readonly allowSkip: boolean;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly topBarRect: Rect;
   readonly chipRect: Rect;
   readonly chipText: string;
@@ -183,6 +186,7 @@ export function computeTutorialLayout(
 ): TutorialLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const largeText = theme.preferences.largeText;
   const topBarRect = rect(0, safeTop, LOGICAL_WIDTH, TUTORIAL_TOPBAR_HEIGHT);
   const contentRight = getCapsuleAwareContentRight(
@@ -245,7 +249,7 @@ export function computeTutorialLayout(
       : TUTORIAL_OPS_HEIGHT_CARDS;
   const opsRect = rect(
     0,
-    LOGICAL_HEIGHT - safeBottom - opsHeight,
+    logicalHeight - safeBottom - opsHeight,
     LOGICAL_WIDTH,
     opsHeight,
   );
@@ -396,7 +400,7 @@ export function computeTutorialLayout(
   const completedDialogHeight = 500;
   const completedDialogRect = rect(
     dialogX,
-    (LOGICAL_HEIGHT - completedDialogHeight) / 2,
+    (logicalHeight - completedDialogHeight) / 2,
     dialogWidth,
     completedDialogHeight,
   );
@@ -409,7 +413,7 @@ export function computeTutorialLayout(
   const skipDialogHeight = 430;
   const skipDialogRect = rect(
     dialogX,
-    (LOGICAL_HEIGHT - skipDialogHeight) / 2,
+    (logicalHeight - skipDialogHeight) / 2,
     dialogWidth,
     skipDialogHeight,
   );
@@ -436,6 +440,7 @@ export function computeTutorialLayout(
     allowSkip: snapshot.allowSkip,
     safeTop,
     safeBottom,
+    logicalHeight,
     topBarRect,
     chipRect,
     chipText,
@@ -1196,7 +1201,7 @@ function drawCompletedOverlay(
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   const dialog = layout.completedDialogRect;
   fillRoundedRect(context, dialog.x, dialog.y, dialog.width, dialog.height, 6, token(theme, "bg/base"));
@@ -1248,7 +1253,7 @@ function drawSkipOverlay(
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   const dialog = layout.skipDialogRect;
   fillRoundedRect(context, dialog.x, dialog.y, dialog.width, dialog.height, 6, token(theme, "bg/base"));
@@ -1293,7 +1298,7 @@ export function drawTutorial(
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTopBar(context, theme, layout);
@@ -1430,6 +1435,7 @@ export function createTutorialPage(
     computeTutorialLayout(theme, snapshot, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
     });
 

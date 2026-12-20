@@ -97,6 +97,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 function fitFontSize(
@@ -200,6 +201,7 @@ export interface BattleLayoutInput {
 export interface BattleLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
@@ -208,6 +210,7 @@ export interface BattleLayout {
   readonly stateId: string;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly topBarRect: Rect;
   readonly backRect: Rect;
   readonly settingsRect: Rect;
@@ -295,6 +298,7 @@ export function computeBattleLayout(
 ): BattleLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const largeText = theme.preferences.largeText;
   const stateId = input.stateId ?? BATTLE_STATE_IDS.battle;
   const zoom = Math.max(
@@ -363,7 +367,7 @@ export function computeBattleLayout(
 
   const opsRect: Rect = Object.freeze({
     x: 0,
-    y: LOGICAL_HEIGHT - safeBottom - BATTLE_OPS_HEIGHT,
+    y: logicalHeight - safeBottom - BATTLE_OPS_HEIGHT,
     width: LOGICAL_WIDTH,
     height: BATTLE_OPS_HEIGHT,
   });
@@ -515,6 +519,7 @@ export function computeBattleLayout(
     stateId,
     safeTop,
     safeBottom,
+    logicalHeight,
     topBarRect,
     backRect,
     settingsRect,
@@ -1511,7 +1516,7 @@ export function drawBattle(
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTopBar(context, theme, layout);
@@ -1876,7 +1881,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         zoomExpanded,
         roundEnd: lastRoundEndActive,
       },
-      { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule },
+      { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
     );
     if (nextZoom <= BATTLE_ZOOM_BASE) {
       return { panX: 0, panY: 0 };
@@ -1899,7 +1904,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       selectedUnitId === null || view === null
         ? null
         : buildBattleUnitDetail(view, selectedUnitId, tables);
-    const optionsInsets = { safeTop: safeArea.top, safeBottom: safeArea.bottom, capsule: safeArea.capsule };
+    const optionsInsets = { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule };
     const provisional = computeBattleLayout(
       theme,
       {

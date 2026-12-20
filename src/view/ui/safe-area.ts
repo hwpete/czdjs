@@ -25,6 +25,7 @@ export interface SafeAreaInsets {
   readonly left: number;
   readonly contentWidth: number;
   readonly contentHeight: number;
+  readonly logicalHeight: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
@@ -89,12 +90,18 @@ export function computeSafeAreaInsets(
       : (viewport as ViewportSnapshot);
   const edges = resolveSafeAreaEdges(systemInfo?.safeArea, snapshot);
   const scale = snapshot.scale > 0 ? snapshot.scale : 1;
+  const logicalHeight =
+    typeof snapshot.logicalHeight === "number" &&
+    Number.isFinite(snapshot.logicalHeight) &&
+    snapshot.logicalHeight > 0
+      ? snapshot.logicalHeight
+      : LOGICAL_HEIGHT;
   const logicalLeftEdge = snapshot.offsetX;
   const logicalTopEdge = snapshot.offsetY;
   const logicalRightEdge =
     snapshot.offsetX + LOGICAL_WIDTH * snapshot.scale;
   const logicalBottomEdge =
-    snapshot.offsetY + LOGICAL_HEIGHT * snapshot.scale;
+    snapshot.offsetY + logicalHeight * snapshot.scale;
   const capsule = resolveLogicalCapsule(systemInfo?.capsule, snapshot);
 
   let left = clamp(
@@ -105,7 +112,7 @@ export function computeSafeAreaInsets(
   let top = clamp(
     (edges.top - logicalTopEdge) / scale,
     0,
-    LOGICAL_HEIGHT,
+    logicalHeight,
   );
   let right = clamp(
     (logicalRightEdge - edges.right) / scale,
@@ -115,15 +122,15 @@ export function computeSafeAreaInsets(
   let bottom = clamp(
     (logicalBottomEdge - edges.bottom) / scale,
     0,
-    LOGICAL_HEIGHT,
+    logicalHeight,
   );
   if (left + right > LOGICAL_WIDTH) {
     const factor = LOGICAL_WIDTH / (left + right);
     left *= factor;
     right *= factor;
   }
-  if (top + bottom > LOGICAL_HEIGHT) {
-    const factor = LOGICAL_HEIGHT / (top + bottom);
+  if (top + bottom > logicalHeight) {
+    const factor = logicalHeight / (top + bottom);
     top *= factor;
     bottom *= factor;
   }
@@ -134,7 +141,8 @@ export function computeSafeAreaInsets(
     bottom: round(bottom),
     left: round(left),
     contentWidth: round(LOGICAL_WIDTH - left - right),
-    contentHeight: round(LOGICAL_HEIGHT - top - bottom),
+    contentHeight: round(logicalHeight - top - bottom),
+    logicalHeight: round(logicalHeight),
     ...(capsule ? { capsule } : {}),
   });
 }

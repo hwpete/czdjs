@@ -226,6 +226,7 @@ export function createConfirmDemoApp(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   const entryClicks: Record<ConfirmDemoEntryId, number> = {
     exit: 0,
@@ -264,7 +265,7 @@ export function createConfirmDemoApp(
       const context = frame.context;
       context.save();
       context.fillStyle = token(theme, "bg/base");
-      context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();
       drawTitleBar(context, theme, {
         width: LOGICAL_WIDTH,

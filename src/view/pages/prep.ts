@@ -185,6 +185,7 @@ export interface PrepActionEvent {
 export interface PrepLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
@@ -385,6 +386,7 @@ export function computePrepLayout(
 ): PrepLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const largeText = theme.preferences.largeText;
   const cardHeight = largeText
     ? PREP_CARD_HEIGHT_LARGE_TEXT
@@ -423,7 +425,7 @@ export function computePrepLayout(
   );
   const fieldHeight = Math.max(
     600,
-    LOGICAL_HEIGHT - safeTop - safeBottom - PREP_TOP_BAR_HEIGHT - PREP_OPS_HEIGHT,
+    logicalHeight - safeTop - safeBottom - PREP_TOP_BAR_HEIGHT - PREP_OPS_HEIGHT,
   );
   const fieldRect: Rect = Object.freeze({
     x: PREP_FIELD_X,
@@ -657,7 +659,7 @@ export function computePrepLayout(
 
   return Object.freeze({
     width: LOGICAL_WIDTH,
-    height: LOGICAL_HEIGHT,
+    height: logicalHeight,
     safeTop,
     safeBottom,
     topBarRect,
@@ -2401,7 +2403,7 @@ export function drawPrep(
   context.save();
   context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.height);
   context.restore();
 
   drawTopBar(context, theme, layout, scene);
@@ -2581,6 +2583,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let rulesOpen = false;
   let rulesModel: PrepRulesModel | null =
@@ -2603,6 +2606,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     computePrepLayoutForScene(theme, currentScene, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
     });
 
@@ -2627,6 +2631,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     rulesLayout = computePrepRulesLayout(theme, model, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
     });
     return rulesLayout;
   };

@@ -76,6 +76,7 @@ export type ProfileRenameState =
 export interface ProfileLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly view: ProfileView;
   readonly notice?: ProfileNotice | null;
 }
@@ -98,6 +99,7 @@ export interface ProfileLayout {
   readonly view: ProfileView;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly cardRect: Rect;
   readonly padding: number;
   readonly title: string;
@@ -175,6 +177,7 @@ export interface ProfileRenameLayout {
   readonly cancelLabel: string;
   readonly saveLabel: string;
   readonly cardRect: Rect;
+  readonly logicalHeight: number;
 }
 
 function inside(rect: Rect, x: number, y: number): boolean {
@@ -219,6 +222,7 @@ export function computeProfileLayout(
 ): ProfileLayout {
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
+  const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const view = input.view;
   const width = Math.min(660, LOGICAL_WIDTH - 32);
   const padding = 20;
@@ -366,8 +370,8 @@ export function computeProfileLayout(
     padding;
   const cardHeight = heightWithoutRows + heightAfterRows;
   const minY = safeTop + 4;
-  const maxY = Math.max(minY, LOGICAL_HEIGHT - safeBottom - 4 - cardHeight);
-  const cardY = Math.min(Math.max(minY, Math.round((LOGICAL_HEIGHT - cardHeight) / 2)), maxY);
+  const maxY = Math.max(minY, logicalHeight - safeBottom - 4 - cardHeight);
+  const cardY = Math.min(Math.max(minY, Math.round((logicalHeight - cardHeight) / 2)), maxY);
   const cardX = (LOGICAL_WIDTH - width) / 2;
   const cardRect: Rect = Object.freeze({
     x: cardX,
@@ -503,6 +507,7 @@ export function computeProfileLayout(
     view,
     safeTop,
     safeBottom,
+    logicalHeight,
     cardRect,
     padding,
     title: PROFILE_TITLE,
@@ -557,6 +562,7 @@ export interface ProfileRenameLayoutOptions {
   readonly draft: string;
   readonly error: string | null;
   readonly currentNickname: string;
+  readonly logicalHeight?: number;
 }
 
 export function computeProfileRenameLayout(
@@ -565,6 +571,7 @@ export function computeProfileRenameLayout(
 ): ProfileRenameLayout {
   const width = Math.min(620, LOGICAL_WIDTH - 48);
   const padding = 26;
+  const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const innerWidth = width - padding * 2;
   const titleFontSize = theme.typography.h3;
   const titleLineHeight = lineHeightFor(theme, titleFontSize);
@@ -608,7 +615,7 @@ export function computeProfileRenameLayout(
     padding;
   const cardY = Math.max(
     60,
-    Math.round((LOGICAL_HEIGHT - cardHeight) / 2),
+    Math.round((logicalHeight - cardHeight) / 2),
   );
   const cardX = (LOGICAL_WIDTH - width) / 2;
   const cardRect: Rect = Object.freeze({
@@ -691,6 +698,7 @@ export function computeProfileRenameLayout(
     cancelLabel: PROFILE_RENAME_CANCEL_LABEL,
     saveLabel: PROFILE_RENAME_SAVE_LABEL,
     cardRect,
+    logicalHeight,
   });
 }
 
@@ -727,12 +735,12 @@ export function drawProfile(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawCard(context, theme, layout.cardRect);
@@ -945,7 +953,7 @@ export function drawProfileRename(
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
   drawCard(context, theme, layout.cardRect);
   drawText(context, layout.title, layout.titleX, layout.titleY, {
@@ -1154,6 +1162,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 function createFallbackSave(random?: () => number): ProfileSaveLike {
@@ -1279,6 +1288,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     computeProfileLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       view: view ?? currentView(),
       notice: null,
     });
@@ -1414,6 +1424,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       draft: renameDraft,
       error: renameError,
       currentNickname: currentView().nickname,
+      logicalHeight: safeArea.logicalHeight,
     });
     const hit = hitTestProfileRename(layout, input.x, input.y);
     if (hit === "save") {
@@ -1450,6 +1461,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
           draft: renameDraft,
           error: renameError,
           currentNickname: view.nickname,
+          logicalHeight: safeArea.logicalHeight,
         });
         drawProfileRename(frame.context, theme, renameLayout);
       }

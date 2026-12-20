@@ -50,6 +50,7 @@ export interface ConfirmOverlay extends Overlay {
 export function computeConfirmLayout(
   theme: UiTheme,
   options: ConfirmOverlayOptions,
+  logicalHeight: number = LOGICAL_HEIGHT,
 ): ConfirmLayout {
   const width = Math.min(590, LOGICAL_WIDTH - theme.layout.pagePadding * 2);
   const padding = 32;
@@ -74,7 +75,7 @@ export function computeConfirmLayout(
     buttonHeight +
     padding;
   const cardX = (LOGICAL_WIDTH - width) / 2;
-  const cardY = Math.max(120, (LOGICAL_HEIGHT - cardHeight) / 2);
+  const cardY = Math.max(120, (logicalHeight - cardHeight) / 2);
   const cardRect: Rect = Object.freeze({
     x: cardX,
     y: cardY,
@@ -120,7 +121,7 @@ export function createConfirmOverlay(
   theme: UiTheme,
   options: ConfirmOverlayOptions,
 ): ConfirmOverlay {
-  const layout = computeConfirmLayout(theme, options);
+  let layout = computeConfirmLayout(theme, options);
   const dismissible = options.dismissible !== false;
   const tone = options.tone ?? "default";
   const defaultAction =
@@ -157,10 +158,11 @@ export function createConfirmOverlay(
     },
     render(frame: RenderContext) {
       const { context } = frame;
+      layout = computeConfirmLayout(theme, options, frame.logicalHeight);
       context.save();
       context.globalAlpha = OVERLAY_MASK_ALPHA;
       context.fillStyle = token(theme, "bg/overlay");
-      context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();
 
       const card = layout.cardRect;

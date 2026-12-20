@@ -133,12 +133,14 @@ export interface MatchSquadLayout {
 export interface MatchLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
 }
 
 export interface MatchLayout {
   readonly screenId: typeof MATCH_SCREEN_ID;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly topbarRect: Rect;
   readonly topbarDividerY: number;
   readonly titleText: string;
@@ -297,6 +299,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 function inside(rect: Rect, x: number, y: number): boolean {
@@ -407,6 +410,7 @@ export function computeMatchLayout(
 ): MatchLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const topbarRect = rect(0, safeTop, LOGICAL_WIDTH, MATCH_TOPBAR_HEIGHT);
   const topbarCenterY = safeTop + MATCH_TOPBAR_HEIGHT / 2;
   const topbarBottom = safeTop + MATCH_TOPBAR_HEIGHT;
@@ -433,7 +437,7 @@ export function computeMatchLayout(
 
   const contentTop = topbarBottom + MATCH_CONTENT_PADDING;
   const actionY =
-    LOGICAL_HEIGHT - safeBottom - MATCH_CONTENT_PADDING - MATCH_ACTION_HEIGHT;
+    logicalHeight - safeBottom - MATCH_CONTENT_PADDING - MATCH_ACTION_HEIGHT;
   const contentBottom = actionY - MATCH_CONTENT_GAP;
   const contentRect = rect(
     MATCH_CONTENT_PADDING,
@@ -512,6 +516,7 @@ export function computeMatchLayout(
     screenId: MATCH_SCREEN_ID,
     safeTop,
     safeBottom,
+    logicalHeight,
     topbarRect,
     topbarDividerY: topbarBottom - 1,
     titleText: MATCH_TITLE,
@@ -1185,7 +1190,7 @@ export function drawMatch(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   // Top bar: back / title / capsule reserve; R16 removes the settings icon.
@@ -1413,6 +1418,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     computeMatchLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
     });
 
   const buildViewModel = (): MatchViewModel => {

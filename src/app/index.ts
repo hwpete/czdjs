@@ -76,10 +76,11 @@ export interface AppShell {
 function drawErrorFallback(
   context: RenderContext["context"],
   error: AppErrorRecord | null,
+  logicalHeight: number = LOGICAL_HEIGHT,
 ): void {
   try {
     context.fillStyle = "#0f172a";
-    context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    context.fillRect(0, 0, LOGICAL_WIDTH, logicalHeight);
     context.fillStyle = "#f43f5e";
     context.font = "bold 46px sans-serif";
     context.textAlign = "center";
@@ -229,7 +230,7 @@ export function createApp(options: AppShellOptions): AppShell {
       context,
       viewport,
       logicalWidth: LOGICAL_WIDTH,
-      logicalHeight: LOGICAL_HEIGHT,
+      logicalHeight: viewport.logicalHeight,
       now: at,
     });
     const clip = context as {
@@ -241,12 +242,12 @@ export function createApp(options: AppShellOptions): AppShell {
     if (canClip) {
       context.save();
       context.beginPath();
-      clip.rect?.(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      clip.rect?.(0, 0, LOGICAL_WIDTH, viewport.logicalHeight);
       clip.clip?.();
     }
     try {
       if (errorActive) {
-        drawErrorFallback(context, boundary.getLastError());
+        drawErrorFallback(context, boundary.getLastError(), viewport.logicalHeight);
         return;
       }
       const page = stack.current();
@@ -254,7 +255,7 @@ export function createApp(options: AppShellOptions): AppShell {
         const result = boundary.guard("page.render", () => page.render(frame));
         if (!result.ok) {
           errorActive = true;
-          drawErrorFallback(context, result.error);
+          drawErrorFallback(context, result.error, viewport.logicalHeight);
           return;
         }
       }
@@ -264,7 +265,7 @@ export function createApp(options: AppShellOptions): AppShell {
         );
         if (!result.ok) {
           errorActive = true;
-          drawErrorFallback(context, result.error);
+          drawErrorFallback(context, result.error, viewport.logicalHeight);
           return;
         }
       }

@@ -199,6 +199,7 @@ export interface HomeNoticeLayout {
 export interface HomeLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly railExpanded?: boolean;
   readonly teachingPaused?: boolean;
@@ -215,6 +216,7 @@ export interface HomeLayout {
   readonly guardCenterY: number;
   readonly safeTop: number;
   readonly safeBottom: number;
+  readonly logicalHeight: number;
   readonly topbarRect: Rect;
   readonly topbarDividerY: number;
   readonly capsuleRect: Rect;
@@ -370,6 +372,7 @@ export function computeHomeLayout(
 ): HomeLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const railExpanded = options.railExpanded === true;
   const teachingPaused = options.teachingPaused === true;
   const guard = options.guard === true;
@@ -436,7 +439,7 @@ export function computeHomeLayout(
     theme,
   );
 
-  const navY = LOGICAL_HEIGHT - safeBottom - HOME_NAV_HEIGHT;
+  const navY = logicalHeight - safeBottom - HOME_NAV_HEIGHT;
   const navRect = rect(0, navY, LOGICAL_WIDTH, HOME_NAV_HEIGHT);
   const navDividerY = navY;
   const navGap = 12;
@@ -797,9 +800,10 @@ export function computeHomeLayout(
     guard,
     guardText: HOME_TEACHING_REQUIRED_TEXT,
     guardFontSize: theme.typography.body,
-    guardCenterY: LOGICAL_HEIGHT / 2,
+    guardCenterY: logicalHeight / 2,
     safeTop,
     safeBottom,
+    logicalHeight,
     topbarRect,
     topbarDividerY,
     capsuleRect,
@@ -1358,7 +1362,7 @@ export function drawHome(
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   if (layout.guard) {
@@ -1818,6 +1822,7 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   left: 0,
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
+  logicalHeight: LOGICAL_HEIGHT,
 });
 
 function firstGlyph(name: string): string {
@@ -1965,6 +1970,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
     computeHomeLayout(theme, {
       safeTop: safeArea.top,
       safeBottom: safeArea.bottom,
+      logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       railExpanded,
       teachingPaused: !teachingCompleted && teachingPaused,

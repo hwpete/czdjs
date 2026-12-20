@@ -198,6 +198,7 @@ export function formatPoolWeightNote(rules: PrepRulesModel): string {
 export interface PrepRulesLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
 }
 
 export interface PrepRuleTextLine {
@@ -277,6 +278,7 @@ export function computePrepRulesLayout(
 ): PrepRulesLayout {
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const cardWidth = Math.min(RULES_CARD_MAX_WIDTH, LOGICAL_WIDTH - 48);
   const innerWidth = cardWidth - RULES_CARD_PADDING * 2;
   const innerX = RULES_CARD_PADDING;
@@ -291,7 +293,7 @@ export function computePrepRulesLayout(
     bodySize + 2,
   );
 
-  const availableHeight = LOGICAL_HEIGHT - safeTop - safeBottom - 32;
+  const availableHeight = logicalHeight - safeTop - safeBottom - 32;
 
   let cursor = RULES_CARD_PADDING + RULES_HEADER_HEIGHT + 12;
   const sectionLines: PrepRuleTextLine[] = [];
@@ -469,7 +471,7 @@ export function computePrepRulesLayout(
       x: 0,
       y: 0,
       width: LOGICAL_WIDTH,
-      height: LOGICAL_HEIGHT,
+      height: logicalHeight,
     }),
     cardRect,
     innerX: cardRect.x + RULES_CARD_PADDING,

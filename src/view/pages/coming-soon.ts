@@ -93,11 +93,13 @@ export function getComingSoonDefinition(
 export interface ComingSoonLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
+  readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
 export interface ComingSoonLayout {
   readonly definition: ComingSoonDefinition;
+  readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
   readonly chipRect: Rect;
   readonly chipFontSize: number;
@@ -132,6 +134,7 @@ export function computeComingSoonLayout(
       : kindOrDefinition;
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -154,7 +157,7 @@ export function computeComingSoonLayout(
   });
 
   const contentTop = titleBar.totalHeight;
-  const contentBottom = LOGICAL_HEIGHT - safeBottom;
+  const contentBottom = logicalHeight - safeBottom;
   const headingFontSize = theme.typography.h2;
   const descriptionFontSize = theme.typography.body;
   const descriptionLineHeight = Math.round(
@@ -197,6 +200,7 @@ export function computeComingSoonLayout(
 
   return Object.freeze({
     definition,
+    logicalHeight,
     titleBar,
     chipRect,
     chipFontSize,
@@ -221,7 +225,7 @@ export function drawComingSoon(
   const { definition } = layout;
   context.save();
   context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
   drawTitleBar(context, theme, {
@@ -394,6 +398,7 @@ export function createComingSoonPage(
     left: 0,
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
+    logicalHeight: LOGICAL_HEIGHT,
   });
   let backCalls = 0;
   let lastBackSource: ComingSoonBackSource | null = null;
@@ -421,7 +426,8 @@ export function createComingSoonPage(
       const layout = computeComingSoonLayout(theme, definition, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
-      capsule: safeArea.capsule,
+        logicalHeight: safeArea.logicalHeight,
+        capsule: safeArea.capsule,
       });
       drawComingSoon(frame.context, theme, layout);
     },
@@ -432,7 +438,8 @@ export function createComingSoonPage(
       const layout = computeComingSoonLayout(theme, definition, {
         safeTop: safeArea.top,
         safeBottom: safeArea.bottom,
-      capsule: safeArea.capsule,
+        logicalHeight: safeArea.logicalHeight,
+        capsule: safeArea.capsule,
       });
       const hit = hitTestComingSoon(layout, input.x, input.y);
       if (!hit) {
