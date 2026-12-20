@@ -73,8 +73,8 @@ npm.cmd run package:check
 
 - `scripts/sync-assets.mjs` 从 `E:\codexProject\zzdjs_design` 同步美术图集/地图层/地图 JSON/41 条运行音频到 `assets/`，校验来源摘要并生成 `config/resources.json`（schemaVersion 2，49 条资源）与 `src/assets/generated-manifest.ts`；`npm.cmd run assets:check` 只读复核与设计源一致。
 - `src/assets/` 提供资源清单自检与目录（图集/49 个精灵切片/地图数据/音频事件）、资源加载器（缺失/长度/摘要/加载失败报错）、音频服务（music/sfx 双总线、首手势 BGM 门禁、并发/去重/优先级、前后台暂停恢复、失败一次性静音提示）与振动服务（分级/关闭静音/失败静默降级）；接口与示例见 `src/assets/README.md`。
-- `src/platform/douyin/resources.ts` 与 `src/platform/local/resources.ts` 分别提供抖音图片宿主适配与本地替身；`tests/resources.test.mjs` 覆盖资源同步/校验/缺失失败、抖音失败路径、音频/振动降级与包体预算。
-- `package:check` 现在校验资源清单字节/SHA-256、白名单与分类预算（代码 800,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000 字节，决策 A）及首包 4 MiB / 总包 20 MiB；验证记录见 `evidence/a02/verification.md`。抖音真机图片/音频/振动未验证，由 C-12/E-09 承接。
+- `src/platform/douyin/resources.ts` 与 `src/platform/local/resources.ts` 分别提供抖音图片宿主适配与本地替身；`tests/resources.test.mjs` 覆盖资源同步/校验/缺失失败、抖音图片宿主适配失败路径、音频/振动降级与包体预算。
+- `package:check` 现在校验资源清单字节/SHA-256、白名单与分类预算（代码 1,500,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000 字节，代码预算经 HuangWei 批准由 800,000 调整为 1,500,000（见 `evidence/f01/verification.md`），其余为决策 A）及首包 4 MiB / 总包 20 MiB；验证记录见 `evidence/a02/verification.md`。抖音真机图片/音频/振动未验证，由 C-12/E-09 承接。
 
 ## B-07 未开放占位页（SCR-15/16/17）
 
