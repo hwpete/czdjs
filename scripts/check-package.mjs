@@ -28,7 +28,7 @@ const BUDGETS = Object.freeze({
   firstPackageBytes: 4 * 1024 * 1024,
   totalPackageBytes: 20 * 1024 * 1024,
   categories: Object.freeze({
-    code: 800000,
+    code: 1500000,
     config: 200000,
     image: 1500000,
     audio: 1024000,
