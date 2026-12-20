@@ -30,7 +30,7 @@ import type {
   DexView,
 } from "../../core/dex/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
-import { drawButton } from "../ui/button.ts";
+import { drawButton, drawPressTint } from "../ui/button.ts";
 import {
   drawDashedRect,
   drawText,
@@ -436,6 +436,9 @@ function drawDexCell(
       token(theme, "line/strong"),
       theme.stroke.l2,
     );
+  }
+  if (state !== "locked") {
+    drawPressTint(context, theme, rect, theme.radius.panel);
   }
 
   const centerX = rect.x + rect.width / 2;

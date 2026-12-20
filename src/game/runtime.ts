@@ -819,6 +819,8 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         tables,
         prepScene: scene,
         systemInfo,
+        preferences: readUiPreferences(),
+        now,
         remainingSeconds: () => {
           try {
             match?.update(now());
@@ -943,7 +945,11 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] route prep round=${round} gold=${match.getSideResourceState("player").gold}`,
     );
-    app.replacePage(prepPage);
+    const previousPageId = app.getState().currentPageId;
+    app.replacePage(
+      prepPage,
+      previousPageId === MATCH_PAGE_ID ? "none" : undefined,
+    );
   };
 
   const showRevealForRound = (round: number): void => {
@@ -1090,6 +1096,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       music("stinger_draw");
     }
     resultPage = createResultPage({
+      entranceMotion: true,
       result,
       matchId: matchId ?? `match_unknown_${matchCounter}`,
       matchSeed: matchSeed ?? undefined,
@@ -1265,6 +1272,14 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     root: bootPage,
     now,
     scheduler: options.scheduler,
+    motion: {
+      reducedMotion: () => readUiPreferences().reducedMotion === true,
+      pageDurationMs: 240,
+      fadeDurationMs: 200,
+      popDurationMs: 200,
+      overlayDurationMs: 180,
+      reducedDurationMs: 60,
+    },
   });
 
   const touchSubscription = platform.input.onTouch((phase) => {

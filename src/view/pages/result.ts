@@ -48,6 +48,7 @@ import type {
   ResultWallsInput,
   ResultStateId,
 } from "../../core/result/index.ts";
+import { easeOutCubic } from "../../app/motion.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton } from "../ui/button.ts";
 import {
@@ -61,7 +62,7 @@ import {
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
-import { createTheme, token } from "../ui/tokens.ts";
+import { BASE_MOTION_MS, createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 
 export const RESULT_CONTENT_PADDING = 16;
@@ -1178,6 +1179,7 @@ export interface ResultPageOptions {
   readonly settlement?: MetaSettlementResult | null;
   readonly settlementError?: string | null;
   readonly preferences?: UiPreferences;
+  readonly entranceMotion?: boolean;
   readonly theme?: UiTheme;
   readonly systemInfo?: PlatformSystemInfo;
   readonly now?: () => number;
@@ -1306,6 +1308,7 @@ export function createResultPage(
   let dexCount = 0;
   let lastAction: string | null = null;
   let entered = false;
+  let enteredAt: number | null = null;
 
   const recordState = (stateId: ResultStateId): void => {
     if (!seenStateIds.includes(stateId)) seenStateIds.push(stateId);
@@ -1338,6 +1341,9 @@ export function createResultPage(
     if (!entered) {
       entered = true;
       lastAction = "enter";
+    }
+    if (enteredAt === null) {
+      enteredAt = now();
     }
     return page.getState();
   };
@@ -1496,6 +1502,9 @@ export function createResultPage(
       if (!entered) {
         entered = true;
       }
+      if (enteredAt === null) {
+        enteredAt = now();
+      }
     },
     update(_deltaMs: number, _now: number) {
       // Settlement page is static; no timers or animations mutate reward state.
@@ -1503,6 +1512,34 @@ export function createResultPage(
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const layout = layoutFor();
+      let progress = 1;
+      if (
+        options.entranceMotion === true &&
+        !theme.preferences.reducedMotion &&
+        enteredAt !== null
+      ) {
+        const raw = (frame.now - enteredAt) / BASE_MOTION_MS.settle;
+        progress = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 1;
+      }
+      if (progress < 1) {
+        const eased = easeOutCubic(progress);
+        frame.context.save();
+        frame.context.fillStyle = token(theme, "bg/base");
+        frame.context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
+        frame.context.globalAlpha =
+          frame.context.globalAlpha * (0.25 + 0.75 * eased);
+        if (typeof frame.context.translate === "function") {
+          frame.context.translate(0, (1 - eased) * 24);
+        }
+        drawResult(frame.context, theme, layout, view, {
+          detailExpanded,
+          bonusInfoOpen,
+          unlocksOpen,
+          activeUnlocks,
+        });
+        frame.context.restore();
+        return;
+      }
       drawResult(frame.context, theme, layout, view, {
         detailExpanded,
         bonusInfoOpen,

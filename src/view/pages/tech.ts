@@ -1,4 +1,5 @@
 ﻿import type { AppShell } from "../../app/index.ts";
+import { easeOutCubic } from "../../app/motion.ts";
 import type { Page, RenderContext, TouchInput } from "../../app/types.ts";
 import {
   closeTechPanel,
@@ -32,7 +33,7 @@ import type {
   PlatformSystemInfo,
 } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
-import { drawButton, hitTestButton } from "../ui/button.ts";
+import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
   drawDashedRect,
   drawText,
@@ -66,6 +67,7 @@ import type { PrepSceneModel, PrepTables } from "./prep.ts";
 export const TECH_CHOICE_SCREEN_ID = "SCR-06" as const;
 export const TECH_CHOICE_PAGE_ID = "SCR-06" as const;
 export const TECH_DETAIL_OVERLAY_ID = "OVL-05" as const;
+export const TECH_DETAIL_MOTION_MS = 160 as const;
 
 export const TECH_CHOICE_TOP_BAR_HEIGHT = 88;
 export const TECH_PANEL_X = 12;
@@ -1795,6 +1797,9 @@ function drawTechCard(
       baseline: "middle",
     },
   );
+  if (card.state !== "disabled" && card.state !== "confirmed") {
+    drawPressTint(context, theme, rect, theme.radius.panel);
+  }
 }
 
 function bannerToneColor(theme: UiTheme, tone: TechBannerView["tone"]): string {
@@ -1803,11 +1808,18 @@ function bannerToneColor(theme: UiTheme, tone: TechBannerView["tone"]): string {
   return token(theme, "text/secondary");
 }
 
+export interface TechCardMotion {
+  readonly optionId: string;
+  readonly phase: "select" | "confirm";
+  readonly progress: number;
+}
+
 export function drawTechChoicePanel(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: TechChoiceLayout,
   model: TechOfferModel,
+  cardMotion?: TechCardMotion,
 ): void {
   const panel = layout.panelRect;
   fillRoundedRect(
@@ -1927,6 +1939,49 @@ export function drawTechChoicePanel(
     const rect = layout.cardRects[index];
     const card = model.cards[index];
     if (!rect || !card) continue;
+    const motion =
+      cardMotion && cardMotion.optionId === card.optionId
+        ? cardMotion
+        : undefined;
+    if (motion && motion.progress < 1) {
+      const eased = easeOutCubic(motion.progress);
+      const scale =
+        motion.phase === "select"
+          ? 0.94 + 0.06 * eased
+          : 1 + 0.035 * Math.sin(Math.PI * motion.progress);
+      const canScale =
+        typeof context.translate === "function" &&
+        typeof context.scale === "function";
+      if (canScale && Math.abs(scale - 1) > 0.0005) {
+        const centerX = rect.x + rect.width / 2;
+        const centerY = rect.y + rect.height / 2;
+        context.save();
+        context.translate?.(centerX, centerY);
+        context.scale?.(scale, scale);
+        context.translate?.(-centerX, -centerY);
+        drawTechCard(context, theme, rect, card);
+        context.restore();
+      } else {
+        drawTechCard(context, theme, rect, card);
+      }
+      if (motion.phase === "confirm") {
+        context.save();
+        context.globalAlpha =
+          context.globalAlpha * 0.55 * (1 - motion.progress);
+        strokeRoundedRect(
+          context,
+          rect.x - 4,
+          rect.y - 4,
+          rect.width + 8,
+          rect.height + 8,
+          theme.radius.panel + 2,
+          token(theme, "action/primary"),
+          Math.max(3, theme.stroke.selected),
+        );
+        context.restore();
+      }
+      continue;
+    }
     drawTechCard(context, theme, rect, card);
   }
   if (model.cards.length === 0) {
@@ -2060,6 +2115,7 @@ export function drawTechDetail(
     token(theme, "line/strong"),
     theme.stroke.l2,
   );
+  drawPressTint(context, theme, close, theme.radius.panel);
   drawText(
     context,
     "×",
@@ -2219,6 +2275,7 @@ export interface TechChoiceCloseEvent {
 }
 
 export interface TechChoicePageOptions {
+  readonly now?: () => number;
   readonly session?: TechSession;
   readonly config?: TechConfig;
   readonly state?: SideTechState;
@@ -2325,6 +2382,7 @@ export function createTechChoicePage(
     session.openRound(options.round, options.stream);
   }
   const theme = options.theme ?? createTheme(options.preferences);
+  const now = options.now ?? Date.now;
   const roundsTotal =
     options.roundsTotal ??
     (typeof options.prepScene?.roundsTotal === "number"
@@ -2349,6 +2407,30 @@ export function createTechChoicePage(
     bottomSafe: 32,
   });
   let pressStart: { readonly x: number; readonly y: number } | null = null;
+  let cardMotion: {
+    readonly optionId: string;
+    readonly phase: "select" | "confirm";
+    readonly startedAt: number;
+    readonly durationMs: number;
+  } | null = null;
+  let detailStartedAt: number | null = null;
+
+  const startCardMotion = (
+    optionId: string,
+    phase: "select" | "confirm",
+  ): void => {
+    const durationMs =
+      phase === "select" ? theme.motion.glyphSelect : theme.motion.techConfirm;
+    cardMotion =
+      durationMs > 0
+        ? Object.freeze({
+            optionId,
+            phase,
+            startedAt: now(),
+            durationMs,
+          })
+        : null;
+  };
 
   const baseScene = (): PrepSceneModel => {
     const state = session.getState();
@@ -2444,6 +2526,9 @@ export function createTechChoicePage(
       tech: result.tech,
       message,
     });
+    if (result.applied && state.confirmedOptionId !== null) {
+      startCardMotion(state.confirmedOptionId, "confirm");
+    }
   };
 
   const openDetail = (optionId: string): boolean => {
@@ -2453,6 +2538,7 @@ export function createTechChoicePage(
       return false;
     }
     detailOptionId = optionId;
+    detailStartedAt = theme.preferences.reducedMotion ? null : now();
     lastAction = "detail-open";
     actionCount += 1;
     options.onDetailOpen?.(optionId);
@@ -2463,6 +2549,7 @@ export function createTechChoicePage(
     if (detailOptionId === null) return;
     const previous = detailOptionId;
     detailOptionId = null;
+    detailStartedAt = null;
     lastAction = "detail-close";
     actionCount += 1;
     options.onDetailClose?.(previous);
@@ -2539,6 +2626,7 @@ export function createTechChoicePage(
         }
         const result = session.select(hit.optionId);
         if (result.ok) {
+          startCardMotion(hit.optionId, "select");
           lastAction = "provisional";
           actionCount += 1;
         }
@@ -2585,12 +2673,62 @@ export function createTechChoicePage(
       const model = buildModel();
       const layout = computeLayout(model);
       drawTechTopBar(context, theme, layout);
-      drawTechChoicePanel(context, theme, layout, model);
+      let activeCardMotion: TechCardMotion | undefined;
+      if (cardMotion) {
+        const raw = (frame.now - cardMotion.startedAt) / cardMotion.durationMs;
+        const progress = Number.isFinite(raw)
+          ? Math.max(0, Math.min(1, raw))
+          : 1;
+        if (progress >= 1) {
+          cardMotion = null;
+        } else {
+          activeCardMotion = {
+            optionId: cardMotion.optionId,
+            phase: cardMotion.phase,
+            progress,
+          };
+        }
+      }
+      drawTechChoicePanel(context, theme, layout, model, activeCardMotion);
       if (detailOptionId !== null) {
         const detail = detailModel();
         if (detail) {
           const detailLayout = computeDetailLayout(detail);
-          drawTechDetail(context, theme, detailLayout, detail);
+          let detailProgress = 1;
+          if (
+            detailStartedAt !== null &&
+            !theme.preferences.reducedMotion
+          ) {
+            const raw =
+              (frame.now - detailStartedAt) / TECH_DETAIL_MOTION_MS;
+            detailProgress = Number.isFinite(raw)
+              ? Math.max(0, Math.min(1, raw))
+              : 1;
+            if (detailProgress >= 1) {
+              detailStartedAt = null;
+            }
+          }
+          if (detailProgress < 1) {
+            const eased = easeOutCubic(detailProgress);
+            const canScale =
+              typeof context.translate === "function" &&
+              typeof context.scale === "function";
+            context.save();
+            context.globalAlpha =
+              context.globalAlpha * (0.2 + 0.8 * eased);
+            if (canScale) {
+              const centerX = detailLayout.cardRect.x + detailLayout.cardRect.width / 2;
+              const centerY = detailLayout.cardRect.y + detailLayout.cardRect.height / 2;
+              const scale = 0.96 + 0.04 * eased;
+              context.translate?.(centerX, centerY);
+              context.scale?.(scale, scale);
+              context.translate?.(-centerX, -centerY);
+            }
+            drawTechDetail(context, theme, detailLayout, detail);
+            context.restore();
+          } else {
+            drawTechDetail(context, theme, detailLayout, detail);
+          }
         }
       }
     },

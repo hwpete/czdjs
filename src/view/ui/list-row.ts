@@ -6,6 +6,7 @@ import {
   strokeRoundedRect,
 } from "./draw.ts";
 import type { Rect } from "./nine-slice.ts";
+import { getActivePressPoint } from "./press-feedback.ts";
 import { token } from "./tokens.ts";
 import type { UiTheme } from "./tokens.ts";
 
@@ -184,6 +185,22 @@ export function drawListRow(
     layout.backgroundRect.height,
   );
   context.restore();
+
+  const press = getActivePressPoint();
+  if (
+    press &&
+    spec.disabled !== true &&
+    press.x >= rect.x &&
+    press.x <= rect.x + rect.width &&
+    press.y >= rect.y &&
+    press.y <= rect.y + rect.height
+  ) {
+    context.save();
+    context.globalAlpha = context.globalAlpha * 0.12;
+    context.fillStyle = token(theme, "action/primary");
+    context.fillRect(rect.x, rect.y, rect.width, rect.height);
+    context.restore();
+  }
 
   if (layout.selectedBarRect && style.selectedBar) {
     context.save();

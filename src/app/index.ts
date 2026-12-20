@@ -19,6 +19,21 @@ import {
   createInputDispatcher,
 } from "./input-dispatcher.ts";
 import type { InputDispatcher } from "./input-dispatcher.ts";
+import {
+  isDuplicateTap,
+  pageTransitionDurationMs,
+  resolveAppMotion,
+  resolveOverlayTransitionFrame,
+  resolvePageTransitionFrame,
+  transitionProgress,
+} from "./motion.ts";
+import type {
+  AppMotionOptions,
+  OverlayAnimation,
+  PageTransition,
+  TapPoint,
+  TransitionKind,
+} from "./motion.ts";
 import { createOverlayManager } from "./overlay-manager.ts";
 import type { OverlayManager } from "./overlay-manager.ts";
 import { createPageStack } from "./page-stack.ts";
@@ -31,6 +46,13 @@ import type {
   RenderContext,
   TouchInput,
 } from "./types.ts";
+import {
+  beginPress,
+  endPress,
+  movePress,
+  resetPressFeedback,
+  setPressClock,
+} from "../view/ui/press-feedback.ts";
 
 export interface AppShellOptions {
   readonly platform: Platform;
@@ -39,8 +61,11 @@ export interface AppShellOptions {
   readonly moveTolerance?: number;
   readonly now?: () => number;
   readonly scheduler?: FrameScheduler;
+  readonly motion?: AppMotionOptions;
   readonly onError?: (error: AppErrorRecord) => void;
 }
+
+export const TRANSITION_SCRIM_COLOR = "#F3E4BD";
 
 export interface AppStateSnapshot {
   readonly schemaVersion: 1;
@@ -56,13 +81,19 @@ export interface AppStateSnapshot {
   readonly errorCount: number;
   readonly errorActive: boolean;
   readonly viewport: ViewportSnapshot | null;
+  readonly transition: {
+    readonly pageKind: TransitionKind;
+    readonly pageActive: boolean;
+    readonly pageProgress: number;
+    readonly overlayAnimations: number;
+  };
 }
 
 export interface AppShell {
   boot(): PlatformResult<void>;
   dispose(): void;
-  pushPage(page: Page): void;
-  replacePage(page: Page): void;
+  pushPage(page: Page, transitionKind?: TransitionKind): void;
+  replacePage(page: Page, transitionKind?: TransitionKind): void;
   popPage(): boolean;
   openOverlay(overlay: Overlay): void;
   closeOverlay(): boolean;
@@ -109,6 +140,16 @@ export function createApp(options: AppShellOptions): AppShell {
   });
   const stack: PageStack = createPageStack(options.root);
   const overlays: OverlayManager = createOverlayManager();
+  const motion = resolveAppMotion(options.motion);
+  resetPressFeedback();
+
+  let pageTransition: PageTransition | null = null;
+  const overlayAnimations = new Map<Overlay, OverlayAnimation>();
+  const exitingOverlays: { readonly overlay: Overlay; readonly animation: OverlayAnimation }[] = [];
+  let lastNavigationAt = Number.NEGATIVE_INFINITY;
+  let navigationCount = 0;
+  let guardedTap: TapPoint | null = null;
+  let guardedNavigationAt = Number.NEGATIVE_INFINITY;
 
   let booted = false;
   let disposed = false;
@@ -166,6 +207,14 @@ export function createApp(options: AppShellOptions): AppShell {
 
   const routeInput = (input: TouchInput): void => {
     lastInput = input;
+    setPressClock(input.timestamp);
+    if (input.type === "start") {
+      beginPress(input.x, input.y, input.timestamp);
+    } else if (input.type === "move") {
+      movePress(input.x, input.y);
+    } else if (input.type === "end" || input.type === "cancel") {
+      endPress(input.timestamp);
+    }
     if (errorActive) {
       if (
         input.type === "tap" ||
@@ -176,6 +225,39 @@ export function createApp(options: AppShellOptions): AppShell {
       }
       return;
     }
+    if (
+      input.type === "tap" &&
+      guardedTap !== null &&
+      isDuplicateTap(
+        guardedTap,
+        input.x,
+        input.y,
+        input.timestamp,
+        guardedNavigationAt,
+        motion.duplicateTapGuardMs,
+      )
+    ) {
+      return;
+    }
+    const navigationBefore = navigationCount;
+    if (input.type === "tap") {
+      guardedTap = null;
+    }
+    dispatchInput(input);
+    if (
+      input.type === "tap" &&
+      navigationCount !== navigationBefore
+    ) {
+      guardedTap = Object.freeze({
+        x: input.x,
+        y: input.y,
+        at: input.timestamp,
+      });
+      guardedNavigationAt = lastNavigationAt;
+    }
+  };
+
+  const dispatchInput = (input: TouchInput): void => {
     const topOverlay = overlays.top();
     if (topOverlay) {
       const handler = topOverlay.onInput;
@@ -245,27 +327,162 @@ export function createApp(options: AppShellOptions): AppShell {
       clip.rect?.(0, 0, LOGICAL_WIDTH, viewport.logicalHeight);
       clip.clip?.();
     }
+    const renderPageGuarded = (
+      page: Page,
+      offsetX: number,
+    ): boolean => {
+      context.save();
+      if (offsetX !== 0 && typeof context.translate === "function") {
+        context.translate(offsetX, 0);
+      }
+      const result = boundary.guard("page.render", () => page.render(frame));
+      context.restore();
+      if (!result.ok) {
+        errorActive = true;
+        drawErrorFallback(context, result.error, viewport.logicalHeight);
+        return false;
+      }
+      return true;
+    };
+    const renderOverlayGuarded = (
+      overlay: Overlay,
+      animation: OverlayAnimation | null,
+    ): boolean => {
+      let alpha = 1;
+      let scale = 1;
+      if (animation) {
+        const progress = transitionProgress(
+          animation.startedAt,
+          animation.durationMs,
+          at,
+        );
+        if (progress < 1) {
+          const style = resolveOverlayTransitionFrame(
+            progress,
+            motion.reducedMotion(),
+            animation.phase === "enter",
+          );
+          alpha = style.alpha;
+          scale = style.scale;
+        }
+      }
+      context.save();
+      if (alpha !== 1) {
+        context.globalAlpha = context.globalAlpha * alpha;
+      }
+      if (
+        scale !== 1 &&
+        typeof context.translate === "function" &&
+        typeof context.scale === "function"
+      ) {
+        const centerX = LOGICAL_WIDTH / 2;
+        const centerY = viewport.logicalHeight / 2;
+        context.translate(centerX, centerY);
+        context.scale(scale, scale);
+        context.translate(-centerX, -centerY);
+      }
+      const result = boundary.guard("overlay.render", () =>
+        overlay.render(frame),
+      );
+      context.restore();
+      if (!result.ok) {
+        errorActive = true;
+        drawErrorFallback(context, result.error, viewport.logicalHeight);
+        return false;
+      }
+      return true;
+    };
+    const drawScrim = (alpha: number): void => {
+      if (alpha <= 0) {
+        return;
+      }
+      context.save();
+      context.globalAlpha = context.globalAlpha * Math.min(1, alpha);
+      context.fillStyle = TRANSITION_SCRIM_COLOR;
+      context.fillRect(0, 0, LOGICAL_WIDTH, viewport.logicalHeight);
+      context.restore();
+    };
     try {
       if (errorActive) {
         drawErrorFallback(context, boundary.getLastError(), viewport.logicalHeight);
         return;
       }
       const page = stack.current();
-      if (page) {
-        const result = boundary.guard("page.render", () => page.render(frame));
-        if (!result.ok) {
-          errorActive = true;
-          drawErrorFallback(context, result.error, viewport.logicalHeight);
+      const transition = pageTransition;
+      const progress =
+        transition && transition.kind !== "none"
+          ? transitionProgress(
+              transition.startedAt,
+              transition.durationMs,
+              at,
+            )
+          : 1;
+      const style = transition
+        ? resolvePageTransitionFrame(
+            transition.kind,
+            progress,
+            motion.reducedMotion(),
+            LOGICAL_WIDTH,
+          )
+        : { style: "none" as const, offsetX: 0, scrimAlpha: 0 };
+      if (style.style === "slide-in") {
+        if (transition?.from && transition.from !== page) {
+          if (!renderPageGuarded(transition.from, 0)) {
+            return;
+          }
+        }
+        if (page && !renderPageGuarded(page, style.offsetX)) {
+          return;
+        }
+      } else if (style.style === "slide-out") {
+        if (page && !renderPageGuarded(page, 0)) {
+          return;
+        }
+        if (transition?.from && transition.from !== page) {
+          if (!renderPageGuarded(transition.from, style.offsetX)) {
+            return;
+          }
+        }
+      } else {
+        if (page && !renderPageGuarded(page, 0)) {
+          return;
+        }
+        if (style.style === "scrim") {
+          drawScrim(style.scrimAlpha);
+        }
+      }
+      if (pageTransition === transition && progress >= 1) {
+        pageTransition = null;
+      }
+      for (const overlay of overlays.all()) {
+        if (!renderOverlayGuarded(overlay, overlayAnimations.get(overlay) ?? null)) {
           return;
         }
       }
-      for (const overlay of overlays.all()) {
-        const result = boundary.guard("overlay.render", () =>
-          overlay.render(frame),
-        );
-        if (!result.ok) {
-          errorActive = true;
-          drawErrorFallback(context, result.error, viewport.logicalHeight);
+      for (const [overlay, animation] of overlayAnimations) {
+        if (
+          animation.phase === "enter" &&
+          transitionProgress(animation.startedAt, animation.durationMs, at) >= 1
+        ) {
+          overlayAnimations.delete(overlay);
+        }
+      }
+      for (let index = exitingOverlays.length - 1; index >= 0; index -= 1) {
+        const entry = exitingOverlays[index];
+        if (!entry) {
+          continue;
+        }
+        if (
+          transitionProgress(
+            entry.animation.startedAt,
+            entry.animation.durationMs,
+            at,
+          ) >= 1
+        ) {
+          exitingOverlays.splice(index, 1);
+          continue;
+        }
+        if (!renderOverlayGuarded(entry.overlay, entry.animation)) {
           return;
         }
       }
@@ -281,6 +498,7 @@ export function createApp(options: AppShellOptions): AppShell {
       return;
     }
     frameCount += 1;
+    setPressClock(at);
     dispatcher?.tick(at);
     if (!errorActive) {
       const page = stack.current();
@@ -319,22 +537,67 @@ export function createApp(options: AppShellOptions): AppShell {
     now,
   });
 
-  const pushPage = (page: Page): void => {
+  const startPageTransition = (
+    from: Page | null,
+    kind: TransitionKind,
+  ): void => {
+    lastNavigationAt = now();
+    navigationCount += 1;
+    if (
+      !motion.enabled ||
+      kind === "none" ||
+      from === null
+    ) {
+      pageTransition = null;
+      return;
+    }
+    const durationMs = pageTransitionDurationMs(
+      kind,
+      motion,
+      motion.reducedMotion(),
+    );
+    pageTransition =
+      durationMs > 0
+        ? Object.freeze({
+            from,
+            kind,
+            startedAt: now(),
+            durationMs,
+          })
+        : null;
+  };
+
+  const overlayTransitionDuration = (): number =>
+    motion.enabled
+      ? motion.reducedMotion()
+        ? motion.reducedDurationMs
+        : motion.overlayDurationMs
+      : 0;
+
+  const pushPage = (
+    page: Page,
+    transitionKind?: TransitionKind,
+  ): void => {
     const previous = stack.current();
     if (previous) {
       invokePage("page.onPause", previous, (self) => self.onPause?.(), true);
     }
     stack.push(page);
     invokePage("page.onEnter", page, (self) => self.onEnter?.(), true);
+    startPageTransition(previous, transitionKind ?? motion.pushKind);
   };
 
-  const replacePage = (page: Page): void => {
+  const replacePage = (
+    page: Page,
+    transitionKind?: TransitionKind,
+  ): void => {
     const previous = stack.current();
     if (previous) {
       invokePage("page.onExit", previous, (self) => self.onExit?.(), true);
     }
     stack.replace(page);
     invokePage("page.onEnter", page, (self) => self.onEnter?.(), true);
+    startPageTransition(previous, transitionKind ?? motion.replaceKind);
   };
 
   const popPage = (): boolean => {
@@ -350,11 +613,28 @@ export function createApp(options: AppShellOptions): AppShell {
     if (resumed) {
       invokePage("page.onResume", resumed, (self) => self.onResume?.(), true);
     }
+    startPageTransition(leaving, motion.popKind);
     return true;
   };
 
   const openOverlay = (overlay: Overlay): void => {
     overlays.push(overlay);
+    const durationMs = overlayTransitionDuration();
+    if (durationMs > 0) {
+      overlayAnimations.set(
+        overlay,
+        Object.freeze({
+          startedAt: now(),
+          durationMs,
+          phase: "enter" as const,
+        }),
+      );
+    }
+    for (let index = exitingOverlays.length - 1; index >= 0; index -= 1) {
+      if (exitingOverlays[index]?.overlay === overlay) {
+        exitingOverlays.splice(index, 1);
+      }
+    }
     invokeOverlay("overlay.onOpen", overlay, (self) => self.onOpen?.(), true);
   };
 
@@ -362,6 +642,18 @@ export function createApp(options: AppShellOptions): AppShell {
     const top = overlays.pop();
     if (!top) {
       return false;
+    }
+    overlayAnimations.delete(top);
+    const durationMs = overlayTransitionDuration();
+    if (durationMs > 0) {
+      exitingOverlays.push({
+        overlay: top,
+        animation: Object.freeze({
+          startedAt: now(),
+          durationMs,
+          phase: "exit" as const,
+        }),
+      });
     }
     invokeOverlay("overlay.onClose", top, (self) => self.onClose?.(), true);
     return true;
@@ -506,6 +798,10 @@ export function createApp(options: AppShellOptions): AppShell {
     disposed = true;
     booted = false;
     loop.dispose();
+    pageTransition = null;
+    overlayAnimations.clear();
+    exitingOverlays.length = 0;
+    resetPressFeedback();
     touchSubscription?.dispose();
     touchSubscription = null;
     showSubscription?.dispose();
@@ -519,6 +815,16 @@ export function createApp(options: AppShellOptions): AppShell {
   const getState = (): AppStateSnapshot => {
     const pages = stack.pages().map((page) => page.id);
     const overlayIds = overlays.all().map((overlay) => overlay.id);
+    const at = now();
+    const pageProgress = pageTransition
+      ? transitionProgress(
+          pageTransition.startedAt,
+          pageTransition.durationMs,
+          at,
+        )
+      : 1;
+    const activeOverlayAnimations =
+      overlayAnimations.size + exitingOverlays.length;
     return Object.freeze({
       schemaVersion: 1 as const,
       booted,
@@ -535,6 +841,12 @@ export function createApp(options: AppShellOptions): AppShell {
       viewport: surface
         ? (surface.viewport.snapshot() as ViewportSnapshot)
         : null,
+      transition: Object.freeze({
+        pageKind: pageTransition?.kind ?? ("none" as const),
+        pageActive: pageTransition !== null && pageProgress < 1,
+        pageProgress,
+        overlayAnimations: activeOverlayAnimations,
+      }),
     });
   };
 
@@ -562,6 +874,33 @@ export { createErrorBoundary } from "./error-boundary.ts";
 export type { AppErrorRecord, ErrorBoundary, GuardResult } from "./error-boundary.ts";
 export { createInputDispatcher, DEFAULT_LONG_PRESS_MS, DEFAULT_MOVE_TOLERANCE } from "./input-dispatcher.ts";
 export type { InputDispatcher, InputDispatcherOptions } from "./input-dispatcher.ts";
+export {
+  DEFAULT_DUPLICATE_TAP_GUARD_MS,
+  DEFAULT_FADE_TRANSITION_MS,
+  DEFAULT_OVERLAY_TRANSITION_MS,
+  DEFAULT_PAGE_TRANSITION_MS,
+  DEFAULT_POP_TRANSITION_MS,
+  DEFAULT_REDUCED_TRANSITION_MS,
+  DUPLICATE_TAP_RADIUS,
+  OVERLAY_ENTER_SCALE_FROM,
+  easeOutCubic,
+  isDuplicateTap,
+  pageTransitionDurationMs,
+  resolveAppMotion,
+  resolveOverlayTransitionFrame,
+  resolvePageTransitionFrame,
+  transitionProgress,
+} from "./motion.ts";
+export type {
+  AppMotionOptions,
+  OverlayAnimation,
+  OverlayTransitionFrame,
+  PageTransition,
+  PageTransitionFrame,
+  ResolvedAppMotion,
+  TapPoint,
+  TransitionKind,
+} from "./motion.ts";
 export { createOverlayManager } from "./overlay-manager.ts";
 export type { OverlayManager } from "./overlay-manager.ts";
 export { createPageStack } from "./page-stack.ts";

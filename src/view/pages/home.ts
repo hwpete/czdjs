@@ -53,7 +53,7 @@ import type {
   PlatformSystemInfo,
 } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
-import { drawButton } from "../ui/button.ts";
+import { drawButton, drawPressTint } from "../ui/button.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
   drawDashedRect,
@@ -899,6 +899,7 @@ function drawTopIcon(
       baseline: "top",
     },
   );
+  drawPressTint(context, theme, iconRect, theme.radius.button);
 }
 
 function drawModeButton(
@@ -922,6 +923,9 @@ function drawModeButton(
     radius,
     fill,
   );
+  if (button.enabled) {
+    drawPressTint(context, theme, rect, radius);
+  }
   if (button.enabled && button.primary) {
     strokeRoundedRect(
       context,
@@ -1064,6 +1068,7 @@ function drawRail(
       token(theme, "line/strong"),
       theme.stroke.l1,
     );
+    drawPressTint(context, theme, handle, theme.radius.panel);
     fillRoundedRect(
       context,
       glyphRect.x,
@@ -1132,6 +1137,7 @@ function drawRail(
       token(theme, "line/strong"),
       theme.stroke.l1,
     );
+    drawPressTint(context, theme, collapse, theme.radius.panel);
     fillRoundedRect(
       context,
       collapseGlyph.x,
@@ -1199,6 +1205,7 @@ function drawRail(
       isDoc ? token(theme, "line/strong") : token(theme, "line/soft"),
       theme.stroke.l1,
     );
+    drawPressTint(context, theme, rect, theme.radius.panel);
     fillRoundedRect(
       context,
       item.iconRect.x,
@@ -1410,6 +1417,17 @@ export function drawHome(
   context.lineWidth = theme.stroke.l2;
   context.stroke();
   context.restore();
+  drawPressTint(
+    context,
+    theme,
+    {
+      x: layout.avatarCenter.x - layout.avatarRadius,
+      y: layout.avatarCenter.y - layout.avatarRadius,
+      width: layout.avatarRadius * 2,
+      height: layout.avatarRadius * 2,
+    },
+    layout.avatarRadius,
+  );
   drawText(
     context,
     layout.avatarGlyph,

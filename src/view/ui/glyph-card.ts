@@ -6,6 +6,7 @@ import {
   strokeRoundedRect,
 } from "./draw.ts";
 import type { Rect } from "./nine-slice.ts";
+import { getActivePressPoint } from "./press-feedback.ts";
 import { token } from "./tokens.ts";
 import type { UiTheme } from "./tokens.ts";
 
@@ -188,6 +189,17 @@ export function drawGlyphCard(
   const layout = computeGlyphCardLayout(theme, rect, spec);
   const { style } = layout;
   const radius = theme.radius.panel;
+  const state = spec.state ?? "normal";
+  const press = getActivePressPoint();
+  const pressed =
+    press !== null &&
+    state !== "disabled" &&
+    state !== "empty" &&
+    state !== "swapping" &&
+    press.x >= rect.x &&
+    press.x <= rect.x + rect.width &&
+    press.y >= rect.y &&
+    press.y <= rect.y + rect.height;
   fillRoundedRect(
     context,
     rect.x,
@@ -312,5 +324,24 @@ export function drawGlyphCard(
     layout.typeBarRect.height,
   );
   context.restore();
+  if (pressed) {
+    context.save();
+    context.globalAlpha = context.globalAlpha * 0.14;
+    context.fillStyle = token(theme, "action/primary");
+    if (typeof context.fillRect === "function") {
+      context.fillRect(rect.x, rect.y, rect.width, rect.height);
+    }
+    context.restore();
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      radius,
+      token(theme, "action/primary"),
+      theme.stroke.l2,
+    );
+  }
   return layout;
 }

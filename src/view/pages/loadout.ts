@@ -36,7 +36,7 @@ import type {
   WorkingLoadout,
 } from "../../core/loadout/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
-import { drawButton, hitTestButton } from "../ui/button.ts";
+import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
   drawDashedRect,
   drawText,
@@ -889,6 +889,7 @@ function drawGeneralRow(
   context.fillStyle = token(theme, "line/list");
   context.fillRect(rect.x, rect.y + rect.height - 1, rect.width, 1);
   context.restore();
+  drawPressTint(context, theme, rect, 0);
 
   const leading = rowLayout.leadingRect;
   fillCircle(
@@ -1201,6 +1202,7 @@ export function drawLoadout(
       general,
       index === model.selectedSlot,
     );
+    drawPressTint(context, theme, layout.slotRects[index], theme.radius.panel);
   }
 
   for (const chip of layout.filterChips) {
@@ -1262,6 +1264,7 @@ export function drawLoadout(
         },
       );
     }
+    drawPressTint(context, theme, chip.rect, theme.radius.pill);
   }
 
   for (const rowLayout of layout.rows) {

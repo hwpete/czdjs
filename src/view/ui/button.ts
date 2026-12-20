@@ -7,6 +7,7 @@ import {
 } from "./draw.ts";
 import { computeNineSlice, drawNineSlice } from "./nine-slice.ts";
 import type { Rect } from "./nine-slice.ts";
+import { getActivePressPoint, isPressInsideRect } from "./press-feedback.ts";
 import { hexToRgb, token } from "./tokens.ts";
 import type { UiTheme } from "./tokens.ts";
 
@@ -136,6 +137,15 @@ export function resolveButtonVisual(
     border = lineSoft;
     textColor = textDisabled;
     borderWidth = Math.max(1, theme.stroke.l1);
+  } else if (pressed) {
+    if (variant === "primary") {
+      fill = shade(actionPrimary, 0.9);
+    } else if (variant === "danger") {
+      fill = shade(raised, 0.93);
+    } else {
+      fill = shade(raised, 0.93);
+      border = token(theme, "line/strong");
+    }
   }
   if (loading) {
     label = "处理中…";
@@ -166,6 +176,30 @@ export function resolveButtonVisual(
   });
 }
 
+export function drawPressTint(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  rect: Rect,
+  radius: number = theme.radius.button,
+): boolean {
+  if (!isPressInsideRect(rect)) {
+    return false;
+  }
+  context.save();
+  context.globalAlpha = context.globalAlpha * 0.14;
+  fillRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    radius,
+    token(theme, "action/primary"),
+  );
+  context.restore();
+  return true;
+}
+
 export function hitTestButton(spec: ButtonSpec, x: number, y: number): boolean {
   const rect = getButtonHitRect(spec.rect);
   return (
@@ -181,9 +215,25 @@ export function drawButton(
   theme: UiTheme,
   spec: ButtonSpec,
 ): ButtonVisual {
-  const visual = resolveButtonVisual(theme, spec);
-  const variant = spec.variant ?? "secondary";
-  const state = spec.state ?? "normal";
+  let effectiveSpec = spec;
+  const originalState = spec.state ?? "normal";
+  if (originalState !== "disabled" && originalState !== "loading") {
+    const press = getActivePressPoint();
+    if (press) {
+      const hit = getButtonHitRect(spec.rect);
+      if (
+        press.x >= hit.x &&
+        press.x <= hit.x + hit.width &&
+        press.y >= hit.y &&
+        press.y <= hit.y + hit.height
+      ) {
+        effectiveSpec = { ...spec, state: "pressed" };
+      }
+    }
+  }
+  const visual = resolveButtonVisual(theme, effectiveSpec);
+  const variant = effectiveSpec.variant ?? "secondary";
+  const state = effectiveSpec.state ?? "normal";
   const rect = visual.visualRect;
   const scaledRect: Rect =
     visual.scale === 1

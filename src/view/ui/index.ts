@@ -52,6 +52,7 @@ export type {
 
 export {
   drawButton,
+  drawPressTint,
   getButtonHitRect,
   getButtonVisualRect,
   hitTestButton,
@@ -140,6 +141,20 @@ export {
   getSafeContentRect,
 } from "./safe-area.ts";
 export type { SafeAreaInsets, SafeContentRect } from "./safe-area.ts";
+
+export {
+  PRESS_FEEDBACK_MS,
+  PRESS_MOVE_TOLERANCE,
+  beginPress,
+  endPress,
+  getActivePressPoint,
+  isPressInsideRect,
+  isPressVisualActive,
+  movePress,
+  resetPressFeedback,
+  setPressClock,
+} from "./press-feedback.ts";
+export type { PressPoint, PressRect } from "./press-feedback.ts";
 
 export { createActionGate } from "./interaction.ts";
 export type {

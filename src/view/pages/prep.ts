@@ -8,7 +8,7 @@ import {
 import { zhexiaMap } from "../../core/map/index.ts";
 import type { PlatformCanvas2DContext, PlatformSystemInfo } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
-import { drawButton, hitTestButton } from "../ui/button.ts";
+import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
   drawDashedRect,
   drawText,
@@ -1823,6 +1823,7 @@ function drawPager(
       token(theme, "line/strong"),
       theme.stroke.l2,
     );
+    drawPressTint(context, theme, rect, theme.radius.panel);
     drawText(
       context,
       label,
@@ -2328,6 +2329,9 @@ function drawOps(
       card,
       selectedSlot === slotIndex,
     );
+    if (!locked) {
+      drawPressTint(context, theme, rect, theme.radius.panel);
+    }
   }
 
   // Action row: recruit (wood), lock (only solid primary).

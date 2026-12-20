@@ -1,0 +1,86 @@
+# F-08 全站页面切换与按钮点击过渡动效 — 实现与验证记录（JYKJ-98）
+
+- 日期：2026-12-20
+- 执行人：小程序开发工程师
+- 需求：JYKJ-98（F-08，父任务 JYKJ-44 / CZDJS-0008）
+- 决策记录：HuangWei 评论 `01a29418-e755-7087-80fa-6c4ceebb8dad`：「同意修改」
+- 范围约束：沿用首版范围（仅 AI 本地对局、仅抖音小游戏）；不改玩法数值/配置表语义/存档 schema/随机与回放摘要；不新增弹窗提示、第三方动画库、音频或美术资产；动画均为视觉层，不延迟业务状态与对局计时。
+
+## 一、实现范围
+
+### A. 全局页面与弹层过渡（P0）
+
+- 新增 `src/app/motion.ts`：统一过渡模型与纯函数
+  - `TransitionKind`：`none / fade / slide-left / slide-right / push / pop`
+  - 时长：push `slide-left` 240ms；pop `slide-right` 200ms；replace/fade 200ms（纸张底色 scrim 淡入）；弹层 enter 180ms `fade + scale 0.96→1`；退出 fade 180ms
+  - 缓动：`easeOutCubic`；`transitionProgress` / `resolvePageTransitionFrame` / `resolveOverlayTransitionFrame` / `pageTransitionDurationMs` / `isDuplicateTap`
+  - `reduced_effects`：页面/弹层统一降为 60ms 纯淡入，无位移、无缩放（`scale=1`）
+- `src/app/index.ts`（AppShell）接入过渡调度：
+  - `pushPage` / `replacePage` / `popPage`：业务状态与 `onEnter/onExit/onPause/onResume` 仍立即执行，仅渲染层按 `startedAt/durationMs` 插值
+    - push：旧页在下、新页自右滑入；pop：恢复页在下、离场页向右滑出；replace/fade：新页 + 纸张底色 scrim 由 1→0 淡出（不依赖各页面 `globalAlpha` 内部重置）
+    - `pushPage/replacePage` 支持可选 `transitionKind` 覆盖（用于 F-07 衔接：匹配成功入场结束进入首轮备战时传 `"none"`，不叠加二次过渡）
+  - `openOverlay` / `closeOverlay`：弹层进入 fade + 居中 scale 0.96→1（宿主支持 `translate/scale` 时启用，否则仅淡入）；关闭后离场弹层保留在 `exitingOverlays` 中淡出，不阻塞新页面/新弹层
+  - 连点保护：仅当上一个是「触发了导航的点击」且 120ms 内再次点击同一控件（逻辑距离 ≤36px）时吞掉；点击其它控件、非导航点击、程序化导航均不受影响；不改返回键现有语义
+  - `getState().transition` 暴露 `pageKind/pageActive/pageProgress/overlayAnimations`
+  - `AppShellOptions.motion` 可注入 `reducedMotion()` 读取器与时长效；runtime 传入基于存档 `settings.reduced_effects` 的实时读取器
+- 路由覆盖（全部经 AppShell 自动生效）：
+  - 启动 SCR-00 → 教学/主界面：replace fade 200ms
+  - 主界面 → 阵容/图鉴/设置/协议/个人信息/占位/匹配：push slide 240ms；返回/关闭：pop 200ms
+  - 教学完成/暂停/跳过返回主界面、再次教学：replace/push/pop 自动生效
+  - 备战 ↔ 科技（push/pop）、锁定公开 modal → 战斗 → 结算（replace fade）、结算 → 再来一局/返回主界面/图鉴（push/replace/pop）、中途退出结算（replace fade）
+  - 首轮匹配入场（F-07）→ 备战：`"none"`，保持入场镜头直接衔接
+- 弹层覆盖（所有 `openOverlay/closeOverlay`）：OVL-04 确认（退出/离局/清档/恢复默认/取消匹配）、toast（若被调用）、阵法详情弹层（OVL-07 系列通过统一 overlay 出口）、科技详情（页面内弹层，单独 160ms fade+scale）、其它经 AppShell 打开的 modal/占位弹层
+- 局部状态动效（P1，按性价比启用）：
+  - 科技页 `SCR-06`：卡片暂选 180ms（`MOTION_MS.glyphSelect`）0.94→1 缩放；确认 320ms（`MOTION_MS.techConfirm`）放大脉冲 + 边框脉冲；科技详情 OVL-05 160ms fade+scale 0.96→1；`reduced_effects` 全部跳过
+  - 结算页 `SCR-09`：标题/奖励/解锁进度等主体内容 480ms（`MOTION_MS.settle`）透明 0.25→1 + 上移 24px→0（runtime 以 `entranceMotion: true` 启用；`reduced_effects` 跳过）
+  - 教学页 `SCR-11`：步骤切换 200ms 透明 0.35→1 + 上移 8px→0（`reduced_effects` 跳过）
+  - 备战页抽屉滑出（320ms）、战斗开场亮度遮罩（500ms）、战斗相机连续缩放/跨回合保持、匹配成功入场镜头为 B-19/F-07 已有实现，本单未改动其时长/口径
+  - 未单独新增缓动：图鉴解锁瞬间柔光渐变、结算解锁进度 `badgeFade` 1200ms、备战牌面置换/翻页的逐帧 tween（保留既有静态状态/已有时长能力，列入剩余 P1 细化项）
+
+### B. 按钮与点击反馈（P0/P1）
+
+- 新增 `src/view/ui/press-feedback.ts`：全局按下点跟踪（`beginPress/movePress/endPress/setPressClock/getActivePressPoint/isPressInsideRect`），按下态视觉窗口 120ms，移动超过 24px 取消
+- `src/view/ui/button.ts`：`drawButton` 渲染时自动检测按下点是否落在按钮热区内（非 disabled/loading），命中则以 `state="pressed"` 绘制：`theme.motion.pressedScale`（0.97，`reduced_effects` 时 1）、Primary/Secondary/Danger/Icon 填充加深、边框加深；松手恢复；禁用态不触发
+- `src/view/ui/list-row.ts`、`src/view/ui/glyph-card.ts`：按下时叠加 12%/14% 主题色按压层，glyph card 额外加深边框；禁用/空白/置换态不触发
+- 新增 `drawPressTint`（`button.ts` 导出）：供自定义绘制控件复用按压高亮，已接入：
+  - 主界面：顶栏设置/教程图标、头像、人机/玩家模式按钮、左列展开/收起/条目、底栏 tab（经 `drawButton`）
+  - 阵容：出战槽、筛选 chip、列表行、保存/底栏按钮（`drawButton`）
+  - 图鉴：可解锁/已拥有格子、解锁/前往按钮（`drawButton`）
+  - 设置：开关/入口行、动效分段控件、标题返回（`drawButton`）
+  - 科技：三卡（非禁用/已确认）、详情关闭、确认按钮（`drawButton`）
+  - 备战：兵营卡牌、翻页胶囊、征兵/锁定（`drawButton`）
+  - 教学：字牌步骤卡片、暂停/跳过/完成按钮（`drawButton`）
+  - 匹配/战斗/结算/确认弹层：按钮均走 `drawButton` 自动按下态
+- 未覆盖：备战屯田槽位、战斗单位点选（沿用选中/详情既有状态）、个人资料页自定义行等少量自定义控件未单独加按压层；连点去重沿用页面既有 action gate + AppShell 导航重复点击保护
+
+### C. 测试与证据
+
+- 新增 `tests/motion.test.mjs`（9 项）：纯函数/时长/缓动；push/pop/replace 过渡帧与渲染指令；`reduced_effects` 无位移无缩放；弹层 enter/exit fade+scale；重复点击保护（含程序化导航不误伤）；按钮/列表行/字牌按下态与 120ms 释放；AppShell 指针驱动按钮按下；科技卡暂选/确认/详情动效与 reduced 跳过；结算页入场动效与 reduced 跳过
+- 新增 `scripts/render-f08-evidence.mjs` → `evidence/f08/render-summary.json`：本地 stub Canvas（记录绘制指令）+ 注入时钟，覆盖 14 项检查，输出过渡帧/弹层帧/结算帧的偏移、透明度、缩放采样值
+- 既有 E2E/单测回归：`tests/flow-e2e.test.mjs` 全链路、`tests/match-intro.test.mjs` 等全部通过；页面布局/文本断言语义未被动画改动
+
+## 二、变更文件
+
+- 新增：`src/app/motion.ts`、`src/view/ui/press-feedback.ts`、`tests/motion.test.mjs`、`scripts/render-f08-evidence.mjs`、`evidence/f08/verification.md`、`evidence/f08/render-summary.json`
+- 修改：`src/app/index.ts`、`src/platform/types.ts`（`PlatformCanvas2DContext` 增加可选 `scale?`）、`src/game/runtime.ts`、`src/view/ui/button.ts`、`src/view/ui/list-row.ts`、`src/view/ui/glyph-card.ts`、`src/view/ui/index.ts`、`src/view/pages/home.ts`、`src/view/pages/settings.ts`、`src/view/pages/tech.ts`、`src/view/pages/result.ts`、`src/view/pages/loadout.ts`、`src/view/pages/dex.ts`、`src/view/pages/prep.ts`、`src/view/pages/tutorial.ts`
+- 回滚：回滚本单提交即可；不涉及配置表/存档/随机与回放摘要，无数据迁移
+
+## 三、验证命令与实际结果（2026-12-20，本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过，无类型错误 |
+| `node --test tests/motion.test.mjs` | 0 | 9/9 通过 |
+| `npm.cmd test` | 0 | tests 491 / pass 491 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,648,136 bytes, sha256 `9be397c574227e3bb0bc9c4a6569acaf742311fc1dbc00bcaefb60431de2a469`） |
+| `npm.cmd run package:check` | 0 | PASS（72 files, 2,648,136 bytes，sha256 与构建一致） |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | `F-08 evidence: 14/14 checks passed` |
+
+## 四、未验证项与剩余风险
+
+- **未验证**：抖音开发者工具与真机上的实际画面/帧率/手感、低端机过渡流畅度、真机 Canvas `translate/scale` 与 `globalAlpha` 叠加效果、不同安全区/横竖屏下过渡观感；本次验证为本地 stub Canvas 绘制指令 + 注入时钟 + 单元/E2E 测试，未生成真实截图或录屏。
+- 弹层缩放为整层（含遮罩）居中 0.96→1，进入首帧遮罩边缘可能有极短未覆盖区；真机观感需确认，必要时可改为仅缩放卡片内容。
+- 页面 fade 采用纸张底色 scrim 淡出新页，不依赖各页面内部 `globalAlpha`；与逐页自定义背景色不一致的页面在 200ms 内可能出现极短底色过渡，需真机确认。
+- 未单独实现图鉴解锁柔光渐变、结算解锁进度悬停/渐变、备战牌面置换逐帧 tween（P1 按性价比取舍，保留现有静态/状态反馈）。
+- 少量自定义控件（备战屯田槽、战斗单位点选、个人资料页部分行）未加按压层。
+- 工作区中 `.opencode/`、`attachments/`、`log/` 为本地运行产物，未纳入提交。

@@ -46,6 +46,7 @@ import {
   strokeRoundedRect,
   wrapTextLines,
 } from "../ui/draw.ts";
+import { drawPressTint } from "../ui/button.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
@@ -753,6 +754,9 @@ export function drawSettings(
       context.fillStyle = token(theme, "line/list");
       context.fillRect(row.rect.x, row.rect.y + row.rect.height - 1, row.rect.width, 1);
       context.restore();
+      if (row.kind !== "info" && row.kind !== "segmented") {
+        drawPressTint(context, theme, row.rect, 0);
+      }
 
       drawText(context, row.label, row.titleX, row.titleY, {
         size: row.titleFontSize,
@@ -837,6 +841,7 @@ export function drawSettings(
               : token(theme, "line/strong"),
             segment.selected ? theme.stroke.selected : theme.stroke.l1,
           );
+          drawPressTint(context, theme, visual, theme.radius.button);
           drawText(
             context,
             segment.label,

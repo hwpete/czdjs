@@ -1389,6 +1389,8 @@ export function createTutorialPage(
   const now = options.now ?? Date.now;
   let safeArea: SafeAreaInsets = DEFAULT_SAFE_AREA;
   let lastAction: string | null = null;
+  let lastRenderedStep: number | null = null;
+  let stepChangedAt: number | null = null;
   const events: TutorialEvent[] = [];
   let pauseCount = 0;
   let returnHomeCount = 0;
@@ -1562,6 +1564,37 @@ export function createTutorialPage(
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const snapshot = controller.getState();
       const layout = layoutFor(snapshot);
+      if (lastRenderedStep === null) {
+        lastRenderedStep = snapshot.step;
+      } else if (snapshot.step !== lastRenderedStep) {
+        lastRenderedStep = snapshot.step;
+        stepChangedAt = Number.isFinite(frame.now) ? frame.now : now();
+      }
+      let progress = 1;
+      if (
+        stepChangedAt !== null &&
+        !theme.preferences.reducedMotion
+      ) {
+        const raw = (frame.now - stepChangedAt) / 200;
+        progress = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 1;
+        if (progress >= 1) {
+          stepChangedAt = null;
+        }
+      }
+      if (progress < 1) {
+        const eased = 1 - (1 - progress) ** 3;
+        frame.context.save();
+        frame.context.fillStyle = token(theme, "bg/base");
+        frame.context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
+        frame.context.globalAlpha =
+          frame.context.globalAlpha * (0.35 + 0.65 * eased);
+        if (typeof frame.context.translate === "function") {
+          frame.context.translate(0, (1 - eased) * 8);
+        }
+        drawTutorial(frame.context, theme, layout, snapshot);
+        frame.context.restore();
+        return;
+      }
       drawTutorial(frame.context, theme, layout, snapshot);
     },
     onInput(input: TouchInput) {

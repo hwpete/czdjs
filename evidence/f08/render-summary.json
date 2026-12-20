@@ -1,0 +1,307 @@
+{
+  "feature": "F-08 全站页面切换与按钮点击过渡动效",
+  "issue": "JYKJ-98",
+  "generatedAt": "2026-12-20T15:48:58.895Z",
+  "environment": "node local stub Canvas (instruction recording) + injected clock",
+  "checks": [
+    {
+      "name": "push slide-left renders old page under translating new page",
+      "pass": true,
+      "details": {
+        "pushFrames": [
+          {
+            "at": 1000,
+            "pageKind": "slide-left",
+            "progress": 0,
+            "markers": [
+              {
+                "page": 111,
+                "offsetX": 0
+              },
+              {
+                "page": 222,
+                "offsetX": 750
+              }
+            ]
+          },
+          {
+            "at": 1120,
+            "pageKind": "slide-left",
+            "progress": 0.5,
+            "markers": [
+              {
+                "page": 111,
+                "offsetX": 0
+              },
+              {
+                "page": 222,
+                "offsetX": 93.75
+              }
+            ]
+          },
+          {
+            "at": 1240,
+            "pageKind": "none",
+            "progress": 1,
+            "markers": [
+              {
+                "page": 222,
+                "offsetX": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "pop slide-right renders resumed page under sliding leaving page",
+      "pass": true,
+      "details": {
+        "popMarkers": [
+          {
+            "page": 111,
+            "offsetX": 0
+          },
+          {
+            "page": 222,
+            "offsetX": 656.25
+          }
+        ]
+      }
+    },
+    {
+      "name": "replace fade scrims the new page from paper background over 200ms",
+      "pass": true,
+      "details": {
+        "scrimAlpha": 0.125,
+        "expectedAlpha": 0.125,
+        "durationMs": 200
+      }
+    },
+    {
+      "name": "reduced_effects page transition is a short fade with no offset",
+      "pass": true,
+      "details": {
+        "slideIn": {
+          "style": "slide-in",
+          "offsetX": 93.75,
+          "scrimAlpha": 0
+        },
+        "fadeReduced": {
+          "style": "scrim",
+          "offsetX": 0,
+          "scrimAlpha": 0.125
+        }
+      }
+    },
+    {
+      "name": "overlay enter fades 0->1 and scales 0.96->1 in 180ms",
+      "pass": true,
+      "details": {
+        "frames": [
+          {
+            "at": 1000,
+            "alpha": 0,
+            "scale": 0.96
+          },
+          {
+            "at": 1090,
+            "alpha": 0.875,
+            "scale": 0.995
+          },
+          {
+            "at": 1180,
+            "alpha": 1,
+            "scale": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "overlay exit fades out over 180ms",
+      "pass": true,
+      "details": {
+        "exitAlpha": 0.125
+      }
+    },
+    {
+      "name": "reduced_effects overlay skips scale",
+      "pass": true,
+      "details": {
+        "alpha": 0.875,
+        "scale": 1
+      }
+    },
+    {
+      "name": "primary button pressed scale 0.97 + darker fill, 120ms release window",
+      "pass": true,
+      "details": {
+        "pressedScale": 0.97,
+        "normalScale": 1,
+        "pressedFill": true,
+        "holdMs": 120,
+        "heldAfterRelease": true,
+        "released": true
+      }
+    },
+    {
+      "name": "list row and glyph card show pressed tint/border",
+      "pass": true,
+      "details": {
+        "rowAlpha": 0.12,
+        "cardBorder": true
+      }
+    },
+    {
+      "name": "tech card provisional select uses 180ms scale-in (glyphSelect token)",
+      "pass": true,
+      "details": {
+        "midScale": 0.992,
+        "durationMs": 180
+      }
+    },
+    {
+      "name": "tech confirm pulse uses 320ms techConfirm token",
+      "pass": true,
+      "details": {
+        "pulseScale": 1.035,
+        "durationMs": 320
+      }
+    },
+    {
+      "name": "tech detail overlay fades/scales in 160ms",
+      "pass": true,
+      "details": {
+        "midScale": 0.995,
+        "durationMs": 160
+      }
+    },
+    {
+      "name": "result page title/reward entrance rises 24px and fades over 480ms settle",
+      "pass": true,
+      "details": {
+        "frames": [
+          {
+            "at": 1000,
+            "translateY": 24,
+            "textAlpha": 0.25
+          },
+          {
+            "at": 1240,
+            "translateY": 3,
+            "textAlpha": 0.906
+          },
+          {
+            "at": 1480,
+            "translateY": 0,
+            "textAlpha": 1
+          }
+        ],
+        "durationMs": 480
+      }
+    },
+    {
+      "name": "tech layout sanity for evidence",
+      "pass": true,
+      "details": {
+        "panelWidth": 726
+      }
+    }
+  ],
+  "sampleFrames": {
+    "pageTransitions": {
+      "pushFrames": [
+        {
+          "at": 1000,
+          "pageKind": "slide-left",
+          "progress": 0,
+          "markers": [
+            {
+              "page": 111,
+              "offsetX": 0
+            },
+            {
+              "page": 222,
+              "offsetX": 750
+            }
+          ]
+        },
+        {
+          "at": 1120,
+          "pageKind": "slide-left",
+          "progress": 0.5,
+          "markers": [
+            {
+              "page": 111,
+              "offsetX": 0
+            },
+            {
+              "page": 222,
+              "offsetX": 93.75
+            }
+          ]
+        },
+        {
+          "at": 1240,
+          "pageKind": "none",
+          "progress": 1,
+          "markers": [
+            {
+              "page": 222,
+              "offsetX": 0
+            }
+          ]
+        }
+      ],
+      "popMarkers": [
+        {
+          "page": 111,
+          "offsetX": 0
+        },
+        {
+          "page": 222,
+          "offsetX": 656.25
+        }
+      ]
+    },
+    "overlayFrames": [
+      {
+        "at": 1000,
+        "alpha": 0,
+        "scale": 0.96
+      },
+      {
+        "at": 1090,
+        "alpha": 0.875,
+        "scale": 0.995
+      },
+      {
+        "at": 1180,
+        "alpha": 1,
+        "scale": 1
+      }
+    ],
+    "resultFrames": [
+      {
+        "at": 1000,
+        "translateY": 24,
+        "textAlpha": 0.25
+      },
+      {
+        "at": 1240,
+        "translateY": 3,
+        "textAlpha": 0.906
+      },
+      {
+        "at": 1480,
+        "translateY": 0,
+        "textAlpha": 1
+      }
+    ]
+  },
+  "totals": {
+    "checks": 14,
+    "passed": 14,
+    "failed": 0
+  }
+}
