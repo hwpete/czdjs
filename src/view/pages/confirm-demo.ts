@@ -227,6 +227,8 @@ export function createConfirmDemoApp(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   const entryClicks: Record<ConfirmDemoEntryId, number> = {
     exit: 0,
@@ -259,8 +261,8 @@ export function createConfirmDemoApp(
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(systemInfo, frame.viewport);
       const layout = computeConfirmDemoLayout(theme, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
       });
       const context = frame.context;
       context.save();
@@ -381,8 +383,8 @@ export function createConfirmDemoApp(
         return false;
       }
       const layout = computeConfirmDemoLayout(theme, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
       });
       for (const entry of CONFIRM_DEMO_ENTRIES) {
         const spec: ButtonSpec = {

@@ -279,7 +279,10 @@ test("demo app opens all three entries, renders empty states and returns three w
   assert.equal(app.getState().currentPageId, COMING_SOON_DEMO_PAGE_ID);
   assert.equal(app.getState().errorActive, false);
 
-  const entryLayout = computeComingSoonDemoLayout(createTheme());
+  const entryLayout = computeComingSoonDemoLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const backTargets = ["title", "button", "system"];
   for (let index = 0; index < COMING_SOON_ORDER.length; index += 1) {
     const kind = COMING_SOON_ORDER[index];
@@ -302,10 +305,13 @@ test("demo app opens all three entries, renders empty states and returns three w
     assert.equal(state.currentScreen.entered, true);
     assert.equal(app.getState().errorActive, false);
 
-    const screenLayout = computeComingSoonLayout(createTheme(), kind);
+    const screenLayout = computeComingSoonLayout(createTheme(), kind, {
+      safeTop: 88,
+      safeBottom: 32,
+    });
     clock += 500;
     if (backTargets[index] === "title") {
-      tapLogical(fake, 52, 44);
+      tapLogical(fake, 52, 132);
     } else if (backTargets[index] === "button") {
       tapLogical(
         fake,
@@ -371,7 +377,7 @@ test("coming-soon pages work with safe-area system info and accessibility prefer
     largeText: true,
     highContrast: true,
     reducedMotion: true,
-  }), { safeTop: 40, safeBottom: 40 });
+  }), { safeTop: 88, safeBottom: 40 });
   for (const kind of COMING_SOON_ORDER) {
     const rect = entryLayout.entries[kind];
     clock += 500;

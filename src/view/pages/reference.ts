@@ -790,6 +790,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 export function createReferencePage(
@@ -809,8 +811,8 @@ export function createReferencePage(
 
   const layoutFor = (): ReferenceLayout =>
     computeReferenceLayout(theme, model, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       scrollOffset,

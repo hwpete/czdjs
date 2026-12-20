@@ -551,6 +551,8 @@ export function createCompliancePage(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let phase: CompliancePagePhase =
     initialStatus === "certified" ? "certified" : "placeholder";
@@ -569,8 +571,8 @@ export function createCompliancePage(
 
   const layout = (): ComplianceLayout =>
     computeComplianceLayout(theme, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       phase,

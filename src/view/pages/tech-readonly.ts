@@ -858,12 +858,14 @@ export function createTechReadonlyPage(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
 
   const computeLayout = (): TechReadonlyLayout =>
     computeTechReadonlyLayout(theme, items, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
     });
 
@@ -894,8 +896,8 @@ export function createTechReadonlyPage(
       context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();
       const prepLayout = computePrepLayoutForScene(theme, scene, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       drawPrep(context, theme, prepLayout, scene, scene.pageIndex ?? 0);

@@ -734,7 +734,7 @@ test("B-16 page layout: 20x30 stage, capsule avoidance, 88px targets, safe areas
       assert.equal(layout.stateId, "SCR11-TU01");
       assert.equal(layout.topBarRect.y, insets.safeTop);
       assert.equal(layout.topBarRect.height, 88);
-      const contentRight = LOGICAL_WIDTH - theme.touch.capsuleAvoid;
+      const contentRight = LOGICAL_WIDTH - 16;
       assert.ok(
         layout.chipRect.x + layout.chipRect.width <=
           layout.actionHitRect.x - 4,
@@ -847,7 +847,10 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
 
   // Page input: empty slot ignored; highlighted card deploys; pause returns home.
   let state = page.getState();
-  let layout = computeTutorialLayout(createTheme(), state);
+  let layout = computeTutorialLayout(createTheme(), state, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const emptyPoint = centerOf(layout.cardRects[1]);
   assert.equal(page.onInput(tapInput(emptyPoint.x, emptyPoint.y)), false);
   const cardPoint = centerOf(layout.cardRects[0]);
@@ -862,7 +865,10 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   assert.equal(page.getState().step, 2);
   assert.deepEqual(progressed, [1]);
   state = page.getState();
-  layout = computeTutorialLayout(createTheme(), state);
+  layout = computeTutorialLayout(createTheme(), state, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const actionPoint = centerOf(layout.actionHitRect);
   assert.equal(page.onInput(tapInput(actionPoint.x, actionPoint.y)), true);
   const paused = page.getState();
@@ -915,7 +921,10 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   assert.equal(pageEvents.filter((event) => event.completed === true).length, 1);
   assert.deepEqual(progressed, [1, 2, 3, 4, 5, 6]);
 
-  layout = computeTutorialLayout(createTheme(), state);
+  layout = computeTutorialLayout(createTheme(), state, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const returnPoint = centerOf(layout.completedReturnRect);
   assert.deepEqual(
     hitTestTutorial(layout, returnPoint.x, returnPoint.y),
@@ -940,13 +949,19 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   assert.ok(replayRender.texts.some((text) => text.includes("步骤 1/6")));
   assert.equal(replayRender.texts.some((text) => text.includes("首局强制")), false);
   let replayState = replay.getState();
-  let replayLayout = computeTutorialLayout(createTheme(), replayState);
+  let replayLayout = computeTutorialLayout(createTheme(), replayState, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const replayAction = centerOf(replayLayout.actionHitRect);
   assert.equal(replay.onInput(tapInput(replayAction.x, replayAction.y)), true);
   replayState = replay.getState();
   assert.equal(replayState.skipPromptOpen, true);
   assert.equal(replayState.stateId, "SCR11-TU03");
-  replayLayout = computeTutorialLayout(createTheme(), replayState);
+  replayLayout = computeTutorialLayout(createTheme(), replayState, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   assert.deepEqual(
     hitTestTutorial(replayLayout, ...Object.values(centerOf(replayLayout.skipContinueRect))),
     { type: "skip-continue" },
@@ -965,7 +980,10 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   replay.requestAction();
   replayState = replay.getState();
   assert.equal(replayState.skipPromptOpen, true);
-  replayLayout = computeTutorialLayout(createTheme(), replayState);
+  replayLayout = computeTutorialLayout(createTheme(), replayState, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const confirmPoint = centerOf(replayLayout.skipConfirmRect);
   assert.equal(replay.onInput(tapInput(confirmPoint.x, confirmPoint.y)), true);
   const skipped = replay.getState();

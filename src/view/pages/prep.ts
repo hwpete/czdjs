@@ -2584,6 +2584,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let rulesOpen = false;
   let rulesModel: PrepRulesModel | null =
@@ -2604,8 +2606,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
 
   const computeLayout = (currentScene: PrepSceneModel = scene): PrepLayout =>
     computePrepLayoutForScene(theme, currentScene, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
     });
@@ -2629,8 +2631,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   const ensureRulesLayout = (): PrepRulesLayout => {
     const model = ensureRulesModel();
     rulesLayout = computePrepRulesLayout(theme, model, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
     });
     return rulesLayout;

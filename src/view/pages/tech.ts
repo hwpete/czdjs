@@ -2345,6 +2345,8 @@ export function createTechChoicePage(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let pressStart: { readonly x: number; readonly y: number } | null = null;
 
@@ -2394,7 +2396,7 @@ export function createTechChoicePage(
       foodUsed: scene.foodUsed,
       foodCap: scene.foodCap,
       remainingSeconds: currentRemaining(),
-      options: { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
+      options: { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
     };
   };
 
@@ -2415,10 +2417,10 @@ export function createTechChoicePage(
     model: TechDetailModel,
   ): TechDetailLayout =>
     computeTechDetailLayout(theme, model, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
-      topBarBottom: safeArea.top + TECH_CHOICE_TOP_BAR_HEIGHT,
+      topBarBottom: safeArea.topStart + TECH_CHOICE_TOP_BAR_HEIGHT,
     });
 
   const emitResolve = (trigger: TechTrigger, result: TechAppliedResult): void => {
@@ -2562,14 +2564,14 @@ export function createTechChoicePage(
         context,
         theme,
         scene,
-        safeArea.top,
-        safeArea.bottom,
+        safeArea.topStart,
+        safeArea.bottomSafe,
         safeArea.logicalHeight,
       );
       if (closed) {
         return;
       }
-      const veilTop = safeArea.top + TECH_CHOICE_TOP_BAR_HEIGHT;
+      const veilTop = safeArea.topStart + TECH_CHOICE_TOP_BAR_HEIGHT;
       context.save();
       context.globalAlpha = 0.62;
       context.fillStyle = token(theme, "bg/base");

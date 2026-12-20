@@ -414,12 +414,17 @@ export function computeHomeLayout(
     88,
   );
 
-  const iconsRightLimit = getCapsuleAwareContentRight(
-    hostCapsule,
-    safeTop,
-    safeTop + HOME_TOPBAR_HEIGHT,
-    theme.touch.capsuleAvoid,
-  );
+  const iconsRightLimit = hostCapsule
+    ? getCapsuleAwareContentRight(
+        hostCapsule,
+        safeTop,
+        safeTop + HOME_TOPBAR_HEIGHT,
+        theme.touch.capsuleAvoid,
+      )
+    : Math.max(
+        0,
+        capsuleRect.x - 20,
+      );
   const tutorialX = iconsRightLimit - 88;
   const settingsX = tutorialX - 12 - 88;
   const settings = buildTopIcon(
@@ -1823,6 +1828,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 function firstGlyph(name: string): string {
@@ -1968,8 +1975,8 @@ export function createHomePage(options: HomePageOptions): HomePage {
 
   const layoutFor = (): HomeLayout =>
     computeHomeLayout(theme, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       railExpanded,

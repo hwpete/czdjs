@@ -1618,6 +1618,8 @@ export function createLoadoutPage(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
 
   const notify = (tone: ToastTone, message: string): void => {
@@ -1633,8 +1635,8 @@ export function createLoadoutPage(
     validateLoadout(catalog, currentSave, buildLoadoutState(catalog, working));
   const computeLayout = (): LoadoutLayout =>
     computeLoadoutLayout(theme, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       slots: working.slots,

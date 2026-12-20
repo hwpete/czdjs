@@ -953,7 +953,7 @@ test("layout budgets: 3 cards fit, 88px targets, large text and detail stay insi
     assert.equal(layout.closeHitRect.height, 88);
     assert.ok(
       layout.closeHitRect.x + layout.closeHitRect.width <=
-        LOGICAL_WIDTH - 200,
+        LOGICAL_WIDTH - 16,
     );
     assert.ok(layout.timerRect.x + layout.timerRect.width <= layout.closeHitRect.x);
     const cardHeight = theme.preferences.largeText

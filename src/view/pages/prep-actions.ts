@@ -1437,6 +1437,8 @@ export function createPrepActionsPage(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: 1334,
     logicalHeight: 1334,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let rulesOpen = false;
   let rulesModel: PrepRulesModel | null = options.rulesModel ?? null;
@@ -1456,8 +1458,8 @@ export function createPrepActionsPage(
 
   const computeLayout = (now = nowFn()): PrepLayout =>
     computePrepLayoutForScene(theme, session.getScene(now), {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
     });
 
@@ -1479,8 +1481,8 @@ export function createPrepActionsPage(
 
   const ensureRulesLayout = (): PrepRulesLayout => {
     rulesLayout = computePrepRulesLayout(theme, ensureRulesModel(), {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
     });
     return rulesLayout;
@@ -1739,8 +1741,8 @@ export function createPrepActionsPage(
       const now = sceneNow(frame.now);
       const scene = session.getScene(now);
       const layout = computePrepLayoutForScene(theme, scene, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       drawPrep(frame.context, theme, layout, scene, session.getPageIndex());
@@ -1820,8 +1822,8 @@ export function createPrepActionsPage(
       const now = nowFn();
       const scene = session.getScene(now);
       const layout = computePrepLayoutForScene(theme, scene, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       const countdown = resolveCountdownFromScene(scene);

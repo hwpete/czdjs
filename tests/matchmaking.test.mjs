@@ -512,7 +512,8 @@ test("cancel confirm cancels back to home without consuming resources or recordi
   assert.equal(state.stateId, MATCH_STATE_IDS.success);
 
   // Cancel from success: back button also routes through SCR-04c.
-  tapLogical(fake, 46, 46);
+  const backPoint = centerOf(page.getState().layout.backHitRect);
+  tapLogical(fake, backPoint.x, backPoint.y);
   scheduler.runOnce();
   assert.deepEqual(app.getState().overlays, ["confirm:cancel-match"]);
   assert.equal(page.getState().cancelConfirmOpen, true);

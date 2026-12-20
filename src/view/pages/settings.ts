@@ -1002,6 +1002,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 function themeFor(preferences: SettingsPreferences): UiTheme {
@@ -1182,8 +1184,8 @@ export function createSettingsPage(
       values: preferences,
       version,
       context,
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       scrollOffset: offset,

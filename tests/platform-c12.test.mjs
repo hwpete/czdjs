@@ -655,7 +655,10 @@ test("C-12 SCR-18 page integrates app back, retry via tap, and stays boundary-sa
   assert.equal(app.getState().currentPageId, "SCR-18");
   assert.equal(page.getState().entered, true);
 
-  const layout = computeComplianceLayout(theme, {});
+  const layout = computeComplianceLayout(theme, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   tapLogical(
     fake,
     layout.primaryButton.rect.x + layout.primaryButton.rect.width / 2,

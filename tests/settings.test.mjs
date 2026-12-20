@@ -203,8 +203,8 @@ function layoutFor(page, options = {}) {
     context: state.context,
     scrollOffset: state.scrollOffset,
     restoreConfirmOpen: state.restoreConfirmOpen,
-    safeTop: state.safeArea.top,
-    safeBottom: state.safeArea.bottom,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
     ...options,
   });
 }

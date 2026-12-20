@@ -204,6 +204,8 @@ export function createGalleryApp(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let app: GalleryApp | null = null;
 
@@ -213,7 +215,7 @@ export function createGalleryApp(
       return 0;
     }
     safeArea = computeSafeAreaInsets(systemInfo, viewport);
-    return safeArea.top;
+    return safeArea.topStart;
   };
 
   const closeActiveToast = (): void => {
@@ -578,10 +580,10 @@ export function createGalleryApp(
         0,
         token(theme, "bg/base"),
       );
-      const layout = computeGalleryLayout(theme, safeArea.top);
+      const layout = computeGalleryLayout(theme, safeArea.topStart);
       drawTitleBar(context, theme, {
         width: LOGICAL_WIDTH,
-        safeTop: safeArea.top,
+        safeTop: safeArea.topStart,
         hasBack: true,
         title: "B-00 通用组件",
         actions: [
@@ -632,7 +634,7 @@ export function createGalleryApp(
         } · 动效 ${preferences.reducedMotion ? "减少" : "正常"}`,
         `操作：${lastAction}`,
         `确认${confirmResult} 提示${toastTone ?? "无"} 行${selectedRow} 牌${selectedGlyph}`,
-        `安全区 上${safeArea.top} 右${safeArea.right} 下${safeArea.bottom} 左${safeArea.left} · 正文${theme.typography.body}px · 避让${theme.touch.capsuleAvoid}px`,
+        `安全区 上${safeArea.topStart} 右${safeArea.right} 下${safeArea.bottomSafe} 左${safeArea.left} · 正文${theme.typography.body}px · 避让${theme.touch.capsuleAvoid}px`,
       ];
       const lineHeight = Math.round(theme.typography.caption * theme.lineHeight);
       lines.forEach((line, index) => {

@@ -774,7 +774,10 @@ test("B-09 preview entry boots SCR-13/OVL-04 scenarios and keeps countdown runni
   assert.equal(state.openedScenes.length, 0);
   assert.equal(state.lastOutcome, null);
 
-  const layout = computeConfirmDemoLayout(theme);
+  const layout = computeConfirmDemoLayout(theme, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const entryRegion = layout.entries.exit;
   const exitEntry = CONFIRM_DEMO_ENTRIES.find((entry) => entry.id === "exit");
   assert.ok(exitEntry);

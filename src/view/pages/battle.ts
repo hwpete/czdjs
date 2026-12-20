@@ -98,6 +98,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 function fitFontSize(
@@ -1881,7 +1883,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         zoomExpanded,
         roundEnd: lastRoundEndActive,
       },
-      { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
+      { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
     );
     if (nextZoom <= BATTLE_ZOOM_BASE) {
       return { panX: 0, panY: 0 };
@@ -1904,7 +1906,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       selectedUnitId === null || view === null
         ? null
         : buildBattleUnitDetail(view, selectedUnitId, tables);
-    const optionsInsets = { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule };
+    const optionsInsets = { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule };
     const provisional = computeBattleLayout(
       theme,
       {

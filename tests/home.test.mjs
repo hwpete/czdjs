@@ -561,7 +561,10 @@ test("M04 ladder displays closed state without a reason popup when tapped", () =
   const page = createHomePage({ tables, saveStore: store, now: () => 400 });
   const { texts } = renderPage(page);
   assert.ok(texts.includes(HOME_LADDER_TEXT));
-  const layout = computeHomeLayout(createTheme());
+  const layout = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   assert.ok(layout.ladderHitRect);
   const { x, y } = centerOf(layout.ladderHitRect);
   page.onInput?.(tapInput(x, y));
@@ -766,7 +769,10 @@ test("home integrates profile, settings, loadout, dex, coming-soon and reference
   };
 
   // Profile overlay (OVL-06).
-  let layout = computeHomeLayout(createTheme());
+  let layout = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   tap(centerOf(layout.accountHitRect).x, centerOf(layout.accountHitRect).y);
   assert.equal(app.getState().currentPageId, "OVL-06");
   assert.equal(home.getState().openedPages.includes("OVL-06"), true);
@@ -777,7 +783,10 @@ test("home integrates profile, settings, loadout, dex, coming-soon and reference
   home.refresh();
 
   // Settings page (SCR-10).
-  layout = computeHomeLayout(createTheme());
+  layout = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   tap(centerOf(layout.settings.hitRect).x, centerOf(layout.settings.hitRect).y);
   assert.equal(app.getState().currentPageId, "SCR-10");
   assert.equal(home.getState().openedPages.includes("SCR-10"), true);
@@ -787,7 +796,10 @@ test("home integrates profile, settings, loadout, dex, coming-soon and reference
   home.refresh();
 
   // Bottom nav -> dex (SCR-03) and back.
-  layout = computeHomeLayout(createTheme());
+  layout = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const dexNav = layout.navButtons.find((button) => button.id === "dex");
   tap(centerOf(dexNav.visualRect).x, centerOf(dexNav.visualRect).y);
   assert.equal(app.getState().currentPageId, "SCR-03");
@@ -797,7 +809,10 @@ test("home integrates profile, settings, loadout, dex, coming-soon and reference
   home.refresh();
 
   // Bottom nav -> lineup (SCR-02) and back.
-  layout = computeHomeLayout(createTheme());
+  layout = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const lineupNav = layout.navButtons.find((button) => button.id === "lineup");
   tap(centerOf(lineupNav.visualRect).x, centerOf(lineupNav.visualRect).y);
   assert.equal(app.getState().currentPageId, "SCR-02");
@@ -807,10 +822,17 @@ test("home integrates profile, settings, loadout, dex, coming-soon and reference
   home.refresh();
 
   // Expand rail -> coming soon pages (SCR-16/17/15) are reachable but not fake.
-  layout = computeHomeLayout(createTheme());
+  layout = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   tap(centerOf(layout.rail.handleHitRect).x, centerOf(layout.rail.handleHitRect).y);
   assert.equal(home.getState().railExpanded, true);
-  const expanded = computeHomeLayout(createTheme(), { railExpanded: true });
+  const expanded = computeHomeLayout(createTheme(), {
+    safeTop: 88,
+    safeBottom: 32,
+    railExpanded: true,
+  });
   const expectedPages = { shop: "SCR-16", monthly: "SCR-17", activity: "SCR-15" };
   for (const [index, id] of ["shop", "monthly", "activity"].entries()) {
     const item = expanded.rail.items.find((entry) => entry.id === id);
@@ -946,15 +968,26 @@ test("reference page renders units, map, formations and tech tiers read-only, wi
     REFERENCE_TITLE,
     "兵种",
     "地图",
-    "三阵法",
     REFERENCE_NO_TERRAIN_TAG,
     "刀盾兵",
     "青龙偃月阵",
-    "八卦阵",
     "刀盾",
   ]) {
     assert.ok(texts.some((text) => text.includes(expected)), `missing reference text: ${expected}`);
   }
+  const formationRow = layout.rows.find(
+    (row) => row.kind === "section" && row.title === "三阵法",
+  );
+  assert.ok(formationRow);
+  page.setScrollOffset(Math.max(0, formationRow.y - 40));
+  const formationTexts = renderPage(page, theme).texts;
+  for (const expected of ["三阵法", "青龙偃月阵", "八卦阵"]) {
+    assert.ok(
+      formationTexts.some((text) => text.includes(expected)),
+      `missing formation reference text: ${expected}`,
+    );
+  }
+  page.setScrollOffset(0);
   const joined = texts.join("\n");
   assert.equal(joined.includes("价格"), false);
   assert.equal(joined.includes("购买"), false);
@@ -998,7 +1031,10 @@ test("reference page renders units, map, formations and tech tiers read-only, wi
     onBack: (source) => backs.push(source),
   });
   paged.onEnter?.();
-  const refLayout = computeReferenceLayout(theme, model);
+  const refLayout = computeReferenceLayout(theme, model, {
+    safeTop: 88,
+    safeBottom: 32,
+  });
   const backHit = hitTestReference(refLayout, 52, 44);
   if (backHit !== null) {
     paged.onInput?.(tapInput(52, 44));

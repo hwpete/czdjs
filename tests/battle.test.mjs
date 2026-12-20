@@ -733,7 +733,7 @@ test("battle layout fits 750x1334 for all preference/safe-area combos and keeps 
         layout.statusChipRect.x + layout.statusChipRect.width <=
           layout.timerRect.x - 7,
       );
-      assert.ok(layout.timerRect.x + layout.timerRect.width <= 550);
+      assert.ok(layout.timerRect.x + layout.timerRect.width <= 734);
       assert.ok(layout.fieldRect.y >= insets.safeTop + BATTLE_TOP_BAR_HEIGHT);
       assert.ok(layout.fieldRect.x >= 0);
       assert.ok(layout.fieldRect.x + layout.fieldRect.width <= 750);

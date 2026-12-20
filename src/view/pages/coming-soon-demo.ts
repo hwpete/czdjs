@@ -137,6 +137,8 @@ export function createComingSoonDemoApp(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let clicks: Record<ComingSoonKind, number> = {
     activity: 0,
@@ -167,8 +169,8 @@ export function createComingSoonDemoApp(
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(systemInfo, frame.viewport);
       const layout = computeComingSoonDemoLayout(theme, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       frame.context.save();
@@ -217,8 +219,8 @@ export function createComingSoonDemoApp(
         return false;
       }
       const layout = computeComingSoonDemoLayout(theme, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       for (const spec of buildEntryButtons(layout)) {

@@ -76,6 +76,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 export interface LockRevealLayoutOptions {
@@ -1241,7 +1243,7 @@ export function createLockRevealPage(
     return computeLockRevealLayout(
       theme,
       { stateId, chipText: view.chipText },
-      { safeTop: safeArea.top, safeBottom: safeArea.bottom, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
+      { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule },
     );
   };
 

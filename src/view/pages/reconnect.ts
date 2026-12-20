@@ -736,6 +736,8 @@ export function createReconnectPage(
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let actionCalls = 0;
   let lastAction: ReconnectActionId | null = null;
@@ -752,8 +754,8 @@ export function createReconnectPage(
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const layout = computeReconnectLayout(theme, definition.stateId, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       drawReconnectPage(frame.context, theme, layout);
@@ -763,8 +765,8 @@ export function createReconnectPage(
         return false;
       }
       const layout = computeReconnectLayout(theme, definition.stateId, {
-        safeTop: safeArea.top,
-        safeBottom: safeArea.bottom,
+        safeTop: safeArea.topStart,
+        safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
       const actionId = hitTestReconnect(layout, input.x, input.y);

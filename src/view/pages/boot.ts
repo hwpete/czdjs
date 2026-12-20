@@ -756,6 +756,8 @@ export function createBootPage(options: BootPageOptions): BootPage {
     contentWidth: LOGICAL_WIDTH,
     contentHeight: LOGICAL_HEIGHT,
     logicalHeight: LOGICAL_HEIGHT,
+    topStart: 88,
+    bottomSafe: 32,
   });
   let started = false;
   let activeAttempt = 0;
@@ -847,8 +849,8 @@ export function createBootPage(options: BootPageOptions): BootPage {
     frameNow = usedNow,
   ): BootLayout =>
     computeBootLayout(theme, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       phase: snap.phase,
       failure: snap.failure,

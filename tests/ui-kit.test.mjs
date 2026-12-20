@@ -437,8 +437,8 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
   });
   assert.equal(layout.barHeight, 88);
   assert.equal(layout.totalHeight, 88);
-  assert.equal(layout.rightLimit, 550);
-  assert.deepEqual(layout.capsuleRect, { x: 550, y: 0, width: 200, height: 88 });
+  assert.equal(layout.rightLimit, 734);
+  assert.deepEqual(layout.capsuleRect, { x: 734, y: 0, width: 16, height: 88 });
   assert.equal(layout.backRect.x, 8);
   assert.equal(layout.backRect.width, 88);
   assert.equal(layout.backRect.height, 88);
@@ -470,7 +470,7 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
   const actionHit = hitTestTitleBar(layout, layout.actions[1].rect.x + 10, 40);
   assert.equal(actionHit.id, "tutorial");
   assert.equal(hitTestTitleBar(layout, 300, 40), null);
-  assert.equal(hitTestTitleBar(layout, 620, 40), null);
+  assert.equal(hitTestTitleBar(layout, 642, 40), null);
 
   const recorder = createRecordingContext();
   drawTitleBar(recorder.context, theme, {
@@ -768,7 +768,7 @@ test("openToast is non-blocking and auto-dismisses via render loop for every ton
   const stateBefore = app.getGalleryState();
 
   // Non-modal: a tap still reaches the page below the toast.
-  tapLogical(fake, 131.5, 166);
+  tapLogical(fake, 131.5, 254);
   assert.equal(app.getGalleryState().preferences.largeText, true);
   assert.equal(stateBefore.preferences.largeText, false);
 
@@ -988,6 +988,8 @@ test("safe area baseline 750x1334 maps to zero insets and notch/landscape insets
     contentWidth: 750,
     contentHeight: 1334,
     logicalHeight: 1334,
+    topStart: 88,
+    bottomSafe: 32,
   });
   assert.deepEqual(getSafeContentRect(baseline), {
     x: 0,
@@ -1206,15 +1208,15 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   });
 
   // Preference toggles at y=144 -> x centers 131.5 / 374.5 / 617.5
-  tapLogical(fake, 131.5, 166);
+  tapLogical(fake, 131.5, 254);
   state = app.getGalleryState();
   assert.equal(state.preferences.largeText, true);
   assert.equal(state.bodyFontSize, 35);
   assert.equal(state.lastAction, "大字：开");
-  tapLogical(fake, 374.5, 166);
+  tapLogical(fake, 374.5, 254);
   state = app.getGalleryState();
   assert.equal(state.preferences.highContrast, true);
-  tapLogical(fake, 617.5, 166);
+  tapLogical(fake, 617.5, 254);
   state = app.getGalleryState();
   assert.equal(state.preferences.reducedMotion, true);
   assert.equal(state.reducedMotion, true);
@@ -1222,9 +1224,9 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(app.getState().errorActive, false);
 
   // Turn preferences back off to keep expected layout coordinates stable.
-  tapLogical(fake, 131.5, 166);
-  tapLogical(fake, 374.5, 166);
-  tapLogical(fake, 617.5, 166);
+  tapLogical(fake, 131.5, 254);
+  tapLogical(fake, 374.5, 254);
+  tapLogical(fake, 617.5, 254);
   assert.deepEqual(app.getGalleryState().preferences, {
     largeText: false,
     highContrast: false,
@@ -1232,29 +1234,29 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   });
 
   // Title bar: back and actions
-  tapLogical(fake, 52, 44);
+  tapLogical(fake, 52, 132);
   assert.equal(app.getGalleryState().lastAction, "顶栏返回（根页未消费）");
-  tapLogical(fake, 410, 44);
+  tapLogical(fake, 594, 132);
   assert.equal(app.getGalleryState().lastAction, "顶栏：设置");
-  tapLogical(fake, 506, 44);
+  tapLogical(fake, 690, 132);
   assert.equal(app.getGalleryState().lastAction, "顶栏：教程");
 
   // Primary button: 200ms debounce + success toast auto-dismiss
   clock = 1000;
-  tapLogical(fake, 131.5, 296);
+  tapLogical(fake, 131.5, 384);
   state = app.getGalleryState();
   assert.equal(state.lastAction, "提示：已触发");
   assert.equal(state.toastVisible, true);
   assert.equal(state.toastTone, "success");
   assert.equal(state.gateProcessing, true);
-  tapLogical(fake, 131.5, 296);
+  tapLogical(fake, 131.5, 384);
   assert.equal(app.getGalleryState().lastAction, "主按钮：200ms 去重");
   clock = 1200;
-  tapLogical(fake, 131.5, 296);
+  tapLogical(fake, 131.5, 384);
   assert.equal(app.getGalleryState().lastAction, "提示：已触发");
 
   // Toast is non-modal: secondary button still receives taps while toast shows.
-  tapLogical(fake, 374.5, 296);
+  tapLogical(fake, 374.5, 384);
   assert.equal(app.getGalleryState().lastAction, "按下：次按钮");
   assert.equal(app.getGalleryState().toastVisible, true);
   for (let index = 0; index < 15; index += 1) {
@@ -1264,7 +1266,7 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(app.getGalleryState().toastVisible, false);
 
   // Danger button opens danger confirm; cancel closes; confirm closes.
-  tapLogical(fake, 617.5, 296);
+  tapLogical(fake, 617.5, 384);
   assert.equal(app.getState().overlays.length, 1);
   const dangerLayout = computeConfirmLayout(createTheme(), {
     title: "退出当前对局？",
@@ -1281,7 +1283,7 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(state.cancelCalls, 1);
   assert.equal(app.getState().overlays.length, 0);
 
-  tapLogical(fake, 191, 950);
+  tapLogical(fake, 191, 1038);
   const dangerLayout2 = computeConfirmLayout(createTheme(), {
     title: "退出当前对局？",
     message: "掉局不掉碎片、不清养成。",
@@ -1297,7 +1299,7 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(state.confirmCalls, 1);
 
   // Generic confirm default action is confirm.
-  tapLogical(fake, 559, 950);
+  tapLogical(fake, 559, 1038);
   const defaultLayout = computeConfirmLayout(createTheme(), {
     title: "确认操作？",
     message: "该操作将立即生效，是否继续？",
@@ -1312,7 +1314,7 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(app.getGalleryState().cancelCalls, 2);
 
   // Disabled button shows failure toast with target highlight and auto-dismisses.
-  tapLogical(fake, 283, 426);
+  tapLogical(fake, 283, 514);
   state = app.getGalleryState();
   assert.equal(state.lastAction, "提示：操作失败");
   assert.equal(state.toastTone, "failure");
@@ -1324,26 +1326,26 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   assert.equal(app.getGalleryState().toastVisible, false);
 
   // A new success toast shows normally after the failure auto-dismissed.
-  tapLogical(fake, 191, 1046);
+  tapLogical(fake, 191, 1134);
   state = app.getGalleryState();
   assert.equal(state.toastTone, "success");
   assert.equal(state.toastVisible, true);
 
   // List row selection and disabled row reason.
-  tapLogical(fake, 300, 562);
+  tapLogical(fake, 300, 650);
   assert.equal(app.getGalleryState().selectedRow, 0);
   assert.equal(app.getGalleryState().lastAction, "列表行：关羽");
-  tapLogical(fake, 300, 670);
+  tapLogical(fake, 300, 758);
   state = app.getGalleryState();
   assert.equal(state.lastAction, "提示：未解锁");
   assert.equal(state.selectedRow, 0);
 
   // Glyph card selection and disabled/failure tap.
-  tapLogical(fake, 69, 815);
+  tapLogical(fake, 69, 903);
   assert.equal(app.getGalleryState().selectedGlyph, 0);
-  tapLogical(fake, 541, 815);
+  tapLogical(fake, 541, 903);
   assert.equal(app.getGalleryState().selectedGlyph, 4);
-  tapLogical(fake, 423, 815);
+  tapLogical(fake, 423, 903);
   state = app.getGalleryState();
   assert.equal(state.lastAction, "提示：操作失败");
   assert.equal(state.selectedGlyph, 4);

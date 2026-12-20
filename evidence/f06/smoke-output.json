@@ -1,0 +1,82 @@
+{
+  "results": [
+    {
+      "name": "xiaomi-400x890",
+      "logicalHeight": 1668.75,
+      "rawTop": 45,
+      "topStart": 86.75,
+      "bottomSafe": 32,
+      "capsule": {
+        "x": 586.5,
+        "y": 18.75,
+        "width": 148.5,
+        "height": 60,
+        "right": 735,
+        "bottom": 78.75
+      },
+      "contentRightAtTop": 734,
+      "contentRightMissingCapsule": 734
+    },
+    {
+      "name": "360x800",
+      "logicalHeight": 1666.67,
+      "rawTop": 50,
+      "topStart": 95.5,
+      "bottomSafe": 32,
+      "capsule": {
+        "x": 568.33,
+        "y": 20.83,
+        "width": 165,
+        "height": 66.67,
+        "right": 733.33,
+        "bottom": 87.5
+      },
+      "contentRightAtTop": 734,
+      "contentRightMissingCapsule": 734
+    },
+    {
+      "name": "390x844",
+      "logicalHeight": 1623.08,
+      "rawTop": 46.15,
+      "topStart": 88.77,
+      "bottomSafe": 32,
+      "capsule": {
+        "x": 582.31,
+        "y": 19.23,
+        "width": 152.31,
+        "height": 61.54,
+        "right": 734.62,
+        "bottom": 80.77
+      },
+      "contentRightAtTop": 734,
+      "contentRightMissingCapsule": 734
+    },
+    {
+      "name": "393x852",
+      "logicalHeight": 1625.95,
+      "rawTop": 45.8,
+      "topStart": 88.15,
+      "bottomSafe": 32,
+      "capsule": {
+        "x": 583.59,
+        "y": 19.08,
+        "width": 151.15,
+        "height": 61.07,
+        "right": 734.73,
+        "bottom": 80.15
+      },
+      "contentRightAtTop": 734,
+      "contentRightMissingCapsule": 734
+    },
+    {
+      "name": "iphone-375x812-no-capsule",
+      "logicalHeight": 1624,
+      "rawTop": 245,
+      "topStart": 245,
+      "bottomSafe": 68,
+      "capsule": null,
+      "contentRightAtTop": 734,
+      "contentRightMissingCapsule": 734
+    }
+  ]
+}

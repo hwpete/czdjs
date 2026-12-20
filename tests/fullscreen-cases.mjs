@@ -9,7 +9,10 @@ import { createSaveStore } from "../src/core/save/index.ts";
 import { buildResultView } from "../src/core/result/index.ts";
 import { buildReferenceModel } from "../src/core/home/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
-import { computeSafeAreaInsets } from "../src/view/ui/safe-area.ts";
+import {
+  computeSafeAreaInsets,
+  getCapsuleAwareContentRight,
+} from "../src/view/ui/safe-area.ts";
 import { computeConfirmLayout as computeOverlayConfirmLayout } from "../src/view/ui/modal.ts";
 import {
   computeBootLayout,
@@ -444,6 +447,359 @@ test("major page layouts anchor to dynamic logicalHeight without clipping", () =
   assertApprox(overlayConfirm.cardRect.y + overlayConfirm.cardRect.height / 2, TALL_HEIGHT / 2, 1);
 });
 
+test("F-06 safe-area geometry keeps top start below the capsule and reserves bottom corner space", () => {
+  const devices = [
+    { width: 400, height: 890, pixelRatio: 3, capsuleLeft: 312.8, capsuleRight: 392 },
+    { width: 360, height: 800, pixelRatio: 3, capsuleLeft: 272.8, capsuleRight: 352 },
+    { width: 390, height: 844, pixelRatio: 3, capsuleLeft: 302.8, capsuleRight: 382 },
+    { width: 393, height: 852, pixelRatio: 3, capsuleLeft: 305.8, capsuleRight: 385 },
+  ];
+  for (const device of devices) {
+    const systemInfo = {
+      screenWidth: device.width,
+      screenHeight: device.height,
+      pixelRatio: device.pixelRatio,
+      safeArea: {
+        left: 0,
+        top: 24,
+        right: device.width,
+        bottom: device.height,
+        width: device.width,
+        height: device.height - 24,
+      },
+      capsule: {
+        left: device.capsuleLeft,
+        right: device.capsuleRight,
+        top: 10,
+        bottom: 42,
+        width: device.capsuleRight - device.capsuleLeft,
+        height: 32,
+      },
+    };
+    const viewport = computeViewport(systemInfo);
+    const insets = computeSafeAreaInsets(systemInfo, viewport);
+    const capsuleBottom = insets.capsule.bottom;
+    assertApprox(
+      capsuleBottom,
+      Math.round((42 / viewport.scale) * 100) / 100,
+      0.02,
+    );
+    assertApprox(
+      insets.topStart,
+      Math.max(insets.top, capsuleBottom + 8),
+      0.02,
+    );
+    assert.equal(insets.bottomSafe, 32);
+    assert.ok(insets.topStart > insets.top);
+    assert.equal(
+      getCapsuleAwareContentRight(
+        insets.capsule,
+        insets.topStart,
+        insets.topStart + 88,
+      ),
+      734,
+    );
+  }
+
+  const measuredViewport = computeViewport({
+    screenWidth: 400,
+    screenHeight: 890,
+    pixelRatio: 3,
+  });
+  const measured = computeSafeAreaInsets(
+    {
+      safeArea: {
+        left: 0,
+        top: 24,
+        right: 400,
+        bottom: 890,
+        width: 400,
+        height: 866,
+      },
+      capsule: {
+        left: 312.8,
+        right: 392,
+        top: 10,
+        bottom: 42,
+        width: 79.2,
+        height: 32,
+      },
+    },
+    measuredViewport,
+  );
+  assertApprox(measured.capsule.bottom, 78.75, 0.05);
+  assert.ok(measured.topStart >= 86.75);
+  assert.ok(measured.topStart <= 87);
+  assert.ok(measured.bottomSafe >= 32);
+  assert.equal(measured.bottomSafe, 32);
+});
+
+test("F-06 capsule fallback avoids status bar and system bottom inset is not stacked", () => {
+  const viewport = computeViewport({
+    screenWidth: 400,
+    screenHeight: 890,
+    pixelRatio: 3,
+  });
+  const noCapsule = computeSafeAreaInsets(
+    {
+      safeArea: {
+        left: 0,
+        top: 24,
+        right: 400,
+        bottom: 890,
+        width: 400,
+        height: 866,
+      },
+    },
+    viewport,
+  );
+  assert.equal(noCapsule.capsule, undefined);
+  assert.ok(noCapsule.topStart >= 88);
+  assert.ok(noCapsule.topStart >= noCapsule.top);
+  assert.equal(noCapsule.bottomSafe, 32);
+
+  const statusBar = computeSafeAreaInsets(
+    {
+      statusBarHeight: 60,
+      safeArea: {
+        left: 0,
+        top: 24,
+        right: 400,
+        bottom: 890,
+        width: 400,
+        height: 866,
+      },
+    },
+    viewport,
+  );
+  assertApprox(
+    statusBar.topStart,
+    Math.max(statusBar.top, 60 / viewport.scale, 88),
+    0.02,
+  );
+  assert.ok(statusBar.topStart > 88);
+
+  const iphoneViewport = computeViewport({
+    screenWidth: 375,
+    screenHeight: 812,
+    pixelRatio: 3,
+  });
+  const iphone = computeSafeAreaInsets(
+    {
+      safeArea: {
+        left: 0,
+        top: 122.5,
+        right: 375,
+        bottom: 778,
+        width: 375,
+        height: 655.5,
+      },
+      capsule: {
+        left: 280,
+        right: 320,
+        top: 48,
+        bottom: 80,
+        width: 40,
+        height: 32,
+      },
+    },
+    iphoneViewport,
+  );
+  assertApprox(iphone.bottom, 68, 0.05);
+  assertApprox(iphone.bottomSafe, 68, 0.05);
+  assertApprox(
+    iphone.topStart,
+    Math.max(iphone.top, iphone.capsule.bottom + 8),
+    0.05,
+  );
+  assert.equal(getCapsuleAwareContentRight(undefined, 88, 176), 734);
+});
+
+test("F-06 all page layouts stay between topStart and bottomSafe on measured 400x890", () => {
+  const systemInfo = {
+    screenWidth: 400,
+    screenHeight: 890,
+    pixelRatio: 3,
+    safeArea: {
+      left: 0,
+      top: 24,
+      right: 400,
+      bottom: 890,
+      width: 400,
+      height: 866,
+    },
+    capsule: {
+      left: 312.8,
+      right: 392,
+      top: 10,
+      bottom: 42,
+      width: 79.2,
+      height: 32,
+    },
+  };
+  const viewport = computeViewport(systemInfo);
+  const insets = computeSafeAreaInsets(systemInfo, viewport);
+  const H = insets.logicalHeight;
+  const TOP = insets.topStart;
+  const BOTTOM = H - insets.bottomSafe;
+  const base = {
+    safeTop: TOP,
+    safeBottom: insets.bottomSafe,
+    logicalHeight: H,
+    capsule: insets.capsule,
+  };
+
+  const boot = computeBootLayout(theme, base);
+  assert.ok(boot.progressRect.y + boot.progressRect.height <= BOTTOM);
+
+  const home = computeHomeLayout(theme, { ...base, guard: false });
+  assert.equal(home.topbarRect.y, TOP);
+  assert.equal(home.navRect.y + home.navRect.height, BOTTOM);
+
+  const loadout = computeLoadoutLayout(theme, {
+    ...base,
+    slots: [null, null, null],
+    selectedSlot: 0,
+    filter: "全部",
+    rows: [],
+    issues: [],
+  });
+  assert.equal(loadout.navRect.y + loadout.navRect.height, BOTTOM);
+
+  const profileView = createProfilePage({}).getState().view;
+  const profile = computeProfileLayout(theme, { ...base, view: profileView });
+  assert.ok(profile.cardRect.y >= TOP);
+  assert.ok(profile.cardRect.y + profile.cardRect.height <= BOTTOM);
+
+  const settings = computeSettingsLayout(theme, {
+    values: {
+      music: true,
+      sfx: true,
+      vibration: true,
+      reduced_effects: false,
+      large_text: false,
+      high_contrast: false,
+    },
+    version: "v2.0",
+    ...base,
+  });
+  assert.equal(settings.viewportBottom, BOTTOM);
+
+  const match = computeMatchLayout(theme, base);
+  assert.equal(match.topbarRect.y, TOP);
+  assert.equal(match.actionRect.y + match.actionRect.height, BOTTOM - 16);
+
+  const prepScene = createDefaultPrepScene();
+  const prep = computePrepLayoutForScene(theme, prepScene, base);
+  assert.equal(prep.opsRect.y + prep.opsRect.height, BOTTOM);
+
+  const reveal = computeLockRevealLayout(
+    theme,
+    { stateId: "SCR07-W01", chipText: "第 10/10 回合 · 等待" },
+    base,
+  );
+  assert.equal(reveal.opsRect.y + reveal.opsRect.height, BOTTOM);
+
+  const battle = computeBattleLayout(
+    theme,
+    { stateId: "SCR08-B01", chipText: "第 1/10 回合 · 战斗", timerText: "9.9s", zoom: 1 },
+    base,
+  );
+  assert.equal(battle.topBarRect.y, TOP);
+  assert.equal(battle.opsRect.y + battle.opsRect.height, BOTTOM);
+
+  const snapshot = {
+    stateId: "SCR11-TU01",
+    mode: "forced",
+    step: 1,
+    forced: true,
+    topChip: "教学 1/6 · 强制",
+    gold: 100,
+    foodUsed: 0,
+    foodCapacity: 300,
+    completed: false,
+    completedOverlay: false,
+    skipPromptOpen: false,
+    banner: "步骤 1/6：征兵推进",
+    formation: { label: null },
+    notice: null,
+  };
+  const tutorial = computeTutorialLayout(theme, snapshot, base);
+  assert.equal(tutorial.topBarRect.y, TOP);
+  assert.equal(tutorial.opsRect.y + tutorial.opsRect.height, BOTTOM);
+
+  const resultView = buildResultView({
+    result: {
+      outcome: "player_win",
+      reason: "wall_broken",
+      round: 8,
+      rewardsEligible: true,
+      countsStats: true,
+      writesFirstWin: true,
+      aborted: false,
+      abortReason: null,
+    },
+    walls: {
+      player: { hp: 4200, maxHp: 5000 },
+      enemy: { hp: 0, maxHp: 5000 },
+    },
+    keyFormations: ["青龙偃月阵"],
+  });
+  const result = computeResultLayout(theme, resultView, base);
+  assert.equal(result.homeButtonRect.y + result.homeButtonRect.height, BOTTOM - 16);
+
+  const techModel = { confirmed: false, cards: [], banner: null };
+  const tech = computeTechChoiceLayout(
+    theme,
+    techModel,
+    {
+      round: 3,
+      roundsTotal: 10,
+      gold: 0,
+      foodUsed: 0,
+      foodCap: 300,
+      remainingSeconds: 15,
+      options: base,
+    },
+  );
+  assert.ok(tech.panelRect.y >= TOP + 88);
+  assert.ok(tech.panelRect.y + tech.panelRect.height <= BOTTOM);
+
+  const techReadonly = computeTechReadonlyLayout(theme, [], base);
+  assert.ok(techReadonly.cardRect.y >= TOP);
+  assert.ok(techReadonly.cardRect.y + techReadonly.cardRect.height <= BOTTOM);
+
+  const reconnect = computeReconnectLayout(theme, "SCR12-R01", base);
+  assert.equal(reconnect.contentBottom, BOTTOM);
+
+  const reference = computeReferenceLayout(theme, buildReferenceModel(null), base);
+  assert.equal(reference.contentBottom, BOTTOM - 8);
+
+  const comingSoon = computeComingSoonLayout(theme, "activity", base);
+  assert.ok(comingSoon.returnButton.y + comingSoon.returnButton.height <= BOTTOM);
+
+  const compliance = computeComplianceLayout(theme, base);
+  assert.ok(compliance.cardRect.y + compliance.cardRect.height <= BOTTOM);
+
+  const confirmPage = computeConfirmLayout(theme, "quit-game", base);
+  assert.ok(confirmPage.cardRect.y >= TOP);
+  assert.ok(confirmPage.cardRect.y + confirmPage.cardRect.height <= BOTTOM);
+
+  const overlayConfirm = computeOverlayConfirmLayout(
+    theme,
+    { title: "退出游戏？", message: "返回系统桌面" },
+    H,
+  );
+  assert.ok(overlayConfirm.cardRect.y + overlayConfirm.cardRect.height <= BOTTOM);
+
+  const fake = createLocalPlatform();
+  const store = createSaveStore(fake, { configVersion: "2.0.0" });
+  assert.equal(store.load().ok, true);
+  const dexView = createDexPage({ tables, saveStore: store, theme }).getState().view;
+  const dex = computeDexLayout(theme, { ...base, view: dexView });
+  assert.equal(dex.navRect.y + dex.navRect.height, BOTTOM);
+});
+
 test("dex layout uses tall viewport and navigation sits at bottom", async () => {
   const fake = createLocalPlatform();
   const store = createSaveStore(fake, { configVersion: "2.0.0" });
@@ -471,8 +827,8 @@ test("loadout page layout reactivates bottom anchoring on 400x890", async () => 
   const state = page.getState();
   assert.equal(state.safeArea.logicalHeight, LOGICAL_HEIGHT);
   const layout = computeLoadoutLayout(theme, {
-    safeTop: state.safeArea.top,
-    safeBottom: state.safeArea.bottom,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
     logicalHeight: state.safeArea.logicalHeight,
     slots: state.slots,
     selectedSlot: state.selectedSlot,

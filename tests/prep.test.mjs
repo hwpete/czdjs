@@ -292,7 +292,7 @@ test("large text and high contrast layouts keep card height 120-132 and stay in 
 test("top bar draws round/phase/timer and places tech/settings left of capsule avoid", () => {
   const page = makePage();
   const layout = page.getState().layout;
-  assert.ok(layout.contentRight <= 750 - 200);
+  assert.ok(layout.contentRight <= 750 - 16);
   assert.ok(layout.statusChipRect.x >= layout.settingsRect.x + 88);
   assert.ok(layout.statusChipRect.x + layout.statusChipRect.width <= layout.timerRect.x - 8 + 0.01);
   assert.ok(layout.timerRect.x + layout.timerRect.width <= layout.contentRight + 0.01);

@@ -1163,6 +1163,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 function createFallbackSave(random?: () => number): ProfileSaveLike {
@@ -1286,8 +1288,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
 
   const computeLayout = (view?: ProfileView): ProfileLayout =>
     computeProfileLayout(theme, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       view: view ?? currentView(),
       notice: null,

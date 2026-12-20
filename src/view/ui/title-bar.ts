@@ -2,7 +2,10 @@ import type { PlatformCanvas2DContext } from "../../platform/types.ts";
 import { drawButton } from "./button.ts";
 import type { ButtonSpec } from "./button.ts";
 import { drawText, estimateTextWidth, fillRoundedRect, strokeRoundedRect } from "./draw.ts";
-import { getCapsuleAwareContentRight } from "./safe-area.ts";
+import {
+  getCapsuleAwareContentRight,
+  TOP_BAR_NORMAL_RIGHT_MARGIN,
+} from "./safe-area.ts";
 import type { LogicalCapsuleRect } from "./safe-area.ts";
 import type { Rect } from "./nine-slice.ts";
 import { token } from "./tokens.ts";
@@ -73,7 +76,7 @@ export function layoutTitleBar(
             contentBottom,
             theme.touch.capsuleAvoid,
           )
-        : Math.max(0, width - theme.touch.capsuleAvoid);
+        : Math.max(0, width - TOP_BAR_NORMAL_RIGHT_MARGIN);
   const capsuleAvoid = Math.max(0, width - rightLimit);
   const capsuleRect: Rect = Object.freeze({
     x: width - capsuleAvoid,

@@ -71,6 +71,7 @@ export interface PlatformSystemInfo {
   readonly windowWidth?: number;
   readonly windowHeight?: number;
   readonly pixelRatio?: number;
+  readonly statusBarHeight?: number;
   readonly deviceOrientation?: string;
   readonly safeArea?: PlatformSafeArea;
   readonly capsule?: PlatformCapsuleRect;

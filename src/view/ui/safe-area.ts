@@ -26,6 +26,8 @@ export interface SafeAreaInsets {
   readonly contentWidth: number;
   readonly contentHeight: number;
   readonly logicalHeight: number;
+  readonly topStart: number;
+  readonly bottomSafe: number;
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
@@ -135,16 +137,49 @@ export function computeSafeAreaInsets(
     bottom *= factor;
   }
   const round = (value: number): number => Math.round(value * 100) / 100;
+  const rawTop = round(top);
+  const rawBottom = round(bottom);
+  const bottomSafe = round(
+    Math.min(logicalHeight, Math.max(rawBottom, MIN_CORNER_SAFE_DESIGN_PX)),
+  );
+  const statusBarLogical = resolveStatusBarLogical(systemInfo, scale);
+  const topStartRaw = capsule
+    ? Math.max(rawTop, capsule.bottom + TOP_START_GAP)
+    : Math.max(
+        rawTop,
+        statusBarLogical,
+        FALLBACK_TOP_SAFE_DESIGN_PX,
+      );
+  const topStart = round(
+    Math.min(Math.max(0, logicalHeight - bottomSafe), Math.max(0, topStartRaw)),
+  );
   return Object.freeze({
-    top: round(top),
+    top: rawTop,
     right: round(right),
-    bottom: round(bottom),
+    bottom: rawBottom,
     left: round(left),
     contentWidth: round(LOGICAL_WIDTH - left - right),
     contentHeight: round(logicalHeight - top - bottom),
     logicalHeight: round(logicalHeight),
+    topStart,
+    bottomSafe,
     ...(capsule ? { capsule } : {}),
   });
+}
+
+function resolveStatusBarLogical(
+  systemInfo: PlatformSystemInfo | undefined,
+  scale: number,
+): number {
+  const statusBarHeight = systemInfo?.statusBarHeight;
+  if (
+    typeof statusBarHeight !== "number" ||
+    !Number.isFinite(statusBarHeight) ||
+    statusBarHeight <= 0
+  ) {
+    return 0;
+  }
+  return statusBarHeight / scale;
 }
 
 function resolveLogicalCapsule(
@@ -182,16 +217,19 @@ function resolveLogicalCapsule(
 
 export const CAPSULE_CONTENT_GAP = 8;
 export const TOP_BAR_NORMAL_RIGHT_MARGIN = 16;
+export const TOP_START_GAP = 8;
+export const FALLBACK_TOP_SAFE_DESIGN_PX = 88;
+export const MIN_CORNER_SAFE_DESIGN_PX = 32;
 
 export function getCapsuleAwareContentRight(
   capsule: LogicalCapsuleRect | null | undefined,
   topBarTop: number,
   topBarBottom: number,
-  fallbackCapsuleAvoid: number = 200,
+  _fallbackCapsuleAvoid: number = 200,
 ): number {
   const normalRight = LOGICAL_WIDTH - TOP_BAR_NORMAL_RIGHT_MARGIN;
   if (!capsule) {
-    return LOGICAL_WIDTH - fallbackCapsuleAvoid;
+    return normalRight;
   }
   const overlapsVertically =
     capsule.bottom > topBarTop && capsule.y < topBarBottom;

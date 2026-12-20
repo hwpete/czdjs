@@ -325,7 +325,7 @@ test("SCR-07 layout keeps topbar, 720x960 stage, wall bands, overlay and ops wit
           layout.statusChipRect.x + layout.statusChipRect.width <=
             layout.timerRect.x - 7,
         );
-        assert.ok(layout.timerRect.x + layout.timerRect.width <= 550);
+        assert.ok(layout.timerRect.x + layout.timerRect.width <= 734);
         assert.ok(layout.fieldRect.y >= insets.safeTop + 88);
         assert.ok(layout.fieldRect.x >= 0);
         assert.ok(

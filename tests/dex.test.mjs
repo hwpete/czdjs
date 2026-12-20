@@ -175,8 +175,8 @@ function touch(page, type, x, y) {
 function layoutFor(page, theme = createTheme()) {
   const state = page.getState();
   return computeDexLayout(theme, {
-    safeTop: state.safeArea.top,
-    safeBottom: state.safeArea.bottom,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
     view: state.view,
   });
 }

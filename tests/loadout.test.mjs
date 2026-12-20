@@ -185,8 +185,8 @@ function touch(page, type, x, y) {
 function layoutFor(page) {
   const state = page.getState();
   return computeLoadoutLayout(createTheme(), {
-    safeTop: state.safeArea.top,
-    safeBottom: state.safeArea.bottom,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
     slots: state.slots,
     selectedSlot: state.selectedSlot,
     filter: state.filter,

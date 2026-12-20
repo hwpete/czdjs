@@ -87,6 +87,8 @@ const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   contentWidth: LOGICAL_WIDTH,
   contentHeight: LOGICAL_HEIGHT,
   logicalHeight: LOGICAL_HEIGHT,
+  topStart: 88,
+  bottomSafe: 32,
 });
 
 function rect(x: number, y: number, width: number, height: number): Rect {
@@ -1325,8 +1327,8 @@ export function createResultPage(
 
   const layoutFor = (): ResultLayout =>
     computeResultLayout(theme, view, {
-      safeTop: safeArea.top,
-      safeBottom: safeArea.bottom,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
       detailExpanded,
       bonusInfoOpen,
