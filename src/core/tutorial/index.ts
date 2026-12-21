@@ -37,6 +37,7 @@ export const TUTORIAL_MAX_TICKS_PER_ROUND = 130 as const;
 export const TUTORIAL_WALL_HP = 5000 as const;
 export const TUTORIAL_PREP_LABEL = "教学模式 · 不限时";
 export const TUTORIAL_PAUSE_LABEL = "暂停教学";
+export const TUTORIAL_REPLAY_PAUSE_LABEL = "暂停";
 export const TUTORIAL_SKIP_LABEL = "跳过";
 export const TUTORIAL_LOCK_LABEL = "锁定本回合";
 export const TUTORIAL_COMPLETED_TITLE = "教学完成";

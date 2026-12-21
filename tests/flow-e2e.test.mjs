@@ -441,7 +441,11 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
   const prep1 = ctx.runtime.getPages().prep;
   assert.ok(prep1);
   assert.equal(prep1.getState().round, 1);
-  assert.equal(prep1.getState().mapCamera.zoom, 2, "round 1 prep defaults to 200%");
+  assert.deepEqual(
+    prep1.getState().mapCamera,
+    { zoom: 1, panX: 0, panY: 0 },
+    "round 1 prep defaults to panorama fit",
+  );
 
   playPrepRound(ctx);
   await flush();

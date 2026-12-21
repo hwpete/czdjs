@@ -29,9 +29,11 @@ import {
   PREP_RULES_TITLE,
   PREP_TOP_BAR_HEIGHT,
   buildPrepRulesModel,
+  clampPrepMapPan,
   computeFarmSlotRects,
   computeFarmYieldCount,
   computePrepDrawerOffsets,
+  computePrepLayout,
   computePrepLayoutForScene,
   computePrepRulesLayout,
   createDefaultPrepScene,
@@ -380,36 +382,27 @@ test("countdown states: >5s normal, <=5s urgent, locked placeholder", () => {
   assert.equal(normalTimer.fillStyle, token(theme, "text/primary"));
 });
 
-test("prep map camera defaults to 200% ally entry and keeps a provided previous-round camera", () => {
+test("prep map camera defaults to panorama fit and clamps a provided previous-round camera", () => {
   const defaultPage = makePage();
   const defaultCamera = defaultPage.getState().mapCamera;
-  assert.equal(defaultCamera.zoom, 2);
-  assert.ok(defaultCamera.panX !== 0 || defaultCamera.panY !== 0);
-  const layout = defaultPage.getState().layout;
-  const entry = zhexiaMap.entryCell("ally");
-  const entryBase = tokenCanvasCenter(layout, entry.col, entry.row);
-  // Default 200% camera centers the ally entry cell inside the stage.
-  const centerX =
-    layout.stageRect.x + layout.stageRect.width / 2 +
-    (entryBase.x - (layout.stageRect.x + layout.stageRect.width / 2)) * 0;
-  assert.equal(centerX, layout.stageRect.x + layout.stageRect.width / 2);
-  const projectedEntryX =
-    layout.stageRect.x +
-    layout.stageRect.width / 2 +
-    (entryBase.x - (layout.stageRect.x + layout.stageRect.width / 2)) * defaultCamera.zoom +
-    defaultCamera.panX;
-  const projectedEntryY =
-    layout.stageRect.y +
-    layout.stageRect.height / 2 +
-    (entryBase.y - (layout.stageRect.y + layout.stageRect.height / 2)) * defaultCamera.zoom +
-    defaultCamera.panY;
-  assert.ok(Math.abs(projectedEntryX - (layout.stageRect.x + layout.stageRect.width / 2)) < 1e-6);
-  assert.ok(Math.abs(projectedEntryY - (layout.stageRect.y + layout.stageRect.height / 2)) < 1e-6);
+  assert.equal(defaultCamera.zoom, 1);
+  assert.equal(defaultCamera.panX, 0);
+  assert.equal(defaultCamera.panY, 0);
 
   const custom = makePage({}, { mapCamera: { zoom: 1.37, panX: 30, panY: -20 } });
   assert.deepEqual(custom.getState().mapCamera, { zoom: 1.37, panX: 30, panY: -20 });
   const clamped = makePage({}, { mapCamera: { zoom: 9, panX: 0, panY: 0 } });
   assert.equal(clamped.getState().mapCamera.zoom, 3);
+  const preserved = makePage({}, { mapCamera: { zoom: 1, panX: 999, panY: -999 } });
+  assert.deepEqual(preserved.getState().mapCamera, { zoom: 1, panX: 999, panY: -999 });
+  const baseLayout = computePrepLayout(createTheme(), {
+    safeTop: SAFE_TOP,
+    safeBottom: SAFE_BOTTOM,
+    logicalHeight: LOGICAL_HEIGHT,
+  });
+  assert.deepEqual(clampPrepMapPan(baseLayout, 1, 999, -999), { panX: 0, panY: 0 });
+  const zoomedPan = clampPrepMapPan(baseLayout, 2, 999, -999);
+  assert.ok(zoomedPan.panX > 0 && zoomedPan.panY < 0);
 });
 
 test("prep drawers slide in from top and bottom edges instead of popping in", () => {
@@ -472,10 +465,28 @@ test("battlefield renders 20x30 hex map without grid strokes, wall bands and wai
   assert.ok(texts.includes("待入场 2"));
   const enemyBand = layout.enemyWallBandRect;
   const allyBand = layout.allyWallBandRect;
-  assert.ok(enemyBand.y >= layout.stageRect.y);
-  assert.ok(enemyBand.y + enemyBand.height < layout.stageRect.y + 160);
-  assert.ok(allyBand.y > layout.stageRect.y + layout.stageRect.height - 200);
-  assert.ok(allyBand.y + allyBand.height <= layout.stageRect.y + layout.stageRect.height);
+  assert.equal(enemyBand.y, layout.stageRect.y, "enemy wall band hugs stage top edge");
+  assert.ok(
+    enemyBand.y + enemyBand.height <=
+      layout.stageRect.y + 64 * layout.stageScale + 1e-6,
+    "enemy wall band stays within the top wall rows",
+  );
+  assert.equal(
+    allyBand.y + allyBand.height,
+    layout.stageRect.y + layout.stageRect.height,
+    "ally wall band hugs stage bottom edge",
+  );
+  assert.ok(
+    allyBand.y >=
+      layout.stageRect.y + layout.stageRect.height - 64 * layout.stageScale - 1e-6,
+    "ally wall band stays within the bottom wall rows",
+  );
+  assert.ok(
+    allyBand.y + allyBand.height <= layout.farmRect.y,
+    "ally wall band never covers the farm row",
+  );
+  assert.ok(enemyBand.x >= layout.fieldRect.x);
+  assert.ok(enemyBand.x + enemyBand.width <= layout.fieldRect.x + layout.fieldRect.width);
   // Tokens use the C-01 hex conversion and stay in the stage.
   const enemyToken = tokenCanvasCenter(layout, 9, 8);
   assert.ok(enemyToken.x > layout.stageRect.x && enemyToken.x < layout.stageRect.x + layout.stageRect.width);
@@ -495,6 +506,49 @@ test("battlefield renders 20x30 hex map without grid strokes, wall bands and wai
       false,
       `unexpected ${forbidden}`,
     );
+  }
+});
+
+test("F-10 wall bands hug stage top/bottom across font and safe-area combos", () => {
+  const combos = [
+    {
+      theme: createTheme(),
+      safeTop: 44,
+      safeBottom: 34,
+      logicalHeight: 1334,
+    },
+    {
+      theme: createTheme({ largeText: true }),
+      safeTop: 87,
+      safeBottom: 32,
+      logicalHeight: 1668,
+    },
+    {
+      theme: createTheme({ largeText: true, highContrast: true }),
+      safeTop: 100,
+      safeBottom: 68,
+      logicalHeight: 1668,
+    },
+  ];
+  for (const combo of combos) {
+    const layout = computePrepLayout(combo.theme, {
+      safeTop: combo.safeTop,
+      safeBottom: combo.safeBottom,
+      logicalHeight: combo.logicalHeight,
+    });
+    const enemy = layout.enemyWallBandRect;
+    const ally = layout.allyWallBandRect;
+    assert.equal(enemy.y, layout.stageRect.y);
+    assert.equal(ally.y + ally.height, layout.stageRect.y + layout.stageRect.height);
+    assert.ok(enemy.y >= layout.fieldRect.y);
+    assert.ok(ally.y + ally.height <= layout.farmRect.y);
+    assert.ok(ally.y >= layout.stageRect.y);
+    assert.ok(enemy.x >= layout.fieldRect.x);
+    assert.ok(enemy.x + enemy.width <= layout.fieldRect.x + layout.fieldRect.width);
+    assert.ok(ally.x >= layout.fieldRect.x);
+    assert.ok(ally.x + ally.width <= layout.fieldRect.x + layout.fieldRect.width);
+    assert.ok(enemy.height >= 40);
+    assert.ok(ally.height >= 40);
   }
 });
 

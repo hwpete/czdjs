@@ -315,7 +315,11 @@ test("TC-BAR-04 / TC-BAR-13 单击兵种字/已集成武将 0 金出战并占粮
   assert.equal(scene.barracks[0], null);
   assert.equal(scene.foodUsed, 1);
   assert.equal(scene.pendingEntry, 1);
-  assert.ok(scene.tokens.some((token) => token.glyph === "刀" && token.side === "ally"));
+  assert.equal(
+    scene.tokens.some((token) => token.side === "ally"),
+    false,
+    "pending units are not drawn inside the battlefield window",
+  );
 
   const generalSession = createPrepSession({
     config,
@@ -859,4 +863,96 @@ test("prep-actions 模块复用 core/barracks，不含平台宿主/网络/支付
     "utf8",
   );
   assert.equal(/from ".*core\/barracks/.test(prepSource), false);
+});
+
+test("F-10 备战地图相机：默认全景 fit、单指平移/双指缩放、锁定冻结、双点复位且不误触", () => {
+  const events = [];
+  const cameras = [];
+  const { page, session, clock } = makePage({
+    pageOptions: {
+      onAction: (event) => events.push(event),
+      onCameraChange: (camera) => cameras.push(camera),
+    },
+  });
+  renderPage(page);
+  let state = page.getState();
+  assert.deepEqual(state.mapCamera, { zoom: 1, panX: 0, panY: 0 });
+  const layout = state.layout;
+  const mapCenterX = layout.fieldRect.x + layout.fieldRect.width / 2;
+  const mapCenterY = layout.fieldRect.y + 200;
+  const pointer = (type, x, y, timestamp, pointerId = 1, durationMs = 0) => ({
+    type,
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId,
+    timestamp,
+    durationMs,
+  });
+  const actionCountBefore = events.length;
+
+  // Dragging at panorama fit cannot reveal blank space and never emits card/button actions.
+  page.onInput(pointer("start", mapCenterX, mapCenterY, 1000));
+  page.onInput(pointer("move", mapCenterX + 120, mapCenterY + 80, 1010));
+  page.onInput(pointer("end", mapCenterX + 120, mapCenterY + 80, 1020));
+  page.onInput(pointer("tap", mapCenterX + 120, mapCenterY + 80, 1020));
+  assert.deepEqual(page.getState().mapCamera, { zoom: 1, panX: 0, panY: 0 });
+  assert.equal(events.length, actionCountBefore);
+
+  // Pinch out to ~2.5x around the map; lift-off tap is suppressed.
+  page.onInput(pointer("start", mapCenterX - 40, mapCenterY, 2000, 1));
+  page.onInput(pointer("start", mapCenterX + 40, mapCenterY, 2001, 2));
+  page.onInput(pointer("move", mapCenterX - 100, mapCenterY, 2010, 1));
+  page.onInput(pointer("move", mapCenterX + 100, mapCenterY, 2011, 2));
+  page.onInput(pointer("end", mapCenterX - 100, mapCenterY, 2020, 1));
+  page.onInput(pointer("end", mapCenterX + 100, mapCenterY, 2020, 2));
+  page.onInput(pointer("tap", mapCenterX + 100, mapCenterY, 2020));
+  state = page.getState();
+  assert.ok(state.mapCamera.zoom > 2);
+  assert.ok(cameras.length >= 1);
+  assert.equal(events.length, actionCountBefore);
+  const zoomed = state.mapCamera;
+
+  // Single-finger drag pans at zoomed scale and is clamped inside the map viewport.
+  page.onInput(pointer("start", mapCenterX, mapCenterY, 3000, 1));
+  page.onInput(pointer("move", mapCenterX - 80, mapCenterY - 60, 3010, 1));
+  page.onInput(pointer("end", mapCenterX - 80, mapCenterY - 60, 3020, 1));
+  page.onInput(pointer("tap", mapCenterX - 80, mapCenterY - 60, 3020));
+  state = page.getState();
+  assert.ok(
+    state.mapCamera.panX !== zoomed.panX || state.mapCamera.panY !== zoomed.panY,
+  );
+  assert.equal(events.length, actionCountBefore);
+  const moved = state.mapCamera;
+  const maxPanX =
+    (720 * state.layout.stageScale * moved.zoom - state.layout.fieldRect.width) / 2;
+  const maxPanY =
+    (960 * state.layout.stageScale * moved.zoom -
+      (state.layout.fieldRect.height - 100)) /
+    2;
+  assert.ok(Math.abs(moved.panX) <= Math.max(0, maxPanX) + 1e-6);
+  assert.ok(Math.abs(moved.panY) <= Math.max(0, maxPanY) + 1e-6);
+
+  // Switching barracks pages keeps the camera.
+  page.setPageIndex(1);
+  assert.deepEqual(page.getState().mapCamera, moved);
+  page.setPageIndex(0);
+
+  // Double-tap blank map resets to panorama fit.
+  page.onInput(pointer("tap", mapCenterX, mapCenterY, 4000, 1));
+  page.onInput(pointer("tap", mapCenterX, mapCenterY, 4100, 1));
+  assert.deepEqual(page.getState().mapCamera, { zoom: 1, panX: 0, panY: 0 });
+  assert.equal(page.getState().lastAction, "camera-reset");
+
+  // Locked prep keeps the camera and freezes pan/zoom gestures.
+  const lockedBefore = page.getState().mapCamera;
+  assert.equal(session.lock(clock.now()).ok, true);
+  page.onInput(pointer("start", mapCenterX - 40, mapCenterY, 5000, 1));
+  page.onInput(pointer("start", mapCenterX + 40, mapCenterY, 5001, 2));
+  page.onInput(pointer("move", mapCenterX - 120, mapCenterY, 5010, 1));
+  page.onInput(pointer("move", mapCenterX + 120, mapCenterY, 5011, 2));
+  page.onInput(pointer("end", mapCenterX - 120, mapCenterY, 5020, 1));
+  page.onInput(pointer("end", mapCenterX + 120, mapCenterY, 5020, 2));
+  assert.deepEqual(page.getState().mapCamera, lockedBefore);
 });

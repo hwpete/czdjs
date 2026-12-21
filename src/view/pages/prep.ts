@@ -346,8 +346,6 @@ export function createDefaultPrepScene(
     lockState: "none",
     tokens: [
       { col: 9, row: 8, glyph: "刀", side: "enemy", kind: "unit" },
-      { col: 8, row: 22, glyph: "刀", side: "ally", kind: "unit" },
-      { col: 10, row: 24, glyph: "农", side: "ally", kind: "farmer" },
     ],
     recruitCost: PREP_RECRUIT_COST_GOLD,
     swapCost: PREP_SWAP_COST_GOLD,
@@ -461,13 +459,13 @@ export function computePrepLayout(
   const wallBandHeight = 56 * stageScale;
   const enemyWallBandRect: Rect = Object.freeze({
     x: wallBandX,
-    y: stageRect.y + 72 * stageScale,
+    y: stageRect.y,
     width: wallBandWidth,
     height: wallBandHeight,
   });
   const allyWallBandRect: Rect = Object.freeze({
     x: wallBandX,
-    y: stageRect.y + (PREP_STAGE_LOGICAL_HEIGHT - 72 - 56) * stageScale,
+    y: stageRect.y + stageRect.height - wallBandHeight,
     width: wallBandWidth,
     height: wallBandHeight,
   });
@@ -1048,23 +1046,39 @@ export interface PrepMapCamera {
   readonly panY: number;
 }
 
-export const PREP_MAP_ZOOM_MIN = 0.4 as const;
+export const PREP_MAP_ZOOM_MIN = 1 as const;
 export const PREP_MAP_ZOOM_MAX = 3 as const;
-export const PREP_MAP_ZOOM_DEFAULT = 2 as const;
+export const PREP_MAP_ZOOM_DEFAULT = 1 as const;
 
-export function computePrepDefaultMapCamera(layout: PrepLayout): PrepMapCamera {
-  const entry = zhexiaMap.entryCell("ally");
-  const stagePoint = hexCellCenterInStage(entry.col, entry.row);
-  const baseX =
-    stagePoint.x * layout.stageScale -
-    (PREP_STAGE_LOGICAL_WIDTH * layout.stageScale) / 2;
-  const baseY =
-    stagePoint.y * layout.stageScale -
-    (PREP_STAGE_LOGICAL_HEIGHT * layout.stageScale) / 2;
+export function computePrepDefaultMapCamera(_layout?: PrepLayout | null): PrepMapCamera {
   return Object.freeze({
     zoom: PREP_MAP_ZOOM_DEFAULT,
-    panX: -baseX * PREP_MAP_ZOOM_DEFAULT,
-    panY: -baseY * PREP_MAP_ZOOM_DEFAULT,
+    panX: 0,
+    panY: 0,
+  });
+}
+
+export function clampPrepMapPan(
+  layout: PrepLayout,
+  zoom: number,
+  panX: number,
+  panY: number,
+): { readonly panX: number; readonly panY: number } {
+  const scale = layout.stageScale;
+  const mapWidth = PREP_STAGE_LOGICAL_WIDTH * scale * zoom;
+  const mapHeight = PREP_STAGE_LOGICAL_HEIGHT * scale * zoom;
+  const viewportWidth = layout.fieldRect.width;
+  const viewportHeight = Math.max(
+    0,
+    layout.fieldRect.height - PREP_FARM_ROW_HEIGHT,
+  );
+  const maxPanX = Math.max(0, (mapWidth - viewportWidth) / 2);
+  const maxPanY = Math.max(0, (mapHeight - viewportHeight) / 2);
+  const clampedX = maxPanX <= 0 ? 0 : clamp(panX, -maxPanX, maxPanX);
+  const clampedY = maxPanY <= 0 ? 0 : clamp(panY, -maxPanY, maxPanY);
+  return Object.freeze({
+    panX: clampedX === 0 ? 0 : clampedX,
+    panY: clampedY === 0 ? 0 : clampedY,
   });
 }
 
@@ -1079,14 +1093,17 @@ export function resolvePrepMapCamera(
   ) {
     return computePrepDefaultMapCamera(layout);
   }
+  const zoom = clamp(camera.zoom, PREP_MAP_ZOOM_MIN, PREP_MAP_ZOOM_MAX);
+  const rawPanX = Number.isFinite(camera.panX) ? camera.panX : 0;
+  const rawPanY = Number.isFinite(camera.panY) ? camera.panY : 0;
   return Object.freeze({
-    zoom: clamp(camera.zoom, PREP_MAP_ZOOM_MIN, PREP_MAP_ZOOM_MAX),
-    panX: Number.isFinite(camera.panX) ? camera.panX : 0,
-    panY: Number.isFinite(camera.panY) ? camera.panY : 0,
+    zoom,
+    panX: rawPanX,
+    panY: rawPanY,
   });
 }
 
-function prepCameraStagePoint(
+export function prepCameraStagePoint(
   layout: PrepLayout,
   camera: PrepMapCamera,
   stagePoint: { readonly x: number; readonly y: number },

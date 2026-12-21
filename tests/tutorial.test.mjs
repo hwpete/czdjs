@@ -10,6 +10,7 @@ import {
   TUTORIAL_LOCK_LABEL,
   TUTORIAL_PAGE_ID,
   TUTORIAL_PAUSE_LABEL,
+  TUTORIAL_REPLAY_PAUSE_LABEL,
   TUTORIAL_REPLAY_SKIP_CONFIRM,
   TUTORIAL_REPLAY_SKIP_CONTINUE,
   TUTORIAL_REPLAY_SKIP_HINT,
@@ -1002,6 +1003,91 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   const replayBack = createTutorialPage({ tables, mode: "replay" });
   assert.equal(replayBack.handleBack(), true);
   assert.equal(replayBack.getState().exitCount, 1);
+});
+
+test("F-10 tutorial replay pause: visible pause button, 88 hit, progress kept, forced unchanged", () => {
+  const pausedEvents = [];
+  const replay = createTutorialPage({
+    tables,
+    mode: "replay",
+    theme: createTheme(),
+    onPaused: (event) => pausedEvents.push(event),
+  });
+  const rendered = renderPage(replay);
+  assert.ok(rendered.texts.includes(TUTORIAL_REPLAY_PAUSE_LABEL));
+  assert.ok(rendered.texts.includes(TUTORIAL_SKIP_LABEL));
+
+  for (const preferences of [{}, { largeText: true }, { highContrast: true }]) {
+    const layout = computeTutorialLayout(createTheme(preferences), replay.getState(), {
+      safeTop: 88,
+      safeBottom: 32,
+    });
+    assert.ok(layout.pauseButtonRect !== null);
+    assert.ok(layout.pauseHitRect !== null);
+    assert.ok(layout.pauseHitRect.width >= 88);
+    assert.ok(layout.pauseHitRect.height >= 88);
+    assert.ok(
+      layout.pauseHitRect.x + layout.pauseHitRect.width <= layout.actionHitRect.x,
+      "pause hit and skip hit never overlap",
+    );
+    assert.ok(
+      layout.pauseButtonRect.x >= layout.chipRect.x + layout.chipRect.width,
+      "pause button never overlaps chip",
+    );
+    const pause = centerOf(layout.pauseHitRect);
+    assert.deepEqual(hitTestTutorial(layout, pause.x, pause.y), { type: "pause" });
+  }
+
+  // Advance replay to step 2, then pause: step and completed progress remain.
+  const controller = replay.getController();
+  const layout = computeTutorialLayout(createTheme(), replay.getState(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
+  const cardPoint = centerOf(layout.cardRects[0]);
+  assert.equal(replay.onInput(tapInput(cardPoint.x, cardPoint.y)), true);
+  let guard = 0;
+  while (replay.getState().step === 1 && guard < 60) {
+    replay.update(100, guard * 100);
+    guard += 1;
+  }
+  assert.equal(replay.getState().step, 2);
+  const progressBefore = [...replay.getState().completedSteps];
+  const nextLayout = computeTutorialLayout(createTheme(), replay.getState(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
+  const pausePoint = centerOf(nextLayout.pauseHitRect);
+  assert.equal(replay.onInput(tapInput(pausePoint.x, pausePoint.y)), true);
+  const paused = replay.getState();
+  assert.equal(paused.pauseCount, 1);
+  assert.equal(paused.lastAction, "pause");
+  assert.equal(paused.step, 2);
+  assert.deepEqual(paused.completedSteps, progressBefore);
+  assert.equal(pausedEvents.length, 1);
+  assert.equal(pausedEvents[0].paused, true);
+  assert.equal(pausedEvents[0].mode, "replay");
+  assert.equal(pausedEvents[0].step, 2);
+  void controller;
+
+  // Forced mode keeps its single "暂停教学" action and no separate pause button.
+  const forced = createTutorialPage({ tables, mode: "forced", theme: createTheme() });
+  const forcedLayout = computeTutorialLayout(createTheme(), forced.getState(), {
+    safeTop: 88,
+    safeBottom: 32,
+  });
+  assert.equal(forcedLayout.pauseButtonRect, null);
+  assert.equal(forcedLayout.pauseHitRect, null);
+  assert.equal(forcedLayout.actionLabel, TUTORIAL_PAUSE_LABEL);
+
+  // Core allows replay pause directly and preserves progress.
+  const coreReplay = createTutorial({ tables, mode: "replay" });
+  const before = coreReplay.getState();
+  const pausedResult = coreReplay.pause();
+  assert.equal(pausedResult.ok, true);
+  assert.equal(pausedResult.action, "pause");
+  assert.equal(coreReplay.getState().step, before.step);
+  assert.deepEqual(coreReplay.getState().completedSteps, before.completedSteps);
 });
 
 test("openTutorialPage replaces the AppShell page and exposes controller state", () => {

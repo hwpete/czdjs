@@ -13,6 +13,7 @@ import {
   TUTORIAL_LOCK_LABEL,
   TUTORIAL_PAGE_ID,
   TUTORIAL_PAUSE_LABEL,
+  TUTORIAL_REPLAY_PAUSE_LABEL,
   TUTORIAL_REPLAY_SKIP_CONFIRM,
   TUTORIAL_REPLAY_SKIP_CONTINUE,
   TUTORIAL_REPLAY_SKIP_HINT,
@@ -118,6 +119,9 @@ export interface TutorialLayout {
   readonly actionButtonRect: Rect;
   readonly actionHitRect: Rect;
   readonly actionLabel: string;
+  readonly pauseButtonRect: Rect | null;
+  readonly pauseHitRect: Rect | null;
+  readonly pauseLabel: string;
   readonly fieldRect: Rect;
   readonly stageRect: Rect;
   readonly stageScale: number;
@@ -148,6 +152,7 @@ export interface TutorialLayout {
 
 export type TutorialHitTarget =
   | { readonly type: "action" }
+  | { readonly type: "pause" }
   | { readonly type: "card"; readonly slotIndex: number }
   | { readonly type: "recruit" }
   | { readonly type: "lock" }
@@ -220,8 +225,35 @@ export function computeTutorialLayout(
     TUTORIAL_TOPBAR_HEIGHT,
   );
 
+  const replayMode = !snapshot.forced;
+  const pauseLabel = TUTORIAL_REPLAY_PAUSE_LABEL;
+  let pauseButtonRect: Rect | null = null;
+  let pauseHitRect: Rect | null = null;
+  if (replayMode) {
+    const pauseWidth = Math.max(
+      88,
+      Math.ceil(estimateTextWidth(pauseLabel, actionFontSize)) + 24,
+    );
+    pauseButtonRect = rect(
+      actionButtonRect.x - 8 - pauseWidth,
+      actionButtonRect.y,
+      pauseWidth,
+      64,
+    );
+    pauseHitRect = rect(
+      pauseButtonRect.x,
+      safeTop,
+      Math.max(88, pauseWidth),
+      TUTORIAL_TOPBAR_HEIGHT,
+    );
+  }
+  const rightBlockLeft =
+    pauseHitRect !== null
+      ? Math.min(actionHitRect.x, pauseHitRect.x)
+      : actionHitRect.x;
+
   const chipText = snapshot.topChip;
-  const chipMaxWidth = Math.min(250, actionHitRect.x - 24);
+  const chipMaxWidth = Math.min(250, rightBlockLeft - 24);
   const chipFontSize = fitFontSize(chipText, largeText ? 24 : 22, chipMaxWidth - 24, 15);
   const chipWidth = Math.min(
     chipMaxWidth,
@@ -237,7 +269,7 @@ export function computeTutorialLayout(
   const resourceText = `金 ${snapshot.gold}  ·  粮 ${snapshot.foodUsed}/${snapshot.foodCapacity}`;
   const resourceMaxWidth = Math.max(
     80,
-    actionHitRect.x - 8 - resourceX,
+    rightBlockLeft - 8 - resourceX,
   );
   const resourceFontSize = fitFontSize(
     resourceText,
@@ -455,6 +487,9 @@ export function computeTutorialLayout(
     actionButtonRect,
     actionHitRect,
     actionLabel,
+    pauseButtonRect,
+    pauseHitRect,
+    pauseLabel,
     fieldRect,
     stageRect,
     stageScale,
@@ -503,6 +538,9 @@ export function hitTestTutorial(
       return { type: "skip-confirm" };
     }
     return null;
+  }
+  if (layout.pauseHitRect !== null && inside(layout.pauseHitRect, x, y)) {
+    return { type: "pause" };
   }
   if (inside(layout.actionHitRect, x, y)) {
     return { type: "action" };
@@ -655,6 +693,14 @@ function drawTopBar(
     variant: "secondary",
   };
   drawButton(context, theme, actionSpec);
+  if (layout.pauseButtonRect !== null) {
+    drawButton(context, theme, {
+      id: "tutorial-top-pause",
+      rect: layout.pauseButtonRect,
+      label: layout.pauseLabel,
+      variant: "secondary",
+    });
+  }
 }
 
 function drawWallBand(
@@ -1374,6 +1420,7 @@ export interface TutorialPage extends Page {
   clickFarmSlot(slotIndex: number): void;
   retryCurrentStep(): void;
   requestAction(): void;
+  requestPause(): void;
   requestSkip(): void;
   confirmSkip(): void;
   cancelSkip(): void;
@@ -1456,6 +1503,17 @@ export function createTutorialPage(
     }
   };
 
+  const requestPause = (): void => {
+    const snapshot = controller.getState();
+    if (snapshot.completed || snapshot.skipPromptOpen) {
+      lastAction = "pause-noop";
+      return;
+    }
+    pauseCount += 1;
+    lastAction = "pause";
+    controller.pause();
+  };
+
   const requestAction = (): void => {
     const snapshot = controller.getState();
     if (snapshot.completed) {
@@ -1463,9 +1521,7 @@ export function createTutorialPage(
       return;
     }
     if (snapshot.forced) {
-      pauseCount += 1;
-      lastAction = "pause";
-      controller.pause();
+      requestPause();
       return;
     }
     lastAction = "skip";
@@ -1544,6 +1600,7 @@ export function createTutorialPage(
       performAction("retry", result);
     },
     requestAction,
+    requestPause,
     requestSkip() {
       const result = controller.requestSkip();
       lastAction = result.ok ? "skip-prompt" : "skip-not-allowed";
@@ -1617,6 +1674,9 @@ export function createTutorialPage(
           return true;
         case "action":
           requestAction();
+          return true;
+        case "pause":
+          requestPause();
           return true;
         case "card": {
           if (!snapshot.barracks.some((card) => card.slotIndex === hit.slotIndex)) {

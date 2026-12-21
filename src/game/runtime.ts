@@ -454,9 +454,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       },
       onPaused(event) {
         log(
-          `[CZDJS] tutorial paused step=${event.step} steps=${event.completedSteps.join(",")}`,
+          `[CZDJS] tutorial paused step=${event.step} mode=${event.mode} steps=${event.completedSteps.join(",")}`,
         );
-        showHome(true);
+        showHome(event.mode === "forced");
       },
       onSkipConfirmed(event) {
         log(`[CZDJS] tutorial skipped step=${event.step}`);
@@ -937,6 +937,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       mapCamera: lastBattleCamera,
       now,
       onAction: handlePrepAction,
+      onCameraChange(camera) {
+        lastBattleCamera = camera;
+      },
       onBack(source) {
         requestMatchExit(source);
       },

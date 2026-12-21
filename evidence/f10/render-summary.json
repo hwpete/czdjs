@@ -1,0 +1,140 @@
+{
+  "generatedAt": "2026-12-21T05:37:45.965Z",
+  "passed": true,
+  "total": 11,
+  "checks": [
+    {
+      "name": "tutorial replay pause button exists",
+      "pass": true,
+      "details": {
+        "pauseButtonRect": {
+          "x": 526,
+          "y": 56,
+          "width": 88,
+          "height": 64
+        },
+        "pauseHitRect": {
+          "x": 526,
+          "y": 44,
+          "width": 88,
+          "height": 88
+        }
+      }
+    },
+    {
+      "name": "tutorial replay pause hit >= 88",
+      "pass": true,
+      "details": {
+        "x": 526,
+        "y": 44,
+        "width": 88,
+        "height": 88
+      }
+    },
+    {
+      "name": "tutorial pause/skip hit not overlapping",
+      "pass": true,
+      "details": {
+        "pauseRight": 614,
+        "skipLeft": 622
+      }
+    },
+    {
+      "name": "tutorial pause hit target",
+      "pass": true,
+      "details": {
+        "pauseCenter": {
+          "x": 570,
+          "y": 88
+        }
+      }
+    },
+    {
+      "name": "tutorial labels",
+      "pass": true,
+      "details": {
+        "actionLabel": "跳过",
+        "pauseLabel": "暂停"
+      }
+    },
+    {
+      "name": "tutorial forced keeps single pause action",
+      "pass": true,
+      "details": {
+        "actionLabel": "暂停教学"
+      }
+    },
+    {
+      "name": "prep default camera is panorama fit",
+      "pass": true,
+      "details": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "name": "prep enemy wall band at stage top edge",
+      "pass": true,
+      "details": {
+        "enemyBand": {
+          "x": 111.73333333333333,
+          "y": 176,
+          "width": 526.5333333333333,
+          "height": 41.88333333333333
+        },
+        "stageRect": {
+          "x": 105.75,
+          "y": 176,
+          "width": 538.5,
+          "height": 718
+        }
+      }
+    },
+    {
+      "name": "prep ally wall band at stage bottom edge",
+      "pass": true,
+      "details": {
+        "allyBand": {
+          "x": 111.73333333333333,
+          "y": 852.1166666666667,
+          "width": 526.5333333333333,
+          "height": 41.88333333333333
+        },
+        "farmRect": {
+          "x": 12,
+          "y": 894,
+          "width": 726,
+          "height": 100
+        }
+      }
+    },
+    {
+      "name": "prep default scene has no ally pending tokens drawn inside stage",
+      "pass": true,
+      "details": {
+        "tokens": [
+          {
+            "col": 9,
+            "row": 8,
+            "glyph": "刀",
+            "side": "enemy",
+            "kind": "unit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "prep wall band labels/values rendered",
+      "pass": true,
+      "details": {
+        "pendingEntry": 2
+      }
+    }
+  ],
+  "outputs": [
+    "SCR-11-replay-pause.svg",
+    "SCR-05-prep-fit.svg",
+    "SCR-05-prep-camera-zoomed.svg"
+  ]
+}

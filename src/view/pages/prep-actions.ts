@@ -32,10 +32,15 @@ import {
   PREP_BARRACKS_PAGE_SIZE,
   PREP_DRAWER_MS,
   PREP_FARM_FULL_NOTICE,
+  PREP_FARM_ROW_HEIGHT,
+  PREP_MAP_ZOOM_MAX,
+  PREP_MAP_ZOOM_MIN,
   PREP_RULES_TITLE,
   PREP_SCREEN_ID,
   PREP_PAGE_ID,
   buildPrepRulesModel,
+  clampPrepMapPan,
+  computePrepDefaultMapCamera,
   computePrepLayoutForScene,
   computePrepRulesLayout,
   drawPrep,
@@ -1218,30 +1223,21 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     const tokens: PrepTokenModel[] = [...(options.enemyTokens ?? [])].map((token) => ({
       ...token,
     }));
-    let pendingIndex = 0;
+    // Pending/awaiting-entry units are not drawn inside the battlefield window;
+    // their count is shown on the ally wall band ("待入场 N").
     for (const entity of resourceState.units) {
+      if (!entity.cell) {
+        continue;
+      }
       const glyph =
         entity.kind === "general"
           ? (config.general(entity.refId)?.name ?? entity.refId).slice(0, 1)
           : (config.characters.find(
               (character) => character.unitId === entity.refId,
             )?.glyph ?? "兵");
-      let col: number;
-      let row: number;
-      if (entity.cell) {
-        col = entity.cell.col;
-        row = entity.cell.row;
-      } else if (entity.kind === "general") {
-        col = clamp(8 + pendingIndex, 0, 19);
-        row = 25;
-      } else {
-        col = clamp(4 + pendingIndex, 0, 19);
-        row = 24;
-      }
-      pendingIndex += 1;
       tokens.push({
-        col,
-        row,
+        col: entity.cell.col,
+        row: entity.cell.row,
         glyph,
         side: "ally",
         kind: entity.kind,
@@ -1366,6 +1362,7 @@ export interface PrepActionsPageOptions {
   readonly rulesModel?: PrepRulesModel;
   readonly mapCamera?: PrepMapCamera | null;
   readonly onAction?: (event: PrepActionEvent) => void;
+  readonly onCameraChange?: (camera: PrepMapCamera) => void;
   readonly onBack?: (source: "tap" | "system") => void;
   readonly onLock?: () => void;
   readonly now?: () => number;
@@ -1415,6 +1412,8 @@ export interface PrepActionsPage extends Page {
   setScene(scene: PrepSceneModel): void;
   getPageIndex(): number;
   setPageIndex(index: number): void;
+  getMapCamera(): PrepMapCamera;
+  resetMapCamera(): void;
   openRules(): void;
   closeRules(): void;
   getState(): PrepActionsPageState;
@@ -1455,6 +1454,28 @@ export function createPrepActionsPage(
   let lastSwipeAt: number | null = null;
   let suppressNextTap = false;
   let drawerStartedAt: number | null = null;
+  let cameraOverride: PrepMapCamera | null = null;
+  const activePointers = new Map<
+    number,
+    { readonly x: number; readonly y: number; readonly onMap: boolean }
+  >();
+  let mapDrag: {
+    readonly pointerId: number;
+    readonly startX: number;
+    readonly startY: number;
+    readonly startZoom: number;
+    readonly startPanX: number;
+    readonly startPanY: number;
+    moved: boolean;
+  } | null = null;
+  let mapPinch: {
+    readonly ids: readonly [number, number];
+    readonly startDist: number;
+    readonly startZoom: number;
+    readonly anchorBaseX: number;
+    readonly anchorBaseY: number;
+  } | null = null;
+  let lastMapTap: { readonly x: number; readonly y: number; readonly at: number } | null = null;
 
   const drawerProgressAt = (now: number): number => {
     if (theme.preferences.reducedMotion) return 1;
@@ -1476,6 +1497,101 @@ export function createPrepActionsPage(
       safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
     });
+
+  const mapViewportRect = (layout: PrepLayout) => ({
+    x: layout.fieldRect.x,
+    y: layout.fieldRect.y,
+    width: layout.fieldRect.width,
+    height: Math.max(0, layout.fieldRect.height - PREP_FARM_ROW_HEIGHT),
+  });
+  const pointInRect = (
+    area: { readonly x: number; readonly y: number; readonly width: number; readonly height: number },
+    x: number,
+    y: number,
+  ): boolean =>
+    x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height;
+  const inMapViewport = (layout: PrepLayout, x: number, y: number): boolean =>
+    pointInRect(mapViewportRect(layout), x, y);
+  const cameraAllowed = (): boolean =>
+    !rulesOpen && session.getLockState() === "none";
+  const currentCamera = (layout: PrepLayout): PrepMapCamera =>
+    resolvePrepMapCamera(layout, cameraOverride ?? options.mapCamera ?? null);
+  const applyCamera = (
+    layout: PrepLayout,
+    nextZoom: number,
+    nextPanX: number,
+    nextPanY: number,
+    action: string,
+  ): PrepMapCamera => {
+    const zoom = Math.max(
+      PREP_MAP_ZOOM_MIN,
+      Math.min(PREP_MAP_ZOOM_MAX, nextZoom),
+    );
+    const bounded = clampPrepMapPan(layout, zoom, nextPanX, nextPanY);
+    const next = Object.freeze({
+      zoom,
+      panX: bounded.panX,
+      panY: bounded.panY,
+    });
+    cameraOverride = next;
+    lastAction = action;
+    options.onCameraChange?.(next);
+    return next;
+  };
+  const beginMapPinch = (layout: PrepLayout): void => {
+    const entries = [...activePointers.entries()];
+    const first = entries[0];
+    const second = entries[1];
+    if (first === undefined || second === undefined) {
+      mapPinch = null;
+      return;
+    }
+    const p1 = first[1];
+    const p2 = second[1];
+    const midX = (p1.x + p2.x) / 2;
+    const midY = (p1.y + p2.y) / 2;
+    const dist = Math.max(1, Math.hypot(p1.x - p2.x, p1.y - p2.y));
+    const camera = currentCamera(layout);
+    const stageCx = layout.stageRect.x + layout.stageRect.width / 2;
+    const stageCy = layout.stageRect.y + layout.stageRect.height / 2;
+    mapPinch = {
+      ids: [first[0], second[0]],
+      startDist: dist,
+      startZoom: camera.zoom,
+      anchorBaseX: (midX - stageCx - camera.panX) / camera.zoom,
+      anchorBaseY: (midY - stageCy - camera.panY) / camera.zoom,
+    };
+    mapDrag = null;
+    suppressNextTap = true;
+    if (press !== null && !press.cancelled) {
+      press.cancelled = true;
+    }
+  };
+  const updateMapPinch = (layout: PrepLayout): void => {
+    if (mapPinch === null) return;
+    const first = activePointers.get(mapPinch.ids[0]);
+    const second = activePointers.get(mapPinch.ids[1]);
+    if (first === undefined || second === undefined) return;
+    const midX = (first.x + second.x) / 2;
+    const midY = (first.y + second.y) / 2;
+    const dist = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+    const nextZoom = Math.max(
+      PREP_MAP_ZOOM_MIN,
+      Math.min(PREP_MAP_ZOOM_MAX, mapPinch.startZoom * (dist / mapPinch.startDist)),
+    );
+    const stageCx = layout.stageRect.x + layout.stageRect.width / 2;
+    const stageCy = layout.stageRect.y + layout.stageRect.height / 2;
+    const desiredPanX = midX - stageCx - mapPinch.anchorBaseX * nextZoom;
+    const desiredPanY = midY - stageCy - mapPinch.anchorBaseY * nextZoom;
+    applyCamera(layout, nextZoom, desiredPanX, desiredPanY, "pinch-zoom");
+  };
+  const resetMapCamera = (): void => {
+    const layout = computeLayout();
+    const next = resolvePrepMapCamera(layout, computePrepDefaultMapCamera(layout));
+    cameraOverride = next;
+    lastAction = "camera-reset";
+    options.onCameraChange?.(next);
+  };
 
   const emit = (event: PrepActionEvent): void => {
     lastAction = event.type;
@@ -1542,7 +1658,26 @@ export function createPrepActionsPage(
     const layout = computeLayout(now);
     const pageIndex = session.getPageIndex();
     const target = hitTestPrep(layout, pageIndex, input.x, input.y);
-    if (!target) return false;
+    if (!target) {
+      if (cameraAllowed() && inMapViewport(layout, input.x, input.y)) {
+        const at = Number.isFinite(input.timestamp) ? input.timestamp : now;
+        if (
+          lastMapTap !== null &&
+          at - lastMapTap.at >= 0 &&
+          at - lastMapTap.at <= 320 &&
+          Math.hypot(input.x - lastMapTap.x, input.y - lastMapTap.y) <= 28
+        ) {
+          lastMapTap = null;
+          resetMapCamera();
+          return true;
+        }
+        lastMapTap = { x: input.x, y: input.y, at };
+        return true;
+      }
+      lastMapTap = null;
+      return false;
+    }
+    lastMapTap = null;
     if (target.type === "back") {
       emit({ type: "back", source: "tap", stateId: session.getScene(now).stateId });
       options.onBack?.("tap");
@@ -1652,6 +1787,43 @@ export function createPrepActionsPage(
   const handleStart = (input: TouchInput, now: number): boolean => {
     if (rulesOpen) return true;
     const layout = computeLayout(now);
+    const canCamera = cameraAllowed();
+    const onMap = inMapViewport(layout, input.x, input.y);
+    activePointers.set(input.pointerId, {
+      x: input.x,
+      y: input.y,
+      onMap,
+    });
+    if (
+      canCamera &&
+      activePointers.size === 1 &&
+      onMap
+    ) {
+      const camera = currentCamera(layout);
+      mapDrag = {
+        pointerId: input.pointerId,
+        startX: input.x,
+        startY: input.y,
+        startZoom: camera.zoom,
+        startPanX: camera.panX,
+        startPanY: camera.panY,
+        moved: false,
+      };
+    }
+    if (
+      canCamera &&
+      activePointers.size === 2 &&
+      [...activePointers.values()].some((pointer) => pointer.onMap)
+    ) {
+      beginMapPinch(layout);
+      return true;
+    }
+    if (activePointers.size > 1) {
+      if (press !== null && !press.cancelled) {
+        press.cancelled = true;
+      }
+      return true;
+    }
     const target = hitTestPrep(
       layout,
       session.getPageIndex(),
@@ -1671,6 +1843,42 @@ export function createPrepActionsPage(
   };
 
   const handleMove = (input: TouchInput, now: number): boolean => {
+    const existing = activePointers.get(input.pointerId);
+    if (existing !== undefined) {
+      activePointers.set(input.pointerId, {
+        x: input.x,
+        y: input.y,
+        onMap: existing.onMap,
+      });
+    }
+    if (mapPinch !== null) {
+      const layout = computeLayout(now);
+      updateMapPinch(layout);
+      return true;
+    }
+    if (mapDrag !== null && mapDrag.pointerId === input.pointerId) {
+      const dx = input.x - mapDrag.startX;
+      const dy = input.y - mapDrag.startY;
+      if (!mapDrag.moved && Math.hypot(dx, dy) < 8) return true;
+      mapDrag.moved = true;
+      suppressNextTap = true;
+      const layout = computeLayout(now);
+      applyCamera(
+        layout,
+        mapDrag.startZoom,
+        mapDrag.startPanX + dx,
+        mapDrag.startPanY + dy,
+        "pan",
+      );
+      if (press !== null && !press.cancelled) {
+        press.cancelled = true;
+      }
+      if (press?.longPressStarted) {
+        press.longPressStarted = false;
+        session.cancelSwap(now);
+      }
+      return true;
+    }
     if (!press) return true;
     const dx = input.x - press.startX;
     const dy = input.y - press.startY;
@@ -1683,7 +1891,16 @@ export function createPrepActionsPage(
     return true;
   };
 
-  const handleCancel = (now: number): boolean => {
+  const handleCancel = (input: TouchInput, now: number): boolean => {
+    activePointers.delete(input.pointerId);
+    if (mapPinch !== null) {
+      mapPinch = null;
+      suppressNextTap = true;
+    }
+    if (mapDrag !== null && mapDrag.pointerId === input.pointerId) {
+      if (mapDrag.moved) suppressNextTap = true;
+      mapDrag = null;
+    }
     if (press?.longPressStarted) {
       session.cancelSwap(now);
     }
@@ -1695,6 +1912,31 @@ export function createPrepActionsPage(
     if (rulesOpen) {
       press = null;
       return true;
+    }
+    activePointers.delete(input.pointerId);
+    if (mapPinch !== null) {
+      mapPinch = null;
+      mapDrag = null;
+      suppressNextTap = true;
+      if (press?.longPressStarted) {
+        press.longPressStarted = false;
+        session.cancelSwap(now);
+      }
+      press = null;
+      return true;
+    }
+    if (mapDrag !== null && mapDrag.pointerId === input.pointerId) {
+      const moved = mapDrag.moved;
+      mapDrag = null;
+      if (moved) {
+        suppressNextTap = true;
+        if (press?.longPressStarted) {
+          press.longPressStarted = false;
+          session.cancelSwap(now);
+        }
+        press = null;
+        return true;
+      }
     }
     const active = press;
     if (!active) return true;
@@ -1762,7 +2004,7 @@ export function createPrepActionsPage(
         safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
-      const mapCamera = resolvePrepMapCamera(layout, options.mapCamera ?? null);
+      const mapCamera = currentCamera(layout);
       const drawerProgress = drawerProgressAt(now);
       drawPrep(
         frame.context,
@@ -1788,7 +2030,7 @@ export function createPrepActionsPage(
         return handleMove(input, now);
       }
       if (input.type === "cancel") {
-        return handleCancel(now);
+        return handleCancel(input, now);
       }
       if (input.type === "end") {
         return handleEnd(input, now);
@@ -1843,6 +2085,10 @@ export function createPrepActionsPage(
     setPageIndex(index: number) {
       session.setPageIndex(index);
     },
+    getMapCamera() {
+      return currentCamera(computeLayout());
+    },
+    resetMapCamera,
     openRules,
     closeRules,
     getState() {
@@ -1896,7 +2142,7 @@ export function createPrepActionsPage(
         safeArea,
         layout,
         scene,
-        mapCamera: resolvePrepMapCamera(layout, options.mapCamera ?? null),
+        mapCamera: currentCamera(layout),
         drawerProgress: drawerProgressAt(now),
       });
     },

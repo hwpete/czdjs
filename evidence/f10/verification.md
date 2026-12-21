@@ -1,0 +1,56 @@
+# F-10 教程暂停 / 备战地图移动 / 城墙血条贴边 / 出兵预览优化 — 验证记录
+
+- 日期：2026-12-21
+- 执行人：小程序开发工程师
+- 需求：JYKJ-100（F-10，父任务 JYKJ-44 / CZDJS-0008）
+- 范围：仅 AI 本地、仅抖音；不改玩法数值/规则/存档 schema；仅 UI/交互层调整。
+
+## 变更摘要
+
+1. **教程页暂停（强制 + 重看）**
+   - `src/core/tutorial/index.ts`：新增 `TUTORIAL_REPLAY_PAUSE_LABEL = "暂停"`；核心 `pause()` 在重看模式同样生效并保留当前步骤与 `completedSteps`。
+   - `src/view/pages/tutorial.ts`：重看模式顶栏在「跳过」左侧增加「暂停」按钮（88×88 热区，不压胶囊/标题）；新增 `pauseButtonRect/pauseHitRect/pauseLabel` 布局字段、`pause` 命中类型与 `requestPause()`；热区/资源/胶囊避让按双按钮右侧块整体计算。强制模式保持原「暂停教学」单按钮。
+   - `src/game/runtime.ts`：`onPaused` 按模式返回主界面：强制模式进入 SCR-01c 暂停态（人机/普通对局锁定，继续教学回原进度）；重看模式返回正常主界面（不锁定普通对局）。
+
+2. **备战时移动地图**
+   - `src/view/pages/prep.ts`：默认相机改为全景 fit（`zoom=1, panX=0, panY=0`）；缩放范围 100%–300%；新增 `clampPrepMapPan` 边界限制（fit 时禁止平移/不露空白，放大后限制在地图覆盖视口内）；`resolvePrepMapCamera` 保留上一轮传入相机（不破坏 B-19 继承）。
+   - `src/view/pages/prep-actions.ts`：地图区域支持单指拖动平移、双指捏合缩放（围绕双指中点锚定）、空白地图双击/`resetMapCamera()` 复位全景；拖动/缩放不触发字牌/按钮/翻页点击，不暂停 15s 倒计时；锁定（`lockState !== none`）时冻结相机并保留视角；兵营翻页/规则弹层不重置相机；新增 `onCameraChange` 回调，运行时同步 `lastBattleCamera` 供后续战斗/回合继承。
+   - `src/view/pages/index.ts`：导出相机常量与辅助函数/类型。
+
+3. **城墙血条贴对战窗上下沿**
+   - `src/view/pages/prep.ts`：`enemyWallBandRect` 改为 `y = stageRect.y`，`allyWallBandRect` 改为贴 `stageRect` 下沿（`y + height = stageRect.y + stageRect.height`），位于上下城墙行范围内且不遮挡屯田行/操作区；宽度仍对齐战场内侧 8px。
+
+4. **待入场士兵不再画进战斗窗口**
+   - `src/view/pages/prep-actions.ts`：`buildTokens` 仅输出有实际 `cell` 的单位；`pending_entry/awaiting_spawn` 待入场单位不再放入战场窗口，改由己墙带「待入场 N」与资源变化体现；入场/占粮/回滚/回放逻辑未改。
+   - `src/view/pages/prep.ts`：默认示例场景移除战场内的己方待入场示例 token，仅保留示例敌单位。
+
+## 自动化测试
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过，无类型错误 |
+| `node --test tests/prep.test.mjs tests/prep-actions.test.mjs tests/tutorial.test.mjs tests/flow-e2e.test.mjs tests/battle.test.mjs` | 0 | 64 / 64 通过 |
+| `npm.cmd test` | 0 | 498 / 498 通过（0 失败） |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,660,063 bytes, sha256 `df4e09d1ed78dc2dabee60087d57a36d8b39ef51c9eb5ac2408c741df3749675`） |
+| `npm.cmd run package:check` | 0 | PASS（72 files, 2,660,063 bytes，同 sha256） |
+| `node scripts/render-f10-evidence.mjs` | 0 | 11 / 11 检查通过，生成 SVG 与 `render-summary.json` |
+
+新增/更新测试覆盖：
+- `tests/tutorial.test.mjs`：重看模式暂停按钮渲染/88 热区/不重叠/命中、步骤与进度保留、暂停事件 `mode=replay`、强制模式保持单暂停按钮、核心重看暂停。
+- `tests/prep.test.mjs`：默认全景 fit、传入相机继承/缩放钳制、`clampPrepMapPan` 边界；敌墙贴stage上沿、己墙贴stage下沿、不压屯田行；3 种字体/安全区组合不溢出。
+- `tests/prep-actions.test.mjs`：待入场单位不再绘制于战场窗口；默认 fit、拖动不误触、双指缩放、单指平移夹紧边界、翻页保留相机、双点复位、锁定冻结相机。
+- `tests/flow-e2e.test.mjs`：首轮备战默认全景 fit；后续回合继承上一轮结束相机（B-19 流程不回归）。
+
+## 渲染证据
+
+- `evidence/f10/render-summary.json`
+- `evidence/f10/SCR-11-replay-pause.svg`
+- `evidence/f10/SCR-05-prep-fit.svg`
+- `evidence/f10/SCR-05-prep-camera-zoomed.svg`
+
+## 未验证项与剩余风险
+
+- **未验证**：抖音开发者工具与真机（小米 400×890 / iPhone）触摸手感、双指缩放与单指拖动在宿主中的实际事件频率、真机安全区/胶囊/圆角观感、低端机帧率；本次为本地 Node 测试 + 记录型 Canvas/SVG 证据，无真机/IDE 环境。
+- **未验证**：教程重看暂停后从主页重新进入重看的真实交互（当前重看暂停返回正常主页，通过主页教程入口重新进入重看）；真机音频/振动反馈未采集。
+- **未实现**：未生成 PNG 位图截图（仅本地 SVG 渲染证据）；未改设计目录文档。
+- 相机继承自上一轮战斗的值可能超出备战窗口边界（保留 B-19 既有继承语义），首次拖动/缩放/双击复位后会按备战边界钳制。
