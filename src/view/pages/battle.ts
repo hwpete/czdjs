@@ -51,6 +51,7 @@ import {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
 import {
+  computeTokenHpBarAbove,
   drawText,
   estimateTextWidth,
   fillCircle,
@@ -1038,7 +1039,6 @@ function drawToken(
   panX: number,
   panY: number,
   selected: boolean,
-  showHpBar: boolean,
 ): void {
   if (tokenView.cell === null || tokenView.dead || tokenView.hp <= 0) return;
   const fromPoint = cellCenterBase(layout, tokenView.cell);
@@ -1104,20 +1104,27 @@ function drawToken(
     baseline: "middle",
   });
 
-  if (showHpBar || isGeneral) {
-    const barWidth = Math.max(18, visualSize + 8);
-    const barHeight = Math.max(3, 4 * zoom);
-    drawHpBar(
-      context,
-      theme,
-      center.x,
-      center.y + radius + 3 * zoom,
-      barWidth,
-      barHeight,
-      tokenView.hpRatio,
-      tokenView.side,
-    );
-  }
+  const topExtent = radius + (isGeneral ? 2 * zoom : 0);
+  const barWidth = Math.max(18, visualSize + 8);
+  const barHeight = Math.max(3, 4 * zoom);
+  const bar = computeTokenHpBarAbove(
+    center.x,
+    center.y,
+    topExtent,
+    barWidth,
+    barHeight,
+    3 * zoom,
+  );
+  drawHpBar(
+    context,
+    theme,
+    center.x,
+    bar.y,
+    bar.width,
+    bar.height,
+    tokenView.hpRatio,
+    tokenView.side,
+  );
   const injurySize = view.injurySizePx * layout.stageScale * zoom;
   drawInjuryPoint(
     context,
@@ -1599,7 +1606,6 @@ export function drawBattle(
         panX,
         panY,
         false,
-        false,
       );
     }
     for (const tokenView of drawable) {
@@ -1613,7 +1619,6 @@ export function drawBattle(
         zoom,
         panX,
         panY,
-        true,
         true,
       );
     }

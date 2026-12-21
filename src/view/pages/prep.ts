@@ -10,6 +10,7 @@ import type { PlatformCanvas2DContext, PlatformSystemInfo } from "../../platform
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
+  computeTokenHpBarAbove,
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -1282,31 +1283,37 @@ function drawPrepBattlefield(
       baseline: "middle",
       family: "serif",
     });
-    if (isGeneral) {
-      const barWidth = 28 * cameraScale;
-      const barHeight = 5 * cameraScale;
-      const barX = center.x - barWidth / 2;
-      const barY = center.y + radius + 3 * cameraScale;
-      context.save();
-      context.fillStyle = token(theme, "bg/raised");
-      context.fillRect(barX, barY, barWidth, barHeight);
-      const ratio = clamp(marker.hpRatio ?? 1, 0, 1);
-      if (ratio > 0) {
-        context.fillStyle = token(theme, "sem/success");
-        context.fillRect(barX, barY, barWidth * ratio, barHeight);
-      }
-      context.restore();
-      strokeRoundedRect(
-        context,
-        barX,
-        barY,
-        barWidth,
-        barHeight,
-        0,
-        token(theme, "text/primary"),
-        1,
-      );
+    // Every token (general or soldier) shows its HP bar above the figure.
+    const barWidth = 28 * cameraScale;
+    const barHeight = 5 * cameraScale;
+    const topExtent = radius + (isGeneral ? 2 : 0);
+    const bar = computeTokenHpBarAbove(
+      center.x,
+      center.y,
+      topExtent,
+      barWidth,
+      barHeight,
+      3 * cameraScale,
+    );
+    context.save();
+    context.fillStyle = token(theme, "bg/raised");
+    context.fillRect(bar.x, bar.y, bar.width, bar.height);
+    const ratio = clamp(marker.hpRatio ?? 1, 0, 1);
+    if (ratio > 0) {
+      context.fillStyle = token(theme, "sem/success");
+      context.fillRect(bar.x, bar.y, bar.width * ratio, bar.height);
     }
+    context.restore();
+    strokeRoundedRect(
+      context,
+      bar.x,
+      bar.y,
+      bar.width,
+      bar.height,
+      0,
+      token(theme, "text/primary"),
+      1,
+    );
   }
   if (canClip) {
     context.restore();

@@ -35,6 +35,7 @@ import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton } from "../ui/button.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
+  computeTokenHpBarAbove,
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -820,28 +821,35 @@ function drawToken(
     align: "center",
     baseline: "middle",
   });
-  if (isGeneral) {
-    const barWidth = 28 * scale;
-    const barHeight = Math.max(3, 5 * scale);
-    const barX = point.x - barWidth / 2;
-    const barY = point.y + radius + 3 * scale;
-    context.save();
-    context.fillStyle = token(theme, "bg/raised");
-    context.fillRect(barX, barY, barWidth, barHeight);
-    context.fillStyle = token(theme, "sem/success");
-    context.fillRect(barX, barY, barWidth * tokenView.hpRatio, barHeight);
-    context.restore();
-    strokeRoundedRect(
-      context,
-      barX,
-      barY,
-      barWidth,
-      barHeight,
-      0,
-      token(theme, "text/primary"),
-      1,
-    );
-  }
+  // Every token (general or soldier) shows its HP bar above the figure.
+  const barWidth = 28 * scale;
+  const barHeight = Math.max(3, 5 * scale);
+  const topExtent = radius + (isGeneral ? 2 : 0);
+  const bar = computeTokenHpBarAbove(
+    point.x,
+    point.y,
+    topExtent,
+    barWidth,
+    barHeight,
+    3 * scale,
+  );
+  const ratio = Math.max(0, Math.min(1, tokenView.hpRatio));
+  context.save();
+  context.fillStyle = token(theme, "bg/raised");
+  context.fillRect(bar.x, bar.y, bar.width, bar.height);
+  context.fillStyle = token(theme, "sem/success");
+  context.fillRect(bar.x, bar.y, bar.width * ratio, bar.height);
+  context.restore();
+  strokeRoundedRect(
+    context,
+    bar.x,
+    bar.y,
+    bar.width,
+    bar.height,
+    0,
+    token(theme, "text/primary"),
+    1,
+  );
 }
 
 function drawFarmRow(

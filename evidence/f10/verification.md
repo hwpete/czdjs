@@ -54,3 +54,16 @@
 - **未验证**：教程重看暂停后从主页重新进入重看的真实交互（当前重看暂停返回正常主页，通过主页教程入口重新进入重看）；真机音频/振动反馈未采集。
 - **未实现**：未生成 PNG 位图截图（仅本地 SVG 渲染证据）；未改设计目录文档。
 - 相机继承自上一轮战斗的值可能超出备战窗口边界（保留 B-19 既有继承语义），首次拖动/缩放/双击复位后会按备战边界钳制。
+
+## 追加（2026-12-21）：所有士兵血条统一显示在人物上方
+
+- 需求（HuangWei 评论）：所有士兵都需要显示血条，血条统一显示在人物上方。
+- 变更：
+  - `src/view/ui/draw.ts` / `src/view/ui/index.ts`：新增 `computeTokenHpBarAbove`，统一按「角色顶部外沿上方 + 固定间距」计算血条矩形。
+  - `src/view/pages/battle.ts`：所有在场单位（普通士兵与武将）均绘制血条，位置由人物下方改为人物上方；移除仅武将/选中才显示的条件。
+  - `src/view/pages/tutorial.ts`、`src/view/pages/prep.ts`：教学与备战 token 血条同步改为所有单位显示、统一位于人物上方。
+- 测试：
+  - `tests/battle.test.mjs`：战斗渲染断言所有在场单位均输出血条填充；
+  - `tests/tutorial.test.mjs`：仅含普通士兵 token 的教学步骤断言每个 token 血条位于人物上方；
+  - `tests/prep.test.mjs`：普通单位/敌我 token 均输出位于人物上方的血条（含半血比例宽度）。
+- 复跑结果：`typecheck` 通过；`node --test tests/battle.test.mjs tests/tutorial.test.mjs tests/prep.test.mjs` 46/46 通过；全量 `npm.cmd test` 500/500 通过；`build:douyin` 与 `package:check` PASS（72 files, 2,660,341 bytes, sha256 `3a00ee373ddbc910df2017264ace8ee61e3176939c14ad58c20b9999c90540d3`）；`node scripts/render-f10-evidence.mjs` 11/11 通过。

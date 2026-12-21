@@ -64,6 +64,29 @@ export function fillCircle(
   context.restore();
 }
 
+export interface TokenHpBarRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export function computeTokenHpBarAbove(
+  centerX: number,
+  centerY: number,
+  tokenTopExtent: number,
+  barWidth: number,
+  barHeight: number,
+  gap: number,
+): TokenHpBarRect {
+  return Object.freeze({
+    x: centerX - barWidth / 2,
+    y: centerY - tokenTopExtent - gap - barHeight,
+    width: barWidth,
+    height: barHeight,
+  });
+}
+
 export function fillRoundedRect(
   context: PlatformCanvas2DContext,
   x: number,

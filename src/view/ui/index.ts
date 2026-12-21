@@ -30,6 +30,7 @@ export type {
 } from "./tokens.ts";
 
 export {
+  computeTokenHpBarAbove,
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -40,7 +41,7 @@ export {
   strokeRoundedRect,
   wrapTextLines,
 } from "./draw.ts";
-export type { TextDrawOptions } from "./draw.ts";
+export type { TextDrawOptions, TokenHpBarRect } from "./draw.ts";
 
 export { computeNineSlice, drawNineSlice } from "./nine-slice.ts";
 export type {

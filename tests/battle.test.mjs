@@ -59,7 +59,7 @@ import {
   hitTestBattle,
   openBattlePage,
 } from "../src/view/pages/battle.ts";
-import { createTheme } from "../src/view/ui/tokens.ts";
+import { createTheme, token } from "../src/view/ui/tokens.ts";
 import { createApp } from "../src/app/index.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import {
@@ -850,6 +850,23 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
   const rendered = renderBattleFrame(theme, layout, view, {
     elapsedMs: 100,
   });
+  const drawableTokens = view.tokens.filter(
+    (entry) =>
+      entry.cell !== null &&
+      !entry.dead &&
+      entry.hp > 0 &&
+      entry.status === "on_field",
+  );
+  const hpBarFills = rendered.ops.filter(
+    (entry) =>
+      entry.op === "fillRect" &&
+      (entry.fillStyle === token(theme, "ally/blue") ||
+        entry.fillStyle === token(theme, "enemy/red")),
+  );
+  assert.ok(
+    hpBarFills.length >= drawableTokens.length * 2,
+    "every on-field soldier and general renders an HP bar above the token",
+  );
   for (const expected of [
     "‹",
     "置",

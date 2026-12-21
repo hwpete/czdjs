@@ -552,6 +552,36 @@ test("F-10 wall bands hug stage top/bottom across font and safe-area combos", ()
   }
 });
 
+test("F-10 prep tokens (soldiers included) render HP bars above the figure", () => {
+  const theme = createTheme();
+  const page = makePage({
+    tokens: [
+      { col: 9, row: 8, glyph: "刀", side: "enemy", kind: "unit", hpRatio: 0.5 },
+      { col: 10, row: 22, glyph: "枪", side: "ally", kind: "unit", hpRatio: 0.8 },
+    ],
+  });
+  const layout = page.getState().layout;
+  const rendered = renderPage(page);
+  for (const marker of [
+    { col: 9, row: 8, ratio: 0.5 },
+    { col: 10, row: 22, ratio: 0.8 },
+  ]) {
+    const center = tokenCanvasCenter(layout, marker.col, marker.row);
+    const barWidth = 28 * layout.stageScale;
+    const expectedX = center.x - barWidth / 2;
+    const bar = rendered.ops.find(
+      (op) =>
+        op.op === "fillRect" &&
+        op.fillStyle === token(theme, "sem/success") &&
+        Math.abs(op.x - expectedX) < 1e-6 &&
+        Math.abs(op.y - (center.y - (9 + 3 + 5) * layout.stageScale)) < 1e-6 &&
+        Math.abs(op.width - barWidth * marker.ratio) < 1e-6,
+    );
+    assert.ok(bar, `prep token at ${marker.col},${marker.row} renders HP bar above`);
+    assert.ok(bar.y + bar.height < center.y, "HP bar is above the token center");
+  }
+});
+
 test("farm row four states, yield pill changes and has no '屯田 n/4' label", () => {
   const scene = createDefaultPrepScene();
   assert.equal(computeFarmYieldCount(scene.farmSlots), 1);

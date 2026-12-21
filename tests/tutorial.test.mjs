@@ -34,7 +34,8 @@ import {
   hitTestTutorial,
   openTutorialPage,
 } from "../src/view/pages/tutorial.ts";
-import { createTheme } from "../src/view/ui/tokens.ts";
+import { createTheme, token } from "../src/view/ui/tokens.ts";
+import { hexCellCenterInStage } from "../src/view/pages/prep.ts";
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -1088,6 +1089,46 @@ test("F-10 tutorial replay pause: visible pause button, 88 hit, progress kept, f
   assert.equal(pausedResult.action, "pause");
   assert.equal(coreReplay.getState().step, before.step);
   assert.deepEqual(coreReplay.getState().completedSteps, before.completedSteps);
+});
+
+test("F-10 all tutorial tokens render HP bars above the figure", () => {
+  const theme = createTheme();
+  const page = createTutorialPage({ tables, mode: "forced", theme });
+  const controller = page.getController();
+  const highlightedCard = controller.getState().barracks.find((card) => card.highlighted);
+  assert.ok(highlightedCard);
+  controller.clickCard(highlightedCard.slotIndex);
+  let guard = 0;
+  while (page.getState().step === 1 && guard < 60) {
+    page.update(100, guard * 100);
+    guard += 1;
+  }
+  const state = page.getState();
+  assert.equal(state.step, 2);
+  assert.ok(state.tokens.length > 0);
+  assert.ok(state.tokens.every((entry) => entry.kind !== "general"));
+  const rendered = renderPage(page, theme);
+  const layout = computeTutorialLayout(theme, state, {
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    logicalHeight: state.safeArea.logicalHeight,
+  });
+  const barFills = rendered.ops.filter(
+    (op) => op.op === "fillRect" && op.fillStyle === token(theme, "sem/success"),
+  );
+  assert.ok(barFills.length >= state.tokens.length, "every soldier token draws an HP bar");
+  for (const entry of state.tokens) {
+    const local = hexCellCenterInStage(entry.col, entry.row);
+    const tokenX = layout.stageRect.x + local.x * layout.stageScale;
+    const tokenY = layout.stageRect.y + local.y * layout.stageScale;
+    const barWidth = 28 * layout.stageScale;
+    const bar = barFills.find(
+      (op) =>
+        Math.abs(op.args[0] - (tokenX - barWidth / 2)) < 1e-6 &&
+        op.args[1] + op.args[3] < tokenY,
+    );
+    assert.ok(bar, `token ${entry.id} HP bar sits above the token`);
+  }
 });
 
 test("openTutorialPage replaces the AppShell page and exposes controller state", () => {
