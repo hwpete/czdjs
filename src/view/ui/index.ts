@@ -30,6 +30,7 @@ export type {
 } from "./tokens.ts";
 
 export {
+  GENERAL_HP_BAR_SCALE,
   computeTokenHpBarAbove,
   drawDashedRect,
   drawText,

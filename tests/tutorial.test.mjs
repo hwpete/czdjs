@@ -1131,6 +1131,44 @@ test("F-10 all tutorial tokens render HP bars above the figure", () => {
   }
 });
 
+test("F-10 tutorial general HP bar is enlarged compared with soldier bars", () => {
+  const theme = createTheme();
+  const page = createTutorialPage({ tables, mode: "forced", theme });
+  const tut = page.getController();
+  playStep1(tut);
+  playStep2(tut);
+  playStep3(tut);
+  playStep4Deploy(tut);
+  advanceToStep5(tut);
+  const state = page.getState();
+  const general = state.tokens.find((entry) => entry.kind === "general");
+  const soldier = state.tokens.find((entry) => entry.kind !== "general");
+  assert.ok(general && soldier);
+  const rendered = renderPage(page, theme);
+  const layout = computeTutorialLayout(theme, state, {
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    logicalHeight: state.safeArea.logicalHeight,
+  });
+  const scale = layout.stageScale;
+  const soldierBarHeight = Math.max(3, 5 * scale);
+  const generalBarHeight = soldierBarHeight * 1.5;
+  assert.ok(generalBarHeight > soldierBarHeight);
+  const barFills = rendered.ops.filter(
+    (op) => op.op === "fillRect" && op.fillStyle === token(theme, "sem/success"),
+  );
+  const local = hexCellCenterInStage(general.col, general.row);
+  const tokenX = layout.stageRect.x + local.x * scale;
+  const tokenY = layout.stageRect.y + local.y * scale;
+  const generalBar = barFills.find(
+    (op) =>
+      Math.abs(op.args[0] - (tokenX - (28 * scale * 1.5) / 2)) < 1e-6 &&
+      Math.abs(op.args[3] - generalBarHeight) < 1e-6 &&
+      op.args[1] + op.args[3] < tokenY,
+  );
+  assert.ok(generalBar, "general HP bar is larger and sits above the general token");
+});
+
 test("openTutorialPage replaces the AppShell page and exposes controller state", () => {
   const platform = createLocalPlatform();
   const rootPage = { id: "root", render() {} };

@@ -67,3 +67,10 @@
   - `tests/tutorial.test.mjs`：仅含普通士兵 token 的教学步骤断言每个 token 血条位于人物上方；
   - `tests/prep.test.mjs`：普通单位/敌我 token 均输出位于人物上方的血条（含半血比例宽度）。
 - 复跑结果：`typecheck` 通过；`node --test tests/battle.test.mjs tests/tutorial.test.mjs tests/prep.test.mjs` 46/46 通过；全量 `npm.cmd test` 500/500 通过；`build:douyin` 与 `package:check` PASS（72 files, 2,660,341 bytes, sha256 `3a00ee373ddbc910df2017264ace8ee61e3176939c14ad58c20b9999c90540d3`）；`node scripts/render-f10-evidence.mjs` 11/11 通过。
+
+## 追加（2026-12-21）：武将血条适当放大
+
+- 需求（HuangWei 评论）：武将的血条需要适当放大。
+- 变更：`src/view/ui/draw.ts` 新增 `GENERAL_HP_BAR_SCALE = 1.5`；`src/view/pages/battle.ts`、`tutorial.ts`、`prep.ts` 对 `kind === "general"` 的 token 血条宽高统一乘以 1.5（普通士兵保持原尺寸），仍统一显示在人物上方。
+- 测试：`tests/tutorial.test.mjs` 断言武将血条高度为士兵 1.5 倍且位于人物上方；`tests/prep.test.mjs` 断言武将/士兵血条宽度、高度、位置与比例填充。
+- 复跑结果：`typecheck` 通过；`node --test tests/prep.test.mjs tests/tutorial.test.mjs tests/battle.test.mjs` 47/47 通过；全量 `npm.cmd test` 501/501 通过；`build:douyin` 与 `package:check` PASS（72 files, 2,660,568 bytes, sha256 `e7f8dcf7ea415cf8fb675e565b14e6ca2402482fe2d341f4454140a2ae37553d`）；`node scripts/render-f10-evidence.mjs` 11/11 通过。

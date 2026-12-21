@@ -10,6 +10,7 @@ import type { PlatformCanvas2DContext, PlatformSystemInfo } from "../../platform
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
+  GENERAL_HP_BAR_SCALE,
   computeTokenHpBarAbove,
   drawDashedRect,
   drawText,
@@ -1284,8 +1285,9 @@ function drawPrepBattlefield(
       family: "serif",
     });
     // Every token (general or soldier) shows its HP bar above the figure.
-    const barWidth = 28 * cameraScale;
-    const barHeight = 5 * cameraScale;
+    const barScale = isGeneral ? GENERAL_HP_BAR_SCALE : 1;
+    const barWidth = 28 * cameraScale * barScale;
+    const barHeight = 5 * cameraScale * barScale;
     const topExtent = radius + (isGeneral ? 2 : 0);
     const bar = computeTokenHpBarAbove(
       center.x,

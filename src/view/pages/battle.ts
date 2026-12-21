@@ -51,6 +51,7 @@ import {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
 import {
+  GENERAL_HP_BAR_SCALE,
   computeTokenHpBarAbove,
   drawText,
   estimateTextWidth,
@@ -1105,8 +1106,9 @@ function drawToken(
   });
 
   const topExtent = radius + (isGeneral ? 2 * zoom : 0);
-  const barWidth = Math.max(18, visualSize + 8);
-  const barHeight = Math.max(3, 4 * zoom);
+  const barScale = isGeneral ? GENERAL_HP_BAR_SCALE : 1;
+  const barWidth = Math.max(18, visualSize + 8) * barScale;
+  const barHeight = Math.max(3, 4 * zoom) * barScale;
   const bar = computeTokenHpBarAbove(
     center.x,
     center.y,

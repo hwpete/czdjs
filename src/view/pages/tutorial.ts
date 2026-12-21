@@ -35,6 +35,7 @@ import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton } from "../ui/button.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
+  GENERAL_HP_BAR_SCALE,
   computeTokenHpBarAbove,
   drawDashedRect,
   drawText,
@@ -822,8 +823,9 @@ function drawToken(
     baseline: "middle",
   });
   // Every token (general or soldier) shows its HP bar above the figure.
-  const barWidth = 28 * scale;
-  const barHeight = Math.max(3, 5 * scale);
+  const barScale = isGeneral ? GENERAL_HP_BAR_SCALE : 1;
+  const barWidth = 28 * scale * barScale;
+  const barHeight = Math.max(3, 5 * scale) * barScale;
   const topExtent = radius + (isGeneral ? 2 : 0);
   const bar = computeTokenHpBarAbove(
     point.x,

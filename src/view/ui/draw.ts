@@ -71,6 +71,8 @@ export interface TokenHpBarRect {
   readonly height: number;
 }
 
+export const GENERAL_HP_BAR_SCALE = 1.5 as const;
+
 export function computeTokenHpBarAbove(
   centerX: number,
   centerY: number,

@@ -552,30 +552,41 @@ test("F-10 wall bands hug stage top/bottom across font and safe-area combos", ()
   }
 });
 
-test("F-10 prep tokens (soldiers included) render HP bars above the figure", () => {
+test("F-10 prep tokens show HP bars above the figure and general bars are enlarged", () => {
   const theme = createTheme();
   const page = makePage({
     tokens: [
       { col: 9, row: 8, glyph: "刀", side: "enemy", kind: "unit", hpRatio: 0.5 },
       { col: 10, row: 22, glyph: "枪", side: "ally", kind: "unit", hpRatio: 0.8 },
+      { col: 11, row: 24, glyph: "关", side: "ally", kind: "general", hpRatio: 0.75 },
     ],
   });
   const layout = page.getState().layout;
   const rendered = renderPage(page);
+  const scale = layout.stageScale;
+  const generalBarHeight = 5 * scale * 1.5;
+  const soldierBarHeight = 5 * scale;
+  assert.ok(generalBarHeight > soldierBarHeight);
   for (const marker of [
-    { col: 9, row: 8, ratio: 0.5 },
-    { col: 10, row: 22, ratio: 0.8 },
+    { col: 9, row: 8, ratio: 0.5, kind: "unit" },
+    { col: 10, row: 22, ratio: 0.8, kind: "unit" },
+    { col: 11, row: 24, ratio: 0.75, kind: "general" },
   ]) {
     const center = tokenCanvasCenter(layout, marker.col, marker.row);
-    const barWidth = 28 * layout.stageScale;
+    const isGeneral = marker.kind === "general";
+    const barWidth = 28 * scale * (isGeneral ? 1.5 : 1);
+    const barHeight = 5 * scale * (isGeneral ? 1.5 : 1);
+    const topExtent = 9 * scale + (isGeneral ? 2 : 0);
     const expectedX = center.x - barWidth / 2;
+    const expectedY = center.y - topExtent - 3 * scale - barHeight;
     const bar = rendered.ops.find(
       (op) =>
         op.op === "fillRect" &&
         op.fillStyle === token(theme, "sem/success") &&
         Math.abs(op.x - expectedX) < 1e-6 &&
-        Math.abs(op.y - (center.y - (9 + 3 + 5) * layout.stageScale)) < 1e-6 &&
-        Math.abs(op.width - barWidth * marker.ratio) < 1e-6,
+        Math.abs(op.y - expectedY) < 1e-6 &&
+        Math.abs(op.width - barWidth * marker.ratio) < 1e-6 &&
+        Math.abs(op.height - barHeight) < 1e-6,
     );
     assert.ok(bar, `prep token at ${marker.col},${marker.row} renders HP bar above`);
     assert.ok(bar.y + bar.height < center.y, "HP bar is above the token center");
