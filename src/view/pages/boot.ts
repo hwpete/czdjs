@@ -392,7 +392,6 @@ export function drawBoot(
   layout: BootLayout,
 ): void {
   context.save();
-  context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();

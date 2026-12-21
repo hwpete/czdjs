@@ -891,7 +891,6 @@ export function createTechReadonlyPage(
           phaseLabel: "备战",
         });
       context.save();
-      context.globalAlpha = 1;
       context.fillStyle = token(theme, "bg/base");
       context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();

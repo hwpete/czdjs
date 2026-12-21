@@ -2644,7 +2644,6 @@ export function createTechChoicePage(
       const scene = baseScene();
       const context = frame.context;
       context.save();
-      context.globalAlpha = 1;
       context.fillStyle = token(theme, "bg/base");
       context.fillRect(0, 0, LOGICAL_WIDTH, frame.logicalHeight);
       context.restore();

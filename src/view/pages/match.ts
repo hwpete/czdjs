@@ -94,6 +94,7 @@ import { openConfirmScene } from "./confirm.ts";
 import type { ConfirmCancelReason, ConfirmResolveEvent } from "./confirm.ts";
 import {
   MATCH_INTRO_REDUCED_DURATION_MS,
+  MATCH_INTRO_REVEAL_MS,
   computeMatchIntroCamera,
   computeMatchIntroLayout,
   drawMatchIntro,
@@ -182,6 +183,7 @@ export interface MatchViewModel {
   readonly autoEnterSeconds: number;
   readonly autoEnterProgress?: number;
   readonly matchIntroProgress?: number;
+  readonly introRevealProgress?: number;
   readonly now?: number;
   readonly matchElapsedMs?: number;
 }
@@ -1191,44 +1193,11 @@ function drawCountdownBadge(
   });
 }
 
-export function drawMatch(
+function drawMatchTopBar(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: MatchLayout,
-  model: MatchViewModel,
 ): void {
-  context.save();
-  context.fillStyle = token(theme, "bg/base");
-  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
-  context.restore();
-
-  if (model.phase === "success") {
-    const playerMembers = normalizeLineupMembers(model.playerGenerals);
-    const aiMembers = model.aiGenerals
-      ? normalizeLineupMembers(model.aiGenerals)
-      : [];
-    const introLayout = computeMatchIntroLayout({
-      topStart: layout.safeTop,
-      bottomSafe: layout.safeBottom,
-      logicalHeight: layout.logicalHeight,
-    });
-    const reducedMotion = theme.preferences.reducedMotion;
-    const progress = reducedMotion
-      ? 1
-      : Math.max(0, Math.min(1, model.matchIntroProgress ?? 0));
-    const camera = computeMatchIntroCamera(introLayout, progress, reducedMotion);
-    drawMatchIntro(
-      context,
-      theme,
-      introLayout,
-      camera,
-      { player: playerMembers, ai: aiMembers },
-      progress,
-      reducedMotion,
-    );
-    return;
-  }
-
   // Top bar: back / title / capsule reserve; R16 removes the settings icon.
   drawButton(context, theme, {
     id: "match-back",
@@ -1254,39 +1223,106 @@ export function drawMatch(
   context.fillStyle = token(theme, "line/list");
   context.fillRect(0, layout.topbarDividerY, LOGICAL_WIDTH, 1);
   context.restore();
+}
 
+function drawMatchingSquadsAndAction(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: MatchLayout,
+  model: MatchViewModel,
+): void {
   const playerMembers = normalizeLineupMembers(model.playerGenerals);
-  const aiMembers = model.aiGenerals
-    ? normalizeLineupMembers(model.aiGenerals)
-    : null;
+  drawSquad(context, theme, layout.opponent, {
+    heading: MATCH_OPPONENT_HEADING,
+    stat: MATCH_OPPONENT_PENDING_STAT,
+    statReady: false,
+    isOpponent: true,
+    pending: true,
+    members: [],
+  });
+  drawMatchingMiddle(context, theme, layout, model);
+  drawSquad(context, theme, layout.player, {
+    heading: MATCH_PLAYER_HEADING,
+    stat: MATCH_PLAYER_MATCHING_STAT,
+    statReady: false,
+    isOpponent: false,
+    pending: false,
+    members: playerMembers,
+  });
+  drawButton(context, theme, {
+    id: "match-cancel",
+    rect: layout.actionRect,
+    label: MATCH_CANCEL_LABEL,
+    variant: "secondary",
+  });
+}
 
-  if (model.phase === "matching") {
-    drawSquad(context, theme, layout.opponent, {
-      heading: MATCH_OPPONENT_HEADING,
-      stat: MATCH_OPPONENT_PENDING_STAT,
-      statReady: false,
-      isOpponent: true,
-      pending: true,
-      members: [],
+function drawMatchingContent(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: MatchLayout,
+  model: MatchViewModel,
+): void {
+  drawMatchTopBar(context, theme, layout);
+  drawMatchingSquadsAndAction(context, theme, layout, model);
+}
+
+export function drawMatch(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: MatchLayout,
+  model: MatchViewModel,
+): void {
+  context.save();
+  context.fillStyle = token(theme, "bg/base");
+  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
+  context.restore();
+
+  if (model.phase === "success") {
+    const playerMembers = normalizeLineupMembers(model.playerGenerals);
+    const aiMembers = model.aiGenerals
+      ? normalizeLineupMembers(model.aiGenerals)
+      : [];
+    const introLayout = computeMatchIntroLayout({
+      topStart: layout.safeTop,
+      bottomSafe: layout.safeBottom,
+      logicalHeight: layout.logicalHeight,
     });
-    drawMatchingMiddle(context, theme, layout, model);
-    drawSquad(context, theme, layout.player, {
-      heading: MATCH_PLAYER_HEADING,
-      stat: MATCH_PLAYER_MATCHING_STAT,
-      statReady: false,
-      isOpponent: false,
-      pending: false,
-      members: playerMembers,
-    });
-    drawButton(context, theme, {
-      id: "match-cancel",
-      rect: layout.actionRect,
-      label: MATCH_CANCEL_LABEL,
-      variant: "secondary",
-    });
+    const reducedMotion = theme.preferences.reducedMotion;
+    const reveal = reducedMotion
+      ? 1
+      : Math.max(0, Math.min(1, model.introRevealProgress ?? 1));
+    if (reveal < 1) {
+      drawMatchingContent(context, theme, layout, model);
+    }
+    if (reveal <= 0) {
+      return;
+    }
+    const progress = reducedMotion
+      ? 1
+      : Math.max(0, Math.min(1, model.matchIntroProgress ?? 0));
+    const camera = computeMatchIntroCamera(introLayout, progress, reducedMotion);
+    drawMatchIntro(
+      context,
+      theme,
+      introLayout,
+      camera,
+      { player: playerMembers, ai: aiMembers },
+      progress,
+      reducedMotion,
+      reveal,
+    );
     return;
   }
 
+  drawMatchTopBar(context, theme, layout);
+
+  if (model.phase === "matching") {
+    drawMatchingSquadsAndAction(context, theme, layout, model);
+    return;
+  }
+
+  const playerMembers = normalizeLineupMembers(model.playerGenerals);
   drawSquad(context, theme, layout.opponent, {
     heading: MATCH_OPPONENT_HEADING,
     stat: MATCH_OPPONENT_PENDING_STAT,
@@ -1434,6 +1470,13 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
             Math.min(1, (lastNow - readyAt) / successDurationMs),
           )
         : 0;
+    const introRevealProgress =
+      phase === "success" && readyAt !== null && !theme.preferences.reducedMotion
+        ? Math.max(
+            0,
+            Math.min(1, (lastNow - readyAt) / MATCH_INTRO_REVEAL_MS),
+          )
+        : 1;
     const autoEnterSeconds =
       autoEnterDeadline === null
         ? 0
@@ -1453,6 +1496,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         Math.min(1, remaining / MATCH_AUTO_ENTER_MS),
       ),
       matchIntroProgress: introProgress,
+      introRevealProgress,
       now: lastNow,
       matchElapsedMs:
         startedAt === null ? 0 : Math.max(0, lastNow - startedAt),

@@ -1559,7 +1559,7 @@ function drawEntryOpeningOverlay(
   const alpha = 1 - clamped * clamped * (3 - 2 * clamped);
   if (alpha <= 0) return;
   context.save();
-  context.globalAlpha = alpha;
+  context.globalAlpha = context.globalAlpha * alpha;
   context.fillStyle = token(theme, "bg/overlay");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
@@ -1579,7 +1579,6 @@ export function drawBattle(
   const elapsedMs = extras.elapsedMs ?? 0;
 
   context.save();
-  context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();

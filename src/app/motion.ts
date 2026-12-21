@@ -97,9 +97,9 @@ export interface OverlayAnimation {
 }
 
 export interface PageTransitionFrame {
-  readonly style: "none" | "slide-in" | "slide-out" | "fade-out" | "fade-in";
+  readonly style: "none" | "slide-in" | "slide-out" | "fade";
   readonly offsetX: number;
-  readonly scrimAlpha: number;
+  readonly pageAlpha: number;
 }
 
 export interface OverlayTransitionFrame {
@@ -161,27 +161,14 @@ export function resolvePageTransitionFrame(
   width: number,
 ): PageTransitionFrame {
   if (kind === "none" || progress >= 1) {
-    return Object.freeze({ style: "none", offsetX: 0, scrimAlpha: 0 });
+    return Object.freeze({ style: "none", offsetX: 0, pageAlpha: 1 });
   }
-  if (reducedMotion) {
+  if (reducedMotion || kind === "fade") {
+    const clamped = progress <= 0 ? 0 : progress >= 1 ? 1 : progress;
     return Object.freeze({
-      style: "fade-in",
+      style: "fade",
       offsetX: 0,
-      scrimAlpha: Math.max(0, 1 - easeOutCubic(progress)),
-    });
-  }
-  if (kind === "fade") {
-    if (progress < 0.5) {
-      return Object.freeze({
-        style: "fade-out",
-        offsetX: 0,
-        scrimAlpha: easeOutCubic(progress / 0.5),
-      });
-    }
-    return Object.freeze({
-      style: "fade-in",
-      offsetX: 0,
-      scrimAlpha: 1 - easeOutCubic((progress - 0.5) / 0.5),
+      pageAlpha: clamped,
     });
   }
   const eased = easeOutCubic(progress);
@@ -189,13 +176,13 @@ export function resolvePageTransitionFrame(
     return Object.freeze({
       style: "slide-in",
       offsetX: (1 - eased) * width,
-      scrimAlpha: 0,
+      pageAlpha: 1,
     });
   }
   return Object.freeze({
     style: "slide-out",
     offsetX: eased * width,
-    scrimAlpha: 0,
+    pageAlpha: 1,
   });
 }
 

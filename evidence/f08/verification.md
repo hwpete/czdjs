@@ -114,3 +114,39 @@
 | `node ./scripts/render-f08-evidence.mjs` | 0 | `F-08 evidence: 15/15 checks passed` |
 
 修订后仍未验证项与上节一致：真机淡出淡隐观感、240ms 时长手感、1900ms 入场与 420ms 抽屉的真机节奏/帧率均需开发者工具/真机确认。
+
+## 六、闪屏修复（HuangWei 评论 `01a29765-eada-7149-be9d-2d36551a8467`）
+
+> 反馈：「备战每回合之间和匹配成功时的画面还是有很严重的闪屏感，不顺滑」
+
+根因定位：
+1. `fade` 过渡此前采用「旧页 → 整屏纸张底色 #F3E4BD 遮罩 → 新页」两段，中间会整屏闪到纸张色；每回合 `备战→锁定公开→战斗→备战` 与匹配相关跳转都会闪屏。
+2. 匹配页 `phase=success` 时从匹配中界面直接硬切到深色入场画面，无页内过渡。
+3. 匹配入场结束 → 首轮备战显式 `"none"` 硬切，且新备战页抽屉同时滑出。
+4. 部分页面绘制入口把 `globalAlpha` 重置为 1，无法整体参与透明度过渡；锁公开遮罩、战斗开场遮罩用绝对 alpha，会在交叉淡入首帧突然变暗。
+
+修复：
+- **真交叉淡入淡出（无纸张闪屏）**：`resolvePageTransitionFrame("fade")` 改为 `{ style: "fade", pageAlpha: progress }`；AppShell 在旧页之上以 `globalAlpha = progress` 绘制新页（240ms，线性交叉；`reduced_effects` 仍 60ms 纯淡入且无位移/缩放）。不再绘制整屏纸张 scrim。
+- **页面背景参与透明度**：移除 `battle/boot/lock-reveal/prep/result/tech-readonly/tech/tutorial/match-intro` 入口的 `globalAlpha = 1` 重置，使整页（含背景）随 `pageAlpha` 淡入。
+- **局部遮罩乘算当前 alpha**：`lock-reveal` 55% 遮罩、`battle` 开场亮度遮罩、`prep` 锁定遮罩改为 `context.globalAlpha * 因子`，避免交叉淡入首帧突然压暗。
+- **匹配成功页内交叉淡入**：`MatchViewModel.introRevealProgress`（`MATCH_INTRO_REVEAL_MS = 260ms`，`src/view/pages/match-intro.ts` / `match.ts`）；`drawMatch` 在 `phase=success` 时先绘制匹配中界面，再以 `layerAlpha` 叠加 `drawMatchIntro`（背景/地图/阵容/标题均按 layerAlpha × 内容 fade 绘制）；`reduced_effects` 直接显示入场。
+- **匹配入场 → 首轮备战**：`src/game/runtime.ts` 移除 `replacePage(prepPage, "none")`，改为默认 240ms 交叉淡入，避免硬切。
+- 每回合 `备战→锁定公开→战斗→备战` 现均为交叉淡入；`battle` 开场亮度遮罩与页面淡入相乘，不再出现深色突变。
+
+同步测试/证据：
+- `tests/motion.test.mjs`：更新 fade 断言为交叉淡入（旧页在下、新页 `globalAlpha = progress`、无 `#F3E4BD` 整屏 fillRect）；新增「match success crossfades from matching screen into intro」。
+- `scripts/render-f08-evidence.mjs`：fade 三帧采样改为旧页 + 新页 alpha，并断言无纸张 flash（15/15）。
+- 当前工作区已包含后续 F-09/F-10 提交；本修复基于其上，未改动其玩法逻辑。
+
+### 闪屏修复后复验（2026-12-20）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `node --test tests/motion.test.mjs tests/matchmaking.test.mjs tests/lock-reveal.test.mjs tests/battle.test.mjs tests/prep.test.mjs tests/prep-actions.test.mjs tests/flow-e2e.test.mjs` | 0 | 85/85 通过 |
+| `npm.cmd test` | 0 | tests 505 / pass 505 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,670,026 bytes, sha256 `c907ca3a0e2117f4480488156e975af117159ff543a69f27e1a541562ce8d3ff`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | `F-08 evidence: 15/15 checks passed` |
+
+未验证：真机上的交叉淡入流畅度/帧率（交叉淡入期间同帧渲染旧页+新页）、匹配页内 260ms 交叉淡入观感、战斗开场亮度遮罩与页面淡入叠加后的实际亮度曲线、420ms 抽屉与淡入叠加手感；需抖音开发者工具/真机确认。

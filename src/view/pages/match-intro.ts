@@ -18,6 +18,7 @@ import {
 import type { BattleMapCameraView } from "./battle.ts";
 
 export const MATCH_INTRO_DURATION_MS = 1200 as const;
+export const MATCH_INTRO_REVEAL_MS = 260 as const;
 export const MATCH_INTRO_REDUCED_DURATION_MS = 500 as const;
 export const MATCH_INTRO_TITLE = "对局开始";
 export const MATCH_INTRO_AI_LABEL = "对手";
@@ -182,17 +183,24 @@ export function drawMatchIntro(
   members: MatchIntroMembers,
   progress: number,
   reducedMotion: boolean,
+  layerAlpha = 1,
 ): void {
+  const layer = clamp(layerAlpha, 0, 1);
+  const baseAlpha = context.globalAlpha * layer;
   context.save();
-  context.globalAlpha = 1;
+  context.globalAlpha = baseAlpha;
   context.fillStyle = token(theme, "bg/overlay");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
+  context.save();
+  context.globalAlpha = baseAlpha;
   drawBattleMapCamera(context, theme, layout.mapRect, camera);
+  context.restore();
 
   const fade = smoothstep(clamp(progress / 0.3, 0, 1));
   context.save();
-  context.globalAlpha = reducedMotion ? Math.max(0.2, fade) : fade;
+  context.globalAlpha =
+    baseAlpha * (reducedMotion ? Math.max(0.2, fade) : fade);
   drawMembers(context, theme, layout.aiPanelRect, MATCH_INTRO_AI_LABEL, members.ai);
   drawMembers(
     context,
@@ -235,10 +243,13 @@ export function drawMatchIntro(
     },
   );
   context.restore();
+  context.save();
+  context.globalAlpha = baseAlpha;
   drawText(context, MATCH_INTRO_SKIP_LABEL, LOGICAL_WIDTH / 2, layout.skipY, {
     size: 20,
     color: LIGHT_TEXT_SOFT,
     align: "center",
     baseline: "bottom",
   });
+  context.restore();
 }

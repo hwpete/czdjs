@@ -1042,13 +1042,12 @@ export function drawLockRevealModal(
     background();
   } else {
     context.save();
-    context.globalAlpha = 1;
     context.fillStyle = token(theme, "bg/base");
     context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
     context.restore();
   }
   context.save();
-  context.globalAlpha = 0.55;
+  context.globalAlpha = context.globalAlpha * 0.55;
   context.fillStyle = token(theme, "bg/overlay");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
@@ -1101,7 +1100,6 @@ export function drawLockReveal(
   view: LockRevealView,
 ): void {
   context.save();
-  context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();

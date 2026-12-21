@@ -1023,7 +1023,6 @@ export function drawResult(
   ui: ResultUiState = {},
 ): void {
   context.save();
-  context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();

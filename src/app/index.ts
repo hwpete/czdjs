@@ -341,8 +341,12 @@ export function createApp(options: AppShellOptions): AppShell {
     const renderPageGuarded = (
       page: Page,
       offsetX: number,
+      alpha: number = 1,
     ): boolean => {
       context.save();
+      if (alpha !== 1) {
+        context.globalAlpha = context.globalAlpha * alpha;
+      }
       if (offsetX !== 0 && typeof context.translate === "function") {
         context.translate(offsetX, 0);
       }
@@ -403,12 +407,8 @@ export function createApp(options: AppShellOptions): AppShell {
       }
       return true;
     };
-    const drawScrim = (alpha: number): void => {
-      if (alpha <= 0) {
-        return;
-      }
+    const drawPaperBackdrop = (): void => {
       context.save();
-      context.globalAlpha = context.globalAlpha * Math.min(1, alpha);
       context.fillStyle = TRANSITION_SCRIM_COLOR;
       context.fillRect(0, 0, LOGICAL_WIDTH, viewport.logicalHeight);
       context.restore();
@@ -435,7 +435,7 @@ export function createApp(options: AppShellOptions): AppShell {
             motion.reducedMotion(),
             LOGICAL_WIDTH,
           )
-        : { style: "none" as const, offsetX: 0, scrimAlpha: 0 };
+        : { style: "none" as const, offsetX: 0, pageAlpha: 1 };
       if (style.style === "slide-in") {
         if (transition?.from && transition.from !== page) {
           if (!renderPageGuarded(transition.from, 0)) {
@@ -454,17 +454,17 @@ export function createApp(options: AppShellOptions): AppShell {
             return;
           }
         }
-      } else if (style.style === "fade-out") {
-        const leaving = transition?.from ?? page;
-        if (leaving && !renderPageGuarded(leaving, 0)) {
+      } else if (style.style === "fade") {
+        if (transition?.from && transition.from !== page) {
+          if (!renderPageGuarded(transition.from, 0, 1)) {
+            return;
+          }
+        } else if (page) {
+          drawPaperBackdrop();
+        }
+        if (page && !renderPageGuarded(page, 0, style.pageAlpha)) {
           return;
         }
-        drawScrim(style.scrimAlpha);
-      } else if (style.style === "fade-in") {
-        if (page && !renderPageGuarded(page, 0)) {
-          return;
-        }
-        drawScrim(style.scrimAlpha);
       } else {
         if (page && !renderPageGuarded(page, 0)) {
           return;

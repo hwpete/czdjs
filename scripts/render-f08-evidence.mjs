@@ -298,30 +298,25 @@ async function evidencePageTransitions() {
       .filter(
         (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
       )
-      .map((op) => op.args[0]);
-    const scrim = recorder.ops.find(
-      (op) =>
-        op.op === "fillRect" &&
-        op.fillStyle === "#F3E4BD" &&
-        op.globalAlpha < 1,
+      .map((op) => ({
+        page: op.args[0],
+        alpha: Math.round(op.globalAlpha * 1000) / 1000,
+      }));
+    const paperFlash = recorder.ops.some(
+      (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
     );
-    fadeFrames.push({
-      at,
-      page: markers[0] ?? null,
-      scrimAlpha: scrim ? Math.round(scrim.globalAlpha * 1000) / 1000 : null,
-    });
+    fadeFrames.push({ at, markers, paperFlash });
   }
-  const fadeMid = recorder.ops.find(
-    (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
-  );
   check(
-    "replace fade fades old page out then new page in over 200ms",
-    fadeFrames[0].page === 111 &&
-      Math.abs(fadeFrames[0].scrimAlpha - 0.875) < 1e-3 &&
-      fadeFrames[1].page === 222 &&
-      fadeFrames[2].page === 222 &&
-      Math.abs(fadeFrames[2].scrimAlpha - 0.125) < 1e-3 &&
-      fadeMid !== undefined &&
+    "replace fade crossfades old page under alpha-fading new page with no paper flash",
+    fadeFrames[0].markers.length === 2 &&
+      fadeFrames[0].markers[0].page === 111 &&
+      fadeFrames[0].markers[0].alpha === 1 &&
+      fadeFrames[0].markers[1].page === 222 &&
+      Math.abs(fadeFrames[0].markers[1].alpha - 0.25) < 1e-3 &&
+      Math.abs(fadeFrames[1].markers[1].alpha - 0.5) < 1e-3 &&
+      Math.abs(fadeFrames[2].markers[1].alpha - 0.75) < 1e-3 &&
+      fadeFrames.every((frame) => frame.paperFlash === false) &&
       app.getState().transition.pageKind === "fade",
     { fadeFrames, durationMs: 200 },
   );
@@ -330,8 +325,9 @@ async function evidencePageTransitions() {
   const slideIn = resolvePageTransitionFrame("slide-left", 0.5, false, 750);
   const fadeReduced = resolvePageTransitionFrame("slide-left", 0.5, true, 750);
   check(
-    "reduced_effects page transition is a short fade-in with no offset",
-    fadeReduced.style === "fade-in" &&
+    "reduced_effects page transition is a short crossfade with no offset",
+    fadeReduced.style === "fade" &&
+      fadeReduced.pageAlpha === 0.5 &&
       fadeReduced.offsetX === 0 &&
       slideIn.style === "slide-in",
     { slideIn, fadeReduced },

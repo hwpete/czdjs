@@ -42,6 +42,12 @@ import {
 } from "../src/view/canvas/viewport.ts";
 import { createResultPage } from "../src/view/pages/result.ts";
 import { createTechChoicePage } from "../src/view/pages/tech.ts";
+import {
+  MATCH_INTRO_TITLE,
+  MATCH_TITLE,
+  computeMatchLayout,
+  drawMatch,
+} from "../src/view/pages/index.ts";
 import { drawTechOffer } from "../src/core/tech/index.ts";
 import { createTechConfig, createTechState } from "../src/core/tech/index.ts";
 import { MatchRandomStreams } from "../src/core/rng/index.ts";
@@ -214,6 +220,14 @@ function createRecordingPlatform() {
   return { fake, platform, recorder };
 }
 
+function matchLayout(theme) {
+  return computeMatchLayout(theme, {
+    safeTop: 0,
+    safeBottom: 0,
+    logicalHeight: LOGICAL_HEIGHT,
+  });
+}
+
 function createManualScheduler() {
   let nextId = 1;
   const pending = new Map();
@@ -292,20 +306,20 @@ test("motion helpers: defaults, progress, easing, frames and duplicate tap", () 
   const slideOut = resolvePageTransitionFrame("slide-right", 0.5, false, 750);
   assert.equal(slideOut.style, "slide-out");
   assert.ok(Math.abs(slideOut.offsetX - 750 * 0.875) < 1e-9);
-  const fadeOut = resolvePageTransitionFrame("fade", 0.25, false, 750);
-  assert.equal(fadeOut.style, "fade-out");
-  assert.ok(Math.abs(fadeOut.scrimAlpha - 0.875) < 1e-9);
-  assert.equal(fadeOut.offsetX, 0);
+  const fadeEarly = resolvePageTransitionFrame("fade", 0.25, false, 750);
+  assert.equal(fadeEarly.style, "fade");
+  assert.equal(fadeEarly.pageAlpha, 0.25);
+  assert.equal(fadeEarly.offsetX, 0);
   const fadeMid = resolvePageTransitionFrame("fade", 0.5, false, 750);
-  assert.equal(fadeMid.style, "fade-in");
-  assert.equal(fadeMid.scrimAlpha, 1);
-  const fadeIn = resolvePageTransitionFrame("fade", 0.75, false, 750);
-  assert.equal(fadeIn.style, "fade-in");
-  assert.ok(Math.abs(fadeIn.scrimAlpha - 0.125) < 1e-9);
-  assert.equal(fadeIn.offsetX, 0);
+  assert.equal(fadeMid.style, "fade");
+  assert.equal(fadeMid.pageAlpha, 0.5);
+  const fadeLate = resolvePageTransitionFrame("fade", 0.75, false, 750);
+  assert.equal(fadeLate.style, "fade");
+  assert.equal(fadeLate.pageAlpha, 0.75);
+  assert.equal(fadeLate.offsetX, 0);
   const reduced = resolvePageTransitionFrame("slide-left", 0.5, true, 750);
-  assert.equal(reduced.style, "fade-in");
-  assert.ok(Math.abs(reduced.scrimAlpha - 0.125) < 1e-9);
+  assert.equal(reduced.style, "fade");
+  assert.equal(reduced.pageAlpha, 0.5);
   assert.equal(reduced.offsetX, 0);
   assert.equal(resolvePageTransitionFrame("none", 0.5, false, 750).style, "none");
   assert.equal(resolvePageTransitionFrame("fade", 1, false, 750).style, "none");
@@ -422,42 +436,33 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   recorder.clear();
   clock = 3060;
   scheduler.runOnce();
-  const fadeOutScrim = recorder.ops.find(
-    (op) =>
-      op.op === "fillRect" &&
-      op.fillStyle === "#F3E4BD" &&
-      op.globalAlpha < 1,
-  );
-  assert.ok(fadeOutScrim, "first half fades the old page toward paper");
-  assert.ok(
-    Math.abs(fadeOutScrim.globalAlpha - easeOutCubic(0.25 / 0.5)) < 1e-6,
-  );
-  const fadeOutMarkers = recorder.ops.filter(
+  const fadeStartMarkers = recorder.ops.filter(
     (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
   );
-  assert.equal(fadeOutMarkers.length, 1);
-  assert.equal(fadeOutMarkers[0].args[0], 111);
-  assert.equal(fadeOutMarkers[0].tx, 0);
+  assert.equal(fadeStartMarkers.length, 2, "crossfade keeps old page under new");
+  assert.equal(fadeStartMarkers[0].args[0], 111);
+  assert.equal(fadeStartMarkers[0].globalAlpha, 1);
+  assert.equal(fadeStartMarkers[1].args[0], 222);
+  assert.ok(Math.abs(fadeStartMarkers[1].globalAlpha - 0.25) < 1e-6);
+  assert.equal(
+    recorder.ops.some(
+      (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
+    ),
+    false,
+    "crossfade never flashes a full paper scrim",
+  );
 
   recorder.clear();
   clock = 3180;
   scheduler.runOnce();
-  const fadeInScrim = recorder.ops.find(
-    (op) =>
-      op.op === "fillRect" &&
-      op.fillStyle === "#F3E4BD" &&
-      op.globalAlpha < 1,
-  );
-  assert.ok(fadeInScrim, "second half fades the new page in from paper");
-  assert.ok(
-    Math.abs(fadeInScrim.globalAlpha - (1 - easeOutCubic(0.25 / 0.5))) < 1e-6,
-  );
   const fadeInMarkers = recorder.ops.filter(
     (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
   );
-  assert.equal(fadeInMarkers.length, 1);
-  assert.equal(fadeInMarkers[0].args[0], 222);
-  assert.equal(fadeInMarkers[0].tx, 0);
+  assert.equal(fadeInMarkers.length, 2);
+  assert.equal(fadeInMarkers[0].args[0], 111);
+  assert.equal(fadeInMarkers[1].args[0], 222);
+  assert.ok(Math.abs(fadeInMarkers[1].globalAlpha - 0.75) < 1e-6);
+  assert.equal(fadeInMarkers[1].tx, 0);
 
   clock = 3240;
   scheduler.runOnce();
@@ -469,6 +474,44 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   );
   assert.equal(settledScrim, undefined);
   app.dispose();
+});
+
+test("match success crossfades from the matching screen into the intro", () => {
+  const theme = createTheme();
+  const layout = matchLayout(theme);
+  const renderModel = (overrides) => {
+    const recorder = createRecordingContext();
+    drawMatch(recorder.context, theme, layout, {
+      phase: "success",
+      opponentReady: true,
+      playerGenerals: [],
+      aiGenerals: [],
+      failureReason: null,
+      autoEnterLabel: "2s",
+      autoEnterSeconds: 2,
+      matchIntroProgress: 0.05,
+      ...overrides,
+    });
+    return recorder;
+  };
+  const start = renderModel({ introRevealProgress: 0 });
+  const startTexts = start.ops.filter((op) => op.op === "fillText").map((op) => op.text);
+  assert.ok(startTexts.includes(MATCH_TITLE), "matching screen is visible at reveal start");
+  assert.equal(startTexts.includes(MATCH_INTRO_TITLE), false);
+
+  const middle = renderModel({ introRevealProgress: 0.5 });
+  const middleTexts = middle.ops.filter((op) => op.op === "fillText").map((op) => op.text);
+  assert.ok(middleTexts.includes(MATCH_TITLE));
+  assert.ok(middleTexts.includes(MATCH_INTRO_TITLE));
+  const middleIntroText = middle.ops.find(
+    (op) => op.op === "fillText" && op.text === MATCH_INTRO_TITLE,
+  );
+  assert.ok(middleIntroText.globalAlpha > 0 && middleIntroText.globalAlpha < 1);
+
+  const end = renderModel({ introRevealProgress: 1 });
+  const endTexts = end.ops.filter((op) => op.op === "fillText").map((op) => op.text);
+  assert.equal(endTexts.includes(MATCH_TITLE), false, "matching screen is gone once intro revealed");
+  assert.ok(endTexts.includes(MATCH_INTRO_TITLE));
 });
 
 test("reduced_effects uses short fade-only page and overlay transitions", () => {
@@ -521,18 +564,20 @@ test("reduced_effects uses short fade-only page and overlay transitions", () => 
     false,
     "reduced page transition never scales",
   );
-  const detailMarker = recorder.ops.find(
-    (op) => op.op === "fillRect" && op.args[0] === 222,
+  const reducedMarkers = recorder.ops.filter(
+    (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
   );
-  assert.ok(detailMarker);
-  assert.equal(detailMarker.tx, 0);
-  const scrim = recorder.ops.find(
-    (op) =>
-      op.op === "fillRect" &&
-      op.fillStyle === "#F3E4BD" &&
-      op.globalAlpha < 1,
+  assert.equal(reducedMarkers.length, 2, "reduced fade keeps old page under new");
+  assert.equal(reducedMarkers[0].args[0], 111);
+  assert.equal(reducedMarkers[1].args[0], 222);
+  assert.equal(reducedMarkers[1].tx, 0);
+  assert.ok(Math.abs(reducedMarkers[1].globalAlpha - 0.5) < 1e-6);
+  assert.equal(
+    recorder.ops.some(
+      (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
+    ),
+    false,
   );
-  assert.ok(scrim);
   clock = 1060;
   scheduler.runOnce();
   assert.equal(app.getState().transition.pageActive, false);

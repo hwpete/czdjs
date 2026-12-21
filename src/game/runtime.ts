@@ -955,11 +955,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] route prep round=${round} gold=${match.getSideResourceState("player").gold}`,
     );
-    const previousPageId = app.getState().currentPageId;
-    app.replacePage(
-      prepPage,
-      previousPageId === MATCH_PAGE_ID ? "none" : undefined,
-    );
+    app.replacePage(prepPage);
   };
 
   const showRevealForRound = (round: number): void => {

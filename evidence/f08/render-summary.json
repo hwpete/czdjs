@@ -1,7 +1,7 @@
 {
   "feature": "F-08 全站页面切换与按钮点击过渡动效",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-21T02:32:12.053Z",
+  "generatedAt": "2026-12-21T07:18:14.042Z",
   "environment": "node local stub Canvas (instruction recording) + injected clock",
   "checks": [
     {
@@ -70,42 +70,69 @@
       }
     },
     {
-      "name": "replace fade fades old page out then new page in over 200ms",
+      "name": "replace fade crossfades old page under alpha-fading new page with no paper flash",
       "pass": true,
       "details": {
         "fadeFrames": [
           {
             "at": 3050,
-            "page": 111,
-            "scrimAlpha": 0.875
+            "markers": [
+              {
+                "page": 111,
+                "alpha": 1
+              },
+              {
+                "page": 222,
+                "alpha": 0.25
+              }
+            ],
+            "paperFlash": false
           },
           {
             "at": 3100,
-            "page": 222,
-            "scrimAlpha": null
+            "markers": [
+              {
+                "page": 111,
+                "alpha": 1
+              },
+              {
+                "page": 222,
+                "alpha": 0.5
+              }
+            ],
+            "paperFlash": false
           },
           {
             "at": 3150,
-            "page": 222,
-            "scrimAlpha": 0.125
+            "markers": [
+              {
+                "page": 111,
+                "alpha": 1
+              },
+              {
+                "page": 222,
+                "alpha": 0.75
+              }
+            ],
+            "paperFlash": false
           }
         ],
         "durationMs": 200
       }
     },
     {
-      "name": "reduced_effects page transition is a short fade-in with no offset",
+      "name": "reduced_effects page transition is a short crossfade with no offset",
       "pass": true,
       "details": {
         "slideIn": {
           "style": "slide-in",
           "offsetX": 93.75,
-          "scrimAlpha": 0
+          "pageAlpha": 1
         },
         "fadeReduced": {
-          "style": "fade-in",
+          "style": "fade",
           "offsetX": 0,
-          "scrimAlpha": 0.125
+          "pageAlpha": 0.5
         }
       }
     },
@@ -289,18 +316,45 @@
       "fadeFrames": [
         {
           "at": 3050,
-          "page": 111,
-          "scrimAlpha": 0.875
+          "markers": [
+            {
+              "page": 111,
+              "alpha": 1
+            },
+            {
+              "page": 222,
+              "alpha": 0.25
+            }
+          ],
+          "paperFlash": false
         },
         {
           "at": 3100,
-          "page": 222,
-          "scrimAlpha": null
+          "markers": [
+            {
+              "page": 111,
+              "alpha": 1
+            },
+            {
+              "page": 222,
+              "alpha": 0.5
+            }
+          ],
+          "paperFlash": false
         },
         {
           "at": 3150,
-          "page": 222,
-          "scrimAlpha": 0.125
+          "markers": [
+            {
+              "page": 111,
+              "alpha": 1
+            },
+            {
+              "page": 222,
+              "alpha": 0.75
+            }
+          ],
+          "paperFlash": false
         }
       ]
     },

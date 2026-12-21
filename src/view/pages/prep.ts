@@ -2382,7 +2382,7 @@ function drawOps(
 
   if (locked) {
     context.save();
-    context.globalAlpha = 0.5;
+    context.globalAlpha = context.globalAlpha * 0.5;
     context.fillStyle = token(theme, "bg/overlay");
     context.fillRect(ops.x, ops.y, ops.width, ops.height);
     context.restore();
@@ -2567,7 +2567,6 @@ export function drawPrep(
   drawerProgress = 1,
 ): void {
   context.save();
-  context.globalAlpha = 1;
   context.fillStyle = token(theme, "bg/base");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.height);
   context.restore();
