@@ -119,8 +119,8 @@ test("A-02 resource catalog exposes atlases, sprites, map data and audio metadat
   assert.equal(mapData.map.cols, 20);
   assert.equal(mapData.map.rows, 30);
   assert.equal(mapData.cells.length, 160);
-  assert.deepEqual(mapData.walls.ally.entry, [9, 27]);
-  assert.deepEqual(mapData.walls.enemy.entry, [10, 2]);
+  assert.deepEqual(mapData.walls.ally.entries, [[8, 27], [9, 27], [10, 27]]);
+  assert.deepEqual(mapData.walls.enemy.entries, [[9, 2], [10, 2], [11, 2]]);
 
   const battle = catalog.getAtlas("battle");
   assert.equal(battle.id, "art:atlas:battle");

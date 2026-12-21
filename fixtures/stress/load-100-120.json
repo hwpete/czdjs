@@ -12,10 +12,10 @@
     "rows": 30,
     "passableCells": 440,
     "lanePassableCells": 320,
-    "mountainCells": 80,
-    "wallOrGateCells": 80,
+    "mountainCells": 120,
+    "wallOrGateCells": 40,
     "sourceFile": "map_design/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
-    "sha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249"
+    "sha256": "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf"
   },
   "lod": {
     "defaultPx": 18,

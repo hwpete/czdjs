@@ -283,6 +283,8 @@ export interface BattleTokenView {
   readonly glyph: string;
   readonly status: CombatUnitState["status"];
   readonly cell: { readonly q: number; readonly r: number } | null;
+  readonly nextCell: { readonly q: number; readonly r: number } | null;
+  readonly hexProgress: number;
   readonly hp: number;
   readonly maxHp: number;
   readonly hpRatio: number;
@@ -680,6 +682,11 @@ export function buildBattleView(
       glyph: glyphOf(name),
       status: unit.status,
       cell: unit.cell === null ? null : Object.freeze({ ...unit.cell }),
+      nextCell:
+        unit.nextCell === undefined || unit.nextCell === null
+          ? null
+          : Object.freeze({ ...unit.nextCell }),
+      hexProgress: unit.hexProgress,
       hp: unit.hp,
       maxHp: unit.maxHp,
       hpRatio,

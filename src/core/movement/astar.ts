@@ -133,7 +133,6 @@ export function findAStarPath(
     const offset = axialToOffset(goal);
     if (!isOffsetInGrid(offset.col, offset.row)) continue;
     if (map.isBlocked(offset.col, offset.row)) continue;
-    if (map.isEntryCell(offset.col, offset.row)) continue;
     const key = cellKey(goal);
     if (dynamicBlockedKeys.has(key) || goalKeys.has(key)) continue;
     goalKeys.add(key);
@@ -173,7 +172,12 @@ export function findAStarPath(
     const offset = axialToOffset(coord);
     if (!isOffsetInGrid(offset.col, offset.row)) return false;
     if (map.isBlocked(offset.col, offset.row)) return false;
-    if (map.isEntryCell(offset.col, offset.row)) return false;
+    if (
+      map.isEntryCell(offset.col, offset.row) &&
+      !goalKeys.has(cellKey(coord))
+    ) {
+      return false;
+    }
     if (dynamicBlockedKeys.has(cellKey(coord))) return false;
     return true;
   };

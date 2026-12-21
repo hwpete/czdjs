@@ -131,11 +131,11 @@ test("TC-MAP-01 fixed 20x30 pointy-top odd-r map with row bands and 600 cells", 
   );
 });
 
-test("TC-MAP-02 80 mirrored mountain cells are blocked", () => {
+test("TC-MAP-02 120 mirrored mountain cells are blocked", () => {
   const mountains = zhexiaMap.cells.filter(
     (cell) => cell.terrain === "mountain",
   );
-  assert.equal(mountains.length, 80);
+  assert.equal(mountains.length, 120);
   assert.equal(zhexiaMap.terrainRules.impassable.includes("mountain"), true);
 
   const mountainKeys = new Set(
@@ -160,7 +160,7 @@ test("TC-MAP-03 first release disables terrain effects and barricades", () => {
   assert.equal(JSON.stringify(defaultMapData).toLowerCase().includes("barricade"), false);
 });
 
-test("TC-MAP-06 gates are visual/blocked and inner entry cells are unique", () => {
+test("TC-MAP-06 gates are visual/blocked and three shared entry cells exist per side", () => {
   const map = zhexiaMap;
   assert.deepEqual(
     map.gateCells("ally").map((c) => [c.col, c.row]),
@@ -176,12 +176,20 @@ test("TC-MAP-06 gates are visual/blocked and inner entry cells are unique", () =
       [10, 0],
     ],
   );
-  assert.deepEqual(map.entryCell("ally"), { col: 9, row: 27 });
-  assert.deepEqual(map.entryCell("enemy"), { col: 10, row: 2 });
+  assert.deepEqual(map.entryCell("ally"), { col: 8, row: 27 });
+  assert.deepEqual(map.entryCell("enemy"), { col: 9, row: 2 });
+  assert.deepEqual(
+    map.entryCells("ally").map((c) => [c.col, c.row]),
+    [[8, 27], [9, 27], [10, 27]],
+  );
+  assert.deepEqual(
+    map.entryCells("enemy").map((c) => [c.col, c.row]),
+    [[9, 2], [10, 2], [11, 2]],
+  );
 
   assert.equal(map.cells.filter((cell) => cell.terrain === "gate").length, 4);
-  assert.equal(map.cells.filter((cell) => cell.terrain === "wall").length, 76);
-  assert.equal(map.cells.filter((cell) => cell.entrySide !== null).length, 2);
+  assert.equal(map.cells.filter((cell) => cell.terrain === "wall").length, 36);
+  assert.equal(map.cells.filter((cell) => cell.entrySide !== null).length, 6);
 
   for (const side of ["ally", "enemy"]) {
     for (const gate of map.gateCells(side)) {
@@ -200,7 +208,11 @@ test("TC-MAP-06 gates are visual/blocked and inner entry cells are unique", () =
   for (const cell of map.cells) {
     if (cell.region === "ally_wall" || cell.region === "enemy_wall") {
       assert.equal(cell.blocked, true, `wall row cell ${cell.col},${cell.row}`);
-      assert.equal(map.isWallCell(cell.col, cell.row), true);
+      if (cell.col >= 5 && cell.col <= 14) {
+        assert.equal(map.isWallCell(cell.col, cell.row), true);
+      } else {
+        assert.equal(cell.terrain, "mountain");
+      }
     }
     if (cell.region === "lane" || cell.region.endsWith("_deploy")) {
       assert.equal(
@@ -214,22 +226,32 @@ test("TC-MAP-06 gates are visual/blocked and inner entry cells are unique", () =
     map.wallFront("ally").wallFrontCells.map((c) => c.row).every((r) => r === 2),
     true,
   );
-  assert.equal(map.wallFront("ally").wallFrontCells.length, 20);
-  assert.equal(map.wallFront("ally").flowGoalCells.length, 19);
+  assert.equal(map.wallFront("ally").wallFrontCells.length, 10);
+  assert.equal(map.wallFront("ally").flowGoalCells.length, 7);
   assert.equal(
     map
       .wallFront("ally")
-      .flowGoalCells.some((c) => c.col === 10 && c.row === 2),
-    false,
+      .wallFrontCells.every((c) => c.col >= 5 && c.col <= 14),
+    true,
   );
-  assert.equal(map.wallFront("enemy").wallFrontCells.length, 20);
-  assert.equal(map.wallFront("enemy").flowGoalCells.length, 19);
-  assert.equal(
-    map
-      .wallFront("enemy")
-      .flowGoalCells.some((c) => c.col === 9 && c.row === 27),
-    false,
-  );
+  for (const entry of map.entryCells("enemy")) {
+    assert.equal(
+      map.wallFront("ally").flowGoalCells.some(
+        (c) => c.col === entry.col && c.row === entry.row,
+      ),
+      false,
+    );
+  }
+  assert.equal(map.wallFront("enemy").wallFrontCells.length, 10);
+  assert.equal(map.wallFront("enemy").flowGoalCells.length, 7);
+  for (const entry of map.entryCells("ally")) {
+    assert.equal(
+      map.wallFront("enemy").flowGoalCells.some(
+        (c) => c.col === entry.col && c.row === entry.row,
+      ),
+      false,
+    );
+  }
 });
 
 test("TC-MAP-07 out-of-grid coordinates are non-cells and blocked", () => {
@@ -297,17 +319,17 @@ test("TC-MAP-08 320 lane hexes support 100/120 units without blocking deploy/ent
     const connectivity = map.connectivity();
     assert.equal(connectivity.allyReachable, 440);
     assert.equal(connectivity.enemyReachable, 440);
-    assert.equal(connectivity.allyToEnemyWallFront, 20);
-    assert.equal(connectivity.enemyToAllyWallFront, 20);
+    assert.equal(connectivity.allyToEnemyWallFront, 10);
+    assert.equal(connectivity.enemyToAllyWallFront, 10);
   }
 });
 
-test("TC-MAP-09 counts: 600-80wall-80mountain=440 passable, lane 320, ratios", () => {
+test("TC-MAP-09 counts: 600-40wall-120mountain=440 passable, lane 320, ratios", () => {
   const map = zhexiaMap;
   const count = (terrain) =>
     map.cells.filter((cell) => cell.terrain === terrain).length;
-  assert.equal(count("wall") + count("gate"), 80);
-  assert.equal(count("mountain"), 80);
+  assert.equal(count("wall") + count("gate"), 40);
+  assert.equal(count("mountain"), 120);
   assert.equal(count("plain"), 440);
   assert.equal(map.passableCells().length, 440);
   assert.equal(map.lanePassableCells().length, 320);
@@ -317,7 +339,7 @@ test("TC-MAP-09 counts: 600-80wall-80mountain=440 passable, lane 320, ratios", (
   assert.equal(120 / 320, 0.375);
 });
 
-test("connectivity: both entries reach all 440 passable cells and all 20 enemy wall-front cells", () => {
+test("connectivity: all entries reach all 440 passable cells and all 10 enemy wall-front cells", () => {
   const map = zhexiaMap;
   const report = map.connectivity();
   assert.deepEqual(
@@ -334,12 +356,12 @@ test("connectivity: both entries reach all 440 passable cells and all 20 enemy w
     {
       allyReachable: 440,
       enemyReachable: 440,
-      allyToEnemyWallFront: 20,
-      enemyToAllyWallFront: 20,
-      allyWallFrontTotal: 20,
-      enemyWallFrontTotal: 20,
-      allyMonotoneToEnemyWallFront: 20,
-      enemyMonotoneToAllyWallFront: 20,
+      allyToEnemyWallFront: 10,
+      enemyToAllyWallFront: 10,
+      allyWallFrontTotal: 10,
+      enemyWallFrontTotal: 10,
+      allyMonotoneToEnemyWallFront: 10,
+      enemyMonotoneToAllyWallFront: 10,
     },
   );
 

@@ -6,7 +6,7 @@
     "artManifestSha256": "74d97179f6f150a1094f794e291a52d253ae285cba79dd185a1200931060b57a",
     "map": "zhexia_huizhen_v0.1",
     "mapManifestSha256": "e372eeb67fa6b805548bd540ef452f65491e711c27a858002c4fb9320edbe7e4",
-    "mapDataSha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249",
+    "mapDataSha256": "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf",
     "audio": "1.0",
     "audioManifestSha256": "1a7d94b21da2cdbb09fc1b0a5be69147926630a22311b7f4a66acd6816508322"
   },
@@ -124,8 +124,8 @@
       "kind": "map-data",
       "category": "config",
       "path": "assets/map/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
-      "bytes": 10119,
-      "sha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249"
+      "bytes": 9624,
+      "sha256": "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf"
     },
     {
       "id": "map:zhexia:manifest",

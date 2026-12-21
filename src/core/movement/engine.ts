@@ -65,6 +65,7 @@ export interface MovementUnitInput {
   readonly lastLateral?: LateralDirection | null;
   readonly engaged?: boolean;
   readonly localGoal?: AxialCoord | null;
+  readonly nextCell?: AxialCoord | null;
 }
 
 export interface MovementUnitState {
@@ -79,6 +80,7 @@ export interface MovementUnitState {
   readonly lastLateral: LateralDirection | null;
   readonly engaged: boolean;
   readonly localGoal: AxialCoord | null;
+  readonly nextCell: AxialCoord | null;
 }
 
 export interface MovementState {
@@ -334,6 +336,10 @@ function normaliseUnit(
   if (typeof engaged !== "boolean") {
     throw new MovementError(`unit ${input.id} engaged must be a boolean`);
   }
+  const nextCell =
+    input.nextCell !== undefined && input.nextCell !== null
+      ? freezeCoord(input.nextCell)
+      : null;
   let localGoal: AxialCoord | null = null;
   if (input.localGoal !== undefined && input.localGoal !== null) {
     const goal = input.localGoal;
@@ -346,9 +352,6 @@ function normaliseUnit(
     }
     if (map.isBlocked(goalOffset.col, goalOffset.row)) {
       throw new MovementError(`unit ${input.id} localGoal is blocked`);
-    }
-    if (map.isEntryCell(goalOffset.col, goalOffset.row)) {
-      throw new MovementError(`unit ${input.id} localGoal cannot be an entry cell`);
     }
     localGoal = freezeCoord(goal);
   }
@@ -364,6 +367,7 @@ function normaliseUnit(
     lastLateral,
     engaged,
     localGoal,
+    nextCell,
   });
 }
 
@@ -544,6 +548,7 @@ export class MovementEngine {
         engaged: patch.engaged ?? current.engaged,
         localGoal:
           patch.localGoal === undefined ? current.localGoal : patch.localGoal,
+        nextCell: current.nextCell,
       },
       this.map,
     );
@@ -762,14 +767,22 @@ export class MovementEngine {
     const waits: WaitRecord[] = [];
     const pending = new Map<string, PendingEntry>();
 
-    const isAvailable = (target: AxialCoord): boolean => {
+    const isAvailable = (
+      target: AxialCoord,
+      allowEntryKey: string | null = null,
+    ): boolean => {
       if (!Number.isInteger(target.q) || !Number.isInteger(target.r)) {
         return false;
       }
       const offset = axialToOffset(target);
       if (!isOffsetInGrid(offset.col, offset.row)) return false;
       if (this.map.isBlocked(offset.col, offset.row)) return false;
-      if (this.map.isEntryCell(offset.col, offset.row)) return false;
+      if (
+        this.map.isEntryCell(offset.col, offset.row) &&
+        cellKey(target) !== allowEntryKey
+      ) {
+        return false;
+      }
       const key = cellKey(target);
       if (this.dynamicBlockedKeys.has(key)) return false;
       if (snapshot.has(key)) return false;
@@ -797,12 +810,20 @@ export class MovementEngine {
         originalLastLateral: unit.lastLateral,
       };
 
+      const entryGoalKey =
+        unit.localGoal !== null &&
+        (() => {
+          const goalOffset = axialToOffset(unit.localGoal as AxialCoord);
+          return this.map.isEntryCell(goalOffset.col, goalOffset.row);
+        })()
+          ? cellKey(unit.localGoal as AxialCoord)
+          : null;
       const tryMove = (
         target: AxialCoord,
         source: MoveSource,
         yielded: boolean,
       ): boolean => {
-        if (!isAvailable(target)) return false;
+        if (!isAvailable(target, entryGoalKey)) return false;
         const key = cellKey(target);
         reserved.set(key, unit.id);
         const direction = lateralDirection(unit.cell, target);
@@ -1155,6 +1176,13 @@ export class MovementEngine {
     });
     assertNoDuplicateOccupancy(nextUnits);
 
+    const occupied = new Set(nextUnits.map((unit) => cellKey(unit.cell)));
+    for (let index = 0; index < nextUnits.length; index += 1) {
+      const unit = nextUnits[index];
+      const preview = this.previewNextCell(unit, occupied);
+      nextUnits[index] = Object.freeze({ ...unit, nextCell: preview });
+    }
+
     const executedTick = plan.tick;
     this.units = nextUnits;
     this.tick = executedTick + 1;
@@ -1184,6 +1212,50 @@ export class MovementEngine {
         "tick already planned; call commitTick or cancel before planning again",
       );
     }
+  }
+
+  private previewNextCell(
+    unit: InternalUnit,
+    occupied: ReadonlySet<string>,
+  ): AxialCoord | null {
+    if (unit.localGoal !== null) {
+      if (sameCell(unit.cell, unit.localGoal)) return null;
+      const cache = this.pathCache.get(unit.id);
+      if (cache === undefined || cache.kind !== "local_goal") return null;
+      if (cache.path.length === 0) return null;
+      const next = freezeCoord(cache.path[0]);
+      return occupied.has(cellKey(next)) ? null : next;
+    }
+    const field = this.flowFields[unit.side];
+    if (field === null) return null;
+    const currentDistance = flowDistanceAt(field, unit.cell);
+    if (currentDistance === null || currentDistance === 0) return null;
+    const forward = forwardCandidates(unit.cell, unit.side);
+    const preference = parityPreference(unit.cell);
+    const options = preference.map((direction) => ({
+      direction,
+      cell: forward[direction],
+    }));
+    options.sort((left, right) => {
+      const leftDistance = flowDistanceAt(field, left.cell);
+      const rightDistance = flowDistanceAt(field, right.cell);
+      const leftValue =
+        leftDistance === null ? Number.POSITIVE_INFINITY : leftDistance;
+      const rightValue =
+        rightDistance === null ? Number.POSITIVE_INFINITY : rightDistance;
+      if (leftValue !== rightValue) return leftValue - rightValue;
+      return (
+        preference.indexOf(left.direction) -
+        preference.indexOf(right.direction)
+      );
+    });
+    for (const candidate of options) {
+      const distance = flowDistanceAt(field, candidate.cell);
+      if (distance === null || distance > currentDistance) continue;
+      if (occupied.has(cellKey(candidate.cell))) continue;
+      return freezeCoord(candidate.cell);
+    }
+    return null;
   }
 
   private flowFieldFor(side: Side, tick: number): FlowField {

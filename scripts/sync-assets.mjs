@@ -29,7 +29,7 @@ const MAP_FILES = Object.freeze({
   "zhexia_fortifications.png":
     "f1216b6e52a0f4570818caf54711b602dce001b001994fc3a232ae13f9e8e3e6",
   "zhexia_huizhen_v0.1.map.json":
-    "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249",
+    "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf",
   "zhexia_art_manifest.json":
     "e372eeb67fa6b805548bd540ef452f65491e711c27a858002c4fb9320edbe7e4",
 });

@@ -135,8 +135,8 @@ test("100/120 stress fixture is deterministic, unique and grounded in config/map
   assert.equal(stress.map.rows, 30);
   assert.equal(stress.map.passableCells, 440);
   assert.equal(stress.map.lanePassableCells, 320);
-  assert.equal(stress.map.mountainCells, 80);
-  assert.equal(stress.map.wallOrGateCells, 80);
+  assert.equal(stress.map.mountainCells, 120);
+  assert.equal(stress.map.wallOrGateCells, 40);
 
   const unitIds = new Set(units.map((entry) => entry.id));
   const generalIds = new Set(generals.map((entry) => entry.id));

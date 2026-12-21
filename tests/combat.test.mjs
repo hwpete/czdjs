@@ -587,7 +587,7 @@ test("TC-ORD-01 cross-side ordering uses (confirm_seq, unit_id), never side orde
   assert.equal(combatDigest(first.getState()), combatDigest(second.getState()));
 });
 
-test("TC-ORD-02 visual gates stay empty; one unit per side enters from inner entry cell per tick", () => {
+test("TC-ORD-02 visual gates stay empty; up to three units per side enter from three shared entry cells per tick", () => {
   const engine = makeEngine(
     [
       pending("ally-p1", "ally", "unit_daodun", 1),
@@ -600,15 +600,22 @@ test("TC-ORD-02 visual gates stay empty; one unit per side enters from inner ent
     ],
   );
   const ticks = stepTicks(engine, 40);
-  const allyEntry = ax(9, 27);
-  const enemyEntry = ax(10, 2);
+  const allyEntriesAllowed = [ax(8, 27), ax(9, 27), ax(10, 27)];
+  const enemyEntriesAllowed = [ax(9, 2), ax(10, 2), ax(11, 2)];
   for (let index = 0; index < ticks.length; index += 1) {
     const allyEntries = ticks[index].entries.filter((e) => e.side === "ally");
     const enemyEntries = ticks[index].entries.filter((e) => e.side === "enemy");
-    assert.ok(allyEntries.length <= 1, "at most one ally entry per tick");
-    assert.ok(enemyEntries.length <= 1, "at most one enemy entry per tick");
-    for (const entry of allyEntries) assert.deepEqual(entry.cell, allyEntry);
-    for (const entry of enemyEntries) assert.deepEqual(entry.cell, enemyEntry);
+    assert.ok(allyEntries.length <= 3, "at most three ally entries per tick");
+    assert.ok(enemyEntries.length <= 3, "at most three enemy entries per tick");
+    const allyKeys = new Set();
+    for (const entry of allyEntries) {
+      assert.ok(allyEntriesAllowed.some((cell) => cell.q === entry.cell.q && cell.r === entry.cell.r));
+      allyKeys.add(`${entry.cell.q},${entry.cell.r}`);
+    }
+    assert.equal(allyKeys.size, allyEntries.length);
+    for (const entry of enemyEntries) {
+      assert.ok(enemyEntriesAllowed.some((cell) => cell.q === entry.cell.q && cell.r === entry.cell.r));
+    }
   }
   const allyEntries = ticks.flatMap((tick) =>
     tick.entries.filter((e) => e.side === "ally"),
@@ -627,12 +634,12 @@ test("TC-ORD-02 visual gates stay empty; one unit per side enters from inner ent
     assert.equal(zhexiaMap.isGateCell(offset.col, offset.row), false);
   }
 
-  // Occupied inner entry cell blocks the queue for that tick.
+  // All three entry cells occupied blocks the queue for that tick.
   const blocked = makeEngine(
     [
-      unit("ally-holder", "ally", "unit_daodun", 9, 27),
-      unit("ally-block-a", "ally", "unit_daodun", 9, 26),
-      unit("ally-block-b", "ally", "unit_daodun", 10, 26),
+      unit("ally-holder-a", "ally", "unit_daodun", 8, 27),
+      unit("ally-holder-b", "ally", "unit_daodun", 9, 27),
+      unit("ally-holder-c", "ally", "unit_daodun", 10, 27),
       pending("ally-p1", "ally", "unit_daodun", 1),
     ],
     [],
@@ -696,17 +703,18 @@ test("TC-CBT-02 legal attacks still settle when attacker dies this tick; double 
   assert.equal(attackTick.state.units.length, 0);
   assert.equal(attackTick.finished, false);
 
-  // Daodun wall hit 4, Changqiang wall hit 6; both walls break on tick 10.
+  // Daodun wall hit 4, Changqiang wall hit 6; both walls break on tick 5
+  // (before guard movement leaves the wallfront).
   const doubleWall = makeEngine(
-    [unit("ally-wall", "ally", "unit_daodun", 5, 2)],
-    [unit("enemy-wall", "enemy", "unit_changqiang", 5, 27)],
+    [unit("ally-wall", "ally", "unit_daodun", 5, 2, { attackIntervalPct: 50 })],
+    [unit("enemy-wall", "enemy", "unit_changqiang", 5, 27, { attackIntervalPct: 50 })],
     {
       allySetup: { wallHp: 6, wallHpMax: 5000 },
       enemySetup: { wallHp: 4, wallHpMax: 5000 },
     },
   );
-  const wallTicks = stepTicks(doubleWall, 10);
-  const finalTick = wallTicks[9];
+  const wallTicks = stepTicks(doubleWall, 5);
+  const finalTick = wallTicks[4];
   assert.equal(finalTick.wallHits.length, 2);
   assert.equal(finalTick.wallHits.every((hit) => hit.wallHpAfter === 0), true);
   assert.equal(finalTick.finished, true);
@@ -751,4 +759,68 @@ test("damage helpers use integer formulas and combat results contain no floats",
     JSON.stringify(engine.getHistory().map((t) => t.attacks)),
     JSON.stringify(rerun.getHistory().map((t) => t.attacks)),
   );
+});
+
+test("F-09 three shared exit cells: generals and soldiers enter through the same queue", () => {
+  const engine = makeEngine(
+    [
+      pending("ally-g", "ally", "gen_guanyu", 1),
+      pending("ally-u1", "ally", "unit_daodun", 2),
+      pending("ally-u2", "ally", "unit_daodun", 3),
+      pending("ally-u3", "ally", "unit_daodun", 4),
+    ],
+    [],
+  );
+  const tick = engine.stepTick();
+  const allyEntryCells = new Set(["8,27", "9,27", "10,27"]);
+  const spawnedCells = [
+    ...tick.entries.filter((e) => e.side === "ally").map((e) => e.cell),
+    ...tick.generalSpawns.filter((e) => e.side === "ally").map((e) => e.cell),
+  ];
+  assert.equal(spawnedCells.length, 3, "three exits release three units per tick");
+  for (const cell of spawnedCells) {
+    const offset = { col: cell.q + Math.floor(cell.r / 2), row: cell.r };
+    assert.equal(allyEntryCells.has(`${offset.col},${offset.row}`), true);
+  }
+  assert.equal(tick.generalSpawns.filter((e) => e.unitId === "ally-g").length, 1);
+  assert.equal(
+    tick.state.units.find((u) => u.id === "ally-u3").status,
+    "pending_entry",
+  );
+});
+
+test("F-09 guard: unengaged units intercept enemies attacking their own wall even while retreating", () => {
+  const engine = makeEngine(
+    [unit("ally-g", "ally", "unit_daodun", 12, 22, { confirmSeq: 1, attackIntervalPct: 100 })],
+    [unit("enemy-siege", "enemy", "unit_daodun", 5, 27, { confirmSeq: 1 })],
+    {
+      allySetup: { wallHp: 5000, wallHpMax: 5000 },
+      enemySetup: { wallHp: 5000, wallHpMax: 5000 },
+    },
+  );
+  const ticks = stepTicks(engine, 12);
+  const after = ticks[11].state.units.find((u) => u.id === "ally-g");
+  const startRow = offsetToAxial(12, 22).r;
+  assert.ok(after.cell.r >= startRow, "guard intercept does not march away to enemy wall");
+  assert.ok(
+    ticks.some((t) =>
+      t.moves.some(
+        (m) =>
+          m.unitId === "ally-g" &&
+          Math.abs((m.to.q - m.from.q)) + Math.abs((m.to.r - m.from.r)) >= 1,
+      ),
+    ),
+    "guarding unit moves toward the wall-attacking enemy",
+  );
+});
+
+test("F-09 battle view exposes movement segment for smooth rendering", () => {
+  const engine = makeEngine(
+    [unit("ally-a", "ally", "unit_daodun", 9, 15, { confirmSeq: 1 })],
+    [],
+  );
+  const ticks = stepTicks(engine, 3);
+  const state = ticks[ticks.length - 1].state.units.find((u) => u.id === "ally-a");
+  assert.ok(state.hexProgress > 0);
+  assert.ok(state.nextCell !== null);
 });

@@ -51,8 +51,8 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
       "id": "map:zhexia",
       "kind": "map-data",
       "path": "assets/map/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
-      "bytes": 10119,
-      "sha256": "0b302d781dbcec84d0c2c10e23e9ea364758d8a027043c8fbb68719b7c872249"
+      "bytes": 9624,
+      "sha256": "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf"
     },
     {
       "id": "map:zhexia:manifest",
@@ -1598,8 +1598,8 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
     },
     "data": {
       "format": "zwsanguo.hexmap",
-      "version": "0.2",
-      "name": "折峡回阵 v0.1（镜像岩岸收口）",
+      "version": "0.3",
+      "name": "折峡回阵 v0.1（收窄城墙·三出口）",
       "map": {
         "cols": 20,
         "rows": 30,
@@ -1656,9 +1656,19 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
               0
             ]
           ],
-          "entry": [
-            10,
-            2
+          "entries": [
+            [
+              9,
+              2
+            ],
+            [
+              10,
+              2
+            ],
+            [
+              11,
+              2
+            ]
           ]
         },
         "ally": {
@@ -1676,9 +1686,19 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
               28
             ]
           ],
-          "entry": [
-            9,
-            27
+          "entries": [
+            [
+              8,
+              27
+            ],
+            [
+              9,
+              27
+            ],
+            [
+              10,
+              27
+            ]
           ]
         }
       },
@@ -1697,27 +1717,27 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           0,
           0,
-          "wall"
+          "mountain"
         ],
         [
           1,
           0,
-          "wall"
+          "mountain"
         ],
         [
           2,
           0,
-          "wall"
+          "mountain"
         ],
         [
           3,
           0,
-          "wall"
+          "mountain"
         ],
         [
           4,
           0,
-          "wall"
+          "mountain"
         ],
         [
           5,
@@ -1772,52 +1792,52 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           15,
           0,
-          "wall"
+          "mountain"
         ],
         [
           16,
           0,
-          "wall"
+          "mountain"
         ],
         [
           17,
           0,
-          "wall"
+          "mountain"
         ],
         [
           18,
           0,
-          "wall"
+          "mountain"
         ],
         [
           19,
           0,
-          "wall"
+          "mountain"
         ],
         [
           0,
           1,
-          "wall"
+          "mountain"
         ],
         [
           1,
           1,
-          "wall"
+          "mountain"
         ],
         [
           2,
           1,
-          "wall"
+          "mountain"
         ],
         [
           3,
           1,
-          "wall"
+          "mountain"
         ],
         [
           4,
           1,
-          "wall"
+          "mountain"
         ],
         [
           5,
@@ -1872,52 +1892,452 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           15,
           1,
-          "wall"
+          "mountain"
         ],
         [
           16,
           1,
-          "wall"
+          "mountain"
         ],
         [
           17,
           1,
-          "wall"
+          "mountain"
         ],
         [
           18,
           1,
-          "wall"
+          "mountain"
         ],
         [
           19,
           1,
-          "wall"
+          "mountain"
+        ],
+        [
+          0,
+          8,
+          "mountain"
+        ],
+        [
+          1,
+          8,
+          "mountain"
+        ],
+        [
+          2,
+          8,
+          "mountain"
+        ],
+        [
+          3,
+          8,
+          "mountain"
+        ],
+        [
+          4,
+          8,
+          "mountain"
+        ],
+        [
+          5,
+          8,
+          "mountain"
+        ],
+        [
+          6,
+          8,
+          "mountain"
+        ],
+        [
+          7,
+          8,
+          "mountain"
+        ],
+        [
+          0,
+          9,
+          "mountain"
+        ],
+        [
+          1,
+          9,
+          "mountain"
+        ],
+        [
+          2,
+          9,
+          "mountain"
+        ],
+        [
+          3,
+          9,
+          "mountain"
+        ],
+        [
+          4,
+          9,
+          "mountain"
+        ],
+        [
+          5,
+          9,
+          "mountain"
+        ],
+        [
+          6,
+          9,
+          "mountain"
+        ],
+        [
+          7,
+          9,
+          "mountain"
+        ],
+        [
+          8,
+          9,
+          "mountain"
+        ],
+        [
+          9,
+          9,
+          "mountain"
+        ],
+        [
+          10,
+          9,
+          "mountain"
+        ],
+        [
+          11,
+          9,
+          "mountain"
+        ],
+        [
+          0,
+          10,
+          "mountain"
+        ],
+        [
+          1,
+          10,
+          "mountain"
+        ],
+        [
+          2,
+          10,
+          "mountain"
+        ],
+        [
+          3,
+          10,
+          "mountain"
+        ],
+        [
+          4,
+          10,
+          "mountain"
+        ],
+        [
+          5,
+          10,
+          "mountain"
+        ],
+        [
+          6,
+          10,
+          "mountain"
+        ],
+        [
+          7,
+          10,
+          "mountain"
+        ],
+        [
+          8,
+          10,
+          "mountain"
+        ],
+        [
+          9,
+          10,
+          "mountain"
+        ],
+        [
+          10,
+          10,
+          "mountain"
+        ],
+        [
+          11,
+          10,
+          "mountain"
+        ],
+        [
+          0,
+          11,
+          "mountain"
+        ],
+        [
+          1,
+          11,
+          "mountain"
+        ],
+        [
+          2,
+          11,
+          "mountain"
+        ],
+        [
+          3,
+          11,
+          "mountain"
+        ],
+        [
+          4,
+          11,
+          "mountain"
+        ],
+        [
+          5,
+          11,
+          "mountain"
+        ],
+        [
+          6,
+          11,
+          "mountain"
+        ],
+        [
+          7,
+          11,
+          "mountain"
+        ],
+        [
+          12,
+          18,
+          "mountain"
+        ],
+        [
+          13,
+          18,
+          "mountain"
+        ],
+        [
+          14,
+          18,
+          "mountain"
+        ],
+        [
+          15,
+          18,
+          "mountain"
+        ],
+        [
+          16,
+          18,
+          "mountain"
+        ],
+        [
+          17,
+          18,
+          "mountain"
+        ],
+        [
+          18,
+          18,
+          "mountain"
+        ],
+        [
+          19,
+          18,
+          "mountain"
+        ],
+        [
+          8,
+          19,
+          "mountain"
+        ],
+        [
+          9,
+          19,
+          "mountain"
+        ],
+        [
+          10,
+          19,
+          "mountain"
+        ],
+        [
+          11,
+          19,
+          "mountain"
+        ],
+        [
+          12,
+          19,
+          "mountain"
+        ],
+        [
+          13,
+          19,
+          "mountain"
+        ],
+        [
+          14,
+          19,
+          "mountain"
+        ],
+        [
+          15,
+          19,
+          "mountain"
+        ],
+        [
+          16,
+          19,
+          "mountain"
+        ],
+        [
+          17,
+          19,
+          "mountain"
+        ],
+        [
+          18,
+          19,
+          "mountain"
+        ],
+        [
+          19,
+          19,
+          "mountain"
+        ],
+        [
+          8,
+          20,
+          "mountain"
+        ],
+        [
+          9,
+          20,
+          "mountain"
+        ],
+        [
+          10,
+          20,
+          "mountain"
+        ],
+        [
+          11,
+          20,
+          "mountain"
+        ],
+        [
+          12,
+          20,
+          "mountain"
+        ],
+        [
+          13,
+          20,
+          "mountain"
+        ],
+        [
+          14,
+          20,
+          "mountain"
+        ],
+        [
+          15,
+          20,
+          "mountain"
+        ],
+        [
+          16,
+          20,
+          "mountain"
+        ],
+        [
+          17,
+          20,
+          "mountain"
+        ],
+        [
+          18,
+          20,
+          "mountain"
+        ],
+        [
+          19,
+          20,
+          "mountain"
+        ],
+        [
+          12,
+          21,
+          "mountain"
+        ],
+        [
+          13,
+          21,
+          "mountain"
+        ],
+        [
+          14,
+          21,
+          "mountain"
+        ],
+        [
+          15,
+          21,
+          "mountain"
+        ],
+        [
+          16,
+          21,
+          "mountain"
+        ],
+        [
+          17,
+          21,
+          "mountain"
+        ],
+        [
+          18,
+          21,
+          "mountain"
+        ],
+        [
+          19,
+          21,
+          "mountain"
         ],
         [
           0,
           28,
-          "wall"
+          "mountain"
         ],
         [
           1,
           28,
-          "wall"
+          "mountain"
         ],
         [
           2,
           28,
-          "wall"
+          "mountain"
         ],
         [
           3,
           28,
-          "wall"
+          "mountain"
         ],
         [
           4,
           28,
-          "wall"
+          "mountain"
         ],
         [
           5,
@@ -1972,52 +2392,52 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           15,
           28,
-          "wall"
+          "mountain"
         ],
         [
           16,
           28,
-          "wall"
+          "mountain"
         ],
         [
           17,
           28,
-          "wall"
+          "mountain"
         ],
         [
           18,
           28,
-          "wall"
+          "mountain"
         ],
         [
           19,
           28,
-          "wall"
+          "mountain"
         ],
         [
           0,
           29,
-          "wall"
+          "mountain"
         ],
         [
           1,
           29,
-          "wall"
+          "mountain"
         ],
         [
           2,
           29,
-          "wall"
+          "mountain"
         ],
         [
           3,
           29,
-          "wall"
+          "mountain"
         ],
         [
           4,
           29,
-          "wall"
+          "mountain"
         ],
         [
           5,
@@ -2072,426 +2492,26 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           15,
           29,
-          "wall"
+          "mountain"
         ],
         [
           16,
           29,
-          "wall"
+          "mountain"
         ],
         [
           17,
           29,
-          "wall"
+          "mountain"
         ],
         [
           18,
           29,
-          "wall"
+          "mountain"
         ],
         [
           19,
           29,
-          "wall"
-        ],
-        [
-          0,
-          8,
-          "mountain"
-        ],
-        [
-          1,
-          8,
-          "mountain"
-        ],
-        [
-          2,
-          8,
-          "mountain"
-        ],
-        [
-          3,
-          8,
-          "mountain"
-        ],
-        [
-          4,
-          8,
-          "mountain"
-        ],
-        [
-          5,
-          8,
-          "mountain"
-        ],
-        [
-          6,
-          8,
-          "mountain"
-        ],
-        [
-          7,
-          8,
-          "mountain"
-        ],
-        [
-          0,
-          9,
-          "mountain"
-        ],
-        [
-          1,
-          9,
-          "mountain"
-        ],
-        [
-          2,
-          9,
-          "mountain"
-        ],
-        [
-          3,
-          9,
-          "mountain"
-        ],
-        [
-          4,
-          9,
-          "mountain"
-        ],
-        [
-          5,
-          9,
-          "mountain"
-        ],
-        [
-          6,
-          9,
-          "mountain"
-        ],
-        [
-          7,
-          9,
-          "mountain"
-        ],
-        [
-          8,
-          9,
-          "mountain"
-        ],
-        [
-          9,
-          9,
-          "mountain"
-        ],
-        [
-          10,
-          9,
-          "mountain"
-        ],
-        [
-          11,
-          9,
-          "mountain"
-        ],
-        [
-          0,
-          10,
-          "mountain"
-        ],
-        [
-          1,
-          10,
-          "mountain"
-        ],
-        [
-          2,
-          10,
-          "mountain"
-        ],
-        [
-          3,
-          10,
-          "mountain"
-        ],
-        [
-          4,
-          10,
-          "mountain"
-        ],
-        [
-          5,
-          10,
-          "mountain"
-        ],
-        [
-          6,
-          10,
-          "mountain"
-        ],
-        [
-          7,
-          10,
-          "mountain"
-        ],
-        [
-          8,
-          10,
-          "mountain"
-        ],
-        [
-          9,
-          10,
-          "mountain"
-        ],
-        [
-          10,
-          10,
-          "mountain"
-        ],
-        [
-          11,
-          10,
-          "mountain"
-        ],
-        [
-          0,
-          11,
-          "mountain"
-        ],
-        [
-          1,
-          11,
-          "mountain"
-        ],
-        [
-          2,
-          11,
-          "mountain"
-        ],
-        [
-          3,
-          11,
-          "mountain"
-        ],
-        [
-          4,
-          11,
-          "mountain"
-        ],
-        [
-          5,
-          11,
-          "mountain"
-        ],
-        [
-          6,
-          11,
-          "mountain"
-        ],
-        [
-          7,
-          11,
-          "mountain"
-        ],
-        [
-          12,
-          18,
-          "mountain"
-        ],
-        [
-          13,
-          18,
-          "mountain"
-        ],
-        [
-          14,
-          18,
-          "mountain"
-        ],
-        [
-          15,
-          18,
-          "mountain"
-        ],
-        [
-          16,
-          18,
-          "mountain"
-        ],
-        [
-          17,
-          18,
-          "mountain"
-        ],
-        [
-          18,
-          18,
-          "mountain"
-        ],
-        [
-          19,
-          18,
-          "mountain"
-        ],
-        [
-          8,
-          19,
-          "mountain"
-        ],
-        [
-          9,
-          19,
-          "mountain"
-        ],
-        [
-          10,
-          19,
-          "mountain"
-        ],
-        [
-          11,
-          19,
-          "mountain"
-        ],
-        [
-          12,
-          19,
-          "mountain"
-        ],
-        [
-          13,
-          19,
-          "mountain"
-        ],
-        [
-          14,
-          19,
-          "mountain"
-        ],
-        [
-          15,
-          19,
-          "mountain"
-        ],
-        [
-          16,
-          19,
-          "mountain"
-        ],
-        [
-          17,
-          19,
-          "mountain"
-        ],
-        [
-          18,
-          19,
-          "mountain"
-        ],
-        [
-          19,
-          19,
-          "mountain"
-        ],
-        [
-          8,
-          20,
-          "mountain"
-        ],
-        [
-          9,
-          20,
-          "mountain"
-        ],
-        [
-          10,
-          20,
-          "mountain"
-        ],
-        [
-          11,
-          20,
-          "mountain"
-        ],
-        [
-          12,
-          20,
-          "mountain"
-        ],
-        [
-          13,
-          20,
-          "mountain"
-        ],
-        [
-          14,
-          20,
-          "mountain"
-        ],
-        [
-          15,
-          20,
-          "mountain"
-        ],
-        [
-          16,
-          20,
-          "mountain"
-        ],
-        [
-          17,
-          20,
-          "mountain"
-        ],
-        [
-          18,
-          20,
-          "mountain"
-        ],
-        [
-          19,
-          20,
-          "mountain"
-        ],
-        [
-          12,
-          21,
-          "mountain"
-        ],
-        [
-          13,
-          21,
-          "mountain"
-        ],
-        [
-          14,
-          21,
-          "mountain"
-        ],
-        [
-          15,
-          21,
-          "mountain"
-        ],
-        [
-          16,
-          21,
-          "mountain"
-        ],
-        [
-          17,
-          21,
-          "mountain"
-        ],
-        [
-          18,
-          21,
-          "mountain"
-        ],
-        [
-          19,
-          21,
           "mountain"
         ]
       ]

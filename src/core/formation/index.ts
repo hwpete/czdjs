@@ -502,7 +502,6 @@ export function isValidFormationSlotCell(
   if (!isAxialInGrid(cell)) return "out_of_bounds";
   const offset = axialToOffset(cell);
   if (!map.isInGrid(offset.col, offset.row)) return "out_of_bounds";
-  if (map.isEntryCell(offset.col, offset.row)) return "entry";
   if (map.isGateCell(offset.col, offset.row)) return "gate";
   if (map.isWallCell(offset.col, offset.row)) return "wall";
   if (map.isBlocked(offset.col, offset.row)) return "blocked";

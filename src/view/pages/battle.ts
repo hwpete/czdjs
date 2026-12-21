@@ -1041,13 +1041,17 @@ function drawToken(
   showHpBar: boolean,
 ): void {
   if (tokenView.cell === null || tokenView.dead || tokenView.hp <= 0) return;
-  const center = stagePoint(
-    layout,
-    cellCenterBase(layout, tokenView.cell),
-    zoom,
-    panX,
-    panY,
-  );
+  const fromPoint = cellCenterBase(layout, tokenView.cell);
+  let basePoint = fromPoint;
+  if (tokenView.nextCell !== null && tokenView.hexProgress > 0) {
+    const toPoint = cellCenterBase(layout, tokenView.nextCell);
+    const progress = Math.max(0, Math.min(1, tokenView.hexProgress / 1000));
+    basePoint = {
+      x: fromPoint.x + (toPoint.x - fromPoint.x) * progress,
+      y: fromPoint.y + (toPoint.y - fromPoint.y) * progress,
+    };
+  }
+  const center = stagePoint(layout, basePoint, zoom, panX, panY);
   const visualSize = view.tokenSizePx * layout.stageScale * zoom;
   const radius = visualSize / 2;
   const ally = tokenView.side === "ally";

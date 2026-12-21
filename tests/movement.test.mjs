@@ -290,7 +290,7 @@ test("TC-AV-08 forward candidates and TC-AV-01/02 priority ordering", () => {
 
 test("TC-PATH-07 flow goals target enemy wall-front open cells only", () => {
   const allyGoals = defaultFlowGoalCells(map, "ally");
-  assert.equal(allyGoals.length, 19);
+  assert.equal(allyGoals.length, 7);
   for (const goal of allyGoals) {
     const offset = axialToOffset(goal);
     assert.equal(offset.row, 2);
@@ -299,28 +299,26 @@ test("TC-PATH-07 flow goals target enemy wall-front open cells only", () => {
     assert.equal(map.isWallCell(offset.col, offset.row), false);
     assert.equal(map.isGateCell(offset.col, offset.row), false);
   }
-  assert.equal(
-    allyGoals.some((goal) => sameCell(goal, ax(10, 2))),
-    false,
-  );
+  for (const entry of [ax(9, 2), ax(10, 2), ax(11, 2)]) {
+    assert.equal(allyGoals.some((goal) => sameCell(goal, entry)), false);
+  }
   const enemyGoals = defaultFlowGoalCells(map, "enemy");
-  assert.equal(enemyGoals.length, 19);
+  assert.equal(enemyGoals.length, 7);
   for (const goal of enemyGoals) {
     const offset = axialToOffset(goal);
     assert.equal(offset.row, 27);
     assert.equal(map.isEntryCell(offset.col, offset.row), false);
   }
-  assert.equal(
-    enemyGoals.some((goal) => sameCell(goal, ax(9, 27))),
-    false,
-  );
+  for (const entry of [ax(8, 27), ax(9, 27), ax(10, 27)]) {
+    assert.equal(enemyGoals.some((goal) => sameCell(goal, entry)), false);
+  }
 
   const field = new MovementEngine(config, map).getFlowField("ally");
-  assert.equal(field.goalCells.length, 19);
+  assert.equal(field.goalCells.length, 7);
   for (const goal of field.goalCells) {
     assert.equal(flowDistanceAt(field, goal), 0);
   }
-  for (const entry of [ax(9, 27), ax(10, 2)]) {
+  for (const entry of [ax(8, 27), ax(9, 27), ax(10, 27), ax(9, 2), ax(10, 2), ax(11, 2)]) {
     assert.equal(flowDistanceAt(field, entry), null);
   }
   for (const cell of map.cells) {
@@ -725,7 +723,7 @@ test("TC-OCC-06 walls/mountains/gates block, entry cells only accept entry, form
     assert.equal(path.found, false);
   }
 
-  const entries = [ax(9, 27), ax(10, 2)];
+  const entries = [ax(8, 27), ax(9, 27), ax(10, 27), ax(9, 2), ax(10, 2), ax(11, 2)];
   for (const entry of entries) {
     const offset = axialToOffset(entry);
     assert.equal(map.isEntryCell(offset.col, offset.row), true);
@@ -735,52 +733,33 @@ test("TC-OCC-06 walls/mountains/gates block, entry cells only accept entry, form
       side: "ally",
       noBacktrack: false,
     });
-    assert.equal(path.found, false);
+    assert.equal(path.found, true);
+    assert.ok(path.path.length > 0);
+    assert.ok(sameCell(path.path[path.path.length - 1], entry));
   }
-  assert.throws(
-    () =>
-      new MovementEngine(config, map, {
-        units: [
-          makeReady({
-            id: "enterer",
-            cell: start,
-            localGoal: ax(9, 27),
-          }),
-        ],
+  const entryGoalEngine = new MovementEngine(config, map, {
+    units: [
+      makeReady({
+        id: "enterer",
+        cell: start,
+        localGoal: ax(9, 27),
       }),
-    MovementError,
-  );
+    ],
+  });
+  assert.ok(entryGoalEngine.getUnit("enterer"));
 
-  let entryDetourChecked = false;
-  const entryCandidates = [ax(9, 27), ax(10, 2)];
-  const directions = axialNeighbors({ q: 0, r: 0 });
-  for (const entry of entryCandidates) {
-    const entryKey = cellKeyOf(entry);
-    const around = axialNeighbors(entry).filter(isPassableCell);
-    for (const direction of directions) {
-      const first = { q: entry.q + direction.q, r: entry.r + direction.r };
-      const second = { q: entry.q - direction.q, r: entry.r - direction.r };
-      if (!isPassableCell(first) || !isPassableCell(second)) continue;
-      if (!around.some((c) => sameCell(c, first))) continue;
-      if (!around.some((c) => sameCell(c, second))) continue;
-      const path = findAStarPath(map, first, [second], {
-        side: "ally",
-        noBacktrack: false,
-      });
-      if (!path.found) continue;
-      assert.equal(path.path.some((cell) => cellKeyOf(cell) === entryKey), false);
-      assert.ok(path.path.length > 2 || path.path.length === 0);
-      for (const step of path.path) {
-        const offset = axialToOffset(step);
-        assert.equal(map.isBlocked(offset.col, offset.row), false);
-        assert.equal(map.isEntryCell(offset.col, offset.row), false);
-      }
-      entryDetourChecked = true;
-      break;
-    }
-    if (entryDetourChecked) break;
-  }
-  assert.equal(entryDetourChecked, true);
+  const entryKeys = new Set(
+    [ax(8, 27), ax(9, 27), ax(10, 27), ax(9, 2), ax(10, 2), ax(11, 2)].map(cellKeyOf),
+  );
+  const detourPath = findAStarPath(map, ax(8, 26), [ax(5, 2)], {
+    side: "ally",
+    noBacktrack: false,
+  });
+  assert.equal(detourPath.found, true);
+  assert.equal(
+    detourPath.path.some((cell) => entryKeys.has(cellKeyOf(cell))),
+    false,
+  );
 
   const allyEntry = ax(9, 27);
   const exitEngine = new MovementEngine(config, map, {
@@ -950,7 +929,7 @@ test("TC-PATH-01 shared per-side flow field is cached, rebuilt every 10 ticks, a
     if (index === 0) {
       const firstField = engine.getFlowField("ally");
       assert.equal(engine.getFlowField("ally"), firstField);
-      assert.equal(firstField.distance.size, 438);
+      assert.equal(firstField.distance.size, 434);
     }
   }
   assert.deepEqual(buildCounts, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
@@ -973,7 +952,7 @@ test("TC-PATH-01 shared per-side flow field is cached, rebuilt every 10 ticks, a
   const manyResult = manyEngine.stepTick();
   assert.equal(manyEngine.getState().units.length, 20);
   assert.equal(manyResult.stats.flowBuilds, 1);
-  assert.equal(manyEngine.getFlowField("ally").distance.size, 438);
+  assert.equal(manyEngine.getFlowField("ally").distance.size, 434);
   const secondStep = manyEngine.stepTick();
   assert.equal(secondStep.stats.flowBuilds, 0);
 });

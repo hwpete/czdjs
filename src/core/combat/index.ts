@@ -13,7 +13,7 @@ import {
   type ReservationRecord,
   type WaitRecord,
 } from "../movement/index.ts";
-import { generalSpawnCells } from "../barracks/index.ts";
+
 import { canonicalDigest } from "../replay/index.ts";
 import {
   applyTechWallDamage,
@@ -113,6 +113,7 @@ export interface CombatUnitState {
   readonly confirmSeq: number;
   readonly status: CombatUnitStatus;
   readonly cell: AxialCoord | null;
+  readonly nextCell: AxialCoord | null;
   readonly hexProgress: number;
   readonly hp: number;
   readonly maxHp: number;
@@ -377,6 +378,7 @@ interface RuntimeUnit {
   confirmSeq: number;
   status: CombatUnitStatus;
   cell: AxialCoord | null;
+  nextCell: AxialCoord | null;
   hexProgress: number;
   baseDef: CombatUnitDef;
   inputAttackPctFixed: number;
@@ -487,6 +489,7 @@ export class CombatEngine {
   private readonly walls: { ally: RuntimeWall; enemy: RuntimeWall };
   private readonly techStates: { ally: SideTechState; enemy: SideTechState };
   private readonly wallCells: { ally: readonly AxialCoord[]; enemy: readonly AxialCoord[] };
+  private readonly targetLocks: Map<string, string>;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -517,6 +520,7 @@ export class CombatEngine {
       ally: this.collectWallCells("ally"),
       enemy: this.collectWallCells("enemy"),
     };
+    this.targetLocks = new Map();
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -610,6 +614,7 @@ export class CombatEngine {
     const cells: AxialCoord[] = [];
     for (const cell of this.map.cells) {
       if (cell.region !== region) continue;
+      if (cell.terrain !== "wall" && cell.terrain !== "gate") continue;
       cells.push(freezeAxial(offsetToAxial(cell.col, cell.row)));
     }
     return Object.freeze(cells);
@@ -676,11 +681,6 @@ export class CombatEngine {
           ? "awaiting_spawn"
           : "pending_entry");
     let status = defaultStatus;
-    if (input.kind === "general" && status === "pending_entry") {
-      throw new CombatError(
-        `general ${input.id} cannot use pending_entry; use awaiting_spawn`,
-      );
-    }
     if (input.kind === "unit" && status === "awaiting_spawn") {
       throw new CombatError(`unit ${input.id} cannot use awaiting_spawn`);
     }
@@ -726,6 +726,7 @@ export class CombatEngine {
       confirmSeq: input.confirmSeq,
       status,
       cell,
+      nextCell: null,
       hexProgress,
       baseDef: def,
       inputAttackPctFixed: attackPctFixed,
@@ -928,7 +929,14 @@ export class CombatEngine {
     let movementResult: {
       moves: readonly ReservationRecord[];
       waits: readonly WaitRecord[];
-      state: { units: readonly { id: string; cell: AxialCoord; hexProgress: number }[] };
+      state: {
+        units: readonly {
+          id: string;
+          cell: AxialCoord;
+          nextCell: AxialCoord | null;
+          hexProgress: number;
+        }[];
+      };
     };
     try {
       const plan: MovementTickPlan = this.movement.planTick();
@@ -949,6 +957,8 @@ export class CombatEngine {
       const moved = movementUnits.get(unit.id);
       if (moved !== undefined) {
         unit.cell = freezeAxial(moved.cell);
+        unit.nextCell =
+          moved.nextCell === null ? null : freezeAxial(moved.nextCell);
         unit.hexProgress = moved.hexProgress;
       }
     }
@@ -1013,33 +1023,59 @@ export class CombatEngine {
         occupancy.add(`${unit.cell.q},${unit.cell.r}`);
       }
 
-      const pending = this.sortedUnitsByOrderKey().filter(
-        (unit) => unit.side === side && unit.status === "pending_entry",
+      const entryCells = this.map
+        .entryCells(side)
+        .slice()
+        .sort((left, right) => left.col - right.col)
+        .map((entry) => freezeAxial(offsetToAxial(entry.col, entry.row)));
+      const queue = this.sortedUnitsByOrderKey().filter(
+        (unit) =>
+          unit.side === side &&
+          (unit.status === "pending_entry" || unit.status === "awaiting_spawn"),
       );
-      if (pending.length > 0) {
-        const entryCellOffset = this.map.entryCell(side);
-        const entryCell = freezeAxial(
-          offsetToAxial(entryCellOffset.col, entryCellOffset.row),
-        );
+      if (queue.length === 0) continue;
+
+      const spawnedInputs: {
+        id: string;
+        side: CombatSide;
+        confirmSeq: number;
+        cell: AxialCoord;
+        hexProgress: number;
+        moveSpeedPxPerS: number;
+      }[] = [];
+      let queueIndex = 0;
+      for (const entryCell of entryCells) {
+        if (queueIndex >= queue.length) break;
         const key = `${entryCell.q},${entryCell.r}`;
-        if (!occupancy.has(key)) {
-          const unit = pending[0];
-          unit.status = "on_field";
-          unit.cell = entryCell;
-          unit.hexProgress = 0;
-          unit.lastAttackTick = tick;
-          unit.nextAttackTick = tick + unit.intervalTicks;
-          occupancy.add(key);
-          this.movement.addUnits([
-            {
-              id: unit.id,
-              side: unit.side,
-              confirmSeq: unit.confirmSeq,
-              cell: entryCell,
-              hexProgress: 0,
-              moveSpeedPxPerS: unit.moveSpeed,
-            },
-          ]);
+        if (occupancy.has(key)) continue;
+        const unit = queue[queueIndex];
+        queueIndex += 1;
+        unit.status = "on_field";
+        unit.cell = entryCell;
+        unit.nextCell = null;
+        unit.hexProgress = 0;
+        unit.lastAttackTick = tick;
+        unit.nextAttackTick = tick + unit.intervalTicks;
+        occupancy.add(key);
+        spawnedInputs.push({
+          id: unit.id,
+          side: unit.side,
+          confirmSeq: unit.confirmSeq,
+          cell: entryCell,
+          hexProgress: 0,
+          moveSpeedPxPerS: unit.moveSpeed,
+        });
+        if (unit.kind === "general") {
+          generalSpawns.push(
+            Object.freeze({
+              type: "general_spawn",
+              tick,
+              unitId: unit.id,
+              side,
+              cell: freezeAxial(entryCell),
+            }),
+          );
+        } else {
           entries.push(
             Object.freeze({
               type: "entry",
@@ -1051,63 +1087,102 @@ export class CombatEngine {
           );
         }
       }
-
-      const awaiting = this.sortedUnitsByOrderKey().filter(
-        (unit) => unit.side === side && unit.status === "awaiting_spawn",
-      );
-      if (awaiting.length > 0) {
-        const spawnCells = generalSpawnCells(side);
-        for (const unit of awaiting) {
-          let chosen: AxialCoord | null = null;
-          for (const candidate of spawnCells) {
-            if (this.map.isBlocked(candidate.col, candidate.row)) continue;
-            const coord = freezeAxial(offsetToAxial(candidate.col, candidate.row));
-            const cellKey = `${coord.q},${coord.r}`;
-            if (occupancy.has(cellKey)) continue;
-            chosen = coord;
-            occupancy.add(cellKey);
-            break;
-          }
-          if (chosen === null) continue;
-          unit.status = "on_field";
-          unit.cell = chosen;
-          unit.hexProgress = 0;
-          unit.lastAttackTick = tick;
-          unit.nextAttackTick = tick + unit.intervalTicks;
-          this.movement.addUnits([
-            {
-              id: unit.id,
-              side: unit.side,
-              confirmSeq: unit.confirmSeq,
-              cell: chosen,
-              hexProgress: 0,
-              moveSpeedPxPerS: unit.moveSpeed,
-            },
-          ]);
-          generalSpawns.push(
-            Object.freeze({
-              type: "general_spawn",
-              tick,
-              unitId: unit.id,
-              side,
-              cell: chosen,
-            }),
-          );
-        }
+      if (spawnedInputs.length > 0) {
+        this.movement.addUnits(spawnedInputs);
       }
     }
+  }
+
+  private selectTargetWithLock(
+    unit: RuntimeUnit,
+    candidates: readonly TargetCandidate[],
+  ): TargetCandidate | null {
+    const lockedId = this.targetLocks.get(unit.id);
+    if (lockedId !== undefined) {
+      const locked = candidates.find((candidate) => candidate.id === lockedId);
+      if (
+        locked !== undefined &&
+        locked.side !== unit.side &&
+        isTargetableCandidate(locked) &&
+        unit.cell !== null &&
+        hexDistance(unit.cell, locked.cell as AxialCoord) <= unit.rangeValue
+      ) {
+        return locked;
+      }
+      this.targetLocks.delete(unit.id);
+    }
+    const selected = selectAttackTarget(this.attackerView(unit), candidates);
+    if (selected !== null) {
+      this.targetLocks.set(unit.id, selected.id);
+    }
+    return selected;
+  }
+
+  private guardThreatFor(
+    unit: RuntimeUnit,
+    candidates: readonly TargetCandidate[],
+  ): TargetCandidate | null {
+    if (unit.cell === null) return null;
+    const threats: TargetCandidate[] = [];
+    for (const candidate of candidates) {
+      if (candidate.side === unit.side) continue;
+      if (!isTargetableCandidate(candidate)) continue;
+      const candidateCell = candidate.cell as AxialCoord;
+      const offset = axialToOffset(candidateCell);
+      let adjacent = false;
+      for (const wallCell of this.wallCells[unit.side]) {
+        if (hexDistance(candidateCell, wallCell) <= this.config.wallAttackRange) {
+          adjacent = true;
+          break;
+        }
+      }
+      if (!adjacent) continue;
+      void offset;
+      threats.push(candidate);
+    }
+    if (threats.length === 0) return null;
+    threats.sort((left, right) => {
+      const leftDistance = hexDistance(
+        unit.cell as AxialCoord,
+        left.cell as AxialCoord,
+      );
+      const rightDistance = hexDistance(
+        unit.cell as AxialCoord,
+        right.cell as AxialCoord,
+      );
+      if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+      return compareOrderKey(
+        { confirmSeq: left.confirmSeq, unitId: left.id },
+        { confirmSeq: right.confirmSeq, unitId: right.id },
+      );
+    });
+    return threats[0];
   }
 
   private prepareEngagement(): void {
     const candidates = this.targetCandidates();
     for (const unit of this.sortedUnitsByOrderKey()) {
       if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
-      const target = selectAttackTarget(this.attackerView(unit), candidates);
-      const engaged = target !== null;
+      const target = this.selectTargetWithLock(unit, candidates);
+      let engaged = target !== null;
+      let localGoal: AxialCoord | null = null;
       const offset = axialToOffset(unit.cell);
       const onEntryCell = this.map.isEntryCell(offset.col, offset.row);
-      const localGoal =
-        engaged && !onEntryCell ? freezeAxial(unit.cell) : null;
+      if (target !== null) {
+        localGoal = onEntryCell ? null : freezeAxial(unit.cell);
+      } else {
+        const threat = this.guardThreatFor(unit, candidates);
+        if (threat !== null && threat.cell !== null) {
+          const threatOffset = axialToOffset(threat.cell);
+          if (
+            !this.map.isBlocked(threatOffset.col, threatOffset.row) &&
+            !this.map.isEntryCell(threatOffset.col, threatOffset.row)
+          ) {
+            localGoal = freezeAxial(threat.cell);
+          }
+          engaged = false;
+        }
+      }
       try {
         this.movement.updateUnit(unit.id, { engaged, localGoal });
       } catch (error) {
@@ -1163,7 +1238,7 @@ export class CombatEngine {
       if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
       result.set(
         unit.id,
-        selectAttackTarget(this.attackerView(unit), candidates) !== null,
+        this.selectTargetWithLock(unit, candidates) !== null,
       );
     }
     return result;
@@ -2169,7 +2244,7 @@ export class CombatEngine {
       if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
       if (yielded.has(unit.id)) continue;
       if (unit.nextAttackTick === null || tick < unit.nextAttackTick) continue;
-      const target = selectAttackTarget(this.attackerView(unit), candidates);
+      const target = this.selectTargetWithLock(unit, candidates);
       if (target !== null) {
         if (!isTargetableCandidate(target)) continue;
         const targetUnit = this.units.get(target.id);
@@ -2476,6 +2551,7 @@ export class CombatEngine {
         confirmSeq: unit.confirmSeq,
         status: unit.status,
         cell: unit.cell === null ? null : freezeAxial(unit.cell),
+        nextCell: unit.nextCell === null ? null : freezeAxial(unit.nextCell),
         hexProgress: unit.hexProgress,
         hp: unit.hp,
         maxHp: unit.maxHp,
