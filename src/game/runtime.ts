@@ -939,12 +939,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       systemInfo,
       preferences: readUiPreferences(),
       selectedGeneralIds: selectedGeneralIds,
-      mapCamera: lastBattleCamera,
+      mapCamera: null,
       now,
       onAction: handlePrepAction,
-      onCameraChange(camera) {
-        lastBattleCamera = camera;
-      },
       onBack(source) {
         requestMatchExit(source);
       },

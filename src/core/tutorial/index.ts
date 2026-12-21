@@ -184,6 +184,10 @@ export interface TutorialTokenView {
   readonly glyph: string;
   readonly col: number;
   readonly row: number;
+  readonly nextCol: number | null;
+  readonly nextRow: number | null;
+  readonly hexProgress: number;
+  readonly progressPerTick: number;
   readonly hp: number;
   readonly maxHp: number;
   readonly hpRatio: number;
@@ -252,6 +256,7 @@ export interface TutorialSnapshot {
   readonly skipPromptOpen: boolean;
   readonly stats: TutorialStatsView;
   readonly elapsedTicks: number;
+  readonly tickFraction: number;
 }
 
 export type TutorialEvent =
@@ -366,6 +371,7 @@ interface StepSnapshot {
   readonly step4DeployedCount: number;
   readonly farmStartedTick: number | null;
   readonly elapsedTicks: number;
+  readonly generalStopCell: AxialCoord | null;
 }
 
 const TUTORIAL_ENEMY_CELLS: readonly (readonly [number, number])[] = Object.freeze([
@@ -479,6 +485,7 @@ export function createTutorial(
   let virtualMs = 0;
   let tickAccumulatorMs = 0;
   let elapsedTicks = 0;
+  let generalStopCell: AxialCoord | null = null;
   let gameRound = 1;
   let engine: CombatEngine | null = null;
   let worldUnits: WorldUnit[] = [];
@@ -596,6 +603,47 @@ export function createTutorial(
     }
   }
 
+  function applyTutorialDirections(): void {
+    if (engine === null) return;
+    const state = engine.getState();
+    if (state.formations.some((formation) => formation.side === "ally")) {
+      engine.clearUnitMoveGoals();
+      return;
+    }
+    if (step < 3 || step > 5) {
+      engine.clearUnitMoveGoals();
+      return;
+    }
+    const general = state.units.find(
+      (unit) =>
+        unit.side === "ally" &&
+        unit.kind === "general" &&
+        unit.refId === "gen_guanyu" &&
+        unit.status === "on_field" &&
+        unit.cell !== null,
+    );
+    if (!general || general.cell === null) return;
+    if (
+      generalStopCell === null &&
+      hexDistance(entryAxial, general.cell) >= 2
+    ) {
+      generalStopCell = Object.freeze({
+        q: general.cell.q,
+        r: general.cell.r,
+      });
+    }
+    if (generalStopCell !== null) {
+      engine.setUnitMoveGoal(general.id, generalStopCell);
+    }
+    const seekCell = generalStopCell ?? general.cell;
+    for (const unit of state.units) {
+      if (unit.side !== "ally" || unit.kind !== "unit") continue;
+      if (unit.status !== "on_field" || unit.cell === null) continue;
+      if (unit.confirmSeq <= general.confirmSeq) continue;
+      engine.setUnitMoveGoal(unit.id, seekCell);
+    }
+  }
+
   function ensureEngine(): CombatEngine {
     if (engine === null) {
       engine = buildEngineFromWorld();
@@ -606,6 +654,7 @@ export function createTutorial(
   function rebuildEngine(): void {
     syncWorldFromEngine();
     engine = buildEngineFromWorld();
+    applyTutorialDirections();
   }
 
   function insertScriptCards(scriptGlyphs: readonly string[]): SynthesisInfo | null {
@@ -697,6 +746,10 @@ export function createTutorial(
       step4DeployedCount,
       farmStartedTick,
       elapsedTicks,
+      generalStopCell:
+        generalStopCell === null
+          ? null
+          : Object.freeze({ q: generalStopCell.q, r: generalStopCell.r }),
     });
   }
 
@@ -712,6 +765,13 @@ export function createTutorial(
     step4DeployedCount = snapshot.step4DeployedCount;
     farmStartedTick = snapshot.farmStartedTick;
     elapsedTicks = snapshot.elapsedTicks;
+    generalStopCell =
+      snapshot.generalStopCell === null
+        ? null
+        : Object.freeze({
+            q: snapshot.generalStopCell.q,
+            r: snapshot.generalStopCell.r,
+          });
     tickAccumulatorMs = 0;
     if (worldUnits.length === 0) {
       engine = null;
@@ -719,6 +779,7 @@ export function createTutorial(
       engine = buildEngineFromWorld();
     }
     syncWorldFromEngine();
+    applyTutorialDirections();
     if (snapshot.formationPhase !== null) {
       formationPhase = snapshot.formationPhase;
       formationId = snapshot.formationId;
@@ -730,6 +791,7 @@ export function createTutorial(
     step = nextStep;
     attemptsInStep = 0;
     step4DeployedCount = 0;
+    if (nextStep <= 3) generalStopCell = null;
     const def = currentStepDef();
     lockRequested = false;
     const synthesis = insertScriptCards(def.scriptGlyphs);
@@ -866,6 +928,8 @@ export function createTutorial(
         .filter((unit) => unit.status === "on_field" && unit.cell !== null)
         .map((unit) => {
           const offset = axialToOffset(unit.cell ?? { q: 0, r: 0 });
+          const nextOffset =
+            unit.nextCell === null ? null : axialToOffset(unit.nextCell);
           const ratio = unit.maxHp > 0 ? clamp01(unit.hp / unit.maxHp) : 0;
           return Object.freeze({
             id: unit.id,
@@ -875,6 +939,10 @@ export function createTutorial(
             glyph: unitGlyph(unit.refId, unit.kind === "general" ? "general" : "unit"),
             col: offset.col,
             row: offset.row,
+            nextCol: nextOffset === null ? null : nextOffset.col,
+            nextRow: nextOffset === null ? null : nextOffset.row,
+            hexProgress: unit.hexProgress,
+            progressPerTick: unit.progressPerTick,
             hp: unit.hp,
             maxHp: unit.maxHp,
             hpRatio: ratio,
@@ -981,6 +1049,7 @@ export function createTutorial(
         externalResourcesConsumed: false as const,
       }),
       elapsedTicks,
+      tickFraction: clamp01(tickAccumulatorMs / TUTORIAL_TICK_MS),
     });
   }
 
@@ -1160,6 +1229,7 @@ export function createTutorial(
 
   function afterTick(tick: CombatTickResult): void {
     syncWorldFromEngine();
+    applyTutorialDirections();
     if (completed) return;
     if (step === 5) {
       if (!lockRequested) return;
@@ -1230,6 +1300,7 @@ export function createTutorial(
       });
     }
     engine = buildEngineFromWorld();
+    applyTutorialDirections();
   }
 
   function expectedCard(slotIndex: number): boolean {

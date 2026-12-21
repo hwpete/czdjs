@@ -9,6 +9,7 @@ import { zhexiaMap, type ZhexiaMap } from "../map/index.ts";
 import {
   MovementEngine,
   compareOrderKey,
+  milliHexPerTick,
   type MovementTickPlan,
   type ReservationRecord,
   type WaitRecord,
@@ -115,6 +116,7 @@ export interface CombatUnitState {
   readonly cell: AxialCoord | null;
   readonly nextCell: AxialCoord | null;
   readonly hexProgress: number;
+  readonly progressPerTick: number;
   readonly hp: number;
   readonly maxHp: number;
   readonly attack: number;
@@ -490,6 +492,7 @@ export class CombatEngine {
   private readonly techStates: { ally: SideTechState; enemy: SideTechState };
   private readonly wallCells: { ally: readonly AxialCoord[]; enemy: readonly AxialCoord[] };
   private readonly targetLocks: Map<string, string>;
+  private readonly unitMoveOverrides: Map<string, AxialCoord>;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -521,6 +524,7 @@ export class CombatEngine {
       enemy: this.collectWallCells("enemy"),
     };
     this.targetLocks = new Map();
+    this.unitMoveOverrides = new Map();
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -856,6 +860,30 @@ export class CombatEngine {
     return this.history;
   }
 
+  setUnitMoveGoal(unitId: string, goal: AxialCoord | null): void {
+    const unit = this.units.get(unitId);
+    if (!unit) return;
+    if (goal === null) {
+      this.unitMoveOverrides.delete(unitId);
+      return;
+    }
+    if (!Number.isInteger(goal.q) || !Number.isInteger(goal.r)) {
+      throw new CombatError(`unit ${unitId} move goal must be integer axial coordinates`);
+    }
+    const offset = axialToOffset(goal);
+    if (!this.map.isInGrid(offset.col, offset.row)) {
+      throw new CombatError(`unit ${unitId} move goal is outside the map`);
+    }
+    if (this.map.isBlocked(offset.col, offset.row)) {
+      throw new CombatError(`unit ${unitId} move goal is blocked`);
+    }
+    this.unitMoveOverrides.set(unitId, freezeAxial(goal));
+  }
+
+  clearUnitMoveGoals(): void {
+    this.unitMoveOverrides.clear();
+  }
+
   startRound(options: CombatRoundOptions = {}): void {
     if (options.round !== undefined) {
       if (!Number.isSafeInteger(options.round) || options.round < 1) {
@@ -876,6 +904,8 @@ export class CombatEngine {
     this.finished = false;
     this.outcome = null;
     this.history = [];
+    this.targetLocks.clear();
+    this.unitMoveOverrides.clear();
     for (const unit of this.units.values()) {
       if (unit.status === "on_field") {
         unit.lastAttackTick = 0;
@@ -1172,6 +1202,10 @@ export class CombatEngine {
       const onEntryCell = this.map.isEntryCell(offset.col, offset.row);
       if (target !== null) {
         localGoal = onEntryCell ? null : freezeAxial(unit.cell);
+      } else if (this.unitMoveOverrides.has(unit.id)) {
+        const goal = this.unitMoveOverrides.get(unit.id) as AxialCoord;
+        localGoal = freezeAxial(goal);
+        engaged = false;
       } else {
         const threat = this.guardThreatFor(unit, candidates);
         if (threat !== null && threat.cell !== null) {
@@ -2623,6 +2657,13 @@ export class CombatEngine {
         cell: unit.cell === null ? null : freezeAxial(unit.cell),
         nextCell: unit.nextCell === null ? null : freezeAxial(unit.nextCell),
         hexProgress: unit.hexProgress,
+        progressPerTick: (() => {
+          try {
+            return milliHexPerTick(unit.moveSpeed, this.config.movementConfig);
+          } catch {
+            return 0;
+          }
+        })(),
         hp: unit.hp,
         maxHp: unit.maxHp,
         attack: unit.attack,

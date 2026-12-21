@@ -28,6 +28,7 @@ import { createSaveStore } from "../src/core/save/index.ts";
 import {
   TUTORIAL_ACTION_HEIGHT,
   TUTORIAL_RECRUIT_LABEL,
+  TUTORIAL_TAP_HINT_LABEL,
   computeTutorialLayout,
   createTutorialPage,
   drawTutorial,
@@ -65,6 +66,31 @@ const tables = await readAllTables();
 
 function highlighted(tut) {
   return tut.getState().barracks.filter((card) => card.highlighted);
+}
+
+function tutorialTokenScreenPoint(layout, state, entry) {
+  const fromLocal = hexCellCenterInStage(entry.col, entry.row);
+  const from = {
+    x: layout.stageRect.x + fromLocal.x * layout.stageScale,
+    y: layout.stageRect.y + fromLocal.y * layout.stageScale,
+  };
+  if (entry.nextCol === null || entry.nextRow === null) return from;
+  const progress = Math.max(
+    0,
+    Math.min(
+      1,
+      (entry.hexProgress + state.tickFraction * entry.progressPerTick) / 1000,
+    ),
+  );
+  const toLocal = hexCellCenterInStage(entry.nextCol, entry.nextRow);
+  const to = {
+    x: layout.stageRect.x + toLocal.x * layout.stageScale,
+    y: layout.stageRect.y + toLocal.y * layout.stageScale,
+  };
+  return {
+    x: from.x + (to.x - from.x) * progress,
+    y: from.y + (to.y - from.y) * progress,
+  };
 }
 
 function advanceUntil(tut, predicate, limit = 500, stepMs = 100) {
@@ -248,8 +274,8 @@ test("TC-TUT-01 full 6-step scripted flow: each step completes before advancing"
   assert.equal(tut.getState().enemyCount, 0);
   const step5 = advanceToStep5(tut);
   assert.deepEqual(step5.completedSteps, [1, 2, 3, 4]);
-  assert.equal(step5.formation.phase, "placing");
-  assert.equal(step5.formation.name, "青龙偃月阵");
+  assert.notEqual(step5.formation.phase, "formed");
+  assert.ok(step5.formation.name === null || step5.formation.name === "青龙偃月阵");
   assert.equal(step5.enemyCount, 0);
 
   // Step 5: no completion and no ticking before lock; then formed + wave.
@@ -1118,9 +1144,9 @@ test("F-10 all tutorial tokens render HP bars above the figure", () => {
   );
   assert.ok(barFills.length >= state.tokens.length, "every soldier token draws an HP bar");
   for (const entry of state.tokens) {
-    const local = hexCellCenterInStage(entry.col, entry.row);
-    const tokenX = layout.stageRect.x + local.x * layout.stageScale;
-    const tokenY = layout.stageRect.y + local.y * layout.stageScale;
+    const tokenPoint = tutorialTokenScreenPoint(layout, state, entry);
+    const tokenX = tokenPoint.x;
+    const tokenY = tokenPoint.y;
     const barWidth = 28 * layout.stageScale;
     const bar = barFills.find(
       (op) =>
@@ -1157,9 +1183,9 @@ test("F-10 tutorial general HP bar is enlarged compared with soldier bars", () =
   const barFills = rendered.ops.filter(
     (op) => op.op === "fillRect" && op.fillStyle === token(theme, "sem/success"),
   );
-  const local = hexCellCenterInStage(general.col, general.row);
-  const tokenX = layout.stageRect.x + local.x * scale;
-  const tokenY = layout.stageRect.y + local.y * scale;
+  const tokenPoint = tutorialTokenScreenPoint(layout, state, general);
+  const tokenX = tokenPoint.x;
+  const tokenY = tokenPoint.y;
   const generalBar = barFills.find(
     (op) =>
       Math.abs(op.args[0] - (tokenX - (28 * scale * 1.5) / 2)) < 1e-6 &&
@@ -1208,4 +1234,113 @@ test("B-16 static boundaries: no platform/network/save/payment calls in tutorial
   // Core is deterministic: no wall-clock reads or random APIs.
   assert.equal(sources[0].includes("Date.now"), false);
   assert.equal(sources[0].includes("Math.random"), false);
+});
+
+
+test("F-11 tutorial wall bands hug battle window edges and prompt banner is prominent", () => {
+  const theme = createTheme();
+  const tut = createTutorial({ tables });
+  const state = tut.getState();
+  const layout = computeTutorialLayout(theme, state);
+  assert.equal(layout.enemyWallBandRect.y, layout.stageRect.y);
+  assert.equal(
+    layout.allyWallBandRect.y + layout.allyWallBandRect.height,
+    layout.stageRect.y + layout.stageRect.height,
+  );
+  assert.ok(layout.bannerFontSize >= 30, "banner prompt is large");
+  assert.ok(layout.bannerRect.x >= layout.stageRect.x);
+  assert.ok(layout.bannerRect.y >= layout.stageRect.y + layout.enemyWallBandRect.height);
+  const rendered = renderPage(createTutorialPage({ tables, mode: "forced", theme }), theme);
+  const bannerOp = rendered.ops.find(
+    (op) => op.op === "fillText" && op.text.includes("步骤 1/6"),
+  );
+  assert.ok(bannerOp);
+  assert.ok(bannerOp.font.includes("bold"), bannerOp.font);
+  const bannerSize = Number(/\d+(?:\.\d+)?px/.exec(bannerOp.font)?.[0]?.replace("px", "") ?? 0);
+  assert.ok(bannerSize >= 30, bannerOp.font);
+});
+
+test("F-11 tutorial renders clear tap guide for cards and lock button", () => {
+  const theme = createTheme();
+  const page = createTutorialPage({ tables, mode: "forced", theme });
+  const tut = page.getController();
+  const step1Render = renderPage(page, theme);
+  assert.ok(step1Render.texts.includes(TUTORIAL_TAP_HINT_LABEL));
+  playStep1(tut);
+  playStep2(tut);
+  playStep3(tut);
+  playStep4Deploy(tut);
+  advanceToStep5(tut);
+  const step5Render = renderPage(page, theme);
+  assert.ok(step5Render.texts.includes(TUTORIAL_TAP_HINT_LABEL));
+});
+
+test("F-11 tutorial tokens carry continuous movement progress for interpolation", () => {
+  const theme = createTheme();
+  const page = createTutorialPage({ tables, mode: "forced", theme });
+  const tut = page.getController();
+  const card = highlighted(tut)[0];
+  tut.clickCard(card.slotIndex);
+  let sawMoving = false;
+  for (let index = 0; index < 30; index += 1) {
+    tut.update(50);
+    const state = tut.getState();
+    const token = state.tokens.find((entry) => entry.refId === "unit_daodun");
+    if (
+      token &&
+      token.nextCol !== null &&
+      token.nextRow !== null &&
+      token.hexProgress > 0 &&
+      state.tickFraction >= 0 &&
+      state.tickFraction <= 1
+    ) {
+      sawMoving = true;
+      break;
+    }
+  }
+  assert.equal(sawMoving, true, "tutorial token exposes next cell and progress");
+  const state = tut.getState();
+  const token = state.tokens.find((entry) => entry.refId === "unit_daodun");
+  assert.ok(token && token.nextCol !== null && token.progressPerTick > 0);
+  assert.equal(typeof state.tickFraction, "number");
+  renderPage(page, theme);
+});
+
+test("F-11 tutorial Guan Yu stops after a few steps and later soldiers seek him to form formation", () => {
+  const tut = createTutorial({ tables });
+  playStep1(tut);
+  playStep2(tut);
+  playStep3(tut);
+  const entry = { col: 8, row: 27 };
+  const cards = highlighted(tut);
+  for (const card of cards) {
+    assert.equal(tut.clickCard(card.slotIndex).ok, true);
+  }
+  let maxDistance = 0;
+  let guard = 0;
+  while (tut.getState().step === 4 && guard < 200) {
+    tut.update(100);
+    guard += 1;
+    const general = tut
+      .getState()
+      .tokens.find((token) => token.kind === "general");
+    if (general) {
+      const dq = general.col - entry.col;
+      const dr = general.row - entry.row;
+      const axialDistance = Math.max(
+        Math.abs(dq),
+        Math.abs(dr),
+        Math.abs(dq + dr),
+      );
+      maxDistance = Math.max(maxDistance, axialDistance);
+    }
+  }
+  const state = tut.getState();
+  assert.equal(state.step, 5);
+  assert.ok(guard < 200, "soldiers reach and form with Guan Yu without long chase");
+  assert.ok(maxDistance <= 2, `Guan Yu walks only a few steps (max ${maxDistance})`);
+  assert.ok(
+    state.tokens.some((token) => token.kind === "general") &&
+      state.tokens.filter((token) => token.kind === "unit").length >= 4,
+  );
 });

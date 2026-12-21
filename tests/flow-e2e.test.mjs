@@ -512,7 +512,15 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
   const prep2 = ctx.runtime.getPages().prep;
   assert.ok(prep2);
   assert.equal(prep2.getState().round, 2);
-  assert.deepEqual(prep2.getState().mapCamera, endingCamera, "prep keeps previous ending camera");
+  assert.deepEqual(
+    prep2.getState().mapCamera,
+    { zoom: 1, panX: 0, panY: 0 },
+    "prep always opens at panorama fit so enemy preview stays visible",
+  );
+  assert.ok(
+    prep2.getState().scene.tokens.some((token) => token.side === "enemy"),
+    "next-round prep still previews opponent soldiers",
+  );
 
   playPrepRound(ctx);
   await flush();

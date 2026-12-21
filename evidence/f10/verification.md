@@ -102,3 +102,26 @@
 - 验证结果：`npm.cmd run typecheck` 通过；`npm.cmd test` 506/506 通过；`npm.cmd run build:douyin` 与 `npm.cmd run package:check` PASS（72 files, 2,670,082 bytes, sha256 `bac088a16541f3e32d66e6e824d0fe55e76956c1ee6c91d9cf1a48c87b4ee4fc`）；`npm.cmd run assets:check` PASS。
 - 模拟器复验：重新编译后进入人机对局，第 1 回合与第 2 回合点击「锁定本回合」均正常进入 `SCR-07` 锁定公开弹层并继续自动战斗到下一回合备战，未再出现错误兜底页，console 无 `backwards`/错误新增。
 - 未验证：真机（小米 400×890 / iPhone）点击锁定与过渡表现；仅抖音开发者工具模拟器 + 自动化测试验证。
+
+## 追加（2026-12-21）：备战敌方可见、教程指引与教学移动修正
+
+需求（HuangWei 评论）：
+1. 备战时敌方士兵消失不见，需要显示；
+2. 教程士兵行走仍一顿一顿；
+3. 教程应清晰显示点击位置；教程战斗界面城墙需在战斗窗口最上/下沿；教程提示词要显眼更大；点击关羽后行走几步停止，再点击刀刀弓应主动寻找关羽形成合阵，避免关羽走太远合不来阵。
+
+变更：
+- 备战敌方可见：`src/game/runtime.ts` 每次进入备战统一使用全景 fit 相机（`mapCamera: null`），不再继承上一轮战斗的缩放/平移，避免敌方预览被裁出窗口；备战仍通过 `buildEnemyPreviewTokens` 显示 AI 武将/士兵预览。下一轮战斗仍按 `lastBattleCamera` 继承上轮战斗相机。
+- 教程城墙位置：`src/view/pages/tutorial.ts` 敌墙/己墙血条带分别贴齐 `stageRect` 上沿与下沿（对齐战斗窗口最上/最下沿）。
+- 教程提示词：banner 字号 30/34（大字模式），粗体、金色描边、白底高对比，并下移到敌墙带下方；宽度与最大行数同步扩大。
+- 教程点击指引：新增 `TUTORIAL_TAP_HINT_LABEL = "点这里"` 与 `drawTapGuide`，高亮当前应点击的兵营卡片/锁定按钮，附金色+主色双描边、下指箭头与「点这里」标签。
+- 教程行走平滑：`TutorialTokenView` 暴露 `nextCol/nextRow/hexProgress/progressPerTick`，`TutorialSnapshot` 暴露 `tickFraction`；`drawToken` 按六边格中心与子 tick 进度线性插值绘制（只改渲染，不改 100ms tick、模拟与回放）。
+- 教学关羽与合阵：`CombatEngine` 新增 `setUnitMoveGoal`/`clearUnitMoveGoals`（仅内部指令覆盖，确定性）；教程核心在成阵前让关羽推进 2 hex 后停在原地，之后出战的刀刀弓主动以关羽位置为移动目标；编队出现后清除指令覆盖并交由既有排位/成阵逻辑。
+- 测试：`tests/tutorial.test.mjs` 新增 F-11 用例（城墙贴边/大号粗体提示、卡片与锁定「点这里」指引、token 插值与子 tick 进度、关羽只走几步且刀刀弓主动合阵）；`tests/flow-e2e.test.mjs` 断言每轮备战全景 fit 且敌方预览仍显示、下一轮战斗仍继承上轮战斗相机。
+
+验证结果：
+- `npm.cmd run typecheck`：通过
+- `npm.cmd test`：510 / 510 通过，0 失败
+- `npm.cmd run build:douyin` / `package:check`：PASS（72 files, 2,675,212 bytes, sha256 `8749e54982b434e9b40878cea78077c0ef6f305c81afa2f9ab83491591a51ab6`）
+- `npm.cmd run assets:check`：PASS（49 resources）
+- 未验证：抖音开发者工具/真机上的实际观感（教程插值流畅度、提示词与「点这里」可读性、城墙贴边、备战敌方预览是否仍被胶囊/安全区遮挡、关羽停步与合阵节奏）；当前为本地单测 + Node 渲染记录验证。设计文档旧口径未同步。

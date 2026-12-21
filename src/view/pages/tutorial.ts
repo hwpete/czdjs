@@ -79,6 +79,7 @@ export const TUTORIAL_STATS_LABELS = Object.freeze([
   "不计普通战绩 · 不消耗局外资源",
 ]);
 export const TUTORIAL_PAUSED_EVENT_LABEL = TUTORIAL_PAUSE_LABEL;
+export const TUTORIAL_TAP_HINT_LABEL = "点这里";
 
 const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   top: 0,
@@ -323,31 +324,31 @@ export function computeTutorialLayout(
   const wallBandHeight = 56 * stageScale;
   const enemyWallBandRect = rect(
     wallBandX,
-    stageRect.y + 72 * stageScale,
+    stageRect.y,
     wallBandWidth,
     wallBandHeight,
   );
   const allyWallBandRect = rect(
     wallBandX,
-    stageRect.y + (TUTORIAL_STAGE_HEIGHT - 72 - 56) * stageScale,
+    stageRect.y + stageRect.height - wallBandHeight,
     wallBandWidth,
     wallBandHeight,
   );
 
-  const bannerFontSize = largeText ? 22 : 20;
-  const bannerLineHeight = Math.round(bannerFontSize * 1.3);
-  const bannerWidth = Math.max(200, stageRect.width - 24);
-  const bannerMaxLines = 3;
+  const bannerFontSize = largeText ? 34 : 30;
+  const bannerLineHeight = Math.round(bannerFontSize * 1.28);
+  const bannerWidth = Math.max(240, stageRect.width - 24);
+  const bannerMaxLines = 4;
   const bannerLines = wrapTextLines(
     snapshot.completed ? TUTORIAL_COMPLETED_HINT : snapshot.banner,
     bannerFontSize,
-    bannerWidth - 24,
+    bannerWidth - 32,
     bannerMaxLines,
   );
-  const bannerHeight = bannerLines.length * bannerLineHeight + 18;
+  const bannerHeight = bannerLines.length * bannerLineHeight + 24;
   const bannerRect = rect(
     stageRect.x + 12,
-    stageRect.y + 140 * stageScale,
+    stageRect.y + Math.max(64 * stageScale, wallBandHeight + 8),
     bannerWidth,
     bannerHeight,
   );
@@ -784,13 +785,37 @@ function drawWallBand(
   strokeRoundedRect(context, trackX, trackY, trackWidth, trackHeight, 2, token(theme, "line/strong"), theme.stroke.l1);
 }
 
+function interpolateTokenPoint(
+  layout: TutorialLayout,
+  snapshot: TutorialSnapshot,
+  tokenView: TutorialTokenView,
+): { readonly x: number; readonly y: number } {
+  const from = stagePoint(layout, tokenView.col, tokenView.row);
+  if (tokenView.nextCol === null || tokenView.nextRow === null) return from;
+  const progress = Math.max(
+    0,
+    Math.min(
+      1,
+      (tokenView.hexProgress +
+        snapshot.tickFraction * tokenView.progressPerTick) /
+        1000,
+    ),
+  );
+  const to = stagePoint(layout, tokenView.nextCol, tokenView.nextRow);
+  return {
+    x: from.x + (to.x - from.x) * progress,
+    y: from.y + (to.y - from.y) * progress,
+  };
+}
+
 function drawToken(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: TutorialLayout,
+  snapshot: TutorialSnapshot,
   tokenView: TutorialTokenView,
 ): void {
-  const point = stagePoint(layout, tokenView.col, tokenView.row);
+  const point = interpolateTokenPoint(layout, snapshot, tokenView);
   const scale = layout.stageScale;
   const radius = 9 * scale;
   const isGeneral = tokenView.kind === "general";
@@ -990,7 +1015,7 @@ function drawField(
     scale,
   );
   for (const tokenView of snapshot.tokens) {
-    drawToken(context, theme, layout, tokenView);
+    drawToken(context, theme, layout, snapshot, tokenView);
   }
 
   if (layout.formationBadgeRect !== null && snapshot.formation.label !== null) {
@@ -1007,17 +1032,37 @@ function drawField(
   }
 
   const banner = layout.bannerRect;
-  fillRoundedRect(context, banner.x, banner.y, banner.width, banner.height, 4, token(theme, "bg/selected"));
-  strokeRoundedRect(context, banner.x, banner.y, banner.width, banner.height, 4, token(theme, "action/primary"), theme.stroke.l1);
+  fillRoundedRect(context, banner.x, banner.y, banner.width, banner.height, 8, token(theme, "bg/base"));
+  fillRoundedRect(
+    context,
+    banner.x + 4,
+    banner.y + 4,
+    banner.width - 8,
+    banner.height - 8,
+    6,
+    token(theme, "bg/selected"),
+  );
+  strokeRoundedRect(
+    context,
+    banner.x,
+    banner.y,
+    banner.width,
+    banner.height,
+    8,
+    token(theme, "decor/gold"),
+    Math.max(3, theme.stroke.l2),
+  );
+  fillRoundedRect(context, banner.x + 2, banner.y + 2, banner.width - 4, 6, 3, token(theme, "action/primary"));
   for (let index = 0; index < layout.bannerLines.length; index += 1) {
     drawText(
       context,
       layout.bannerLines[index],
       banner.x + banner.width / 2,
-      banner.y + 9 + index * layout.bannerLineHeight + layout.bannerLineHeight / 2,
+      banner.y + 12 + index * layout.bannerLineHeight + layout.bannerLineHeight / 2,
       {
         size: layout.bannerFontSize,
         color: token(theme, "text/primary"),
+        weight: "bold",
         align: "center",
         baseline: "middle",
       },
@@ -1055,6 +1100,118 @@ function drawNotice(
       baseline: "middle",
     });
   }
+}
+
+function fillGuideTriangle(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  centerX: number,
+  tipY: number,
+  color: string,
+): void {
+  const pathContext = context as PathCapableContext;
+  const halfWidth = 13;
+  const height = 18;
+  context.save();
+  context.fillStyle = color;
+  if (
+    typeof pathContext.moveTo === "function" &&
+    typeof pathContext.lineTo === "function" &&
+    typeof pathContext.closePath === "function"
+  ) {
+    context.beginPath();
+    pathContext.moveTo(centerX, tipY);
+    pathContext.lineTo(centerX - halfWidth, tipY - height);
+    pathContext.lineTo(centerX + halfWidth, tipY - height);
+    pathContext.closePath();
+    context.fill();
+  } else {
+    context.fillRect(centerX - halfWidth, tipY - height, halfWidth * 2, height);
+  }
+  context.restore();
+  strokeRoundedRect(
+    context,
+    centerX - halfWidth,
+    tipY - height,
+    halfWidth * 2,
+    height,
+    2,
+    token(theme, "decor/gold"),
+    1,
+  );
+}
+
+function drawTapGuide(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  target: Rect,
+  placement: "inside" | "above",
+): void {
+  const label = TUTORIAL_TAP_HINT_LABEL;
+  const labelSize = 22;
+  const labelHeight = 26;
+  const labelWidth = Math.max(78, estimateTextWidth(label, labelSize) + 20);
+  const centerX = target.x + target.width / 2;
+  const labelX = centerX - labelWidth / 2;
+  const labelY =
+    placement === "above"
+      ? target.y - labelHeight - 32
+      : target.y + target.height - labelHeight - 2;
+
+  strokeRoundedRect(
+    context,
+    target.x - 5,
+    target.y - 5,
+    target.width + 10,
+    target.height + 10,
+    6,
+    token(theme, "decor/gold"),
+    2,
+  );
+  strokeRoundedRect(
+    context,
+    target.x - 2,
+    target.y - 2,
+    target.width + 4,
+    target.height + 4,
+    5,
+    token(theme, "action/primary"),
+    4,
+  );
+  const arrowTipY = target.y - 7;
+  fillGuideTriangle(
+    context,
+    theme,
+    centerX,
+    arrowTipY - 2,
+    token(theme, "action/primary"),
+  );
+  fillRoundedRect(
+    context,
+    labelX,
+    labelY,
+    labelWidth,
+    labelHeight,
+    6,
+    token(theme, "action/primary"),
+  );
+  strokeRoundedRect(
+    context,
+    labelX,
+    labelY,
+    labelWidth,
+    labelHeight,
+    6,
+    token(theme, "decor/gold"),
+    2,
+  );
+  drawText(context, label, centerX, labelY + labelHeight / 2 + 0.5, {
+    size: labelSize,
+    color: token(theme, "text/on-primary"),
+    weight: "bold",
+    align: "center",
+    baseline: "middle",
+  });
 }
 
 function drawCard(
@@ -1168,6 +1325,9 @@ function drawOps(
         continue;
       }
       drawCard(context, theme, cardRect, card);
+      if (card.highlighted) {
+        drawTapGuide(context, theme, cardRect, "inside");
+      }
     }
     drawButton(context, theme, {
       id: "tutorial-recruit",
@@ -1227,6 +1387,9 @@ function drawOps(
       token(theme, "focus/ring"),
       2,
     );
+    if (!snapshot.lockRequested) {
+      drawTapGuide(context, theme, layout.lockButtonRect, "above");
+    }
   } else {
     strokeRoundedRect(
       context,
