@@ -59,6 +59,7 @@ export const MATCH_TICK_MS = 100 as const;
 export const MATCH_MAX_TICKS = 130 as const;
 export const MATCH_ROUNDS_TOTAL = 10 as const;
 export const MATCH_TECH_INTERVAL_ROUNDS = 3 as const;
+export const AI_LOCK_DELAY_AFTER_PLAYER_MS = 1000 as const;
 
 export class MatchConfigError extends Error {
   constructor(message: string) {
@@ -942,40 +943,77 @@ export function createMatch(options: CreateMatchOptions): MatchController {
   };
 
   const processPrepDeadline = (at: number): void => {
-    const beforePhase = phase;
-    const anyLockedBefore = locked.player || locked.ai;
-    for (const side of sameSideList()) {
-      if (locked[side]) continue;
-      const techOutcome = commitTechForSide(side, "timeout", at);
-      if (!techOutcome.ok) {
-        throw new MatchError(
-          `timeout tech commit failed for ${side}: ${techOutcome.message}`,
-        );
-      }
-      locked[side] = true;
-      lockedByTimeout[side] = true;
-      lockedAt[side] = at;
-      recordOrder(
-        side,
-        "lock",
-        Object.freeze({
-          trigger: "timeout",
-          techCommittedOptionId: techOutcome.commit.optionId,
-        }),
-        true,
-        techOutcome.commit.usedDefault,
-        at,
+    const techOutcome = commitTechForSide("player", "timeout", at);
+    if (!techOutcome.ok) {
+      throw new MatchError(
+        `timeout tech commit failed for player: ${techOutcome.message}`,
       );
-      emit({
-        type: "lock",
-        side,
-        timeout: true,
-        at,
-        techOptionId: techOutcome.commit.optionId,
-      });
     }
-    const directFromPrep = beforePhase === "prep" && !anyLockedBefore;
-    enterReveal(at, directFromPrep);
+    locked.player = true;
+    lockedByTimeout.player = true;
+    lockedAt.player = at;
+    recordOrder(
+      "player",
+      "lock",
+      Object.freeze({
+        trigger: "timeout",
+        techCommittedOptionId: techOutcome.commit.optionId,
+      }),
+      true,
+      techOutcome.commit.usedDefault,
+      at,
+    );
+    emit({
+      type: "lock",
+      side: "player",
+      timeout: true,
+      at,
+      techOptionId: techOutcome.commit.optionId,
+    });
+    if (locked.ai) {
+      enterReveal(at, false);
+    } else {
+      transition("lock_wait", at);
+    }
+    syncResourcePhases();
+  };
+
+  const autoLockAiAfterPlayer = (now: number): void => {
+    if (locked.ai || !locked.player) return;
+    const timeout = now >= prepDeadlineAt;
+    const techOutcome = commitTechForSide(
+      "ai",
+      timeout ? "timeout" : "lock",
+      now,
+    );
+    if (!techOutcome.ok) {
+      throw new MatchError(
+        `ai lock tech commit failed: ${techOutcome.message}`,
+      );
+    }
+    locked.ai = true;
+    lockedByTimeout.ai = timeout;
+    lockedAt.ai = now;
+    recordOrder(
+      "ai",
+      "lock",
+      Object.freeze({
+        trigger: timeout ? "timeout" : "manual",
+        techCommittedOptionId: techOutcome.commit.optionId,
+      }),
+      timeout,
+      techOutcome.commit.usedDefault,
+      now,
+    );
+    emit({
+      type: "lock",
+      side: "ai",
+      timeout,
+      at: now,
+      techOptionId: techOutcome.commit.optionId,
+    });
+    syncResourcePhases();
+    enterReveal(now, false);
   };
 
   const addNewUnitsToCombat = (): void => {
@@ -1263,9 +1301,20 @@ export function createMatch(options: CreateMatchOptions): MatchController {
   const processDue = (now: number): void => {
     if (!started) return;
     for (let guard = 0; guard < 10000; guard += 1) {
-      if (phase === "prep" || phase === "lock_wait") {
+      if (phase === "prep") {
         if (now >= prepDeadlineAt) {
           processPrepDeadline(prepDeadlineAt);
+          continue;
+        }
+        return;
+      }
+      if (phase === "lock_wait") {
+        const aiDueAt =
+          locked.player && lockedAt.player !== null
+            ? lockedAt.player + AI_LOCK_DELAY_AFTER_PLAYER_MS
+            : null;
+        if (!locked.ai && aiDueAt !== null && now >= aiDueAt) {
+          autoLockAiAfterPlayer(now);
           continue;
         }
         return;

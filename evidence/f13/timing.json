@@ -1,0 +1,196 @@
+{
+  "scenario": "F-13 human vs AI AI-lock timing",
+  "rule": "AI locks 1000ms after player lock (manual or timeout) and then enters 2s reveal",
+  "manualLock": {
+    "samples": [
+      {
+        "at": 1000,
+        "phase": "lock_wait",
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 14000,
+        "phaseEndsAt": 15000
+      },
+      {
+        "at": 1999,
+        "phase": "lock_wait",
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13001,
+        "phaseEndsAt": 15000
+      },
+      {
+        "at": 2000,
+        "phase": "reveal",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 2000,
+        "phaseEndsAt": 4000
+      },
+      {
+        "at": 3999,
+        "phase": "reveal",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 1,
+        "phaseEndsAt": 4000
+      },
+      {
+        "at": 4000,
+        "phase": "battle",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13000,
+        "phaseEndsAt": 17000
+      }
+    ],
+    "orders": [
+      {
+        "side": "player",
+        "action": "lock",
+        "tick": 10,
+        "timeoutLock": false
+      },
+      {
+        "side": "ai",
+        "action": "lock",
+        "tick": 20,
+        "timeoutLock": false
+      }
+    ]
+  },
+  "playerTimeout": {
+    "samples": [
+      {
+        "at": 15000,
+        "phase": "lock_wait",
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": false,
+        "remainingMs": 0,
+        "phaseEndsAt": 15000
+      },
+      {
+        "at": 15999,
+        "phase": "lock_wait",
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": false,
+        "remainingMs": 0,
+        "phaseEndsAt": 15000
+      },
+      {
+        "at": 16000,
+        "phase": "reveal",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": true,
+        "remainingMs": 2000,
+        "phaseEndsAt": 18000
+      },
+      {
+        "at": 17999,
+        "phase": "reveal",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": true,
+        "remainingMs": 1,
+        "phaseEndsAt": 18000
+      },
+      {
+        "at": 18000,
+        "phase": "battle",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": true,
+        "remainingMs": 13000,
+        "phaseEndsAt": 31000
+      }
+    ],
+    "orders": [
+      {
+        "side": "player",
+        "action": "lock",
+        "tick": 150,
+        "timeoutLock": true
+      },
+      {
+        "side": "ai",
+        "action": "lock",
+        "tick": 160,
+        "timeoutLock": true
+      }
+    ]
+  },
+  "backgroundResume": {
+    "samples": [
+      {
+        "at": 1999,
+        "phase": "lock_wait",
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13001,
+        "phaseEndsAt": 15000
+      },
+      {
+        "at": 9000,
+        "phase": "reveal",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 2000,
+        "phaseEndsAt": 11000
+      },
+      {
+        "at": 10999,
+        "phase": "reveal",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 1,
+        "phaseEndsAt": 11000
+      },
+      {
+        "at": 11000,
+        "phase": "battle",
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13000,
+        "phaseEndsAt": 24000
+      }
+    ]
+  },
+  "aiFirst": {
+    "sample": {
+      "at": 800,
+      "phase": "reveal",
+      "playerLocked": true,
+      "aiLocked": true,
+      "playerLockedByTimeout": false,
+      "aiLockedByTimeout": false,
+      "remainingMs": 2000,
+      "phaseEndsAt": 2800
+    }
+  }
+}

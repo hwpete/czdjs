@@ -122,8 +122,12 @@ function recordPlayedMatch(seed = 20261220) {
       const deployed = recorded.deploySlot("player", index, time);
       if (!deployed.ok) break;
     }
-    const locked = recorded.lock("player", time);
-    assert.equal(locked.ok, true);
+    // Round 6 intentionally leaves the player locked out (timeout path) so the
+    // replay still covers timeout provisional tech commits under F-13.
+    if (state.round !== 6) {
+      const locked = recorded.lock("player", time);
+      assert.equal(locked.ok, true);
+    }
   };
 
   playPrep();

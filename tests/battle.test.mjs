@@ -1277,7 +1277,9 @@ test("real C-09 match playback: ticks advance, round-end bar lasts 0.8s, finish 
   const match = createMatch({ tables, matchSeed: 20261219 });
   match.start(0);
   assert.equal(match.lock("player", 1000).ok, true);
-  assert.equal(match.lock("ai", 2000).ok, true);
+  assert.equal(match.getState(1999).aiLocked, false);
+  match.update(2000);
+  assert.equal(match.getState(2000).phase, "reveal");
   assert.equal(match.getState(4000).phase, "battle");
   const record = match.getBattleRecord(1);
   assert.ok(record);

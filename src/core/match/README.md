@@ -31,22 +31,22 @@ const playerView = match.getSideState("player");
 - `start(now)`：`match_init → round_start → prep`，首轮按 C-04 初始值发 24 金（`8+16`），兵营不补字，田位空；第 2 轮起调用 C-04 `advanceRound` 发 16 金 + C-07 军费加成并结算到期屯田产粮。
 - 科技轮（第 3/6/9 轮）在 `round_start` 为双方各自用独立 `player.tech` / `ai.tech` 流抽三选一；`prep` 内嵌科技面板，不额外计时。
 - 玩家锁定后进入 `lock_wait`（`已锁定，等待对手`）；AI 锁定更早时全局仍保持 `prep`，玩家可用满剩余时间。AI 在 `lock_wait` 期间仍可继续备战与确认科技，玩家不可再操作。
-- 双方均锁定（或双方同帧超时）进入 `reveal`，持续 2 秒；`reveal` 只公开本轮新增部队/武将/已生效科技结果（`reveal` 快照），不公开兵营/金币等私有状态。
+- AI 在玩家锁定（手动或超时）满 `AI_LOCK_DELAY_AFTER_PLAYER_MS=1000ms` 后才锁定；延迟到期后才锁定 AI 并进入 `reveal`，持续 2 秒；`reveal` 只公开本轮新增部队/武将/已生效科技结果（`reveal` 快照），不公开兵营/金币等私有状态。到达 `prep_seconds=15` 时先只结算玩家超时锁定并进入 `lock_wait`，AI 仍等待该 1 秒后锁定。
 - `reveal` 结束进入 `battle`，在进入时以 `CombatEngine.runRound({ round, finalRound: round >= roundsTotal })` 模拟本轮并保存逐 tick 结果；`battle` 阶段持续 `ticks × 100ms`（满 130 tick = 13 秒，破墙/判平提前结束）。未入场单位与待入场队列由 `CombatEngine` 跨轮保留。
 - `battle` 结束进入 `round_check`：`ongoing` 且未到第 10 轮则下一轮 `round_start → prep`；破墙/双墙同破/末轮比例结果进入 `settle`。
 - 战斗结束后将阵亡单位从对应 `SideResourceState.units` 移除（C-04 `applyDeaths`，含武将保底计数重置），并把存活单位的 `status/cell` 从战场状态同步回资源状态；C-07 护盾剩余量同步回 `SideTechState`。
 
 ## 计时、超时与原子提交
 
-- `prep_seconds=15`：双方共用同一个 15 秒截止点；`update(now)` 在 `now >= deadline` 时以截止时刻（不是补帧到达时刻）结算超时。到点后不再接受新操作。
+- `prep_seconds=15`：玩家 15 秒截止点不变；`update(now)` 在 `now >= deadline` 时以截止时刻先结算玩家超时锁定（进入 `lock_wait`，AI 尚未锁定），到点后玩家不再接受新操作；AI 在玩家锁定满 1 秒后锁定，因此超时路径下 AI 锁定可落在 15 秒之后，随后才进入 `reveal`。
 - `reveal_seconds=2`、`battle_max_seconds=13`（130 tick × 100ms）、`rounds_total=10`。`getConfig()` 暴露解析后的实际值，`createMatchConfig` 对偏离规格的配置直接抛 `MatchConfigError`。
-- 提前锁定 `lock(side, now)` 与超时锁定走同一原子路径：先对未确认科技执行 `commitPendingTechAndApplyResources`（有暂选取暂选，无暂选取默认项；已确认则不重复应用），再写入已确认订单、锁定标记并进入 `lock_wait`/`reveal`。科技与锁定在同一个同步方法内一起生效，不存在半提交状态。
-- 超时锁定订单 `timeoutLock=true`；使用默认项时科技/锁定订单 `defaultChoice=true`，使用暂选时 `false`。`confirmTech(side, optionId?, now)` 立即应用并记录 `tech_confirm`，已确认后再次调用或锁定均不重复应用。
+- 提前锁定 `lock(side, now)`、玩家超时锁定与 AI 延迟锁定走同一原子路径：先对未确认科技执行 `commitPendingTechAndApplyResources`（有暂选取暂选，无暂选取默认项；已确认则不重复应用），再写入已确认订单、锁定标记并进入 `lock_wait`/`reveal`。科技与锁定在同一个同步方法内一起生效，不存在半提交状态。
+- 超时锁定订单 `timeoutLock=true`（玩家超时锁定，以及 AI 延迟锁定发生在 15 秒截止点之后时）；使用默认项时科技/锁定订单 `defaultChoice=true`，使用暂选时 `false`。`confirmTech(side, optionId?, now)` 立即应用并记录 `tech_confirm`，已确认后再次调用或锁定均不重复应用。
 - 关闭科技面板由 B-12/C-07 的 `panelClosed` 处理，不改变本模块的暂选/超时规则与计时。
 
 ## 前台/后台与杀进程
 
-- 普通 AI 局切后台、锁屏、来电**不暂停倒计时**：`onAppHide(now)` 只记录隐藏状态；`onAppShow(now)` 按真实经过时间调用 `update(now)`，用原截止时刻补结算超时、公开、战斗与后续轮次（不会从后台墙钟插值或跳过 tick，所有阶段按各自原截止时刻推进）。
+- 普通 AI 局切后台、锁屏、来电**不暂停倒计时**：`onAppHide(now)` 只记录隐藏状态；`onAppShow(now)` 按真实经过时间调用 `update(now)` 补结算超时、公开、战斗与后续轮次（不会从后台墙钟插值或跳过 tick）。若返回时玩家已锁定且 1 秒延迟已满，AI 在返回时刻锁定并进入 `reveal`，公开从返回时刻起完整持续 2 秒，不因后台补锁而跳过 `reveal`。
 - `handleProcessKilled(now?)` / `abort("process_killed", now)`：本局作废，`settle` 结果为 `outcome="aborted"`、`abortReason="process_killed"`、`rewardsEligible=false`、`countsStats=false`、`writesFirstWin=false`、`resumeOnNextLaunch=false`；不自动恢复该局。
 - `abort("quit"|"exception", now)` 用于主动退出确认后或异常退出：同样不发奖、不计战绩、不写首胜、不清养成；结果为 `aborted`。`settle` 后再次 abort/动作返回 `MATCH_ENDED`。
 - 首版本模块不提供对局存档恢复入口；杀进程后下次启动回主界面由 B-01/宿主路由承接。
@@ -68,7 +68,7 @@ const playerView = match.getSideState("player");
 
 ## 与下游衔接
 
-- **C-08 AI**：读取 `getSideState("ai")`，通过 `recruit/deploySlot/recruitFarmer/refreshSlot/confirmTech/setProvisionalTech/lock("ai", now)` 操作；可自行决定 AI 锁定时机（提前锁定或等待超时），禁止读取 `player` 私有状态。
+- **C-08 AI**：读取 `getSideState("ai")`，通过 `recruit/deploySlot/recruitFarmer/refreshSlot/confirmTech/setProvisionalTech/lock("ai", now)` 操作；可自行决定 AI 锁定时机（提前锁定或等待超时），禁止读取 `player` 私有状态。运行时宿主可用 deferred 端口吞掉 AI 提前锁定，由 C-09 在玩家锁定 1 秒后自动锁定 AI。
 - **C-10**：监听 `settled` 或 `getResult()`，使用 `rewardsEligible/countsStats/writesFirstWin` 与 `round`、订单做幂等结算；中途退出/杀进程无奖励不计战绩。
 - **C-11**：用 `getOrders()` + `matchSeed` + 配置版本/摘要 + 开局快照组成回放；`getBattleRecord(round).ticks` 可逐 tick 比较摘要与事件。
 - **B-13/B-14/B-15**：B-13 使用 `phase=lock_wait/reveal`、`getRevealSummary()`、`getState()` 倒计时；B-14 使用 `getBattleRecord().ticks` 与 `battle` 阶段剩余时间；B-15 使用 `getResult()`。B-11/B-12 可逐步改为调用本模块事务接口，避免页面独立维护锁定/计时。

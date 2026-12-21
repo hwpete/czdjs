@@ -15,7 +15,7 @@ import { BOOT_PAGE_ID } from "../core/boot/constants.ts";
 import { createTechConfig } from "../core/tech/index.ts";
 import { createAiController } from "../core/ai/index.ts";
 import type { AiController, AiMatchPort } from "../core/ai/index.ts";
-import { createMatch } from "../core/match/index.ts";
+import { AI_LOCK_DELAY_AFTER_PLAYER_MS, createMatch } from "../core/match/index.ts";
 import type {
   MatchController,
   MatchLockResult,
@@ -992,7 +992,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       systemInfo,
       now,
       autoLockAi: true,
-      aiLockDelayMs: 600,
+      aiLockDelayMs: AI_LOCK_DELAY_AFTER_PLAYER_MS,
       presentation: "modal",
       background(frame) {
         backgroundPrepPage?.render(frame);

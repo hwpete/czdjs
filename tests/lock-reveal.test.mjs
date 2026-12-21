@@ -212,8 +212,9 @@ test("SCR-07 view resolves wait and reveal states from public match snapshots on
     assert.equal(waitSerialized.includes(privateKey), false, privateKey);
   }
 
-  const aiLock = match.lock("ai", 2000);
-  assert.equal(aiLock.ok, true);
+  assert.equal(match.getState(1999).phase, "lock_wait");
+  assert.equal(match.getState(1999).aiLocked, false);
+  match.update(2000);
   const revealSnapshot = match.getState(2000);
   assert.equal(revealSnapshot.phase, "reveal");
   const revealView = buildLockRevealView(revealSnapshot, tables);
@@ -486,7 +487,7 @@ test("reveal frame renders public results, privacy note and skip action", () => 
   });
 });
 
-test("AI opponent path: wait shows until AI locks, reveal lasts 2s then enters battle once", () => {
+test("AI opponent path: wait shows until AI locks 1s after player, reveal lasts 2s then enters battle once", () => {
   let clock = 1000;
   const match = makeMatch();
   assert.equal(match.lock("player", clock).ok, true);
@@ -497,7 +498,6 @@ test("AI opponent path: wait shows until AI locks, reveal lasts 2s then enters b
     controller: match,
     tables,
     now: () => clock,
-    aiLockDelayMs: 600,
     onStateChange: (event) => stateEvents.push(event),
     onEnterBattle: (event) => enterEvents.push(event),
     onSkipReveal: (event) => skipEvents.push(event),
@@ -529,9 +529,17 @@ test("AI opponent path: wait shows until AI locks, reveal lasts 2s then enters b
   assert.equal(match.getSideResourceState("player").gold, goldBefore);
   assert.equal(match.getState(clock).phase, "lock_wait");
 
-  // AI locks at 1600ms after lock wait started; phase moves to reveal.
-  clock = 1600;
-  page.update?.(200, clock);
+  // At 999ms after player lock, AI is still preparing.
+  clock = 1999;
+  page.update?.(0, clock);
+  state = page.getState();
+  assert.equal(state.stateId, REVEAL_STATE_IDS.wait);
+  assert.equal(state.aiLocked, false);
+  assert.equal(match.getState(clock).phase, "lock_wait");
+
+  // At 1000ms after player lock, AI locks and phase moves to reveal.
+  clock = 2000;
+  page.update?.(1, clock);
   state = page.getState();
   assert.equal(state.stateId, REVEAL_STATE_IDS.reveal);
   assert.equal(state.phase, "reveal");
@@ -548,26 +556,26 @@ test("AI opponent path: wait shows until AI locks, reveal lasts 2s then enters b
 
   // Skip only records the request and does not alter the 2s match flow.
   const skipPoint = centerOf(state.layout.skipButtonRect);
-  clock = 1700;
+  clock = 2100;
   page.update?.(100, clock);
-  assert.equal(page.onInput?.(tapInput(skipPoint.x, skipPoint.y, 1700)), true);
+  assert.equal(page.onInput?.(tapInput(skipPoint.x, skipPoint.y, 2100)), true);
   assert.equal(skipEvents.length, 1);
   assert.equal(skipEvents[0].stateId, REVEAL_STATE_IDS.reveal);
   assert.equal(skipEvents[0].remainingMs, 1900);
   assert.equal(page.getState().skipRequested, true);
-  assert.equal(match.getState(1700).phase, "reveal");
-  clock = 1750;
+  assert.equal(match.getState(2100).phase, "reveal");
+  clock = 2150;
   page.update?.(50, clock);
-  page.onInput?.(tapInput(skipPoint.x, skipPoint.y, 1750));
+  page.onInput?.(tapInput(skipPoint.x, skipPoint.y, 2150));
   assert.equal(skipEvents.length, 1);
 
-  clock = 3599;
+  clock = 3999;
   page.update?.(0, clock);
   assert.equal(page.getState().enteredBattle, false);
   assert.equal(enterEvents.length, 0);
   assert.equal(match.getState(clock).phase, "reveal");
 
-  clock = 3600;
+  clock = 4000;
   page.update?.(1, clock);
   state = page.getState();
   assert.equal(state.enteredBattle, true);
@@ -575,12 +583,59 @@ test("AI opponent path: wait shows until AI locks, reveal lasts 2s then enters b
   assert.equal(enterEvents[0].source, "auto");
   assert.equal(enterEvents[0].stateId, REVEAL_STATE_IDS.reveal);
   assert.equal(enterEvents[0].round, 1);
-  assert.equal(enterEvents[0].at, 3600);
+  assert.equal(enterEvents[0].at, 4000);
   assert.equal(match.getState(clock).phase, "battle");
 
   clock = 5000;
   page.update?.(0, clock);
   assert.equal(enterEvents.length, 1);
+});
+
+test("re-entering wait page keeps real lock-wait elapsed and resume shows full reveal", () => {
+  const first = makeMatch();
+  assert.equal(first.lock("player", 1000).ok, true);
+  let clock = 1500;
+  const pageA = createLockRevealPage({
+    controller: first,
+    tables,
+    now: () => clock,
+  });
+  pageA.onEnter?.();
+  assert.equal(pageA.getState().stateId, REVEAL_STATE_IDS.wait);
+  assert.equal(pageA.getState().aiLocked, false);
+
+  // Re-entering 500ms after player lock leaves 500ms, not a fresh 1000ms.
+  const pageB = createLockRevealPage({
+    controller: first,
+    tables,
+    now: () => clock,
+  });
+  pageB.onEnter?.();
+  clock = 1999;
+  pageB.update?.(0, clock);
+  assert.equal(pageB.getState().aiLocked, false);
+  clock = 2000;
+  pageB.update?.(1, clock);
+  assert.equal(pageB.getState().stateId, REVEAL_STATE_IDS.reveal);
+  assert.equal(pageB.getState().aiLocked, true);
+  assert.equal(pageB.getState().revealRemainingMs, 2000);
+
+  // If the delay already elapsed, returning locks at return time with full 2s reveal.
+  const second = makeMatch();
+  assert.equal(second.lock("player", 1000).ok, true);
+  clock = 9000;
+  const resumed = createLockRevealPage({
+    controller: second,
+    tables,
+    now: () => clock,
+  });
+  resumed.onEnter?.();
+  const state = resumed.getState();
+  assert.equal(state.stateId, REVEAL_STATE_IDS.reveal);
+  assert.equal(state.aiLocked, true);
+  assert.equal(state.revealRemainingMs, 2000);
+  assert.equal(second.getState(clock).phase, "reveal");
+  assert.equal(second.getState(clock).phaseEndsAt, 11000);
 });
 
 test("AI-first path enters reveal directly without a wait frame and still enters battle at reveal end", () => {

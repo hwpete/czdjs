@@ -157,7 +157,7 @@ npm.cmd run package:check
 
 - `src/core/reveal/index.ts` 提供 SCR-07 状态/文案常量（`SCR07-W01`/`SCR07-W02`）、`resolveLockRevealStateId`、`buildLockRevealView(snapshot, tables)`：只读取 C-09 公开快照与 `reveal` 公开摘要，生成等待/公开两态视图、双方锁定状态文案、敌/己墙血值与比例、己方待入场数、按「己方/对手」分列的 `新兵入场`（兵种计数）/`召出武将`（去重）/`科技选择`（名称+T 阶）公开结果；不读取 `getSideState`/资源/科技选项/兵营/订单，不显示对手或己方私有准备。
 - `src/view/pages/lock-reveal.ts` 实现 SCR-07a/07b：顶栏 88（返回/置/回合阶段胶囊/「—」倒计时，右侧不越 550 胶囊避让）、720×960 折峡回阵 20×30 六边格战场背景 + 上下墙带、中央等待态（「已锁定」+「己方 已锁定」/「对手 准备中…」/「对手 已锁定」+「锁定后不可再操作」）与公开态（同一容器位置「本轮结果」+ 己方/对手三行公开结果 +「只展示结果，不回放操作过程与私有兵营。」）、底部等待 72px「等待对手…」/公开 88px「跳过展示」（≥88 热区）+「展示结束自动进入战斗」；等待与公开均禁用备战操作，返回走 B-09 `openExitConfirm`（SCR-13，确认后 `abort("quit")` 无奖励离开）。
-- 时序与 AI 对手路径：`createLockRevealPage` 驱动 C-09 `update`/`lock`；己方锁定后进入 `lock_wait`，AI 尚未锁定时停在等待态，AI 锁定（含默认 `aiLockDelayMs=600ms` 的本地占位驱动或外部提前锁定）后进入 `reveal`，持续 `reveal_seconds=2` 后由状态机进入 `battle` 并只触发一次 `onEnterBattle`；AI 先锁路径直接进入公开态（无等待帧）。`跳过展示` 仅记录 `onSkipReveal`，不改变 2 秒流程与战果（与 §5.8「跳过不改变流程」一致）。
+- 时序与 AI 对手路径：`createLockRevealPage` 驱动 C-09 `update`/`lock`；己方锁定后进入 `lock_wait`，AI 在己方锁定满 `1000ms`（`AI_LOCK_DELAY_AFTER_PLAYER_MS`，页面默认 `aiLockDelayMs=1000ms` 兜底）后才锁定并进入 `reveal`，持续 `reveal_seconds=2` 后由状态机进入 `battle` 并只触发一次 `onEnterBattle`；前后台切换按真实经过时间判断，返回时若延迟已满则在返回时刻锁定并从该时刻展示完整 2 秒公开，不重置延迟也不跳过公开；AI 先锁路径直接进入公开态（无等待帧）。`跳过展示` 仅记录 `onSkipReveal`，不改变 2 秒流程与战果（与 §5.8「跳过不改变流程」一致）。
 - 本地验证：`node --test tests/lock-reveal.test.mjs`（9 项）、`npm.cmd test`、`typecheck`、`build:douyin`、`package:check` 通过；本地渲染证据见 `evidence/b13/verification.md` 与 `evidence/b13/ui/`（`SCR-07a-SCR07-W01`、`SCR-07b-SCR07-W02` SVG/PNG/JSON）。抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、与 B-10 备战/B-14 战斗/C-08 AI 决策/主流程联调未验证，由 E-09/T-01 承接。
 
 ## C-08 AI 普通单档

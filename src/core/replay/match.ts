@@ -705,6 +705,29 @@ function runReplayInternal(
     }
 
     if (at > clock) {
+      if (order.action === "tech_confirm") {
+        const payload = payloadRecord(order, "action_failed", index);
+        if (
+          payload.trigger === "lock" &&
+          payload.usedDefault !== true &&
+          typeof payload.optionId === "string"
+        ) {
+          const techState = match.getSideTechState(order.side);
+          if (techState.offer !== null && techState.confirmedOptionId === null) {
+            const provisional = match.setProvisionalTech(
+              order.side,
+              payload.optionId,
+            );
+            if (!provisional.ok) {
+              throw new ReplayRunError(
+                "action_failed",
+                `provisional tech failed at order ${index + 1}: ${provisional.code} ${provisional.message}`,
+                { orderIndex: index, side: order.side },
+              );
+            }
+          }
+        }
+      }
       advanceTo(at, false);
       syncGeneratedOrders(match, state, index);
       if (state.realized > index) {

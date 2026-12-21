@@ -5,6 +5,7 @@ import type {
   PlatformSystemInfo,
 } from "../../platform/types.ts";
 import type { MatchController, MatchResult } from "../../core/match/index.ts";
+import { AI_LOCK_DELAY_AFTER_PLAYER_MS } from "../../core/match/index.ts";
 import { pixelFixedToPx, offsetToPixelFixed } from "../../core/hex/index.ts";
 import { zhexiaMap } from "../../core/map/index.ts";
 import {
@@ -66,7 +67,7 @@ export const REVEAL_WAIT_OPS_HEIGHT = 72;
 export const REVEAL_REVEAL_OPS_HEIGHT = 88;
 export const REVEAL_BACK_LABEL_TEXT = REVEAL_BACK_LABEL;
 export const REVEAL_SETTINGS_LABEL_TEXT = REVEAL_SETTINGS_LABEL;
-export const REVEAL_DEFAULT_AI_LOCK_DELAY_MS = 600;
+export const REVEAL_DEFAULT_AI_LOCK_DELAY_MS = AI_LOCK_DELAY_AFTER_PLAYER_MS;
 
 const DEFAULT_SAFE_AREA: SafeAreaInsets = Object.freeze({
   top: 0,
@@ -1366,13 +1367,28 @@ export function createLockRevealPage(
     options.onEnterBattle?.(event);
   };
 
+  const resolveLockWaitStartedAt = (
+    snapshot: ReturnType<MatchController["getState"]>,
+    fallback: number,
+  ): number => {
+    for (let index = snapshot.transitions.length - 1; index >= 0; index -= 1) {
+      const entry = snapshot.transitions[index];
+      if (entry.to === "lock_wait") return entry.at;
+    }
+    return fallback;
+  };
+
   const tick = (at: number): void => {
     const effective = Math.max(at, lastNow);
     lastNow = effective;
     controller.update(effective);
     let snapshot = controller.getState(effective);
-    if (snapshot.phase === "lock_wait" && lockWaitStartedAt === null) {
-      lockWaitStartedAt = effective;
+    if (snapshot.phase === "lock_wait") {
+      if (lockWaitStartedAt === null) {
+        lockWaitStartedAt = resolveLockWaitStartedAt(snapshot, effective);
+      }
+    } else {
+      lockWaitStartedAt = null;
     }
     if (
       autoLockAi &&
@@ -1387,9 +1403,6 @@ export function createLockRevealPage(
         controller.update(effective);
         snapshot = controller.getState(effective);
       }
-    }
-    if (snapshot.phase !== "lock_wait") {
-      lockWaitStartedAt = null;
     }
     const view = buildViewAt(effective);
     recordStateEvent(view, effective);
@@ -1559,7 +1572,7 @@ export function createLockRevealPage(
 
   const initialSnapshot = controller.getState(now());
   if (initialSnapshot.phase === "lock_wait") {
-    lockWaitStartedAt = lastNow;
+    lockWaitStartedAt = resolveLockWaitStartedAt(initialSnapshot, lastNow);
   }
   const initialStateId = resolveLockRevealStateId(initialSnapshot.phase);
   if (initialStateId !== null) {

@@ -648,7 +648,7 @@ const match = openMatchPage(app, {
 - 等待帧（`SCR07-W01`）：仅显示「已锁定」+ 双方锁状态（「己方 已锁定」/「对手 准备中…」或「对手 已锁定」）+「锁定后不可再操作」+ 底部 72px「等待对手…」；不显示跳过/本轮结果，不响应备战操作区点击。
 - 公开帧（`SCR07-W02`）：同一容器位置显示「本轮结果」，按「己方/对手」列出三行公开结果（新兵入场按兵种计数、召出武将去重、科技选择名称+T 阶），附「只展示结果，不回放操作过程与私有兵营。」；底部 88px「跳过展示」（≥88 热区）+「展示结束自动进入战斗」；约 2 秒后 `onEnterBattle` 只触发一次。
 - 公开数据仅来自 C-09 `getState()` 公开快照（`walls`/`battlefield`/`reveal`）；不读 `getSideState`/`getSideResourceState`/`getSideTechState`，不显示私有兵营、金币、科技选项或操作回放。
-- AI 对手路径：`createLockRevealPage` 在 `lock_wait` 且 AI 未锁定时按 `aiLockDelayMs`（默认 600ms，占位驱动，待 C-08 接入替换）调用 `lock("ai")`；也支持外部先锁 AI（直接进入公开态、无等待帧）。不实现 AI 决策/行动。
+- AI 对手路径：`createLockRevealPage` 在 `lock_wait` 且 AI 未锁定时按 `aiLockDelayMs`（默认 1000ms，与 C-09 `AI_LOCK_DELAY_AFTER_PLAYER_MS` 同源）调用 `lock("ai")`；等待起点取快照中进入 `lock_wait` 的真实时间，前后台切换不重置。C-09 本身也会在玩家锁定（手动或超时）满 1000ms 后自动锁定 AI，页面延迟锁定作为兜底；也支持外部先锁 AI（直接进入公开态、无等待帧）。不实现 AI 决策/行动。
 - 返回/系统返回：复用 B-09 `openExitConfirm`（`SCR13-E01`）；取消回到等待/公开，确认后 `abort("quit")` 生成 `aborted/quit` 结果并回退页面；事件 `onExitConfirmed` 供宿主接结算路由。
 - 跳过展示：仅记录 `onSkipReveal`/`skipRequested`，不改变 C-09 2 秒 `reveal` 与之后 `battle` 流程（§5.8「跳过不改变流程」）。
 
@@ -665,7 +665,7 @@ const page = openLockRevealPage(app, {
   controller: match,
   tables,
   now: () => clock,
-  aiLockDelayMs: 600,
+  aiLockDelayMs: 1000,
   onEnterBattle(event) {
     // 公开 2s 结束：host 路由到 B-14 战斗页（或等待中的战斗视图）
   },
