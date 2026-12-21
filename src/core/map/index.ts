@@ -370,11 +370,6 @@ function createMapFromRaw(raw: RawMapData): ZhexiaMap {
     const row = targetSide === "enemy" ? 2 : 27;
     const wallCols =
       targetSide === "enemy" ? enemyWallColumns : allyWallColumns;
-    const entryKeys = new Set(
-      layouts[targetSide].entryCells.map((entry) =>
-        CELL_BY_KEY(entry.col, entry.row),
-      ),
-    );
     const wallFrontCells: CellCoord[] = [];
     for (let col = 0; col < HEX_COLS; col += 1) {
       if (!wallCols.has(col)) continue;
@@ -382,9 +377,7 @@ function createMapFromRaw(raw: RawMapData): ZhexiaMap {
         wallFrontCells.push(Object.freeze({ col, row }));
       }
     }
-    const flowGoalCells = wallFrontCells.filter(
-      (coord) => !entryKeys.has(CELL_BY_KEY(coord.col, coord.row)),
-    );
+    const flowGoalCells = wallFrontCells.slice();
     return Object.freeze({
       wallFrontCells: Object.freeze(wallFrontCells),
       flowGoalCells: Object.freeze(flowGoalCells),

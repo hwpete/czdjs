@@ -227,7 +227,7 @@ test("TC-MAP-06 gates are visual/blocked and three shared entry cells exist per 
     true,
   );
   assert.equal(map.wallFront("ally").wallFrontCells.length, 10);
-  assert.equal(map.wallFront("ally").flowGoalCells.length, 7);
+  assert.equal(map.wallFront("ally").flowGoalCells.length, 10);
   assert.equal(
     map
       .wallFront("ally")
@@ -239,17 +239,17 @@ test("TC-MAP-06 gates are visual/blocked and three shared entry cells exist per 
       map.wallFront("ally").flowGoalCells.some(
         (c) => c.col === entry.col && c.row === entry.row,
       ),
-      false,
+      true,
     );
   }
   assert.equal(map.wallFront("enemy").wallFrontCells.length, 10);
-  assert.equal(map.wallFront("enemy").flowGoalCells.length, 7);
+  assert.equal(map.wallFront("enemy").flowGoalCells.length, 10);
   for (const entry of map.entryCells("ally")) {
     assert.equal(
       map.wallFront("enemy").flowGoalCells.some(
         (c) => c.col === entry.col && c.row === entry.row,
       ),
-      false,
+      true,
     );
   }
 });

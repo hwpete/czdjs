@@ -914,6 +914,14 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       return;
     }
     ensureAiTurnForRound();
+    if (battlePage !== null) {
+      const camera = battlePage.getState();
+      lastBattleCamera = Object.freeze({
+        zoom: camera.zoom,
+        panX: camera.panX,
+        panY: camera.panY,
+      });
+    }
     const round = match.getState().round;
     revealPage = null;
     revealRound = null;
@@ -941,10 +949,13 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       systemInfo,
       preferences: readUiPreferences(),
       selectedGeneralIds: selectedGeneralIds,
-      mapCamera: null,
+      mapCamera: lastBattleCamera,
       introHandoff,
       now,
       onAction: handlePrepAction,
+      onCameraChange(camera) {
+        lastBattleCamera = camera;
+      },
       onBack(source) {
         requestMatchExit(source);
       },

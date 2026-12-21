@@ -290,40 +290,44 @@ test("TC-AV-08 forward candidates and TC-AV-01/02 priority ordering", () => {
 
 test("TC-PATH-07 flow goals target enemy wall-front open cells only", () => {
   const allyGoals = defaultFlowGoalCells(map, "ally");
-  assert.equal(allyGoals.length, 7);
+  assert.equal(allyGoals.length, 10);
   for (const goal of allyGoals) {
     const offset = axialToOffset(goal);
     assert.equal(offset.row, 2);
     assert.equal(map.isBlocked(offset.col, offset.row), false);
-    assert.equal(map.isEntryCell(offset.col, offset.row), false);
     assert.equal(map.isWallCell(offset.col, offset.row), false);
     assert.equal(map.isGateCell(offset.col, offset.row), false);
   }
   for (const entry of [ax(9, 2), ax(10, 2), ax(11, 2)]) {
-    assert.equal(allyGoals.some((goal) => sameCell(goal, entry)), false);
+    assert.equal(allyGoals.some((goal) => sameCell(goal, entry)), true);
   }
   const enemyGoals = defaultFlowGoalCells(map, "enemy");
-  assert.equal(enemyGoals.length, 7);
+  assert.equal(enemyGoals.length, 10);
   for (const goal of enemyGoals) {
     const offset = axialToOffset(goal);
     assert.equal(offset.row, 27);
-    assert.equal(map.isEntryCell(offset.col, offset.row), false);
   }
   for (const entry of [ax(8, 27), ax(9, 27), ax(10, 27)]) {
-    assert.equal(enemyGoals.some((goal) => sameCell(goal, entry)), false);
+    assert.equal(enemyGoals.some((goal) => sameCell(goal, entry)), true);
   }
 
   const field = new MovementEngine(config, map).getFlowField("ally");
-  assert.equal(field.goalCells.length, 7);
+  assert.equal(field.goalCells.length, 10);
   for (const goal of field.goalCells) {
     assert.equal(flowDistanceAt(field, goal), 0);
   }
-  for (const entry of [ax(8, 27), ax(9, 27), ax(10, 27), ax(9, 2), ax(10, 2), ax(11, 2)]) {
+  for (const entry of [ax(8, 27), ax(9, 27), ax(10, 27)]) {
     assert.equal(flowDistanceAt(field, entry), null);
+  }
+  for (const entry of [ax(9, 2), ax(10, 2), ax(11, 2)]) {
+    assert.equal(flowDistanceAt(field, entry), 0);
   }
   for (const cell of map.cells) {
     const axial = ax(cell.col, cell.row);
-    if (map.isBlocked(cell.col, cell.row) || map.isEntryCell(cell.col, cell.row)) {
+    if (
+      map.isBlocked(cell.col, cell.row) ||
+      (map.isEntryCell(cell.col, cell.row) && !field.goalCells.some((goal) => sameCell(goal, axial)))
+    ) {
       assert.equal(flowDistanceAt(field, axial), null);
     } else {
       assert.equal(
@@ -728,7 +732,13 @@ test("TC-OCC-06 walls/mountains/gates block, entry cells only accept entry, form
     const offset = axialToOffset(entry);
     assert.equal(map.isEntryCell(offset.col, offset.row), true);
     assert.equal(map.isBlocked(offset.col, offset.row), false);
-    assert.equal(flowDistanceAt(new MovementEngine(config, map).getFlowField("ally"), entry), null);
+    const occlusionFlow = new MovementEngine(config, map).getFlowField("ally");
+    const ownEntry = offset.row === 27;
+    assert.equal(
+      flowDistanceAt(occlusionFlow, entry),
+      ownEntry ? null : 0,
+      "own entry stays out of flow; opponent gate front is a wall attack goal",
+    );
     const path = findAStarPath(map, start, [entry], {
       side: "ally",
       noBacktrack: false,
@@ -929,7 +939,7 @@ test("TC-PATH-01 shared per-side flow field is cached, rebuilt every 10 ticks, a
     if (index === 0) {
       const firstField = engine.getFlowField("ally");
       assert.equal(engine.getFlowField("ally"), firstField);
-      assert.equal(firstField.distance.size, 434);
+      assert.equal(firstField.distance.size, 437);
     }
   }
   assert.deepEqual(buildCounts, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
@@ -952,7 +962,7 @@ test("TC-PATH-01 shared per-side flow field is cached, rebuilt every 10 ticks, a
   const manyResult = manyEngine.stepTick();
   assert.equal(manyEngine.getState().units.length, 20);
   assert.equal(manyResult.stats.flowBuilds, 1);
-  assert.equal(manyEngine.getFlowField("ally").distance.size, 434);
+  assert.equal(manyEngine.getFlowField("ally").distance.size, 437);
   const secondStep = manyEngine.stepTick();
   assert.equal(secondStep.stats.flowBuilds, 0);
 });
@@ -1203,4 +1213,16 @@ test("TC-PATH-06 identical inputs produce identical flow rebuilds, A* paths and 
     );
     assert.deepEqual(astarPaths[0], astarPaths[1]);
   }
+});
+
+test("F-12 opponent gate-front entry cells are usable wall attack goals", () => {
+  const entryGoal = ax(9, 2);
+  const engine = new MovementEngine(config, map, {
+    units: [makeReady({ id: "attacker", side: "ally", cell: ax(9, 3) })],
+  });
+  const result = engine.stepTick({ flowGoals: { ally: [entryGoal] } });
+  assert.equal(result.moves.length, 1);
+  assert.equal(sameCell(result.moves[0].to, entryGoal), true);
+  const field = engine.getFlowField("ally");
+  assert.equal(flowDistanceAt(field, entryGoal), 0);
 });

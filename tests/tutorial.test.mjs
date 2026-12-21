@@ -1344,3 +1344,28 @@ test("F-11 tutorial Guan Yu stops after a few steps and later soldiers seek him 
       state.tokens.filter((token) => token.kind === "unit").length >= 4,
   );
 });
+
+test("F-12 tutorial holds the formed formation before advancing/ending", () => {
+  const tut = createTutorial({ tables });
+  playStep1(tut);
+  playStep2(tut);
+  playStep3(tut);
+  playStep4Deploy(tut);
+  advanceToStep5(tut);
+  tut.clickLock();
+  let guard = 0;
+  while (tut.getState().formation.phase !== "formed" && guard < 200) {
+    tut.update(100);
+    guard += 1;
+  }
+  assert.equal(tut.getState().formation.phase, "formed");
+  assert.equal(tut.getState().step, 5);
+  const holdTicks = 20;
+  for (let index = 0; index < holdTicks - 1; index += 1) {
+    tut.update(100);
+    assert.equal(tut.getState().step, 5, "formation stays visible during hold");
+  }
+  tut.update(100);
+  assert.equal(tut.getState().step, 6, "tutorial advances after the hold");
+  assert.equal(tut.getState().enemySpawned, true);
+});

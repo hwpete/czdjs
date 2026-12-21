@@ -477,8 +477,8 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
   await ctx.frames(600, 100);
   assert.deepEqual(
     prep1.getState().mapCamera,
-    { zoom: 1, panX: 0, panY: 0 },
-    "round 1 prep settles smoothly to panorama fit",
+    openingCamera,
+    "round 1 prep stays at the 200% match-intro camera instead of returning to panorama",
   );
 
   playPrepRound(ctx);
@@ -539,8 +539,8 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
   assert.equal(prep2.getState().round, 2);
   assert.deepEqual(
     prep2.getState().mapCamera,
-    { zoom: 1, panX: 0, panY: 0 },
-    "prep always opens at panorama fit so enemy preview stays visible",
+    endingCamera,
+    "next-round prep keeps the previous battle camera instead of panorama fit",
   );
   assert.ok(
     prep2.getState().scene.tokens.some((token) => token.side === "enemy"),

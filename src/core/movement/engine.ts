@@ -807,9 +807,23 @@ export class MovementEngine {
     const waits: WaitRecord[] = [];
     const pending = new Map<string, PendingEntry>();
 
+    const flowEntryGoalKeys = new Map<Side, ReadonlySet<string>>();
+    for (const side of SIDES) {
+      const field = this.flowFields[side];
+      const keys = new Set<string>();
+      if (field !== null) {
+        for (const goal of field.goalCells) {
+          const goalOffset = axialToOffset(goal);
+          if (this.map.isEntryCell(goalOffset.col, goalOffset.row)) {
+            keys.add(cellKey(goal));
+          }
+        }
+      }
+      flowEntryGoalKeys.set(side, keys);
+    }
     const isAvailable = (
       target: AxialCoord,
-      allowEntryKey: string | null = null,
+      allowEntryKeys: ReadonlySet<string> | null = null,
     ): boolean => {
       if (!Number.isInteger(target.q) || !Number.isInteger(target.r)) {
         return false;
@@ -819,7 +833,7 @@ export class MovementEngine {
       if (this.map.isBlocked(offset.col, offset.row)) return false;
       if (
         this.map.isEntryCell(offset.col, offset.row) &&
-        cellKey(target) !== allowEntryKey
+        !(allowEntryKeys !== null && allowEntryKeys.has(cellKey(target)))
       ) {
         return false;
       }
@@ -916,6 +930,10 @@ export class MovementEngine {
         })()
           ? cellKey(unit.localGoal as AxialCoord)
           : null;
+      const allowedEntryKeys = new Set<string>(
+        flowEntryGoalKeys.get(unit.side) ?? [],
+      );
+      if (entryGoalKey !== null) allowedEntryKeys.add(entryGoalKey);
       const tryMove = (
         target: AxialCoord,
         source: MoveSource,
@@ -999,7 +1017,7 @@ export class MovementEngine {
           }
           return true;
         }
-        if (!isAvailable(target, entryGoalKey)) return false;
+        if (!isAvailable(target, allowedEntryKeys)) return false;
         const key = cellKey(target);
         reserved.set(key, unit.id);
         const direction = lateralDirection(unit.cell, target);

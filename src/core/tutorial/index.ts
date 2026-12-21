@@ -40,6 +40,7 @@ export const TUTORIAL_PAUSE_LABEL = "暂停教学";
 export const TUTORIAL_REPLAY_PAUSE_LABEL = "暂停";
 export const TUTORIAL_SKIP_LABEL = "跳过";
 export const TUTORIAL_LOCK_LABEL = "锁定本回合";
+export const TUTORIAL_FORMATION_HOLD_TICKS = 20 as const;
 export const TUTORIAL_COMPLETED_TITLE = "教学完成";
 export const TUTORIAL_COMPLETED_HINT =
   "教学不消耗局外资源、不发普通碎片、不计普通战绩、不消耗首胜。已解锁「人机」普通 AI 对局。";
@@ -486,6 +487,7 @@ export function createTutorial(
   let tickAccumulatorMs = 0;
   let elapsedTicks = 0;
   let generalStopCell: AxialCoord | null = null;
+  let formationFormedAtTick: number | null = null;
   let gameRound = 1;
   let engine: CombatEngine | null = null;
   let worldUnits: WorldUnit[] = [];
@@ -792,6 +794,7 @@ export function createTutorial(
     attemptsInStep = 0;
     step4DeployedCount = 0;
     if (nextStep <= 3) generalStopCell = null;
+    if (nextStep === 5) formationFormedAtTick = null;
     const def = currentStepDef();
     lockRequested = false;
     const synthesis = insertScriptCards(def.scriptGlyphs);
@@ -1234,8 +1237,15 @@ export function createTutorial(
     if (step === 5) {
       if (!lockRequested) return;
       if (formationPhase === "formed") {
-        finishStep(5);
-        return;
+        if (formationFormedAtTick === null) {
+          formationFormedAtTick = elapsedTicks;
+        }
+        if (
+          elapsedTicks - formationFormedAtTick >=
+          TUTORIAL_FORMATION_HOLD_TICKS
+        ) {
+          finishStep(5);
+        }
       }
       return;
     }

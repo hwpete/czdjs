@@ -102,7 +102,7 @@ import {
 
 export const MATCH_TOPBAR_TITLE = MATCH_TITLE;
 export const MATCH_AUTO_ENTER_SECONDS = 2;
-export const MATCH_SUCCESS_HOLD_MS = 900;
+export const MATCH_SUCCESS_HOLD_MS = 1200;
 
 export type MatchHitTargetKind =
   | "back"
@@ -878,8 +878,8 @@ function drawSuccessMiddle(
     middle.y,
     middle.width,
     middle.height,
-    6,
-    token(theme, "bg/raised2"),
+    8,
+    token(theme, "bg/selected"),
   );
   strokeRoundedRect(
     context,
@@ -887,21 +887,21 @@ function drawSuccessMiddle(
     middle.y,
     middle.width,
     middle.height,
-    6,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
+    8,
+    token(theme, "decor/gold"),
+    Math.max(3, theme.stroke.l2),
   );
 
   const cx = LOGICAL_WIDTH / 2;
-  const hintFontSize = theme.typography.caption;
+  const hintFontSize = Math.max(22, theme.typography.body - 2);
   const hintLines = wrapTextLines(
     MATCH_SUCCESS_HINT,
     hintFontSize,
-    middle.width - 32,
-    2,
+    middle.width - 40,
+    3,
   );
   const hintLineHeight = Math.round(hintFontSize * theme.lineHeight);
-  const okSize = Math.max(28, theme.typography.body);
+  const okSize = Math.max(44, theme.typography.h2 + 4);
   const vsFontSize = Math.max(40, theme.typography.h2 - 2);
   const face = layout.faceSize;
   const sideLabelSize = theme.typography.caption;
@@ -1047,7 +1047,8 @@ function drawSuccessMiddle(
       hintTop + index * hintLineHeight + hintLineHeight / 2,
       {
         size: hintFontSize,
-        color: token(theme, "text/secondary"),
+        color: token(theme, "text/primary"),
+        weight: "bold",
         align: "center",
         baseline: "middle",
       },
@@ -1302,6 +1303,16 @@ function drawSuccessContent(
     label: MATCH_ENTER_BATTLE_LABEL,
     variant: "primary",
   });
+  strokeRoundedRect(
+    context,
+    layout.actionRect.x - 5,
+    layout.actionRect.y - 5,
+    layout.actionRect.width + 10,
+    layout.actionRect.height + 10,
+    8,
+    token(theme, "decor/gold"),
+    3,
+  );
   drawCountdownBadge(
     context,
     theme,

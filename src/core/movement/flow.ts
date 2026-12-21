@@ -64,7 +64,6 @@ export function defaultFlowGoalCells(
     if (seen.has(key)) continue;
     const offset = axialToOffset(axial);
     if (map.isBlocked(offset.col, offset.row)) continue;
-    if (map.isEntryCell(offset.col, offset.row)) continue;
     seen.add(key);
     result.push(Object.freeze(axial));
   }
@@ -90,7 +89,6 @@ function normaliseFlowGoals(
       const offset = axialToOffset(coord);
       if (!isOffsetInGrid(offset.col, offset.row)) continue;
       if (map.isBlocked(offset.col, offset.row)) continue;
-      if (map.isEntryCell(offset.col, offset.row)) continue;
       const key = cellKey(coord);
       if (dynamicBlockedKeys.has(key) || seen.has(key)) continue;
       seen.add(key);
@@ -109,7 +107,6 @@ function normaliseFlowGoals(
     const axial = offsetCoordToAxial(cell.col, cell.row);
     const offset = axialToOffset(axial);
     if (map.isBlocked(offset.col, offset.row)) continue;
-    if (map.isEntryCell(offset.col, offset.row)) continue;
     const key = cellKey(axial);
     if (dynamicBlockedKeys.has(key) || seen.has(key)) continue;
     seen.add(key);
@@ -139,11 +136,17 @@ export function buildFlowField(
     const offset = axialToOffset(coord);
     if (!isOffsetInGrid(offset.col, offset.row)) return false;
     if (map.isBlocked(offset.col, offset.row)) return false;
-    if (map.isEntryCell(offset.col, offset.row)) return false;
+    if (
+      map.isEntryCell(offset.col, offset.row) &&
+      !goalKeys.has(cellKey(coord))
+    ) {
+      return false;
+    }
     if (dynamicBlockedKeys.has(cellKey(coord))) return false;
     return true;
   };
 
+  const goalKeys = new Set(goals.map((goal) => cellKey(goal)));
   const distance = new Map<string, number>();
   const queue: AxialCoord[] = [];
   for (const goal of goals) {

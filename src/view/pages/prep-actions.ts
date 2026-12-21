@@ -23,7 +23,6 @@ import { MatchRandomStreams } from "../../core/rng/index.ts";
 import type { Xorshift32Stream } from "../../core/rng/index.ts";
 import type { MatchController, MatchSide } from "../../core/match/index.ts";
 import type { PlatformSystemInfo } from "../../platform/types.ts";
-import { easeOutCubic } from "../../app/motion.ts";
 import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
@@ -44,7 +43,6 @@ import {
   clampPrepMapPan,
   computePrepDefaultMapCamera,
   computePrepEntryFocusCamera,
-  PREP_INTRO_HANDOFF_MS,
   computePrepLayoutForScene,
   computePrepRulesLayout,
   drawPrep,
@@ -1360,28 +1358,54 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 export const PREP_ENEMY_PREVIEW_COLS = Object.freeze([
   9, 10, 8, 11, 7, 12, 6, 13, 5, 14, 4, 15, 3, 16, 2, 17, 1, 18, 0, 19,
 ]);
-export const PREP_ENEMY_PREVIEW_ROWS = Object.freeze([3, 2, 4]);
+export const PREP_ENEMY_PREVIEW_ROWS = Object.freeze([4, 3, 2]);
 
 export function buildEnemyPreviewTokens(
   config: BarracksConfig,
   units: readonly DeployedEntity[],
 ): readonly PrepTokenModel[] {
   const tokens: PrepTokenModel[] = [];
-  for (let index = 0; index < units.length; index += 1) {
-    const entity = units[index];
-    if (entity === undefined) continue;
+  const used = new Set<string>();
+  for (const entity of units) {
+    if (entity.cell !== null) used.add(`${entity.cell.col},${entity.cell.row}`);
+  }
+  let slotCursor = 0;
+  for (const entity of units) {
     const glyph =
       entity.kind === "general"
         ? (config.general(entity.refId)?.name ?? entity.refId).slice(0, 1)
         : (config.characters.find(
             (character) => character.unitId === entity.refId,
-          )?.glyph ?? "兵");
-    const rowIndex =
-      Math.floor(index / PREP_ENEMY_PREVIEW_COLS.length) %
-      PREP_ENEMY_PREVIEW_ROWS.length;
+          )?.glyph ?? "刀");
+    if (entity.cell !== null) {
+      tokens.push({
+        col: entity.cell.col,
+        row: entity.cell.row,
+        glyph,
+        side: "enemy",
+        kind: entity.kind,
+        hpRatio: 1,
+      });
+      continue;
+    }
+    let col = 9;
+    let row = 4;
+    const attempts = PREP_ENEMY_PREVIEW_COLS.length * PREP_ENEMY_PREVIEW_ROWS.length;
+    for (let tries = 0; tries < attempts; tries += 1) {
+      const index = slotCursor;
+      slotCursor += 1;
+      const rowIndex = Math.floor(index / PREP_ENEMY_PREVIEW_COLS.length) %
+        PREP_ENEMY_PREVIEW_ROWS.length;
+      col = PREP_ENEMY_PREVIEW_COLS[index % PREP_ENEMY_PREVIEW_COLS.length] ?? 9;
+      row = PREP_ENEMY_PREVIEW_ROWS[rowIndex] ?? 4;
+      const key = `${col},${row}`;
+      if (used.has(key)) continue;
+      used.add(key);
+      break;
+    }
     tokens.push({
-      col: PREP_ENEMY_PREVIEW_COLS[index % PREP_ENEMY_PREVIEW_COLS.length] ?? 9,
-      row: PREP_ENEMY_PREVIEW_ROWS[rowIndex] ?? 3,
+      col,
+      row,
       glyph,
       side: "enemy",
       kind: entity.kind,
@@ -1390,7 +1414,6 @@ export function buildEnemyPreviewTokens(
   }
   return Object.freeze(tokens);
 }
-
 export interface PrepActionsPageOptions {
   readonly session: PrepSession;
   readonly theme?: UiTheme;
@@ -1497,7 +1520,6 @@ export function createPrepActionsPage(
   let cameraOverride: PrepMapCamera | null = null;
   let handoffActive =
     options.introHandoff === true && !theme.preferences.reducedMotion;
-  let handoffStartedAt: number | null = null;
   const activePointers = new Map<
     number,
     { readonly x: number; readonly y: number; readonly onMap: boolean }
@@ -1568,19 +1590,10 @@ export function createPrepActionsPage(
       cameraOverride ?? options.mapCamera ?? null,
     );
     if (!handoffActive) return base;
-    const from = computePrepEntryFocusCamera(layout);
-    if (handoffStartedAt === null) handoffStartedAt = at;
-    const raw = (at - handoffStartedAt) / PREP_INTRO_HANDOFF_MS;
-    if (!Number.isFinite(raw) || raw >= 1) {
-      handoffActive = false;
-      return base;
-    }
-    const eased = easeOutCubic(Math.max(0, raw));
-    return Object.freeze({
-      zoom: from.zoom + (base.zoom - from.zoom) * eased,
-      panX: from.panX + (base.panX - from.panX) * eased,
-      panY: from.panY + (base.panY - from.panY) * eased,
-    });
+    // First prep after match success stays at the 200% ally-entry view
+    // (matching the intro end camera) until the player moves the camera;
+    // it never snaps back to a panorama fit on its own.
+    return computePrepEntryFocusCamera(layout);
   };
   const applyCamera = (
     layout: PrepLayout,

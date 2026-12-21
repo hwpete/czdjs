@@ -1042,3 +1042,31 @@ test("prep render and update use the frame timestamp instead of advancing the ma
   page.update(16, 1000);
   assert.equal(match.getState().clockMs, 1000);
 });
+
+test("F-12 enemy preview keeps surviving unit cells and only fallback pending units use deploy slots", () => {
+  const tokens = buildEnemyPreviewTokens(config, [
+    {
+      id: "enemy-live",
+      kind: "unit",
+      refId: "unit_daodun",
+      sourceCardId: "",
+      foodSlot: 1,
+      status: "on_field",
+      cell: { col: 6, row: 18 },
+    },
+    {
+      id: "enemy-new",
+      kind: "unit",
+      refId: "unit_daodun",
+      sourceCardId: "",
+      foodSlot: 1,
+      status: "pending_entry",
+      cell: null,
+    },
+  ]);
+  assert.equal(tokens.length, 2);
+  assert.equal(tokens[0].col, 6);
+  assert.equal(tokens[0].row, 18);
+  assert.ok(tokens[1].row >= 2 && tokens[1].row <= 4);
+  assert.notEqual(`${tokens[1].col},${tokens[1].row}`, "6,18");
+});
