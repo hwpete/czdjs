@@ -441,6 +441,15 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
   const prep1 = ctx.runtime.getPages().prep;
   assert.ok(prep1);
   assert.equal(prep1.getState().round, 1);
+  assert.ok(
+    prep1.getState().scene.tokens.some((token) => token.side === "enemy"),
+    "prep previews opponent soldiers from the AI side state",
+  );
+  assert.equal(
+    prep1.getState().scene.tokens.some((token) => token.side === "ally"),
+    false,
+    "own pending units are still hidden during prep",
+  );
   assert.deepEqual(
     prep1.getState().mapCamera,
     { zoom: 1, panX: 0, panY: 0 },

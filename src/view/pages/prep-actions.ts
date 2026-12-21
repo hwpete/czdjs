@@ -2,6 +2,7 @@ import type { AppShell } from "../../app/index.ts";
 import type { Page, RenderContext, TouchInput } from "../../app/types.ts";
 import {
   type BarracksConfig,
+  type DeployedEntity,
   type OperationFailure,
   type ResourceFailureCode,
   type SideResourceState,
@@ -1350,6 +1351,40 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     setLockState,
     advanceRound,
   };
+}
+
+export const PREP_ENEMY_PREVIEW_COLS = Object.freeze([
+  9, 10, 8, 11, 7, 12, 6, 13, 5, 14, 4, 15, 3, 16, 2, 17, 1, 18, 0, 19,
+]);
+export const PREP_ENEMY_PREVIEW_ROWS = Object.freeze([3, 2, 4]);
+
+export function buildEnemyPreviewTokens(
+  config: BarracksConfig,
+  units: readonly DeployedEntity[],
+): readonly PrepTokenModel[] {
+  const tokens: PrepTokenModel[] = [];
+  for (let index = 0; index < units.length; index += 1) {
+    const entity = units[index];
+    if (entity === undefined) continue;
+    const glyph =
+      entity.kind === "general"
+        ? (config.general(entity.refId)?.name ?? entity.refId).slice(0, 1)
+        : (config.characters.find(
+            (character) => character.unitId === entity.refId,
+          )?.glyph ?? "兵");
+    const rowIndex =
+      Math.floor(index / PREP_ENEMY_PREVIEW_COLS.length) %
+      PREP_ENEMY_PREVIEW_ROWS.length;
+    tokens.push({
+      col: PREP_ENEMY_PREVIEW_COLS[index % PREP_ENEMY_PREVIEW_COLS.length] ?? 9,
+      row: PREP_ENEMY_PREVIEW_ROWS[rowIndex] ?? 3,
+      glyph,
+      side: "enemy",
+      kind: entity.kind,
+      hpRatio: 1,
+    });
+  }
+  return Object.freeze(tokens);
 }
 
 export interface PrepActionsPageOptions {

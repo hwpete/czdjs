@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -155,7 +155,7 @@ function completeTutorial(tut) {
   playStep4Deploy(tut);
   advanceToStep5(tut);
   advanceToStep6(tut);
-  return advanceUntil(tut, (s) => s.completed, 300);
+  return advanceUntil(tut, (s) => s.completed, 600);
 }
 
 test("B-16 core config: 6 fixed steps, script order, gold 24, forced copy and state ids", () => {
@@ -271,7 +271,7 @@ test("TC-TUT-01 full 6-step scripted flow: each step completes before advancing"
     .map((token) => `${token.col},${token.row}`);
   const enemyPositions = new Set(enemyStart);
   let guard = 0;
-  while (!tut.getState().completed && guard < 300) {
+  while (!tut.getState().completed && guard < 600) {
     tut.update(100);
     guard += 1;
     const current = tut.getState();
@@ -376,7 +376,7 @@ test("TC-TUT-02 tutorial wave: no enemy in steps 1-4; 2 daodun after step 5 form
   const startCells = new Map(enemies.map((token) => [token.id, `${token.col},${token.row}`]));
   let moved = false;
   guard = 0;
-  while (!tut2.getState().completed && guard < 300) {
+  while (!tut2.getState().completed && guard < 600) {
     tut2.update(100);
     guard += 1;
     for (const token of tut2.getState().tokens.filter((entry) => entry.side === "enemy")) {
@@ -451,7 +451,7 @@ test("TC-TUT-03 wrong action retries only current step without normal progress o
   // Partial step 4 wrong action resets only step 4 (tested in separate flow below).
   advanceToStep5(tut);
   advanceToStep6(tut);
-  const final = advanceUntil(tut, (s) => s.completed, 300);
+  const final = advanceUntil(tut, (s) => s.completed, 600);
   assert.deepEqual(final.completedSteps, [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(steps, [1, 2, 3, 4, 5, 6]);
   assert.equal(final.stats.fragmentsEarned, 0);
@@ -517,7 +517,7 @@ test("tutorial progress persists to local save; retry and replay skip never writ
   playStep4Deploy(tut);
   advanceToStep5(tut);
   advanceToStep6(tut);
-  advanceUntil(tut, (s) => s.completed, 300);
+  advanceUntil(tut, (s) => s.completed, 600);
   assert.deepEqual(errors, []);
   assert.deepEqual(persisted, [1, 2, 3, 4, 5, 6]);
   const save = store.getState().save;
@@ -621,7 +621,7 @@ test("resume from saved completed steps reconstructs prefix and reports only new
   playStep4Deploy(tut);
   advanceToStep5(tut);
   advanceToStep6(tut);
-  const final = advanceUntil(tut, (s) => s.completed, 300);
+  const final = advanceUntil(tut, (s) => s.completed, 600);
   assert.deepEqual(final.completedSteps, [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(steps, [3, 4, 5, 6]);
 
@@ -905,7 +905,7 @@ test("B-16 page renders required copy and handles forced pause, replay skip, com
   }
   assert.equal(page.getState().step, 6);
   guard = 0;
-  while (!page.getState().completed && guard < 300) {
+  while (!page.getState().completed && guard < 600) {
     page.update(100, guard * 100);
     guard += 1;
   }

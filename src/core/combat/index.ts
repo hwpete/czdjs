@@ -939,7 +939,9 @@ export class CombatEngine {
       };
     };
     try {
-      const plan: MovementTickPlan = this.movement.planTick();
+      const plan: MovementTickPlan = this.movement.planTick({
+        formationGroups: this.formationGroupsForMovement(),
+      });
       movementResult = this.movement.commitTick();
       void plan;
     } catch (error) {
@@ -1329,10 +1331,48 @@ export class CombatEngine {
     });
   }
 
+  private formationGroupsForMovement(): readonly {
+    readonly leaderId: string;
+    readonly memberIds: readonly string[];
+  }[] {
+    const groups: {
+      readonly leaderId: string;
+      readonly memberIds: readonly string[];
+    }[] = [];
+    for (const inst of this.sortedFormations()) {
+      if (inst.phase !== "formed" || inst.replacement !== null) continue;
+      const memberIds = [...inst.members.keys()];
+      if (memberIds.length < 2) continue;
+      let allAlive = true;
+      for (const unitId of memberIds) {
+        const unit = this.units.get(unitId);
+        if (
+          unit === undefined ||
+          unit.status !== "on_field" ||
+          unit.cell === null ||
+          unit.hp <= 0
+        ) {
+          allAlive = false;
+          break;
+        }
+      }
+      if (!allAlive) continue;
+      groups.push(
+        Object.freeze({
+          leaderId: inst.generalUnitId,
+          memberIds: Object.freeze(memberIds.slice()),
+        }),
+      );
+    }
+    return Object.freeze(groups);
+  }
+
   /**
    * Placement: the leader general holds position and members walk local steps
    * to their slot cells. Replacement transit also holds the general/arrived
-   * members while the replacement walks to the vacant slot.
+   * members while the replacement walks to the vacant slot. Once formed, the
+   * whole formation is passed to the movement engine as a lockstep group so
+   * members always translate together with their relative slot offsets.
    */
   private applyFormationMovement(): void {
     for (const inst of this.formations.values()) {
@@ -1361,6 +1401,36 @@ export class CombatEngine {
             general.cell,
           );
           if (target !== null) this.placeStep(replacement, target);
+        }
+      } else if (inst.phase === "formed") {
+        // Strict formation marching: if any member is engaged, the whole
+        // formation holds position to fight; otherwise the movement engine
+        // translates all members together with the leader.
+        let anyEngaged = false;
+        for (const unitId of inst.members.keys()) {
+          const unit = this.units.get(unitId);
+          if (!unit || unit.cell === null || unit.hp <= 0) continue;
+          for (const other of this.units.values()) {
+            if (
+              other.side === unit.side ||
+              other.status !== "on_field" ||
+              other.cell === null ||
+              other.hp <= 0
+            ) {
+              continue;
+            }
+            if (hexDistance(unit.cell, other.cell) <= 1) {
+              anyEngaged = true;
+              break;
+            }
+          }
+          if (anyEngaged) break;
+        }
+        if (anyEngaged) {
+          for (const unitId of inst.members.keys()) {
+            const unit = this.units.get(unitId);
+            if (unit && unit.cell !== null) this.holdMovement(unit);
+          }
         }
       }
     }

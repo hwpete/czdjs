@@ -343,6 +343,7 @@ export {
   PREP_SWAP_REVEAL_MS,
   PREP_SWIPE_TAP_BLOCK_MS,
   PREP_SWIPE_THRESHOLD,
+  buildEnemyPreviewTokens,
   createPrepActionsPage,
   createPrepSession,
   openPrepActionsPage,

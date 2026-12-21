@@ -9,6 +9,7 @@ import {
   PREP_NOTICE_SWAP_CANCELLED,
   PREP_NOTICE_SWAP_HOLD,
   PREP_SWAP_REVEAL_MS,
+  buildEnemyPreviewTokens,
   createPrepActionsPage,
   createPrepSession,
   openPrepActionsPage,
@@ -863,6 +864,49 @@ test("prep-actions 模块复用 core/barracks，不含平台宿主/网络/支付
     "utf8",
   );
   assert.equal(/from ".*core\/barracks/.test(prepSource), false);
+});
+
+test("F-10 prep shows enemy soldier previews in the enemy deploy zone while own pending stay hidden", () => {
+  const enemyTokens = buildEnemyPreviewTokens(config, [
+    {
+      id: "enemy-g",
+      kind: "general",
+      refId: "gen_guanyu",
+      sourceCardId: "",
+      foodSlot: 2,
+      status: "awaiting_spawn",
+      cell: null,
+    },
+    {
+      id: "enemy-u",
+      kind: "unit",
+      refId: "unit_daodun",
+      sourceCardId: "",
+      foodSlot: 1,
+      status: "pending_entry",
+      cell: null,
+    },
+  ]);
+  assert.equal(enemyTokens.length, 2);
+  assert.ok(enemyTokens.every((token) => token.side === "enemy"));
+  assert.ok(enemyTokens.every((token) => token.row >= 2 && token.row <= 4));
+  assert.equal(enemyTokens[0].kind, "general");
+  assert.equal(enemyTokens[0].glyph, "关");
+  assert.equal(enemyTokens[1].glyph, "刀");
+
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    enemyTokens,
+    now: () => 0,
+  });
+  const scene = session.getScene(0);
+  assert.equal(scene.tokens.filter((token) => token.side === "enemy").length, 2);
+  assert.equal(
+    scene.tokens.some((token) => token.side === "ally"),
+    false,
+    "own pending units remain hidden from the battlefield window",
+  );
 });
 
 test("F-10 备战地图相机：默认全景 fit、单指平移/双指缩放、锁定冻结、双点复位且不误触", () => {

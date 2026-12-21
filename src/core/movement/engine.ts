@@ -45,7 +45,8 @@ export type MoveSource =
   | "astar_fallback"
   | "astar_local_goal"
   | "detour"
-  | "contact_yield";
+  | "contact_yield"
+  | "formation_follow";
 
 export type WaitReason =
   | "at_goal"
@@ -94,11 +95,17 @@ export interface MovementEngineOptions {
   readonly tick?: number;
 }
 
+export interface FormationGroupInput {
+  readonly leaderId: string;
+  readonly memberIds: readonly string[];
+}
+
 export interface TickOptions {
   readonly deadUnitIds?: readonly string[];
   readonly cancelledUnitIds?: readonly string[];
   readonly dynamicBlockedCells?: readonly AxialCoord[];
   readonly flowGoals?: Partial<Record<Side, readonly AxialCoord[]>>;
+  readonly formationGroups?: readonly FormationGroupInput[];
 }
 
 export interface CommitOptions {
@@ -642,6 +649,30 @@ export class MovementEngine {
       snapshot.set(cellKey(unit.cell), unit.id);
     }
 
+    interface ActiveGroup {
+      readonly leaderId: string;
+      readonly members: readonly InternalUnit[];
+      readonly unitIds: ReadonlySet<string>;
+    }
+    const activeGroupByLeader = new Map<string, ActiveGroup>();
+    const activeGroupByUnit = new Map<string, ActiveGroup>();
+    for (const input of options.formationGroups ?? []) {
+      if (typeof input.leaderId !== "string") continue;
+      const ids = new Set<string>([input.leaderId, ...(input.memberIds ?? [])]);
+      const members = remaining.filter((unit) => ids.has(unit.id));
+      if (members.length < 2 || members.length !== ids.size) continue;
+      const leader = members.find((unit) => unit.id === input.leaderId);
+      if (leader === undefined) continue;
+      if (members.some((unit) => activeGroupByUnit.has(unit.id))) continue;
+      const group: ActiveGroup = {
+        leaderId: leader.id,
+        members: Object.freeze(members.slice().sort(compareUnitOrder)),
+        unitIds: ids,
+      };
+      activeGroupByLeader.set(leader.id, group);
+      for (const member of members) activeGroupByUnit.set(member.id, group);
+    }
+
     const sidesPresent = SIDES.filter((side) =>
       remaining.some((unit) => unit.side === side),
     );
@@ -650,6 +681,7 @@ export class MovementEngine {
     }
 
     const deltaById = new Map<string, number>();
+    const readyById = new Map<string, boolean>();
     const readyUnits: InternalUnit[] = [];
     for (const unit of remaining) {
       const delta = milliHexPerTick(
@@ -658,10 +690,18 @@ export class MovementEngine {
         unit.moveSpeedModifierPct,
       );
       deltaById.set(unit.id, delta);
-      if (unit.hexProgress + delta >= MILLI_HEX_PER_HEX) {
+      const ready = unit.hexProgress + delta >= MILLI_HEX_PER_HEX;
+      readyById.set(unit.id, ready);
+      if (ready) {
         readyUnits.push(unit);
       }
     }
+    const plannedReady = readyUnits.filter((unit) => {
+      const group = activeGroupByUnit.get(unit.id);
+      if (group === undefined) return true;
+      if (unit.id !== group.leaderId) return false;
+      return group.members.every((member) => readyById.get(member.id) === true);
+    });
 
     const threshold = this.config.stuckTicksThreshold;
     const budget = this.config.maxAstarPerTick;
@@ -672,7 +712,7 @@ export class MovementEngine {
       readonly goalKey: string;
     }
     const needs: AstarNeed[] = [];
-    for (const unit of readyUnits) {
+    for (const unit of plannedReady) {
       if (unit.localGoal !== null) {
         if (sameCell(unit.cell, unit.localGoal)) continue;
         const goalKey = cellKey(unit.localGoal);
@@ -790,7 +830,65 @@ export class MovementEngine {
       return true;
     };
 
-    const orderedReady = readyUnits.slice().sort(compareReadyUnits);
+    const orderedReady = plannedReady.slice().sort(compareReadyUnits);
+    const formationDistanceCache = new Map<string, ReadonlyMap<string, number>>();
+    const formationDistances = (
+      group: ActiveGroup,
+      side: Side,
+    ): ReadonlyMap<string, number> => {
+      const cached = formationDistanceCache.get(group.leaderId);
+      if (cached !== undefined) return cached;
+      const leader = group.members.find((member) => member.id === group.leaderId);
+      const field = this.flowFields[side];
+      if (leader === undefined || field === null) {
+        const empty = new Map<string, number>();
+        formationDistanceCache.set(group.leaderId, empty);
+        return empty;
+      }
+      const offsets = group.members.map((member) => ({
+        dq: member.cell.q - leader.cell.q,
+        dr: member.cell.r - leader.cell.r,
+      }));
+      const validAnchor = (anchor: AxialCoord): boolean => {
+        for (const offset of offsets) {
+          const cell = {
+            q: anchor.q + offset.dq,
+            r: anchor.r + offset.dr,
+          };
+          const coord = axialToOffset(cell);
+          if (!isOffsetInGrid(coord.col, coord.row)) return false;
+          if (this.map.isBlocked(coord.col, coord.row)) return false;
+          if (this.map.isEntryCell(coord.col, coord.row)) return false;
+          if (this.dynamicBlockedKeys.has(cellKey(cell))) return false;
+        }
+        return true;
+      };
+      const distances = new Map<string, number>();
+      const queue: AxialCoord[] = [];
+      for (const goal of field.goalCells) {
+        if (!validAnchor(goal)) continue;
+        const key = cellKey(goal);
+        if (distances.has(key)) continue;
+        distances.set(key, 0);
+        queue.push(freezeCoord(goal));
+      }
+      let head = 0;
+      while (head < queue.length) {
+        const current = queue[head];
+        head += 1;
+        const currentKey = cellKey(current);
+        const distance = distances.get(currentKey) as number;
+        for (const neighbor of axialNeighbors(current)) {
+          if (!validAnchor(neighbor)) continue;
+          const key = cellKey(neighbor);
+          if (distances.has(key)) continue;
+          distances.set(key, distance + 1);
+          queue.push(freezeCoord(neighbor));
+        }
+      }
+      formationDistanceCache.set(group.leaderId, distances);
+      return distances;
+    };
 
     for (const unit of orderedReady) {
       const delta = deltaById.get(unit.id) as number;
@@ -823,6 +921,84 @@ export class MovementEngine {
         source: MoveSource,
         yielded: boolean,
       ): boolean => {
+        const group = activeGroupByLeader.get(unit.id);
+        if (group !== undefined) {
+          const dq = target.q - unit.cell.q;
+          const dr = target.r - unit.cell.r;
+          if (dq === 0 && dr === 0) return false;
+          const plans: {
+            readonly member: InternalUnit;
+            readonly dest: AxialCoord;
+            readonly direction: LateralDirection | null;
+          }[] = [];
+          const destKeys = new Set<string>();
+          for (const member of group.members) {
+            const dest = freezeCoord({
+              q: member.cell.q + dq,
+              r: member.cell.r + dr,
+            });
+            const offset = axialToOffset(dest);
+            if (!isOffsetInGrid(offset.col, offset.row)) return false;
+            if (this.map.isBlocked(offset.col, offset.row)) return false;
+            if (this.map.isEntryCell(offset.col, offset.row)) return false;
+            const key = cellKey(dest);
+            if (this.dynamicBlockedKeys.has(key)) return false;
+            if (reserved.has(key)) return false;
+            if (destKeys.has(key)) return false;
+            const occupant = snapshot.get(key);
+            if (occupant !== undefined && !group.unitIds.has(occupant)) {
+              return false;
+            }
+            destKeys.add(key);
+            plans.push({
+              member,
+              dest,
+              direction: lateralDirection(member.cell, dest),
+            });
+          }
+          for (const item of plans) {
+            const key = cellKey(item.dest);
+            reserved.set(key, item.member.id);
+            const record: ReservationRecord = Object.freeze({
+              unitId: item.member.id,
+              side: item.member.side,
+              from: freezeCoord(item.member.cell),
+              to: item.dest,
+              source:
+                item.member.id === unit.id
+                  ? source
+                  : ("formation_follow" as const),
+              lateral: item.direction !== null,
+              lateralDirection: item.direction,
+              yielded: false,
+            });
+            reservations.push(record);
+            if (item.member.id === unit.id) {
+              entry.move = record;
+              entry.nextProgress = tentative - MILLI_HEX_PER_HEX;
+              entry.stuckTicks = 0;
+              entry.lastLateral = item.direction;
+            } else {
+              const memberDelta = deltaById.get(item.member.id) as number;
+              const memberTentative = item.member.hexProgress + memberDelta;
+              pending.set(item.member.id, {
+                unitId: item.member.id,
+                side: item.member.side,
+                oldProgress: item.member.hexProgress,
+                delta: memberDelta,
+                ready: true,
+                nextProgress: memberTentative - MILLI_HEX_PER_HEX,
+                stuckTicks: 0,
+                lastLateral: item.direction,
+                move: record,
+                cancelled: false,
+                originalStuckTicks: item.member.stuckTicks,
+                originalLastLateral: item.member.lastLateral,
+              });
+            }
+          }
+          return true;
+        }
         if (!isAvailable(target, entryGoalKey)) return false;
         const key = cellKey(target);
         reserved.set(key, unit.id);
@@ -862,7 +1038,68 @@ export class MovementEngine {
         );
       };
 
-      if (unit.localGoal !== null) {
+      const formationGroup = activeGroupByLeader.get(unit.id);
+      if (formationGroup !== undefined && unit.localGoal === null) {
+        const distances = formationDistances(formationGroup, unit.side);
+        let currentDistance:
+          | number
+          | undefined = distances.get(cellKey(unit.cell));
+        if (currentDistance === undefined) {
+          for (const neighbor of axialNeighbors(unit.cell)) {
+            const neighborDistance = distances.get(cellKey(neighbor));
+            if (neighborDistance === undefined) continue;
+            const candidate = neighborDistance + 1;
+            if (currentDistance === undefined || candidate < currentDistance) {
+              currentDistance = candidate;
+            }
+          }
+        }
+        if (currentDistance === 0) {
+          wait("at_goal");
+        } else if (currentDistance === undefined) {
+          wait("blocked");
+        } else {
+          const forward = forwardCandidates(unit.cell, unit.side);
+          const preference = parityPreference(unit.cell);
+          const lateral = lateralCandidates(unit.cell);
+          const forwardRank = (neighbor: AxialCoord): number => {
+            if (sameCell(neighbor, forward[preference[0]])) return 0;
+            if (sameCell(neighbor, forward[preference[1]])) return 1;
+            if (sameCell(neighbor, lateral[preference[0]])) return 2;
+            if (sameCell(neighbor, lateral[preference[1]])) return 3;
+            return 4;
+          };
+          const candidates = axialNeighbors(unit.cell)
+            .filter((neighbor) => {
+              if (isBacktrack(unit.cell, neighbor, unit.side)) return false;
+              const distance = distances.get(cellKey(neighbor));
+              return distance !== undefined && distance < currentDistance;
+            })
+            .sort((left, right) => {
+              const leftDistance = distances.get(cellKey(left)) as number;
+              const rightDistance = distances.get(cellKey(right)) as number;
+              if (leftDistance !== rightDistance) {
+                return leftDistance - rightDistance;
+              }
+              const rankDiff = forwardRank(left) - forwardRank(right);
+              if (rankDiff !== 0) return rankDiff;
+              return compareCell(left, right);
+            });
+          let moved = false;
+          for (const candidate of candidates) {
+            const source: MoveSource =
+              sameCell(candidate, forward.left) ||
+              sameCell(candidate, forward.right)
+                ? "flow_forward"
+                : "flow_lateral";
+            if (tryMove(candidate, source, false)) {
+              moved = true;
+              break;
+            }
+          }
+          if (!moved) wait("blocked");
+        }
+      } else if (unit.localGoal !== null) {
         if (sameCell(unit.cell, unit.localGoal)) {
           wait("at_goal");
         } else {

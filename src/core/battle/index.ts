@@ -604,6 +604,46 @@ export function buildBattleView(
     ticks.length === 0 ? 0 : Math.max(0, Math.min(ticks.length - 1, tickIndex));
   const tickResult = ticks[clampedIndex] ?? null;
   const state = tickResult?.state ?? record.result.state;
+  // Renderer interpolation must follow the cell the unit will actually move to
+  // next. The movement core's speculative previewNextCell can differ from the
+  // real next move (blocked/detour/formation/goal changes), which made tokens
+  // appear to teleport or stand still. Resolve it from the recorded tick chain.
+  const actualNextCellById = new Map<
+    string,
+    { readonly q: number; readonly r: number } | null
+  >();
+  for (const unit of state.units) {
+    if (
+      unit.cell === null ||
+      unit.hp <= 0 ||
+      unit.status !== "on_field"
+    ) {
+      actualNextCellById.set(unit.id, null);
+      continue;
+    }
+    let nextCell: { readonly q: number; readonly r: number } | null = null;
+    for (let index = clampedIndex + 1; index < ticks.length; index += 1) {
+      const futureUnit = ticks[index]?.state.units.find(
+        (entry) => entry.id === unit.id,
+      );
+      if (
+        futureUnit === undefined ||
+        futureUnit.cell === null ||
+        futureUnit.hp <= 0 ||
+        futureUnit.status !== "on_field"
+      ) {
+        break;
+      }
+      if (
+        futureUnit.cell.q !== unit.cell.q ||
+        futureUnit.cell.r !== unit.cell.r
+      ) {
+        nextCell = { q: futureUnit.cell.q, r: futureUnit.cell.r };
+        break;
+      }
+    }
+    actualNextCellById.set(unit.id, nextCell);
+  }
   const formationDefs = buildBattleFormationDefs(tables);
   const formationResults = buildBroadcasts(
     ticks.slice(0, clampedIndex + 1),
@@ -673,6 +713,9 @@ export function buildBattleView(
       unit.formationId ?? formation?.formationId ?? "",
     );
     const formationId = formation?.formationId ?? unit.formationId ?? null;
+    const actualNextCell = forceDead
+      ? null
+      : (actualNextCellById.get(unit.id) ?? null);
     return Object.freeze({
       id: unit.id,
       side: unit.side,
@@ -683,9 +726,9 @@ export function buildBattleView(
       status: unit.status,
       cell: unit.cell === null ? null : Object.freeze({ ...unit.cell }),
       nextCell:
-        unit.nextCell === undefined || unit.nextCell === null
+        actualNextCell === null
           ? null
-          : Object.freeze({ ...unit.nextCell }),
+          : Object.freeze({ q: actualNextCell.q, r: actualNextCell.r }),
       hexProgress: unit.hexProgress,
       hp: unit.hp,
       maxHp: unit.maxHp,

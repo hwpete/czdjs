@@ -48,6 +48,7 @@ import {
   createHomePage,
   createLockRevealPage,
   createMatchPage,
+  buildEnemyPreviewTokens,
   createPrepActionsPage,
   createPrepSession,
   createResultPage,
@@ -925,6 +926,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       match,
       matchSide: "player",
       selectedGenerals: selectedGeneralIds,
+      enemyTokens: buildEnemyPreviewTokens(
+        getBarracksConfig(),
+        match.getSideResourceState("ai").units,
+      ),
       now,
     });
     prepRound = round;

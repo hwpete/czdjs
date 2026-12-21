@@ -833,6 +833,47 @@ test("battle layout fits 750x1334 for all preference/safe-area combos and keeps 
   assert.ok(detailRows.some((row) => row.label === "成阵半径"));
 });
 
+test("F-10 battle token nextCell follows the real future move, never a speculative preview", () => {
+  const record = buildFormationRecord({ maxTicks: 40 });
+  const ticks = record.ticks;
+  assert.ok(ticks.length > 10);
+  let checkedMovingTokens = 0;
+  for (let index = 0; index < ticks.length; index += 1) {
+    const view = buildBattleView(record, tables, { tickIndex: index });
+    for (const token of view.tokens) {
+      if (token.cell === null || token.dead || token.hp <= 0) continue;
+      let expected = null;
+      for (let future = index + 1; future < ticks.length; future += 1) {
+        const futureUnit = ticks[future].state.units.find(
+          (unit) => unit.id === token.id,
+        );
+        if (
+          !futureUnit ||
+          futureUnit.cell === null ||
+          futureUnit.hp <= 0 ||
+          futureUnit.status !== "on_field"
+        ) {
+          break;
+        }
+        if (
+          futureUnit.cell.q !== token.cell.q ||
+          futureUnit.cell.r !== token.cell.r
+        ) {
+          expected = { q: futureUnit.cell.q, r: futureUnit.cell.r };
+          break;
+        }
+      }
+      assert.deepEqual(
+        token.nextCell,
+        expected,
+        `tick ${index + 1} token ${token.id} interpolation target must be the actual next cell`,
+      );
+      if (expected !== null) checkedMovingTokens += 1;
+    }
+  }
+  assert.ok(checkedMovingTokens > 0, "marching tokens expose real next cells");
+});
+
 test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and no gate/pause controls", () => {
   const record = buildFormationRecord({ hpBySlot: { 2: 110, 3: 55, 4: 15 } });
   const view = buildBattleView(record, tables, { elapsedMs: 0 });

@@ -1238,3 +1238,46 @@ test("TC-SCT-10 regression: formation rules unchanged without straggler suppleme
   assert.ok("formations" in digestA);
   assert.ok("scatterLineUnitIds" in digestA);
 });
+
+test("F-10 formed Qinglong marches in strict lockstep and keeps slot offsets", () => {
+  const engine = makeEngine(qinglongAllies());
+  engine.stepTick();
+  assert.equal(formationOf(engine, "ally-guan").phase, "formed");
+  const memberOffsets = [
+    ["ally-d1", -1, 0],
+    ["ally-d2", 1, 0],
+    ["ally-gong", 0, 1],
+  ];
+  let lockstepMoves = 0;
+  for (let tick = 0; tick < 40; tick += 1) {
+    const result = engine.stepTick();
+    const state = engine.getState();
+    const general = state.units.find((unit) => unit.id === "ally-guan");
+    if (!general || general.cell === null) break;
+    for (const [id, dq, dr] of memberOffsets) {
+      const member = state.units.find((unit) => unit.id === id);
+      assert.ok(member, `${id} stays alive`);
+      assert.deepEqual(
+        member.cell,
+        atOffset(general.cell, dq, dr),
+        `tick ${tick + 1}: ${id} keeps slot offset relative to general`,
+      );
+    }
+    const movedIds = new Set(result.moves.map((move) => move.unitId));
+    if (movedIds.has("ally-guan")) {
+      lockstepMoves += 1;
+      for (const [id] of memberOffsets) {
+        assert.equal(movedIds.has(id), true, "every member moves with general");
+      }
+      const sources = new Map(result.moves.map((move) => [move.unitId, move.source]));
+      for (const [id] of memberOffsets) {
+        assert.equal(sources.get(id), "formation_follow");
+      }
+    } else {
+      for (const [id] of memberOffsets) {
+        assert.equal(movedIds.has(id), false, "members never move without general");
+      }
+    }
+  }
+  assert.ok(lockstepMoves > 0, "formation marched at least one hex together");
+});

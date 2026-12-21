@@ -74,3 +74,17 @@
 - 变更：`src/view/ui/draw.ts` 新增 `GENERAL_HP_BAR_SCALE = 1.5`；`src/view/pages/battle.ts`、`tutorial.ts`、`prep.ts` 对 `kind === "general"` 的 token 血条宽高统一乘以 1.5（普通士兵保持原尺寸），仍统一显示在人物上方。
 - 测试：`tests/tutorial.test.mjs` 断言武将血条高度为士兵 1.5 倍且位于人物上方；`tests/prep.test.mjs` 断言武将/士兵血条宽度、高度、位置与比例填充。
 - 复跑结果：`typecheck` 通过；`node --test tests/prep.test.mjs tests/tutorial.test.mjs tests/battle.test.mjs` 47/47 通过；全量 `npm.cmd test` 501/501 通过；`build:douyin` 与 `package:check` PASS（72 files, 2,660,568 bytes, sha256 `e7f8dcf7ea415cf8fb675e565b14e6ca2402482fe2d341f4454140a2ae37553d`）；`node scripts/render-f10-evidence.mjs` 11/11 通过。
+
+## 追加（2026-12-21）：备战显示敌方、阵型行走与移动瞬移/停滞修复
+
+需求（HuangWei 评论）：
+1. 备战时对方士兵若隐藏，应该需要显示；
+2. 成阵后应该严格按照阵法进行行走；
+3. 有时候士兵会瞬移，有时候会待着不动。
+
+- 备战显示敌方士兵：新增 `buildEnemyPreviewTokens`（`src/view/pages/prep-actions.ts`），把 AI 侧 `units`（含武将/士兵）映射到敌方部署区（rows 3/2/4，按确定性列序）作为敌方预览 token；`src/game/runtime.ts` 在创建备战会话时传入 `enemyTokens`。己方待入场单位仍不绘制进战场窗口。
+- 成阵后严格按阵型行走：`src/core/movement/engine.ts` 新增 `FormationGroupInput` / `TickOptions.formationGroups`，成阵编队按 leader 移动方向整体平移，所有成员同 tick 移动（`source="formation_follow"`），保持阵法槽位偏移；为编队增加阵型感知的 BFS 距离场（校验整个编队占用格），自动绕开山体/障碍且不走出边界；`src/core/combat/index.ts` 在成阵且无补位时把编队交给移动引擎，成员贴近敌方相邻接触时整队停步交战、解除后继续整队行军。
+- 移动瞬移/待着不动：`src/core/battle/index.ts` 的 `buildBattleView` 不再使用移动层推测的 `previewNextCell`，改为从已记录 tick 链解析每个单位真实的下一移动格作为渲染插值目标；无后续位移时为 `null`，避免预览与实际移动不一致导致的跳格/看似原地不动。
+- 测试：`tests/prep-actions.test.mjs`（敌方预览 token 位置/数量/己方仍隐藏）、`tests/flow-e2e.test.mjs`（运行时备战显示 AI 敌方 token）、`tests/formation.test.mjs`（成阵青龙阵严格同步平移并保持槽位偏移）、`tests/battle.test.mjs`（所有 token 的 `nextCell` 等于真实下一次位移格）、`tests/tutorial.test.mjs`（成阵后交战停步导致步骤 6 时长增加，完成等待 guard 由 300 调整为 600 tick）。
+- 验证结果：`typecheck` 通过；`npm.cmd test` 504/504 通过；`build:douyin` / `package:check` PASS（72 files, 2,669,520 bytes, sha256 `9c9d636f37238b5a119a3d5193ed8f29e3a12a71c8463b0ce0174bc58d0e7e58`）；`node scripts/render-f10-evidence.mjs` 11/11 通过。
+- 未验证：抖音开发者工具/真机实际观感（敌方预览可读性、成阵编队转向/绕障/接敌节奏、插值流畅度）；当前为本地单测 + 节点模拟验证。
