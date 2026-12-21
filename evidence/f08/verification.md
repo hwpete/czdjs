@@ -84,3 +84,33 @@
 - 未单独实现图鉴解锁柔光渐变、结算解锁进度悬停/渐变、备战牌面置换逐帧 tween（P1 按性价比取舍，保留现有静态/状态反馈）。
 - 少量自定义控件（备战屯田槽、战斗单位点选、个人资料页部分行）未加按压层。
 - 工作区中 `.opencode/`、`attachments/`、`log/` 为本地运行产物，未纳入提交。
+
+## 五、后续修订（HuangWei 评论 `01a2966f-3ac6-7b22-a487-3cc9acdfb14c`）
+
+> 需求：「阵容对局图鉴三个页面切换改为淡出淡隐，设置，个人信息也改为淡出淡隐；点击对局弹出匹配界面也是淡出淡隐；匹配成功后和每回合上下抽屉动态稍微延长一点」
+
+- **指定页面切换改为淡出淡隐**
+  - `AppShellOptions.transitionResolver`（`src/app/index.ts`）按 `action / fromPageId / toPageId` 解析过渡类型；`src/game/runtime.ts` 注入策略：当源或目标页面为 `SCR-02`（阵容）、`SCR-03`（图鉴）、`SCR-10`（设置）、`OVL-06`（个人信息）、`SCR-04`（匹配）时使用 `fade`（覆盖进入与返回/关闭两个方向；主界面 ↔ 阵容/图鉴、设置 ↔ 个人信息、主界面 → 匹配、结算再来一局 → 匹配等均生效）。
+  - 占位页 `SCR-15/16/17` 等不在此列表，保持默认 push/pop 滑动。
+  - `fade` 改为真正的两段式淡出→淡入（`resolvePageTransitionFrame`：progress 0–0.5 绘制旧页 + 纸张底色 scrim 0→1；0.5–1 绘制新页 + scrim 1→0，240ms，`easeOutCubic`）；F-07 匹配入场 → 首轮备战仍显式 `"none"` 不叠加。
+  - `reduced_effects` 下仍为 60ms 纯淡入，无位移/缩放。
+- **匹配成功入场延长**：`MATCH_AUTO_ENTER_MS` 1500ms → **1900ms**（`src/core/matchmaking/index.ts`）；`reduced_effects` 保持 `MATCH_INTRO_REDUCED_DURATION_MS=500ms`；不消耗备战计时、不改变随机流与跳过逻辑。
+- **每回合备战上下抽屉延长**：`PREP_DRAWER_MS` 320ms → **420ms**（`src/view/pages/prep.ts`，顶栏/底部操作区继续使用 cubic ease-out 与 `reduced_effects` 直接到位；独立备战页与运行时 `prep-actions` 同步生效）。
+- **同步测试/证据**
+  - `tests/motion.test.mjs`：更新 fade 两段式断言；新增 `transitionResolver` 淡出淡隐路由覆盖测试（阵容/图鉴/设置/个人信息/匹配双向 fade，占位页保持滑动）；断言 `MATCH_AUTO_ENTER_MS=1900`、`PREP_DRAWER_MS=420`。
+  - `tests/prep-actions.test.mjs`：抽屉时长断言更新为 420ms（210ms 到 0.5）。
+  - `scripts/render-f08-evidence.mjs`：输出 fade-out/fade-in 三帧采样与时长常量检查（15/15）。
+  - 历史 `evidence/f07/verification.md` 记录的 320ms/1500ms 为当轮数值；以本修订为准。
+
+### 修订后复验（2026-12-20）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `node --test tests/motion.test.mjs tests/prep-actions.test.mjs tests/matchmaking.test.mjs tests/flow-e2e.test.mjs tests/match-intro.test.mjs` | 0 | 44/44 通过 |
+| `npm.cmd test` | 0 | tests 492 / pass 492 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,649,182 bytes, sha256 `39ee3cb93f402024d6c9f0f63399f187a6baddd35dfe3b8a30b83b7e1508bb0b`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | `F-08 evidence: 15/15 checks passed` |
+
+修订后仍未验证项与上节一致：真机淡出淡隐观感、240ms 时长手感、1900ms 入场与 420ms 抽屉的真机节奏/帧率均需开发者工具/真机确认。

@@ -45,6 +45,8 @@ import { createTechChoicePage } from "../src/view/pages/tech.ts";
 import { drawTechOffer } from "../src/core/tech/index.ts";
 import { createTechConfig, createTechState } from "../src/core/tech/index.ts";
 import { MatchRandomStreams } from "../src/core/rng/index.ts";
+import { MATCH_AUTO_ENTER_MS } from "../src/core/matchmaking/index.ts";
+import { PREP_DRAWER_MS } from "../src/view/pages/prep.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -290,15 +292,25 @@ test("motion helpers: defaults, progress, easing, frames and duplicate tap", () 
   const slideOut = resolvePageTransitionFrame("slide-right", 0.5, false, 750);
   assert.equal(slideOut.style, "slide-out");
   assert.ok(Math.abs(slideOut.offsetX - 750 * 0.875) < 1e-9);
-  const fade = resolvePageTransitionFrame("fade", 0.5, false, 750);
-  assert.equal(fade.style, "scrim");
-  assert.ok(Math.abs(fade.scrimAlpha - 0.125) < 1e-9);
-  assert.equal(fade.offsetX, 0);
+  const fadeOut = resolvePageTransitionFrame("fade", 0.25, false, 750);
+  assert.equal(fadeOut.style, "fade-out");
+  assert.ok(Math.abs(fadeOut.scrimAlpha - 0.875) < 1e-9);
+  assert.equal(fadeOut.offsetX, 0);
+  const fadeMid = resolvePageTransitionFrame("fade", 0.5, false, 750);
+  assert.equal(fadeMid.style, "fade-in");
+  assert.equal(fadeMid.scrimAlpha, 1);
+  const fadeIn = resolvePageTransitionFrame("fade", 0.75, false, 750);
+  assert.equal(fadeIn.style, "fade-in");
+  assert.ok(Math.abs(fadeIn.scrimAlpha - 0.125) < 1e-9);
+  assert.equal(fadeIn.offsetX, 0);
   const reduced = resolvePageTransitionFrame("slide-left", 0.5, true, 750);
-  assert.equal(reduced.style, "scrim");
+  assert.equal(reduced.style, "fade-in");
+  assert.ok(Math.abs(reduced.scrimAlpha - 0.125) < 1e-9);
   assert.equal(reduced.offsetX, 0);
   assert.equal(resolvePageTransitionFrame("none", 0.5, false, 750).style, "none");
   assert.equal(resolvePageTransitionFrame("fade", 1, false, 750).style, "none");
+  assert.equal(MATCH_AUTO_ENTER_MS, 1900);
+  assert.equal(PREP_DRAWER_MS, 420);
 
   const overlayEnter = resolveOverlayTransitionFrame(0.5, false, true);
   assert.ok(Math.abs(overlayEnter.alpha - 0.875) < 1e-9);
@@ -408,22 +420,44 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   app.replacePage(detail);
   assert.equal(app.getState().transition.pageKind, "fade");
   recorder.clear();
-  clock = 3012;
+  clock = 3060;
   scheduler.runOnce();
-  const scrim = recorder.ops.find(
+  const fadeOutScrim = recorder.ops.find(
     (op) =>
       op.op === "fillRect" &&
       op.fillStyle === "#F3E4BD" &&
       op.globalAlpha < 1,
   );
-  assert.ok(scrim, "fade draws a paper scrim over the new page");
-  assert.ok(Math.abs(scrim.globalAlpha - (1 - easeOutCubic(0.05))) < 1e-6);
-  const replaceMarkers = recorder.ops.filter(
+  assert.ok(fadeOutScrim, "first half fades the old page toward paper");
+  assert.ok(
+    Math.abs(fadeOutScrim.globalAlpha - easeOutCubic(0.25 / 0.5)) < 1e-6,
+  );
+  const fadeOutMarkers = recorder.ops.filter(
     (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
   );
-  assert.equal(replaceMarkers.length, 1);
-  assert.equal(replaceMarkers[0].args[0], 222);
-  assert.equal(replaceMarkers[0].tx, 0);
+  assert.equal(fadeOutMarkers.length, 1);
+  assert.equal(fadeOutMarkers[0].args[0], 111);
+  assert.equal(fadeOutMarkers[0].tx, 0);
+
+  recorder.clear();
+  clock = 3180;
+  scheduler.runOnce();
+  const fadeInScrim = recorder.ops.find(
+    (op) =>
+      op.op === "fillRect" &&
+      op.fillStyle === "#F3E4BD" &&
+      op.globalAlpha < 1,
+  );
+  assert.ok(fadeInScrim, "second half fades the new page in from paper");
+  assert.ok(
+    Math.abs(fadeInScrim.globalAlpha - (1 - easeOutCubic(0.25 / 0.5))) < 1e-6,
+  );
+  const fadeInMarkers = recorder.ops.filter(
+    (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
+  );
+  assert.equal(fadeInMarkers.length, 1);
+  assert.equal(fadeInMarkers[0].args[0], 222);
+  assert.equal(fadeInMarkers[0].tx, 0);
 
   clock = 3240;
   scheduler.runOnce();
@@ -700,6 +734,80 @@ test("duplicate tap guard swallows rapid re-tap on the control that navigated", 
   tapLogical(second.fake, 300, 300);
   assert.equal(secondTaps, 1, "programmatic navigation does not guard earlier taps");
   secondApp.dispose();
+});
+
+test("transition resolver uses fade for lineup/dex/settings/profile/match routes", () => {
+  const { platform } = createRecordingPlatform();
+  const scheduler = createManualScheduler();
+  let clock = 1000;
+  const fadeIds = new Set(["SCR-02", "SCR-03", "SCR-10", "OVL-06", "SCR-04"]);
+  const makePage = (id) => ({
+    id,
+    render() {},
+  });
+  const home = makePage("SCR-01");
+  const loadout = makePage("SCR-02");
+  const dex = makePage("SCR-03");
+  const settings = makePage("SCR-10");
+  const profile = makePage("OVL-06");
+  const match = makePage("SCR-04");
+  const comingSoon = makePage("SCR-15");
+  const app = createApp({
+    platform,
+    root: home,
+    scheduler,
+    now: () => clock,
+    motion: {
+      pageDurationMs: 240,
+      fadeDurationMs: 240,
+      popDurationMs: 200,
+      overlayDurationMs: 180,
+      reducedDurationMs: 60,
+    },
+    transitionResolver: ({ fromPageId, toPageId }) =>
+      (fromPageId !== null && fadeIds.has(fromPageId)) ||
+      (toPageId !== null && fadeIds.has(toPageId))
+        ? "fade"
+        : undefined,
+  });
+  app.boot();
+
+  clock = 1000;
+  app.pushPage(loadout);
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.popPage();
+  assert.equal(app.getState().transition.pageKind, "fade");
+
+  app.pushPage(dex);
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.pushPage(loadout);
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.popPage();
+  app.popPage();
+
+  app.pushPage(settings);
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.pushPage(profile);
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.popPage();
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.popPage();
+  assert.equal(app.getState().transition.pageKind, "fade");
+
+  app.pushPage(match);
+  assert.equal(app.getState().transition.pageKind, "fade");
+  app.popPage();
+  assert.equal(app.getState().transition.pageKind, "fade");
+
+  app.pushPage(comingSoon);
+  assert.equal(
+    app.getState().transition.pageKind,
+    "slide-left",
+    "placeholder pages keep the default push transition",
+  );
+  app.popPage();
+  assert.equal(app.getState().transition.pageKind, "slide-right");
+  app.dispose();
 });
 
 test("button, list row and glyph card show pressed feedback and release after 120ms", () => {

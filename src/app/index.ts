@@ -54,6 +54,16 @@ import {
   setPressClock,
 } from "../view/ui/press-feedback.ts";
 
+export interface TransitionResolveContext {
+  readonly action: "push" | "replace" | "pop";
+  readonly fromPageId: string | null;
+  readonly toPageId: string | null;
+}
+
+export type TransitionResolver = (
+  context: TransitionResolveContext,
+) => TransitionKind | undefined;
+
 export interface AppShellOptions {
   readonly platform: Platform;
   readonly root?: Page;
@@ -62,6 +72,7 @@ export interface AppShellOptions {
   readonly now?: () => number;
   readonly scheduler?: FrameScheduler;
   readonly motion?: AppMotionOptions;
+  readonly transitionResolver?: TransitionResolver;
   readonly onError?: (error: AppErrorRecord) => void;
 }
 
@@ -443,12 +454,20 @@ export function createApp(options: AppShellOptions): AppShell {
             return;
           }
         }
-      } else {
+      } else if (style.style === "fade-out") {
+        const leaving = transition?.from ?? page;
+        if (leaving && !renderPageGuarded(leaving, 0)) {
+          return;
+        }
+        drawScrim(style.scrimAlpha);
+      } else if (style.style === "fade-in") {
         if (page && !renderPageGuarded(page, 0)) {
           return;
         }
-        if (style.style === "scrim") {
-          drawScrim(style.scrimAlpha);
+        drawScrim(style.scrimAlpha);
+      } else {
+        if (page && !renderPageGuarded(page, 0)) {
+          return;
         }
       }
       if (pageTransition === transition && progress >= 1) {
@@ -539,10 +558,26 @@ export function createApp(options: AppShellOptions): AppShell {
 
   const startPageTransition = (
     from: Page | null,
-    kind: TransitionKind,
+    to: Page | null,
+    action: "push" | "replace" | "pop",
+    explicitKind?: TransitionKind,
   ): void => {
     lastNavigationAt = now();
     navigationCount += 1;
+    const defaultKind =
+      action === "push"
+        ? motion.pushKind
+        : action === "pop"
+          ? motion.popKind
+          : motion.replaceKind;
+    const kind =
+      explicitKind ??
+      options.transitionResolver?.({
+        action,
+        fromPageId: from?.id ?? null,
+        toPageId: to?.id ?? null,
+      }) ??
+      defaultKind;
     if (
       !motion.enabled ||
       kind === "none" ||
@@ -584,7 +619,7 @@ export function createApp(options: AppShellOptions): AppShell {
     }
     stack.push(page);
     invokePage("page.onEnter", page, (self) => self.onEnter?.(), true);
-    startPageTransition(previous, transitionKind ?? motion.pushKind);
+    startPageTransition(previous, page, "push", transitionKind);
   };
 
   const replacePage = (
@@ -597,7 +632,7 @@ export function createApp(options: AppShellOptions): AppShell {
     }
     stack.replace(page);
     invokePage("page.onEnter", page, (self) => self.onEnter?.(), true);
-    startPageTransition(previous, transitionKind ?? motion.replaceKind);
+    startPageTransition(previous, page, "replace", transitionKind);
   };
 
   const popPage = (): boolean => {
@@ -613,7 +648,7 @@ export function createApp(options: AppShellOptions): AppShell {
     if (resumed) {
       invokePage("page.onResume", resumed, (self) => self.onResume?.(), true);
     }
-    startPageTransition(leaving, motion.popKind);
+    startPageTransition(leaving, resumed, "pop");
     return true;
   };
 
@@ -901,6 +936,7 @@ export type {
   TapPoint,
   TransitionKind,
 } from "./motion.ts";
+
 export { createOverlayManager } from "./overlay-manager.ts";
 export type { OverlayManager } from "./overlay-manager.ts";
 export { createPageStack } from "./page-stack.ts";

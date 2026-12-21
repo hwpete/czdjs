@@ -773,13 +773,13 @@ test("页面：征兵按钮、规则弹层、翻页、锁定、返回与滑动�
   assert.equal(events.at(-1).source, "tap");
 });
 
-test("prep actions page slides drawers out over 320ms each round entry", () => {
+test("prep actions page slides drawers out over 420ms each round entry", () => {
   const clock = createClock(1000);
   const { page } = makePage({ clock });
   assert.equal(page.getState().drawerProgress, 0);
-  clock.advance(160);
+  clock.advance(210);
   assert.ok(Math.abs(page.getState().drawerProgress - 0.5) < 1e-9);
-  clock.advance(160);
+  clock.advance(210);
   assert.equal(page.getState().drawerProgress, 1);
   clock.advance(2000);
   assert.equal(page.getState().drawerProgress, 1);

@@ -1,7 +1,7 @@
 {
   "feature": "F-08 全站页面切换与按钮点击过渡动效",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-20T15:48:58.895Z",
+  "generatedAt": "2026-12-21T02:32:12.053Z",
   "environment": "node local stub Canvas (instruction recording) + injected clock",
   "checks": [
     {
@@ -70,16 +70,31 @@
       }
     },
     {
-      "name": "replace fade scrims the new page from paper background over 200ms",
+      "name": "replace fade fades old page out then new page in over 200ms",
       "pass": true,
       "details": {
-        "scrimAlpha": 0.125,
-        "expectedAlpha": 0.125,
+        "fadeFrames": [
+          {
+            "at": 3050,
+            "page": 111,
+            "scrimAlpha": 0.875
+          },
+          {
+            "at": 3100,
+            "page": 222,
+            "scrimAlpha": null
+          },
+          {
+            "at": 3150,
+            "page": 222,
+            "scrimAlpha": 0.125
+          }
+        ],
         "durationMs": 200
       }
     },
     {
-      "name": "reduced_effects page transition is a short fade with no offset",
+      "name": "reduced_effects page transition is a short fade-in with no offset",
       "pass": true,
       "details": {
         "slideIn": {
@@ -88,10 +103,18 @@
           "scrimAlpha": 0
         },
         "fadeReduced": {
-          "style": "scrim",
+          "style": "fade-in",
           "offsetX": 0,
           "scrimAlpha": 0.125
         }
+      }
+    },
+    {
+      "name": "match intro and prep drawer durations extended",
+      "pass": true,
+      "details": {
+        "matchAutoEnterMs": 1900,
+        "prepDrawerMs": 420
       }
     },
     {
@@ -262,6 +285,23 @@
           "page": 222,
           "offsetX": 656.25
         }
+      ],
+      "fadeFrames": [
+        {
+          "at": 3050,
+          "page": 111,
+          "scrimAlpha": 0.875
+        },
+        {
+          "at": 3100,
+          "page": 222,
+          "scrimAlpha": null
+        },
+        {
+          "at": 3150,
+          "page": 222,
+          "scrimAlpha": 0.125
+        }
       ]
     },
     "overlayFrames": [
@@ -300,8 +340,8 @@
     ]
   },
   "totals": {
-    "checks": 14,
-    "passed": 14,
+    "checks": 15,
+    "passed": 15,
     "failed": 0
   }
 }

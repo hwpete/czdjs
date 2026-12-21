@@ -33,6 +33,8 @@ import {
   createTechState,
 } from "../src/core/tech/index.ts";
 import { MatchRandomStreams } from "../src/core/rng/index.ts";
+import { MATCH_AUTO_ENTER_MS } from "../src/core/matchmaking/index.ts";
+import { PREP_DRAWER_MS } from "../src/view/pages/prep.ts";
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -287,33 +289,59 @@ async function evidencePageTransitions() {
 
   clock = 3000;
   app.replacePage(detail);
-  clock = 3100;
-  recorder.clear();
-  scheduler.runOnce();
-  const scrim = recorder.ops.find(
-    (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD" && op.globalAlpha < 1,
+  const fadeFrames = [];
+  for (const at of [3050, 3100, 3150]) {
+    clock = at;
+    recorder.clear();
+    scheduler.runOnce();
+    const markers = recorder.ops
+      .filter(
+        (op) => op.op === "fillRect" && (op.args[0] === 111 || op.args[0] === 222),
+      )
+      .map((op) => op.args[0]);
+    const scrim = recorder.ops.find(
+      (op) =>
+        op.op === "fillRect" &&
+        op.fillStyle === "#F3E4BD" &&
+        op.globalAlpha < 1,
+    );
+    fadeFrames.push({
+      at,
+      page: markers[0] ?? null,
+      scrimAlpha: scrim ? Math.round(scrim.globalAlpha * 1000) / 1000 : null,
+    });
+  }
+  const fadeMid = recorder.ops.find(
+    (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
   );
   check(
-    "replace fade scrims the new page from paper background over 200ms",
-    scrim !== undefined &&
-      Math.abs(scrim.globalAlpha - (1 - 0.875)) < 1e-6 &&
+    "replace fade fades old page out then new page in over 200ms",
+    fadeFrames[0].page === 111 &&
+      Math.abs(fadeFrames[0].scrimAlpha - 0.875) < 1e-3 &&
+      fadeFrames[1].page === 222 &&
+      fadeFrames[2].page === 222 &&
+      Math.abs(fadeFrames[2].scrimAlpha - 0.125) < 1e-3 &&
+      fadeMid !== undefined &&
       app.getState().transition.pageKind === "fade",
-    {
-      scrimAlpha: scrim ? Math.round(scrim.globalAlpha * 1000) / 1000 : null,
-      expectedAlpha: Math.round((1 - 0.875) * 1000) / 1000,
-      durationMs: 200,
-    },
+    { fadeFrames, durationMs: 200 },
   );
   app.dispose();
 
   const slideIn = resolvePageTransitionFrame("slide-left", 0.5, false, 750);
   const fadeReduced = resolvePageTransitionFrame("slide-left", 0.5, true, 750);
   check(
-    "reduced_effects page transition is a short fade with no offset",
-    fadeReduced.style === "scrim" && fadeReduced.offsetX === 0 && slideIn.style === "slide-in",
+    "reduced_effects page transition is a short fade-in with no offset",
+    fadeReduced.style === "fade-in" &&
+      fadeReduced.offsetX === 0 &&
+      slideIn.style === "slide-in",
     { slideIn, fadeReduced },
   );
-  return { pushFrames, popMarkers };
+  check(
+    "match intro and prep drawer durations extended",
+    MATCH_AUTO_ENTER_MS === 1900 && PREP_DRAWER_MS === 420,
+    { matchAutoEnterMs: MATCH_AUTO_ENTER_MS, prepDrawerMs: PREP_DRAWER_MS },
+  );
+  return { pushFrames, popMarkers, fadeFrames };
 }
 
 function evidenceOverlays() {

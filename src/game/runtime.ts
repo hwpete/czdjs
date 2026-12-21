@@ -34,8 +34,10 @@ import {
   BATTLE_PAGE_ID,
   DEX_PAGE_ID,
   HOME_PAGE_ID,
+  LOADOUT_PAGE_ID,
   MATCH_PAGE_ID,
   PREP_PAGE_ID,
+  PROFILE_PAGE_ID,
   RESULT_PAGE_ID,
   SETTINGS_PAGE_ID_VALUE,
   TECH_CHOICE_PAGE_ID,
@@ -1267,6 +1269,13 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     },
   });
 
+  const fadePageIds = new Set<string>([
+    LOADOUT_PAGE_ID,
+    DEX_PAGE_ID,
+    SETTINGS_PAGE_ID_VALUE,
+    PROFILE_PAGE_ID,
+    MATCH_PAGE_ID,
+  ]);
   app = createApp({
     platform,
     root: bootPage,
@@ -1275,11 +1284,16 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     motion: {
       reducedMotion: () => readUiPreferences().reducedMotion === true,
       pageDurationMs: 240,
-      fadeDurationMs: 200,
+      fadeDurationMs: 240,
       popDurationMs: 200,
       overlayDurationMs: 180,
       reducedDurationMs: 60,
     },
+    transitionResolver: ({ fromPageId, toPageId }) =>
+      (fromPageId !== null && fadePageIds.has(fromPageId)) ||
+      (toPageId !== null && fadePageIds.has(toPageId))
+        ? "fade"
+        : undefined,
   });
 
   const touchSubscription = platform.input.onTouch((phase) => {

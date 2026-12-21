@@ -46,7 +46,7 @@ import type {
 export const PREP_SCREEN_ID = "SCR-05" as const;
 export const PREP_PAGE_ID = "SCR-05" as const;
 
-export const PREP_DRAWER_MS = 320 as const;
+export const PREP_DRAWER_MS = 420 as const;
 export const PREP_TOP_BAR_HEIGHT = 88;
 export const PREP_FIELD_X = 12;
 export const PREP_FIELD_WIDTH = 726;
