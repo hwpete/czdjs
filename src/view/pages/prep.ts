@@ -89,6 +89,19 @@ export const PREP_TECH_LABEL = "技";
 export const PREP_SETTINGS_LABEL = "置";
 export const PREP_EMPTY_SLOT_LABEL = "空位";
 export const PREP_FARM_FULL_NOTICE = "屯田位已满，无法招农";
+export const PREP_TEAM_COLLAPSED_LIMIT = 10;
+export const PREP_TEAM_ZOOM_COLUMNS = 10;
+export const PREP_TEAM_HEADER_VISUAL = 64;
+export const PREP_TEAM_RAIL_WIDTH = 64;
+export const PREP_TEAM_ZOOM_BUTTON_HEIGHT = 44;
+export const PREP_TEAM_TOUCH_SIZE = 88;
+export const PREP_TEAM_ALLY_LABEL = "我方";
+export const PREP_TEAM_ENEMY_LABEL = "敌方";
+export const PREP_TEAM_ALLY_TITLE = "我方出战队伍";
+export const PREP_TEAM_ENEMY_TITLE = "敌方公开队伍";
+export const PREP_TEAM_ALLY_HINT = "本回合已确认 · 待入场 · 在场";
+export const PREP_TEAM_ENEMY_HINT = "仅已公开/在场信息";
+export const PREP_TEAM_EMPTY_LABEL = "暂无";
 
 export type PrepCardKind = "troop" | "general" | "farmer";
 export type PrepCardState =
@@ -139,6 +152,86 @@ export interface PrepTokenModel {
   readonly hpRatio?: number;
 }
 
+export type PrepTeamSide = "ally" | "enemy";
+export type PrepTeamMemberKind = "unit" | "general" | "farmer";
+export type PrepTeamMemberStatus =
+  | "on_field"
+  | "pending_entry"
+  | "awaiting_spawn"
+  | "farm";
+
+export interface PrepTeamMember {
+  readonly id: string;
+  readonly kind: PrepTeamMemberKind;
+  readonly glyph: string;
+  readonly name?: string;
+  readonly status?: PrepTeamMemberStatus;
+}
+
+export interface PrepTeamRoster {
+  readonly ally: readonly PrepTeamMember[];
+  readonly enemy: readonly PrepTeamMember[];
+}
+
+export interface PrepTeamUIState {
+  readonly allyCollapsed?: boolean;
+  readonly enemyCollapsed?: boolean;
+  readonly zoom?: PrepTeamSide | null;
+}
+
+export interface PrepTeamResolvedUIState {
+  readonly allyCollapsed: boolean;
+  readonly enemyCollapsed: boolean;
+  readonly zoom: PrepTeamSide | null;
+}
+
+export interface PrepTeamItemLayout {
+  readonly index: number;
+  readonly rect: Rect;
+  readonly member: PrepTeamMember;
+}
+
+export interface PrepTeamSideLayout {
+  readonly side: PrepTeamSide;
+  readonly collapsed: boolean;
+  readonly label: string;
+  readonly countText: string;
+  readonly railRect: Rect;
+  readonly headerRect: Rect;
+  readonly headerHitRect: Rect;
+  readonly itemZoneRect: Rect;
+  readonly items: readonly PrepTeamItemLayout[];
+  readonly total: number;
+  readonly visibleCount: number;
+  readonly overflowCount: number;
+  readonly more: boolean;
+  readonly moreText: string | null;
+  readonly zoomButtonRect: Rect | null;
+  readonly zoomHitRect: Rect | null;
+  readonly toggleIndicator: "open" | "close";
+}
+
+export interface PrepTeamZoomLayout {
+  readonly side: PrepTeamSide;
+  readonly title: string;
+  readonly hint: string;
+  readonly maskRect: Rect;
+  readonly panelRect: Rect;
+  readonly contentRect: Rect;
+  readonly closeRect: Rect;
+  readonly closeHitRect: Rect;
+  readonly rows: readonly (readonly PrepTeamItemLayout[])[];
+  readonly items: readonly PrepTeamItemLayout[];
+  readonly cellWidth: number;
+  readonly cellHeight: number;
+}
+
+export interface PrepTeamBarsLayout {
+  readonly ally: PrepTeamSideLayout;
+  readonly enemy: PrepTeamSideLayout;
+  readonly zoom: PrepTeamZoomLayout | null;
+}
+
 export interface PrepNoticeModel {
   readonly tone: "info" | "success" | "warning" | "failure";
   readonly text: string;
@@ -165,6 +258,7 @@ export interface PrepSceneModel {
   readonly notice?: PrepNoticeModel | null;
   readonly lockState?: PrepLockState;
   readonly tokens?: readonly PrepTokenModel[];
+  readonly team?: PrepTeamRoster;
   readonly recruitCost?: number;
   readonly swapCost?: number;
 }
@@ -311,6 +405,12 @@ export function normalizePrepScene(scene: PrepSceneModel): PrepSceneModel {
       farmSlots.map((slot) => Object.freeze({ ...slot })),
     ),
     tokens: Object.freeze((scene.tokens ?? []).map((t) => Object.freeze({ ...t }))),
+    team: scene.team
+      ? Object.freeze({
+          ally: Object.freeze(scene.team.ally.map((m) => Object.freeze({ ...m }))),
+          enemy: Object.freeze(scene.team.enemy.map((m) => Object.freeze({ ...m }))),
+        })
+      : undefined,
     pageIndex:
       scene.pageIndex === undefined
         ? undefined
@@ -850,6 +950,374 @@ export function computePrepLayoutForScene(
     lockedMessageText,
     lockedNoteText,
   });
+}
+
+export function resolvePrepTeamRoster(
+  scene: PrepSceneModel,
+): PrepTeamRoster {
+  if (scene.team) {
+    return scene.team;
+  }
+  const ally: PrepTeamMember[] = [];
+  const enemy: PrepTeamMember[] = [];
+  for (let index = 0; index < (scene.tokens ?? []).length; index += 1) {
+    const token = scene.tokens![index];
+    const member: PrepTeamMember = Object.freeze({
+      id: `${token.side}_token_${index}`,
+      kind: token.kind ?? "unit",
+      glyph: token.glyph,
+      name: token.glyph,
+      status: token.side === "ally" ? "on_field" : "pending_entry",
+    });
+    if (token.side === "ally") {
+      ally.push(member);
+    } else {
+      enemy.push(member);
+    }
+  }
+  return Object.freeze({
+    ally: Object.freeze(ally),
+    enemy: Object.freeze(enemy),
+  });
+}
+
+function makeRect(x: number, y: number, width: number, height: number): Rect {
+  return Object.freeze({ x, y, width, height });
+}
+
+function clampRectCenterHit(
+  rect: Rect,
+  size: number,
+  maxWidth: number,
+  maxHeight: number,
+): Rect {
+  const x = clamp(
+    rect.x + rect.width / 2 - size / 2,
+    0,
+    Math.max(0, maxWidth - size),
+  );
+  const y = clamp(
+    rect.y + rect.height / 2 - size / 2,
+    0,
+    Math.max(0, maxHeight - size),
+  );
+  return makeRect(x, y, Math.min(size, maxWidth), Math.min(size, maxHeight));
+}
+
+function computePrepTeamSideLayout(
+  layout: PrepLayout,
+  side: PrepTeamSide,
+  members: readonly PrepTeamMember[],
+  collapsed: boolean,
+): PrepTeamSideLayout {
+  const gap = 6;
+  const regionTop =
+    Math.max(
+      layout.fieldRect.y,
+      layout.enemyWallBandRect.y + layout.enemyWallBandRect.height,
+    ) + gap;
+  const regionBottom =
+    Math.min(layout.farmRect.y, layout.allyWallBandRect.y) - gap;
+  const railX =
+    side === "ally"
+      ? layout.fieldRect.x + layout.fieldRect.width - 4 - PREP_TEAM_RAIL_WIDTH
+      : layout.fieldRect.x + 4;
+  const headerY =
+    side === "ally"
+      ? regionBottom - PREP_TEAM_HEADER_VISUAL
+      : regionTop;
+  const headerRect = makeRect(
+    railX,
+    headerY,
+    PREP_TEAM_RAIL_WIDTH,
+    PREP_TEAM_HEADER_VISUAL,
+  );
+  const headerHitRect = clampRectCenterHit(
+    headerRect,
+    PREP_TEAM_TOUCH_SIZE,
+    layout.width,
+    layout.height,
+  );
+
+  let itemZoneTop = regionTop;
+  let itemZoneBottom = regionBottom;
+  if (side === "ally") {
+    itemZoneBottom = headerY - gap;
+  } else {
+    itemZoneTop = headerY + PREP_TEAM_HEADER_VISUAL + gap;
+  }
+
+  const total = members.length;
+  const visibleCount = collapsed
+    ? 0
+    : Math.min(total, PREP_TEAM_COLLAPSED_LIMIT);
+  const overflowCount = Math.max(0, total - PREP_TEAM_COLLAPSED_LIMIT);
+  const more = overflowCount > 0;
+  const moreText = more ? `+${overflowCount}` : null;
+
+  let zoomButtonRect: Rect | null = null;
+  let zoomHitRect: Rect | null = null;
+  if (!collapsed && more) {
+    if (side === "enemy") {
+      zoomButtonRect = makeRect(
+        railX,
+        itemZoneBottom - PREP_TEAM_ZOOM_BUTTON_HEIGHT,
+        PREP_TEAM_RAIL_WIDTH,
+        PREP_TEAM_ZOOM_BUTTON_HEIGHT,
+      );
+      itemZoneBottom -= PREP_TEAM_ZOOM_BUTTON_HEIGHT + gap;
+    } else {
+      zoomButtonRect = makeRect(
+        railX,
+        itemZoneTop,
+        PREP_TEAM_RAIL_WIDTH,
+        PREP_TEAM_ZOOM_BUTTON_HEIGHT,
+      );
+      itemZoneTop += PREP_TEAM_ZOOM_BUTTON_HEIGHT + gap;
+    }
+    zoomHitRect = clampRectCenterHit(
+      zoomButtonRect,
+      PREP_TEAM_TOUCH_SIZE,
+      layout.width,
+      layout.height,
+    );
+  }
+
+  const itemZoneRect = makeRect(
+    railX,
+    itemZoneTop,
+    PREP_TEAM_RAIL_WIDTH,
+    Math.max(0, itemZoneBottom - itemZoneTop),
+  );
+  const items: PrepTeamItemLayout[] = [];
+  if (visibleCount > 0) {
+    const itemGap = 3;
+    const available = Math.max(0, itemZoneBottom - itemZoneTop);
+    const itemHeight = Math.max(
+      18,
+      Math.min(
+        44,
+        Math.floor(
+          (available - itemGap * (visibleCount - 1)) / visibleCount,
+        ),
+      ),
+    );
+    for (let index = 0; index < visibleCount; index += 1) {
+      const y =
+        side === "enemy"
+          ? itemZoneTop + index * (itemHeight + itemGap)
+          : itemZoneBottom - itemHeight - index * (itemHeight + itemGap);
+      items.push(
+        Object.freeze({
+          index,
+          rect: makeRect(railX, y, PREP_TEAM_RAIL_WIDTH, itemHeight),
+          member: members[index]!,
+        }),
+      );
+    }
+  }
+
+  const railTop = Math.min(
+    headerRect.y,
+    ...items.map((item) => item.rect.y),
+    zoomButtonRect ? zoomButtonRect.y : headerRect.y,
+  );
+  const railBottom = Math.max(
+    headerRect.y + headerRect.height,
+    ...items.map((item) => item.rect.y + item.rect.height),
+    zoomButtonRect ? zoomButtonRect.y + zoomButtonRect.height : headerRect.y + headerRect.height,
+  );
+  const railRect = makeRect(
+    railX,
+    railTop,
+    PREP_TEAM_RAIL_WIDTH,
+    Math.max(0, railBottom - railTop),
+  );
+
+  return Object.freeze({
+    side,
+    collapsed,
+    label: side === "ally" ? "我" : "敌",
+    countText: String(total),
+    railRect,
+    headerRect,
+    headerHitRect,
+    itemZoneRect,
+    items: Object.freeze(items),
+    total,
+    visibleCount,
+    overflowCount,
+    more,
+    moreText,
+    zoomButtonRect,
+    zoomHitRect,
+    toggleIndicator: collapsed ? "open" : "close",
+  });
+}
+
+function computePrepTeamZoomLayout(
+  layout: PrepLayout,
+  side: PrepTeamSide,
+  members: readonly PrepTeamMember[],
+): PrepTeamZoomLayout {
+  const maskRect = makeRect(0, 0, layout.width, layout.height);
+  const panelX = 16;
+  const panelY = layout.topBarRect.y + layout.topBarRect.height + 12;
+  const panelBottom = Math.max(
+    panelY + 220,
+    layout.opsRect.y - 12,
+  );
+  const panelRect = makeRect(
+    panelX,
+    panelY,
+    layout.width - panelX * 2,
+    panelBottom - panelY,
+  );
+  const closeVisualSize = 56;
+  const closeRect = makeRect(
+    panelRect.x + panelRect.width - 12 - closeVisualSize,
+    panelRect.y + (64 - closeVisualSize) / 2,
+    closeVisualSize,
+    closeVisualSize,
+  );
+  const closeHitRect = clampRectCenterHit(
+    closeRect,
+    PREP_TEAM_TOUCH_SIZE,
+    layout.width,
+    layout.height,
+  );
+  const padding = 12;
+  const titleHeight = 64;
+  const contentRect = makeRect(
+    panelRect.x + padding,
+    panelRect.y + titleHeight,
+    panelRect.width - padding * 2,
+    Math.max(0, panelRect.height - titleHeight - padding),
+  );
+  const columns = PREP_TEAM_ZOOM_COLUMNS;
+  const colGap = 4;
+  const rowGap = 6;
+  const cellWidth = Math.max(
+    24,
+    Math.floor(
+      (contentRect.width - colGap * (columns - 1)) / columns,
+    ),
+  );
+  const rowCount = Math.ceil(members.length / columns);
+  const cellHeight =
+    rowCount > 0
+      ? Math.max(
+          20,
+          Math.min(
+            72,
+            Math.floor(
+              (contentRect.height - rowGap * (rowCount - 1)) / rowCount,
+            ),
+          ),
+        )
+      : 72;
+  const rows: PrepTeamItemLayout[][] = [];
+  const items: PrepTeamItemLayout[] = [];
+  for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+    const row: PrepTeamItemLayout[] = [];
+    const y =
+      side === "enemy"
+        ? contentRect.y + rowIndex * (cellHeight + rowGap)
+        : contentRect.y +
+          contentRect.height -
+          cellHeight -
+          rowIndex * (cellHeight + rowGap);
+    for (let column = 0; column < columns; column += 1) {
+      const index = rowIndex * columns + column;
+      const member = members[index];
+      if (!member) continue;
+      const item: PrepTeamItemLayout = Object.freeze({
+        index,
+        rect: makeRect(
+          contentRect.x + column * (cellWidth + colGap),
+          y,
+          cellWidth,
+          cellHeight,
+        ),
+        member,
+      });
+      row.push(item);
+      items.push(item);
+    }
+    rows.push(row);
+  }
+
+  return Object.freeze({
+    side,
+    title:
+      (side === "ally" ? PREP_TEAM_ALLY_TITLE : PREP_TEAM_ENEMY_TITLE) +
+      ` · ${members.length}`,
+    hint: side === "ally" ? PREP_TEAM_ALLY_HINT : PREP_TEAM_ENEMY_HINT,
+    maskRect,
+    panelRect,
+    contentRect,
+    closeRect,
+    closeHitRect,
+    rows: Object.freeze(rows.map((row) => Object.freeze(row))),
+    items: Object.freeze(items),
+    cellWidth,
+    cellHeight,
+  });
+}
+
+export function computePrepTeamBarsLayout(
+  _theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+  state: PrepTeamUIState = {},
+): PrepTeamBarsLayout {
+  const roster = resolvePrepTeamRoster(scene);
+  const allyCollapsed = state.allyCollapsed === true;
+  const enemyCollapsed = state.enemyCollapsed === true;
+  const zoomSide =
+    state.zoom === "ally" || state.zoom === "enemy" ? state.zoom : null;
+  const ally = computePrepTeamSideLayout(
+    layout,
+    "ally",
+    roster.ally,
+    allyCollapsed,
+  );
+  const enemy = computePrepTeamSideLayout(
+    layout,
+    "enemy",
+    roster.enemy,
+    enemyCollapsed,
+  );
+  const zoom =
+    zoomSide === null
+      ? null
+      : computePrepTeamZoomLayout(
+          layout,
+          zoomSide,
+          zoomSide === "ally" ? roster.ally : roster.enemy,
+        );
+  return Object.freeze({ ally, enemy, zoom });
+}
+
+function pointInPrepTeamBarVisual(
+  bars: PrepTeamBarsLayout,
+  x: number,
+  y: number,
+): boolean {
+  for (const side of [bars.ally, bars.enemy]) {
+    if (pointInRect(side.railRect, x, y)) return true;
+    if (pointInRect(side.headerHitRect, x, y)) return true;
+    if (side.zoomHitRect && pointInRect(side.zoomHitRect, x, y)) return true;
+  }
+  return false;
+}
+
+export function isPrepTeamBarPoint(
+  bars: PrepTeamBarsLayout,
+  x: number,
+  y: number,
+): boolean {
+  return pointInPrepTeamBarVisual(bars, x, y);
 }
 
 export interface PrepCardVisual {
@@ -2586,6 +3054,368 @@ function drawLockedCover(
   );
 }
 
+function prepTeamKindColor(theme: UiTheme, kind: PrepTeamMemberKind): string {
+  if (kind === "general") return token(theme, "bar/general");
+  if (kind === "farmer") return token(theme, "bar/farmer");
+  return token(theme, "bar/bronze");
+}
+
+function drawPrepTeamItem(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  rect: Rect,
+  member: PrepTeamMember,
+  side: PrepTeamSide,
+  detailed: boolean,
+): void {
+  const sideColor =
+    side === "ally" ? token(theme, "ally/blue") : token(theme, "enemy/red");
+  const pending =
+    member.status === "pending_entry" || member.status === "awaiting_spawn";
+  fillRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  if (pending) {
+    drawDashedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      sideColor,
+      theme.stroke.l1,
+    );
+  } else {
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      sideColor,
+      theme.stroke.l1,
+    );
+  }
+  const barWidth = Math.max(4, Math.min(6, rect.width * 0.09));
+  fillRoundedRect(
+    context,
+    rect.x + 2,
+    rect.y + 2,
+    barWidth,
+    Math.max(0, rect.height - 4),
+    2,
+    prepTeamKindColor(theme, member.kind),
+  );
+  const hasName =
+    detailed &&
+    typeof member.name === "string" &&
+    member.name.length > 0 &&
+    member.name !== member.glyph;
+  const glyphAreaHeight = hasName ? rect.height * 0.62 : rect.height;
+  const glyphSize = Math.max(
+    10,
+    Math.min(
+      rect.height * 0.55,
+      rect.width * 0.52,
+      hasName ? 26 : 24,
+    ),
+  );
+  drawText(
+    context,
+    member.glyph,
+    rect.x + rect.width / 2 + barWidth * 0.5,
+    rect.y + glyphAreaHeight / 2 + (hasName ? 2 : 0),
+    {
+      size: glyphSize,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+      family: "serif",
+    },
+  );
+  if (hasName && rect.height >= 42) {
+    const name = member.name!;
+    const nameSize = fitFontSize(name, 14, rect.width - 10, 9);
+    drawText(
+      context,
+      name,
+      rect.x + rect.width / 2 + barWidth * 0.5,
+      rect.y + rect.height - Math.max(10, nameSize * 0.75),
+      {
+        size: nameSize,
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
+}
+
+function drawPrepTeamSide(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  side: PrepTeamSideLayout,
+): void {
+  const sideColor =
+    side.side === "ally"
+      ? token(theme, "ally/blue")
+      : token(theme, "enemy/red");
+  const header = side.headerRect;
+  fillRoundedRect(
+    context,
+    header.x,
+    header.y,
+    header.width,
+    header.height,
+    theme.radius.overlay,
+    token(theme, "bg/raised2"),
+  );
+  strokeRoundedRect(
+    context,
+    header.x,
+    header.y,
+    header.width,
+    header.height,
+    theme.radius.overlay,
+    sideColor,
+    theme.stroke.l2,
+  );
+  drawText(
+    context,
+    side.label,
+    header.x + header.width / 2,
+    header.y + header.height * 0.38,
+    {
+      size: 24,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+      family: "serif",
+    },
+  );
+  drawText(
+    context,
+    side.countText,
+    header.x + header.width / 2,
+    header.y + header.height * 0.72,
+    {
+      size: 16,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+  const indicator = side.toggleIndicator === "close" ? "›" : "‹";
+  const indicatorGlyph =
+    side.side === "ally"
+      ? side.toggleIndicator === "close"
+        ? "›"
+        : "‹"
+      : side.toggleIndicator === "close"
+        ? "‹"
+        : "›";
+  void indicator;
+  drawText(
+    context,
+    indicatorGlyph,
+    header.x + header.width - 10,
+    header.y + 12,
+    {
+      size: 16,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+
+  for (const item of side.items) {
+    drawPrepTeamItem(context, theme, item.rect, item.member, side.side, false);
+  }
+  if (side.zoomButtonRect) {
+    const button = side.zoomButtonRect;
+    fillRoundedRect(
+      context,
+      button.x,
+      button.y,
+      button.width,
+      button.height,
+      theme.radius.panel,
+      token(theme, "bg/selected"),
+    );
+    strokeRoundedRect(
+      context,
+      button.x,
+      button.y,
+      button.width,
+      button.height,
+      theme.radius.panel,
+      sideColor,
+      theme.stroke.l2,
+    );
+    drawText(
+      context,
+      side.moreText ?? "",
+      button.x + button.width / 2,
+      button.y + button.height * 0.36,
+      {
+        size: 18,
+        color: token(theme, "action/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+    drawText(
+      context,
+      "放大",
+      button.x + button.width / 2,
+      button.y + button.height * 0.78,
+      {
+        size: 12,
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
+}
+
+function drawPrepTeamZoom(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  zoom: PrepTeamZoomLayout,
+): void {
+  context.save();
+  context.globalAlpha = context.globalAlpha * 0.62;
+  context.fillStyle = token(theme, "bg/overlay");
+  context.fillRect(
+    zoom.maskRect.x,
+    zoom.maskRect.y,
+    zoom.maskRect.width,
+    zoom.maskRect.height,
+  );
+  context.restore();
+  const panel = zoom.panelRect;
+  const sideColor =
+    zoom.side === "ally"
+      ? token(theme, "ally/blue")
+      : token(theme, "enemy/red");
+  fillRoundedRect(
+    context,
+    panel.x,
+    panel.y,
+    panel.width,
+    panel.height,
+    theme.radius.overlay,
+    token(theme, "bg/base"),
+  );
+  strokeRoundedRect(
+    context,
+    panel.x,
+    panel.y,
+    panel.width,
+    panel.height,
+    theme.radius.overlay,
+    sideColor,
+    theme.stroke.l2,
+  );
+  drawText(context, zoom.title, panel.x + 16, panel.y + 24, {
+    size: 24,
+    color: token(theme, "text/primary"),
+    weight: "bold",
+    align: "left",
+    baseline: "middle",
+    family: "serif",
+  });
+  drawText(context, zoom.hint, panel.x + 16, panel.y + 48, {
+    size: 14,
+    color: token(theme, "text/secondary"),
+    align: "left",
+    baseline: "middle",
+  });
+  const close = zoom.closeRect;
+  fillRoundedRect(
+    context,
+    close.x,
+    close.y,
+    close.width,
+    close.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    close.x,
+    close.y,
+    close.width,
+    close.height,
+    theme.radius.panel,
+    token(theme, "line/strong"),
+    theme.stroke.l2,
+  );
+  drawText(
+    context,
+    "关闭",
+    close.x + close.width / 2,
+    close.y + close.height / 2,
+    {
+      size: 18,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+  if (zoom.items.length === 0) {
+    drawText(
+      context,
+      PREP_TEAM_EMPTY_LABEL,
+      zoom.contentRect.x + zoom.contentRect.width / 2,
+      zoom.contentRect.y + zoom.contentRect.height / 2,
+      {
+        size: 22,
+        color: token(theme, "text/disabled"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+    return;
+  }
+  for (const item of zoom.items) {
+    drawPrepTeamItem(
+      context,
+      theme,
+      item.rect,
+      item.member,
+      zoom.side,
+      true,
+    );
+  }
+}
+
+export function drawPrepTeamBars(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  bars: PrepTeamBarsLayout,
+): void {
+  drawPrepTeamSide(context, theme, bars.enemy);
+  drawPrepTeamSide(context, theme, bars.ally);
+  if (bars.zoom) {
+    drawPrepTeamZoom(context, theme, bars.zoom);
+  }
+}
+
 export function computePrepDrawerOffsets(
   layout: PrepLayout,
   progress: number,
@@ -2627,6 +3457,7 @@ export function drawPrep(
   pageIndex: number,
   mapCamera?: PrepMapCamera | null,
   drawerProgress = 1,
+  teamBars?: PrepTeamBarsLayout | null,
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
@@ -2651,6 +3482,11 @@ export function drawPrep(
   if (lockState !== "none") {
     drawLockedCover(context, theme, layout);
   }
+  drawPrepTeamBars(
+    context,
+    theme,
+    teamBars ?? computePrepTeamBarsLayout(theme, layout, scene),
+  );
 }
 
 export type PrepHitTarget =
@@ -2662,8 +3498,37 @@ export type PrepHitTarget =
   | { readonly type: "recruit" }
   | { readonly type: "rules" }
   | { readonly type: "lock" }
+  | { readonly type: "team-bar-toggle"; readonly side: PrepTeamSide }
+  | { readonly type: "team-bar-zoom"; readonly side: PrepTeamSide }
+  | { readonly type: "team-bar-zoom-close" }
+  | { readonly type: "team-bar-zoom-backdrop" }
   | { readonly type: "card"; readonly slotIndex: number; readonly indexInPage: number }
   | { readonly type: "farm"; readonly slotIndex: number };
+
+export function hitTestPrepTeamBars(
+  bars: PrepTeamBarsLayout,
+  x: number,
+  y: number,
+): PrepHitTarget | null {
+  if (bars.zoom) {
+    if (pointInRect(bars.zoom.closeHitRect, x, y)) {
+      return { type: "team-bar-zoom-close" };
+    }
+    if (!pointInRect(bars.zoom.panelRect, x, y)) {
+      return { type: "team-bar-zoom-backdrop" };
+    }
+    return null;
+  }
+  for (const side of [bars.enemy, bars.ally]) {
+    if (side.zoomHitRect && pointInRect(side.zoomHitRect, x, y)) {
+      return { type: "team-bar-zoom", side: side.side };
+    }
+    if (pointInRect(side.headerHitRect, x, y)) {
+      return { type: "team-bar-toggle", side: side.side };
+    }
+  }
+  return null;
+}
 
 function pointInRect(rect: Rect, x: number, y: number): boolean {
   return (
@@ -2799,6 +3664,8 @@ export interface PrepPageState {
   readonly layout: PrepLayout;
   readonly mapCamera: PrepMapCamera;
   readonly drawerProgress: number;
+  readonly teamBarState: PrepTeamResolvedUIState;
+  readonly teamBars: PrepTeamBarsLayout;
 }
 
 export interface PrepPage extends Page {
@@ -2847,6 +3714,9 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   let pressStart: { readonly x: number; readonly y: number } | null = null;
   let drawerStartedAt: number | null = null;
   let lastDrawerProgress = 1;
+  let allyTeamCollapsed = false;
+  let enemyTeamCollapsed = false;
+  let teamZoomSide: PrepTeamSide | null = null;
 
   const computeLayout = (currentScene: PrepSceneModel = scene): PrepLayout =>
     computePrepLayoutForScene(theme, currentScene, {
@@ -2855,6 +3725,18 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
     });
+
+  const teamUIState = (): PrepTeamResolvedUIState => ({
+    allyCollapsed: allyTeamCollapsed,
+    enemyCollapsed: enemyTeamCollapsed,
+    zoom: teamZoomSide,
+  });
+
+  const computeTeamBars = (
+    currentScene: PrepSceneModel = scene,
+    currentLayout: PrepLayout = computeLayout(currentScene),
+  ): PrepTeamBarsLayout =>
+    computePrepTeamBarsLayout(theme, currentLayout, currentScene, teamUIState());
 
   const emit = (event: PrepActionEvent): void => {
     lastAction = event.type;
@@ -2902,6 +3784,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   };
 
   const openRules = (): void => {
+    teamZoomSide = null;
     rulesOpen = true;
     ensureRulesLayout();
   };
@@ -2940,6 +3823,30 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
       return true;
     }
     const layout = computeLayout();
+    const bars = computeTeamBars(scene, layout);
+    if (teamZoomSide !== null) {
+      const zoomTarget = hitTestPrepTeamBars(bars, input.x, input.y);
+      if (zoomTarget?.type === "team-bar-zoom-close" || zoomTarget?.type === "team-bar-zoom-backdrop") {
+        teamZoomSide = null;
+        lastAction = "team-bar-zoom-close";
+      }
+      return true;
+    }
+    const teamTarget = hitTestPrepTeamBars(bars, input.x, input.y);
+    if (teamTarget?.type === "team-bar-toggle") {
+      if (teamTarget.side === "ally") allyTeamCollapsed = !allyTeamCollapsed;
+      else enemyTeamCollapsed = !enemyTeamCollapsed;
+      lastAction = "team-bar-toggle";
+      return true;
+    }
+    if (teamTarget?.type === "team-bar-zoom") {
+      teamZoomSide = teamTarget.side;
+      lastAction = "team-bar-zoom";
+      return true;
+    }
+    if (pointInPrepTeamBarVisual(bars, input.x, input.y)) {
+      return true;
+    }
     const lockState = scene.lockState ?? "none";
     const target = hitTestPrep(layout, pageIndex, input.x, input.y);
     if (!target) {
@@ -3015,14 +3922,23 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         });
         return true;
       }
+      case "team-bar-toggle":
+      case "team-bar-zoom":
+      case "team-bar-zoom-close":
+      case "team-bar-zoom-backdrop":
+        return true;
     }
   };
 
   const handleLongPress = (input: TouchInput): boolean => {
-    if (rulesOpen) {
+    if (rulesOpen || teamZoomSide !== null) {
       return true;
     }
     const layout = computeLayout();
+    const bars = computeTeamBars(scene, layout);
+    if (pointInPrepTeamBarVisual(bars, input.x, input.y)) {
+      return true;
+    }
     if ((scene.lockState ?? "none") !== "none") {
       return true;
     }
@@ -3064,6 +3980,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         pageIndex,
         mapCamera,
         lastDrawerProgress,
+        computeTeamBars(scene, layout),
       );
       if (rulesOpen) {
         const model = ensureRulesModel();
@@ -3134,6 +4051,11 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         closeRules();
         return true;
       }
+      if (teamZoomSide !== null) {
+        teamZoomSide = null;
+        lastAction = "team-bar-zoom-close";
+        return true;
+      }
       emit({ type: "back", source: "system", stateId: scene.stateId });
       return options.onAction !== undefined;
     },
@@ -3159,6 +4081,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
       const layout = computeLayout();
       const countdown = resolvePrepCountdown(scene);
       const farmYieldCount = computeFarmYieldCount(scene.farmSlots);
+      const teamBars = computeTeamBars(scene, layout);
       return Object.freeze({
         stateId: scene.stateId,
         screenId: PREP_SCREEN_ID,
@@ -3194,6 +4117,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         layout,
         mapCamera: resolvePrepMapCamera(layout, options.mapCamera ?? null),
         drawerProgress: lastDrawerProgress,
+        teamBarState: Object.freeze(teamUIState()),
+        teamBars,
       });
     },
   };

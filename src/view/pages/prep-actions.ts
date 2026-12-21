@@ -45,11 +45,14 @@ import {
   computePrepEntryFocusCamera,
   computePrepLayoutForScene,
   computePrepRulesLayout,
+  computePrepTeamBarsLayout,
   drawPrep,
   drawPrepRulesModal,
   hitTestPrep,
   hitTestPrepRules,
   hitTestPrepRulesCloseButton,
+  hitTestPrepTeamBars,
+  isPrepTeamBarPoint,
   normalizePrepScene,
   resolvePrepMapCamera,
   visiblePrepBarracksSlotMap,
@@ -68,6 +71,11 @@ import type {
   PrepRulesModel,
   PrepSceneModel,
   PrepTables,
+  PrepTeamBarsLayout,
+  PrepTeamMember,
+  PrepTeamRoster,
+  PrepTeamSide,
+  PrepTeamResolvedUIState,
   PrepTokenModel,
 } from "./prep.ts";
 
@@ -1250,6 +1258,77 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
     return tokens;
   };
 
+  const buildAllyTeam = (): PrepTeamMember[] => {
+    const cellEntities = resourceState.units
+      .filter((entity) => entity.cell !== null)
+      .slice()
+      .sort((left, right) => {
+        const l = left.cell!;
+        const r = right.cell!;
+        return r.row - l.row || l.col - r.col;
+      });
+    const waitingEntities = resourceState.units.filter(
+      (entity) => entity.cell === null,
+    );
+    const members: PrepTeamMember[] = [];
+    for (const entity of [...cellEntities, ...waitingEntities]) {
+      const glyph =
+        entity.kind === "general"
+          ? (config.general(entity.refId)?.name ?? entity.refId).slice(0, 1)
+          : (config.characters.find(
+              (character) => character.unitId === entity.refId,
+            )?.glyph ?? "兵");
+      const name =
+        entity.kind === "general"
+          ? (config.general(entity.refId)?.name ?? entity.refId)
+          : (config.unit(entity.refId)?.name ?? glyph);
+      members.push(
+        Object.freeze({
+          id: entity.id,
+          kind: entity.kind,
+          glyph,
+          name,
+          status: entity.status,
+        }),
+      );
+    }
+    for (const slot of resourceState.farmSlots) {
+      if (slot.farmerId === null) continue;
+      members.push(
+        Object.freeze({
+          id: slot.farmerId,
+          kind: "farmer",
+          glyph: "农",
+          name: "农夫",
+          status: "farm",
+        }),
+      );
+    }
+    return members;
+  };
+
+  const buildEnemyPublicTeam = (): PrepTeamMember[] => {
+    const tokens = (options.enemyTokens ?? [])
+      .filter((token) => token.side === "enemy")
+      .slice()
+      .sort((left, right) => left.row - right.row || left.col - right.col);
+    return tokens.map((token, index) =>
+      Object.freeze({
+        id: `enemy_public_${index}`,
+        kind: token.kind ?? "unit",
+        glyph: token.glyph,
+        name: token.glyph,
+        status: token.kind === "general" ? "awaiting_spawn" : "pending_entry",
+      }),
+    );
+  };
+
+  const buildTeamRoster = (): PrepTeamRoster =>
+    Object.freeze({
+      ally: Object.freeze(buildAllyTeam()),
+      enemy: Object.freeze(buildEnemyPublicTeam()),
+    });
+
   const buildScene = (now: number): PrepSceneModel => {
     expireEffects(now);
     syncMatch(now);
@@ -1301,6 +1380,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       notice: noticeEntry?.notice ?? null,
       lockState,
       tokens: buildTokens(),
+      team: buildTeamRoster(),
       recruitCost: config.recruitDrawCostGold,
       swapCost: config.refreshCostGold,
     });
@@ -1467,6 +1547,8 @@ export interface PrepActionsPageState {
   readonly scene: PrepSceneModel;
   readonly mapCamera: PrepMapCamera;
   readonly drawerProgress: number;
+  readonly teamBarState: PrepTeamResolvedUIState;
+  readonly teamBars: PrepTeamBarsLayout;
 }
 
 export interface PrepActionsPage extends Page {
@@ -1518,6 +1600,9 @@ export function createPrepActionsPage(
   let suppressNextTap = false;
   let drawerStartedAt: number | null = null;
   let cameraOverride: PrepMapCamera | null = null;
+  let allyTeamCollapsed = false;
+  let enemyTeamCollapsed = false;
+  let teamZoomSide: PrepTeamSide | null = null;
   let handoffActive =
     options.introHandoff === true && !theme.preferences.reducedMotion;
   const activePointers = new Map<
@@ -1565,6 +1650,18 @@ export function createPrepActionsPage(
       logicalHeight: safeArea.logicalHeight,
     });
 
+  const teamUIState = (): PrepTeamResolvedUIState => ({
+    allyCollapsed: allyTeamCollapsed,
+    enemyCollapsed: enemyTeamCollapsed,
+    zoom: teamZoomSide,
+  });
+
+  const computeTeamBars = (
+    scene: PrepSceneModel,
+    layout: PrepLayout,
+  ): PrepTeamBarsLayout =>
+    computePrepTeamBarsLayout(theme, layout, scene, teamUIState());
+
   const mapViewportRect = (layout: PrepLayout) => ({
     x: layout.fieldRect.x,
     y: layout.fieldRect.y,
@@ -1580,7 +1677,7 @@ export function createPrepActionsPage(
   const inMapViewport = (layout: PrepLayout, x: number, y: number): boolean =>
     pointInRect(mapViewportRect(layout), x, y);
   const cameraAllowed = (): boolean =>
-    !rulesOpen && session.getLockState() === "none";
+    !rulesOpen && teamZoomSide === null && session.getLockState() === "none";
   const currentCamera = (
     layout: PrepLayout,
     at: number = nowFn(),
@@ -1700,6 +1797,7 @@ export function createPrepActionsPage(
   };
 
   const openRules = (): void => {
+    teamZoomSide = null;
     rulesOpen = true;
     ensureRulesLayout();
   };
@@ -1737,6 +1835,36 @@ export function createPrepActionsPage(
       return true;
     }
     const layout = computeLayout(now);
+    const bars = computeTeamBars(session.getScene(now), layout);
+    if (teamZoomSide !== null) {
+      const zoomTarget = hitTestPrepTeamBars(bars, input.x, input.y);
+      if (
+        zoomTarget?.type === "team-bar-zoom-close" ||
+        zoomTarget?.type === "team-bar-zoom-backdrop"
+      ) {
+        teamZoomSide = null;
+        lastAction = "team-bar-zoom-close";
+      }
+      return true;
+    }
+    const teamTarget = hitTestPrepTeamBars(bars, input.x, input.y);
+    if (teamTarget?.type === "team-bar-toggle") {
+      if (teamTarget.side === "ally") {
+        allyTeamCollapsed = !allyTeamCollapsed;
+      } else {
+        enemyTeamCollapsed = !enemyTeamCollapsed;
+      }
+      lastAction = "team-bar-toggle";
+      return true;
+    }
+    if (teamTarget?.type === "team-bar-zoom") {
+      teamZoomSide = teamTarget.side;
+      lastAction = "team-bar-zoom";
+      return true;
+    }
+    if (isPrepTeamBarPoint(bars, input.x, input.y)) {
+      return true;
+    }
     const pageIndex = session.getPageIndex();
     const target = hitTestPrep(layout, pageIndex, input.x, input.y);
     if (!target) {
@@ -1836,12 +1964,22 @@ export function createPrepActionsPage(
         });
         return true;
       }
+      case "team-bar-toggle":
+      case "team-bar-zoom":
+      case "team-bar-zoom-close":
+      case "team-bar-zoom-backdrop":
+        return true;
     }
   };
 
   const handleLongPress = (input: TouchInput, now: number): boolean => {
-    if (rulesOpen || !press) return true;
+    if (rulesOpen || teamZoomSide !== null || !press) return true;
     if (session.getLockState() !== "none") return true;
+    const barLayout = computeTeamBars(
+      session.getScene(now),
+      computeLayout(now),
+    );
+    if (isPrepTeamBarPoint(barLayout, input.x, input.y)) return true;
     if (press.cancelled) return true;
     if (!press.target || press.target.type !== "card") return true;
     const elapsed =
@@ -1870,10 +2008,12 @@ export function createPrepActionsPage(
   };
 
   const handleStart = (input: TouchInput, now: number): boolean => {
-    if (rulesOpen) return true;
+    if (rulesOpen || teamZoomSide !== null) return true;
     const layout = computeLayout(now);
+    const bars = computeTeamBars(session.getScene(now), layout);
+    const onTeamBar = isPrepTeamBarPoint(bars, input.x, input.y);
     const canCamera = cameraAllowed();
-    const onMap = inMapViewport(layout, input.x, input.y);
+    const onMap = !onTeamBar && inMapViewport(layout, input.x, input.y);
     activePointers.set(input.pointerId, {
       x: input.x,
       y: input.y,
@@ -1909,12 +2049,14 @@ export function createPrepActionsPage(
       }
       return true;
     }
-    const target = hitTestPrep(
-      layout,
-      session.getPageIndex(),
-      input.x,
-      input.y,
-    );
+    const target = onTeamBar
+      ? null
+      : hitTestPrep(
+          layout,
+          session.getPageIndex(),
+          input.x,
+          input.y,
+        );
     press = {
       startX: input.x,
       startY: input.y,
@@ -2101,6 +2243,7 @@ export function createPrepActionsPage(
         session.getPageIndex(),
         mapCamera,
         drawerProgress,
+        computeTeamBars(scene, layout),
       );
       if (rulesOpen) {
         const model = ensureRulesModel();
@@ -2156,6 +2299,11 @@ export function createPrepActionsPage(
         closeRules();
         return true;
       }
+      if (teamZoomSide !== null) {
+        teamZoomSide = null;
+        lastAction = "team-bar-zoom-close";
+        return true;
+      }
       emit({ type: "back", source: "system", stateId: session.getScene(nowFn()).stateId });
       options.onBack?.("system");
       return options.onAction !== undefined || options.onBack !== undefined;
@@ -2190,6 +2338,7 @@ export function createPrepActionsPage(
         logicalHeight: safeArea.logicalHeight,
       });
       const countdown = resolveCountdownFromScene(scene);
+      const teamBars = computeTeamBars(scene, layout);
       let occupied = 0;
       for (const card of scene.barracks) {
         if (card !== null) occupied += 1;
@@ -2234,6 +2383,8 @@ export function createPrepActionsPage(
         scene,
         mapCamera: currentCamera(layout),
         drawerProgress: drawerProgressAt(now),
+        teamBarState: Object.freeze(teamUIState()),
+        teamBars,
       });
     },
   };
