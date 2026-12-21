@@ -306,6 +306,7 @@ export function createApp(options: AppShellOptions): AppShell {
     if (!surface) {
       return;
     }
+    const frameAt = Math.max(at, now());
     const { context, viewport } = surface;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalAlpha = 1;
@@ -324,7 +325,7 @@ export function createApp(options: AppShellOptions): AppShell {
       viewport,
       logicalWidth: LOGICAL_WIDTH,
       logicalHeight: viewport.logicalHeight,
-      now: at,
+      now: frameAt,
     });
     const clip = context as {
       rect?: (x: number, y: number, width: number, height: number) => void;
@@ -369,7 +370,7 @@ export function createApp(options: AppShellOptions): AppShell {
         const progress = transitionProgress(
           animation.startedAt,
           animation.durationMs,
-          at,
+          frameAt,
         );
         if (progress < 1) {
           const style = resolveOverlayTransitionFrame(
@@ -425,7 +426,7 @@ export function createApp(options: AppShellOptions): AppShell {
           ? transitionProgress(
               transition.startedAt,
               transition.durationMs,
-              at,
+              frameAt,
             )
           : 1;
       const style = transition
@@ -481,7 +482,7 @@ export function createApp(options: AppShellOptions): AppShell {
       for (const [overlay, animation] of overlayAnimations) {
         if (
           animation.phase === "enter" &&
-          transitionProgress(animation.startedAt, animation.durationMs, at) >= 1
+          transitionProgress(animation.startedAt, animation.durationMs, frameAt) >= 1
         ) {
           overlayAnimations.delete(overlay);
         }
@@ -495,7 +496,7 @@ export function createApp(options: AppShellOptions): AppShell {
           transitionProgress(
             entry.animation.startedAt,
             entry.animation.durationMs,
-            at,
+            frameAt,
           ) >= 1
         ) {
           exitingOverlays.splice(index, 1);

@@ -88,3 +88,17 @@
 - 测试：`tests/prep-actions.test.mjs`（敌方预览 token 位置/数量/己方仍隐藏）、`tests/flow-e2e.test.mjs`（运行时备战显示 AI 敌方 token）、`tests/formation.test.mjs`（成阵青龙阵严格同步平移并保持槽位偏移）、`tests/battle.test.mjs`（所有 token 的 `nextCell` 等于真实下一次位移格）、`tests/tutorial.test.mjs`（成阵后交战停步导致步骤 6 时长增加，完成等待 guard 由 300 调整为 600 tick）。
 - 验证结果：`typecheck` 通过；`npm.cmd test` 504/504 通过；`build:douyin` / `package:check` PASS（72 files, 2,669,520 bytes, sha256 `9c9d636f37238b5a119a3d5193ed8f29e3a12a71c8463b0ce0174bc58d0e7e58`）；`node scripts/render-f10-evidence.mjs` 11/11 通过。
 - 未验证：抖音开发者工具/真机实际观感（敌方预览可读性、成阵编队转向/绕障/接敌节奏、插值流畅度）；当前为本地单测 + 节点模拟验证。
+
+## 追加（2026-12-21）：「点击锁定本回合时报错」修复
+
+- 现象复现（抖音开发者工具，小游戏模拟器 400×890）：备战页点击「锁定本回合」后进入 `SCR-07` 过渡时出现错误兜底页 `应用发生错误`，原文为 `page.render: now <ts> moves backwards from <ts>`。
+- 根因：
+  1. `src/view/pages/prep-actions.ts` 的 `render` / `update` 使用 `options.now()`（运行时当前时间）而非帧时间戳，导致渲染期间 `syncMatch(now)` 将 `Match` 时钟推进到超过本帧 `frame.now`；`app` 的 `fade` 过渡在同一帧先渲染旧备战页、再渲染新锁定公开页（以及其备战背景）时，后一次 `Match.getState(frame.now)` 因时间回退抛 `MatchError`。
+  2. `src/app/index.ts` 的 `renderFrame` 直接使用 `onFrame` 起始时间 `at`；若本帧 `update` 期间路由/状态机调用了较新的 `now()`，渲染帧时间戳会落后于 `Match` 时钟。
+- 修复：
+  - `src/view/pages/prep-actions.ts`：`sceneNow` 优先使用传入的帧时间戳（仅在缺失时回退 `options.now()`/`nowFn()`）；`update` 也使用 `sceneNow(at)`，渲染不再推进匹配时钟越过帧时间。
+  - `src/app/index.ts`：`renderFrame` 使用 `frameAt = Math.max(at, now())` 作为本帧渲染时间（过渡进度与 `RenderContext.now` 同步使用）。
+- 测试：`tests/prep-actions.test.mjs` 新增回归用例，构造 `options.now()` 明显大于帧时间且挂载真实 `createMatch` 的备战页，断言 `render`/`update` 后 `match` 时钟保持为帧时间；同步补齐测试夹具所需配置表。全量 `npm.cmd test` 506/506 通过。
+- 验证结果：`npm.cmd run typecheck` 通过；`npm.cmd test` 506/506 通过；`npm.cmd run build:douyin` 与 `npm.cmd run package:check` PASS（72 files, 2,670,082 bytes, sha256 `bac088a16541f3e32d66e6e824d0fe55e76956c1ee6c91d9cf1a48c87b4ee4fc`）；`npm.cmd run assets:check` PASS。
+- 模拟器复验：重新编译后进入人机对局，第 1 回合与第 2 回合点击「锁定本回合」均正常进入 `SCR-07` 锁定公开弹层并继续自动战斗到下一回合备战，未再出现错误兜底页，console 无 `backwards`/错误新增。
+- 未验证：真机（小米 400×890 / iPhone）点击锁定与过渡表现；仅抖音开发者工具模拟器 + 自动化测试验证。

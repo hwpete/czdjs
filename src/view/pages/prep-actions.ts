@@ -1521,8 +1521,10 @@ export function createPrepActionsPage(
   let press: PressState | null = null;
 
   const sceneNow = (frameNow?: number): number => {
+    if (typeof frameNow === "number" && Number.isFinite(frameNow)) {
+      return frameNow;
+    }
     if (options.now) return options.now();
-    if (typeof frameNow === "number") return frameNow;
     return nowFn();
   };
 
@@ -2093,8 +2095,7 @@ export function createPrepActionsPage(
       return false;
     },
     update(_deltaMs: number, at: number) {
-      const now = options.now ? options.now() : at;
-      session.getScene(now);
+      session.getScene(sceneNow(at));
     },
     handleBack() {
       if (rulesOpen) {

@@ -22,6 +22,7 @@ import {
 } from "../src/view/canvas/viewport.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { createApp } from "../src/app/index.ts";
+import { createMatch } from "../src/core/match/index.ts";
 import {
   createBarracksConfig,
   createSideResourceState,
@@ -40,6 +41,13 @@ const TABLE_NAMES = [
   "generals",
   "name_recipes",
   "drops_unlocks",
+  "equipment",
+  "formations",
+  "formation_slots",
+  "hex_grid",
+  "occupancy",
+  "pathfinding",
+  "techs",
 ];
 const tables = {};
 for (const name of TABLE_NAMES) {
@@ -170,14 +178,14 @@ function createRecordingContext() {
   return context;
 }
 
-function renderPage(page) {
+function renderPage(page, now = 0) {
   const viewport = computeViewport(DEFAULT_SYS);
   page.render({
     context: createRecordingContext(),
     viewport,
     logicalWidth: LOGICAL_WIDTH,
     logicalHeight: LOGICAL_HEIGHT,
-    now: 0,
+    now,
   });
 }
 
@@ -194,7 +202,7 @@ function makePage(options = {}) {
     selectedGeneralIds: ["gen_guanyu"],
     ...options.pageOptions,
   });
-  renderPage(page);
+  renderPage(page, clock.now());
   return { page, session, clock };
 }
 
@@ -999,4 +1007,38 @@ test("F-10 备战地图相机：默认全景 fit、单指平移/双指缩放、�
   page.onInput(pointer("end", mapCenterX - 120, mapCenterY, 5020, 1));
   page.onInput(pointer("end", mapCenterX + 120, mapCenterY, 5020, 2));
   assert.deepEqual(page.getState().mapCamera, lockedBefore);
+});
+
+test("prep render and update use the frame timestamp instead of advancing the match clock", () => {
+  const match = createMatch({
+    tables,
+    matchSeed: 20261220,
+    playerSelectedGenerals: ["gen_guanyu"],
+    aiSelectedGenerals: ["gen_guanyu"],
+  });
+  match.start(1000);
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    match,
+    matchSide: "player",
+    now: () => 5000,
+  });
+  const page = createPrepActionsPage({
+    session,
+    tables,
+    systemInfo: DEFAULT_SYS,
+    now: () => 5000,
+    selectedGeneralIds: ["gen_guanyu"],
+  });
+  page.render({
+    context: createRecordingContext(),
+    viewport: computeViewport(DEFAULT_SYS),
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight: LOGICAL_HEIGHT,
+    now: 1000,
+  });
+  assert.equal(match.getState().clockMs, 1000);
+  page.update(16, 1000);
+  assert.equal(match.getState().clockMs, 1000);
 });
