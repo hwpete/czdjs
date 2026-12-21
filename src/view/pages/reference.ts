@@ -476,6 +476,24 @@ export function drawReference(
   const contentLeft = PAGE_PADDING_X;
   const contentRight = LOGICAL_WIDTH - PAGE_PADDING_X;
   const contentWidth = contentRight - contentLeft;
+  const clipContext = context as PlatformCanvas2DContext & {
+    rect?: (x: number, y: number, width: number, height: number) => void;
+    clip?: () => void;
+  };
+  const canClip =
+    typeof clipContext.rect === "function" &&
+    typeof clipContext.clip === "function";
+  if (canClip) {
+    context.save();
+    context.beginPath();
+    clipContext.rect!(
+      layout.contentRect.x,
+      layout.contentTop,
+      layout.contentRect.width,
+      layout.contentRect.height,
+    );
+    clipContext.clip!();
+  }
   for (const row of layout.rows) {
     const screenY = rowScreenY(layout, row);
     if (screenY + row.height < layout.contentTop - 2) continue;
@@ -671,6 +689,9 @@ export function drawReference(
     context.save();
     context.fillStyle = token(theme, "line/list");
     context.fillRect(contentLeft, screenY + row.height - 1, contentWidth, 1);
+    context.restore();
+  }
+  if (canClip) {
     context.restore();
   }
 

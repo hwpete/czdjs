@@ -824,3 +824,31 @@ test("F-09 battle view exposes movement segment for smooth rendering", () => {
   assert.ok(state.hexProgress > 0);
   assert.ok(state.nextCell !== null);
 });
+
+test("F-11 guarded rear units fan into free attack-range cells instead of stacking behind the wall threat", () => {
+  const engine = makeEngine(
+    [
+      unit("ally-front", "ally", "unit_daodun", 5, 26, { confirmSeq: 1 }),
+      unit("ally-rear-a", "ally", "unit_gongbing", 5, 20, { confirmSeq: 2 }),
+      unit("ally-rear-b", "ally", "unit_gongbing", 3, 20, { confirmSeq: 3 }),
+    ],
+    [unit("enemy-siege", "enemy", "unit_daodun", 5, 27, { confirmSeq: 1 })],
+    {
+      allySetup: { wallHp: 5000, wallHpMax: 5000 },
+      enemySetup: { wallHp: 5000, wallHpMax: 5000 },
+    },
+  );
+  const ticks = stepTicks(engine, 40);
+  const last = ticks[ticks.length - 1].state.units;
+  const a = last.find((entry) => entry.id === "ally-rear-a");
+  const b = last.find((entry) => entry.id === "ally-rear-b");
+  const enemy = last.find((entry) => entry.id === "enemy-siege");
+  assert.ok(a && b && enemy && enemy.cell !== null);
+  const enemyCell = ax(5, 27);
+  const dist = (coord) => hexDistance(coord, enemyCell);
+  assert.ok(dist(a.cell) <= 6, "rear ranged unit approaches within attack range");
+  assert.ok(dist(b.cell) <= 6, "second rear ranged unit approaches within attack range");
+  assert.notEqual(`${a.cell.q},${a.cell.r}`, `${b.cell.q},${b.cell.r}`);
+  assert.notEqual(`${a.cell.q},${a.cell.r}`, "5,27");
+  assert.notEqual(`${b.cell.q},${b.cell.r}`, "5,27");
+});

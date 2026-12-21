@@ -23,6 +23,7 @@ import { MatchRandomStreams } from "../../core/rng/index.ts";
 import type { Xorshift32Stream } from "../../core/rng/index.ts";
 import type { MatchController, MatchSide } from "../../core/match/index.ts";
 import type { PlatformSystemInfo } from "../../platform/types.ts";
+import { easeOutCubic } from "../../app/motion.ts";
 import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
@@ -42,6 +43,8 @@ import {
   buildPrepRulesModel,
   clampPrepMapPan,
   computePrepDefaultMapCamera,
+  computePrepEntryFocusCamera,
+  PREP_INTRO_HANDOFF_MS,
   computePrepLayoutForScene,
   computePrepRulesLayout,
   drawPrep,
@@ -51,6 +54,7 @@ import {
   hitTestPrepRulesCloseButton,
   normalizePrepScene,
   resolvePrepMapCamera,
+  visiblePrepBarracksSlotMap,
 } from "./prep.ts";
 import type {
   PrepActionEvent,
@@ -1396,6 +1400,7 @@ export interface PrepActionsPageOptions {
   readonly selectedGeneralIds?: readonly string[];
   readonly rulesModel?: PrepRulesModel;
   readonly mapCamera?: PrepMapCamera | null;
+  readonly introHandoff?: boolean;
   readonly onAction?: (event: PrepActionEvent) => void;
   readonly onCameraChange?: (camera: PrepMapCamera) => void;
   readonly onBack?: (source: "tap" | "system") => void;
@@ -1490,6 +1495,9 @@ export function createPrepActionsPage(
   let suppressNextTap = false;
   let drawerStartedAt: number | null = null;
   let cameraOverride: PrepMapCamera | null = null;
+  let handoffActive =
+    options.introHandoff === true && !theme.preferences.reducedMotion;
+  let handoffStartedAt: number | null = null;
   const activePointers = new Map<
     number,
     { readonly x: number; readonly y: number; readonly onMap: boolean }
@@ -1551,8 +1559,29 @@ export function createPrepActionsPage(
     pointInRect(mapViewportRect(layout), x, y);
   const cameraAllowed = (): boolean =>
     !rulesOpen && session.getLockState() === "none";
-  const currentCamera = (layout: PrepLayout): PrepMapCamera =>
-    resolvePrepMapCamera(layout, cameraOverride ?? options.mapCamera ?? null);
+  const currentCamera = (
+    layout: PrepLayout,
+    at: number = nowFn(),
+  ): PrepMapCamera => {
+    const base = resolvePrepMapCamera(
+      layout,
+      cameraOverride ?? options.mapCamera ?? null,
+    );
+    if (!handoffActive) return base;
+    const from = computePrepEntryFocusCamera(layout);
+    if (handoffStartedAt === null) handoffStartedAt = at;
+    const raw = (at - handoffStartedAt) / PREP_INTRO_HANDOFF_MS;
+    if (!Number.isFinite(raw) || raw >= 1) {
+      handoffActive = false;
+      return base;
+    }
+    const eased = easeOutCubic(Math.max(0, raw));
+    return Object.freeze({
+      zoom: from.zoom + (base.zoom - from.zoom) * eased,
+      panX: from.panX + (base.panX - from.panX) * eased,
+      panY: from.panY + (base.panY - from.panY) * eased,
+    });
+  };
   const applyCamera = (
     layout: PrepLayout,
     nextZoom: number,
@@ -1570,6 +1599,7 @@ export function createPrepActionsPage(
       panX: bounded.panX,
       panY: bounded.panY,
     });
+    handoffActive = false;
     cameraOverride = next;
     lastAction = action;
     options.onCameraChange?.(next);
@@ -1625,6 +1655,7 @@ export function createPrepActionsPage(
   const resetMapCamera = (): void => {
     const layout = computeLayout();
     const next = resolvePrepMapCamera(layout, computePrepDefaultMapCamera(layout));
+    handoffActive = false;
     cameraOverride = next;
     lastAction = "camera-reset";
     options.onCameraChange?.(next);
@@ -1763,14 +1794,16 @@ export function createPrepActionsPage(
         openRules();
         return true;
       case "card": {
-        const card = session.getScene(now).barracks[target.slotIndex];
-        if (!card) return true;
-        session.clickCard(target.slotIndex, now);
+        const sceneBefore = session.getScene(now);
+        const actualSlot = visiblePrepBarracksSlotMap(sceneBefore)[target.slotIndex];
+        const card = actualSlot === undefined ? null : sceneBefore.barracks[actualSlot];
+        if (!card || actualSlot === undefined) return true;
+        session.clickCard(actualSlot, now);
         const scene = session.getScene(now);
         emit({
           type: "card",
           source: "tap",
-          slotIndex: target.slotIndex,
+          slotIndex: actualSlot,
           pageIndex,
           stateId: scene.stateId,
         });
@@ -1803,8 +1836,10 @@ export function createPrepActionsPage(
         ? input.durationMs
         : input.timestamp - press.startAt;
     if (elapsed < PREP_LONG_PRESS_MS) return true;
-    const slotIndex = press.target.slotIndex;
-    const card = session.getScene(now).barracks[slotIndex];
+    const sceneBefore = session.getScene(now);
+    const slotIndex = visiblePrepBarracksSlotMap(sceneBefore)[press.target.slotIndex];
+    const card = slotIndex === undefined ? null : sceneBefore.barracks[slotIndex];
+    if (slotIndex === undefined) return true;
     if (!card) return true;
     const result = session.beginSwap(slotIndex, now);
     if (result.ok) {
@@ -2008,8 +2043,10 @@ export function createPrepActionsPage(
       active.target.type === "card" &&
       input.timestamp - active.startAt >= PREP_LONG_PRESS_MS
     ) {
-      const slotIndex = active.target.slotIndex;
-      const card = session.getScene(now).barracks[slotIndex];
+      const sceneBefore = session.getScene(now);
+      const slotIndex = visiblePrepBarracksSlotMap(sceneBefore)[active.target.slotIndex];
+      const card = slotIndex === undefined ? null : sceneBefore.barracks[slotIndex];
+      if (slotIndex === undefined) return true;
       if (card) {
         const begun = session.beginSwap(slotIndex, now);
         if (begun.ok) {
@@ -2041,7 +2078,7 @@ export function createPrepActionsPage(
         safeBottom: safeArea.bottomSafe,
         logicalHeight: safeArea.logicalHeight,
       });
-      const mapCamera = currentCamera(layout);
+      const mapCamera = currentCamera(layout, now);
       const drawerProgress = drawerProgressAt(now);
       drawPrep(
         frame.context,
@@ -2095,7 +2132,11 @@ export function createPrepActionsPage(
       return false;
     },
     update(_deltaMs: number, at: number) {
-      session.getScene(sceneNow(at));
+      const scene = session.getScene(sceneNow(at));
+      const visibleCards = scene.barracks.filter((card) => card !== null).length;
+      if (session.getPageIndex() === 1 && visibleCards <= PREP_BARRACKS_PAGE_SIZE) {
+        session.setPageIndex(0);
+      }
     },
     handleBack() {
       if (rulesOpen) {

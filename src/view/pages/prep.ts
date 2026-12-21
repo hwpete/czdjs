@@ -259,6 +259,31 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+function compactBarracksForDisplay(scene: PrepSceneModel): {
+  readonly cards: readonly (PrepCardModel | null)[];
+  readonly slotIndices: readonly number[];
+} {
+  const cards: (PrepCardModel | null)[] = [];
+  const slotIndices: number[] = [];
+  const limit = Math.min(PREP_BARRACKS_CAPACITY, scene.barracks.length);
+  for (let index = 0; index < limit; index += 1) {
+    const card = scene.barracks[index] ?? null;
+    if (card === null) continue;
+    cards.push(card);
+    slotIndices.push(index);
+  }
+  return {
+    cards: Object.freeze(cards),
+    slotIndices: Object.freeze(slotIndices),
+  };
+}
+
+export function visiblePrepBarracksSlotMap(
+  scene: PrepSceneModel,
+): readonly number[] {
+  return compactBarracksForDisplay(scene).slotIndices;
+}
+
 function normalizePageIndex(value: number | undefined): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     return 0;
@@ -1103,6 +1128,39 @@ export function resolvePrepMapCamera(
     panX: rawPanX,
     panY: rawPanY,
   });
+}
+
+export const PREP_INTRO_HANDOFF_MS = 480 as const;
+
+export function computePrepEntryFocusCamera(
+  layout: PrepLayout,
+): PrepMapCamera {
+  const zoom = Math.min(2, PREP_MAP_ZOOM_MAX);
+  const entry = zhexiaMap.entryCell("ally");
+  const center = hexCellCenterInStage(entry.col, entry.row);
+  const scale = layout.stageScale;
+  const stageWidth = PREP_STAGE_LOGICAL_WIDTH * scale;
+  const stageHeight = PREP_STAGE_LOGICAL_HEIGHT * scale;
+  const baseX =
+    layout.stageRect.x + layout.stageRect.width / 2 +
+    (center.x * scale - stageWidth / 2) * zoom;
+  const baseY =
+    layout.stageRect.y + layout.stageRect.height / 2 +
+    (center.y * scale - stageHeight / 2) * zoom;
+  const viewportWidth = layout.fieldRect.width;
+  const viewportHeight = Math.max(
+    0,
+    layout.fieldRect.height - PREP_FARM_ROW_HEIGHT,
+  );
+  const targetX = layout.fieldRect.x + viewportWidth / 2;
+  const targetY = layout.fieldRect.y + viewportHeight / 2;
+  const bounded = clampPrepMapPan(
+    layout,
+    zoom,
+    targetX - baseX,
+    targetY - baseY,
+  );
+  return Object.freeze({ zoom, panX: bounded.panX, panY: bounded.panY });
 }
 
 export function prepCameraStagePoint(
@@ -2342,18 +2400,22 @@ function drawOps(
     baseline: "middle",
   });
 
-  // Barracks page: 6 cards per page, no peek.
+  // Barracks page: 6 cards per page, no peek. Non-empty cards are packed
+  // from page 1 onward so page-2 cards automatically fill page-1 holes.
   const selectedSlot = scene.selectedSlot ?? null;
+  const display = compactBarracksForDisplay(scene);
   for (let index = 0; index < PREP_BARRACKS_PAGE_SIZE; index += 1) {
     const rect = layout.cardRects[index];
-    const slotIndex = pageIndex * PREP_BARRACKS_PAGE_SIZE + index;
-    const card = scene.barracks[slotIndex] ?? null;
+    const displayIndex = pageIndex * PREP_BARRACKS_PAGE_SIZE + index;
+    const actualSlot = display.slotIndices[displayIndex];
+    const card =
+      actualSlot === undefined ? null : (display.cards[displayIndex] ?? null);
     drawPrepCard(
       context,
       theme,
       rect,
       card,
-      selectedSlot === slotIndex,
+      actualSlot !== undefined && selectedSlot === actualSlot,
     );
     if (!locked) {
       drawPressTint(context, theme, rect, theme.radius.panel);
@@ -2924,14 +2986,16 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         openRules();
         return true;
       case "card": {
-        const card = scene.barracks[target.slotIndex];
-        if (!card) {
+        const actualSlot = visiblePrepBarracksSlotMap(scene)[target.slotIndex];
+        const card =
+          actualSlot === undefined ? null : scene.barracks[actualSlot];
+        if (!card || actualSlot === undefined) {
           return true;
         }
         emit({
           type: "card",
           source: "tap",
-          slotIndex: target.slotIndex,
+          slotIndex: actualSlot,
           pageIndex,
           stateId: scene.stateId,
         });
@@ -2966,14 +3030,16 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     if (!target || target.type !== "card") {
       return false;
     }
-    const card = scene.barracks[target.slotIndex];
-    if (!card) {
+    const actualSlot = visiblePrepBarracksSlotMap(scene)[target.slotIndex];
+    const card =
+      actualSlot === undefined ? null : scene.barracks[actualSlot];
+    if (!card || actualSlot === undefined) {
       return true;
     }
     emit({
       type: "card-long-press",
       source: "longPress",
-      slotIndex: target.slotIndex,
+      slotIndex: actualSlot,
       pageIndex,
       stateId: scene.stateId,
     });

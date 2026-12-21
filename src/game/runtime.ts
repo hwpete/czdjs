@@ -686,7 +686,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] match session started id=${id} seed=${seed} player=${selectedGeneralIds.join(",")} ai=${event.aiGeneralIds.join(",")}`,
     );
-    showPrepForCurrentRound();
+    showPrepForCurrentRound(true);
   };
 
   const ensureAiTurnForRound = (): void => {
@@ -904,7 +904,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     }
   };
 
-  const showPrepForCurrentRound = (): void => {
+  const showPrepForCurrentRound = (introHandoff = false): void => {
     if (!match) return;
     const snapshot = match.getState(now());
     if (snapshot.phase !== "prep") {
@@ -940,6 +940,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       preferences: readUiPreferences(),
       selectedGeneralIds: selectedGeneralIds,
       mapCamera: null,
+      introHandoff,
       now,
       onAction: handlePrepAction,
       onBack(source) {
@@ -1284,9 +1285,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     scheduler: options.scheduler,
     motion: {
       reducedMotion: () => readUiPreferences().reducedMotion === true,
-      pageDurationMs: 240,
-      fadeDurationMs: 240,
-      popDurationMs: 200,
+      pageDurationMs: 260,
+      fadeDurationMs: 300,
+      popDurationMs: 220,
       overlayDurationMs: 180,
       reducedDurationMs: 60,
     },

@@ -920,8 +920,6 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     "待入场 0",
     BATTLE_AUTO_HINT,
     "tick 1",
-    "成阵：青龙偃月阵",
-    "青龙偃月阵",
     "◆",
     "▲",
   ]) {
@@ -1649,4 +1647,39 @@ test("battle static boundaries: no host API, network, save, payment or private s
   }
   assert.ok(pageSource.includes("buildBattleView"));
   assert.ok(coreSource.includes("BattleRecord"));
+});
+
+test("F-11 battle suppresses transient prompts and fades out the round-end result smoothly", () => {
+  const theme = createTheme();
+  const record = buildFormationRecord({ maxTicks: 12 });
+  const view = buildBattleView(record, tables, { elapsedMs: 0 });
+  assert.ok(view.visibleBroadcasts.length > 0 || view.formationBadges.length > 0);
+  const layout = computeBattleLayout(
+    theme,
+    { stateId: BATTLE_STATE_IDS.battle, chipText: "1", timerText: "1s", zoom: 1 },
+    { safeTop: 44, safeBottom: 34 },
+  );
+  const rendered = renderBattleFrame(theme, layout, view, { elapsedMs: 0 });
+  const joined = rendered.texts.join("\n");
+  assert.equal(joined.includes("成阵："), false, "battle broadcasts are suppressed");
+  assert.equal(joined.includes("散阵"), false);
+  const roundEndLayout = computeBattleLayout(
+    theme,
+    {
+      stateId: BATTLE_STATE_IDS.roundEnd,
+      chipText: "1",
+      timerText: "0.0s",
+      zoom: 1,
+      roundEnd: true,
+    },
+    { safeTop: 44, safeBottom: 34 },
+  );
+  const fading = renderBattleFrame(theme, roundEndLayout, view, { roundEndAlpha: 0.5 });
+  const endText = fading.ops.find(
+    (op) => op.op === "fillText" && op.args[0] === BATTLE_ROUND_END_TEXT,
+  );
+  assert.ok(endText);
+  assert.ok(endText.globalAlpha > 0 && endText.globalAlpha <= 0.5);
+  const gone = renderBattleFrame(theme, roundEndLayout, view, { roundEndAlpha: 0 });
+  assert.equal(gone.texts.includes(BATTLE_ROUND_END_TEXT), false);
 });

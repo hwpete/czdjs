@@ -46,6 +46,7 @@ import {
   resolvePrepCountdown,
   tokenCanvasCenter,
 } from "../src/view/pages/index.ts";
+import { visiblePrepBarracksSlotMap } from "../src/view/pages/prep.ts";
 import { createTheme, token } from "../src/view/ui/index.ts";
 import { zhexiaMap } from "../src/core/map/index.ts";
 import {
@@ -1308,4 +1309,36 @@ test("prep module is display-only: no transaction or network/payment imports", a
   // Rules content comes from injected tables, not hardcoded percentages.
   assert.equal(combined.includes("76.19"), false);
   assert.equal(combined.includes("51.61"), false);
+});
+
+test("F-11 prep barracks packs non-empty cards into page 1 and maps clicks to real slots", () => {
+  const base = createDefaultPrepScene();
+  const barracks = new Array(PREP_BARRACKS_CAPACITY).fill(null);
+  barracks[1] = { ...base.barracks[0], glyph: "A" };
+  barracks[7] = { ...base.barracks[1], glyph: "B" };
+  barracks[9] = { ...base.barracks[4], glyph: "C" };
+  const events = [];
+  const page = createPrepPage({
+    scene: createDefaultPrepScene({ barracks }),
+    systemInfo: DEFAULT_SYS,
+    onAction: (event) => events.push(event),
+  });
+  renderPage(page);
+  const state = page.getState();
+  assert.equal(state.pageIndex, 0);
+  const map = visiblePrepBarracksSlotMap(page.getScene());
+  assert.deepEqual(Array.from(map), [1, 7, 9]);
+  page.onInput(tapCenter(state.layout.cardRects[0], 10));
+  assert.equal(events[events.length - 1].type, "card");
+  assert.equal(events[events.length - 1].slotIndex, 1);
+  page.onInput(tapCenter(state.layout.cardRects[1], 20));
+  assert.equal(events[events.length - 1].slotIndex, 7);
+  page.onInput(tapCenter(state.layout.cardRects[2], 30));
+  assert.equal(events[events.length - 1].slotIndex, 9);
+  // Page 2 is empty because all three cards already occupy page 1.
+  page.onInput(tapCenter(state.layout.pager.nextHitRect, 40));
+  assert.equal(page.getState().pageIndex, 1);
+  const afterPager = events.length;
+  page.onInput(tapCenter(state.layout.cardRects[0], 50));
+  assert.equal(events.length, afterPager);
 });

@@ -1351,6 +1351,7 @@ function drawOps(
   theme: UiTheme,
   layout: BattleLayout,
   view: BattleView | null,
+  roundEndAlpha = 1,
 ): void {
   const ops = layout.opsRect;
   fillRoundedRect(
@@ -1367,6 +1368,9 @@ function drawOps(
   context.fillRect(ops.x, ops.y, ops.width, theme.stroke.l1);
   context.restore();
   if (layout.roundEnd) {
+    if (roundEndAlpha <= 0) return;
+    context.save();
+    context.globalAlpha = context.globalAlpha * roundEndAlpha;
     drawText(
       context,
       BATTLE_ROUND_END_TEXT,
@@ -1380,6 +1384,7 @@ function drawOps(
         baseline: "middle",
       },
     );
+    context.restore();
     return;
   }
   const hint = BATTLE_AUTO_HINT;
@@ -1547,6 +1552,7 @@ export interface BattleRenderExtras {
   readonly panX?: number;
   readonly panY?: number;
   readonly openingProgress?: number;
+  readonly roundEndAlpha?: number;
 }
 
 function drawEntryOpeningOverlay(
@@ -1623,8 +1629,7 @@ export function drawBattle(
         true,
       );
     }
-    drawFormationBadges(context, theme, layout, view, zoom, panX, panY, elapsedMs);
-    drawBroadcasts(context, theme, layout, view);
+    // Battlefield prompts/broadcasts are intentionally suppressed.
   }
   if (clipped) {
     context.restore();
@@ -1670,7 +1675,7 @@ export function drawBattle(
   if (detail !== null) {
     drawDetailCard(context, theme, layout, detail);
   }
-  drawOps(context, theme, layout, view);
+  drawOps(context, theme, layout, view, extras.roundEndAlpha ?? 1);
   const openingProgress = extras.openingProgress;
   if (openingProgress !== undefined && openingProgress < 1) {
     drawEntryOpeningOverlay(context, theme, layout, openingProgress);
@@ -1916,6 +1921,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   let lastTimerText = "0.0s";
   let lastPhase = "battle";
   let lastRoundEndActive = false;
+  let lastRoundEndAlpha = 0;
   let lastElapsedMs = 0;
   const entryOpeningMs =
     typeof options.entryOpeningMs === "number" &&
@@ -2153,6 +2159,16 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     lastElapsedMs = viewElapsed;
     lastView = buildBattleView(record, tables, { elapsedMs: viewElapsed });
     lastRoundEndActive = effective >= endedAt;
+    if (lastRoundEndActive) {
+      const sinceEnd = Math.max(0, effective - endedAt);
+      lastRoundEndAlpha = clamp(
+        Math.min(sinceEnd / 120, (BATTLE_ROUND_END_MS - sinceEnd) / 300),
+        0,
+        1,
+      );
+    } else {
+      lastRoundEndAlpha = 0;
+    }
     lastPhase = snapshot.phase;
     lastChipText = `第 ${record.round}/${roundsTotal} 回合 · 战斗`;
     const remainingMs = Math.max(0, record.durationMs - viewElapsed);
@@ -2344,6 +2360,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         panX,
         panY,
         openingProgress: lastOpeningProgress,
+        roundEndAlpha: lastRoundEndAlpha,
       });
     },
     onInput(input: TouchInput) {

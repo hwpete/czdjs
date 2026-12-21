@@ -38,9 +38,15 @@ import {
   resolveLineupMembers,
 } from "../src/view/pages/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
+import { MATCH_INTRO_TITLE } from "../src/view/pages/match-intro.ts";
 import { createApp } from "../src/app/index.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { computeConfirmLayout, getConfirmScene } from "../src/view/pages/confirm.ts";
+import {
+  MATCH_OPPONENT_READY_STAT,
+  MATCH_PLAYER_READY_STAT,
+  MATCH_VS_LABEL,
+} from "../src/core/matchmaking/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONFIG_VERSION = "2.0.1";
@@ -312,44 +318,48 @@ test("match page renders matching and success frames with mirror squads and no e
     autoEnterProgress: 1,
     matchIntroProgress: 0.5,
   });
-  // Merged A transition: success plays the single battle-map zoom
-  // (100%->200%) together with 对局开始, mode and both lineups; no
-  // enter button, countdown/time or success copy.
-  for (const forbidden of [
+  // Success screen first: ready lineups, success hint, enter button and countdown.
+  const successJoined = success.texts.join("\n");
+  for (const expected of [
     MATCH_READY_TEXT,
     MATCH_SUCCESS_HINT,
     MATCH_ENTER_BATTLE_LABEL,
-    MATCH_CANCEL_LABEL,
+    MATCH_OPPONENT_READY_STAT,
+    MATCH_PLAYER_READY_STAT,
+    MATCH_VS_LABEL,
     "2s",
-    "VS",
-    "已就绪",
-    "设置",
-    "图鉴",
-    "去调整",
   ]) {
-    assert.equal(
-      success.texts.some((text) => text.includes(forbidden)),
-      false,
-      `success must not show: ${forbidden}`,
-    );
-  }
-  const successJoined = success.texts.join("\n");
-  assert.ok(successJoined.includes("对局开始"));
-  assert.equal(successJoined.includes("人机 · 第 1 回合"), false);
-  assert.equal(successJoined.includes("第 1 回合"), false);
-  assert.ok(successJoined.includes("点击跳过"));
-  for (const member of [...player, ...ai.members]) {
     assert.ok(
-      successJoined.includes(member.name),
-      `success intro must show lineup member: ${member.name}`,
+      successJoined.includes(expected),
+      "success screen must show: " + expected,
     );
   }
-  assert.equal(successJoined.includes(MATCH_TITLE), false, "merged intro replaces match topbar");
-  // No enter-battle action rectangle on the success screen.
+  assert.equal(successJoined.includes(MATCH_INTRO_TITLE), false);
+  assert.equal(successJoined.includes(MATCH_CANCEL_LABEL), false);
   const enterHit = hitTestMatch(layout, "success", 375, layout.actionRect.y + 44);
   assert.equal(enterHit, null);
-  // The map scene draws map cells (hex arcs/fills) during the success camera.
-  assert.ok(success.ops.some((entry) => entry.op === "arc"));
+  // Then transitions into the merged battle-map zoom intro.
+  const intro = renderMatch(theme, layout, {
+    phase: "success",
+    opponentReady: true,
+    playerGenerals: player,
+    aiGenerals: ai.members,
+    failureReason: null,
+    autoEnterLabel: "2s",
+    autoEnterSeconds: 2,
+    autoEnterProgress: 0.6,
+    matchIntroProgress: 0.5,
+    introRevealProgress: 1,
+  });
+  const introJoined = intro.texts.join("\n");
+  assert.ok(introJoined.includes(MATCH_INTRO_TITLE));
+  assert.ok(introJoined.includes("点击跳过"));
+  assert.equal(introJoined.includes(MATCH_READY_TEXT), false);
+  for (const member of [...player, ...ai.members]) {
+    assert.ok(introJoined.includes(member.name));
+  }
+  assert.equal(introJoined.includes(MATCH_TITLE), false);
+  assert.ok(intro.ops.some((entry) => entry.op === "arc"));
 });
 
 test("matching uses AI instant timing and auto-enters battle after the success camera intro", () => {

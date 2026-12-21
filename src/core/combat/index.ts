@@ -493,6 +493,7 @@ export class CombatEngine {
   private readonly wallCells: { ally: readonly AxialCoord[]; enemy: readonly AxialCoord[] };
   private readonly targetLocks: Map<string, string>;
   private readonly unitMoveOverrides: Map<string, AxialCoord>;
+  private readonly guardGoals: Map<string, { readonly threatId: string; readonly goal: AxialCoord }>;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -525,6 +526,7 @@ export class CombatEngine {
     };
     this.targetLocks = new Map();
     this.unitMoveOverrides = new Map();
+    this.guardGoals = new Map();
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -906,6 +908,7 @@ export class CombatEngine {
     this.history = [];
     this.targetLocks.clear();
     this.unitMoveOverrides.clear();
+    this.guardGoals.clear();
     for (const unit of this.units.values()) {
       if (unit.status === "on_field") {
         unit.lastAttackTick = 0;
@@ -1191,33 +1194,152 @@ export class CombatEngine {
     return threats[0];
   }
 
+  private guardApproachCells(
+    unit: RuntimeUnit,
+    threatCell: AxialCoord,
+  ): readonly AxialCoord[] {
+    const maxRange = Math.max(1, unit.rangeValue);
+    const seen = new Set<string>([`${threatCell.q},${threatCell.r}`]);
+    const frontier: { readonly coord: AxialCoord; readonly distance: number }[] = [
+      { coord: threatCell, distance: 0 },
+    ];
+    const result: AxialCoord[] = [];
+    for (let head = 0; head < frontier.length; head += 1) {
+      const current = frontier[head];
+      if (current.distance >= maxRange) continue;
+      for (const neighbor of axialNeighbors(current.coord)) {
+        const key = `${neighbor.q},${neighbor.r}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const offset = axialToOffset(neighbor);
+        if (!this.map.isInGrid(offset.col, offset.row)) continue;
+        if (this.map.isBlocked(offset.col, offset.row)) continue;
+        if (this.map.isEntryCell(offset.col, offset.row)) continue;
+        const next = { coord: freezeAxial(neighbor), distance: current.distance + 1 };
+        if (next.distance <= maxRange) {
+          result.push(next.coord);
+          frontier.push(next);
+        }
+      }
+    }
+    return result;
+  }
+
   private prepareEngagement(): void {
     const candidates = this.targetCandidates();
-    for (const unit of this.sortedUnitsByOrderKey()) {
-      if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
+    const ordered = this.sortedUnitsByOrderKey().filter(
+      (unit) =>
+        unit.status === "on_field" &&
+        unit.cell !== null &&
+        unit.hp > 0,
+    );
+    const occupiedBy = new Map<string, string>();
+    for (const unit of ordered) {
+      if (unit.cell !== null) {
+        occupiedBy.set(`${unit.cell.q},${unit.cell.r}`, unit.id);
+      }
+    }
+    interface GuardPlan {
+      readonly unit: RuntimeUnit;
+      readonly threat: TargetCandidate;
+      goal: AxialCoord;
+    }
+    const guardPlans: GuardPlan[] = [];
+    const claimedGoals = new Map<string, string>();
+    const nextGuardGoals = new Map<
+      string,
+      { readonly threatId: string; readonly goal: AxialCoord }
+    >();
+    for (const unit of ordered) {
+      const target = this.selectTargetWithLock(unit, candidates);
+      if (target !== null) continue;
+      if (this.unitMoveOverrides.has(unit.id)) continue;
+      const threat = this.guardThreatFor(unit, candidates);
+      if (threat === null || threat.cell === null) continue;
+      const existing = this.guardGoals.get(unit.id);
+      if (
+        existing !== undefined &&
+        existing.threatId === threat.id &&
+        hexDistance(existing.goal, threat.cell) <= unit.rangeValue
+      ) {
+        const goalKey = `${existing.goal.q},${existing.goal.r}`;
+        const occupant = occupiedBy.get(goalKey);
+        if (
+          claimedGoals.has(goalKey) === false &&
+          (occupant === undefined || occupant === unit.id)
+        ) {
+          claimedGoals.set(goalKey, unit.id);
+          nextGuardGoals.set(unit.id, existing);
+        }
+      }
+    }
+    for (const unit of ordered) {
+      const target = this.selectTargetWithLock(unit, candidates);
+      if (target !== null || this.unitMoveOverrides.has(unit.id)) continue;
+      const threat = this.guardThreatFor(unit, candidates);
+      if (threat === null || threat.cell === null) continue;
+      if (nextGuardGoals.has(unit.id)) {
+        const existing = nextGuardGoals.get(unit.id) as {
+          readonly threatId: string;
+          readonly goal: AxialCoord;
+        };
+        guardPlans.push({ unit, threat, goal: existing.goal });
+        continue;
+      }
+      const candidatesCells = this.guardApproachCells(unit, threat.cell)
+        .filter((cell) => {
+          const key = `${cell.q},${cell.r}`;
+          if (claimedGoals.has(key)) return false;
+          const occupant = occupiedBy.get(key);
+          return occupant === undefined || occupant === unit.id;
+        })
+        .sort((left, right) => {
+          const leftDistance = hexDistance(unit.cell as AxialCoord, left);
+          const rightDistance = hexDistance(unit.cell as AxialCoord, right);
+          if (leftDistance !== rightDistance) {
+            return leftDistance - rightDistance;
+          }
+          if (left.r !== right.r) return left.r - right.r;
+          return left.q - right.q;
+        });
+      const goal = candidatesCells[0];
+      if (goal === undefined) continue;
+      const key = `${goal.q},${goal.r}`;
+      claimedGoals.set(key, unit.id);
+      const entry = Object.freeze({
+        threatId: threat.id,
+        goal: freezeAxial(goal),
+      });
+      nextGuardGoals.set(unit.id, entry);
+      guardPlans.push({ unit, threat, goal: entry.goal });
+    }
+    this.guardGoals.clear();
+    for (const [unitId, entry] of nextGuardGoals) {
+      this.guardGoals.set(unitId, entry);
+    }
+    const goalForUnit = new Map<string, AxialCoord>();
+    for (const plan of guardPlans) {
+      goalForUnit.set(plan.unit.id, plan.goal);
+    }
+
+    for (const unit of ordered) {
       const target = this.selectTargetWithLock(unit, candidates);
       let engaged = target !== null;
       let localGoal: AxialCoord | null = null;
-      const offset = axialToOffset(unit.cell);
+      const offset = axialToOffset(unit.cell as AxialCoord);
       const onEntryCell = this.map.isEntryCell(offset.col, offset.row);
       if (target !== null) {
-        localGoal = onEntryCell ? null : freezeAxial(unit.cell);
+        localGoal = onEntryCell ? null : freezeAxial(unit.cell as AxialCoord);
       } else if (this.unitMoveOverrides.has(unit.id)) {
         const goal = this.unitMoveOverrides.get(unit.id) as AxialCoord;
         localGoal = freezeAxial(goal);
         engaged = false;
       } else {
-        const threat = this.guardThreatFor(unit, candidates);
-        if (threat !== null && threat.cell !== null) {
-          const threatOffset = axialToOffset(threat.cell);
-          if (
-            !this.map.isBlocked(threatOffset.col, threatOffset.row) &&
-            !this.map.isEntryCell(threatOffset.col, threatOffset.row)
-          ) {
-            localGoal = freezeAxial(threat.cell);
-          }
-          engaged = false;
+        const guardGoal = goalForUnit.get(unit.id);
+        if (guardGoal !== undefined) {
+          localGoal = freezeAxial(guardGoal);
         }
+        engaged = false;
       }
       try {
         this.movement.updateUnit(unit.id, { engaged, localGoal });

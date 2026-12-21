@@ -102,6 +102,7 @@ import {
 
 export const MATCH_TOPBAR_TITLE = MATCH_TITLE;
 export const MATCH_AUTO_ENTER_SECONDS = 2;
+export const MATCH_SUCCESS_HOLD_MS = 900;
 
 export type MatchHitTargetKind =
   | "back"
@@ -1267,6 +1268,49 @@ function drawMatchingContent(
   drawMatchingSquadsAndAction(context, theme, layout, model);
 }
 
+function drawSuccessContent(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: MatchLayout,
+  model: MatchViewModel,
+): void {
+  drawMatchTopBar(context, theme, layout);
+  const playerMembers = normalizeLineupMembers(model.playerGenerals);
+  const aiMembers = model.aiGenerals
+    ? normalizeLineupMembers(model.aiGenerals)
+    : [];
+  drawSquad(context, theme, layout.opponent, {
+    heading: MATCH_OPPONENT_HEADING,
+    stat: MATCH_OPPONENT_READY_STAT,
+    statReady: true,
+    isOpponent: true,
+    pending: false,
+    members: aiMembers,
+  });
+  drawSuccessMiddle(context, theme, layout, model);
+  drawSquad(context, theme, layout.player, {
+    heading: MATCH_PLAYER_HEADING,
+    stat: MATCH_PLAYER_READY_STAT,
+    statReady: true,
+    isOpponent: false,
+    pending: false,
+    members: playerMembers,
+  });
+  drawButton(context, theme, {
+    id: "match-enter-battle",
+    rect: layout.actionRect,
+    label: MATCH_ENTER_BATTLE_LABEL,
+    variant: "primary",
+  });
+  drawCountdownBadge(
+    context,
+    theme,
+    layout,
+    model.autoEnterLabel,
+    model.autoEnterProgress,
+  );
+}
+
 export function drawMatch(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -1290,10 +1334,10 @@ export function drawMatch(
     });
     const reducedMotion = theme.preferences.reducedMotion;
     const reveal = reducedMotion
-      ? 1
-      : Math.max(0, Math.min(1, model.introRevealProgress ?? 1));
+      ? 0
+      : Math.max(0, Math.min(1, model.introRevealProgress ?? 0));
     if (reveal < 1) {
-      drawMatchingContent(context, theme, layout, model);
+      drawSuccessContent(context, theme, layout, model);
     }
     if (reveal <= 0) {
       return;
@@ -1463,20 +1507,24 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       autoEnterDeadline === null
         ? 0
         : Math.max(0, autoEnterDeadline - lastNow);
+    const reduced = theme.preferences.reducedMotion;
+    const introDelayMs = reduced
+      ? successDurationMs
+      : Math.min(MATCH_SUCCESS_HOLD_MS, Math.max(0, successDurationMs - 200));
+    const introWindowMs = Math.max(1, successDurationMs - introDelayMs);
+    const successElapsedMs =
+      phase === "success" && readyAt !== null
+        ? Math.max(0, lastNow - readyAt)
+        : 0;
+    const introElapsedMs = Math.max(0, successElapsedMs - introDelayMs);
     const introProgress =
       phase === "success" && readyAt !== null
-        ? Math.max(
-            0,
-            Math.min(1, (lastNow - readyAt) / successDurationMs),
-          )
+        ? Math.max(0, Math.min(1, introElapsedMs / introWindowMs))
         : 0;
     const introRevealProgress =
-      phase === "success" && readyAt !== null && !theme.preferences.reducedMotion
-        ? Math.max(
-            0,
-            Math.min(1, (lastNow - readyAt) / MATCH_INTRO_REVEAL_MS),
-          )
-        : 1;
+      phase === "success" && readyAt !== null && !reduced
+        ? Math.max(0, Math.min(1, introElapsedMs / MATCH_INTRO_REVEAL_MS))
+        : 0;
     const autoEnterSeconds =
       autoEnterDeadline === null
         ? 0

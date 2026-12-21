@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGameRuntime } from "../src/game/runtime.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import { visiblePrepBarracksSlotMap } from "../src/view/pages/prep.ts";
 import {
   BATTLE_PAGE_ID,
   DEX_PAGE_ID,
@@ -277,9 +278,11 @@ function playPrepRound(ctx, options = {}) {
     for (let page = 0; page < 2; page += 1) {
       prep.setPageIndex(page);
       for (let local = 0; local < 6; local += 1) {
-        const slot = page * 6 + local;
         const state = prep.getState();
-        const card = state.scene.barracks[slot];
+        const displayIndex = page * 6 + local;
+        const actualSlot = visiblePrepBarracksSlotMap(state.scene)[displayIndex];
+        const card =
+          actualSlot === undefined ? null : state.scene.barracks[actualSlot];
         if (!card || (card.kind === "general" && card.state === "pending")) continue;
         if (card.state === "food_short" || card.state === "swapping") continue;
         const rect = state.layout.cardRects[local];
@@ -450,10 +453,16 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
     false,
     "own pending units are still hidden during prep",
   );
+  const openingCamera = prep1.getState().mapCamera;
+  assert.ok(
+    openingCamera.zoom > 1 && openingCamera.zoom <= 2,
+    "round 1 prep starts from the match intro zoom instead of snapping to 100%",
+  );
+  await ctx.frames(600, 100);
   assert.deepEqual(
     prep1.getState().mapCamera,
     { zoom: 1, panX: 0, panY: 0 },
-    "round 1 prep defaults to panorama fit",
+    "round 1 prep settles smoothly to panorama fit",
   );
 
   playPrepRound(ctx);
