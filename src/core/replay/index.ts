@@ -522,6 +522,14 @@ export function digestReplay(replay: Replay): string {
   return canonicalDigest(replay);
 }
 
+export interface ReplayTechSelectionSummary {
+  readonly side: ReplaySide;
+  readonly round: number;
+  readonly optionId: string;
+  readonly trigger: string;
+  readonly usedDefault: boolean;
+}
+
 export interface ReplaySummary {
   readonly schemaVersion: typeof REPLAY_SCHEMA_VERSION;
   readonly matchSeed: number;
@@ -531,7 +539,44 @@ export interface ReplaySummary {
   readonly prngVersion: string;
   readonly orderCount: number;
   readonly lastOrderRound: number;
+  readonly techSelections: readonly ReplayTechSelectionSummary[];
   readonly inputDigest: string;
+}
+
+export function listReplayTechSelections(
+  replay: Replay,
+): readonly ReplayTechSelectionSummary[] {
+  const selections: ReplayTechSelectionSummary[] = [];
+  for (const order of replay.orders) {
+    if (order.action !== "tech_confirm") continue;
+    const payload =
+      order.payload !== null &&
+      typeof order.payload === "object" &&
+      !Array.isArray(order.payload)
+        ? (order.payload as Readonly<Record<string, CanonicalValue>>)
+        : null;
+    if (payload === null || typeof payload.optionId !== "string") continue;
+    const trigger =
+      typeof payload.trigger === "string"
+        ? payload.trigger
+        : order.timeoutLock
+          ? "timeout"
+          : "confirm";
+    const usedDefault =
+      typeof payload.usedDefault === "boolean"
+        ? payload.usedDefault
+        : order.defaultChoice;
+    selections.push(
+      Object.freeze({
+        side: order.side,
+        round: order.round,
+        optionId: payload.optionId,
+        trigger,
+        usedDefault,
+      }),
+    );
+  }
+  return Object.freeze(selections);
 }
 
 export function buildReplaySummary(replay: Replay): ReplaySummary {
@@ -550,6 +595,7 @@ export function buildReplaySummary(replay: Replay): ReplaySummary {
     prngVersion: replay.header.prngVersion,
     orderCount: replay.orders.length,
     lastOrderRound,
+    techSelections: listReplayTechSelections(replay),
     inputDigest: digestReplay(replay),
   };
 }

@@ -319,6 +319,22 @@ async function playMatchToResult(ctx, options = {}) {
     guard += 1;
     const current = ctx.runtime.getState().app.currentPageId;
     if (current === RESULT_PAGE_ID) break;
+    if (current === TECH_CHOICE_PAGE_ID) {
+      const techPage = ctx.runtime.getPages().tech;
+      assert.ok(techPage, "auto-opened B-12 tech choice page is available");
+      if (!techPage.getState().confirmed) {
+        const cardRect = techPage.getState().layout?.cardRects[0];
+        assert.ok(cardRect);
+        ctx.tapCenter(cardRect);
+        const confirmRect = techPage.getState().layout?.confirmButton;
+        assert.ok(confirmRect);
+        ctx.tapCenter(confirmRect);
+      }
+      techOpened = true;
+      techPage.handleBack();
+      await flush();
+      continue;
+    }
     if (current === PREP_PAGE_ID) {
       const result = playPrepRound(ctx, options);
       rounds.push(result.round);

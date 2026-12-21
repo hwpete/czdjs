@@ -69,10 +69,14 @@ import type {
   LogicalCapsuleRect,
   SafeAreaInsets,
 } from "../ui/safe-area.ts";
-import { createTheme, token } from "../ui/tokens.ts";
+import { OVERLAY_MASK_ALPHA, createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
 import { openExitConfirm } from "./confirm.ts";
 import type { ConfirmResolveEvent } from "./confirm.ts";
+import {
+  buildSelectedTechViews,
+  type SelectedTechView,
+} from "./tech-readonly.ts";
 
 export const BATTLE_TOP_BAR_HEIGHT = 88;
 export const BATTLE_FIELD_X = 12;
@@ -85,6 +89,24 @@ export const BATTLE_DETAIL_CLOSE_VISUAL = 48;
 export const BATTLE_DETAIL_TAP_SLOP = 44;
 export const BATTLE_BACK_LABEL = "‹";
 export const BATTLE_SETTINGS_LABEL = "置";
+export const BATTLE_TECH_CHIP_PREFIX = "已选科技";
+export const BATTLE_TECH_OVERLAY_SCREEN_ID = "SCR-08-TECH" as const;
+export const BATTLE_TECH_OVERLAY_TITLE = "已选科技";
+export const BATTLE_TECH_OVERLAY_HINT = "只读查看 · 关闭返回战斗";
+export const BATTLE_TECH_OVERLAY_CLOSE_LABEL = "关闭";
+export const BATTLE_TECH_ALLY_LABEL = "己方";
+export const BATTLE_TECH_ENEMY_LABEL = "敌方";
+export const BATTLE_TECH_ALLY_EMPTY = "暂无已生效科技";
+export const BATTLE_TECH_ENEMY_EMPTY = "暂无已选科技";
+export const BATTLE_TECH_ENEMY_NOTE = "仅显示已选名称";
+export const BATTLE_TECH_OVERLAY_CLOSE_VISUAL = 44;
+
+export function buildBattleTechChipText(count: number): string {
+  const normalized = Number.isFinite(count)
+    ? Math.max(0, Math.floor(count))
+    : 0;
+  return `${BATTLE_TECH_CHIP_PREFIX} ${normalized}`;
+}
 
 const MID_INJURY_COLOR = "#B5651D";
 
@@ -141,6 +163,15 @@ export function buildBattleDetailRows(
       paragraph: false,
     });
   }
+  if (detail.techBonuses.length > 0) {
+    rows.push({
+      label: "科技",
+      value: detail.techBonuses
+        .map((bonus) => `${bonus.name} ${bonus.tier}阶 ${bonus.effectText}`)
+        .join("；"),
+      paragraph: true,
+    });
+  }
   if (detail.isGeneral) {
     rows.push(
       {
@@ -195,6 +226,7 @@ export interface BattleLayoutInput {
   readonly panX?: number;
   readonly panY?: number;
   readonly roundEnd?: boolean;
+  readonly techCount?: number;
   readonly detail?: BattleUnitDetailView | null;
   readonly selectedAnchor?: { readonly x: number; readonly y: number } | null;
 }
@@ -215,6 +247,9 @@ export interface BattleLayout {
   readonly topBarRect: Rect;
   readonly backRect: Rect;
   readonly settingsRect: Rect;
+  readonly techChipRect: Rect;
+  readonly techChipText: string;
+  readonly techChipFontSize: number;
   readonly statusChipRect: Rect;
   readonly chipText: string;
   readonly chipFontSize: number;
@@ -345,7 +380,25 @@ export function computeBattleLayout(
     width: timerWidth,
     height: 56,
   });
-  const chipX = 196;
+  const techChipText = buildBattleTechChipText(input.techCount ?? 0);
+  const techChipX = 192;
+  const techChipFontSize = fitFontSize(
+    techChipText,
+    theme.typography.caption,
+    116,
+    14,
+  );
+  const techChipWidth = Math.min(
+    132,
+    Math.max(88, Math.ceil(estimateTextWidth(techChipText, techChipFontSize)) + 18),
+  );
+  const techChipRect: Rect = Object.freeze({
+    x: techChipX,
+    y: topBarRect.y + (BATTLE_TOP_BAR_HEIGHT - 44) / 2,
+    width: techChipWidth,
+    height: 44,
+  });
+  const chipX = techChipRect.x + techChipRect.width + 8;
   const chipAvailableWidth = timerRect.x - 8 - chipX;
   const chipFontSize = fitFontSize(
     chipText,
@@ -494,6 +547,9 @@ export function computeBattleLayout(
     topBarRect,
     backRect,
     settingsRect,
+    techChipRect,
+    techChipText,
+    techChipFontSize,
     statusChipRect,
     chipText,
     chipFontSize,
@@ -640,9 +696,17 @@ function drawWallBand(
     wall.pendingEntry === null
       ? ""
       : `${BATTLE_PENDING_ENTRY_LABEL} ${wall.pendingEntry}`;
+  const shieldActive = wall.shieldQuota > 0 || wall.shieldRemaining > 0;
+  const shieldText = shieldActive
+    ? `护盾 ${wall.shieldRemaining}/${wall.shieldQuota}`
+    : "";
   const labelWidth = estimateTextWidth(label, labelSize);
   const valueWidth = estimateTextWidth(wall.hpText, valueSize);
   const pctWidth = estimateTextWidth(wall.percentText, pctSize);
+  const shieldSize = 20 * scale;
+  const shieldWidth = shieldActive
+    ? estimateTextWidth(shieldText, shieldSize)
+    : 0;
   const waitWidth =
     wall.pendingEntry === null ? 0 : estimateTextWidth(waitText, waitSize);
   const centerY = rect.y + rect.height / 2;
@@ -662,6 +726,16 @@ function drawWallBand(
     baseline: "middle",
   });
   cursor += valueWidth + gap;
+  if (shieldActive) {
+    drawText(context, shieldText, cursor, centerY, {
+      size: shieldSize,
+      color: token(theme, "decor/gold"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    });
+    cursor += shieldWidth + gap;
+  }
   let rightCursor = rect.x + rect.width - innerPad;
   if (wall.pendingEntry !== null) {
     drawText(context, waitText, rightCursor, centerY, {
@@ -753,6 +827,39 @@ function drawTopBar(
     label: BATTLE_SETTINGS_LABEL,
     variant: "icon",
   });
+  const techChip = layout.techChipRect;
+  fillRoundedRect(
+    context,
+    techChip.x,
+    techChip.y,
+    techChip.width,
+    techChip.height,
+    techChip.height / 2,
+    token(theme, "bg/raised2"),
+  );
+  strokeRoundedRect(
+    context,
+    techChip.x,
+    techChip.y,
+    techChip.width,
+    techChip.height,
+    techChip.height / 2,
+    token(theme, "action/primary"),
+    theme.stroke.l1,
+  );
+  drawText(
+    context,
+    layout.techChipText,
+    techChip.x + techChip.width / 2,
+    techChip.y + techChip.height / 2,
+    {
+      size: layout.techChipFontSize,
+      color: token(theme, "action/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
 
   const chip = layout.statusChipRect;
   fillRoundedRect(
@@ -1425,6 +1532,591 @@ function drawOps(
   );
 }
 
+export interface BattleTechEnemyItemView {
+  readonly familyId: string;
+  readonly techId: string;
+  readonly name: string;
+  readonly tier: number;
+  readonly tierText: string;
+}
+
+export interface BattleTechOverlayOptions {
+  readonly safeTop?: number;
+  readonly safeBottom?: number;
+  readonly logicalHeight?: number;
+}
+
+export interface BattleTechOverlayRowLayout {
+  readonly item: SelectedTechView;
+  readonly rect: Rect;
+  readonly iconRect: Rect;
+  readonly nameX: number;
+  readonly nameY: number;
+  readonly effectX: number;
+  readonly effectY: number;
+  readonly targetX: number;
+  readonly targetY: number;
+}
+
+export interface BattleTechOverlayTextLine {
+  readonly text: string;
+  readonly y: number;
+  readonly size: number;
+}
+
+export interface BattleTechOverlayLayout {
+  readonly screenId: typeof BATTLE_TECH_OVERLAY_SCREEN_ID;
+  readonly maskRect: Rect;
+  readonly cardRect: Rect;
+  readonly innerX: number;
+  readonly innerWidth: number;
+  readonly titleX: number;
+  readonly titleY: number;
+  readonly titleSize: number;
+  readonly countChipRect: Rect;
+  readonly countText: string;
+  readonly countFontSize: number;
+  readonly closeVisualRect: Rect;
+  readonly closeHitRect: Rect;
+  readonly dividerY: number;
+  readonly allyHeaderY: number;
+  readonly allyHeaderText: string;
+  readonly allyHeaderSize: number;
+  readonly allyRows: readonly BattleTechOverlayRowLayout[];
+  readonly allyEmpty: boolean;
+  readonly allyEmptyY: number;
+  readonly enemyHeaderY: number;
+  readonly enemyHeaderText: string;
+  readonly enemyHeaderSize: number;
+  readonly enemyLines: readonly BattleTechOverlayTextLine[];
+  readonly hintY: number;
+  readonly hintText: string;
+  readonly hintSize: number;
+  readonly closeButton: Rect;
+  readonly closeLabel: string;
+}
+
+export function computeBattleTechOverlayLayout(
+  theme: UiTheme,
+  allyItems: readonly SelectedTechView[],
+  enemyItems: readonly BattleTechEnemyItemView[],
+  options: BattleTechOverlayOptions = {},
+): BattleTechOverlayLayout {
+  const safeTop = Math.max(0, options.safeTop ?? 0);
+  const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
+  const pad = 16;
+  const cardWidth = Math.min(690, LOGICAL_WIDTH - 32);
+  const innerWidth = cardWidth - pad * 2;
+  const headerHeight = 48;
+  const titleSize = theme.typography.h3;
+  const countText = `${BATTLE_TECH_ALLY_LABEL} · ${allyItems.length} 项`;
+  const countFontSize = Math.max(14, theme.typography.micro - 2);
+  const countWidth = Math.ceil(estimateTextWidth(countText, countFontSize)) + 22;
+  const columns = allyItems.length > 3 ? 2 : 1;
+  const rowGap = 6;
+  const rowHeight = 80;
+  const colGap = 8;
+  const rowWidth = (innerWidth - colGap * (columns - 1)) / columns;
+  const rowCount = Math.ceil(allyItems.length / columns);
+  const rowsHeight =
+    allyItems.length === 0
+      ? 52
+      : rowCount * rowHeight + (rowCount - 1) * rowGap;
+  const allyHeaderHeight = 24;
+  const enemyHeaderHeight = 24;
+  const enemyHeaderSize = Math.max(16, theme.typography.micro - 2);
+  const enemyText =
+    enemyItems.length === 0
+      ? BATTLE_TECH_ENEMY_EMPTY
+      : enemyItems.map((item) => `${item.name} ${item.tierText}`).join("、");
+  const enemyLinesRaw = wrapTextLines(
+    enemyText,
+    enemyHeaderSize,
+    innerWidth,
+    2,
+  );
+  const enemyLineHeight = Math.round(enemyHeaderSize * 1.35);
+  const enemyHeight = Math.max(24, enemyLinesRaw.length * enemyLineHeight);
+  const hintSize = theme.typography.micro;
+  const hintHeight = 28;
+  const closeHeight = 88;
+  const cardHeight =
+    pad +
+    headerHeight +
+    8 +
+    1 +
+    12 +
+    allyHeaderHeight +
+    8 +
+    rowsHeight +
+    12 +
+    enemyHeaderHeight +
+    6 +
+    enemyHeight +
+    12 +
+    hintHeight +
+    8 +
+    closeHeight +
+    pad;
+  const availableTop = safeTop + 12;
+  const availableBottom = logicalHeight - safeBottom - 12;
+  const maxCardHeight = Math.max(320, availableBottom - availableTop);
+  const height = Math.min(cardHeight, maxCardHeight);
+  const cardY = Math.round(
+    availableTop + Math.max(0, (availableBottom - availableTop - height) / 2),
+  );
+  const cardRect: Rect = Object.freeze({
+    x: Math.round((LOGICAL_WIDTH - cardWidth) / 2),
+    y: cardY,
+    width: cardWidth,
+    height,
+  });
+  const innerX = cardRect.x + pad;
+  const titleY = cardRect.y + pad + headerHeight / 2;
+  const titleWidth = estimateTextWidth(BATTLE_TECH_OVERLAY_TITLE, titleSize);
+  const closeVisualRect: Rect = Object.freeze({
+    x:
+      cardRect.x +
+      cardRect.width -
+      pad -
+      BATTLE_TECH_OVERLAY_CLOSE_VISUAL,
+    y:
+      cardRect.y +
+      pad +
+      (headerHeight - BATTLE_TECH_OVERLAY_CLOSE_VISUAL) / 2,
+    width: BATTLE_TECH_OVERLAY_CLOSE_VISUAL,
+    height: BATTLE_TECH_OVERLAY_CLOSE_VISUAL,
+  });
+  const countChipRect: Rect = Object.freeze({
+    x: innerX + titleWidth + 12,
+    y: cardRect.y + pad + (headerHeight - 32) / 2,
+    width: countWidth,
+    height: 32,
+  });
+  const closeHitRect: Rect = Object.freeze({
+    x: closeVisualRect.x + closeVisualRect.width / 2 - 44,
+    y: closeVisualRect.y + closeVisualRect.height / 2 - 44,
+    width: 88,
+    height: 88,
+  });
+
+  let cursor = cardRect.y + pad + headerHeight + 8;
+  const dividerY = cursor;
+  cursor += 1 + 12;
+  const allyHeaderY = cursor + allyHeaderHeight / 2;
+  cursor += allyHeaderHeight + 8;
+  const allyRows: BattleTechOverlayRowLayout[] = [];
+  for (let index = 0; index < allyItems.length; index += 1) {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const rect: Rect = Object.freeze({
+      x: innerX + column * (rowWidth + colGap),
+      y: cursor + row * (rowHeight + rowGap),
+      width: rowWidth,
+      height: rowHeight,
+    });
+    const iconSize = 44;
+    const iconRect: Rect = Object.freeze({
+      x: rect.x + 10,
+      y: rect.y + (rect.height - iconSize) / 2,
+      width: iconSize,
+      height: iconSize,
+    });
+    const textX = rect.x + 10 + iconSize + 10;
+    allyRows.push(
+      Object.freeze({
+        item: allyItems[index],
+        rect,
+        iconRect,
+        nameX: textX,
+        nameY: rect.y + 21,
+        effectX: textX,
+        effectY: rect.y + 44,
+        targetX: textX,
+        targetY: rect.y + 65,
+      }),
+    );
+  }
+  const allyEmptyY = cursor + rowsHeight / 2;
+  cursor += rowsHeight + 12;
+  const enemyHeaderY = cursor + enemyHeaderHeight / 2;
+  const enemyHeaderText = `${BATTLE_TECH_ENEMY_LABEL} · ${enemyItems.length} 项 · ${BATTLE_TECH_ENEMY_NOTE}`;
+  cursor += enemyHeaderHeight + 6;
+  const enemyLines: BattleTechOverlayTextLine[] = [];
+  let enemyCursor = cursor;
+  for (const line of enemyLinesRaw) {
+    enemyLines.push(
+      Object.freeze({
+        text: line,
+        y: enemyCursor + enemyLineHeight / 2,
+        size: enemyHeaderSize,
+      }),
+    );
+    enemyCursor += enemyLineHeight;
+  }
+  cursor += enemyHeight + 12;
+  const hintY = cursor + hintHeight / 2;
+  cursor += hintHeight + 8;
+  const closeButton: Rect = Object.freeze({
+    x: innerX,
+    y: cursor,
+    width: innerWidth,
+    height: closeHeight,
+  });
+
+  return Object.freeze({
+    screenId: BATTLE_TECH_OVERLAY_SCREEN_ID,
+    maskRect: Object.freeze({
+      x: 0,
+      y: 0,
+      width: LOGICAL_WIDTH,
+      height: logicalHeight,
+    }),
+    cardRect,
+    innerX,
+    innerWidth,
+    titleX: innerX,
+    titleY,
+    titleSize,
+    countChipRect,
+    countText,
+    countFontSize,
+    closeVisualRect,
+    closeHitRect,
+    dividerY,
+    allyHeaderY,
+    allyHeaderText: `${BATTLE_TECH_ALLY_LABEL} · ${allyItems.length} 项`,
+    allyHeaderSize: Math.max(16, theme.typography.micro - 2),
+    allyRows: Object.freeze(allyRows),
+    allyEmpty: allyItems.length === 0,
+    allyEmptyY,
+    enemyHeaderY,
+    enemyHeaderText,
+    enemyHeaderSize,
+    enemyLines: Object.freeze(enemyLines),
+    hintY,
+    hintText: BATTLE_TECH_OVERLAY_HINT,
+    hintSize,
+    closeButton,
+    closeLabel: BATTLE_TECH_OVERLAY_CLOSE_LABEL,
+  });
+}
+
+export type BattleTechOverlayHit =
+  | {
+      readonly type: "close";
+      readonly source: "close-icon" | "close-button" | "backdrop";
+    }
+  | null;
+
+export function hitTestBattleTechOverlay(
+  layout: BattleTechOverlayLayout,
+  x: number,
+  y: number,
+): BattleTechOverlayHit {
+  if (pointInRect(layout.closeHitRect, x, y)) {
+    return { type: "close", source: "close-icon" };
+  }
+  if (
+    hitTestButton(
+      {
+        id: "battle-tech-close",
+        rect: layout.closeButton,
+        label: layout.closeLabel,
+        variant: "primary",
+      },
+      x,
+      y,
+    )
+  ) {
+    return { type: "close", source: "close-button" };
+  }
+  if (!pointInRect(layout.cardRect, x, y)) {
+    return { type: "close", source: "backdrop" };
+  }
+  return null;
+}
+
+export function drawBattleTechOverlay(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: BattleTechOverlayLayout,
+  allyItems: readonly SelectedTechView[],
+  enemyItems: readonly BattleTechEnemyItemView[],
+): void {
+  context.save();
+  context.globalAlpha = OVERLAY_MASK_ALPHA;
+  context.fillStyle = token(theme, "bg/overlay");
+  context.fillRect(
+    layout.maskRect.x,
+    layout.maskRect.y,
+    layout.maskRect.width,
+    layout.maskRect.height,
+  );
+  context.restore();
+
+  const card = layout.cardRect;
+  fillRoundedRect(
+    context,
+    card.x,
+    card.y,
+    card.width,
+    card.height,
+    theme.radius.overlay,
+    token(theme, "bg/base"),
+  );
+  strokeRoundedRect(
+    context,
+    card.x,
+    card.y,
+    card.width,
+    card.height,
+    theme.radius.overlay,
+    token(theme, "line/strong"),
+    theme.stroke.l2,
+  );
+  drawText(context, BATTLE_TECH_OVERLAY_TITLE, layout.titleX, layout.titleY, {
+    size: layout.titleSize,
+    color: token(theme, "text/primary"),
+    weight: "bold",
+    align: "left",
+    baseline: "middle",
+    family: "display",
+  });
+  const countChip = layout.countChipRect;
+  fillRoundedRect(
+    context,
+    countChip.x,
+    countChip.y,
+    countChip.width,
+    countChip.height,
+    countChip.height / 2,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    countChip.x,
+    countChip.y,
+    countChip.width,
+    countChip.height,
+    countChip.height / 2,
+    token(theme, "line/strong"),
+    theme.stroke.l1,
+  );
+  drawText(
+    context,
+    layout.countText,
+    countChip.x + countChip.width / 2,
+    countChip.y + countChip.height / 2,
+    {
+      size: layout.countFontSize,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+  const close = layout.closeVisualRect;
+  fillRoundedRect(
+    context,
+    close.x,
+    close.y,
+    close.width,
+    close.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    close.x,
+    close.y,
+    close.width,
+    close.height,
+    theme.radius.panel,
+    token(theme, "line/strong"),
+    theme.stroke.l2,
+  );
+  drawText(
+    context,
+    "×",
+    close.x + close.width / 2,
+    close.y + close.height / 2,
+    {
+      size: theme.typography.body,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+  context.save();
+  context.fillStyle = token(theme, "line/strong");
+  context.fillRect(layout.innerX, layout.dividerY, layout.innerWidth, 1);
+  context.restore();
+
+  drawText(
+    context,
+    layout.allyHeaderText,
+    layout.innerX,
+    layout.allyHeaderY,
+    {
+      size: layout.allyHeaderSize,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  if (layout.allyEmpty) {
+    drawText(
+      context,
+      BATTLE_TECH_ALLY_EMPTY,
+      layout.innerX + layout.innerWidth / 2,
+      layout.allyEmptyY,
+      {
+        size: theme.typography.body,
+        color: token(theme, "text/disabled"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  } else {
+    for (const row of layout.allyRows) {
+      const r = row.rect;
+      fillRoundedRect(
+        context,
+        r.x,
+        r.y,
+        r.width,
+        r.height,
+        theme.radius.panel,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        r.x,
+        r.y,
+        r.width,
+        r.height,
+        theme.radius.panel,
+        token(theme, "line/strong"),
+        theme.stroke.l1,
+      );
+      const icon = row.iconRect;
+      fillRoundedRect(
+        context,
+        icon.x,
+        icon.y,
+        icon.width,
+        icon.height,
+        theme.radius.panel,
+        token(theme, "bg/raised2"),
+      );
+      strokeRoundedRect(
+        context,
+        icon.x,
+        icon.y,
+        icon.width,
+        icon.height,
+        theme.radius.panel,
+        token(theme, "line/strong"),
+        theme.stroke.l1,
+      );
+      drawText(
+        context,
+        row.item.glyph,
+        icon.x + icon.width / 2,
+        icon.y + icon.height / 2,
+        {
+          size: theme.typography.glyphGeneral,
+          color: token(theme, "decor/gold"),
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+          family: "display",
+        },
+      );
+      const nameSize = Math.max(18, theme.typography.body - 2);
+      drawText(context, row.item.name, row.nameX, row.nameY, {
+        size: nameSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+        family: "display",
+      });
+      const nameWidth = estimateTextWidth(row.item.name, nameSize);
+      drawText(
+        context,
+        row.item.directionTierText,
+        row.nameX + nameWidth + 8,
+        row.nameY + 1,
+        {
+          size: Math.max(14, theme.typography.micro - 4),
+          color: token(theme, "text/secondary"),
+          align: "left",
+          baseline: "middle",
+        },
+      );
+      drawText(context, row.item.effectText, row.effectX, row.effectY, {
+        size: Math.max(16, theme.typography.caption - 2),
+        color: token(theme, "action/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+      });
+      drawText(context, row.item.targetText, row.targetX, row.targetY, {
+        size: Math.max(14, theme.typography.micro - 4),
+        color: token(theme, "text/secondary"),
+        align: "left",
+        baseline: "middle",
+      });
+    }
+  }
+
+  drawText(
+    context,
+    layout.enemyHeaderText,
+    layout.innerX,
+    layout.enemyHeaderY,
+    {
+      size: layout.enemyHeaderSize,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  for (const line of layout.enemyLines) {
+    drawText(context, line.text, layout.innerX, line.y, {
+      size: line.size,
+      color: token(theme, "text/primary"),
+      align: "left",
+      baseline: "middle",
+    });
+  }
+  drawText(
+    context,
+    layout.hintText,
+    layout.innerX + layout.innerWidth / 2,
+    layout.hintY,
+    {
+      size: layout.hintSize,
+      color: token(theme, "text/secondary"),
+      align: "center",
+      baseline: "middle",
+    },
+  );
+  drawButton(context, theme, {
+    id: "battle-tech-close",
+    rect: layout.closeButton,
+    label: layout.closeLabel,
+    variant: "primary",
+  });
+  void enemyItems;
+}
+
 function pointInRect(rect: Rect, x: number, y: number): boolean {
   return (
     x >= rect.x &&
@@ -1553,6 +2245,11 @@ export interface BattleRenderExtras {
   readonly panY?: number;
   readonly openingProgress?: number;
   readonly roundEndAlpha?: number;
+  readonly techOverlay?: {
+    readonly layout: BattleTechOverlayLayout;
+    readonly allyItems: readonly SelectedTechView[];
+    readonly enemyItems: readonly BattleTechEnemyItemView[];
+  } | null;
 }
 
 function drawEntryOpeningOverlay(
@@ -1680,11 +2377,21 @@ export function drawBattle(
   if (openingProgress !== undefined && openingProgress < 1) {
     drawEntryOpeningOverlay(context, theme, layout, openingProgress);
   }
+  if (extras.techOverlay) {
+    drawBattleTechOverlay(
+      context,
+      theme,
+      extras.techOverlay.layout,
+      extras.techOverlay.allyItems,
+      extras.techOverlay.enemyItems,
+    );
+  }
 }
 
 export type BattleHitTarget =
   | { readonly kind: "back" }
   | { readonly kind: "settings" }
+  | { readonly kind: "tech" }
   | { readonly kind: "detail-close" }
   | { readonly kind: "unit"; readonly unitId: string };
 
@@ -1738,6 +2445,7 @@ export function hitTestBattle(
 ): BattleHitTarget | null {
   if (pointInRect(layout.backRect, x, y)) return { kind: "back" };
   if (pointInRect(layout.settingsRect, x, y)) return { kind: "settings" };
+  if (pointInRect(layout.techChipRect, x, y)) return { kind: "tech" };
   if (
     layout.detailCloseHitRect !== null &&
     pointInRect(layout.detailCloseHitRect, x, y)
@@ -1888,6 +2596,11 @@ export interface BattlePageState {
   readonly lastAction: string | null;
   readonly seenStateIds: readonly string[];
   readonly stateEvents: readonly BattleStateEvent[];
+  readonly techCount: number;
+  readonly techOverlayOpen: boolean;
+  readonly techOverlay: BattleTechOverlayLayout;
+  readonly techViews: readonly SelectedTechView[];
+  readonly enemyTechs: readonly BattleTechEnemyItemView[];
   readonly view: BattleView | null;
   readonly safeArea: SafeAreaInsets;
   readonly layout: BattleLayout;
@@ -1938,6 +2651,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   let roundEndEmitted = false;
   let finishEmitted = false;
   let exitConfirmOpen = false;
+  let techOverlayOpen = false;
   const seenStateIds: string[] = [];
   const stateEvents: BattleStateEvent[] = [];
   const initialCamera = options.initialCamera ?? null;
@@ -2048,16 +2762,53 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     );
   };
 
+  const buildTechOverlayItems = (): {
+    readonly allyItems: readonly SelectedTechView[];
+    readonly enemyItems: readonly BattleTechEnemyItemView[];
+  } => {
+    const ally = record?.tech?.player ?? [];
+    const enemy = record?.tech?.ai ?? [];
+    return {
+      allyItems: buildSelectedTechViews(ally, tables),
+      enemyItems: Object.freeze(
+        enemy.map((item) =>
+          Object.freeze({
+            familyId: item.familyId,
+            techId: item.techId,
+            name: item.name,
+            tier: item.tier,
+            tierText: `T${item.tier}`,
+          }),
+        ),
+      ),
+    };
+  };
+
+  const computeTechOverlay = (): BattleTechOverlayLayout => {
+    const { allyItems, enemyItems } = buildTechOverlayItems();
+    return computeBattleTechOverlayLayout(theme, allyItems, enemyItems, {
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
+      logicalHeight: safeArea.logicalHeight,
+    });
+  };
+
   const computeLayoutFor = (
     view: BattleView | null,
   ): {
     readonly layout: BattleLayout;
     readonly detail: BattleUnitDetailView | null;
   } => {
+    const techCount = record?.tech?.player.length ?? 0;
     const detail =
       selectedUnitId === null || view === null
         ? null
-        : buildBattleUnitDetail(view, selectedUnitId, tables);
+        : buildBattleUnitDetail(
+            view,
+            selectedUnitId,
+            tables,
+            record?.tech?.player,
+          );
     const optionsInsets = { safeTop: safeArea.topStart, safeBottom: safeArea.bottomSafe, logicalHeight: safeArea.logicalHeight, capsule: safeArea.capsule };
     const provisional = computeBattleLayout(
       theme,
@@ -2069,6 +2820,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         panX,
         panY,
         roundEnd: lastRoundEndActive,
+        techCount,
         detail: null,
         selectedAnchor: null,
       },
@@ -2100,6 +2852,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         panX,
         panY,
         roundEnd: lastRoundEndActive,
+        techCount,
         detail,
         selectedAnchor: anchor,
       },
@@ -2354,6 +3107,24 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const { layout, detail } = computeLayoutFor(lastView);
+      let techOverlay: BattleRenderExtras["techOverlay"] = null;
+      if (techOverlayOpen) {
+        const items = buildTechOverlayItems();
+        techOverlay = {
+          layout: computeBattleTechOverlayLayout(
+            theme,
+            items.allyItems,
+            items.enemyItems,
+            {
+              safeTop: safeArea.topStart,
+              safeBottom: safeArea.bottomSafe,
+              logicalHeight: safeArea.logicalHeight,
+            },
+          ),
+          allyItems: items.allyItems,
+          enemyItems: items.enemyItems,
+        };
+      }
       drawBattle(frame.context, theme, layout, lastView, {
         detail,
         elapsedMs: lastElapsedMs,
@@ -2361,9 +3132,26 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         panY,
         openingProgress: lastOpeningProgress,
         roundEndAlpha: lastRoundEndAlpha,
+        techOverlay,
       });
     },
     onInput(input: TouchInput) {
+      if (techOverlayOpen) {
+        if (input.type === "tap") {
+          tick(now());
+          const overlay = computeTechOverlay();
+          const overlayHit = hitTestBattleTechOverlay(
+            overlay,
+            input.x,
+            input.y,
+          );
+          if (overlayHit !== null && overlayHit.type === "close") {
+            techOverlayOpen = false;
+            lastAction = `tech-overlay-close-${overlayHit.source}`;
+          }
+        }
+        return true;
+      }
       const beginPinchOrUpdate = (): void => {
         const entries = [...activePointers.entries()];
         const first = entries[0];
@@ -2500,6 +3288,11 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
           );
           return true;
         }
+        if (hit.kind === "tech") {
+          techOverlayOpen = true;
+          lastAction = "tech-overlay-open";
+          return true;
+        }
         if (hit.kind === "detail-close") {
           closeDetail("close", lastNow);
           return true;
@@ -2523,6 +3316,11 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
       return false;
     },
     handleBack() {
+      if (techOverlayOpen) {
+        techOverlayOpen = false;
+        lastAction = "tech-overlay-close-system";
+        return true;
+      }
       tick(now());
       requestExit("system");
       return true;
@@ -2530,6 +3328,17 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     getState(): BattlePageState {
       const { layout, detail } = computeLayoutFor(lastView);
       const stateId = lastStateId ?? BATTLE_STATE_IDS.battle;
+      const overlayItems = buildTechOverlayItems();
+      const techOverlay = computeBattleTechOverlayLayout(
+        theme,
+        overlayItems.allyItems,
+        overlayItems.enemyItems,
+        {
+          safeTop: safeArea.topStart,
+          safeBottom: safeArea.bottomSafe,
+          logicalHeight: safeArea.logicalHeight,
+        },
+      );
       return Object.freeze({
         pageId: BATTLE_PAGE_ID,
         screenId: BATTLE_SCREEN_ID,
@@ -2558,6 +3367,11 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
         lastAction,
         seenStateIds: Object.freeze([...seenStateIds]),
         stateEvents: Object.freeze([...stateEvents]),
+        techCount: overlayItems.allyItems.length,
+        techOverlayOpen,
+        techOverlay,
+        techViews: overlayItems.allyItems,
+        enemyTechs: overlayItems.enemyItems,
         view: lastView,
         safeArea,
         layout,

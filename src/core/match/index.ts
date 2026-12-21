@@ -38,10 +38,13 @@ import {
   isTechRound,
   setProvisionalTech as setProvisionalTechState,
   type ProvisionalTechResult,
+  type SelectedTech,
   type SideTechState,
   type TechAppliedSuccess,
   type TechConfig,
   type TechDelta,
+  type TechDirection,
+  type TechEffectType,
   type TechOffer,
   type TechTrigger,
 } from "../tech/index.ts";
@@ -207,6 +210,25 @@ export interface BattlefieldUnitSnapshot {
   readonly maxHp: number;
 }
 
+export interface BattleEnemyTechView {
+  readonly familyId: string;
+  readonly techId: string;
+  readonly name: string;
+  readonly tier: number;
+  readonly direction: TechDirection;
+}
+
+export interface BattleAllyTechView extends BattleEnemyTechView {
+  readonly effectType: TechEffectType;
+  readonly effectValue: number;
+  readonly appliesTo: string | null;
+}
+
+export interface BattleRecordTechSnapshot {
+  readonly player: readonly BattleAllyTechView[];
+  readonly ai: readonly BattleEnemyTechView[];
+}
+
 export interface BattleRecord {
   readonly round: number;
   readonly startedAt: number;
@@ -214,6 +236,7 @@ export interface BattleRecord {
   readonly durationMs: number;
   readonly result: CombatRoundResult;
   readonly ticks: readonly CombatTickResult[];
+  readonly tech?: BattleRecordTechSnapshot;
 }
 
 export interface PublicMatchSnapshot {
@@ -992,6 +1015,42 @@ export function createMatch(options: CreateMatchOptions): MatchController {
     }
   };
 
+  const buildBattleTechSnapshot = (): BattleRecordTechSnapshot => {
+    const sorted = (side: MatchSide): SelectedTech[] =>
+      Object.values(techStates[side].selected).sort((left, right) =>
+        left.familyId < right.familyId
+          ? -1
+          : left.familyId > right.familyId
+            ? 1
+            : 0,
+      );
+    const player = sorted("player").map((tech) =>
+      Object.freeze({
+        familyId: tech.familyId,
+        techId: tech.techId,
+        name: tech.name,
+        tier: tech.tier,
+        direction: tech.direction,
+        effectType: tech.effectType,
+        effectValue: tech.effectValue,
+        appliesTo: tech.appliesTo,
+      }),
+    );
+    const ai = sorted("ai").map((tech) =>
+      Object.freeze({
+        familyId: tech.familyId,
+        techId: tech.techId,
+        name: tech.name,
+        tier: tech.tier,
+        direction: tech.direction,
+      }),
+    );
+    return Object.freeze({
+      player: Object.freeze(player),
+      ai: Object.freeze(ai),
+    });
+  };
+
   const startBattle = (at: number): void => {
     transition("battle", at);
     syncResourcePhases();
@@ -1013,6 +1072,7 @@ export function createMatch(options: CreateMatchOptions): MatchController {
       durationMs,
       result,
       ticks,
+      tech: buildBattleTechSnapshot(),
     });
     battleRecords.push(record);
     currentBattle = record;

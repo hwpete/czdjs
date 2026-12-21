@@ -1,0 +1,45 @@
+{
+  "generatedBy": "scripts/render-f11-tech-evidence.mjs",
+  "scenarios": [
+    {
+      "file": "SCR-08-tech-hud-shield.svg",
+      "seed": 23,
+      "tick": 1,
+      "shieldRemaining": 500,
+      "shieldQuota": 500,
+      "techCount": 1,
+      "checks": {
+        "techChip": true,
+        "shieldText": true,
+        "noPauseOrSpeed": true
+      }
+    },
+    {
+      "file": "SCR-08-tech-overlay.svg",
+      "seed": 3,
+      "techCount": 1,
+      "enemyTechs": [
+        "扩军 T1"
+      ],
+      "checks": {
+        "overlayOpen": true,
+        "timerAdvanced": true,
+        "allyFull": true,
+        "enemyPublicOnly": true,
+        "closeHint": true
+      }
+    },
+    {
+      "file": "SCR-08-tech-unit-detail.svg",
+      "seed": 3,
+      "unitName": "刀盾兵",
+      "techBonuses": [
+        "铁壁 1阶 生命 +12%"
+      ],
+      "checks": {
+        "detailTechBonus": true,
+        "techChip": true
+      }
+    }
+  ]
+}

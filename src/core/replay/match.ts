@@ -621,13 +621,15 @@ function runReplayInternal(
               { orderIndex: index, side },
             );
           }
-          const provisional = match.setProvisionalTech(side, optionId);
-          if (!provisional.ok) {
-            throw new ReplayRunError(
-              "action_failed",
-              `provisional tech failed at order ${index + 1}: ${provisional.code} ${provisional.message}`,
-              { orderIndex: index, side },
-            );
+          if (payload.usedDefault !== true) {
+            const provisional = match.setProvisionalTech(side, optionId);
+            if (!provisional.ok) {
+              throw new ReplayRunError(
+                "action_failed",
+                `provisional tech failed at order ${index + 1}: ${provisional.code} ${provisional.message}`,
+                { orderIndex: index, side },
+              );
+            }
           }
           const locked = match.lock(side, at);
           if (!locked.ok) {

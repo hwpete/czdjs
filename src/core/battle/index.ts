@@ -4,9 +4,10 @@ import type {
   CombatTickResult,
   CombatUnitState,
 } from "../combat/index.ts";
-import type { BattleRecord } from "../match/index.ts";
+import type { BattleAllyTechView, BattleRecord } from "../match/index.ts";
 import { adviceForReason } from "../formation/index.ts";
 import type { FormationFailureReason } from "../formation/index.ts";
+import { formatEffectValue, type TechEffectType } from "../tech/index.ts";
 
 export const BATTLE_SCREEN_ID = "SCR-08" as const;
 export const BATTLE_PAGE_ID = "SCR-08" as const;
@@ -903,6 +904,16 @@ export function buildBattleView(
   });
 }
 
+export interface BattleTechBonusView {
+  readonly techId: string;
+  readonly familyId: string;
+  readonly name: string;
+  readonly tier: number;
+  readonly effectType: TechEffectType;
+  readonly effectValue: number;
+  readonly effectText: string;
+}
+
 export interface BattleUnitDetailView {
   readonly overlayId: typeof UNIT_DETAIL_OVERLAY_ID;
   readonly unitId: string;
@@ -931,13 +942,54 @@ export interface BattleUnitDetailView {
   readonly failureReasonLabel: string | null;
   readonly advice: string | null;
   readonly joinRadiusHex: number;
+  readonly techBonuses: readonly BattleTechBonusView[];
   readonly dead: boolean;
+}
+
+const TECH_UNIT_EFFECT_LABELS: Readonly<Record<string, string>> = Object.freeze({
+  attack_pct: "攻击",
+  hp_pct: "生命",
+});
+
+function buildUnitTechBonuses(
+  side: CombatSide,
+  refId: string,
+  techSelections: readonly BattleAllyTechView[] | undefined,
+): readonly BattleTechBonusView[] {
+  if (side !== "ally" || !Array.isArray(techSelections)) {
+    return Object.freeze([]);
+  }
+  const bonuses: BattleTechBonusView[] = [];
+  for (const tech of techSelections) {
+    if (tech.appliesTo !== refId) continue;
+    if (tech.effectType !== "attack_pct" && tech.effectType !== "hp_pct") {
+      continue;
+    }
+    const label = TECH_UNIT_EFFECT_LABELS[tech.effectType] ?? tech.effectType;
+    bonuses.push(
+      Object.freeze({
+        techId: tech.techId,
+        familyId: tech.familyId,
+        name: tech.name,
+        tier: tech.tier,
+        effectType: tech.effectType,
+        effectValue: tech.effectValue,
+        effectText: `${label} +${formatEffectValue(tech.effectType, tech.effectValue)}`,
+      }),
+    );
+  }
+  return Object.freeze(
+    bonuses.sort((left, right) =>
+      left.familyId < right.familyId ? -1 : left.familyId > right.familyId ? 1 : 0,
+    ),
+  );
 }
 
 export function buildBattleUnitDetail(
   view: BattleView,
   unitId: string,
   tables: BattleTableRows = {},
+  techSelections?: readonly BattleAllyTechView[],
 ): BattleUnitDetailView | null {
   let token: BattleTokenView | undefined = view.tokens.find(
     (entry) => entry.id === unitId,
@@ -987,6 +1039,7 @@ export function buildBattleUnitDetail(
     failureReasonLabel: adviceEntry?.reasonLabel ?? null,
     advice: adviceEntry?.advice ?? null,
     joinRadiusHex: FORMATION_JOIN_RADIUS_HEX,
+    techBonuses: buildUnitTechBonuses(token.side, token.refId, techSelections),
     dead: token.dead,
   });
 }

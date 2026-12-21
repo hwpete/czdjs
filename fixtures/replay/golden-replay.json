@@ -130,6 +130,7 @@
       "prngVersion": "xorshift32.v1",
       "orderCount": 4,
       "lastOrderRound": 1,
+      "techSelections": [],
       "inputDigest": "e5090e6c03e3bc26f9e273e59b1d0ea85a29e362f9c7db91c5eccc0dfd2249f5"
     }
   }

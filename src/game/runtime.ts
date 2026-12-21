@@ -320,6 +320,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   let prepRound: number | null = null;
   let techPage: TechChoicePage | null = null;
   let techReadonlyPage: TechReadonlyPage | null = null;
+  let techAutoOpenedRound: number | null = null;
   let revealPage: LockRevealPage | null = null;
   let revealRound: number | null = null;
   let battlePage: BattlePage | null = null;
@@ -381,6 +382,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     match = null;
     ai = null;
     aiTurnRound = null;
+    techAutoOpenedRound = null;
     matchId = null;
     matchSeed = null;
     selectedGeneralIds = Object.freeze([]);
@@ -954,6 +956,13 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       `[CZDJS] route prep round=${round} gold=${match.getSideResourceState("player").gold}`,
     );
     app.replacePage(prepPage);
+    if (
+      techAutoOpenedRound !== round &&
+      match.getSideState("player").techOffer !== null
+    ) {
+      techAutoOpenedRound = round;
+      openTechFromPrep();
+    }
   };
 
   const showRevealForRound = (round: number): void => {
