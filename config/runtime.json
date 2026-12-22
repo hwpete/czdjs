@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "ready",
   "configVersion": "2.0.1",
-  "contentDigest": "b76a3628236c014e4a84063f271e89e015477bba9cddd2214fc754359d53e9ad",
+  "contentDigest": "9d04afee0eb8939d9f7ffaebb89621557527a3e3192d37b6a6e4b2d5593505c9",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "f29625514ecb49a19619e34f2d7dd6d606fa999d951f691ec212e4d9c181cba8",
+  "manifestSha256": "438fa0cdb86b68b9078e7d70b8cf2ffe8cd4ec4eaaa6c3618a8e5287a7d3f28d",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
@@ -70,7 +70,7 @@
       "path": "config/generated/tables/mode_params.json",
       "rows": 59,
       "bytes": 3676,
-      "sha256": "7aea791f22ae721634d3fe6de6f791718cce6c992e72fec4914c24597eb9919b"
+      "sha256": "dfcdd5a3bd271d6328bb34fff0591cc10b01ceaf87b6f8496c8ca8c5dc641dab"
     },
     "hex_grid": {
       "path": "config/generated/tables/hex_grid.json",

@@ -333,18 +333,27 @@ async function playMatchToResult(ctx, options = {}) {
         ctx.tapCenter(confirmRect);
       }
       techOpened = true;
-      const layout = techPage.getState().layout;
-      if (layout?.panelRect) {
-        ctx.tapLogical(layout.panelRect.x - 4, layout.panelRect.y + 40);
-      } else {
-        techPage.handleBack();
-      }
       await flush();
-      assert.equal(
+      assert.notEqual(
         ctx.runtime.getState().app.currentPageId,
-        PREP_PAGE_ID,
-        "tapping outside the tech panel closes it and returns to prep",
+        TECH_CHOICE_PAGE_ID,
+        "confirming tech auto-closes the panel and ends the tech round prep",
       );
+      const match = ctx.runtime.getMatch();
+      assert.ok(match);
+      assert.equal(match.getState().playerLocked, true);
+      assert.equal(
+        match.getSideState("player").canAct,
+        false,
+        "confirming tech ends prep so no further recruit/deploy is allowed",
+      );
+      assert.equal(
+        match.recruit("player", ctx.clock.now).ok,
+        false,
+        "prep recruit after tech confirm is rejected",
+      );
+      const playedRound = match.getState().round;
+      if (!rounds.includes(playedRound)) rounds.push(playedRound);
       continue;
     }
     if (current === PREP_PAGE_ID) {

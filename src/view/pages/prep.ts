@@ -74,7 +74,7 @@ export const PREP_PAGER_WIDTH =
 export const PREP_RECRUIT_COST_GOLD = 4;
 export const PREP_SWAP_COST_GOLD = 4;
 export const PREP_DEFAULT_ROUNDS = 10;
-export const PREP_DEFAULT_PREP_SECONDS = 15;
+export const PREP_DEFAULT_PREP_SECONDS = 30;
 export const PREP_URGENT_SECONDS = 5;
 export const PREP_MAX_FARM_SLOTS = 7;
 

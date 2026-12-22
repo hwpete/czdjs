@@ -20,6 +20,7 @@ import type {
   TickDigestRecord,
 } from "./index.ts";
 import {
+  MATCH_PREP_MS,
   MATCH_ROUNDS_TOTAL,
   MATCH_TICK_MS,
   createMatch,
@@ -687,7 +688,7 @@ function runReplayInternal(
       order.timeoutLock &&
       (order.action === "lock" || order.action === "tech_confirm")
     ) {
-      const prepStart = at - 15_000;
+      const prepStart = at - MATCH_PREP_MS;
       if (prepStart > clock) {
         advanceTo(prepStart, false);
       }

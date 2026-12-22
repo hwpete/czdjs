@@ -58,21 +58,23 @@ function makeMatch(overrides = {}) {
 
 function fastForwardToRound3Prep(match) {
   match.start(0);
-  match.update(15000);
-  match.update(16000);
-  match.update(18000);
+  match.update(30000);
   match.update(31000);
+  match.update(33000);
   match.update(46000);
-  match.update(47000);
-  match.update(49000);
-  match.update(62000);
+  match.update(76000);
+  match.update(77000);
+  match.update(79000);
+  match.update(92000);
   const snap = match.getState();
   assert.equal(snap.phase, "prep");
   assert.equal(snap.round, 3);
+  assert.ok(snap.phaseEndsAt);
+  assert.equal(snap.phaseEndsAt - MATCH_PREP_MS, 92000);
   return snap.phaseEndsAt - MATCH_PREP_MS;
 }
 
-test("C-09 config pins 15s prep, 2s reveal, 13s battle, 130 ticks and 10 rounds", () => {
+test("C-09 config pins 30s prep, 2s reveal, 13s battle, 130 ticks and 10 rounds", () => {
   const config = createMatchConfig(tables);
   assert.equal(config.prepSeconds, MATCH_PREP_SECONDS);
   assert.equal(config.prepMs, MATCH_PREP_MS);
@@ -100,7 +102,7 @@ test("C-09 config pins 15s prep, 2s reveal, 13s battle, 130 ticks and 10 rounds"
   assert.throws(() => createMatchConfig(tampered("tech_interval_rounds", 2)), MatchConfigError);
 });
 
-test("C-09 start enters round 1 prep with fixed economy and 15s deadline", () => {
+test("C-09 start enters round 1 prep with fixed economy and 30s deadline", () => {
   const { match, events } = makeMatch();
   assert.equal(match.getState().phase, "match_init");
   assert.equal(match.getState().started, false);
@@ -109,9 +111,9 @@ test("C-09 start enters round 1 prep with fixed economy and 15s deadline", () =>
   assert.equal(snap.started, true);
   assert.equal(snap.round, 1);
   assert.equal(snap.roundsTotal, 10);
-  assert.equal(snap.phaseEndsAt, 16000);
-  assert.equal(snap.remainingMs, 15000);
-  assert.equal(snap.remainingSeconds, 15);
+  assert.equal(snap.phaseEndsAt, 31000);
+  assert.equal(snap.remainingMs, 30000);
+  assert.equal(snap.remainingSeconds, 30);
   assert.equal(snap.techRound, false);
   assert.equal(snap.playerLocked, false);
   assert.equal(snap.aiLocked, false);
@@ -148,22 +150,22 @@ test("C-09 countdown advances in real milliseconds and rejects actions at deadli
   const { match } = makeMatch();
   match.start(0);
   let snap = match.update(1000);
-  assert.equal(snap.remainingMs, 14000);
-  assert.equal(snap.remainingSeconds, 14);
-  snap = match.update(14999);
+  assert.equal(snap.remainingMs, 29000);
+  assert.equal(snap.remainingSeconds, 29);
+  snap = match.update(29999);
   assert.equal(snap.remainingMs, 1);
   assert.equal(snap.remainingSeconds, 1);
-  snap = match.update(15000);
+  snap = match.update(30000);
   assert.equal(snap.phase, "lock_wait");
   assert.equal(snap.playerLocked, true);
   assert.equal(snap.playerLockedByTimeout, true);
   assert.equal(snap.aiLocked, false);
   assert.equal(snap.aiLockedByTimeout, false);
   assert.equal(snap.remainingMs, 0);
-  const recruitAfterDeadline = match.recruit("player", 15000);
+  const recruitAfterDeadline = match.recruit("player", 30000);
   assert.equal(recruitAfterDeadline.ok, false);
   assert.equal(recruitAfterDeadline.code, "SIDE_LOCKED");
-  snap = match.update(15999);
+  snap = match.update(30999);
   assert.equal(snap.phase, "lock_wait");
   assert.equal(snap.aiLocked, false);
   assert.equal(match.getOrders().length, 1);
@@ -171,7 +173,7 @@ test("C-09 countdown advances in real milliseconds and rejects actions at deadli
     snap.transitions.map((entry) => entry.to),
     ["round_start", "prep", "lock_wait"],
   );
-  snap = match.update(16000);
+  snap = match.update(31000);
   assert.equal(snap.phase, "reveal");
   assert.equal(snap.aiLocked, true);
   assert.equal(snap.aiLockedByTimeout, true);
@@ -180,7 +182,7 @@ test("C-09 countdown advances in real milliseconds and rejects actions at deadli
   assert.deepEqual(orders.map((order) => order.side), ["player", "ai"]);
   assert.ok(orders.every((order) => order.action === "lock"));
   assert.ok(orders.every((order) => order.timeoutLock === true));
-  assert.deepEqual(orders.map((order) => order.tick), [150, 160]);
+  assert.deepEqual(orders.map((order) => order.tick), [300, 310]);
   assert.deepEqual(
     snap.transitions.map((entry) => entry.to),
     ["round_start", "prep", "lock_wait", "reveal"],
@@ -361,7 +363,7 @@ test("C-09 timeout commits player provisional/default tech, AI locks 1s later wi
   const locks = orders.filter((order) => order.action === "lock");
   assert.equal(locks.length, 2);
   assert.ok(locks.every((order) => order.timeoutLock === true));
-  assert.deepEqual(locks.map((order) => order.tick), [770, 780]);
+  assert.deepEqual(locks.map((order) => order.tick), [1220, 1230]);
   assert.equal(snap.transitions.some((entry) => entry.to === "lock_wait"), true);
   assert.equal(snap.transitions.at(-1).to, "reveal");
 });
@@ -415,35 +417,35 @@ test("C-09 AI locking first keeps player in prep; player lock wait blocks player
 test("C-09 reveal lasts 2s, battle 13s/130 ticks, then next round starts with economy", () => {
   const { match } = makeMatch();
   match.start(0);
-  assert.equal(match.update(15000).phase, "lock_wait");
-  let snap = match.update(16000);
+  assert.equal(match.update(30000).phase, "lock_wait");
+  let snap = match.update(31000);
   assert.equal(snap.phase, "reveal");
   assert.equal(snap.remainingMs, 2000);
-  assert.equal(match.update(17999).phase, "reveal");
-  const battle = match.update(18000);
+  assert.equal(match.update(32999).phase, "reveal");
+  const battle = match.update(33000);
   assert.equal(battle.phase, "battle");
   assert.equal(battle.remainingMs, 13000);
   const record = match.getBattleRecord(1);
   assert.ok(record);
   assert.equal(record.round, 1);
-  assert.equal(record.startedAt, 18000);
+  assert.equal(record.startedAt, 33000);
   assert.equal(record.result.ticks, 130);
   assert.equal(record.durationMs, 13000);
-  assert.equal(record.endedAt, 31000);
+  assert.equal(record.endedAt, 46000);
   assert.equal(record.ticks.length, 130);
   assert.ok(record.result.digest.match(/^[0-9a-f]{64}$/));
-  assert.equal(match.update(30999).phase, "battle");
-  const nextRound = match.update(31000);
+  assert.equal(match.update(45999).phase, "battle");
+  const nextRound = match.update(46000);
   assert.equal(nextRound.phase, "prep");
   assert.equal(nextRound.round, 2);
-  assert.equal(nextRound.remainingMs, 15000);
-  assert.equal(nextRound.phaseEndsAt, 46000);
+  assert.equal(nextRound.remainingMs, 30000);
+  assert.equal(nextRound.phaseEndsAt, 76000);
   assert.equal(match.getSideResourceState("player").gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND);
   assert.equal(match.getSideResourceState("ai").gold, FIRST_ROUND_GOLD + GOLD_PER_ROUND);
   assert.equal(match.getSideState("player").resource.round, 2);
   assert.deepEqual(
     nextRound.transitions
-      .filter((entry) => entry.at === 31000)
+      .filter((entry) => entry.at === 46000)
       .map((entry) => [entry.from, entry.to]),
     [
       ["battle", "round_check"],
@@ -457,7 +459,7 @@ test("C-09 full AI-local match reaches settle after 10 rounds with no rewards fo
   const { match } = makeMatch();
   match.start(0);
   let snap = match.getState();
-  for (let tick = 1; tick <= 4000; tick += 1) {
+  for (let tick = 1; tick <= 7000; tick += 1) {
     snap = match.update(tick * 100);
     if (snap.phase === "settle") break;
   }
@@ -483,8 +485,9 @@ test("C-09 full AI-local match reaches settle after 10 rounds with no rewards fo
   assert.ok(techOrders.every((order) => order.defaultChoice === true));
   const lockOrders = match.getOrders().filter((order) => order.action === "lock");
   assert.equal(lockOrders.length, 20);
-  assert.equal(match.recruit("player", 400000).ok, false);
-  assert.equal(match.getState(400001).phase, "settle");
+  const finalTime = match.getState().clockMs;
+  assert.equal(match.recruit("player", finalTime + 1000).ok, false);
+  assert.equal(match.getState(finalTime + 1001).phase, "settle");
 });
 
 test("C-09 abort during prep settles as aborted with no rewards/stats and rejects further actions", () => {
@@ -544,11 +547,11 @@ test("C-09 process kill voids the match without rewards, stats, first win or res
 
   const battleKill = makeMatch();
   battleKill.match.start(0);
-  battleKill.match.update(15000);
-  battleKill.match.update(16000);
-  battleKill.match.update(18000);
+  battleKill.match.update(30000);
+  battleKill.match.update(31000);
+  battleKill.match.update(33000);
   assert.equal(battleKill.match.getState().phase, "battle");
-  const killed = battleKill.match.handleProcessKilled(19000);
+  const killed = battleKill.match.handleProcessKilled(34000);
   assert.equal(killed.reason, "process_killed");
   assert.equal(killed.rewardsEligible, false);
   assert.equal(battleKill.match.getState().phase, "settle");
@@ -561,11 +564,11 @@ test("C-09 background time keeps running; returning foreground catches up withou
   first.match.onAppHide(6000);
   let snap = first.match.getState();
   assert.equal(snap.hidden, true);
-  assert.equal(snap.remainingMs, 9000);
+  assert.equal(snap.remainingMs, 24000);
   snap = first.match.onAppShow(10000);
   assert.equal(snap.hidden, false);
   assert.equal(snap.phase, "prep");
-  assert.equal(snap.remainingMs, 5000);
+  assert.equal(snap.remainingMs, 20000);
   assert.equal(snap.playerLocked, false);
   const showEvent = first.events.find((event) => event.type === "app_show");
   assert.equal(showEvent.elapsedMs, 4000);
@@ -573,7 +576,7 @@ test("C-09 background time keeps running; returning foreground catches up withou
   const second = makeMatch();
   second.match.start(0);
   second.match.onAppHide(5000);
-  snap = second.match.onAppShow(20000);
+  snap = second.match.onAppShow(35000);
   assert.equal(snap.phase, "reveal");
   assert.equal(snap.playerLockedByTimeout, true);
   assert.equal(snap.aiLockedByTimeout, true);
@@ -581,15 +584,15 @@ test("C-09 background time keeps running; returning foreground catches up withou
   const orders = second.match.getOrders();
   assert.equal(orders.length, 2);
   assert.ok(orders.every((order) => order.timeoutLock === true));
-  assert.deepEqual(orders.map((order) => order.tick), [150, 200]);
+  assert.deepEqual(orders.map((order) => order.tick), [300, 350]);
   const transitions = snap.transitions.map((entry) => [entry.from, entry.to, entry.at]);
   assert.deepEqual(transitions, [
     ["match_init", "round_start", 0],
     ["round_start", "prep", 0],
-    ["prep", "lock_wait", 15000],
-    ["lock_wait", "reveal", 20000],
+    ["prep", "lock_wait", 30000],
+    ["lock_wait", "reveal", 35000],
   ]);
-  assert.equal(second.match.update(22000).phase, "battle");
+  assert.equal(second.match.update(37000).phase, "battle");
 
   // Long background time still waits the 1s AI lock and never skips Reveal.
   const third = makeMatch();

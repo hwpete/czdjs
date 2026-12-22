@@ -2390,7 +2390,7 @@ export function createTechChoicePage(
       : 10);
   let remainingProvider: () => number =
     options.remainingSeconds ??
-    (() => options.prepScene?.countdownSeconds ?? 15);
+    (() => options.prepScene?.countdownSeconds ?? 30);
   let detailOptionId: string | null = null;
   let closed = false;
   let lastAction: string | null = null;

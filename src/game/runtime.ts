@@ -785,8 +785,8 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     });
   };
 
-  const closeTechPage = (): void => {
-    sfx("ui_back");
+  const closeTechPage = (silent = false): void => {
+    if (!silent) sfx("ui_back");
     techPage = null;
     techReadonlyPage = null;
     if (
@@ -838,7 +838,30 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
           log(
             `[CZDJS] tech resolve trigger=${event.trigger} applied=${String(event.applied)} option=${event.optionId ?? "none"} usedProvisional=${String(event.usedProvisional)}`,
           );
-          if (event.applied) sfx("tech_confirm");
+          if (!event.applied) return;
+          sfx("tech_confirm");
+          if (event.trigger !== "confirm" || !match) return;
+          try {
+            const snapshot = match.getState(now());
+            if (snapshot.phase !== "prep" || snapshot.playerLocked) return;
+            const locked = match.lock("player", now());
+            if (locked.ok) {
+              log(
+                `[CZDJS] tech confirmed -> auto-lock player round=${snapshot.round} option=${event.optionId ?? "none"}`,
+              );
+              closeTechPage(true);
+            } else {
+              logError(
+                `[CZDJS] tech auto-lock failed code=${locked.code} message=${locked.message}`,
+              );
+            }
+          } catch (error) {
+            logError(
+              `[CZDJS] tech auto-lock failed: ${
+                error instanceof Error ? error.message : String(error)
+              }`,
+            );
+          }
         },
         onClose() {
           closeTechPage();

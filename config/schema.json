@@ -4,7 +4,7 @@
   "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）仅更新 economy_params 金币数值。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "a99ca742a7b0fee81f60afee14d9171cb6837f0ceb220112f09819bf74fec03e",
+    "sha256": "5b32aa39a5ca27364d37256ffa69450fafe8ebbba708a23d33671d80c9557759",
     "expectedSheetCount": 22,
     "tableSheets": [
       "units",

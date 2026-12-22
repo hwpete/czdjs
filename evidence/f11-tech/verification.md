@@ -49,6 +49,19 @@
 - 回归：`tests/tech-ui.test.mjs` 新增「暂选后点遮罩关闭」「确认后慢按 × 关闭」；`tests/flow-e2e.test.mjs` 真实对局确认科技后改为点击面板外关闭并断言返回备战。
 - 本机 `npm.cmd test` 535/535 通过；`typecheck` / `build:douyin` / `package:check` PASS（72 files, 2,711,961 bytes, sha256 `71774e5a31d36a46518c51a7d7c0394c9e6a1958f7bb279d5a644f1d8cb2433a`）。
 
+## 补充调整（2026-12-22，用户反馈 3 项体验）
+
+1. **科技回合确认后直接结束备战**（`src/game/runtime.ts`）
+   - 科技面板 `confirm` 生效后，runtime 立即对玩家执行 `lock` 并关闭 SCR-06；若 AI 尚未锁定，由状态机在 1 秒后自动锁定后进入公开/战斗，玩家不能在确认科技后继续征兵/出战。
+   - 例：`tests/flow-e2e.test.mjs` 真实对局第 3/6/9 轮确认后断言 `playerLocked=true`、`canAct=false`、`recruit` 被拒绝。
+2. **锁定后不再显示「已锁定」等待弹窗**（`src/view/pages/lock-reveal.ts`）
+   - modal 形态在 `lock_wait` 阶段只保留备战背景（无锁定遮罩、无等待弹窗），待 AI 锁定进入 `reveal` 后仍展示本轮公开结果弹窗。
+   - 新增 `tests/lock-reveal.test.mjs`：lock_wait 渲染无任何文字/已锁定弹窗；reveal 仍渲染本轮结果弹窗。
+3. **备战时长 15s → 30s**（配置项 `mode_params.prep_seconds`）
+   - 更新源表 `sys_design/字战三国_数据表_v2.0.xlsx`、`config/schema.json` source sha256，重建 CSV/JSON/清单（config:build/check PASS，content sha256 `9d04afee0eb8939d9f7ffaebb89621557527a3e3192d37b6a6e4b2d5593505c9`）。
+   - 同步 `MATCH_PREP_SECONDS=30`、`PREP_DEFAULT_PREP_SECONDS=30`、跨端回放超时基准 `MATCH_PREP_MS`；更新 `fixtures/*` configDigest 与回放金样 inputDigest。
+   - 测试：`tests/match.test.mjs` 全部时序按 30s 更新并通过；`tests/prep.test.mjs` 默认倒计时断言 30s。
+
 ## 未验证项 / 风险
 
 - 抖音开发者工具与真机实际观感未采集：科技弹层在小屏/胶囊避让下的可读性、点击热区手感、低端机战斗页每帧叠加只读弹层的帧率、护盾显示在真实对局受击掉盾时的动态刷新观感。

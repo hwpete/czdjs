@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "configVersion": "2.0.1",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "b76a3628236c014e4a84063f271e89e015477bba9cddd2214fc754359d53e9ad",
+  "contentDigest": "9d04afee0eb8939d9f7ffaebb89621557527a3e3192d37b6a6e4b2d5593505c9",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "a99ca742a7b0fee81f60afee14d9171cb6837f0ceb220112f09819bf74fec03e",
+    "sha256": "5b32aa39a5ca27364d37256ffa69450fafe8ebbba708a23d33671d80c9557759",
     "tableSheets": [
       "units",
       "characters",
@@ -35,7 +35,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "74ec7e64b5a314aea126b85ec313009ed05307daee571781cd5426c7cbca7b59"
+    "sha256": "5ed36b38729319ec8789846ce55b68d70e400bfba46641440829777c39d142ed"
   },
   "tables": {
     "units": {
@@ -252,10 +252,10 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 4294,
-      "csvSha256": "6237228fb03a6237fca399c84cc5f9f30427b8e178fd62ba2c51ca7e6e595c42",
+      "csvBytes": 4324,
+      "csvSha256": "1c180736d97c116a874dac4489e08338a88ba4902a5b6e3f8ddb4981dafff87a",
       "jsonBytes": 3676,
-      "jsonSha256": "7aea791f22ae721634d3fe6de6f791718cce6c992e72fec4914c24597eb9919b"
+      "jsonSha256": "dfcdd5a3bd271d6328bb34fff0591cc10b01ceaf87b6f8496c8ca8c5dc641dab"
     },
     "hex_grid": {
       "kind": "params",
@@ -541,8 +541,8 @@
     },
     {
       "path": "config/csv/mode_params.csv",
-      "bytes": 4294,
-      "sha256": "6237228fb03a6237fca399c84cc5f9f30427b8e178fd62ba2c51ca7e6e595c42"
+      "bytes": 4324,
+      "sha256": "1c180736d97c116a874dac4489e08338a88ba4902a5b6e3f8ddb4981dafff87a"
     },
     {
       "path": "config/csv/name_recipes.csv",
@@ -622,7 +622,7 @@
     {
       "path": "config/generated/tables/mode_params.json",
       "bytes": 3676,
-      "sha256": "7aea791f22ae721634d3fe6de6f791718cce6c992e72fec4914c24597eb9919b"
+      "sha256": "dfcdd5a3bd271d6328bb34fff0591cc10b01ceaf87b6f8496c8ca8c5dc641dab"
     },
     {
       "path": "config/generated/tables/name_recipes.json",

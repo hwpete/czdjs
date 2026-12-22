@@ -1343,7 +1343,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       phaseLabel: lockState === "none" ? "备战" : lockState === "timeout" ? "超时" : "已锁定",
       countdownSeconds: matchSnapshot
         ? matchSnapshot.remainingSeconds
-        : options.countdownSeconds ?? 15,
+        : options.countdownSeconds ?? 30,
       gold: resourceState.gold,
       foodUsed: computeFoodUsed(resourceState),
       foodCap: resourceState.foodCapacityCurrent,

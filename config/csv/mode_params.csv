@@ -1,6 +1,6 @@
 key,value,unit,note,status
 rounds_total,10,round,总回合数,v1.3
-prep_seconds,15,second,备战限时,v1.3
+prep_seconds,30,second,备战限时（2026-12-22 调整为 30s）,v1.3
 battle_max_seconds,13,second,单轮战斗上限,v1.3
 reveal_seconds,2,second,公开展示时长,v1.3
 tech_interval_rounds,3,round,科技在第 3/6/9 回合,v1.3

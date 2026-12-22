@@ -1478,6 +1478,10 @@ export function createLockRevealPage(
       const view = currentView(frame.now);
       const layout = currentLayout(view);
       if (presentation === "modal") {
+        if (layout.stateId === REVEAL_STATE_IDS.wait) {
+          options.background?.(frame);
+          return;
+        }
         drawLockRevealModal(
           frame.context,
           theme,

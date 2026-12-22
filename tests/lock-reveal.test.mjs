@@ -834,6 +834,66 @@ test("modal presentation keeps the previous background and only pops a round-res
   assert.equal(pageMode.getState().presentation, "page");
 });
 
+test("modal lock_wait hides locked popup and only draws prep background; reveal still draws result dialog", () => {
+  const match = makeMatch();
+  let clock = 1000;
+  assert.equal(match.lock("player", clock).ok, true);
+  const viewport = {
+    logicalWidth: 750,
+    logicalHeight: 1334,
+    screenWidth: 750,
+    screenHeight: 1334,
+    pixelRatio: 1,
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    backingWidth: 750,
+    backingHeight: 1334,
+  };
+  let backgroundCalls = 0;
+  const page = createLockRevealPage({
+    controller: match,
+    tables,
+    now: () => clock,
+    presentation: "modal",
+    background(frame) {
+      backgroundCalls += 1;
+      frame.context.fillRect(0, 0, 750, 1334);
+    },
+  });
+  const waitRecorder = createRecordingContext();
+  page.render({
+    context: waitRecorder.context,
+    viewport,
+    logicalWidth: 750,
+    logicalHeight: 960,
+    now: clock,
+  });
+  assert.equal(backgroundCalls, 1);
+  const waitTexts = waitRecorder.ops
+    .filter((entry) => entry.op === "fillText")
+    .map((entry) => entry.text);
+  assert.deepEqual(waitTexts, [], "lock_wait modal must not pop up any 已锁定 dialog");
+
+  clock = 2000;
+  page.update?.(1000, clock);
+  assert.equal(match.getState().phase, "reveal");
+  const revealRecorder = createRecordingContext();
+  page.render({
+    context: revealRecorder.context,
+    viewport,
+    logicalWidth: 750,
+    logicalHeight: 960,
+    now: clock,
+  });
+  assert.equal(backgroundCalls, 2);
+  const revealTexts = revealRecorder.ops
+    .filter((entry) => entry.op === "fillText")
+    .map((entry) => entry.text);
+  assert.ok(revealTexts.some((text) => text.includes(REVEAL_TITLE)));
+  assert.equal(revealTexts.join("\n").includes(REVEAL_WAIT_TITLE), false);
+});
+
 test("reveal page static boundaries: no host API, network, save, payment or private enemy reads", async () => {
   const pageSource = await readFile(
     path.join(ROOT, "src", "view", "pages", "lock-reveal.ts"),

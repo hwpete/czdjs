@@ -49,7 +49,7 @@ import {
   type TechTrigger,
 } from "../tech/index.ts";
 
-export const MATCH_PREP_SECONDS = 15 as const;
+export const MATCH_PREP_SECONDS = 30 as const;
 export const MATCH_PREP_MS = MATCH_PREP_SECONDS * 1000;
 export const MATCH_REVEAL_SECONDS = 2 as const;
 export const MATCH_REVEAL_MS = MATCH_REVEAL_SECONDS * 1000;

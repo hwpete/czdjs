@@ -336,7 +336,7 @@ test("top bar draws round/phase/timer and places tech/settings left of capsule a
   assert.ok(renderPage(page).textStrings().includes("4金币"));
   const texts = renderPage(page).textStrings();
   assert.ok(texts.includes("第 3/10 回合 · 备战"));
-  assert.ok(texts.includes("15s"));
+  assert.ok(texts.includes("30s"));
   assert.ok(texts.includes("‹"));
   assert.ok(texts.includes("技"));
   assert.ok(texts.includes("置"));
@@ -344,7 +344,7 @@ test("top bar draws round/phase/timer and places tech/settings left of capsule a
 
 test("countdown states: >5s normal, <=5s urgent, locked placeholder", () => {
   assert.deepEqual(resolvePrepCountdown(createDefaultPrepScene()), {
-    text: "15s",
+    text: "30s",
     urgent: false,
   });
   assert.deepEqual(
