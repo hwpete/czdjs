@@ -250,7 +250,8 @@ function playPrepRound(ctx, options = {}) {
   assert.ok(match);
   const round = prep.getState().round;
   let techOpened = false;
-  if (match.getSideState("player").techOffer && !options.skipTech) {
+  const sideState = match.getSideState("player");
+  if (sideState.techOffer && !sideState.techConfirmed && !options.skipTech) {
     const layout = prep.getState().layout;
     tapCenter(layout.techRect);
     const techPage = runtime.getPages().tech;
@@ -332,8 +333,18 @@ async function playMatchToResult(ctx, options = {}) {
         ctx.tapCenter(confirmRect);
       }
       techOpened = true;
-      techPage.handleBack();
+      const layout = techPage.getState().layout;
+      if (layout?.panelRect) {
+        ctx.tapLogical(layout.panelRect.x - 4, layout.panelRect.y + 40);
+      } else {
+        techPage.handleBack();
+      }
       await flush();
+      assert.equal(
+        ctx.runtime.getState().app.currentPageId,
+        PREP_PAGE_ID,
+        "tapping outside the tech panel closes it and returns to prep",
+      );
       continue;
     }
     if (current === PREP_PAGE_ID) {

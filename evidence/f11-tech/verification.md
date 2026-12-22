@@ -42,6 +42,13 @@
   - `npm.cmd run package:check`：PASS（同包体摘要）
   - `npm.cmd run assets:check`：PASS（49 resources）
 
+## 补充修复（2026-12-22，反馈「选择科技后不能关闭科技弹框」）
+
+- 原因：SCR-06 科技弹框关闭入口只有顶栏 ×；选中/确认科技后，点面板外遮罩无响应；慢按（≥400ms 被识别为 longPress）命中 × 也不关闭。
+- 修复：`src/view/pages/tech.ts` 面板外点击/慢按也走 `doClose("close")`（不确认、不放弃、不重置计时，暂选/已确认状态保留）；`src/view/pages/tech-readonly.ts` 与战斗页只读科技弹层同样兼容 longPress 关闭路径。
+- 回归：`tests/tech-ui.test.mjs` 新增「暂选后点遮罩关闭」「确认后慢按 × 关闭」；`tests/flow-e2e.test.mjs` 真实对局确认科技后改为点击面板外关闭并断言返回备战。
+- 本机 `npm.cmd test` 535/535 通过；`typecheck` / `build:douyin` / `package:check` PASS（72 files, 2,711,961 bytes, sha256 `71774e5a31d36a46518c51a7d7c0394c9e6a1958f7bb279d5a644f1d8cb2433a`）。
+
 ## 未验证项 / 风险
 
 - 抖音开发者工具与真机实际观感未采集：科技弹层在小屏/胶囊避让下的可读性、点击热区手感、低端机战斗页每帧叠加只读弹层的帧率、护盾显示在真实对局受击掉盾时的动态刷新观感。

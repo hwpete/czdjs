@@ -906,7 +906,7 @@ export function createTechReadonlyPage(
     },
     onInput(input: TouchInput) {
       if (closed) return true;
-      if (input.type !== "tap") return true;
+      if (input.type !== "tap" && input.type !== "longPress") return true;
       const layout = computeLayout();
       const hit = hitTestTechReadonly(layout, input.x, input.y);
       if (hit && hit.type === "close") {

@@ -3137,7 +3137,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
     },
     onInput(input: TouchInput) {
       if (techOverlayOpen) {
-        if (input.type === "tap") {
+        if (input.type === "tap" || input.type === "longPress") {
           tick(now());
           const overlay = computeTechOverlay();
           const overlayHit = hitTestBattleTechOverlay(

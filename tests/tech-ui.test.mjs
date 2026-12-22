@@ -338,6 +338,39 @@ test("SCR-06 close does not confirm or abandon; reopen keeps provisional and tim
   assert.ok(texts.includes("07s"));
 });
 
+test("SCR-06 closes via backdrop tap or slow press on close after selecting/confirming", () => {
+  const { state } = freshOffer(871, 3);
+  const closes = [];
+  const { page } = makePage({
+    state,
+    pageOptions: { onClose: (event) => closes.push(event) },
+  });
+  const layout = page.getState().layout;
+  tapRect(page, layout.cardRects[0]);
+  assert.ok(page.getState().provisionalOptionId);
+  tapPoint(page, layout.panelRect.x - 4, layout.panelRect.y + 40);
+  assert.equal(closes.length, 1);
+  assert.equal(closes[0].reason, "close");
+  assert.equal(page.getState().closed, true);
+  assert.ok(page.getState().provisionalOptionId);
+
+  const second = freshOffer(872, 3);
+  const secondCloses = [];
+  const { page: confirmed } = makePage({
+    state: second.state,
+    pageOptions: { onClose: (event) => secondCloses.push(event) },
+  });
+  const confirmedLayout = confirmed.getState().layout;
+  tapRect(confirmed, confirmedLayout.cardRects[0]);
+  tapRect(confirmed, confirmedLayout.confirmButton);
+  assert.equal(confirmed.getState().confirmed, true);
+  const closePoint = center(confirmed.getState().layout.closeHitRect);
+  confirmed.onInput(touch("longPress", closePoint.x, closePoint.y, 500, 420));
+  assert.equal(secondCloses.length, 1);
+  assert.equal(confirmed.getState().closed, true);
+  assert.equal(confirmed.getState().confirmed, true);
+});
+
 test("SCR-06 confirm applies provisional and locks other cards (SCR06-T03, UI-AC-26)", () => {
   const { state } = freshOffer(780, 3);
   const resolves = [];

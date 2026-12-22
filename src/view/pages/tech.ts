@@ -2607,7 +2607,10 @@ export function createTechChoicePage(
     }
 
     const hit = hitTestTechChoice(layout, model.cards, x, y);
-    if (!hit) return false;
+    if (!hit) {
+      doClose("close");
+      return true;
+    }
     switch (hit.type) {
       case "close":
         doClose("close");
@@ -2751,6 +2754,13 @@ export function createTechChoicePage(
         if (closed || detailOptionId !== null) return true;
         const model = buildModel();
         const layout = computeLayout(model);
+        if (
+          pointInRect(layout.closeHitRect, input.x, input.y) ||
+          !pointInRect(layout.panelRect, input.x, input.y)
+        ) {
+          doClose("close");
+          return true;
+        }
         for (let index = 0; index < layout.cardRects.length; index += 1) {
           const rect = layout.cardRects[index];
           const card = model.cards[index];
