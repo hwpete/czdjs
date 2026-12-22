@@ -1292,18 +1292,6 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
         }),
       );
     }
-    for (const slot of resourceState.farmSlots) {
-      if (slot.farmerId === null) continue;
-      members.push(
-        Object.freeze({
-          id: slot.farmerId,
-          kind: "farmer",
-          glyph: "农",
-          name: "农夫",
-          status: "farm",
-        }),
-      );
-    }
     return members;
   };
 
@@ -1602,7 +1590,6 @@ export function createPrepActionsPage(
   let cameraOverride: PrepMapCamera | null = null;
   let allyTeamCollapsed = false;
   let enemyTeamCollapsed = false;
-  let teamZoomSide: PrepTeamSide | null = null;
   let handoffActive =
     options.introHandoff === true && !theme.preferences.reducedMotion;
   const activePointers = new Map<
@@ -1653,7 +1640,6 @@ export function createPrepActionsPage(
   const teamUIState = (): PrepTeamResolvedUIState => ({
     allyCollapsed: allyTeamCollapsed,
     enemyCollapsed: enemyTeamCollapsed,
-    zoom: teamZoomSide,
   });
 
   const computeTeamBars = (
@@ -1677,7 +1663,7 @@ export function createPrepActionsPage(
   const inMapViewport = (layout: PrepLayout, x: number, y: number): boolean =>
     pointInRect(mapViewportRect(layout), x, y);
   const cameraAllowed = (): boolean =>
-    !rulesOpen && teamZoomSide === null && session.getLockState() === "none";
+    !rulesOpen && session.getLockState() === "none";
   const currentCamera = (
     layout: PrepLayout,
     at: number = nowFn(),
@@ -1797,7 +1783,6 @@ export function createPrepActionsPage(
   };
 
   const openRules = (): void => {
-    teamZoomSide = null;
     rulesOpen = true;
     ensureRulesLayout();
   };
@@ -1836,17 +1821,6 @@ export function createPrepActionsPage(
     }
     const layout = computeLayout(now);
     const bars = computeTeamBars(session.getScene(now), layout);
-    if (teamZoomSide !== null) {
-      const zoomTarget = hitTestPrepTeamBars(bars, input.x, input.y);
-      if (
-        zoomTarget?.type === "team-bar-zoom-close" ||
-        zoomTarget?.type === "team-bar-zoom-backdrop"
-      ) {
-        teamZoomSide = null;
-        lastAction = "team-bar-zoom-close";
-      }
-      return true;
-    }
     const teamTarget = hitTestPrepTeamBars(bars, input.x, input.y);
     if (teamTarget?.type === "team-bar-toggle") {
       if (teamTarget.side === "ally") {
@@ -1855,11 +1829,6 @@ export function createPrepActionsPage(
         enemyTeamCollapsed = !enemyTeamCollapsed;
       }
       lastAction = "team-bar-toggle";
-      return true;
-    }
-    if (teamTarget?.type === "team-bar-zoom") {
-      teamZoomSide = teamTarget.side;
-      lastAction = "team-bar-zoom";
       return true;
     }
     if (isPrepTeamBarPoint(bars, input.x, input.y)) {
@@ -1965,15 +1934,12 @@ export function createPrepActionsPage(
         return true;
       }
       case "team-bar-toggle":
-      case "team-bar-zoom":
-      case "team-bar-zoom-close":
-      case "team-bar-zoom-backdrop":
         return true;
     }
   };
 
   const handleLongPress = (input: TouchInput, now: number): boolean => {
-    if (rulesOpen || teamZoomSide !== null || !press) return true;
+    if (rulesOpen || !press) return true;
     if (session.getLockState() !== "none") return true;
     const barLayout = computeTeamBars(
       session.getScene(now),
@@ -2008,7 +1974,7 @@ export function createPrepActionsPage(
   };
 
   const handleStart = (input: TouchInput, now: number): boolean => {
-    if (rulesOpen || teamZoomSide !== null) return true;
+    if (rulesOpen) return true;
     const layout = computeLayout(now);
     const bars = computeTeamBars(session.getScene(now), layout);
     const onTeamBar = isPrepTeamBarPoint(bars, input.x, input.y);
@@ -2297,11 +2263,6 @@ export function createPrepActionsPage(
     handleBack() {
       if (rulesOpen) {
         closeRules();
-        return true;
-      }
-      if (teamZoomSide !== null) {
-        teamZoomSide = null;
-        lastAction = "team-bar-zoom-close";
         return true;
       }
       emit({ type: "back", source: "system", stateId: session.getScene(nowFn()).stateId });

@@ -231,8 +231,6 @@ export {
   PREP_TEAM_HEADER_VISUAL,
   PREP_TEAM_RAIL_WIDTH,
   PREP_TEAM_TOUCH_SIZE,
-  PREP_TEAM_ZOOM_BUTTON_HEIGHT,
-  PREP_TEAM_ZOOM_COLUMNS,
   PREP_TOP_BAR_HEIGHT,
   PREP_DRAWER_MS,
   PREP_URGENT_SECONDS,
@@ -352,7 +350,6 @@ export type {
   PrepTeamSide,
   PrepTeamSideLayout,
   PrepTeamUIState,
-  PrepTeamZoomLayout,
   PrepTokenModel,
   PrepWallModel,
 } from "./prep.ts";

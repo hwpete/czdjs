@@ -154,10 +154,10 @@ function createSvgContext() {
 
 function members(count, side) {
   const glyphs = {
-    ally: ["刀", "枪", "弓", "骑", "关", "张", "赵", "马", "黄", "典", "农"],
-    enemy: ["刀", "枪", "弓", "骑", "关", "张", "赵", "马", "黄", "典", "农"],
+    ally: ["刀", "枪", "弓", "骑", "关", "张", "赵", "马", "黄", "典"],
+    enemy: ["刀", "枪", "弓", "骑", "关", "张", "赵", "马", "黄", "典"],
   };
-  const kinds = ["unit", "unit", "unit", "unit", "general", "general", "general", "general", "general", "general", "farmer"];
+  const kinds = ["unit", "unit", "unit", "unit", "general", "general", "general", "general", "general", "general"];
   return Array.from({ length: count }, (_, index) => ({
     id: `${side}_${index + 1}`,
     kind: kinds[index % kinds.length],
@@ -165,9 +165,7 @@ function members(count, side) {
     name:
       kinds[index % kinds.length] === "general"
         ? ["关羽", "张飞", "赵云", "马超", "黄忠", "典韦"][index % 6]
-        : kinds[index % kinds.length] === "farmer"
-          ? "农夫"
-          : ["刀盾兵", "枪兵", "弓兵", "骑兵"][index % 4],
+        : ["刀盾兵", "枪兵", "弓兵", "骑兵"][index % 4],
     status: index % 7 === 0 ? "pending_entry" : "on_field",
   }));
 }
@@ -181,7 +179,7 @@ const scenarios = [
   },
   {
     file: "F12-T02-collapsed-10",
-    title: "双方 >10：收缩态各显示前 10 名并提示 +N",
+    title: "双方 >10：各仅显示靠城墙侧前 10 名（无放大层）",
     roster: { ally: members(13, "ally"), enemy: members(12, "enemy") },
     state: {},
   },
@@ -192,20 +190,8 @@ const scenarios = [
     state: { allyCollapsed: true },
   },
   {
-    file: "F12-T04-ally-zoom",
-    title: "我方放大查看全部 23 名：每排 10 名，由下侧己墙逐排向上",
-    roster: { ally: members(23, "ally"), enemy: members(12, "enemy") },
-    state: { zoom: "ally" },
-  },
-  {
-    file: "F12-T05-enemy-zoom",
-    title: "敌方公开队伍放大 12 名：由上侧敌墙逐排向下",
-    roster: { ally: members(13, "ally"), enemy: members(12, "enemy") },
-    state: { zoom: "enemy" },
-  },
-  {
-    file: "F12-T06-large-contrast",
-    title: "大字号+高对比+减少动效：13/12 名可读可点",
+    file: "F12-T04-large-contrast",
+    title: "大字号+高对比+减少动效：13/12 名仅显示前 10，无放大层",
     roster: { ally: members(13, "ally"), enemy: members(12, "enemy") },
     state: {},
     preferences: { largeText: true, highContrast: true, reducedMotion: true },
@@ -251,13 +237,6 @@ for (const scenario of scenarios) {
     enemyVisible: bars.enemy.visibleCount,
     enemyMore: bars.enemy.moreText,
     enemyRailX: bars.enemy.railRect.x,
-    zoom: bars.zoom
-      ? {
-          side: bars.zoom.side,
-          rows: bars.zoom.rows.map((row) => row.length),
-          panel: bars.zoom.panelRect,
-        }
-      : null,
   });
 }
 await writeFile(

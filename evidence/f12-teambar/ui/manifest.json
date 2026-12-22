@@ -19,12 +19,11 @@
       "enemyTotal": 3,
       "enemyVisible": 3,
       "enemyMore": null,
-      "enemyRailX": 16,
-      "zoom": null
+      "enemyRailX": 16
     },
     {
       "file": "F12-T02-collapsed-10",
-      "title": "双方 >10：收缩态各显示前 10 名并提示 +N",
+      "title": "双方 >10：各仅显示靠城墙侧前 10 名（无放大层）",
       "svg": "F12-T02-collapsed-10.svg",
       "png": "F12-T02-collapsed-10.png",
       "allyTotal": 13,
@@ -40,8 +39,7 @@
       "enemyTotal": 12,
       "enemyVisible": 10,
       "enemyMore": "+2",
-      "enemyRailX": 16,
-      "zoom": null
+      "enemyRailX": 16
     },
     {
       "file": "F12-T03-fold",
@@ -61,48 +59,13 @@
       "enemyTotal": 12,
       "enemyVisible": 10,
       "enemyMore": "+2",
-      "enemyRailX": 16,
-      "zoom": null
+      "enemyRailX": 16
     },
     {
-      "file": "F12-T04-ally-zoom",
-      "title": "我方放大查看全部 23 名：每排 10 名，由下侧己墙逐排向上",
-      "svg": "F12-T04-ally-zoom.svg",
-      "png": "F12-T04-ally-zoom.png",
-      "allyTotal": 23,
-      "allyVisible": 10,
-      "allyMore": "+13",
-      "allyHeaderHit": {
-        "x": 658,
-        "y": 765.6666666666666,
-        "width": 88,
-        "height": 88
-      },
-      "allyRailX": 670,
-      "enemyTotal": 12,
-      "enemyVisible": 10,
-      "enemyMore": "+2",
-      "enemyRailX": 16,
-      "zoom": {
-        "side": "ally",
-        "rows": [
-          10,
-          10,
-          3
-        ],
-        "panel": {
-          "x": 16,
-          "y": 144,
-          "width": 718,
-          "height": 836
-        }
-      }
-    },
-    {
-      "file": "F12-T05-enemy-zoom",
-      "title": "敌方公开队伍放大 12 名：由上侧敌墙逐排向下",
-      "svg": "F12-T05-enemy-zoom.svg",
-      "png": "F12-T05-enemy-zoom.png",
+      "file": "F12-T04-large-contrast",
+      "title": "大字号+高对比+减少动效：13/12 名仅显示前 10，无放大层",
+      "svg": "F12-T04-large-contrast.svg",
+      "png": "F12-T04-large-contrast.png",
       "allyTotal": 13,
       "allyVisible": 10,
       "allyMore": "+3",
@@ -116,41 +79,7 @@
       "enemyTotal": 12,
       "enemyVisible": 10,
       "enemyMore": "+2",
-      "enemyRailX": 16,
-      "zoom": {
-        "side": "enemy",
-        "rows": [
-          10,
-          2
-        ],
-        "panel": {
-          "x": 16,
-          "y": 144,
-          "width": 718,
-          "height": 836
-        }
-      }
-    },
-    {
-      "file": "F12-T06-large-contrast",
-      "title": "大字号+高对比+减少动效：13/12 名可读可点",
-      "svg": "F12-T06-large-contrast.svg",
-      "png": "F12-T06-large-contrast.png",
-      "allyTotal": 13,
-      "allyVisible": 10,
-      "allyMore": "+3",
-      "allyHeaderHit": {
-        "x": 658,
-        "y": 765.6666666666666,
-        "width": 88,
-        "height": 88
-      },
-      "allyRailX": 670,
-      "enemyTotal": 12,
-      "enemyVisible": 10,
-      "enemyMore": "+2",
-      "enemyRailX": 16,
-      "zoom": null
+      "enemyRailX": 16
     }
   ]
 }
