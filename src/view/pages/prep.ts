@@ -3112,6 +3112,11 @@ function drawWithVerticalOffset(
   context.restore();
 }
 
+export interface PrepRenderOptions {
+  readonly suppressLockedCover?: boolean;
+  readonly suppressRulesModal?: boolean;
+}
+
 export function drawPrep(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -3121,6 +3126,7 @@ export function drawPrep(
   mapCamera?: PrepMapCamera | null,
   drawerProgress = 1,
   teamBars?: PrepTeamBarsLayout | null,
+  renderOptions: PrepRenderOptions = {},
 ): void {
   context.save();
   context.fillStyle = token(theme, "bg/base");
@@ -3142,7 +3148,7 @@ export function drawPrep(
   });
 
   const lockState = scene.lockState ?? "none";
-  if (lockState !== "none") {
+  if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
     drawLockedCover(context, theme, layout);
   }
   drawPrepTeamBars(
@@ -3317,6 +3323,7 @@ export interface PrepPageState {
 }
 
 export interface PrepPage extends Page {
+  render(frame: RenderContext, options?: PrepRenderOptions): void;
   getScene(): PrepSceneModel;
   setScene(scene: PrepSceneModel): void;
   getPageIndex(): number;
@@ -3593,7 +3600,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
 
   const page: PrepPage = {
     id: PREP_PAGE_ID,
-    render(frame: RenderContext) {
+    render(frame: RenderContext, renderOptions: PrepRenderOptions = {}) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const layout = computeLayout();
       const mapCamera = resolvePrepMapCamera(layout, options.mapCamera ?? null);
@@ -3610,8 +3617,9 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         mapCamera,
         lastDrawerProgress,
         computeTeamBars(scene, layout),
+        renderOptions,
       );
-      if (rulesOpen) {
+      if (rulesOpen && renderOptions.suppressRulesModal !== true) {
         const model = ensureRulesModel();
         const modalLayout = ensureRulesLayout();
         drawPrepRulesModal(frame.context, theme, model, modalLayout);

@@ -150,7 +150,7 @@ function touch(type, x, y, timestamp = 0, durationMs = 0) {
   };
 }
 
-function createRecordingContext() {
+function createRecordingContext(texts = null) {
   const context = {
     fillStyle: "#000000",
     strokeStyle: "#000000",
@@ -173,7 +173,9 @@ function createRecordingContext() {
     moveTo() {},
     lineTo() {},
     closePath() {},
-    fillText() {},
+    fillText(text) {
+      if (texts) texts.push(String(text));
+    },
   };
   return context;
 }
@@ -1041,6 +1043,75 @@ test("prep render and update use the frame timestamp instead of advancing the ma
   assert.equal(match.getState().clockMs, 1000);
   page.update(16, 1000);
   assert.equal(match.getState().clockMs, 1000);
+});
+
+test("F-13 locked prep background suppresses lock popup and rules modal behind SCR-07 modal", () => {
+  const match = createMatch({
+    tables,
+    matchSeed: 20261220,
+    playerSelectedGenerals: ["gen_guanyu"],
+    aiSelectedGenerals: ["gen_guanyu"],
+  });
+  match.start(1000);
+  assert.equal(match.lock("player", 1100).ok, true);
+  const session = createPrepSession({
+    config,
+    selectedGenerals: ["gen_guanyu"],
+    match,
+    matchSide: "player",
+    now: () => 1100,
+  });
+  const page = createPrepActionsPage({
+    session,
+    tables,
+    systemInfo: DEFAULT_SYS,
+    now: () => 1100,
+    selectedGeneralIds: ["gen_guanyu"],
+  });
+  const renderTexts = (options) => {
+    const texts = [];
+    page.render(
+      {
+        context: createRecordingContext(texts),
+        viewport: computeViewport(DEFAULT_SYS),
+        logicalWidth: LOGICAL_WIDTH,
+        logicalHeight: LOGICAL_HEIGHT,
+        now: 1100,
+      },
+      options,
+    );
+    return texts;
+  };
+
+  assert.equal(page.getState().locked, "locked");
+  assert.ok(
+    renderTexts().some((text) => text.includes("锁定后不可再操作")),
+    "normal locked prep still shows its lock popup",
+  );
+  const backgroundTexts = renderTexts({
+    suppressLockedCover: true,
+    suppressRulesModal: true,
+  });
+  assert.equal(
+    backgroundTexts.some((text) => text.includes("锁定后不可再操作")),
+    false,
+    "SCR-07 modal background must not draw the prep lock popup",
+  );
+
+  page.openRules();
+  assert.ok(
+    renderTexts().some((text) => text.includes("规则")),
+    "normal open rules modal still draws",
+  );
+  const suppressedTexts = renderTexts({
+    suppressLockedCover: true,
+    suppressRulesModal: true,
+  });
+  assert.equal(
+    suppressedTexts.some((text) => text.includes("规则")),
+    false,
+    "SCR-07 modal background must not draw the prep rules modal",
+  );
 });
 
 test("F-12 enemy preview keeps surviving unit cells and only fallback pending units use deploy slots", () => {

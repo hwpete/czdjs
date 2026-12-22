@@ -995,7 +995,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       aiLockDelayMs: AI_LOCK_DELAY_AFTER_PLAYER_MS,
       presentation: "modal",
       background(frame) {
-        backgroundPrepPage?.render(frame);
+        backgroundPrepPage?.render(frame, {
+          suppressLockedCover: true,
+          suppressRulesModal: true,
+        });
       },
       onStateChange(event) {
         log(`[CZDJS] reveal state=${event.stateId} phase=${event.phase} round=${event.round}`);

@@ -12,6 +12,7 @@
 - `src/core/replay/match.ts`：回放推进前为 `tech_confirm(trigger=lock, usedDefault=false)` 预置暂选科技，保证 AI 延迟锁定路径回放一致。
 - `src/view/pages/lock-reveal.ts`：默认 `REVEAL_DEFAULT_AI_LOCK_DELAY_MS` 改为 1000（与核心常量同源）；等待起点从快照进入 `lock_wait` 的真实转移时间解析，重进等待页不重置延迟。
 - `src/game/runtime.ts`：`showRevealForRound` 传入 `AI_LOCK_DELAY_AFTER_PLAYER_MS`。
+- 锁定等待/公开弹窗背景：`PrepActionsPage.render(frame, { suppressLockedCover, suppressRulesModal })` 支持隐藏备战锁定弹窗与规则弹窗；`runtime.showRevealForRound` 的 modal 背景传入 `suppressLockedCover: true, suppressRulesModal: true`，避免本轮结果弹窗与备战「已锁定/等待对手」弹窗叠加。
 
 ## 本地时序证据
 
@@ -25,8 +26,8 @@
 ## 自动化验证
 
 - `npm.cmd run typecheck`：PASS
-- `npm.cmd test`：PASS（534 tests / 0 fail），含新增 `lock-reveal` 重新进入等待页边界测试与 `flow-e2e` 运行时 999/1000ms 时序测试；更新 `match.test.mjs`、`battle.test.mjs`、`tests/replay-integration.test.mjs` 时间夹具。
-- `npm.cmd run build:douyin`：PASS（72 files，2718468 bytes，sha256 `3e37d3f7d7a90f28557965e7f25d93dbf94534e071b9090a61eded99f05c2e5e`）
+- `npm.cmd test`：PASS（536 tests / 0 fail），含新增 `lock-reveal` 重新进入等待页边界测试、`flow-e2e` 运行时 999/1000ms 时序测试与 `prep-actions` 锁定弹窗/规则弹窗抑制测试；更新 `match.test.mjs`、`battle.test.mjs`、`tests/replay-integration.test.mjs` 时间夹具。
+- `npm.cmd run build:douyin`：PASS（72 files，2712143 bytes，sha256 `c5c00121d1075a28da274f3facaeb46a08aa4d07552f256cd7f9226369d7caf3`）
 - `npm.cmd run package:check`：PASS（同上）
 
 ## 未验证项

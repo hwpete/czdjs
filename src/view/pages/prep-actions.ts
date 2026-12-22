@@ -67,6 +67,7 @@ import type {
   PrepLockState,
   PrepMapCamera,
   PrepNoticeModel,
+  PrepRenderOptions,
   PrepRulesLayout,
   PrepRulesModel,
   PrepSceneModel,
@@ -1540,6 +1541,7 @@ export interface PrepActionsPageState {
 }
 
 export interface PrepActionsPage extends Page {
+  render(frame: RenderContext, options?: PrepRenderOptions): void;
   getSession(): PrepSession;
   getScene(): PrepSceneModel;
   setScene(scene: PrepSceneModel): void;
@@ -2190,7 +2192,7 @@ export function createPrepActionsPage(
     onEnter() {
       if (drawerStartedAt === null) drawerStartedAt = nowFn();
     },
-    render(frame: RenderContext) {
+    render(frame: RenderContext, renderOptions: PrepRenderOptions = {}) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const now = sceneNow(frame.now);
       const scene = session.getScene(now);
@@ -2210,8 +2212,9 @@ export function createPrepActionsPage(
         mapCamera,
         drawerProgress,
         computeTeamBars(scene, layout),
+        renderOptions,
       );
-      if (rulesOpen) {
+      if (rulesOpen && renderOptions.suppressRulesModal !== true) {
         const model = ensureRulesModel();
         const modalLayout = ensureRulesLayout();
         drawPrepRulesModal(frame.context, theme, model, modalLayout);
