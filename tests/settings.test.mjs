@@ -354,7 +354,6 @@ test("settings core commits preference toggles and restore defaults without touc
     draft.settings.feedback = "user feedback";
     draft.settings.version = "v9.9";
     draft.fragments.gen_zhangfei = 2;
-    draft.unlocked.generals.push("gen_zhangfei");
     draft.loadout.selected_generals.push("gen_zhangfei");
     draft.meta.matches_played = 12;
     draft.meta.wins = 5;
@@ -500,7 +499,6 @@ test("restore defaults requires confirmation, resets only preferences and keeps 
     draft.settings.feedback = "keep-me";
     draft.settings.version = "v9.9";
     draft.fragments.gen_zhangfei = 3;
-    draft.unlocked.generals.push("gen_zhangfei");
     draft.loadout.equipment_by_general.gen_guanyu.weapon = "eq_qinglongdao";
     draft.meta.matches_played = 9;
     draft.meta.wins = 4;

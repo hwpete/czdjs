@@ -97,6 +97,8 @@ function createStore(overrides = {}) {
       for (const [key, value] of entries) {
         if (key === "loadout") {
           draft.loadout = JSON.parse(JSON.stringify(value));
+        } else if (key === "unlocked") {
+          draft.unlocked = JSON.parse(JSON.stringify(value));
         } else if (key === "teachingCompleted") {
           draft.teaching.completed = value === true;
           if (value === true) {
@@ -580,6 +582,7 @@ test("M04 ladder displays closed state without a reason popup when tapped", () =
 test("M03 invalid loadout routes to loadout with silent log and no reason popup", () => {
   const { store } = createStore({
     teachingCompleted: true,
+    unlocked: { generals: ["gen_guanyu"], weapons: [], armors: [] },
     loadout: {
       selected_generals: ["gen_zhangfei"],
       equipment_by_general: { gen_zhangfei: { weapon: null, armor: null } },

@@ -570,6 +570,7 @@ test("B-15 repeated entry is idempotent by matchId and does not re-award", () =>
 test("TC-META-03 unlock queue: threshold order, acknowledge or skip, non-blocking return", () => {
   const { platform, store } = makeStore();
   const setup = store.update((draft) => {
+    draft.unlocked.generals = ["gen_guanyu"];
     draft.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
   });
   assert.equal(setup.ok, true);
@@ -648,6 +649,7 @@ test("TC-META-03 unlock queue: threshold order, acknowledge or skip, non-blockin
 test("B-15 unlock dialog skip and dex path with precomputed settlement", () => {
   const { platform, store } = makeStore();
   const setup = store.update((draft) => {
+    draft.unlocked.generals = ["gen_guanyu"];
     draft.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
   });
   assert.equal(setup.ok, true);
@@ -710,6 +712,7 @@ test("B-15 layout matrix: all states within bounds across preferences and safe a
   ];
   const { platform, store } = makeStore();
   const setup = store.update((draft) => {
+    draft.unlocked.generals = ["gen_guanyu"];
     draft.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
   });
   assert.equal(setup.ok, true);

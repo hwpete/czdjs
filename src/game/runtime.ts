@@ -23,7 +23,7 @@ import type {
 } from "../core/match/index.ts";
 import { createMetaCatalog, createMetaService } from "../core/meta/index.ts";
 import type { MetaService } from "../core/meta/index.ts";
-import { createSaveStore } from "../core/save/index.ts";
+import { INITIAL_UNLOCKED_GENERALS, createSaveStore } from "../core/save/index.ts";
 import type { SaveStore } from "../core/save/index.ts";
 import type {
   Platform,
@@ -1221,12 +1221,37 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     routeToCurrentPhase(false);
   };
 
+  const ensureAllGeneralsUnlocked = (): void => {
+    const storeState = saveStore.getState();
+    if (!storeState) return;
+    const unlocked = storeState.save.unlocked.generals;
+    const missing = INITIAL_UNLOCKED_GENERALS.filter(
+      (generalId) => !unlocked.includes(generalId),
+    );
+    if (missing.length === 0) return;
+    const updated = saveStore.update((draft) => {
+      draft.unlocked.generals = [
+        ...new Set([...draft.unlocked.generals, ...INITIAL_UNLOCKED_GENERALS]),
+      ];
+    });
+    if (updated.ok) {
+      log(`[CZDJS] unlocked all generals granted=${missing.join(",")}`);
+    } else {
+      logError(
+        `[CZDJS] unlock all generals failed code=${updated.code} message=${updated.message}`,
+      );
+    }
+  };
+
   bootPage = createBootPage({
-    load: () =>
-      runBootLoad({
+    load: async () => {
+      const result = await runBootLoad({
         resources: options.resources,
         save: saveStore,
-      }),
+      });
+      if (result.ok) ensureAllGeneralsUnlocked();
+      return result;
+    },
     now,
     systemInfo,
     onBack(event) {

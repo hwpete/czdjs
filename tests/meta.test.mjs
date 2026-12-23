@@ -278,6 +278,7 @@ test("TC-DROP-01 / §7 loss, draw, quit and teaching never drop or consume first
 
 test("TC-DROP-01 / §7 weights exclude unlocked targets and recompute pool after each fragment", () => {
   const save = makeSave();
+  save.unlocked.generals = ["gen_guanyu"];
   save.unlocked.weapons = ["eq_qinglongdao", "eq_zhangbashemao"];
   save.unlocked.armors = ["eq_xuantiejia", "eq_baguapao"];
   save.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
@@ -606,7 +607,7 @@ test("TC-SAVE-06 clear: requires explicit confirmation, rebuilds default, clears
   const save = cleared.value.save;
   assert.deepEqual(save.fragments, {});
   assert.deepEqual(save.unlocked, {
-    generals: ["gen_guanyu"],
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
     weapons: [],
     armors: [],
   });
@@ -627,6 +628,8 @@ test("TC-SAVE-06 clear: requires explicit confirmation, rebuilds default, clears
   assert.deepEqual(reloaded.store.getState().save.fragments, {});
   assert.deepEqual(reloaded.store.getState().save.unlocked.generals, [
     "gen_guanyu",
+    "gen_zhangfei",
+    "gen_zhugeliang",
   ]);
   assert.deepEqual(reloaded.store.getState().save.teaching.completed_steps, []);
 });

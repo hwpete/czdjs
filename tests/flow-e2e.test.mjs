@@ -5,6 +5,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGameRuntime } from "../src/game/runtime.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import {
+  SAVE_SLOT_KEYS,
+  createDefaultSave,
+  sealEnvelope,
+  serializeEnvelope,
+} from "../src/core/save/index.ts";
 import { visiblePrepBarracksSlotMap } from "../src/view/pages/prep.ts";
 import {
   BATTLE_PAGE_ID,
@@ -628,5 +634,32 @@ test("E2E: mid-match quit aborts without rewards, stats or clearing progression"
   ctx.runtime.getPages().result.clickHome();
   await flush();
   assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
+  assert.deepEqual(ctx.errors, []);
+});
+
+test("E2E: legacy save with only Guanyu unlocked is granted Zhang Fei and Zhuge Liang on boot", async () => {
+  const legacy = createDefaultSave({
+    playerId: "local_legacy",
+    nickname: "旧档0001",
+  });
+  legacy.unlocked.generals = ["gen_guanyu"];
+  const legacyRaw = serializeEnvelope(
+    sealEnvelope(CONFIG_VERSION, 1, legacy, []),
+  );
+  const ctx = createRuntime({
+    initialStorage: { [SAVE_SLOT_KEYS.a]: legacyRaw },
+  });
+  assert.equal(ctx.runtime.boot().ok, true);
+  for (let index = 0; index < 6; index += 1) {
+    ctx.scheduler.runOnce();
+    await flush();
+  }
+  const save = ctx.runtime.saveStore.getState().save;
+  assert.deepEqual(save.unlocked.generals, [
+    "gen_guanyu",
+    "gen_zhangfei",
+    "gen_zhugeliang",
+  ]);
+  assert.equal(save.loadout.selected_generals.includes("gen_zhangfei"), false);
   assert.deepEqual(ctx.errors, []);
 });

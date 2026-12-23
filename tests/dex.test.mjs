@@ -802,6 +802,7 @@ test("B-03 openDexPage integrates app page stack, toast on unlock and back pop",
   const store = createSaveStore(fake, { configVersion: "2.0.1" });
   assert.equal(store.load().ok, true);
   const seeded = store.update((draft) => {
+    draft.unlocked.generals = ["gen_guanyu"];
     draft.fragments = { frag_zhangfei: 3 };
   });
   assert.equal(seeded.ok, true);

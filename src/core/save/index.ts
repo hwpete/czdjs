@@ -2,6 +2,7 @@ export {
   SAVE_FORMAT,
   SAVE_SCHEMA_VERSION,
   SAVE_SLOT_KEYS,
+  INITIAL_UNLOCKED_GENERALS,
   SaveValidationError,
   cloneSaveData,
   computeEnvelopeDigest,

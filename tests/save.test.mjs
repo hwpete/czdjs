@@ -77,7 +77,7 @@ test("TC-SAVE-01 first launch creates default profile and persists it", () => {
   assert.equal(save.player_profile.created_at, "");
   assert.deepEqual(save.fragments, {});
   assert.deepEqual(save.unlocked, {
-    generals: ["gen_guanyu"],
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
     weapons: [],
     armors: [],
   });
@@ -268,7 +268,11 @@ test("TC-SAVE-06 both slots corrupt requires confirmation and preserves raw data
   assert.equal(loaded.value.hasPersistedSave, false);
   assert.equal(loaded.value.notice, "本地进度读取失败，已使用安全默认进度");
   assert.equal(loaded.value.save.player_profile.avatar_id, "avatar_default");
-  assert.deepEqual(loaded.value.save.unlocked.generals, ["gen_guanyu"]);
+  assert.deepEqual(loaded.value.save.unlocked.generals, [
+    "gen_guanyu",
+    "gen_zhangfei",
+    "gen_zhugeliang",
+  ]);
   assert.equal(storageRaw(fake, "a"), "garbage-a");
   assert.equal(storageRaw(fake, "b"), "garbage-b");
   assert.equal(writeCount(fake), 0);
@@ -314,7 +318,6 @@ test("TC-SAVE-06 clear uses two-step confirmation and rebuilds default progress"
     draft.meta.wins = 1;
     draft.flags.first_win_rewarded = true;
     draft.fragments.frag_zhangfei = 2;
-    draft.unlocked.generals.push("gen_zhangfei");
     draft.loadout.selected_generals.push("gen_zhangfei");
     draft.loadout.equipment_by_general.gen_zhangfei = { weapon: null, armor: null };
     draft.teaching.completed = true;
@@ -334,7 +337,7 @@ test("TC-SAVE-06 clear uses two-step confirmation and rebuilds default progress"
   assert.notEqual(clearedSave.player_profile.player_id, initialId);
   assert.deepEqual(clearedSave.fragments, {});
   assert.deepEqual(clearedSave.unlocked, {
-    generals: ["gen_guanyu"],
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
     weapons: [],
     armors: [],
   });

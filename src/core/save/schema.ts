@@ -2,6 +2,11 @@ import { canonicalDigest } from "../replay/canonical.ts";
 
 export const SAVE_FORMAT = "czdjs.save" as const;
 export const SAVE_SCHEMA_VERSION = 1 as const;
+export const INITIAL_UNLOCKED_GENERALS = Object.freeze([
+  "gen_guanyu",
+  "gen_zhangfei",
+  "gen_zhugeliang",
+] as const);
 
 export const SAVE_SLOT_KEYS = Object.freeze({
   a: "czdjs.save.slot.a",
@@ -426,7 +431,7 @@ export function createDefaultSave(
     },
     fragments: {},
     unlocked: {
-      generals: ["gen_guanyu"],
+      generals: [...INITIAL_UNLOCKED_GENERALS],
       weapons: [],
       armors: [],
     },

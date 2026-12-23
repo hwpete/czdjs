@@ -939,6 +939,7 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
 
 test("B-04 locked/mismatch loadout is not silently replaced; issues show and default fallback repairs", () => {
   const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
     loadout: {
       selected_generals: ["gen_guanyu", "gen_zhangfei"],
       equipment_by_general: {
