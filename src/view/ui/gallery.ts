@@ -107,7 +107,6 @@ function computeGalleryLayout(
     title: "B-00 通用组件",
     actions: [
       { id: "settings", label: "置" },
-      { id: "tutorial", label: "教" },
     ],
   });
   let y = titleBar.totalHeight + 4;
@@ -441,10 +440,8 @@ export function createGalleryApp(
     if (titleHit) {
       if (titleHit.kind === "back") {
         lastAction = "顶栏返回（根页未消费）";
-      } else if (titleHit.id === "settings") {
-        lastAction = "顶栏：设置";
       } else {
-        lastAction = "顶栏：教程";
+        lastAction = "顶栏：设置";
       }
       return true;
     }
@@ -588,7 +585,6 @@ export function createGalleryApp(
         title: "B-00 通用组件",
         actions: [
           { id: "settings", label: "置" },
-          { id: "tutorial", label: "教" },
         ],
       });
       const specs = buildButtonSpecs(layout);

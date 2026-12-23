@@ -715,7 +715,5 @@ export * from "../../core/reveal/index.ts";
 export * from "./match-intro.ts";
 export * from "./battle.ts";
 export * from "../../core/battle/index.ts";
-export * from "./tutorial.ts";
-export * from "../../core/tutorial/index.ts";
 export * from "./result.ts";
 export * from "../../core/result/index.ts";

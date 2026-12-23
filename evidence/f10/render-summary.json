@@ -1,69 +1,8 @@
 {
-  "generatedAt": "2026-12-21T13:53:59.302Z",
+  "generatedAt": "2026-12-23T02:44:41.391Z",
   "passed": true,
-  "total": 11,
+  "total": 5,
   "checks": [
-    {
-      "name": "tutorial replay pause button exists",
-      "pass": true,
-      "details": {
-        "pauseButtonRect": {
-          "x": 526,
-          "y": 56,
-          "width": 88,
-          "height": 64
-        },
-        "pauseHitRect": {
-          "x": 526,
-          "y": 44,
-          "width": 88,
-          "height": 88
-        }
-      }
-    },
-    {
-      "name": "tutorial replay pause hit >= 88",
-      "pass": true,
-      "details": {
-        "x": 526,
-        "y": 44,
-        "width": 88,
-        "height": 88
-      }
-    },
-    {
-      "name": "tutorial pause/skip hit not overlapping",
-      "pass": true,
-      "details": {
-        "pauseRight": 614,
-        "skipLeft": 622
-      }
-    },
-    {
-      "name": "tutorial pause hit target",
-      "pass": true,
-      "details": {
-        "pauseCenter": {
-          "x": 570,
-          "y": 88
-        }
-      }
-    },
-    {
-      "name": "tutorial labels",
-      "pass": true,
-      "details": {
-        "actionLabel": "跳过",
-        "pauseLabel": "暂停"
-      }
-    },
-    {
-      "name": "tutorial forced keeps single pause action",
-      "pass": true,
-      "details": {
-        "actionLabel": "暂停教学"
-      }
-    },
     {
       "name": "prep default camera is panorama fit",
       "pass": true,
@@ -133,7 +72,6 @@
     }
   ],
   "outputs": [
-    "SCR-11-replay-pause.svg",
     "SCR-05-prep-fit.svg",
     "SCR-05-prep-camera-zoomed.svg"
   ]

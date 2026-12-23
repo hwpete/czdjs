@@ -43,8 +43,6 @@ export const HOME_STATE_IDS = Object.freeze({
   systemBack: "SCR01-M07",
   reference: "SCR01-M08",
   railToggle: "SCR01-M09",
-  teachingRequired: "SCR01-M10",
-  teachingPaused: "SCR01-M11",
 } as const);
 
 export type HomeStateId =
@@ -52,8 +50,6 @@ export type HomeStateId =
 
 export const HOME_BRAND_TITLE = "字战三国";
 export const HOME_MODE_LABEL = "选择对战模式";
-export const HOME_TEACHING_PAUSED_LABEL =
-  "首局强制教学 · 完成后解锁人机";
 export const HOME_LADDER_TEXT = "天梯未开放";
 export const HOME_LADDER_CLOSED_REASON =
   "天梯未开放：首版仅提供 AI 本地对局";
@@ -63,8 +59,6 @@ export const HOME_INVALID_LOADOUT_ACTION_LABEL = "去配置阵容";
 export const HOME_PROFILE_LABEL = "个人信息";
 export const HOME_SETTINGS_GLYPH = "置";
 export const HOME_SETTINGS_LABEL = "设置";
-export const HOME_TUTORIAL_GLYPH = "教";
-export const HOME_TUTORIAL_LABEL = "教程";
 export const HOME_CAPSULE_LABEL = "胶囊避让区";
 export const HOME_RAIL_EXPAND_GLYPH = "›";
 export const HOME_RAIL_EXPAND_LABEL = "展开";
@@ -72,7 +66,6 @@ export const HOME_RAIL_COLLAPSE_GLYPH = "‹";
 export const HOME_RAIL_COLLAPSE_LABEL = "收起";
 export const HOME_SIDEBAR_REVISIT_GLYPH = "栏";
 export const HOME_SIDEBAR_REVISIT_LABEL = "侧边栏复访入口（待接入）";
-export const HOME_TEACHING_REQUIRED_TEXT = "首局强制教学 · 正在进入教学…";
 
 export type HomeModeId = "ai" | "player";
 
@@ -100,12 +93,6 @@ export const HOME_MODES: readonly HomeModeDefinition[] = Object.freeze([
     tag: "未开放",
   }),
 ]);
-
-export const HOME_TEACHING_CONTINUE = Object.freeze({
-  glyph: "教",
-  label: "继续教学",
-  tag: "首局教学",
-});
 
 export type HomeRailItemId = "shop" | "monthly" | "activity" | "reference";
 export type HomeComingSoonKind = "shop" | "monthly" | "activity";
@@ -193,8 +180,6 @@ export interface HomeLoadoutSummary {
 }
 
 export interface HomeBaseStateInput {
-  readonly teachingCompleted: boolean;
-  readonly teachingPaused: boolean;
   readonly loadoutValid: boolean;
   readonly hasHistory: boolean;
 }
@@ -202,11 +187,6 @@ export interface HomeBaseStateInput {
 export function resolveHomeBaseStateId(
   input: HomeBaseStateInput,
 ): HomeStateId {
-  if (!input.teachingCompleted) {
-    return input.teachingPaused
-      ? HOME_STATE_IDS.teachingPaused
-      : HOME_STATE_IDS.teachingRequired;
-  }
   if (!input.loadoutValid) {
     return HOME_STATE_IDS.invalidLoadout;
   }

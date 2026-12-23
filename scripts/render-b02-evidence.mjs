@@ -241,7 +241,7 @@ const scenarios = [
     file: "SCR-01-SCR01-M01",
     stateId: HOME_STATE_IDS.default,
     caseId: "UI-AC-110;UI-AC-119;UI-AC-120",
-    expected: "默认对局页：顶栏104（头像/个人信息+设置/教程88×88+胶囊避让）、左列默认收起72×88「› 展开」、品牌与模式组375居中、人机默认/玩家禁用未开放、天梯未开放、底栏110三导航、侧边栏复访占位；5秒内无弹窗。",
+    expected: "默认对局页：顶栏104（头像/个人信息+设置88×88+胶囊避让）、左列默认收起72×88「› 展开」、品牌与模式组375居中、人机默认/玩家禁用未开放、天梯未开放、底栏110三导航、侧边栏复访占位；5秒内无弹窗。",
     draw(svg) {
       drawHome(svg.context, theme, computeHomeLayout(theme, { safeTop, safeBottom, profileGlyph: "主" }));
     },
@@ -349,28 +349,6 @@ const scenarios = [
     },
   },
   {
-    file: "SCR-01-SCR01-M10",
-    stateId: HOME_STATE_IDS.teachingRequired,
-    caseId: "UI-AC-待补",
-    expected: "首局强制教学未完成：正常态不可达；本帧仅为路由守卫，实际直落 SCR-11（B-16 承接）。",
-    draw(svg) {
-      drawHome(svg.context, theme, computeHomeLayout(theme, { safeTop, safeBottom, guard: true, profileGlyph: "主" }));
-    },
-  },
-  {
-    file: "SCR-01-SCR01-M11",
-    stateId: HOME_STATE_IDS.teachingPaused,
-    caseId: "UI-AC-待补",
-    expected: "教学暂停态：主位「继续教学」（首局教学角标），人机/普通对局锁定，玩家仍禁用；左列把手/资料入口/胶囊避让/侧边栏占位保留。",
-    draw(svg) {
-      drawHome(
-        svg.context,
-        theme,
-        computeHomeLayout(theme, { safeTop, safeBottom, teachingPaused: true, profileGlyph: "主" }),
-      );
-    },
-  },
-  {
     file: "SCR-01-ref-empty",
     stateId: "SCR-01-ref",
     caseId: "U34",
@@ -407,9 +385,7 @@ for (const scenario of scenarios) {
     configVersion: "2.0.1",
     screenshot: `evidence/b02/ui/${scenario.file}.png`,
     notes:
-      scenario.file === "SCR-01-SCR01-M10"
-        ? "按状态表 M10 正常态不可达；图中仅为守卫文案，真实强制教学跳转需 B-16 页面联调。"
-        : "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊由 E-09 承接。",
+      "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊由 E-09 承接。",
   };
   await writeFile(
     path.join(OUT_DIR, `${scenario.file}.json`),

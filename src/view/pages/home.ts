@@ -22,11 +22,6 @@ import {
   HOME_SIDEBAR_REVISIT_GLYPH,
   HOME_SIDEBAR_REVISIT_LABEL,
   HOME_STATE_IDS,
-  HOME_TEACHING_CONTINUE,
-  HOME_TEACHING_PAUSED_LABEL,
-  HOME_TEACHING_REQUIRED_TEXT,
-  HOME_TUTORIAL_GLYPH,
-  HOME_TUTORIAL_LABEL,
   buildInvalidLoadoutNotice,
   buildLadderClosedNotice,
   buildPlayerDisabledNotice,
@@ -108,7 +103,7 @@ export const HOME_NOTICE_MIN_HEIGHT = 88;
 export const HOME_NOTICE_ACTION_HEIGHT = 48;
 
 export interface HomeModeButtonLayout {
-  readonly id: "ai" | "player" | "teaching";
+  readonly id: "ai" | "player";
   readonly glyph: string;
   readonly label: string;
   readonly tag: string | null;
@@ -125,7 +120,7 @@ export interface HomeModeButtonLayout {
 }
 
 export interface HomeTopIconLayout {
-  readonly id: "settings" | "tutorial";
+  readonly id: "settings";
   readonly glyph: string;
   readonly label: string;
   readonly hitRect: Rect;
@@ -202,18 +197,12 @@ export interface HomeLayoutOptions {
   readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly railExpanded?: boolean;
-  readonly teachingPaused?: boolean;
-  readonly guard?: boolean;
   readonly profileGlyph?: string;
   readonly notice?: HomeNotice | null;
 }
 
 export interface HomeLayout {
   readonly screenId: typeof HOME_SCREEN_ID;
-  readonly guard: boolean;
-  readonly guardText: string;
-  readonly guardFontSize: number;
-  readonly guardCenterY: number;
   readonly safeTop: number;
   readonly safeBottom: number;
   readonly logicalHeight: number;
@@ -231,7 +220,6 @@ export interface HomeLayout {
   readonly profileLabelSize: number;
   readonly accountHitRect: Rect;
   readonly settings: HomeTopIconLayout;
-  readonly tutorial: HomeTopIconLayout;
   readonly mainRect: Rect;
   readonly brandText: string;
   readonly brandTop: number;
@@ -337,7 +325,7 @@ function computeNoticeLayout(
 }
 
 function buildTopIcon(
-  id: "settings" | "tutorial",
+  id: "settings",
   glyph: string,
   label: string,
   x: number,
@@ -374,8 +362,6 @@ export function computeHomeLayout(
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
   const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const railExpanded = options.railExpanded === true;
-  const teachingPaused = options.teachingPaused === true;
-  const guard = options.guard === true;
 
   const topbarRect = rect(0, safeTop, LOGICAL_WIDTH, HOME_TOPBAR_HEIGHT);
   const topbarCenterY = safeTop + HOME_TOPBAR_HEIGHT / 2;
@@ -425,21 +411,12 @@ export function computeHomeLayout(
         0,
         capsuleRect.x - 20,
       );
-  const tutorialX = iconsRightLimit - 88;
-  const settingsX = tutorialX - 12 - 88;
+  const settingsX = iconsRightLimit - 88;
   const settings = buildTopIcon(
     "settings",
     HOME_SETTINGS_GLYPH,
     HOME_SETTINGS_LABEL,
     settingsX,
-    topbarCenterY,
-    theme,
-  );
-  const tutorial = buildTopIcon(
-    "tutorial",
-    HOME_TUTORIAL_GLYPH,
-    HOME_TUTORIAL_LABEL,
-    tutorialX,
     topbarCenterY,
     theme,
   );
@@ -485,9 +462,7 @@ export function computeHomeLayout(
     1,
   );
   const modeLabelSize = theme.typography.body;
-  const modeLabelText = teachingPaused
-    ? HOME_TEACHING_PAUSED_LABEL
-    : HOME_MODE_LABEL;
+  const modeLabelText = HOME_MODE_LABEL;
 
   const glyphSize = theme.typography.glyphTroop;
   const modeLabelSizeForButton = theme.typography.glyphGeneral;
@@ -500,7 +475,7 @@ export function computeHomeLayout(
   const secondModeX = firstModeX + modeButtonWidth + modeGap;
 
   const buildModeButton = (
-    id: "ai" | "player" | "teaching",
+    id: "ai" | "player",
     glyph: string,
     label: string,
     tag: string | null,
@@ -544,7 +519,7 @@ export function computeHomeLayout(
   const modeBodyTop = brandRuleRect.y + brandRuleRect.height + 1;
   const modeBodyBottom = navY - 20;
   const modeBodyHeight = Math.max(0, modeBodyBottom - modeBodyTop);
-  const ladderVisible = !teachingPaused;
+  const ladderVisible = true;
   const blockHeight =
     modeLabelSize +
     SECTION_GAP +
@@ -554,51 +529,28 @@ export function computeHomeLayout(
     modeBodyTop + Math.max(0, Math.round((modeBodyHeight - blockHeight) / 2));
   const modeLabelTop = blockTop;
   const modeButtonsTop = modeLabelTop + modeLabelSize + SECTION_GAP;
-  const modeButtons: HomeModeButtonLayout[] = teachingPaused
-    ? [
-        buildModeButton(
-          "teaching",
-          HOME_TEACHING_CONTINUE.glyph,
-          HOME_TEACHING_CONTINUE.label,
-          HOME_TEACHING_CONTINUE.tag,
-          true,
-          true,
-          firstModeX,
-          modeButtonsTop,
-        ),
-        buildModeButton(
-          "player",
-          "玩",
-          "玩家",
-          "未开放",
-          false,
-          false,
-          secondModeX,
-          modeButtonsTop,
-        ),
-      ]
-    : [
-        buildModeButton(
-          "ai",
-          "人",
-          "人机",
-          null,
-          true,
-          true,
-          firstModeX,
-          modeButtonsTop,
-        ),
-        buildModeButton(
-          "player",
-          "玩",
-          "玩家",
-          "未开放",
-          false,
-          false,
-          secondModeX,
-          modeButtonsTop,
-        ),
-      ];
+  const modeButtons: HomeModeButtonLayout[] = [
+    buildModeButton(
+      "ai",
+      "人",
+      "人机",
+      null,
+      true,
+      true,
+      firstModeX,
+      modeButtonsTop,
+    ),
+    buildModeButton(
+      "player",
+      "玩",
+      "玩家",
+      "未开放",
+      false,
+      false,
+      secondModeX,
+      modeButtonsTop,
+    ),
+  ];
 
   let ladderRect: Rect | null = null;
   let ladderHitRect: Rect | null = null;
@@ -802,10 +754,6 @@ export function computeHomeLayout(
 
   return Object.freeze({
     screenId: HOME_SCREEN_ID,
-    guard,
-    guardText: HOME_TEACHING_REQUIRED_TEXT,
-    guardFontSize: theme.typography.body,
-    guardCenterY: logicalHeight / 2,
     safeTop,
     safeBottom,
     logicalHeight,
@@ -823,7 +771,6 @@ export function computeHomeLayout(
     profileLabelSize,
     accountHitRect,
     settings,
-    tutorial,
     mainRect,
     brandText: HOME_BRAND_TITLE,
     brandTop,
@@ -1377,25 +1324,8 @@ export function drawHome(
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
-  if (layout.guard) {
-    drawText(
-      context,
-      layout.guardText,
-      LOGICAL_WIDTH / 2,
-      layout.guardCenterY,
-      {
-        size: layout.guardFontSize,
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
-    return;
-  }
-
   // Top bar.
   drawTopIcon(context, theme, layout.settings);
-  drawTopIcon(context, theme, layout.tutorial);
 
   fillCircle(
     context,
@@ -1658,8 +1588,7 @@ export function drawHome(
 export type HomeHitTarget =
   | { readonly kind: "profile" }
   | { readonly kind: "settings" }
-  | { readonly kind: "tutorial" }
-  | { readonly kind: "mode"; readonly id: "ai" | "player" | "teaching" }
+  | { readonly kind: "mode"; readonly id: "ai" | "player" }
   | { readonly kind: "ladder" }
   | { readonly kind: "rail-toggle" }
   | { readonly kind: "rail-item"; readonly id: HomeRailItemId }
@@ -1671,7 +1600,6 @@ export function hitTestHome(
   x: number,
   y: number,
 ): HomeHitTarget | null {
-  if (layout.guard) return null;
   if (layout.notice && inside(layout.notice.rect, x, y)) {
     return Object.freeze({ kind: "notice" as const });
   }
@@ -1680,9 +1608,6 @@ export function hitTestHome(
   }
   if (inside(layout.settings.hitRect, x, y)) {
     return Object.freeze({ kind: "settings" as const });
-  }
-  if (inside(layout.tutorial.hitRect, x, y)) {
-    return Object.freeze({ kind: "tutorial" as const });
   }
   if (layout.rail.expanded) {
     if (layout.rail.collapseHitRect && inside(layout.rail.collapseHitRect, x, y)) {
@@ -1721,16 +1646,6 @@ export interface HomeMatchEvent {
   readonly at: number;
 }
 
-export type HomeTutorialEventKind = "forced" | "continue" | "replay";
-
-export interface HomeTutorialEvent {
-  readonly pageId: typeof HOME_PAGE_ID;
-  readonly screenId: typeof HOME_SCREEN_ID;
-  readonly stateId: HomeStateId;
-  readonly kind: HomeTutorialEventKind;
-  readonly at: number;
-}
-
 export interface HomeExitEvent {
   readonly pageId: typeof HOME_PAGE_ID;
   readonly screenId: typeof HOME_SCREEN_ID;
@@ -1747,7 +1662,6 @@ export type HomeNavTarget =
   | "SCR-03"
   | "SCR-04"
   | "SCR-10"
-  | "SCR-11"
   | "SCR-15"
   | "SCR-16"
   | "SCR-17";
@@ -1764,11 +1678,7 @@ export interface HomePageOptions {
   readonly now?: () => number;
   readonly initialMode?: HomeModeId;
   readonly initialRailExpanded?: boolean;
-  readonly initialTeachingPaused?: boolean;
   readonly onStartMatch?: (event: HomeMatchEvent) => void;
-  readonly onRequireTeaching?: (event: HomeTutorialEvent) => void;
-  readonly onContinueTeaching?: (event: HomeTutorialEvent) => void;
-  readonly onOpenTutorial?: (event: HomeTutorialEvent) => void;
   readonly onExitConfirmed?: (event: HomeExitEvent) => void;
   readonly onNavigate?: (target: HomeNavTarget) => void;
   readonly onNotice?: (notice: HomeNotice) => void;
@@ -1793,12 +1703,6 @@ export interface HomePageState {
   readonly modeRemembered: true;
   readonly railExpanded: boolean;
   readonly railMode: "collapsed" | "expanded";
-  readonly teaching: {
-    readonly completed: boolean;
-    readonly paused: boolean;
-    readonly locked: boolean;
-    readonly progressSteps: number;
-  };
   readonly loadout: HomeLoadoutSummary;
   readonly profile: {
     readonly nickname: string;
@@ -1813,9 +1717,7 @@ export interface HomePageState {
   readonly sidebarRevisitPlaceholder: true;
   readonly notice: HomeNotice | null;
   readonly lastAction: string | null;
-  readonly lastTutorialEvent: HomeTutorialEvent | null;
   readonly matchEvents: readonly HomeMatchEvent[];
-  readonly tutorialEvents: readonly HomeTutorialEvent[];
   readonly exitEvents: readonly HomeExitEvent[];
   readonly openedPages: readonly string[];
   readonly navHistory: readonly HomeNavTarget[];
@@ -1833,7 +1735,6 @@ export interface HomePage extends Page {
   readonly screenId: typeof HOME_SCREEN_ID;
   getState(): HomePageState;
   setRailExpanded(expanded: boolean): void;
-  setTeachingPaused(paused: boolean): void;
   refresh(): void;
   isRailExpanded(): boolean;
 }
@@ -1866,8 +1767,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
   let saveLoaded = false;
   let saveState: SaveState | null = null;
   let save: SaveData = createDefaultSave({ random: () => 0.5 });
-  let teachingCompleted = false;
-  let teachingPaused = options.initialTeachingPaused === true;
   let loadoutSummary: HomeLoadoutSummary = evaluateHomeLoadout(catalog, save);
   let hasHistory = false;
   let nickname = save.player_profile.nickname;
@@ -1880,14 +1779,11 @@ export function createHomePage(options: HomePageOptions): HomePage {
   let referenceOpen = false;
   let matchActive = false;
   let lastAction: string | null = null;
-  let lastTutorialEvent: HomeTutorialEvent | null = null;
   const seenStateIds: HomeStateId[] = [];
   const matchEvents: HomeMatchEvent[] = [];
-  const tutorialEvents: HomeTutorialEvent[] = [];
   const exitEvents: HomeExitEvent[] = [];
   const openedPages: string[] = [];
   const navHistory: HomeNavTarget[] = [];
-  let forcedTutorialTriggeredForEntry = false;
 
   const recordState = (stateId: HomeStateId): void => {
     if (seenStateIds[seenStateIds.length - 1] !== stateId) {
@@ -1913,10 +1809,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
       save = createDefaultSave({ random: () => 0.5 });
       hasHistory = false;
     }
-    teachingCompleted = save.teaching.completed === true;
-    if (teachingCompleted) {
-      teachingPaused = false;
-    }
     loadoutSummary = evaluateHomeLoadout(catalog, save);
     if (
       notice &&
@@ -1931,15 +1823,12 @@ export function createHomePage(options: HomePageOptions): HomePage {
 
   const baseStateId = (): HomeStateId =>
     resolveHomeBaseStateId({
-      teachingCompleted,
-      teachingPaused,
       loadoutValid: loadoutSummary.valid,
       hasHistory,
     });
 
   const computeCurrentStateId = (): HomeStateId => {
     const base = baseStateId();
-    if (base === HOME_STATE_IDS.teachingRequired) return base;
     if (notice) return notice.stateId;
     if (exitConfirmOpen) return HOME_STATE_IDS.systemBack;
     if (referenceOpen) return HOME_STATE_IDS.reference;
@@ -1958,35 +1847,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
   const syncState = (): HomeStateId => {
     const next = computeCurrentStateId();
     recordState(next);
-    if (baseStateId() === HOME_STATE_IDS.teachingRequired) {
-      if (!forcedTutorialTriggeredForEntry) {
-        forcedTutorialTriggeredForEntry = true;
-        emitTutorial("forced", baseStateId());
-      }
-    }
     return next;
-  };
-
-  const emitTutorial = (
-    kind: HomeTutorialEventKind,
-    stateId: HomeStateId,
-  ): void => {
-    const event: HomeTutorialEvent = Object.freeze({
-      pageId: HOME_PAGE_ID,
-      screenId: HOME_SCREEN_ID,
-      stateId,
-      kind,
-      at: now(),
-    });
-    lastTutorialEvent = event;
-    tutorialEvents.push(event);
-    if (kind === "forced") {
-      options.onRequireTeaching?.(event);
-    } else if (kind === "continue") {
-      options.onContinueTeaching?.(event);
-    } else {
-      options.onOpenTutorial?.(event);
-    }
   };
 
   const currentNotice = (): HomeNotice | null => notice;
@@ -1998,8 +1859,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       railExpanded,
-      teachingPaused: !teachingCompleted && teachingPaused,
-      guard: baseStateId() === HOME_STATE_IDS.teachingRequired,
       profileGlyph: nicknameGlyph,
       notice: currentNotice(),
     });
@@ -2202,12 +2061,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
     return true;
   };
 
-  const handleModeHit = (id: "ai" | "player" | "teaching"): void => {
-    if (id === "teaching") {
-      emitTutorial("continue", HOME_STATE_IDS.teachingPaused);
-      lastAction = "continue-teaching";
-      return;
-    }
+  const handleModeHit = (id: "ai" | "player"): void => {
     if (id === "player") {
       recordNotice(buildPlayerDisabledNotice());
       lastAction = "player-disabled";
@@ -2240,14 +2094,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
         noteNav("SCR-10");
         lastAction = "open-settings";
         openSettings();
-        return;
-      case "tutorial":
-        lastAction = "open-tutorial";
-        if (!teachingCompleted && teachingPaused) {
-          emitTutorial("continue", HOME_STATE_IDS.teachingPaused);
-        } else {
-          emitTutorial("replay", baseStateId());
-        }
         return;
       case "mode":
         handleModeHit(hit.id);
@@ -2326,7 +2172,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
       if (input.type !== "tap") return false;
       refreshSave();
       const state = syncState();
-      if (state === HOME_STATE_IDS.teachingRequired) return false;
       const layout = layoutFor();
       const hit = hitTestHome(layout, input.x, input.y);
       if (!hit) {
@@ -2344,17 +2189,13 @@ export function createHomePage(options: HomePageOptions): HomePage {
     },
     handleBack() {
       refreshSave();
-      const state = syncState();
-      if (state === HOME_STATE_IDS.teachingRequired) {
-        return false;
-      }
+      syncState();
       return requestExitConfirm();
     },
     getState() {
       refreshSave();
       const state = syncState();
       const base = baseStateId();
-      const pausedView = !teachingCompleted && teachingPaused;
       return Object.freeze({
         pageId: HOME_PAGE_ID,
         screenId: HOME_SCREEN_ID,
@@ -2365,12 +2206,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
         modeRemembered: true as const,
         railExpanded,
         railMode: railExpanded ? ("expanded" as const) : ("collapsed" as const),
-        teaching: Object.freeze({
-          completed: teachingCompleted,
-          paused: pausedView,
-          locked: !teachingCompleted,
-          progressSteps: save.teaching.completed_steps.length,
-        }),
         loadout: loadoutSummary,
         profile: Object.freeze({
           nickname,
@@ -2385,9 +2220,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
         sidebarRevisitPlaceholder: true as const,
         notice,
         lastAction,
-        lastTutorialEvent,
         matchEvents: Object.freeze([...matchEvents]),
-        tutorialEvents: Object.freeze([...tutorialEvents]),
         exitEvents: Object.freeze([...exitEvents]),
         openedPages: Object.freeze([...openedPages]),
         navHistory: Object.freeze([...navHistory]),
@@ -2404,14 +2237,6 @@ export function createHomePage(options: HomePageOptions): HomePage {
     },
     setRailExpanded(next: boolean) {
       railExpanded = next === true;
-      recordNotice(null);
-      syncState();
-    },
-    setTeachingPaused(next: boolean) {
-      teachingPaused = next === true;
-      if (!teachingPaused) {
-        forcedTutorialTriggeredForEntry = false;
-      }
       recordNotice(null);
       syncState();
     },

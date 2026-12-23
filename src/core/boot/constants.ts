@@ -34,7 +34,6 @@ export const BOOT_ENTER_DELAY_MS = 300;
 export const BOOT_NO_POPUP_WINDOW_MS = 5000;
 export const BOOT_PROGRESS_LOOP_MS = 1600;
 
-export const BOOT_ROUTE_TEACHING = "SCR-11" as const;
 export const BOOT_ROUTE_MAIN = "SCR-01" as const;
 
 export const BOOT_ERROR_CODE_RESOURCE = "E-102" as const;

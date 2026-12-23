@@ -114,7 +114,7 @@ export const CONFIRM_SCENE_DEFINITIONS: Readonly<
     caseId: "TC-SAVE-06;UI-AC-50;UI-AC-105",
     title: "清除存档？",
     message:
-      "将清除局外进度、碎片、战绩、教学进度与首胜标记，并重建默认档案；此操作不可恢复。",
+      "将清除局外进度、碎片、战绩与首胜标记，并重建默认档案；此操作不可恢复。",
     confirmLabel: "清除存档",
     cancelLabel: "取消",
     tone: "danger",

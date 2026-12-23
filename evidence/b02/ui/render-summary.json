@@ -1,6 +1,6 @@
 {
   "outDir": "evidence/b02/ui",
-  "count": 12,
+  "count": 10,
   "scenarios": [
     {
       "file": "SCR-01-SCR01-M01",
@@ -61,20 +61,6 @@
     {
       "file": "SCR-01-SCR01-M09",
       "stateId": "SCR01-M09",
-      "railItems": 4,
-      "referenceTitle": "资料/百科",
-      "referenceEmpty": "暂无资料数据"
-    },
-    {
-      "file": "SCR-01-SCR01-M10",
-      "stateId": "SCR01-M10",
-      "railItems": 4,
-      "referenceTitle": "资料/百科",
-      "referenceEmpty": "暂无资料数据"
-    },
-    {
-      "file": "SCR-01-SCR01-M11",
-      "stateId": "SCR01-M11",
       "railItems": 4,
       "referenceTitle": "资料/百科",
       "referenceEmpty": "暂无资料数据"

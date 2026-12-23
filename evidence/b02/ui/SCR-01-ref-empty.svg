@@ -29,7 +29,7 @@
 <path d="M 75 108 A 3 3 0 0 1 72 111" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
 <path d="M 32 111 A 3 3 0 0 1 29 108" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
 <text x="52" y="88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">‹</text>
-<text x="323" y="88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">资料/百科</text>
+<text x="415" y="88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">资料/百科</text>
 <text x="375" y="594" font-size="64" font-family="serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">典</text>
 <text x="375" y="646" font-size="42" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">暂无资料数据</text>
 <text x="375" y="708" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">未取到兵种 / 地图 / 阵法 / 科技配置，请返回主界面重试</text>

@@ -15,7 +15,6 @@ import {
   REVEAL_PAGE_ID,
   REVEAL_STATE_IDS,
   RESULT_PAGE_ID,
-  TUTORIAL_PAGE_ID,
   TECH_CHOICE_PAGE_ID,
   computeConfirmLayout,
   computeHomeLayout,
@@ -147,8 +146,8 @@ function createRuntime(options = {}) {
   };
 }
 
-async function bootAndFinishTutorial(ctx, options = {}) {
-  const { runtime, scheduler, clock, frames } = ctx;
+async function bootAndStartAiMatch(ctx) {
+  const { runtime, scheduler, frames } = ctx;
   assert.equal(runtime.boot().ok, true);
   assert.equal(runtime.audioService.getState().unlocked, false);
   scheduler.runOnce();
@@ -156,58 +155,29 @@ async function bootAndFinishTutorial(ctx, options = {}) {
   scheduler.runOnce();
   await flush();
   await frames(3600, 100);
-  assert.equal(runtime.getState().app.currentPageId, TUTORIAL_PAGE_ID);
-  const tutorial = runtime.getPages().tutorial;
-  assert.ok(tutorial);
-  const state = () => tutorial.getState();
-  const highlighted = () => state().barracks.filter((card) => card.highlighted);
-  const advanceUntil = (predicate, limit = 600) => {
-    let guard = 0;
-    while (!predicate() && guard < limit) {
-      tutorial.update(100, clock.now);
-      guard += 1;
-    }
-    assert.ok(guard < limit, "tutorial did not reach expected step");
-  };
-  const card = highlighted()[0];
-  assert.ok(card, "step 1 highlights a card");
-  tutorial.clickCard(card.slotIndex);
-  advanceUntil(() => state().step === 2);
-  tutorial.clickCard(highlighted()[0].slotIndex);
-  assert.equal(state().step, 3);
-  assert.equal(highlighted()[0].kind, "general");
-  tutorial.clickCard(highlighted()[0].slotIndex);
-  assert.equal(state().step, 4);
-  for (let count = 0; count < 3; count += 1) {
-    const current = highlighted()[0];
-    assert.ok(current, "step 4 highlights remaining unit");
-    tutorial.clickCard(current.slotIndex);
-  }
-  advanceUntil(() => state().step === 5);
-  tutorial.clickLock();
-  advanceUntil(() => state().step === 6);
-  advanceUntil(() => state().completed);
-  tutorial.returnHome();
-  await flush();
   assert.equal(runtime.getState().app.currentPageId, HOME_PAGE_ID);
-  assert.equal(
-    runtime.saveStore.getState()?.save.teaching.completed,
-    true,
-    "tutorial completion unlocks normal play",
+  assert.equal("tutorial" in runtime.getPages(), false);
+  assert.equal(runtime.getState().app.overlays.length, 0);
+  assert.ok(
+    ctx.logs.some((line) => line.includes("boot route=SCR-01")),
+    "boot routes directly to SCR-01",
   );
-  if (options.startMatch !== false) {
-    const layout = computeHomeLayout(createTheme());
-    const aiButton = layout.modeButtons.find((button) => button.id === "ai");
-    assert.ok(aiButton);
-    ctx.tapCenter(aiButton.visualRect);
-    await flush();
-    assert.equal(runtime.getState().app.currentPageId, MATCH_PAGE_ID);
-    assert.equal(
-      runtime.audioService.getState().unlocked,
-      true,
-      "first user gesture unlocks audio",
-    );
-  }
+  assert.equal(
+    ctx.logs.some((line) => line.includes("SCR-11")),
+    false,
+    "no tutorial route is entered on first boot",
+  );
+  const layout = computeHomeLayout(createTheme());
+  const aiButton = layout.modeButtons.find((button) => button.id === "ai");
+  assert.ok(aiButton);
+  ctx.tapCenter(aiButton.visualRect);
+  await flush();
+  assert.equal(runtime.getState().app.currentPageId, MATCH_PAGE_ID);
+  assert.equal(
+    runtime.audioService.getState().unlocked,
+    true,
+    "first user gesture unlocks audio",
+  );
 }
 
 async function waitForMatchEntry(ctx, options = {}) {
@@ -402,9 +372,9 @@ async function playMatchToResult(ctx, options = {}) {
   return { rounds, techOpened };
 }
 
-test("E2E: first boot empty storage -> tutorial -> home -> AI match -> full round set -> settled reward -> replay/home", async () => {
+test("E2E: first boot empty storage -> home -> AI match -> full round set -> settled reward -> replay/home", async () => {
   const ctx = createRuntime({ matchSeed: 20261220 });
-  await bootAndFinishTutorial(ctx);
+  await bootAndStartAiMatch(ctx);
   await waitForMatchEntry(ctx);
   const home = ctx.runtime.getPages().home;
   assert.ok(home);
@@ -476,7 +446,7 @@ test("E2E: first boot empty storage -> tutorial -> home -> AI match -> full roun
 
 test("E2E: human vs AI waits 1s after player lock before AI locks and reveals", async () => {
   const ctx = createRuntime({ matchSeed: 20261221 });
-  await bootAndFinishTutorial(ctx);
+  await bootAndStartAiMatch(ctx);
   await waitForMatchEntry(ctx);
   playPrepRound(ctx);
   await flush();
@@ -516,7 +486,7 @@ test("E2E: human vs AI waits 1s after player lock before AI locks and reveals", 
 
 test("E2E: next round prep and battle inherit the previous round ending battle camera", async () => {
   const ctx = createRuntime({ matchSeed: 20261220 });
-  await bootAndFinishTutorial(ctx);
+  await bootAndStartAiMatch(ctx);
   await waitForMatchEntry(ctx);
   const prep1 = ctx.runtime.getPages().prep;
   assert.ok(prep1);
@@ -626,7 +596,7 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
 
 test("E2E: mid-match quit aborts without rewards, stats or clearing progression", async () => {
   const ctx = createRuntime({ matchSeed: 20261220 });
-  await bootAndFinishTutorial(ctx);
+  await bootAndStartAiMatch(ctx);
   // Play one round to obtain a result first via a fresh runtime-free path:
   const before = ctx.runtime.saveStore.getState()?.save;
   assert.ok(before);
@@ -653,7 +623,7 @@ test("E2E: mid-match quit aborts without rewards, stats or clearing progression"
   const saveAfter = ctx.runtime.saveStore.getState().save;
   assert.deepEqual(saveAfter.meta, metaBefore);
   assert.equal(JSON.stringify(saveAfter.fragments), fragmentsBefore);
-  assert.equal(saveAfter.teaching.completed, true);
+  assert.deepEqual(saveAfter.teaching, before.teaching);
   // Return home from the abort result page.
   ctx.runtime.getPages().result.clickHome();
   await flush();

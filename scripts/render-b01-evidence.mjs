@@ -266,17 +266,17 @@ const scenarios = [
   },
   {
     file: "SCR-00-SCR00-LD05",
-    title: "SCR-00 启动/加载 · 首启首局路由（加载完成 300ms 后自动进入）",
-    load: async () => ({ ok: true, teachingCompleted: false }),
+    title: "SCR-00 启动/加载 · 加载完成路由（300ms 后自动进入主界面）",
+    load: async () => ({ ok: true }),
     at: 3100,
     meta: {
       caseId: "UI-AC-46;TC-UI-06",
       screenId: "SCR-00",
       stateId: "SCR00-LD05",
       expected:
-        "加载完成 300ms 后自动进入：本地存档教学未完成→直接进入 SCR-11 强制教学（非弹窗）；教学已完成→进入 SCR-01；首 5 秒无公告/月卡/签到/活动/激励视频；不自动播音乐",
+        "加载完成 300ms 后自动进入 SCR-01 主界面（不再按教学进度跳转 SCR-11）；首 5 秒无公告/月卡/签到/活动/激励视频；不自动播音乐",
       actual:
-        "本地注入教学未完成存档：加载在 0ms 完成，3s 满后进入路由态（stateId SCR00-LD05），routeAt=3300ms 才触发进入；单测验证 onRoute 仅触发一次并指向 SCR-11；教学已完成存档指向 SCR-01；前 5s AppShell 无任何 overlay、无音频调用。",
+        "加载在 0ms 完成，3s 满后进入路由态（stateId SCR00-LD05），routeAt=3300ms 才触发进入；单测验证 onRoute 仅触发一次并指向 SCR-01；前 5s AppShell 无任何 overlay、无音频调用。",
     },
   },
   {

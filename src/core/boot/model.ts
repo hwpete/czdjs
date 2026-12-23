@@ -3,7 +3,6 @@ import {
   BOOT_MIN_DISPLAY_MS,
   BOOT_NO_POPUP_WINDOW_MS,
   BOOT_ROUTE_MAIN,
-  BOOT_ROUTE_TEACHING,
   BOOT_STATE_FAILURE,
   BOOT_STATE_LOADING,
   BOOT_STATE_ROUTING,
@@ -19,9 +18,7 @@ export type BootPhase =
   | "routing"
   | "entered";
 
-export type BootRoute =
-  | typeof BOOT_ROUTE_TEACHING
-  | typeof BOOT_ROUTE_MAIN;
+export type BootRoute = typeof BOOT_ROUTE_MAIN;
 
 export interface BootModelOptions {
   readonly minDisplayMs?: number;
@@ -113,9 +110,7 @@ export function createBootModel(options: BootModelOptions = {}): BootModel {
       const boundary = readyBoundary();
       if (now >= boundary) {
         phase = "routing";
-        route = pendingReady.teachingCompleted
-          ? BOOT_ROUTE_MAIN
-          : BOOT_ROUTE_TEACHING;
+        route = BOOT_ROUTE_MAIN;
         routeAt = boundary + enterDelayMs;
       }
     }
@@ -144,10 +139,7 @@ export function createBootModel(options: BootModelOptions = {}): BootModel {
       }
       loadResolvedAt = now;
       if (result.ok) {
-        pendingReady = Object.freeze({
-          ok: true as const,
-          teachingCompleted: result.teachingCompleted,
-        });
+        pendingReady = Object.freeze({ ok: true as const });
       } else {
         phase =
           result.kind === "version_incompatible"

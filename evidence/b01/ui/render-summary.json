@@ -12,10 +12,10 @@
     },
     {
       "file": "SCR-00-SCR00-LD05",
-      "title": "SCR-00 启动/加载 · 首启首局路由（加载完成 300ms 后自动进入）",
+      "title": "SCR-00 启动/加载 · 加载完成路由（300ms 后自动进入主界面）",
       "stateId": "SCR00-LD05",
       "phase": "routing",
-      "route": "SCR-11",
+      "route": "SCR-01",
       "bytes": 12313
     },
     {

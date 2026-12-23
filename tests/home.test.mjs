@@ -13,8 +13,6 @@ import {
   HOME_RAIL_ITEMS,
   HOME_SIDEBAR_REVISIT_LABEL,
   HOME_STATE_IDS,
-  HOME_TEACHING_PAUSED_LABEL,
-  HOME_TEACHING_REQUIRED_TEXT,
   REFERENCE_EMPTY_DESCRIPTION,
   REFERENCE_EMPTY_HEADING,
   REFERENCE_NO_TERRAIN_TAG,
@@ -252,12 +250,11 @@ test("home layout follows SCR-01 dimensions, safe areas, accessibility and touch
         assert.equal(layout.capsuleRect.height, 52);
         assert.ok(layout.capsuleRect.y >= insets.safeTop);
         assert.ok(layout.capsuleRect.y + layout.capsuleRect.height <= layout.topbarRect.y + layout.topbarRect.height);
-        // Icons are horizontal 88x88 and left of the capsule reserve.
+        // Settings icon is 88x88 and left of the capsule reserve.
         assert.equal(layout.settings.hitRect.width, 88);
         assert.equal(layout.settings.hitRect.height, 88);
-        assert.equal(layout.tutorial.hitRect.width, 88);
-        assert.equal(layout.tutorial.hitRect.height, 88);
-        assert.ok(layout.tutorial.hitRect.x + layout.tutorial.hitRect.width <= layout.capsuleRect.x - 20);
+        assert.ok(layout.settings.hitRect.x + layout.settings.hitRect.width <= layout.capsuleRect.x - 20);
+        assert.equal("tutorial" in layout, false);
         assert.equal(layout.accountHitRect.height, 88);
         assert.ok(layout.accountHitRect.width >= 88);
         // Brand and mode group stay centered on 375.
@@ -348,7 +345,7 @@ test("home layout follows SCR-01 dimensions, safe areas, accessibility and touch
   }
 });
 
-test("home top icons align their visible boxes to the capsule-aware right boundary", () => {
+test("home top icon aligns its visible box to the capsule-aware right boundary", () => {
   const theme = createTheme({});
   const measured = computeHomeLayout(theme, {
     safeTop: 0,
@@ -364,10 +361,9 @@ test("home top icons align their visible boxes to the capsule-aware right bounda
   });
   assert.equal(measured.capsulePlaceholderVisible, false);
   // Capsule sits above the top bar: normal right margin, visible icon flush with it.
-  assert.equal(measured.tutorial.hitRect.x + measured.tutorial.hitRect.width, 734);
-  assert.equal(measured.tutorial.iconRect.x + measured.tutorial.iconRect.width, 734);
-  assert.equal(measured.tutorial.labelCenterX, 712);
-  assert.equal(measured.settings.iconRect.x + measured.settings.iconRect.width, 734 - 88 - 12);
+  assert.equal(measured.settings.hitRect.x + measured.settings.hitRect.width, 734);
+  assert.equal(measured.settings.iconRect.x + measured.settings.iconRect.width, 734);
+  assert.equal(measured.settings.labelCenterX, 712);
   // Overlapping iPhone capsule: visible icon and label stay left of capsule.x - 8.
   const overlapped = computeHomeLayout(theme, {
     safeTop: 0,
@@ -382,10 +378,9 @@ test("home top icons align their visible boxes to the capsule-aware right bounda
     },
   });
   assert.equal(overlapped.capsulePlaceholderVisible, false);
-  assert.equal(overlapped.tutorial.hitRect.x + overlapped.tutorial.hitRect.width, 272);
-  assert.equal(overlapped.tutorial.iconRect.x + overlapped.tutorial.iconRect.width, 272);
-  assert.equal(overlapped.tutorial.labelCenterX, 250);
-  assert.equal(overlapped.tutorial.iconRect.x + overlapped.tutorial.iconRect.width <= 272, true);
+  assert.equal(overlapped.settings.hitRect.x + overlapped.settings.hitRect.width, 272);
+  assert.equal(overlapped.settings.iconRect.x + overlapped.settings.iconRect.width, 272);
+  assert.equal(overlapped.settings.labelCenterX, 250);
 });
 
 test("home renders approved SCR-01 content without fake commerce or ladder scores", () => {
@@ -405,7 +400,6 @@ test("home renders approved SCR-01 content without fake commerce or ladder score
     "未开放",
     HOME_LADDER_TEXT,
     "设置",
-    "教程",
     "个人信息",
     HOME_CAPSULE_LABEL,
     "展开",
@@ -435,6 +429,8 @@ test("home renders approved SCR-01 content without fake commerce or ladder score
   assert.equal(texts.includes("商城"), false);
   assert.equal(texts.includes("月卡"), false);
   assert.equal(texts.includes("活动"), false);
+  assert.equal(texts.includes("教程"), false);
+  assert.equal(texts.includes("继续教学"), false);
   assert.equal(page.getState().stateId, HOME_STATE_IDS.default);
   assert.equal(page.getState().ladder.score, null);
   assert.equal(page.getState().ladder.rank, null);
@@ -650,100 +646,32 @@ test("M03 invalid loadout routes to loadout with silent log and no reason popup"
   assert.equal(page.getState().openedPages.length, 0);
 });
 
-test("M10 teaching incomplete is unreachable normal state and routes to forced teaching", () => {
+test("legacy save with teaching incomplete enters SCR-01 directly and can start an AI match", () => {
   const { store } = createStore();
-  const tutorialEvents = [];
-  const page = createHomePage({
-    tables,
-    saveStore: store,
-    now: () => 600,
-    onRequireTeaching: (event) => tutorialEvents.push(event),
-    onContinueTeaching: (event) => tutorialEvents.push(event),
-    onOpenTutorial: (event) => tutorialEvents.push(event),
-  });
-  assert.equal(page.getState().stateId, HOME_STATE_IDS.teachingRequired);
-  assert.equal(page.getState().teaching.completed, false);
-  assert.equal(page.getState().teaching.locked, true);
-  assert.equal(tutorialEvents.length, 1);
-  assert.equal(tutorialEvents[0].kind, "forced");
-  assert.equal(tutorialEvents[0].stateId, HOME_STATE_IDS.teachingRequired);
-  const { texts } = renderPage(page);
-  assert.ok(texts.includes(HOME_TEACHING_REQUIRED_TEXT));
-  assert.equal(texts.includes("人机"), false);
-  const layout = computeHomeLayout(createTheme(), { guard: true });
-  assert.equal(hitTestHome(layout, 200, 400), null);
-  assert.equal(page.handleBack?.(), false);
-  assert.equal(page.getState().matchEvents.length, 0);
-});
-
-test("M11 paused teaching shows continue-teaching, locks human match and unlocks after completion", () => {
-  const { store } = createStore();
-  const events = [];
   const nav = [];
   const page = createHomePage({
     tables,
     saveStore: store,
-    now: () => 700,
-    initialTeachingPaused: true,
-    onContinueTeaching: (event) => events.push(event),
-    onRequireTeaching: (event) => events.push(event),
-    onStartMatch: () => assert.fail("must not start match during paused teaching"),
+    now: () => 600,
     onNavigate: (target) => nav.push(target),
   });
-  let state = page.getState();
-  assert.equal(state.stateId, HOME_STATE_IDS.teachingPaused);
-  assert.equal(state.teaching.paused, true);
+  const state = page.getState();
+  assert.equal(state.stateId, HOME_STATE_IDS.default);
+  assert.equal("teaching" in state, false);
+  assert.equal("tutorialEvents" in state, false);
   const texts = renderPage(page).texts;
-  assert.ok(texts.includes(HOME_TEACHING_PAUSED_LABEL));
-  assert.ok(texts.includes("继续教学"));
-  assert.ok(texts.includes("首局教学"));
-  assert.ok(texts.includes("玩家"));
-  assert.ok(texts.includes("未开放"));
-  assert.equal(texts.includes("选择对战模式"), false);
-  const layout = computeHomeLayout(createTheme(), { teachingPaused: true });
-  assert.equal(layout.modeButtons[0].id, "teaching");
-  assert.equal(layout.modeButtons[0].label, "继续教学");
+  assert.ok(texts.includes("人机"));
+  assert.equal(texts.includes("教程"), false);
+  assert.equal(texts.includes("继续教学"), false);
+  const layout = computeHomeLayout(createTheme());
+  assert.equal(layout.modeButtons[0].id, "ai");
   assert.equal(layout.modeButtons[1].id, "player");
-  assert.equal(layout.ladderVisible, false);
-  // Continue teaching via main CTA.
   page.onInput?.(tapInput(...Object.values(centerOf(layout.modeButtons[0].visualRect))));
-  assert.equal(events.length, 1);
-  assert.equal(events[0].kind, "continue");
-  assert.equal(page.getState().stateId, HOME_STATE_IDS.teachingPaused);
-  // Player remains disabled and logs silently; no notice layer consumes the rail tap.
-  page.onInput?.(tapInput(...Object.values(centerOf(layout.modeButtons[1].visualRect))));
-  assert.equal(page.getState().stateId, HOME_STATE_IDS.playerDisabled);
-  assert.equal(
-    computeHomeLayout(createTheme(), {
-      teachingPaused: true,
-      notice: page.getState().notice,
-    }).notice,
-    null,
-  );
-  const baseLayout = computeHomeLayout(createTheme(), { teachingPaused: true });
-  page.onInput?.(tapInput(...Object.values(centerOf(baseLayout.rail.handleHitRect))));
-  state = page.getState();
-  assert.equal(state.railExpanded, true);
-  assert.equal(state.stateId, HOME_STATE_IDS.teachingPaused);
-  const expanded = computeHomeLayout(createTheme(), {
-    teachingPaused: true,
-    railExpanded: true,
-  });
-  page.onInput?.(tapInput(...Object.values(centerOf(expanded.rail.items[3].visualRect))));
-  assert.equal(nav[nav.length - 1], "SCR-01-ref");
-  // Completing teaching unlocks the normal screen and human mode.
-  const done = store.update((draft) => {
-    draft.teaching.completed = true;
-    draft.teaching.completed_steps = [1, 2, 3, 4, 5, 6];
-  });
-  assert.equal(done.ok, true);
-  page.refresh();
-  state = page.getState();
-  assert.notEqual(state.stateId, HOME_STATE_IDS.teachingPaused);
-  assert.equal(state.teaching.completed, true);
-  assert.equal(state.teaching.paused, false);
-  const normal = computeHomeLayout(createTheme());
-  assert.equal(normal.modeButtons[0].id, "ai");
+  const after = page.getState();
+  assert.equal(after.stateId, HOME_STATE_IDS.selectAi);
+  assert.equal(after.matchEvents.length, 1);
+  assert.equal(after.matchEvents[0].mode, "ai");
+  assert.equal(nav[nav.length - 1], "SCR-04");
 });
 
 test("home integrates profile, settings, loadout, dex, coming-soon and reference pages", async () => {
@@ -1104,34 +1032,29 @@ test("home/reference stay within platform and module boundaries; production entr
   const main = await readFile(path.join(ROOT, "src/main.ts"), "utf8");
   const runtime = await readFile(path.join(ROOT, "src", "game", "runtime.ts"), "utf8");
   assert.ok(runtime.includes("createHomePage"));
-  assert.ok(runtime.includes('event.route === "SCR-01"'));
+  assert.ok(runtime.includes("createTutorialPage") === false);
+  assert.ok(runtime.includes("SCR-11") === false);
+  assert.ok(runtime.includes("showHome()"));
   assert.ok(runtime.includes("app.replacePage(home)"));
   assert.ok(main.includes("loadValidatedTables"));
   assert.ok(main.includes("createGameRuntime"));
+  assert.equal(main.includes("__tutorialPage__"), false);
 });
 
-test("base state resolution follows teaching/loadout/history priority", () => {
+test("base state resolution follows loadout/history priority without teaching gate", () => {
   assert.equal(
-    resolveHomeBaseStateId({ teachingCompleted: false, teachingPaused: false, loadoutValid: true, hasHistory: true }),
-    HOME_STATE_IDS.teachingRequired,
-  );
-  assert.equal(
-    resolveHomeBaseStateId({ teachingCompleted: false, teachingPaused: true, loadoutValid: false, hasHistory: true }),
-    HOME_STATE_IDS.teachingPaused,
-  );
-  assert.equal(
-    resolveHomeBaseStateId({ teachingCompleted: true, teachingPaused: false, loadoutValid: false, hasHistory: true }),
+    resolveHomeBaseStateId({ loadoutValid: false, hasHistory: true }),
     HOME_STATE_IDS.invalidLoadout,
   );
   assert.equal(
-    resolveHomeBaseStateId({ teachingCompleted: true, teachingPaused: false, loadoutValid: true, hasHistory: true }),
+    resolveHomeBaseStateId({ loadoutValid: true, hasHistory: true }),
     HOME_STATE_IDS.returning,
   );
   assert.equal(
-    resolveHomeBaseStateId({ teachingCompleted: true, teachingPaused: false, loadoutValid: true, hasHistory: false }),
+    resolveHomeBaseStateId({ loadoutValid: true, hasHistory: false }),
     HOME_STATE_IDS.default,
   );
-  // Default save teaching/loadout shape sanity.
+  // Legacy save shape keeps the teaching field for compatibility; home ignores it.
   const save = createDefaultSave({ nickname: "主公1234", playerId: "local_test" });
   assert.equal(save.teaching.completed, false);
   assert.equal(save.player_profile.nickname, "主公1234");

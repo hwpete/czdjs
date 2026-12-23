@@ -13,7 +13,6 @@ import {
 export type BootLoadResult =
   | {
       readonly ok: true;
-      readonly teachingCompleted: boolean;
     }
   | {
       readonly ok: false;
@@ -33,11 +32,6 @@ export interface BootResourceSummaryLike {
 
 export interface BootSaveStateLike {
   readonly status: string;
-  readonly save?: {
-    readonly teaching?: {
-      readonly completed?: boolean;
-    };
-  };
 }
 
 export interface BootSaveLoadResultLike {
@@ -161,11 +155,8 @@ export async function runBootLoad(
         "save status: corrupt",
       );
     }
-    return Object.freeze({
-      ok: true as const,
-      teachingCompleted: state.save?.teaching?.completed === true,
-    });
+    return Object.freeze({ ok: true as const });
   }
 
-  return Object.freeze({ ok: true as const, teachingCompleted: false });
+  return Object.freeze({ ok: true as const });
 }

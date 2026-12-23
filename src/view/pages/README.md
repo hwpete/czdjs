@@ -350,8 +350,8 @@ node scripts/render-b09-evidence.mjs   # 生成 evidence/b09/ui/*.svg、*.json �
 | 文件 | 职责 |
 |---|---|
 | `src/core/boot/constants.ts` | 状态/文案/时长常量：最短 3s、进入延迟 300ms、5s 无弹窗窗口、三号信息标识标签与「待发行提供」、健康忠告全文、加载/失败/版本不兼容文案、辅助错误码 |
-| `src/core/boot/loader.ts` | `runBootLoad({ resources, save })`：汇总资源加载与存档加载结果，映射失败/版本不兼容/教学完成状态 |
-| `src/core/boot/model.ts` | `createBootModel`：启动状态机（loading → failure/version_incompatible 或 routing → entered）、教学路由、不自动播音乐、弹窗时间窗 |
+| `src/core/boot/loader.ts` | `runBootLoad({ resources, save })`：汇总资源加载与存档加载结果，映射失败/版本不兼容状态 |
+| `src/core/boot/model.ts` | `createBootModel`：启动状态机（loading → failure/version_incompatible 或 routing → entered）、固定路由 SCR-01、不自动播音乐、弹窗时间窗 |
 | `src/view/pages/boot.ts` | 布局/绘制/命中、适龄占位解析（复用 `core/compliance`）、`createBootPage` / `openBootPage` |
 
 ## 口径
@@ -360,7 +360,7 @@ node scripts/render-b09-evidence.mjs   # 生成 evidence/b09/ui/*.svg、*.json �
 - **时间**：加载提前完成也等满 3s；满 3s 且加载完成后再等 300ms 自动进入；`routing` 态即 `SCR00-LD05`；加载失败/版本不兼容立即切换。
 - **LD02**：主信息=可行动原因，错误码为辅助小字（`E-102` 资源；`S-102`/`S-103` 存档读取/损坏，本地辅助码待确认）；「重试 / 返回」；通用失败不出现「升级」。
 - **LD03**：独立分支「版本不兼容」，提示升级或迁移失败并明示「不会覆盖旧存档」；未来版本存档读取零写入。
-- **LD05 / 首启路由**：`teaching.completed=false` → `SCR-11`，`true` → `SCR-01`；仅经 `onRoute` 回调输出目标，不自行弹窗；首 5 秒 `allowPopups=false` 且 `autoPlayMusic=false`；加载/路由期间返回键被吞掉。
+- **LD05 / 首启路由（F-14）**：加载完成（最短 3s + 300ms）后固定进入 `SCR-01` 主界面，不再按教学进度跳转 `SCR-11`；仅经 `onRoute` 回调输出目标，不自行弹窗；首 5 秒 `allowPopups=false` 且 `autoPlayMusic=false`；加载/路由期间返回键被吞掉。
 - **边界**：页面不导入抖音宿主、不播放音频；资源/存档由 `src/main.ts` 注入（`createDouyinResourceHost` + `RUNTIME_RESOURCE_MANIFEST`、`createSaveStore`）；`src/main.ts` 已启动本页，`onRoute` 暂只输出路由目标与 `__gameAutomation__` 状态，真实跳转待 B-16/B-02 页面落地后接入。
 
 ## 使用示例
@@ -376,7 +376,7 @@ const page = createBootPage({
       save: saveStore,
     }),
   onRoute(event) {
-    // event.route === "SCR-11"（教学未完成）| "SCR-01"（已完成）
+    // event.route === "SCR-01"（固定）
   },
   onBack(event) {
     // 失败/版本不兼容态的「返回」或系统返回
@@ -557,7 +557,7 @@ node scripts/render-b05-evidence.mjs   # 生成 evidence/b05/ui/*.svg、*.json �
 
 ## 口径与边界
 
-- 11 条状态：M01 默认、M02 回流、M03 无合法阵容、M04 天梯未开放、M05 选人机、M06 玩家禁用、M07 系统返回、M08 资料/百科、M09 左列展开/收起、M10 首局强制教学未完成（仅路由守卫，正常态不可达）、M11 教学暂停态（继续教学/首局教学，人机与普通对局锁定）。
+- 9 条状态：M01 默认、M02 回流、M03 无合法阵容、M04 天梯未开放、M05 选人机、M06 玩家禁用、M07 系统返回、M08 资料/百科、M09 左列展开/收起。F-14（方案 A）已移除强制教学状态 M10/M11、顶栏「教程」入口与 SCR-11/SCR-01c 路由；旧档 `teaching` 字段保留兼容但不参与路由/解锁。
 - 首版仅 AI 本地对局；玩家按钮保持 260×138 同尺寸，仅虚线降饱和+「未开放」，点击只给原因条；天梯只显示「天梯未开放」，不出现 0 分/假段位；商城/月卡/活动复用 B-07「即将开放」空态，不摆假商品/价格/入口；侧边栏复访仅占位（U50），无奖励/任务/红点、不接入平台。
 - 左列默认收起为 72×88「› 展开」把手（热区 88）；展开为 100 宽悬浮「‹ 收起」+ 商城/月卡/活动 + 独立分组资料/百科；品牌与模式组按 375 居中，不与左列重叠。
 - 无合法阵容：人机入口给「去配置阵容」原因条并跳 SCR-02，不直接开局；存档修复回流后恢复可开局；模式只在本会话记忆，不写存档。
@@ -576,9 +576,6 @@ const home = createHomePage({
   tables,                    // loadValidatedTables() 校验后的 16 张表
   saveStore,
   onStartMatch(event) {},    // B-08 匹配页接入点
-  onRequireTeaching(event) {}, // B-16 强制教学接入点
-  onContinueTeaching(event) {}, // B-16 暂停续教接入点
-  onOpenTutorial(event) {},  // B-16 重看教学接入点
   onExitConfirmed(event) {}, // 确认退出后由宿主 exitMiniProgram
 });
 app.replacePage(home);
@@ -747,70 +744,9 @@ npm.cmd run package:check
 ```
 
 本地渲染证据与未验证项见 `evidence/b14/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控/帧率、100/120 真实模拟压测、与 B-08/B-10/B-11/B-13/B-15 主流程联调未验证，由 E-09/T-01 承接。
-## B-16 教学页（SCR-11a/b）
+## B-16 教学页（SCR-11a/b，已由 F-14 方案 A 移除）
 
-对应 `ui_design/字战三国_UI状态表_v0.1.csv` `SCR11-TU01`–`SCR11-TU05`、`ui_design/字战三国_UI设计规格_v0.1.md` §5.12/§0.10/§0.15（U40/U49）/§12.6/§12.7（UI-AC-41/88/122/127）、`sys_design/字战三国_游戏系统设计_v2.0.md` §3.9/§8.5、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md` §3.9 与验收用例 `TC-TUT-01~03`（D-04 v2.0.1 口径）。
-
-### 模块
-
-| 文件 | 职责 |
-|---|---|
-| `src/core/tutorial/index.ts` | 6 步固定脚本定义（`TUTORIAL_STEPS`）、`createTutorial` 控制器：脚本免费发字/自动合成关羽、C-04 动作事务、C-05 `CombatEngine` 驱动入场/推进/排位中/成阵/攻墙、第 5 步成阵后生成 2 刀盾敌军波次、当前步骤快照与用错字重试、强制/重看模式、暂停/跳过、续教前缀重建；`snapshot` 暴露卡片/屯田/单位 token/墙血/阵型/完成统计（奖励恒 0） |
-| `src/view/pages/tutorial.ts` | `computeTutorialLayout`/`drawTutorial`/`hitTestTutorial`/`createTutorialPage`/`openTutorialPage`：SCR-11a/b 布局、20×30 六边格战场与墙带、banner、兵营卡高亮、屯田进度、步骤 5 锁定高亮与排位中徽标、完成弹层「教学完成」、重看跳过确认「建议完成教学」、暂停/跳过入口与 88px 热区 |
-| `src/main.ts` | 接入 SCR-00 首启 `SCR-11` 强制教学路由、主界面教程/继续教学、教学步骤写入 C-10 本地存档、暂停回主界面暂停态、完成/跳过/退出路由；保留阶段 8 其他页面接入 |
-| `tests/tutorial.test.mjs` | 12 项：6 步脚本与完成门禁、敌军波次时序、用错字重试、步骤 4 部分重置、C-10 存档写入与重试/跳过不写进度、强制/重看/暂停/续教、布局与命中、渲染文案与暂停/跳过/返回、AppShell 替换、静态边界 |
-| `scripts/render-b16-evidence.mjs` | 8 帧本地渲染证据：步骤 1–6、教学完成、重看跳过确认（`evidence/b16/ui/*.svg`/`.json`/`render-summary.json`） |
-
-### 口径与边界
-
-- **6 步顺序（U40/D-04）**：1 征兵推进（刀单击出战，推进 ≥2 hex）→2 招农产粮（农单击招农，田位开垦中）→3 拼名召将（关+羽自动合成后单击已集成关羽）→4 配齐编制（刀×2+弓单击出战并带到关羽 3 hex 内）→5 成阵（锁定本回合后观察排位中→青龙偃月阵生效）→6 攻墙（出现攻城伤害/破墙结算）。每步完成才推进，进度按步写入存档。
-- **敌军波次**：第 1–4 步与第 5 步锁定前均无敌军；第 5 步成阵 `formed` 后才生成 2 名刀盾（`unit_daodun`）并推进，用于第 6 步攻墙。
-- **操作与失败**：单击兵种字/已集成武将=出战（0 金占粮）、农民单击=招农（0 金）；教学脚本发字免费、初始金币 24（与普通局新首轮值一致，D-05）；点击空槽/征兵/长按换字/非当前步骤锁定等按「用错字」只恢复当前步骤快照并提示「用错字：已重试当前步骤，不影响普通进度」，不写普通进度、不发碎片、不改已完成步骤。
-- **不限时/不计奖**：教学无倒计时；不消耗局外资源、不刷科技、不发普通碎片、不消耗首胜、不计普通战绩；完成提示「教学完成」并引导返回主界面解锁「人机」普通 AI 对局。
-- **首启强制/重看**：未完成账号加载后直达 `SCR-11` 强制教学（顶栏「教学 N/6 · 强制」+「暂停教学」，无跳过）；暂停回主界面暂停态保留已完成步骤并续教；完成后从 tutorial 入口重看（顶栏「教学 N/6 · 重看」+「跳过」），重看点击跳过弹「建议完成教学」确认（继续教学/跳过），跳过不写进度不发奖。
-- **边界**：不接联网/服务端/微信/支付/广告/云存档；普通局不使用教学发字脚本或隐藏补字；不修改 C-04/C-05/C-06/C-07/C-09 既有规则与配置。
-- **未验证**：抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、真机教学时序（20s 级模拟）与 B-08/B-10/B-11/B-12/B-13/B-14/B-15/B-15 端到端联调，由 E-09/T-01 承接。
-
-### 使用示例
-
-```ts
-import { openTutorialPage } from "../view/pages/index.ts";
-
-// main.ts：SCR-00 route === "SCR-11" 或主界面教程/继续教学
-const page = openTutorialPage(app, {
-  tables,
-  mode: "forced", // 重看传 "replay"
-  initialCompletedSteps: metaService?.getTeachingProgress()?.completedSteps ?? [],
-  onStepComplete(step) {
-    metaService?.completeTeachingStep(step);
-  },
-  onCompleted(event) {
-    // 弹层已显示「教学完成」；等待 onReturnHome
-  },
-  onPaused(event) {
-    // 回主界面暂停态（继续教学保留原步骤）
-  },
-  onSkipConfirmed(event) {
-    // 重看跳过：回主界面
-  },
-  onReturnHome(event) {
-    // 回主界面并解锁「人机」
-  },
-});
-```
-
-### 验证
-
-```powershell
-npm.cmd run typecheck
-node --test tests/tutorial.test.mjs
-npm.cmd test
-node scripts/render-b16-evidence.mjs
-npm.cmd run build:douyin
-npm.cmd run package:check
-```
-
-本地渲染证据与未验证项见 `evidence/b16/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控与端到端联调由 E-09/T-01 承接。
+> **F-14（2026-12-23，HuangWei 确认方案 A，JYKJ-115）**：首启强制教学已移除。`src/core/tutorial/`、`src/view/pages/tutorial.ts`、SCR-11/SCR-01c 路由与入口、`tests/tutorial.test.mjs`、`scripts/render-b16-evidence.mjs`、`evidence/b16/` 已删除；启动加载完成直接进入 SCR-01。轻量引导保留备战页「规则」弹窗与页内常驻非阻塞提示行（`src/view/pages/prep-rules.ts` / `prep.ts`）；存档 `teaching` 字段与 `core/meta` 教学 API 保留仅作旧档兼容。当前验收改见 TC-TUT-01~03、UI-AC-41/127 与 `evidence/f14/verification.md`。
 
 ## B-15 结算页（SCR-09）
 

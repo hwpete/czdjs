@@ -674,7 +674,6 @@ export type BootBackSource = "button" | "system";
 export interface BootRouteEvent {
   readonly screenId: typeof BOOT_SCREEN_ID;
   readonly route: BootRoute;
-  readonly teachingCompleted: boolean;
   readonly stateId: BootStateId;
   readonly at: number;
 }
@@ -705,7 +704,6 @@ export interface BootPageState {
   readonly stateId: BootStateId;
   readonly phase: BootPhase;
   readonly route: BootRoute | null;
-  readonly teachingCompleted: boolean | null;
   readonly failure: Extract<BootLoadResult, { ok: false }> | null;
   readonly attempt: number;
   readonly loadingStartedAt: number;
@@ -765,7 +763,6 @@ export function createBootPage(options: BootPageOptions): BootPage {
   let lastBackSource: BootBackSource | null = null;
   let navigated = false;
   let usedNow = 0;
-  let teachingCompleted: boolean | null = null;
   const seenStateIds: BootStateId[] = [];
 
   const recordState = (snap: BootSnapshot): void => {
@@ -793,9 +790,6 @@ export function createBootPage(options: BootPageOptions): BootPage {
           if (tokenAttempt !== activeAttempt) {
             return;
           }
-          if (result.ok) {
-            teachingCompleted = result.teachingCompleted;
-          }
           const at = now();
           usedNow = Math.max(usedNow, at);
           recordState(model.resolve(result, at));
@@ -819,7 +813,6 @@ export function createBootPage(options: BootPageOptions): BootPage {
     const at = now();
     usedNow = Math.max(usedNow, at);
     navigated = false;
-    teachingCompleted = null;
     recordState(model.reset(at));
     kickLoad();
   };
@@ -829,7 +822,6 @@ export function createBootPage(options: BootPageOptions): BootPage {
     usedNow = Math.max(usedNow, at);
     retryCalls += 1;
     navigated = false;
-    teachingCompleted = null;
     const snap = model.reset(at);
     recordState(snap);
     options.onRetry?.(snap.attempt);
@@ -875,7 +867,6 @@ export function createBootPage(options: BootPageOptions): BootPage {
         options.onRoute?.({
           screenId: BOOT_SCREEN_ID,
           route: snap.route,
-          teachingCompleted: teachingCompleted === true,
           stateId: snap.stateId,
           at,
         });
@@ -924,7 +915,6 @@ export function createBootPage(options: BootPageOptions): BootPage {
         stateId: snap.stateId,
         phase: snap.phase,
         route: snap.route,
-        teachingCompleted,
         failure: snap.failure,
         attempt: snap.attempt,
         loadingStartedAt: snap.loadingStartedAt,

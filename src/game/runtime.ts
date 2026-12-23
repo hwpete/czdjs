@@ -42,7 +42,6 @@ import {
   SETTINGS_PAGE_ID_VALUE,
   TECH_CHOICE_PAGE_ID,
   TECH_READONLY_PAGE_ID,
-  TUTORIAL_PAGE_ID,
   createBattlePage,
   createBootPage,
   createHomePage,
@@ -54,7 +53,6 @@ import {
   createResultPage,
   createTechChoicePage,
   createTechReadonlyPage,
-  createTutorialPage,
   openDexPage,
   openExitConfirm,
   openLoadoutPage,
@@ -85,7 +83,6 @@ import type {
   ResultOpenDexEvent,
   TechChoicePage,
   TechReadonlyPage,
-  TutorialPage,
 } from "../view/pages/index.ts";
 import { createPlatformTextInput } from "../platform/keyboard.ts";
 import { createMatchTechSession } from "./adapters.ts";
@@ -122,7 +119,6 @@ export interface GameRuntimePages {
   readonly boot: BootPage;
   readonly home: HomePage | null;
   readonly match: MatchPage | null;
-  readonly tutorial: TutorialPage | null;
   readonly prep: PrepActionsPage | null;
   readonly tech: TechChoicePage | null;
   readonly techReadonly: TechReadonlyPage | null;
@@ -136,7 +132,6 @@ export interface GameRuntimeState {
   readonly boot: ReturnType<BootPage["getState"]>;
   readonly home: ReturnType<HomePage["getState"]> | null;
   readonly match: ReturnType<MatchPage["getState"]> | null;
-  readonly tutorial: ReturnType<TutorialPage["getState"]> | null;
   readonly prep: ReturnType<PrepActionsPage["getState"]> | null;
   readonly tech: ReturnType<TechChoicePage["getState"]> | null;
   readonly techReadonly: ReturnType<TechReadonlyPage["getState"]> | null;
@@ -314,7 +309,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   let homePage: HomePage | null = null;
   let matchPage: MatchPage | null = null;
   let pendingMatchSeed: number | null = null;
-  let tutorialPage: TutorialPage | null = null;
   let prepPage: PrepActionsPage | null = null;
   let prepSession: PrepSession | null = null;
   let prepRound: number | null = null;
@@ -392,10 +386,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     clearMatchPages();
   };
 
-  const showHome = (teachingPaused: boolean): void => {
+  const showHome = (): void => {
     const home = ensureHomePage();
     home.refresh();
-    home.setTeachingPaused(teachingPaused);
     applySavedSettings();
     music("bgm_lobby");
     app.replacePage(home);
@@ -405,7 +398,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     clearMatchSession();
     const home = ensureHomePage();
     home.refresh();
-    home.setTeachingPaused(false);
     applySavedSettings();
     music("bgm_lobby");
     const stack = app.getState().pageStack;
@@ -426,57 +418,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     }
   };
 
-  const startTutorial = (mode: "forced" | "replay"): void => {
-    const progress = metaService?.getTeachingProgress() ?? null;
-    const initialCompletedSteps =
-      mode === "forced" && progress ? [...progress.completedSteps] : [];
-    tutorialPage = createTutorialPage({
-      tables,
-      mode,
-      initialCompletedSteps,
-      systemInfo,
-      now,
-      onStepComplete(step) {
-        const saved = metaService?.completeTeachingStep(step);
-        if (saved && !saved.ok) {
-          logError(
-            `[CZDJS] tutorial progress save failed step=${step} code=${saved.code} message=${saved.message}`,
-          );
-          return;
-        }
-        log(
-          `[CZDJS] tutorial step completed step=${step}/6 already=${String(
-            saved?.ok ? saved.value.alreadyCompleted : false,
-          )}`,
-        );
-      },
-      onCompleted(event) {
-        log(
-          `[CZDJS] tutorial completed mode=${event.mode} steps=${event.completedSteps.join(",")} rewards=0`,
-        );
-      },
-      onPaused(event) {
-        log(
-          `[CZDJS] tutorial paused step=${event.step} mode=${event.mode} steps=${event.completedSteps.join(",")}`,
-        );
-        showHome(event.mode === "forced");
-      },
-      onSkipConfirmed(event) {
-        log(`[CZDJS] tutorial skipped step=${event.step}`);
-        showHome(false);
-      },
-      onReturnHome(event) {
-        log(`[CZDJS] tutorial return home completed=${String(event.completed)}`);
-        showHome(false);
-      },
-      onExit(event) {
-        log(`[CZDJS] tutorial exit step=${event.step} mode=${event.mode}`);
-        showHome(false);
-      },
-    });
-    app.replacePage(tutorialPage);
-  };
-
   const ensureHomePage = (): HomePage => {
     if (homePage) return homePage;
     homePage = createHomePage({
@@ -488,18 +429,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       onRequestTextInput: requestTextInput,
       onStartMatch(event) {
         openMatchFromHome(event);
-      },
-      onRequireTeaching() {
-        log("[CZDJS] home teaching required: route SCR-11 tutorial forced");
-        startTutorial("forced");
-      },
-      onContinueTeaching() {
-        log("[CZDJS] home continue-teaching: route SCR-11 tutorial forced");
-        startTutorial("forced");
-      },
-      onOpenTutorial() {
-        log("[CZDJS] home replay-tutorial: route SCR-11 tutorial replay");
-        startTutorial("replay");
       },
       onExitConfirmed(event) {
         if (event.action === "confirm") {
@@ -657,7 +586,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
           error instanceof Error ? error.message : String(error)
         }`,
       );
-      showHome(false);
+      showHome();
       return;
     }
     match = created;
@@ -682,7 +611,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         }`,
       );
       clearMatchSession();
-      showHome(false);
+      showHome();
       return;
     }
     log(
@@ -1225,7 +1154,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     if (
       currentId === BOOT_PAGE_ID ||
       currentId === HOME_PAGE_ID ||
-      currentId === TUTORIAL_PAGE_ID ||
       currentId === MATCH_PAGE_ID
     ) {
       return;
@@ -1305,15 +1233,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       exitMiniProgram(event.source);
     },
     onRoute(event: BootRouteEvent) {
-      log(
-        `[CZDJS] boot route=${event.route} teachingCompleted=${String(event.teachingCompleted)}`,
-      );
+      log(`[CZDJS] boot route=${event.route}`);
       applySavedSettings();
-      if (event.route === "SCR-01") {
-        showHome(false);
-      } else {
-        startTutorial("forced");
-      }
+      showHome();
     },
   });
 
@@ -1398,7 +1320,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     boot: bootPage,
     home: homePage,
     match: matchPage,
-    tutorial: tutorialPage,
     prep: prepPage,
     tech: techPage,
     techReadonly: techReadonlyPage,
@@ -1424,7 +1345,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       boot: bootPage.getState(),
       home: homePage ? homePage.getState() : null,
       match: matchPage ? matchPage.getState() : null,
-      tutorial: tutorialPage ? tutorialPage.getState() : null,
       prep: prepPage ? prepPage.getState() : null,
       tech: techPage ? techPage.getState() : null,
       techReadonly: techReadonlyPage ? techReadonlyPage.getState() : null,

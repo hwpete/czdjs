@@ -3,12 +3,12 @@
   "caseId": "UI-AC-46;TC-UI-06",
   "screenId": "SCR-00",
   "stateId": "SCR00-LD05",
-  "expected": "加载完成 300ms 后自动进入：本地存档教学未完成→直接进入 SCR-11 强制教学（非弹窗）；教学已完成→进入 SCR-01；首 5 秒无公告/月卡/签到/活动/激励视频；不自动播音乐",
+  "expected": "加载完成 300ms 后自动进入 SCR-01 主界面（不再按教学进度跳转 SCR-11）；首 5 秒无公告/月卡/签到/活动/激励视频；不自动播音乐",
   "steps": [
     "node scripts/render-b01-evidence.mjs（本地替身创建 SCR-00 页面并注入加载结果/时间）",
     "Edge 无头模式将 evidence/b01/ui/<file>.svg 渲染为 750×1334 PNG"
   ],
-  "actual": "本地注入教学未完成存档：加载在 0ms 完成，3s 满后进入路由态（stateId SCR00-LD05），routeAt=3300ms 才触发进入；单测验证 onRoute 仅触发一次并指向 SCR-11；教学已完成存档指向 SCR-01；前 5s AppShell 无任何 overlay、无音频调用。",
+  "actual": "加载在 0ms 完成，3s 满后进入路由态（stateId SCR00-LD05），routeAt=3300ms 才触发进入；单测验证 onRoute 仅触发一次并指向 SCR-01；前 5s AppShell 无任何 overlay、无音频调用。",
   "result": "通过",
   "environment": {
     "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
@@ -27,7 +27,7 @@
     }
   },
   "buildCommit": "01bc9ac + 未提交阶段 6 改动（B-01）",
-  "configVersion": "2.0.0",
+  "configVersion": "2.0.1",
   "screenshot": "evidence/b01/ui/SCR-00-SCR00-LD05.png",
   "notes": "本地渲染证据，不替代抖音开发者工具/真机截图；真实平台安全区、发行编号/标准适龄 CADPA 图标由发行/合规与 E-09 承接。"
 }

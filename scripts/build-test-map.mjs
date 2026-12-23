@@ -80,6 +80,7 @@ const TASK_TO_TICKET = Object.freeze({
   "B-15": "JYKJ-84",
   "E-09": "JYKJ-85",
   "T-01": "JYKJ-86",
+  "F-14": "JYKJ-115",
 });
 const KNOWN_TICKETS = new Set(Object.values(TASK_TO_TICKET));
 
@@ -201,7 +202,8 @@ const UI_ID_TASK_OVERRIDES = Object.freeze({
   "UI-AC-124": "B-10",
   "UI-AC-125": "B-10",
   "UI-AC-126": "B-14",
-  "UI-AC-127": "B-16",
+  "UI-AC-41": "F-14",
+  "UI-AC-127": "F-14",
   "UI-AC-128": "B-04",
   "UI-AC-129": "B-03",
   "UI-AC-130": "C-12",
@@ -240,6 +242,14 @@ const UI_STATUS_OVERRIDES = Object.freeze({
   "UI-AC-46": {
     status: "部分覆盖",
     notes: "B-01 本地单测+状态帧覆盖 LD01/LD02/LD03 错误原因主位/错误码辅助/重试返回/版本不兼容不覆盖旧存档；抖音真机与真实平台环境未验证",
+  },
+  "UI-AC-41": {
+    status: "部分覆盖",
+    notes: "F-14 首启直达主界面：tests/flow-e2e.test.mjs、tests/boot.test.mjs、tests/home.test.mjs；截图证据 evidence/f14/；抖音真机未验证",
+  },
+  "UI-AC-127": {
+    status: "部分覆盖",
+    notes: "F-14 轻量规则引导：备战规则弹窗与页内常驻提示行（tests/prep.test.mjs、tests/prep-actions.test.mjs）；抖音真机未验证",
   },
   "UI-AC-131": {
     status: "部分覆盖",
@@ -327,7 +337,7 @@ const TC_PREFIX_RULES = Object.freeze({
   FOOD: { task: "C-04", related: ["B-10"] },
   DROP: { task: "C-10", related: ["C-04", "E-07"] },
   TECH: { task: "C-07", related: ["C-09", "C-04"] },
-  TUT: { task: "B-16", related: ["B-12", "C-04", "C-05", "C-06", "C-07", "C-09"] },
+  TUT: { task: "F-14", related: ["B-01", "B-02", "B-10", "C-04", "C-09"] },
   ERR: { task: "B-11", related: ["C-04", "B-10"] },
   DET: { task: "C-11", related: ["E-07", "E-08", "C-09"] },
   SAVE: { task: "E-08", related: ["E-07", "C-10", "C-11"] },
@@ -337,6 +347,24 @@ const TC_PREFIX_RULES = Object.freeze({
 });
 
 const COVERED = Object.freeze({
+  "TC-TUT-01": {
+    status: "部分覆盖",
+    test_files: "tests/flow-e2e.test.mjs;tests/boot.test.mjs;tests/home.test.mjs",
+    evidence_path: "evidence/f14/verification.md",
+    notes: "F-14 本地覆盖：清空存储首启直接进入 SCR-01、无教程入口/SCR-11、人机可开局、玩家仍禁用、无合法阵容拦截；抖音开发者工具/真机未验证",
+  },
+  "TC-TUT-02": {
+    status: "部分覆盖",
+    test_files: "tests/prep.test.mjs;tests/prep-actions.test.mjs",
+    evidence_path: "evidence/f14/verification.md",
+    notes: "F-14 本地覆盖：备战规则弹窗可开关、页内常驻提示行可见、不弹窗不暂停倒计时；抖音真机未验证",
+  },
+  "TC-TUT-03": {
+    status: "部分覆盖",
+    test_files: "tests/save.test.mjs;tests/flow-e2e.test.mjs;tests/home.test.mjs;tests/boot.test.mjs",
+    evidence_path: "evidence/f14/verification.md",
+    notes: "F-14 本地覆盖：含 teaching 字段旧档加载/迁移与结算回放回归；教程页/SCR-11/SCR-01c/探针清理及无残留引用；抖音真机未验证",
+  },
   "TC-UI-06": {
     status: "部分覆盖",
     test_files: "tests/boot.test.mjs",

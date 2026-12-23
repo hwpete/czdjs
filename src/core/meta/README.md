@@ -43,7 +43,7 @@ const result = service.settleMatch({
 - 战绩：正常结束的普通局（`countsStats`）写 `meta.matches_played`，胜利写 `meta.wins`；教学、主动退出、杀进程、异常退出不计。每条战绩含结果、原因、回合、本局碎片、解锁、首胜、池空、时间、墙血比例与摘要；存储于独立本地 key `czdjs.meta.match_history.v1`（新记录在前），按 `matchId` 去重且仅在存档事务成功后写入。不修改存档 schema 字段，不接云端。
 - 结算幂等：通过 E-08 `store.settleMatch(matchId, ...)` 把奖励、胜场、首胜标记与 `settled_match_ids` 写入同一封存事务；同一 `matchId` 重复进入返回 `duplicate=true`、无副作用。
 - 预设阵容：`saveLoadoutPreset(working)` 保存单套 `save.loadout`；`createWorkingFromPreset()` 返回独立工作副本，临时修改不污染存档/预设；`validatePreset()` 复用 B-04 缺项校验；保存只改 `loadout`，不动碎片/解锁/战绩。
-- 教学进度：`TEACHING_TOTAL_STEPS=6`，`completeTeachingStep(step)` 只能按 1→6 顺序推进，重复步骤幂等不写盘，跳步返回 `step_out_of_order`；第 6 步后 `completed=true`；`buildTeachingProgress` 给出 `教学 N/6`。
+- 教学进度（旧档兼容保留）：`TEACHING_TOTAL_STEPS=6`，`completeTeachingStep(step)` 只能按 1→6 顺序推进，重复步骤幂等不写盘，跳步返回 `step_out_of_order`；第 6 步后 `completed=true`；`buildTeachingProgress` 给出 `教学 N/6`。F-14 方案 A 已移除首启强制教程，生产入口不再读取/写入教学进度，仅保留 API 与字段以兼容旧档。
 - 清档：`clearAll(confirm)` 必须 `confirm === true`，否则 `confirmation_required`；调用 E-08 `store.clear(true)` 重建默认档案（关羽/默认阵容/默认设置/无碎片/无战绩/首胜清零/教学重置）并删除本地战绩 key。
 
 ## 验证

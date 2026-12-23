@@ -35,7 +35,6 @@ import { computeHomeLayout } from "../src/view/pages/home.ts";
 import { computeBattleLayout } from "../src/view/pages/battle.ts";
 import { computeLockRevealLayout } from "../src/view/pages/lock-reveal.ts";
 import { computeResultLayout } from "../src/view/pages/result.ts";
-import { computeTutorialLayout } from "../src/view/pages/tutorial.ts";
 import { computeReconnectLayout } from "../src/view/pages/reconnect.ts";
 import { computeReferenceLayout } from "../src/view/pages/reference.ts";
 import { computeConfirmLayout } from "../src/view/pages/confirm.ts";
@@ -304,33 +303,6 @@ test("major page layouts anchor to dynamic logicalHeight without clipping", () =
   assert.ok(battle.fieldRect.y + battle.fieldRect.height <= battle.opsRect.y);
   assert.ok(battle.stageRect.y >= battle.fieldRect.y);
   assert.ok(battle.stageRect.y + battle.stageRect.height <= battle.fieldRect.y + battle.fieldRect.height);
-
-  // Tutorial ops anchored and completion dialog centered
-  const snapshot = {
-    stateId: "SCR11-TU01",
-    mode: "forced",
-    step: 1,
-    forced: true,
-    topChip: "教学 1/6 · 强制",
-    gold: 100,
-    foodUsed: 0,
-    foodCapacity: 300,
-    completed: false,
-    completedOverlay: true,
-    skipPromptOpen: false,
-    banner: "步骤 1/6：征兵推进",
-    formation: { label: null },
-    notice: null,
-  };
-  const tutorial = computeTutorialLayout(theme, snapshot, {
-    safeTop: SAFE_TOP,
-    safeBottom: SAFE_BOTTOM,
-    logicalHeight: TALL_HEIGHT,
-  });
-  assert.equal(tutorial.logicalHeight, TALL_HEIGHT);
-  assert.equal(tutorial.opsRect.y + tutorial.opsRect.height, TALL_HEIGHT - SAFE_BOTTOM);
-  assert.ok(tutorial.fieldRect.y + tutorial.fieldRect.height <= tutorial.opsRect.y);
-  assertApprox(tutorial.completedDialogRect.y + tutorial.completedDialogRect.height / 2, TALL_HEIGHT / 2, 1);
 
   // Result buttons anchored to bottom
   const resultView = buildResultView({
@@ -707,26 +679,6 @@ test("F-06 all page layouts stay between topStart and bottomSafe on measured 400
   );
   assert.equal(battle.topBarRect.y, TOP);
   assert.equal(battle.opsRect.y + battle.opsRect.height, BOTTOM);
-
-  const snapshot = {
-    stateId: "SCR11-TU01",
-    mode: "forced",
-    step: 1,
-    forced: true,
-    topChip: "教学 1/6 · 强制",
-    gold: 100,
-    foodUsed: 0,
-    foodCapacity: 300,
-    completed: false,
-    completedOverlay: false,
-    skipPromptOpen: false,
-    banner: "步骤 1/6：征兵推进",
-    formation: { label: null },
-    notice: null,
-  };
-  const tutorial = computeTutorialLayout(theme, snapshot, base);
-  assert.equal(tutorial.topBarRect.y, TOP);
-  assert.equal(tutorial.opsRect.y + tutorial.opsRect.height, BOTTOM);
 
   const resultView = buildResultView({
     result: {

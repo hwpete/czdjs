@@ -432,7 +432,6 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
     hasBack: true,
     actions: [
       { id: "settings", label: "置" },
-      { id: "tutorial", label: "教" },
     ],
   });
   assert.equal(layout.barHeight, 88);
@@ -442,13 +441,13 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
   assert.equal(layout.backRect.x, 8);
   assert.equal(layout.backRect.width, 88);
   assert.equal(layout.backRect.height, 88);
-  assert.equal(layout.actions.length, 2);
+  assert.equal(layout.actions.length, 1);
   for (const action of layout.actions) {
     assert.equal(action.rect.width, 88);
     assert.equal(action.rect.height, 88);
     assert.ok(action.rect.x + action.rect.width <= layout.rightLimit);
   }
-  assert.ok(layout.actions[0].rect.x + layout.actions[0].rect.width < layout.actions[1].rect.x);
+  assert.ok(layout.actions[0].rect.x + layout.actions[0].rect.width <= layout.rightLimit);
   assert.ok(layout.backRect.x + layout.backRect.width < layout.titleRect.x);
   assert.ok(layout.titleRect.x + layout.titleRect.width <= layout.actions[0].rect.x);
 
@@ -467,8 +466,8 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
 
   const backHit = hitTestTitleBar(layout, 50, 40);
   assert.equal(backHit.kind, "back");
-  const actionHit = hitTestTitleBar(layout, layout.actions[1].rect.x + 10, 40);
-  assert.equal(actionHit.id, "tutorial");
+  const actionHit = hitTestTitleBar(layout, layout.actions[0].rect.x + 10, 40);
+  assert.equal(actionHit.id, "settings");
   assert.equal(hitTestTitleBar(layout, 300, 40), null);
   assert.equal(hitTestTitleBar(layout, 642, 40), null);
 
@@ -479,7 +478,6 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
     hasBack: true,
     actions: [
       { id: "settings", label: "置" },
-      { id: "tutorial", label: "教" },
     ],
     showCapsuleReserved: true,
   });
@@ -489,7 +487,7 @@ test("title bar keeps 88px content row, capsule avoidance and non-overlapping 88
   assert.ok(texts.includes("B-00 通用组件"));
   assert.ok(texts.includes("‹"));
   assert.ok(texts.includes("置"));
-  assert.ok(texts.includes("教"));
+  assert.equal(texts.includes("教"), false);
 });
 
 // --- modal / confirm ------------------------------------------------------
@@ -1237,9 +1235,9 @@ test("gallery renders components and drives preferences, modal, toast and deboun
   tapLogical(fake, 52, 132);
   assert.equal(app.getGalleryState().lastAction, "顶栏返回（根页未消费）");
   tapLogical(fake, 594, 132);
-  assert.equal(app.getGalleryState().lastAction, "顶栏：设置");
+  assert.equal(app.getGalleryState().lastAction, "顶栏返回（根页未消费）");
   tapLogical(fake, 690, 132);
-  assert.equal(app.getGalleryState().lastAction, "顶栏：教程");
+  assert.equal(app.getGalleryState().lastAction, "顶栏：设置");
 
   // Primary button: 200ms debounce + success toast auto-dismiss
   clock = 1000;

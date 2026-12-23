@@ -27,7 +27,6 @@ import {
   BOOT_RETRY_LABEL,
   BOOT_RETURN_LABEL,
   BOOT_ROUTE_MAIN,
-  BOOT_ROUTE_TEACHING,
   BOOT_SCREEN_ID,
   BOOT_STATE_FAILURE,
   BOOT_STATE_LOADING,
@@ -387,20 +386,20 @@ test("LD03 version-incompatible frame is an independent branch using upgrade/mig
 test("minimum 3s display, 300ms enter delay, 5s no-popup window and no auto music are enforced by the model", () => {
   const model = createBootModel();
   model.reset(0);
-  model.resolve({ ok: true, teachingCompleted: false }, 100);
+  model.resolve({ ok: true }, 100);
   assert.equal(model.getSnapshot().phase, "loading");
   assert.equal(model.tick(2999).stateId, BOOT_STATE_LOADING);
   assert.equal(model.tick(2999).phase, "loading");
   const routing = model.tick(3000);
   assert.equal(routing.phase, "routing");
   assert.equal(routing.stateId, BOOT_STATE_ROUTING);
-  assert.equal(routing.route, BOOT_ROUTE_TEACHING);
+  assert.equal(routing.route, BOOT_ROUTE_MAIN);
   assert.equal(routing.routeAt, 3300);
   assert.equal(model.tick(3299).phase, "routing");
   const entered = model.tick(3300);
   assert.equal(entered.phase, "entered");
   assert.equal(entered.stateId, BOOT_STATE_ROUTING);
-  assert.equal(entered.route, BOOT_ROUTE_TEACHING);
+  assert.equal(entered.route, BOOT_ROUTE_MAIN);
   assert.equal(entered.enteredAt, 3300);
   assert.equal(entered.autoPlayMusic, false);
   assert.equal(model.shouldAutoPlayMusic(), false);
@@ -408,10 +407,10 @@ test("minimum 3s display, 300ms enter delay, 5s no-popup window and no auto musi
   assert.equal(model.allowPopups(4999), false);
   assert.equal(model.allowPopups(5000), true);
 
-  // Teaching completed routes to SCR-01; slow load waits for completion + 300ms.
+  // Slow load waits for completion + 300ms and still routes to SCR-01.
   const slow = createBootModel();
   slow.reset(0);
-  slow.resolve({ ok: true, teachingCompleted: true }, 4000);
+  slow.resolve({ ok: true }, 4000);
   const slowRouting = slow.tick(4000);
   assert.equal(slowRouting.phase, "routing");
   assert.equal(slowRouting.routeAt, 4300);
@@ -446,7 +445,7 @@ test("minimum 3s display, 300ms enter delay, 5s no-popup window and no auto musi
   assert.equal(versioned.stateId, BOOT_STATE_VERSION_INCOMPATIBLE);
 });
 
-test("runBootLoad loads resources and save teaching progress to decide first-launch route", async () => {
+test("runBootLoad loads resources and validates save without gating the first-launch route", async () => {
   const resourceFailure = await runBootLoad({
     resources: {
       loadAll: async () => ({
@@ -462,12 +461,12 @@ test("runBootLoad loads resources and save teaching progress to decide first-lau
   const ok = await runBootLoad({
     resources: { loadAll: async () => ({ failed: [] }) },
   });
-  assert.deepEqual(ok, { ok: true, teachingCompleted: false });
+  assert.deepEqual(ok, { ok: true });
 
   const fake = createLocalPlatform();
   const store = createSaveStore(fake, { configVersion: CONFIG_VERSION });
   const fresh = await runBootLoad({ save: store });
-  assert.deepEqual(fresh, { ok: true, teachingCompleted: false });
+  assert.deepEqual(fresh, { ok: true });
   const updated = store.update((draft) => {
     draft.teaching.completed = true;
     draft.teaching.completed_steps = [1, 2, 3, 4, 5, 6];
@@ -483,7 +482,7 @@ test("runBootLoad loads resources and save teaching progress to decide first-lau
   });
   const coldStore = createSaveStore(coldFake, { configVersion: CONFIG_VERSION });
   const resumed = await runBootLoad({ save: coldStore });
-  assert.deepEqual(resumed, { ok: true, teachingCompleted: true });
+  assert.deepEqual(resumed, { ok: true });
 
   const model = createBootModel();
   model.reset(0);
@@ -491,11 +490,11 @@ test("runBootLoad loads resources and save teaching progress to decide first-lau
   model.tick(3000);
   assert.equal(model.tick(3300).route, BOOT_ROUTE_MAIN);
 
-  const teachingModel = createBootModel();
-  teachingModel.reset(0);
-  teachingModel.resolve(fresh, 0);
-  teachingModel.tick(3000);
-  assert.equal(teachingModel.tick(3300).route, BOOT_ROUTE_TEACHING);
+  const freshModel = createBootModel();
+  freshModel.reset(0);
+  freshModel.resolve(fresh, 0);
+  freshModel.tick(3000);
+  assert.equal(freshModel.tick(3300).route, BOOT_ROUTE_MAIN);
 
   // Corrupt save (no readable slot and no backup) is a generic failure, not version incompatibility.
   const corruptFake = createLocalPlatform({
@@ -536,7 +535,7 @@ test("boot page inside AppShell shows no popup/audio in first 5s, navigates once
   assert.equal(loadCount, 1);
   scheduler.runOnce();
   // Load completes early; promise resolves asynchronously.
-  resolveLoad({ ok: true, teachingCompleted: false });
+  resolveLoad({ ok: true });
   await flushAsync();
 
   const step = (to) => {
@@ -558,8 +557,7 @@ test("boot page inside AppShell shows no popup/audio in first 5s, navigates once
     }
   }
   assert.equal(routeEvents.length, 1);
-  assert.equal(routeEvents[0].route, BOOT_ROUTE_TEACHING);
-  assert.equal(routeEvents[0].teachingCompleted, false);
+  assert.equal(routeEvents[0].route, BOOT_ROUTE_MAIN);
   assert.equal(page.getState().allowPopups, true);
 
   // Re-run the allowPopups boundary explicitly from a fresh page.
@@ -638,7 +636,7 @@ test("boot page inside AppShell shows no popup/audio in first 5s, navigates once
   assert.equal(retryPage.getState().retryCalls, 1);
   assert.equal(retryPage.getState().stateId, BOOT_STATE_LOADING);
   clock = 10050;
-  pendingResolve({ ok: true, teachingCompleted: true });
+  pendingResolve({ ok: true });
   await flushAsync();
   // 3s is measured from retry start (10000), not from the original start.
   clock = 12999;

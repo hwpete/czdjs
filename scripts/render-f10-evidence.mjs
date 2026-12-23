@@ -4,17 +4,6 @@ import { fileURLToPath } from "node:url";
 import { createTheme } from "../src/view/ui/tokens.ts";
 import { computeViewport, LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 import {
-  TUTORIAL_REPLAY_PAUSE_LABEL,
-  TUTORIAL_SKIP_LABEL,
-  createTutorial,
-} from "../src/core/tutorial/index.ts";
-import {
-  computeTutorialLayout,
-  createTutorialPage,
-  drawTutorial,
-  hitTestTutorial,
-} from "../src/view/pages/tutorial.ts";
-import {
   computePrepLayout,
   createDefaultPrepScene,
   createPrepPage,
@@ -149,36 +138,6 @@ await mkdir(OUT_DIR, { recursive: true });
 const theme = createTheme();
 const viewport = computeViewport({ screenWidth: 750, screenHeight: 1334, pixelRatio: 1 });
 
-// 1. Tutorial replay pause button layout + SVG snapshot.
-{
-  const page = createTutorialPage({ tables, mode: "replay", theme });
-  const svg = createSvgContext();
-  const snapshot = page.getState();
-  const layout = computeTutorialLayout(theme, snapshot, { safeTop: 44, safeBottom: 34 });
-  drawTutorial(svg.context, theme, layout, snapshot);
-  await writeFile(path.join(OUT_DIR, "SCR-11-replay-pause.svg"), svg.toSvg(), "utf8");
-  check("tutorial replay pause button exists", layout.pauseButtonRect !== null && layout.pauseHitRect !== null, {
-    pauseButtonRect: layout.pauseButtonRect,
-    pauseHitRect: layout.pauseHitRect,
-  });
-  check("tutorial replay pause hit >= 88", layout.pauseHitRect && layout.pauseHitRect.width >= 88 && layout.pauseHitRect.height >= 88, layout.pauseHitRect);
-  check("tutorial pause/skip hit not overlapping", layout.pauseHitRect && layout.pauseHitRect.x + layout.pauseHitRect.width <= layout.actionHitRect.x, {
-    pauseRight: layout.pauseHitRect ? layout.pauseHitRect.x + layout.pauseHitRect.width : null,
-    skipLeft: layout.actionHitRect.x,
-  });
-  const pauseCenter = { x: layout.pauseHitRect.x + layout.pauseHitRect.width / 2, y: layout.pauseHitRect.y + layout.pauseHitRect.height / 2 };
-  check("tutorial pause hit target", hitTestTutorial(layout, pauseCenter.x, pauseCenter.y)?.type === "pause", { pauseCenter });
-  check("tutorial labels", layout.actionLabel === TUTORIAL_SKIP_LABEL && layout.pauseLabel === TUTORIAL_REPLAY_PAUSE_LABEL, {
-    actionLabel: layout.actionLabel,
-    pauseLabel: layout.pauseLabel,
-  });
-  const forced = createTutorial({ tables, mode: "forced" });
-  const forcedLayout = computeTutorialLayout(theme, forced.getState(), { safeTop: 44, safeBottom: 34 });
-  check("tutorial forced keeps single pause action", forcedLayout.pauseButtonRect === null, {
-    actionLabel: forcedLayout.actionLabel,
-  });
-}
-
 // 2. Prep wall bands + panorama fit + pending token absence + SVG snapshots.
 {
   const scene = createDefaultPrepScene({ pendingEntry: 2 });
@@ -224,7 +183,6 @@ const summary = {
   total: CHECKS.length,
   checks: CHECKS,
   outputs: [
-    "SCR-11-replay-pause.svg",
     "SCR-05-prep-fit.svg",
     "SCR-05-prep-camera-zoomed.svg",
   ],

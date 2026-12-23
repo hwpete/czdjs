@@ -54,7 +54,6 @@ const definePage = (name: string, get: () => unknown): void => {
 definePage("__bootPage__", () => runtime.getPages().boot);
 definePage("__homePage__", () => runtime.getPages().home);
 definePage("__matchPage__", () => runtime.getPages().match);
-definePage("__tutorialPage__", () => runtime.getPages().tutorial);
 definePage("__prepPage__", () => runtime.getPages().prep);
 definePage("__techPage__", () => runtime.getPages().tech);
 definePage("__revealPage__", () => runtime.getPages().reveal);
