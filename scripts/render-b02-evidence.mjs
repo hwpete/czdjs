@@ -329,7 +329,7 @@ const scenarios = [
     file: "SCR-01-SCR01-M08",
     stateId: HOME_STATE_IDS.reference,
     caseId: "U34;R16",
-    expected: "资料/百科只读页：兵种/地图/三阵法/科技族三阶；首版标注无地形效果；空态+返回；不改阵容/设置。",
+    expected: "??/??????F-15????/??/???? Tab????????????+???????/???",
     draw(svg) {
       const layout = computeReferenceLayout(theme, referenceModel, { safeTop, safeBottom });
       drawReference(svg.context, theme, layout);

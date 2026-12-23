@@ -12,18 +12,20 @@ import type { HomeTableRows } from "./reference.ts";
 
 export {
   buildReferenceModel,
+  REFERENCE_DEFAULT_TAB,
   REFERENCE_EMPTY_DESCRIPTION,
   REFERENCE_EMPTY_HEADING,
   REFERENCE_EMPTY_ICON,
-  REFERENCE_NO_TERRAIN_TAG,
   REFERENCE_RETURN_LABEL,
+  REFERENCE_TABS,
   REFERENCE_TITLE,
 } from "./reference.ts";
 export type {
   HomeTableRows,
   ReferenceFormationItem,
-  ReferenceMapLine,
   ReferenceModel,
+  ReferenceTab,
+  ReferenceTabDefinition,
   ReferenceTechFamilyItem,
   ReferenceTechTierItem,
   ReferenceUnitItem,

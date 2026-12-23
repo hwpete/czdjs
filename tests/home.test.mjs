@@ -15,7 +15,7 @@ import {
   HOME_STATE_IDS,
   REFERENCE_EMPTY_DESCRIPTION,
   REFERENCE_EMPTY_HEADING,
-  REFERENCE_NO_TERRAIN_TAG,
+  REFERENCE_TABS,
   REFERENCE_TITLE,
   buildReferenceModel,
   resolveHomeBaseStateId,
@@ -877,51 +877,129 @@ test("home opens no overlays or popups within the first 5 seconds after entering
   app.dispose();
 });
 
-test("reference page renders units, map, formations and tech tiers read-only, with empty fallback", () => {
+test("reference page renders 兵种/阵法/科技 tabs read-only without map, with empty fallback", () => {
   const model = buildReferenceModel(tables);
   assert.equal(model.hasData, true);
   assert.equal(model.units.length, 4);
-  assert.ok(model.mapLines.length > 0);
+  assert.equal("mapLines" in model, false);
   assert.equal(model.formations.length, 3);
   assert.equal(model.techFamilies.length, 11);
   for (const family of model.techFamilies) {
     assert.deepEqual(family.tiers.map((tier) => tier.tierText), ["T1", "T2", "T3"]);
+    assert.ok(family.tiers.every((tier) => tier.name.length > 0));
   }
+  const totalTechRows = model.techFamilies.reduce(
+    (sum, family) => sum + family.tiers.length,
+    0,
+  );
+  assert.equal(totalTechRows, 33);
+  assert.ok(model.units.every((unit) => unit.roleText.length > 0));
+  assert.ok(model.formations.every((formation) => formation.slotLines.length > 0));
+
   const theme = createTheme();
   const layout = computeReferenceLayout(theme, model, { safeTop: 44, safeBottom: 34 });
   assert.equal(layout.empty, false);
+  assert.equal(layout.activeTab, "units");
   assert.equal(layout.returnButton, null);
-  assert.ok(layout.maxScroll > 0);
+  assert.deepEqual(
+    layout.tabs.map((tab) => [tab.id, tab.label, tab.selected]),
+    [
+      ["units", "兵种", true],
+      ["formations", "阵法", false],
+      ["tech", "科技", false],
+    ],
+  );
+  for (const tab of layout.tabs) {
+    assert.equal(tab.rect.height, 88);
+    assert.ok(tab.rect.x >= 24);
+    assert.ok(tab.rect.x + tab.rect.width <= LOGICAL_WIDTH - 24);
+  }
+  assert.ok(layout.contentTop > layout.tabsRect.y + layout.tabsRect.height);
+  assert.equal(layout.rows.some((row) => row.kind === "map"), false);
+
   const page = createReferencePage({ tables, theme });
   page.onEnter?.();
   const { texts } = renderPage(page, theme);
   for (const expected of [
     REFERENCE_TITLE,
     "兵种",
-    "地图",
-    REFERENCE_NO_TERRAIN_TAG,
+    "阵法",
+    "科技",
     "刀盾兵",
-    "青龙偃月阵",
-    "刀盾",
+    "前排 · 近战",
+    "长枪兵",
+    "弓兵",
+    "骑兵",
   ]) {
     assert.ok(texts.some((text) => text.includes(expected)), `missing reference text: ${expected}`);
   }
-  const formationRow = layout.rows.find(
-    (row) => row.kind === "section" && row.title === "三阵法",
-  );
-  assert.ok(formationRow);
-  page.setScrollOffset(Math.max(0, formationRow.y - 40));
+  for (const forbidden of ["地图", "首版无地形效果", "折峡回阵", "20×30", "地图尺寸", "价格", "购买"]) {
+    assert.equal(texts.some((text) => text.includes(forbidden)), false, forbidden);
+  }
+
+  // Ink hits switch tabs without triggering back/scroll; tab content is read-only.
+  const formationTab = layout.tabs[1].rect;
+  const tabCenter = centerOf(formationTab);
+  const beforeTabScroll = page.getState().scrollOffset;
+  page.onInput?.(tapInput(tabCenter.x, tabCenter.y));
+  assert.equal(page.getState().activeTab, "formations");
+  assert.equal(page.getState().scrollOffset, 0);
+  assert.equal(beforeTabScroll, 0);
+  const formationLayout = computeReferenceLayout(theme, model, {
+    safeTop: 88,
+    safeBottom: 32,
+    activeTab: "formations",
+  });
+  assert.ok(formationLayout.empty === false);
   const formationTexts = renderPage(page, theme).texts;
-  for (const expected of ["三阵法", "青龙偃月阵", "八卦阵"]) {
+  for (const expected of [
+    "阵法",
+    "青龙偃月阵",
+    "关羽 · 4 人阵",
+    "蛇矛突阵",
+    "张飞 · 3 人阵",
+    "八卦阵",
+    "诸葛亮 · 6 人阵",
+    "武将 (0,0)",
+    "生命上限 +15%",
+  ]) {
     assert.ok(
       formationTexts.some((text) => text.includes(expected)),
       `missing formation reference text: ${expected}`,
     );
   }
-  page.setScrollOffset(0);
-  const joined = texts.join("\n");
-  assert.equal(joined.includes("价格"), false);
-  assert.equal(joined.includes("购买"), false);
+
+  const techTab = layout.tabs[2].rect;
+  const techCenter = centerOf(techTab);
+  page.onInput?.(tapInput(techCenter.x, techCenter.y));
+  assert.equal(page.getState().activeTab, "tech");
+  const techLayout = computeReferenceLayout(theme, model, {
+    safeTop: 88,
+    safeBottom: 32,
+    activeTab: "tech",
+  });
+  assert.ok(techLayout.maxScroll > 0);
+  const techTexts = renderPage(page, theme).texts;
+  for (const expected of [
+    "科技",
+    "11 族",
+    "强弩",
+    "铁壁",
+    "T1",
+    "T2",
+    "T3",
+    "弓兵",
+  ]) {
+    assert.ok(
+      techTexts.some((text) => text.includes(expected)),
+      `missing tech reference text: ${expected}`,
+    );
+  }
+  assert.equal(
+    techTexts.some((text) => text.includes("地图") || text.includes("地形")),
+    false,
+  );
+
   // Scrolling is bounded and reaches the lower tech section.
   assert.equal(page.setScrollOffset(-100), 0);
   const max = page.scrollBy(99999);
@@ -929,9 +1007,6 @@ test("reference page renders units, map, formations and tech tiers read-only, wi
   assert.ok(max > 0);
   const scrolledTexts = renderPage(page, theme).texts;
   for (const expected of [
-    "T1",
-    "T2",
-    "T3",
     model.techFamilies[model.techFamilies.length - 1].name,
   ]) {
     assert.ok(
@@ -939,21 +1014,11 @@ test("reference page renders units, map, formations and tech tiers read-only, wi
       `missing bottom reference text: ${expected}`,
     );
   }
-  const techHeaderRow = layout.rows.find(
-    (row) => row.kind === "section" && row.title === "科技族三阶",
-  );
-  assert.ok(techHeaderRow);
-  page.setScrollOffset(Math.max(0, techHeaderRow.y - 40));
-  const techTexts = renderPage(page, theme).texts;
-  for (const expected of ["科技族三阶", "T1", "T2", "T3"]) {
-    assert.ok(
-      techTexts.some((text) => text.includes(expected)),
-      `missing scrolled reference text: ${expected}`,
-    );
-  }
   assert.equal(page.setScrollOffset(10), 10);
   const scrolled = renderPage(page, theme).texts;
   assert.ok(scrolled.includes(REFERENCE_TITLE));
+  assert.ok(scrolled.includes("兵种") && scrolled.includes("阵法") && scrolled.includes("科技"));
+
   // Title back and system back work.
   const backs = [];
   const paged = createReferencePage({
@@ -966,11 +1031,11 @@ test("reference page renders units, map, formations and tech tiers read-only, wi
     safeTop: 88,
     safeBottom: 32,
   });
-  const backHit = hitTestReference(refLayout, 52, 44);
-  if (backHit !== null) {
-    paged.onInput?.(tapInput(52, 44));
-    assert.equal(backs[backs.length - 1], "title");
-  }
+  const backCenter = centerOf(refLayout.titleBar.backRect);
+  const backHit = hitTestReference(refLayout, backCenter.x, backCenter.y);
+  assert.equal(backHit, "back");
+  paged.onInput?.(tapInput(backCenter.x, backCenter.y));
+  assert.equal(backs[backs.length - 1], "title");
   paged.handleBack?.();
   assert.equal(backs[backs.length - 1], "system");
 
@@ -981,6 +1046,7 @@ test("reference page renders units, map, formations and tech tiers read-only, wi
   emptyPage.onEnter?.();
   const emptyState = emptyPage.getState();
   assert.equal(emptyState.empty, true);
+  assert.equal(emptyState.activeTab, "units");
   assert.equal(emptyState.hasData, false);
   assert.equal(emptyState.maxScroll, 0);
   const emptyTexts = renderPage(emptyPage, theme).texts;

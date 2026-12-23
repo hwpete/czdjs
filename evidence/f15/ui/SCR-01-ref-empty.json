@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "screenId": "SCR-01-ref",
+  "stateId": "SCR-01-ref-empty",
+  "title": "资料/百科 · 空数据只读空态",
+  "expected": "兵种/阵法/科技 Tab + 空态「暂无资料数据」+ 返回；不伪造数据",
+  "actual": "本地 Canvas→SVG 渲染（750×1334，安全区 88/32）",
+  "state": {
+    "activeTab": "units",
+    "empty": true
+  },
+  "result": "通过（本地渲染）",
+  "environment": {
+    "tool": "local-render-harness（本地 Canvas→SVG→Edge PNG，非抖音开发者工具/真机）",
+    "viewport": "750x1334",
+    "safeArea": {
+      "top": 88,
+      "bottom": 32
+    },
+    "douyinVersion": "未验证",
+    "ideVersion": "未验证"
+  },
+  "configVersion": "2.0.1",
+  "screenshot": "evidence/f15/ui/SCR-01-ref-empty.png",
+  "notes": "本地渲染证据，不替代抖音开发者工具/真机画面；真机安全区/字体/胶囊由后续真机验收承接。"
+}

@@ -78,9 +78,9 @@ npm.cmd run package:check
 
 ## B-07 未开放占位页（SCR-15/16/17）
 
-- `src/view/pages/coming-soon.ts` 提供活动/商城/月卡三入口共用「即将开放」空态模板（标题栏返回 + 页面名 + 角标、图标 64、标题、说明、返回按钮）及 `openComingSoon(app, kind)`；文案按 D-04 统一「即将开放」，不摆假商品/价格/未定权益，不接购买/支付/奖励/掉落。
-- `src/view/pages/coming-soon-demo.ts` 提供三入口 → 空态页 → 标题栏返回/返回按钮/系统返回的演示根页，`__comingSoonApp__`/`__gameAutomation__` 暴露状态；`src/main.ts` 自 B-09 起曾改启动退出/确认预览，阶段 6 B-01 起改为启动 SCR-00 启动加载页；该演示仍通过 `bootComingSoonDemoApp` 保留，B-02 直接复用 `openComingSoon`。
-- `tests/coming-soon.test.mjs` 覆盖三屏文案、布局/安全区/大字偏好、渲染文本、命中区、三入口跳转与三种返回路径、模块解耦；接口说明见 `src/view/pages/README.md`，本地渲染证据见 `evidence/b07/verification.md` 与 `evidence/b07/ui/`。真机/抖音开发者工具画面未验证，由 E-09 承接。
+- `src/view/pages/coming-soon.ts` 提供活动/商城/月卡三入口共用「即将开放」占位模板（F-15：保留顶栏标题与返回/安全区布局，页面主体仅居中大字「即将开放」；无角标/图标/说明/小字/返回按钮）及 `openComingSoon(app, kind)`；不摆假商品/价格/未定权益，不接购买/支付/奖励/掉落。
+- `src/view/pages/coming-soon-demo.ts` 提供三入口 → 占位页 → 标题栏返回/系统返回的演示根页，`__comingSoonApp__`/`__gameAutomation__` 暴露状态；`src/main.ts` 自 B-09 起曾改启动退出/确认预览，阶段 6 B-01 起改为启动 SCR-00 启动加载页；该演示仍通过 `bootComingSoonDemoApp` 保留，B-02 直接复用 `openComingSoon`。
+- `tests/coming-soon.test.mjs` 覆盖三屏文案、布局/安全区/大字偏好、渲染文本（仅标题+大字）、命中区、三入口跳转与返回路径、模块解耦；接口说明见 `src/view/pages/README.md`，本地渲染证据见 `evidence/f15/`、`evidence/b07/verification.md` 与 `evidence/b07/ui/`。真机/抖音开发者工具画面未验证，由 E-09 承接。
 
 ## B-03 图鉴装备页（SCR-03a/03b）
 
@@ -134,9 +134,9 @@ npm.cmd run package:check
 
 ## B-02 首页/主界面（SCR-01）
 
-- `src/core/home/` 提供主界面模型：SCR-01 9 条状态 ID 与基础态判定优先级（无合法阵容 M03 → 回流 M02 → 默认 M01）、会话模式记忆、无合法阵容提示（复用 `validateLoadout`/冻结配置）、天梯「未开放」语义、侧边栏复访占位（U50：仅占位、无奖励/任务）。F-14（方案 A）已移除强制教学状态 M10/M11，`teaching` 存档字段保留兼容旧档但不参与路由/解锁。`reference.ts` 从冻结配置生成资料/百科只读模型（兵种 / 地图 / 三阵法 / 科技族三阶；地图标注「首版无地形效果」），配置缺失时输出空态。
+- `src/core/home/` 提供主界面模型：SCR-01 9 条状态 ID 与基础态判定优先级（无合法阵容 M03 → 回流 M02 → 默认 M01）、会话模式记忆、无合法阵容提示（复用 `validateLoadout`/冻结配置）、天梯「未开放」语义、侧边栏复访占位（U50：仅占位、无奖励/任务）。F-14（方案 A）已移除强制教学状态 M10/M11，`teaching` 存档字段保留兼容旧档但不参与路由/解锁。`reference.ts` 从冻结配置生成资料/百科只读模型（兵种 / 阵法 / 科技，F-15 已去掉地图），配置缺失时输出空态。
 - `src/view/pages/home.ts` 实现 SCR-01 / SCR-01b：顶栏 104（头像+个人信息、设置 88×88、胶囊避让 166×52）、品牌「字战三国」+ 规则线、模式区（人机默认/玩家虚线降饱和「未开放」）、天梯未开放、底部导航 110（阵容/对局/图鉴）、左列默认收起 72×88「› 展开」/展开 100 宽悬浮（‹ 收起 + 商城/月卡/活动「即将开放」+ 资料/百科）、侧边栏复访虚线占位；点击无合法阵容人机给「去配置阵容」原因条并跳 SCR-02，不直接开局；玩家/天梯只给原因条；系统返回复用 B-09 `quit-game` 确认；进入后前 5 秒无自动弹层/无自动音乐；接入 OVL-06、SCR-10、SCR-02、SCR-03、SCR-15/16/17、资料/百科。F-14 移除顶栏「教程」入口与 SCR-11/SCR-01c 路由。
-- `src/view/pages/reference.ts` 实现资料/百科只读页：标题栏返回、分组列表（兵种、地图、三阵法、科技族三阶）、滚动可达全部内容、未取数空态「暂无资料数据」+ 返回；不改阵容/设置。
+- `src/view/pages/reference.ts` 实现资料/百科只读页（F-15）：标题栏返回、兵种/阵法/科技三个 Tab（默认兵种，88 热区，切换重置滚动）、兵种数值/职责、三阵法六边槽位/编制/加成/适用武将、科技 11 族 33 行名称/效果/对象/等级、滚动可达全部内容、无地图内容、未取数空态「暂无资料数据」+ 返回；不改阵容/设置。
 - 数据与入口：`src/config/loaded-tables.ts` 通过 `validateLoadedConfig` 校验并打包 16 张冻结配置表供主界面/资料页使用；`src/main.ts` 在 B-01 加载完成后直接路由 `SCR-01` 主界面（F-14：不再进入 SCR-11 教程）。
 - 本地验证：`node --test tests/home.test.mjs`、`npm.cmd test`、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin`、`package:check` 通过；F-14 首启截图证据见 `evidence/f14/verification.md` 与 `evidence/f14/ui/`。**抖音开发者工具/真机画面、真实平台安全区/胶囊、触控与匹配页/备战联调未验证**，由 B-08/E-09 承接。
 

@@ -1,91 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
 <rect width="750" height="1334" fill="#F3E4BD"/>
 <rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
-<rect x="0" y="0" width="750" height="88" fill="#F3E4BD" fill-opacity="1"/>
-<rect x="0" y="87" width="750" height="1" fill="#8A7355" fill-opacity="1"/>
-<text x="279" y="44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">未开放入口演示</text>
-<text x="95" y="124" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">主界面入口（B-02 接入后复用本模板）</text>
-<rect x="99" y="174" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="178" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="99" cy="178" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="111" y="174" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="174" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="178" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="651" cy="178" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="190" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="111" y="190" width="528" height="72" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="190" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="0" y="0" width="750" height="176" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="175" width="750" height="1" fill="#8A7355" fill-opacity="1"/>
+<text x="371" y="132" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">未开放入口演示</text>
+<text x="95" y="212" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">主界面入口（B-02 接入后复用本模板）</text>
 <rect x="99" y="262" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="262" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="99" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="266" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="99" cy="266" r="4" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="111" y="262" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="639" y="262" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="262" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="651" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="99" y="174" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="99" y="276" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="95" y="178" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
-<rect x="653" y="178" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
-<path d="M 96 178 A 3 3 0 0 1 99 175" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 651 175 A 3 3 0 0 1 654 178" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 654 274 A 3 3 0 0 1 651 277" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 99 277 A 3 3 0 0 1 96 274" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<text x="375" y="214" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">活动</text>
-<text x="375" y="248" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">即将开放</text>
-<rect x="99" y="300" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="304" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="99" cy="304" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="111" y="300" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="300" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="304" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="651" cy="304" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="316" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="111" y="316" width="528" height="72" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="316" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="266" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="651" cy="266" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="278" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="111" y="278" width="528" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="278" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="99" y="350" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="350" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="99" cy="362" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="111" y="350" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="350" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="350" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="651" cy="362" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="99" y="262" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="99" y="364" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="95" y="266" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
+<rect x="653" y="266" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
+<path d="M 96 266 A 3 3 0 0 1 99 263" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 651 263 A 3 3 0 0 1 654 266" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 654 362 A 3 3 0 0 1 651 365" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 99 365 A 3 3 0 0 1 96 362" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="302" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">活动</text>
+<text x="375" y="336" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">即将开放</text>
 <rect x="99" y="388" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="388" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="99" cy="400" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="392" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="99" cy="392" r="4" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="111" y="388" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="639" y="388" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="388" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="651" cy="400" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="99" y="300" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="99" y="402" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="95" y="304" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
-<rect x="653" y="304" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
-<path d="M 96 304 A 3 3 0 0 1 99 301" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 651 301 A 3 3 0 0 1 654 304" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 654 400 A 3 3 0 0 1 651 403" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 99 403 A 3 3 0 0 1 96 400" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<text x="375" y="340" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">商城</text>
-<text x="375" y="374" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">即将开放</text>
-<rect x="99" y="426" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="430" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="99" cy="430" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="111" y="426" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="426" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="430" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="651" cy="430" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="442" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="111" y="442" width="528" height="72" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="442" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="392" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="651" cy="392" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="404" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="111" y="404" width="528" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="404" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="99" y="476" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="476" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="99" cy="488" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="111" y="476" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="476" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="476" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="651" cy="488" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="99" y="388" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="99" y="490" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="95" y="392" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
+<rect x="653" y="392" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
+<path d="M 96 392 A 3 3 0 0 1 99 389" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 651 389 A 3 3 0 0 1 654 392" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 654 488 A 3 3 0 0 1 651 491" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 99 491 A 3 3 0 0 1 96 488" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="428" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">商城</text>
+<text x="375" y="462" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">即将开放</text>
 <rect x="99" y="514" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="95" y="514" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="99" cy="526" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="518" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="99" cy="518" r="4" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="111" y="514" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="639" y="514" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="639" y="514" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
-<circle cx="651" cy="526" r="4" fill="#E9D8B4" fill-opacity="1"/>
-<rect x="99" y="426" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="99" y="528" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
-<rect x="95" y="430" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
-<rect x="653" y="430" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
-<path d="M 96 430 A 3 3 0 0 1 99 427" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 651 427 A 3 3 0 0 1 654 430" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 654 526 A 3 3 0 0 1 651 529" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<path d="M 99 529 A 3 3 0 0 1 96 526" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
-<text x="375" y="466" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">月卡</text>
-<text x="375" y="500" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">即将开放</text>
-<text x="95" y="566" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">三入口不隐藏；点进统一「即将开放」空态页，返回可用</text>
-<text x="95" y="597" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">；不摆假商品、假价格、未定权益。</text>
+<rect x="639" y="518" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="651" cy="518" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="530" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="111" y="530" width="528" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="530" width="16" height="72" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="99" y="602" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="95" y="602" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="99" cy="614" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="111" y="602" width="528" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="602" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="639" y="602" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="651" cy="614" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="99" y="514" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="99" y="616" width="552" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="95" y="518" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
+<rect x="653" y="518" width="2" height="96" fill="#8A7355" fill-opacity="1"/>
+<path d="M 96 518 A 3 3 0 0 1 99 515" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 651 515 A 3 3 0 0 1 654 518" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 654 614 A 3 3 0 0 1 651 617" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 99 617 A 3 3 0 0 1 96 614" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="375" y="554" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">月卡</text>
+<text x="375" y="588" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">即将开放</text>
+<text x="95" y="654" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">三入口不隐藏；点进统一「即将开放」空态页，返回可用</text>
+<text x="95" y="685" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">；不摆假商品、假价格、未定权益。</text>
 </svg>

@@ -2,16 +2,19 @@ import type { AppShell } from "../../app/index.ts";
 import type { Page, RenderContext, TouchInput } from "../../app/types.ts";
 import { buildReferenceModel } from "../../core/home/index.ts";
 import {
+  REFERENCE_DEFAULT_TAB,
   REFERENCE_EMPTY_DESCRIPTION,
   REFERENCE_EMPTY_HEADING,
   REFERENCE_EMPTY_ICON,
-  REFERENCE_NO_TERRAIN_TAG,
   REFERENCE_RETURN_LABEL,
+  REFERENCE_TABS,
   REFERENCE_TITLE,
 } from "../../core/home/reference.ts";
 import type {
   HomeTableRows,
   ReferenceModel,
+  ReferenceTab,
+  ReferenceTabDefinition,
 } from "../../core/home/index.ts";
 import type {
   PlatformCanvas2DContext,
@@ -47,9 +50,15 @@ export const REFERENCE_EMPTY_ICON_GLYPH = REFERENCE_EMPTY_ICON;
 export const REFERENCE_EMPTY_HEADING_TEXT = REFERENCE_EMPTY_HEADING;
 export const REFERENCE_EMPTY_DESCRIPTION_TEXT = REFERENCE_EMPTY_DESCRIPTION;
 export const REFERENCE_EMPTY_RETURN_LABEL = REFERENCE_RETURN_LABEL;
-export const REFERENCE_TERRAIN_TAG = REFERENCE_NO_TERRAIN_TAG;
+export { REFERENCE_DEFAULT_TAB, REFERENCE_TABS };
+export type { ReferenceTab, ReferenceTabDefinition };
 
 const PAGE_PADDING_X = 24;
+const TABS_TOP_GAP = 8;
+const TABS_BOTTOM_GAP = 12;
+const TAB_HEIGHT = 88;
+const TAB_GAP = 12;
+const TAB_FONT_SIZE = 26;
 const SECTION_HEADER_HEIGHT = 68;
 const ROW_PADDING_Y = 16;
 const EMPTY_ICON_SIZE = 64;
@@ -74,13 +83,6 @@ export type ReferenceRow =
       readonly tag: string;
     }
   | {
-      readonly kind: "map";
-      readonly y: number;
-      readonly height: number;
-      readonly label: string;
-      readonly valueLines: readonly string[];
-    }
-  | {
       readonly kind: "formation";
       readonly y: number;
       readonly height: number;
@@ -97,18 +99,29 @@ export type ReferenceRow =
       readonly tierLines: readonly string[];
     };
 
+export interface ReferenceTabLayout {
+  readonly id: ReferenceTab;
+  readonly label: string;
+  readonly rect: Rect;
+  readonly selected: boolean;
+}
+
 export interface ReferenceLayoutOptions {
   readonly safeTop?: number;
   readonly safeBottom?: number;
   readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly scrollOffset?: number;
+  readonly activeTab?: ReferenceTab;
 }
 
 export interface ReferenceLayout {
   readonly model: ReferenceModel;
   readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
+  readonly activeTab: ReferenceTab;
+  readonly tabsRect: Rect;
+  readonly tabs: readonly ReferenceTabLayout[];
   readonly contentTop: number;
   readonly contentBottom: number;
   readonly contentRect: Rect;
@@ -133,6 +146,12 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+function isReferenceTab(value: unknown): value is ReferenceTab {
+  return (
+    value === "units" || value === "formations" || value === "tech"
+  );
+}
+
 export function computeReferenceLayout(
   theme: UiTheme,
   model: ReferenceModel,
@@ -141,6 +160,9 @@ export function computeReferenceLayout(
   const safeTop = Math.max(0, options.safeTop ?? 0);
   const safeBottom = Math.max(0, options.safeBottom ?? 0);
   const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
+  const activeTab: ReferenceTab = isReferenceTab(options.activeTab)
+    ? options.activeTab
+    : REFERENCE_DEFAULT_TAB;
   const titleBar = layoutTitleBar(theme, {
     width: LOGICAL_WIDTH,
     safeTop,
@@ -148,7 +170,31 @@ export function computeReferenceLayout(
     hasBack: true,
     title: REFERENCE_TITLE,
   });
-  const contentTop = titleBar.totalHeight + 8;
+  const tabsTop = titleBar.totalHeight + TABS_TOP_GAP;
+  const tabsWidth = LOGICAL_WIDTH - PAGE_PADDING_X * 2;
+  const tabWidth =
+    (tabsWidth - TAB_GAP * (REFERENCE_TABS.length - 1)) /
+    REFERENCE_TABS.length;
+  const tabs: ReferenceTabLayout[] = REFERENCE_TABS.map((tab, index) =>
+    Object.freeze({
+      id: tab.id,
+      label: tab.label,
+      rect: Object.freeze({
+        x: PAGE_PADDING_X + index * (tabWidth + TAB_GAP),
+        y: tabsTop,
+        width: tabWidth,
+        height: TAB_HEIGHT,
+      }),
+      selected: tab.id === activeTab,
+    }),
+  );
+  const tabsRect: Rect = Object.freeze({
+    x: PAGE_PADDING_X,
+    y: tabsTop,
+    width: tabsWidth,
+    height: TAB_HEIGHT,
+  });
+  const contentTop = tabsTop + TAB_HEIGHT + TABS_BOTTOM_GAP;
   const contentBottom = logicalHeight - safeBottom - 8;
   const contentHeight = Math.max(0, contentBottom - contentTop);
   const contentRect: Rect = Object.freeze({
@@ -162,7 +208,12 @@ export function computeReferenceLayout(
   const bodySize = theme.typography.body;
   const captionLineHeight = Math.round(captionSize * theme.lineHeight);
 
-  if (!model.hasData) {
+  const hasTabData =
+    (activeTab === "units" && model.units.length > 0) ||
+    (activeTab === "formations" && model.formations.length > 0) ||
+    (activeTab === "tech" && model.techFamilies.length > 0);
+
+  if (!hasTabData) {
     const descriptionLines = wrapTextLines(
       REFERENCE_EMPTY_DESCRIPTION,
       captionSize,
@@ -179,7 +230,8 @@ export function computeReferenceLayout(
       descriptionHeight +
       36 +
       EMPTY_BUTTON_HEIGHT;
-    const startY = contentTop + Math.max(16, Math.round((contentHeight - total) / 2));
+    const startY =
+      contentTop + Math.max(16, Math.round((contentHeight - total) / 2));
     const iconRect: Rect = Object.freeze({
       x: (LOGICAL_WIDTH - EMPTY_ICON_SIZE) / 2,
       y: startY,
@@ -198,6 +250,9 @@ export function computeReferenceLayout(
       model,
       logicalHeight,
       titleBar,
+      activeTab,
+      tabsRect,
+      tabs: Object.freeze(tabs),
       contentTop,
       contentBottom,
       contentRect,
@@ -240,7 +295,7 @@ export function computeReferenceLayout(
     cursor += SECTION_HEADER_HEIGHT;
   };
 
-  if (model.units.length > 0) {
+  if (activeTab === "units") {
     pushSection("兵种", `${model.units.length} 项`, null);
     for (const unit of model.units) {
       const statLines = wrapTextLines(
@@ -262,51 +317,27 @@ export function computeReferenceLayout(
           height,
           name: unit.name,
           statText: statLines.join("\n"),
-          tag: unit.tag,
+          tag: unit.roleText || unit.tag,
         }),
       );
       cursor += height;
     }
-  }
-
-  if (model.mapLines.length > 0) {
-    pushSection("地图", null, REFERENCE_NO_TERRAIN_TAG);
-    const valueWidth = contentWidth - 156;
-    for (const line of model.mapLines) {
-      const valueLines = wrapTextLines(line.value, captionSize, valueWidth, 2);
-      const height =
-        ROW_PADDING_Y +
-        Math.max(captionLineHeight, valueLines.length * captionLineHeight) +
-        ROW_PADDING_Y;
-      rows.push(
-        Object.freeze({
-          kind: "map" as const,
-          y: cursor,
-          height,
-          label: line.label,
-          valueLines: Object.freeze(valueLines),
-        }),
-      );
-      cursor += height;
-    }
-  }
-
-  if (model.formations.length > 0) {
-    pushSection("三阵法", `${model.formations.length} 阵`, null);
+  } else if (activeTab === "formations") {
+    pushSection("阵法", `${model.formations.length} 阵`, null);
     for (const formation of model.formations) {
-      const bonusLines = wrapTextLines(
-        formation.bonusText,
-        captionSize,
-        contentWidth,
-        2,
-      );
+      const sourceLines = [formation.bonusText, ...formation.slotLines];
+      const wrapped: string[] = [];
+      for (const line of sourceLines) {
+        const pieces = wrapTextLines(line, captionSize, contentWidth, 2);
+        for (const piece of pieces) {
+          wrapped.push(piece);
+        }
+      }
       const height =
         ROW_PADDING_Y +
         bodySize +
         8 +
-        captionLineHeight +
-        6 +
-        bonusLines.length * captionLineHeight +
+        wrapped.length * captionLineHeight +
         ROW_PADDING_Y;
       rows.push(
         Object.freeze({
@@ -315,22 +346,17 @@ export function computeReferenceLayout(
           height,
           name: formation.name,
           meta: `${formation.generalName} · ${formation.sizeText}`,
-          bonusLines: Object.freeze(bonusLines),
+          bonusLines: Object.freeze(wrapped),
         }),
       );
       cursor += height;
     }
-  }
-
-  if (model.techFamilies.length > 0) {
-    pushSection(
-      "科技族三阶",
-      `${model.techFamilies.length} 族`,
-      null,
-    );
+  } else {
+    pushSection("科技", `${model.techFamilies.length} 族`, null);
     for (const family of model.techFamilies) {
       const tierLines = family.tiers.map(
-        (tier) => `${tier.tierText} ${tier.effectText} · ${tier.targetText}`,
+        (tier) =>
+          `${tier.name} ${tier.tierText} ${tier.effectText} · ${tier.targetText}`,
       );
       const wrapped: string[] = [];
       for (const line of tierLines) {
@@ -372,6 +398,9 @@ export function computeReferenceLayout(
     model,
     logicalHeight,
     titleBar,
+    activeTab,
+    tabsRect,
+    tabs: Object.freeze(tabs),
     contentTop,
     contentBottom,
     contentRect,
@@ -413,6 +442,45 @@ export function drawReference(
     hasBack: true,
     title: REFERENCE_TITLE,
   });
+
+  for (const tab of layout.tabs) {
+    fillRoundedRect(
+      context,
+      tab.rect.x,
+      tab.rect.y,
+      tab.rect.width,
+      tab.rect.height,
+      theme.radius.panel,
+      tab.selected
+        ? token(theme, "accent-soft")
+        : token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      tab.rect.x,
+      tab.rect.y,
+      tab.rect.width,
+      tab.rect.height,
+      theme.radius.panel,
+      tab.selected
+        ? token(theme, "action/primary")
+        : token(theme, "line/strong"),
+      tab.selected ? theme.stroke.selected : theme.stroke.l1,
+    );
+    drawText(
+      context,
+      tab.label,
+      tab.rect.x + tab.rect.width / 2,
+      tab.rect.y + tab.rect.height / 2,
+      {
+        size: TAB_FONT_SIZE,
+        color: token(theme, "text/primary"),
+        weight: tab.selected ? "bold" : "normal",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 
   const captionSize = theme.typography.caption;
   const bodySize = theme.typography.body;
@@ -595,33 +663,6 @@ export function drawReference(
       context.restore();
       continue;
     }
-    if (row.kind === "map") {
-      drawText(context, row.label, contentLeft, screenY + ROW_PADDING_Y, {
-        size: captionSize,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "top",
-      });
-      for (let index = 0; index < row.valueLines.length; index += 1) {
-        drawText(
-          context,
-          row.valueLines[index],
-          contentLeft + 156,
-          screenY + ROW_PADDING_Y + index * captionLineHeight,
-          {
-            size: captionSize,
-            color: token(theme, "text/primary"),
-            align: "left",
-            baseline: "top",
-          },
-        );
-      }
-      context.save();
-      context.fillStyle = token(theme, "line/list");
-      context.fillRect(contentLeft, screenY + row.height - 1, contentWidth, 1);
-      context.restore();
-      continue;
-    }
     if (row.kind === "formation") {
       drawText(context, row.name, contentLeft, screenY + ROW_PADDING_Y, {
         size: bodySize,
@@ -636,8 +677,7 @@ export function drawReference(
         align: "right",
         baseline: "top",
       });
-      const bonusTop =
-        screenY + ROW_PADDING_Y + bodySize + 8 + captionLineHeight + 6;
+      const bonusTop = screenY + ROW_PADDING_Y + bodySize + 8;
       for (let index = 0; index < row.bonusLines.length; index += 1) {
         drawText(
           context,
@@ -731,7 +771,10 @@ export function drawReference(
   }
 }
 
-export type ReferenceHitTarget = "back" | "return";
+export type ReferenceHitTarget =
+  | "back"
+  | "return"
+  | `tab:${ReferenceTab}`;
 
 export function hitTestReference(
   layout: ReferenceLayout,
@@ -741,6 +784,16 @@ export function hitTestReference(
   const titleHit = hitTestTitleBar(layout.titleBar, x, y);
   if (titleHit?.kind === "back") {
     return "back";
+  }
+  for (const tab of layout.tabs) {
+    if (
+      x >= tab.rect.x &&
+      x <= tab.rect.x + tab.rect.width &&
+      y >= tab.rect.y &&
+      y <= tab.rect.y + tab.rect.height
+    ) {
+      return `tab:${tab.id}`;
+    }
   }
   if (layout.returnButton) {
     const spec: ButtonSpec = {
@@ -767,11 +820,11 @@ export interface ReferencePageState {
   readonly pageId: typeof REFERENCE_PAGE_ID;
   readonly screenId: typeof REFERENCE_SCREEN_ID;
   readonly title: string;
+  readonly activeTab: ReferenceTab;
   readonly hasData: boolean;
   readonly empty: boolean;
   readonly counts: {
     readonly units: number;
-    readonly mapLines: number;
     readonly formations: number;
     readonly techFamilies: number;
   };
@@ -790,6 +843,7 @@ export interface ReferencePageOptions {
   readonly theme?: UiTheme;
   readonly systemInfo?: PlatformSystemInfo;
   readonly initialScrollOffset?: number;
+  readonly initialTab?: ReferenceTab;
   readonly onBack?: (
     source: ReferenceBackSource,
     state: ReferencePageState,
@@ -799,6 +853,8 @@ export interface ReferencePageOptions {
 export interface ReferencePage extends Page {
   getState(): ReferencePageState;
   getModel(): ReferenceModel;
+  getActiveTab(): ReferenceTab;
+  setActiveTab(tab: ReferenceTab): ReferenceTab;
   setScrollOffset(offset: number): number;
   scrollBy(delta: number): number;
 }
@@ -821,6 +877,9 @@ export function createReferencePage(
   const theme = options.theme ?? createTheme(options.preferences);
   const model = options.model ?? buildReferenceModel(options.tables ?? null);
   let safeArea: SafeAreaInsets = DEFAULT_SAFE_AREA;
+  let activeTab: ReferenceTab = isReferenceTab(options.initialTab)
+    ? options.initialTab
+    : REFERENCE_DEFAULT_TAB;
   let scrollOffset = Math.max(0, options.initialScrollOffset ?? 0);
   let entered = false;
   let backCalls = 0;
@@ -837,6 +896,7 @@ export function createReferencePage(
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       scrollOffset,
+      activeTab,
     });
 
   const clampOffset = (value: number, layout: ReferenceLayout): number => {
@@ -860,11 +920,11 @@ export function createReferencePage(
       pageId: REFERENCE_PAGE_ID,
       screenId: REFERENCE_SCREEN_ID,
       title: REFERENCE_TITLE,
+      activeTab,
       hasData: model.hasData,
       empty: layout.empty,
       counts: Object.freeze({
         units: model.units.length,
-        mapLines: model.mapLines.length,
         formations: model.formations.length,
         techFamilies: model.techFamilies.length,
       }),
@@ -923,6 +983,17 @@ export function createReferencePage(
       const layout = layoutFor();
       const hit = hitTestReference(layout, input.x, input.y);
       if (!hit) return false;
+      if (hit.startsWith("tab:")) {
+        const tab = hit.slice(4);
+        if (isReferenceTab(tab)) {
+          if (activeTab !== tab) {
+            activeTab = tab;
+            scrollOffset = 0;
+          }
+          return true;
+        }
+        return false;
+      }
       triggerBack(hit === "back" ? "title" : "button");
       return true;
     },
@@ -934,6 +1005,16 @@ export function createReferencePage(
     },
     getModel() {
       return model;
+    },
+    getActiveTab() {
+      return activeTab;
+    },
+    setActiveTab(tab: ReferenceTab) {
+      if (isReferenceTab(tab)) {
+        activeTab = tab;
+        scrollOffset = 0;
+      }
+      return activeTab;
     },
     setScrollOffset(offset: number) {
       const layout = layoutFor();

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "viewport": "750x1334",
+  "scenarios": [
+    {
+      "file": "SCR-15-AC01",
+      "title": "SCR-15 活动 · 即将开放（仅大字）",
+      "state": {
+        "activeTab": null
+      },
+      "bytes": 2901
+    },
+    {
+      "file": "SCR-16-SH01",
+      "title": "SCR-16 商城 · 即将开放（仅大字）",
+      "state": {
+        "activeTab": null
+      },
+      "bytes": 2901
+    },
+    {
+      "file": "SCR-17-MC01",
+      "title": "SCR-17 月卡 · 即将开放（仅大字）",
+      "state": {
+        "activeTab": null
+      },
+      "bytes": 2901
+    },
+    {
+      "file": "SCR-01-ref-units",
+      "title": "资料/百科 · 兵种 Tab（默认）",
+      "state": {
+        "activeTab": "units"
+      },
+      "bytes": 13851
+    },
+    {
+      "file": "SCR-01-ref-formations",
+      "title": "资料/百科 · 阵法 Tab",
+      "state": {
+        "activeTab": "formations"
+      },
+      "bytes": 12180
+    },
+    {
+      "file": "SCR-01-ref-tech",
+      "title": "资料/百科 · 科技 Tab",
+      "state": {
+        "activeTab": "tech"
+      },
+      "bytes": 14499
+    },
+    {
+      "file": "SCR-01-ref-empty",
+      "title": "资料/百科 · 空数据只读空态",
+      "state": {
+        "activeTab": "units",
+        "empty": true
+      },
+      "bytes": 9725
+    }
+  ]
+}

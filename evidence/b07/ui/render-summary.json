@@ -5,7 +5,7 @@
     {
       "file": "B07-entry",
       "title": "B-07 三入口演示根页（活动/商城/月卡 → 即将开放空态）",
-      "bytes": 8420,
+      "bytes": 8423,
       "state": {
         "currentPageId": "B-07-entry",
         "pageStack": [
@@ -25,7 +25,7 @@
     {
       "file": "SCR-15-SCR15-AC01",
       "title": "SCR-15 活动主页 · 即将开放（UI-AC-91）",
-      "bytes": 6671,
+      "bytes": 11363,
       "state": {
         "currentPageId": "SCR-15",
         "pageStack": [
@@ -48,7 +48,6 @@
           "pageId": "SCR-15",
           "title": "活动",
           "heading": "即将开放",
-          "description": "活动内容与奖励待定（U19）",
           "stateId": "SCR15-AC01",
           "caseId": "UI-AC-91;UI-AC-101",
           "backCalls": 0,
@@ -60,7 +59,10 @@
             "bottom": 0,
             "left": 0,
             "contentWidth": 750,
-            "contentHeight": 1334
+            "contentHeight": 1334,
+            "logicalHeight": 1334,
+            "topStart": 88,
+            "bottomSafe": 32
           }
         }
       }
@@ -68,7 +70,7 @@
     {
       "file": "SCR-15-SCR15-AC02",
       "title": "SCR-15 活动入口可达 · 即将开放（UI-AC-101）",
-      "bytes": 6671,
+      "bytes": 11363,
       "state": {
         "currentPageId": "SCR-15",
         "pageStack": [
@@ -91,7 +93,6 @@
           "pageId": "SCR-15",
           "title": "活动",
           "heading": "即将开放",
-          "description": "活动内容与奖励待定（U19）",
           "stateId": "SCR15-AC01",
           "caseId": "UI-AC-91;UI-AC-101",
           "backCalls": 0,
@@ -103,7 +104,10 @@
             "bottom": 0,
             "left": 0,
             "contentWidth": 750,
-            "contentHeight": 1334
+            "contentHeight": 1334,
+            "logicalHeight": 1334,
+            "topStart": 88,
+            "bottomSafe": 32
           }
         }
       }
@@ -111,7 +115,7 @@
     {
       "file": "SCR-16-SCR16-SH01",
       "title": "SCR-16 商城 · 即将开放（UI-AC-92）",
-      "bytes": 6928,
+      "bytes": 11363,
       "state": {
         "currentPageId": "SCR-16",
         "pageStack": [
@@ -134,7 +138,6 @@
           "pageId": "SCR-16",
           "title": "商城",
           "heading": "即将开放",
-          "description": "商品、价格、支付与概率公示待产品/合规确认（U18）；不摆商品卡、不挂禁用购买。",
           "stateId": "SCR16-SH01",
           "caseId": "UI-AC-92;UI-AC-101",
           "backCalls": 0,
@@ -146,7 +149,10 @@
             "bottom": 0,
             "left": 0,
             "contentWidth": 750,
-            "contentHeight": 1334
+            "contentHeight": 1334,
+            "logicalHeight": 1334,
+            "topStart": 88,
+            "bottomSafe": 32
           }
         }
       }
@@ -154,7 +160,7 @@
     {
       "file": "SCR-17-SCR17-MC01",
       "title": "SCR-17 月卡 · 即将开放（UI-AC-93）",
-      "bytes": 6897,
+      "bytes": 11363,
       "state": {
         "currentPageId": "SCR-17",
         "pageStack": [
@@ -177,7 +183,6 @@
           "pageId": "SCR-17",
           "title": "月卡",
           "heading": "即将开放",
-          "description": "权益、价格、有效期、续费方式待定（U18）；当前不可开通。",
           "stateId": "SCR17-MC01",
           "caseId": "UI-AC-93;UI-AC-101",
           "backCalls": 0,
@@ -189,7 +194,10 @@
             "bottom": 0,
             "left": 0,
             "contentWidth": 750,
-            "contentHeight": 1334
+            "contentHeight": 1334,
+            "logicalHeight": 1334,
+            "topStart": 88,
+            "bottomSafe": 32
           }
         }
       }

@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -8,7 +8,6 @@ import {
   COMING_SOON_DEMO_PAGE_ID,
   COMING_SOON_HEADING,
   COMING_SOON_ORDER,
-  COMING_SOON_RETURN_LABEL,
   bootComingSoonDemoApp,
   computeComingSoonDemoLayout,
   computeComingSoonLayout,
@@ -22,7 +21,7 @@ import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FORBIDDEN_COPY = ["功能暂未实现", "敬请期待"];
+const FORBIDDEN_COPY = ["功能暂未实现", "敬请期待", "稍后开放"];
 const FAKE_COMMERCE = [
   "立即购买",
   "立即开通",
@@ -120,9 +119,8 @@ function renderedTexts(ops) {
     .map((entry) => String(entry.text));
 }
 
-test("B-07 definitions follow SCR-15/16/17 copy and exclude unapproved commerce content", () => {
+test("F-15 definitions expose only title bar titles and the unified 即将开放 heading", () => {
   assert.equal(COMING_SOON_HEADING, "即将开放");
-  assert.equal(COMING_SOON_RETURN_LABEL, "返回");
   assert.deepEqual(COMING_SOON_ORDER, ["activity", "shop", "monthly"]);
   assert.deepEqual(
     COMING_SOON_ORDER.map((kind) => COMING_SOON_DEFINITIONS[kind].screenId),
@@ -132,21 +130,18 @@ test("B-07 definitions follow SCR-15/16/17 copy and exclude unapproved commerce 
     COMING_SOON_ORDER.map((kind) => COMING_SOON_DEFINITIONS[kind].title),
     ["活动", "商城", "月卡"],
   );
-  assert.deepEqual(
-    COMING_SOON_ORDER.map((kind) => COMING_SOON_DEFINITIONS[kind].glyph),
-    ["演", "商", "月"],
-  );
   assert.equal(COMING_SOON_DEFINITIONS.activity.stateId, "SCR15-AC01");
   assert.equal(COMING_SOON_DEFINITIONS.shop.stateId, "SCR16-SH01");
   assert.equal(COMING_SOON_DEFINITIONS.monthly.stateId, "SCR17-MC01");
+  for (const kind of COMING_SOON_ORDER) {
+    const definition = COMING_SOON_DEFINITIONS[kind];
+    assert.equal("description" in definition, false, `${kind} has no sub copy`);
+    assert.equal("glyph" in definition, false, `${kind} has no glyph`);
+  }
 
   const allCopy = [
     COMING_SOON_HEADING,
-    COMING_SOON_RETURN_LABEL,
-    ...COMING_SOON_ORDER.flatMap((kind) => {
-      const definition = COMING_SOON_DEFINITIONS[kind];
-      return [definition.title, definition.description];
-    }),
+    ...COMING_SOON_ORDER.map((kind) => COMING_SOON_DEFINITIONS[kind].title),
   ].join("\n");
   for (const forbidden of FORBIDDEN_COPY) {
     assert.equal(allCopy.includes(forbidden), false, forbidden);
@@ -154,12 +149,9 @@ test("B-07 definitions follow SCR-15/16/17 copy and exclude unapproved commerce 
   for (const fake of FAKE_COMMERCE) {
     assert.equal(allCopy.includes(fake), false, fake);
   }
-  assert.equal(COMING_SOON_DEFINITIONS.activity.description, "活动内容与奖励待定（U19）");
-  assert.match(COMING_SOON_DEFINITIONS.shop.description, /商品、价格、支付与概率公示待产品\/合规确认/);
-  assert.match(COMING_SOON_DEFINITIONS.monthly.description, /当前不可开通/);
 });
 
-test("coming-soon layout keeps icon 64, safe areas, touch target and large-text bounds", () => {
+test("coming-soon layout keeps title bar back 88, safe areas and centered large heading", () => {
   const preferencesMatrix = [
     {},
     { largeText: true },
@@ -176,47 +168,38 @@ test("coming-soon layout keeps icon 64, safe areas, touch target and large-text 
       ]) {
         const layout = computeComingSoonLayout(theme, kind, insets);
         assert.equal(layout.definition.kind, kind);
+        assert.equal(layout.headingText, COMING_SOON_HEADING);
         assert.ok(layout.titleBar.backRect);
         assert.equal(layout.titleBar.backRect.width, 88);
         assert.equal(layout.titleBar.backRect.height, 88);
         assert.equal(layout.titleBar.safeTop, insets.safeTop);
-        assert.equal(layout.iconRect.width, 64);
-        assert.equal(layout.iconRect.height, 64);
-        assert.equal(layout.iconFontSize, 64);
-        assert.equal(layout.iconRect.x, (LOGICAL_WIDTH - 64) / 2);
-        assert.ok(layout.descriptionLines.length >= 1);
-        assert.ok(layout.descriptionLines.length <= 4);
-        assert.equal(layout.descriptionLines.join(""), layout.definition.description);
-        assert.ok(layout.headingY > layout.iconRect.y + layout.iconRect.height);
-        assert.ok(layout.descriptionTop > layout.headingY);
-        assert.ok(
-          layout.returnButton.y >=
-            layout.descriptionTop +
-              layout.descriptionLines.length * layout.descriptionLineHeight,
-        );
-        assert.ok(layout.returnButton.width >= 88);
-        assert.equal(layout.returnButton.height, 96);
-        assert.ok(
-          layout.returnButton.y + layout.returnButton.height <=
-            LOGICAL_HEIGHT - insets.safeBottom,
-        );
+        assert.equal(layout.headingFontSize, theme.typography.h1);
+        assert.ok(layout.headingRect.width >= LOGICAL_WIDTH - 48);
         assert.equal(
-          layout.returnButton.x + layout.returnButton.width / 2,
+          layout.headingRect.x + layout.headingRect.width / 2,
           LOGICAL_WIDTH / 2,
         );
-        assert.ok(layout.iconRect.y >= layout.titleBar.totalHeight);
-        assert.ok(layout.chipRect.x + layout.chipRect.width <= layout.titleBar.rightLimit);
-        assert.ok(layout.chipRect.y >= layout.titleBar.contentTop);
+        assert.ok(layout.headingRect.y >= layout.titleBar.totalHeight);
         assert.ok(
-          layout.chipRect.y + layout.chipRect.height <=
-            layout.titleBar.contentBottom,
+          layout.headingRect.y + layout.headingRect.height <=
+            LOGICAL_HEIGHT - insets.safeBottom,
+        );
+        const contentCenter =
+          (layout.contentRect.y +
+            layout.contentRect.height / 2);
+        assert.ok(
+          Math.abs(
+            layout.headingRect.y +
+              layout.headingRect.height / 2 -
+              contentCenter,
+          ) <= 1,
         );
       }
     }
   }
 });
 
-test("coming-soon render shows glyph 64, unified heading, approved copy and return only", () => {
+test("coming-soon render shows title bar title and only the 即将开放 heading", () => {
   const theme = createTheme();
   for (const kind of COMING_SOON_ORDER) {
     const definition = COMING_SOON_DEFINITIONS[kind];
@@ -224,31 +207,28 @@ test("coming-soon render shows glyph 64, unified heading, approved copy and retu
     const { context, ops } = createRecordingContext();
     drawComingSoon(context, theme, layout);
     const texts = renderedTexts(ops);
-    const textOps = ops.filter((entry) => entry.op === "fillText");
 
-    assert.ok(texts.includes(definition.title), `${kind} nav title`);
-    const headings = texts.filter((text) => text === COMING_SOON_HEADING);
-    assert.equal(headings.length, 2, `${kind} chip + heading`);
-    assert.ok(texts.includes(COMING_SOON_RETURN_LABEL));
-    for (const line of layout.descriptionLines) {
-      assert.ok(texts.includes(line), `${kind} description line`);
-    }
-    const glyphOp = textOps.find((entry) => entry.text === definition.glyph);
-    assert.ok(glyphOp, `${kind} glyph`);
-    assert.match(glyphOp.font, /64px/);
+    const bodyTexts = texts.filter((text) => text !== "‹");
+    assert.deepEqual(
+      [...bodyTexts].sort(),
+      [definition.title, COMING_SOON_HEADING].sort(),
+      `${kind} renders only nav title + unified heading`,
+    );
+    const headingOp = ops.find(
+      (entry) => entry.op === "fillText" && entry.text === COMING_SOON_HEADING,
+    );
+    assert.ok(headingOp, `${kind} heading`);
+    assert.match(headingOp.font, new RegExp(`${layout.headingFontSize}px`));
+    assert.equal(headingOp.textAlign, "center");
 
     const joined = texts.join("\n");
     for (const forbidden of [...FORBIDDEN_COPY, ...FAKE_COMMERCE]) {
       assert.equal(joined.includes(forbidden), false, `${kind}: ${forbidden}`);
     }
-    const buttonLabels = texts.filter((text) =>
-      ["返回", "购买", "开通", "确认支付"].includes(text),
-    );
-    assert.deepEqual(buttonLabels, ["返回"]);
   }
 });
 
-test("hit testing exposes only title back and return button", () => {
+test("hit testing exposes only the title bar back target", () => {
   const theme = createTheme();
   for (const kind of COMING_SOON_ORDER) {
     const layout = computeComingSoonLayout(theme, kind);
@@ -256,17 +236,17 @@ test("hit testing exposes only title back and return button", () => {
     assert.equal(
       hitTestComingSoon(
         layout,
-        layout.returnButton.x + layout.returnButton.width / 2,
-        layout.returnButton.y + layout.returnButton.height / 2,
+        LOGICAL_WIDTH / 2,
+        layout.headingRect.y + layout.headingRect.height / 2,
       ),
-      "return",
+      null,
     );
-    assert.equal(hitTestComingSoon(layout, 375, layout.iconRect.y), null);
     assert.equal(hitTestComingSoon(layout, 375, 1300), null);
+    assert.equal(hitTestComingSoon(layout, 375, 44), null);
   }
 });
 
-test("demo app opens all three entries, renders empty states and returns three ways", () => {
+test("demo app opens all three entries, renders the unified heading and returns via title/system", () => {
   const fake = createLocalPlatform();
   const scheduler = createManualScheduler();
   let clock = 0;
@@ -283,7 +263,7 @@ test("demo app opens all three entries, renders empty states and returns three w
     safeTop: 88,
     safeBottom: 32,
   });
-  const backTargets = ["title", "button", "system"];
+  const backTargets = ["title", "system", "title"];
   for (let index = 0; index < COMING_SOON_ORDER.length; index += 1) {
     const kind = COMING_SOON_ORDER[index];
     const definition = COMING_SOON_DEFINITIONS[kind];
@@ -301,23 +281,12 @@ test("demo app opens all three entries, renders empty states and returns three w
     assert.equal(state.opened[state.opened.length - 1], kind);
     assert.equal(state.currentScreen.screenId, definition.screenId);
     assert.equal(state.currentScreen.heading, COMING_SOON_HEADING);
-    assert.equal(state.currentScreen.description, definition.description);
     assert.equal(state.currentScreen.entered, true);
     assert.equal(app.getState().errorActive, false);
 
-    const screenLayout = computeComingSoonLayout(createTheme(), kind, {
-      safeTop: 88,
-      safeBottom: 32,
-    });
     clock += 500;
     if (backTargets[index] === "title") {
       tapLogical(fake, 52, 132);
-    } else if (backTargets[index] === "button") {
-      tapLogical(
-        fake,
-        screenLayout.returnButton.x + screenLayout.returnButton.width / 2,
-        screenLayout.returnButton.y + screenLayout.returnButton.height / 2,
-      );
     } else {
       assert.equal(app.back(), true);
     }

@@ -7,13 +7,13 @@
 | 文件 | 职责 |
 |---|---|
 | `coming-soon.ts` | 三屏定义（SCR-15 活动 / SCR-16 商城 / SCR-17 月卡）、统一文案「即将开放」、布局计算、Canvas 绘制、命中测试、页面工厂与 `openComingSoon(app, kind)` 入口 |
-| `coming-soon-demo.ts` | 三入口演示根页：活动/商城/月卡入口 → 对应空态页 → 标题栏返回/返回按钮/系统返回；`getComingSoonState()` 暴露测试探针 |
+| `coming-soon-demo.ts` | 三入口演示根页：活动/商城/月卡入口 → 对应占位页 → 标题栏返回/系统返回；`getComingSoonState()` 暴露测试探针 |
 | `index.ts` | 统一导出 |
 
 ## 口径
 
-- 三屏统一：标题栏（返回 + 页面名 + 「即将开放」角标）+ 图标 64 + 「即将开放」+ 一句说明 + 「返回」按钮。
-- 文案按 D-04 统一为「即将开放」，不再出现「功能暂未实现」/「敬请期待」。
+- 三屏统一（F-15）：顶栏标题（活动/商城/月卡）+ 返回 + 安全区；页面主体仅居中大字「即将开放」，无角标/图标/说明/小字/返回按钮。
+- 文案严格为「即将开放」，不再出现「功能暂未实现」/「敬请期待」/「稍后开放」。
 - 不摆假商品、假价格、未定权益；不接购买、支付、奖励、掉落；不依赖存档/兵营/掉落/网络模块。
 - 入口不隐藏；B-02 主界面接入时调用 `openComingSoon(app, "activity" | "shop" | "monthly")` 即可。
 
@@ -549,7 +549,7 @@ node scripts/render-b05-evidence.mjs   # 生成 evidence/b05/ui/*.svg、*.json �
 | 文件 | 职责 |
 |---|---|
 | `src/core/home/index.ts` | SCR-01 常量/状态 ID/文案、基础态判定 `resolveHomeBaseStateId`、`evaluateHomeLoadout`、原因条模型、天梯/侧边栏占位口径、5s 无弹窗窗口 |
-| `src/core/home/reference.ts` | 资料/百科只读模型（兵种/地图/三阵法/科技族三阶 + 空态） |
+| `src/core/home/reference.ts` | 资料/百科只读模型（兵种/阵法/科技 + 空态；F-15 去掉地图） |
 | `src/view/pages/home.ts` | `computeHomeLayout`/`drawHome`/`hitTestHome`/`createHomePage`/`openHomePage`：SCR-01/01b/01c 布局、绘制、命中、状态切换与子页导航 |
 | `src/view/pages/reference.ts` | `computeReferenceLayout`/`drawReference`/`hitTestReference`/`createReferencePage`/`openReferencePage`：资料/百科只读页与空态 |
 | `src/config/loaded-tables.ts` | 运行时校验并加载 16 张冻结配置表（`src/main.ts` 使用） |
@@ -562,7 +562,7 @@ node scripts/render-b05-evidence.mjs   # 生成 evidence/b05/ui/*.svg、*.json �
 - 左列默认收起为 72×88「› 展开」把手（热区 88）；展开为 100 宽悬浮「‹ 收起」+ 商城/月卡/活动 + 独立分组资料/百科；品牌与模式组按 375 居中，不与左列重叠。
 - 无合法阵容：人机入口给「去配置阵容」原因条并跳 SCR-02，不直接开局；存档修复回流后恢复可开局；模式只在本会话记忆，不写存档。
 - 系统返回/根页返回复用 B-09 `quit-game` 退出确认（OVL-04），确认/取消单次结算；进入后前 5 秒不自动打开任何弹层/公告或自动播音乐。
-- 资料/百科只读：兵种/地图/三阵法/科技族三阶来自冻结配置，地图标注「首版无地形效果」；未取数显示「暂无资料数据」+ 返回；不改阵容/设置。
+- 资料/百科只读（F-15）：兵种/阵法/科技三个 Tab（默认兵种、88 热区），兵种数值/职责、三阵法六边槽位/编制/加成/适用武将、科技 11 族 33 行名称/效果/对象/等级均来自冻结配置；已去掉地图内容与地图 Tab；未取数显示「暂无资料数据」+ 返回；不改阵容/设置。
 - 未接网络/服务端/微信/支付/广告/云存档；`home.ts`/`reference.ts` 不直接调用 `tt.*`/`wx.*`。
 
 ## 使用示例

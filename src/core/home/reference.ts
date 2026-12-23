@@ -10,14 +10,29 @@ export const REFERENCE_TITLE = "资料/百科";
 export const REFERENCE_EMPTY_ICON = "典";
 export const REFERENCE_EMPTY_HEADING = "暂无资料数据";
 export const REFERENCE_EMPTY_DESCRIPTION =
-  "未取到兵种 / 地图 / 阵法 / 科技配置，请返回主界面重试";
+  "未取到兵种 / 阵法 / 科技配置，请返回主界面重试";
 export const REFERENCE_RETURN_LABEL = "返回";
-export const REFERENCE_NO_TERRAIN_TAG = "首版无地形效果";
+
+export type ReferenceTab = "units" | "formations" | "tech";
+
+export interface ReferenceTabDefinition {
+  readonly id: ReferenceTab;
+  readonly label: string;
+}
+
+export const REFERENCE_TABS: readonly ReferenceTabDefinition[] = Object.freeze([
+  Object.freeze({ id: "units", label: "兵种" }),
+  Object.freeze({ id: "formations", label: "阵法" }),
+  Object.freeze({ id: "tech", label: "科技" }),
+]);
+
+export const REFERENCE_DEFAULT_TAB: ReferenceTab = "units";
 
 export interface ReferenceUnitItem {
   readonly id: string;
   readonly name: string;
   readonly statText: string;
+  readonly roleText: string;
   readonly tag: string;
 }
 
@@ -27,10 +42,12 @@ export interface ReferenceFormationItem {
   readonly generalName: string;
   readonly sizeText: string;
   readonly bonusText: string;
+  readonly slotLines: readonly string[];
 }
 
 export interface ReferenceTechTierItem {
   readonly tier: number;
+  readonly name: string;
   readonly tierText: string;
   readonly effectText: string;
   readonly targetText: string;
@@ -43,15 +60,9 @@ export interface ReferenceTechFamilyItem {
   readonly tiers: readonly ReferenceTechTierItem[];
 }
 
-export interface ReferenceMapLine {
-  readonly label: string;
-  readonly value: string;
-}
-
 export interface ReferenceModel {
   readonly hasData: boolean;
   readonly units: readonly ReferenceUnitItem[];
-  readonly mapLines: readonly ReferenceMapLine[];
   readonly formations: readonly ReferenceFormationItem[];
   readonly techFamilies: readonly ReferenceTechFamilyItem[];
 }
@@ -72,6 +83,14 @@ const EFFECT_LABELS: Readonly<Record<string, string>> = Object.freeze({
   wall_damage_reduce: "城墙减伤",
   wall_shield_add: "城墙护盾",
   gold_per_round_add: "每回合金币",
+});
+
+const TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
+  front: "前排",
+  back: "后排",
+  flank: "侧翼",
+  melee: "近战",
+  ranged: "远程",
 });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -101,18 +120,25 @@ function asBoolean(value: unknown): boolean | null {
   return typeof value === "boolean" ? value : null;
 }
 
-function parameterMap(
-  tables: HomeTableRows | null | undefined,
-  name: string,
-): ReadonlyMap<string, unknown> {
-  const map = new Map<string, unknown>();
-  for (const row of rowsOf(tables, name)) {
-    const key = asString(row.key);
-    if (key !== null) {
-      map.set(key, row.value);
+function roleTextOf(row: Record<string, unknown>): string {
+  const tags = row.tags;
+  const labels: string[] = [];
+  if (Array.isArray(tags)) {
+    for (const tag of tags) {
+      if (typeof tag !== "string") continue;
+      const label = TAG_LABELS[tag];
+      if (label && !labels.includes(label)) {
+        labels.push(label);
+      }
     }
   }
-  return map;
+  if (labels.length === 0) {
+    const role = asString(row.role);
+    if (role !== null && TAG_LABELS[role]) {
+      labels.push(TAG_LABELS[role]);
+    }
+  }
+  return labels.join(" · ");
 }
 
 function buildUnits(
@@ -128,18 +154,19 @@ function buildUnits(
     const defense = asNumber(row.defense);
     const hp = asNumber(row.hp);
     const rangeValue = asNumber(row.range_value);
-    const rangeType = asString(row.range_type);
     const parts: string[] = [];
     if (attack !== null) parts.push(`攻 ${attack}`);
     if (defense !== null) parts.push(`防 ${defense}`);
     if (hp !== null) parts.push(`生命 ${hp}`);
     if (rangeValue !== null) parts.push(`射程 ${rangeValue}`);
-    const tag = rangeType === "ranged" ? "远程" : "近战";
+    const tag = asString(row.range_type) === "ranged" ? "远程" : "近战";
+    const roleText = roleTextOf(row);
     items.push(
       Object.freeze({
         id,
         name,
         statText: parts.join(" · "),
+        roleText,
         tag,
       }),
     );
@@ -147,49 +174,22 @@ function buildUnits(
   return Object.freeze(items);
 }
 
-function buildMapLines(
-  tables: HomeTableRows | null | undefined,
-): readonly ReferenceMapLine[] {
-  const params = parameterMap(tables, "map");
-  if (params.size === 0) {
-    return Object.freeze([]);
-  }
-  const lines: ReferenceMapLine[] = [];
-  const mapSize = asString(params.get("map_size"));
-  if (mapSize !== null) {
-    lines.push(Object.freeze({ label: "地图尺寸", value: `${mapSize} 六边格` }));
-  }
-  const symmetry = asString(params.get("symmetry"));
-  if (symmetry !== null) {
-    lines.push(Object.freeze({ label: "镜像规则", value: symmetry }));
-  }
-  const terrainEnabled = asBoolean(params.get("terrain_effects_enabled"));
-  if (terrainEnabled !== null) {
-    lines.push(
-      Object.freeze({
-        label: "地形效果",
-        value: terrainEnabled ? "开启" : "关闭（首版无地形效果）",
-      }),
-    );
-  } else {
-    lines.push(
-      Object.freeze({ label: "地形效果", value: "首版无地形效果" }),
-    );
-  }
-  const barricadeEnabled = asBoolean(params.get("barricade_enabled"));
-  if (barricadeEnabled !== null) {
-    lines.push(
-      Object.freeze({
-        label: "拒马",
-        value: barricadeEnabled ? "开启" : "关闭（首版无拒马）",
-      }),
-    );
-  }
-  const gateClear = asString(params.get("gate_clear_cells"));
-  if (gateClear !== null) {
-    lines.push(Object.freeze({ label: "城门净空格", value: gateClear }));
-  }
-  return Object.freeze(lines);
+const BONUS_LABELS: Readonly<Record<string, string>> = Object.freeze({
+  hp: "生命上限",
+  attack: "攻击",
+});
+
+const FORMATION_LINE_LABELS: Readonly<Record<string, string>> = Object.freeze({
+  front: "前排",
+  back: "后排",
+  mid: "中排",
+  middle: "中排",
+});
+
+function slotPercentText(value: number): string {
+  const percent = value / 10;
+  if (Number.isInteger(percent)) return `${percent}%`;
+  return `${Math.round(percent * 10) / 10}%`;
 }
 
 function buildFormations(
@@ -205,17 +205,29 @@ function buildFormations(
   for (const formation of catalog.formations) {
     if (!formation.enabled) continue;
     const general = catalog.getGeneral(formation.generalId);
+    const generalName = general?.name ?? formation.generalId;
     const sizeText =
       formation.minTotal === formation.maxTotal
         ? `${formation.minTotal} 人阵`
         : `${formation.minTotal}–${formation.maxTotal} 人阵`;
+    const slotLines = formation.slots.map((slot) => {
+      const required =
+        slot.requiredUnitId === "@general"
+          ? "武将"
+          : catalog.getUnitName(slot.requiredUnitId);
+      const line =
+        FORMATION_LINE_LABELS[slot.line] ?? slot.line;
+      const bonus = BONUS_LABELS[slot.bonusType] ?? slot.bonusType;
+      return `${slot.slotIndex} ${line} ${required} (${slot.offsetQ},${slot.offsetR}) · ${bonus} +${slotPercentText(slot.bonusValue)}`;
+    });
     items.push(
       Object.freeze({
         id: formation.id,
         name: formation.name,
-        generalName: general?.name ?? formation.generalId,
+        generalName,
         sizeText,
         bonusText: formation.bonusText,
+        slotLines: Object.freeze(slotLines),
       }),
     );
   }
@@ -275,11 +287,12 @@ function buildTechFamilies(
     const effectValue = asNumber(row.effect_value);
     if (effectType === null || effectValue === null) continue;
     const key = techFamilyKey(id);
+    const rowName = asString(row.name) ?? key;
     let family = families.get(key);
     if (!family) {
       family = {
         id: key,
-        name: asString(row.name) ?? key,
+        name: rowName,
         directionText: DIRECTION_LABELS[asString(row.direction) ?? ""] ?? "通用",
         tiers: [],
       };
@@ -295,6 +308,7 @@ function buildTechFamilies(
     family.tiers.push(
       Object.freeze({
         tier,
+        name: rowName,
         tierText: `T${tier}`,
         effectText: `${label} +${amount}`,
         targetText: techTargetText(
@@ -325,17 +339,11 @@ export function buildReferenceModel(
   tables?: HomeTableRows | null,
 ): ReferenceModel {
   const units = buildUnits(tables);
-  const mapLines = buildMapLines(tables);
   const formations = buildFormations(tables);
   const techFamilies = buildTechFamilies(tables);
   return Object.freeze({
-    hasData:
-      units.length > 0 ||
-      mapLines.length > 0 ||
-      formations.length > 0 ||
-      techFamilies.length > 0,
+    hasData: units.length > 0 || formations.length > 0 || techFamilies.length > 0,
     units,
-    mapLines,
     formations,
     techFamilies,
   });

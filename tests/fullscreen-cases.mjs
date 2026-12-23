@@ -388,7 +388,10 @@ test("major page layouts anchor to dynamic logicalHeight without clipping", () =
     logicalHeight: TALL_HEIGHT,
   });
   assert.equal(comingSoon.logicalHeight, TALL_HEIGHT);
-  assert.ok(comingSoon.returnButton.y + comingSoon.returnButton.height <= TALL_HEIGHT - SAFE_BOTTOM);
+  assert.ok(
+    comingSoon.headingRect.y + comingSoon.headingRect.height <=
+      TALL_HEIGHT - SAFE_BOTTOM,
+  );
 
   const compliance = computeComplianceLayout(theme, {
     safeTop: SAFE_TOP,
@@ -728,7 +731,7 @@ test("F-06 all page layouts stay between topStart and bottomSafe on measured 400
   assert.equal(reference.contentBottom, BOTTOM - 8);
 
   const comingSoon = computeComingSoonLayout(theme, "activity", base);
-  assert.ok(comingSoon.returnButton.y + comingSoon.returnButton.height <= BOTTOM);
+  assert.ok(comingSoon.headingRect.y + comingSoon.headingRect.height <= BOTTOM);
 
   const compliance = computeComplianceLayout(theme, base);
   assert.ok(compliance.cardRect.y + compliance.cardRect.height <= BOTTOM);

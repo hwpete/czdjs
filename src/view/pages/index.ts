@@ -21,7 +21,6 @@ export {
   COMING_SOON_DEFINITIONS,
   COMING_SOON_HEADING,
   COMING_SOON_ORDER,
-  COMING_SOON_RETURN_LABEL,
   computeComingSoonLayout,
   createComingSoonPage,
   drawComingSoon,
