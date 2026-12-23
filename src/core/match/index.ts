@@ -51,6 +51,8 @@ import {
 
 export const MATCH_PREP_SECONDS = 30 as const;
 export const MATCH_PREP_MS = MATCH_PREP_SECONDS * 1000;
+// F-16: retained as the frozen mode_params value (config_version / replay
+// compatibility). The state machine no longer waits this duration after locks.
 export const MATCH_REVEAL_SECONDS = 2 as const;
 export const MATCH_REVEAL_MS = MATCH_REVEAL_SECONDS * 1000;
 export const MATCH_BATTLE_SECONDS = 13 as const;
@@ -636,8 +638,6 @@ export function createMatch(options: CreateMatchOptions): MatchController {
 
   let prepStartedAt = 0;
   let prepDeadlineAt = 0;
-  let revealStartedAt = 0;
-  let revealEndsAt = 0;
   let battleStartedAt = 0;
   let battleEndsAt = 0;
 
@@ -920,26 +920,17 @@ export function createMatch(options: CreateMatchOptions): MatchController {
     return { ok: true, commit };
   };
 
-  const enterReveal = (at: number, directFromPrep: boolean): void => {
-    if (directFromPrep) {
-      if (phase === "prep") {
-        transition("reveal", at);
-      } else {
-        transition("reveal", at);
-      }
-    } else {
-      if (phase === "prep") {
-        transition("lock_wait", at);
-      }
-      if (phase !== "reveal") {
-        transition("reveal", at);
-      }
+  const enterReveal = (at: number): void => {
+    // F-16 (方案 A): no 2s result reveal wait. The summary is still recorded
+    // on the public snapshot (battle/battle records) but a round goes directly
+    // from locks to battle without any reveal-only phase or delay.
+    if (phase === "prep") {
+      transition("lock_wait", at);
     }
     syncResourcePhases();
-    revealStartedAt = at;
-    revealEndsAt = at + config.revealMs;
     currentReveal = buildRevealSummary();
     emit({ type: "reveal_started", summary: currentReveal, at });
+    startBattle(at);
   };
 
   const processPrepDeadline = (at: number): void => {
@@ -971,7 +962,7 @@ export function createMatch(options: CreateMatchOptions): MatchController {
       techOptionId: techOutcome.commit.optionId,
     });
     if (locked.ai) {
-      enterReveal(at, false);
+      enterReveal(at);
     } else {
       transition("lock_wait", at);
     }
@@ -1013,7 +1004,7 @@ export function createMatch(options: CreateMatchOptions): MatchController {
       techOptionId: techOutcome.commit.optionId,
     });
     syncResourcePhases();
-    enterReveal(now, false);
+    enterReveal(now);
   };
 
   const addNewUnitsToCombat = (): void => {
@@ -1319,13 +1310,6 @@ export function createMatch(options: CreateMatchOptions): MatchController {
         }
         return;
       }
-      if (phase === "reveal") {
-        if (now >= revealEndsAt) {
-          startBattle(revealEndsAt);
-          continue;
-        }
-        return;
-      }
       if (phase === "battle") {
         if (now >= battleEndsAt) {
           finishBattleRound(battleEndsAt);
@@ -1349,8 +1333,6 @@ export function createMatch(options: CreateMatchOptions): MatchController {
     let phaseEndsAt: number | null = null;
     if (phase === "prep" || phase === "lock_wait") {
       phaseEndsAt = prepDeadlineAt;
-    } else if (phase === "reveal") {
-      phaseEndsAt = revealEndsAt;
     } else if (phase === "battle") {
       phaseEndsAt = battleEndsAt;
     }
@@ -1493,7 +1475,7 @@ export function createMatch(options: CreateMatchOptions): MatchController {
     syncResourcePhases();
     const bothLocked = locked.player && locked.ai;
     if (bothLocked) {
-      enterReveal(now, false);
+      enterReveal(now);
       void beforePhase;
     } else if (side === "player") {
       transition("lock_wait", now);

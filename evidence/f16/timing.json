@@ -1,0 +1,334 @@
+{
+  "scenario": "F-16 remove per-round reveal result and 2s wait (plan A)",
+  "rule": "player lock -> wait AI 1000ms (F-13) -> AI lock -> direct battle; no reveal phase/results/2s wait; orders/digest unchanged",
+  "config": {
+    "reveal_seconds_frozen": 2,
+    "prep_seconds": 30,
+    "battle_max_seconds": 13,
+    "battle_max_ticks": 130,
+    "rounds_total": 10
+  },
+  "manualLock": {
+    "samples": [
+      {
+        "at": 1000,
+        "phase": "lock_wait",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 29000,
+        "phaseEndsAt": 30000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 1999,
+        "phase": "lock_wait",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 28001,
+        "phaseEndsAt": 30000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 2000,
+        "phase": "battle",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13000,
+        "phaseEndsAt": 15000,
+        "hasRevealSummary": true,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 14999,
+        "phase": "battle",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 1,
+        "phaseEndsAt": 15000,
+        "hasRevealSummary": true,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 15000,
+        "phase": "prep",
+        "round": 2,
+        "playerLocked": false,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 30000,
+        "phaseEndsAt": 45000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      }
+    ],
+    "orders": [
+      {
+        "side": "player",
+        "action": "lock",
+        "tick": 10,
+        "seq": 1,
+        "confirmSeq": 1,
+        "timeoutLock": false,
+        "defaultChoice": false
+      },
+      {
+        "side": "ai",
+        "action": "lock",
+        "tick": 20,
+        "seq": 2,
+        "confirmSeq": 1,
+        "timeoutLock": false,
+        "defaultChoice": false
+      }
+    ],
+    "battleStart": 2000,
+    "ticks": 130,
+    "durationMs": 13000
+  },
+  "playerTimeout": {
+    "samples": [
+      {
+        "at": 30000,
+        "phase": "lock_wait",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": false,
+        "remainingMs": 0,
+        "phaseEndsAt": 30000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 30999,
+        "phase": "lock_wait",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": false,
+        "remainingMs": 0,
+        "phaseEndsAt": 30000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 31000,
+        "phase": "battle",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": true,
+        "remainingMs": 13000,
+        "phaseEndsAt": 44000,
+        "hasRevealSummary": true,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 43999,
+        "phase": "battle",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": true,
+        "aiLockedByTimeout": true,
+        "remainingMs": 1,
+        "phaseEndsAt": 44000,
+        "hasRevealSummary": true,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 44000,
+        "phase": "prep",
+        "round": 2,
+        "playerLocked": false,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 30000,
+        "phaseEndsAt": 74000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      }
+    ],
+    "orders": [
+      {
+        "side": "player",
+        "action": "lock",
+        "tick": 300,
+        "seq": 1,
+        "confirmSeq": 1,
+        "timeoutLock": true,
+        "defaultChoice": false
+      },
+      {
+        "side": "ai",
+        "action": "lock",
+        "tick": 310,
+        "seq": 2,
+        "confirmSeq": 1,
+        "timeoutLock": true,
+        "defaultChoice": false
+      }
+    ],
+    "battleStart": 31000,
+    "ticks": 130,
+    "durationMs": 13000
+  },
+  "background": {
+    "samples": [
+      {
+        "at": 1999,
+        "phase": "lock_wait",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 28001,
+        "phaseEndsAt": 30000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 9000,
+        "phase": "battle",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13000,
+        "phaseEndsAt": 22000,
+        "hasRevealSummary": true,
+        "revealPhaseSeen": false
+      },
+      {
+        "at": 22000,
+        "phase": "prep",
+        "round": 2,
+        "playerLocked": false,
+        "aiLocked": false,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 30000,
+        "phaseEndsAt": 52000,
+        "hasRevealSummary": false,
+        "revealPhaseSeen": false
+      }
+    ],
+    "orders": [
+      {
+        "side": "player",
+        "action": "lock",
+        "tick": 10,
+        "seq": 1,
+        "confirmSeq": 1,
+        "timeoutLock": false,
+        "defaultChoice": false
+      },
+      {
+        "side": "ai",
+        "action": "lock",
+        "tick": 90,
+        "seq": 2,
+        "confirmSeq": 1,
+        "timeoutLock": false,
+        "defaultChoice": false
+      }
+    ]
+  },
+  "aiFirst": {
+    "samples": [
+      {
+        "at": 800,
+        "phase": "battle",
+        "round": 1,
+        "playerLocked": true,
+        "aiLocked": true,
+        "playerLockedByTimeout": false,
+        "aiLockedByTimeout": false,
+        "remainingMs": 13000,
+        "phaseEndsAt": 13800,
+        "hasRevealSummary": true,
+        "revealPhaseSeen": false
+      }
+    ],
+    "battleStart": 800
+  },
+  "determinism": {
+    "autoLockAtDue": {
+      "orders": [
+        {
+          "side": "player",
+          "action": "lock",
+          "tick": 10,
+          "seq": 1,
+          "confirmSeq": 1,
+          "timeoutLock": false,
+          "defaultChoice": false
+        },
+        {
+          "side": "ai",
+          "action": "lock",
+          "tick": 20,
+          "seq": 2,
+          "confirmSeq": 1,
+          "timeoutLock": false,
+          "defaultChoice": false
+        }
+      ],
+      "startedAt": 2000,
+      "ticks": 130,
+      "durationMs": 13000,
+      "result": "ongoing",
+      "digest": "53bbfe56b7b476a18ea840e7d26aeda77d8efadd8c9325099c40388bdff40375"
+    },
+    "explicitLockOneMsEarlier": {
+      "orders": [
+        {
+          "side": "player",
+          "action": "lock",
+          "tick": 10,
+          "seq": 1,
+          "confirmSeq": 1,
+          "timeoutLock": false,
+          "defaultChoice": false
+        },
+        {
+          "side": "ai",
+          "action": "lock",
+          "tick": 19,
+          "seq": 2,
+          "confirmSeq": 1,
+          "timeoutLock": false,
+          "defaultChoice": false
+        }
+      ],
+      "startedAt": 1999,
+      "ticks": 130,
+      "durationMs": 13000,
+      "result": "ongoing",
+      "digest": "53bbfe56b7b476a18ea840e7d26aeda77d8efadd8c9325099c40388bdff40375"
+    },
+    "sameDigest": true,
+    "sameResult": true
+  }
+}

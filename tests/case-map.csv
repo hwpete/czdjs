@@ -104,8 +104,8 @@ TC-TGT-06,验收用例 v2.0.1,§D,E,农夫在城内屯田行，不进入战场�
 TC-TUT-01,验收用例 v2.0.1,§H,N,清空存储或旧档 `teaching.completed=false`：启动加载完成（最短 3s + 300ms）后直接进入 SCR-01 主界面，不再进入 SCR-11；无教程入口；人机/普通对局不被教学锁定；玩家仍禁用；无合法阵容仍拦截跳 SCR-02,JYKJ-115,F-14,B-01;B-02;B-10;C-04;C-09,node:test + 抖音开发者工具/真机,tests/flow-e2e.test.mjs;tests/boot.test.mjs;tests/home.test.mjs,evidence/f14/verification.md,部分覆盖,F-14 本地覆盖：清空存储首启直接进入 SCR-01、无教程入口/SCR-11、人机可开局、玩家仍禁用、无合法阵容拦截；抖音开发者工具/真机未验证
 TC-TUT-02,验收用例 v2.0.1,§H,N,备战页保留「规则」弹窗（征兵概率/权重/软保底/单击出战或招农/长按 400ms 置换 4 金/自动合成/锁定等，可正常开关）；页内常驻非阻塞提示行可见；不弹窗遮挡、不暂停备战倒计时,JYKJ-115,F-14,B-01;B-02;B-10;C-04;C-09,node:test + 抖音开发者工具/真机,tests/prep.test.mjs;tests/prep-actions.test.mjs,evidence/f14/verification.md,部分覆盖,F-14 本地覆盖：备战规则弹窗可开关、页内常驻提示行可见、不弹窗不暂停倒计时；抖音真机未验证
 TC-TUT-03,验收用例 v2.0.1,§H,N,含 `teaching` 字段的旧档可正常加载/迁移且不报错；教程页/SCR-11/SCR-01c 路由、入口、探针与相关代码/测试引用已清理；存档/结算/回放回归通过,JYKJ-115,F-14,B-01;B-02;B-10;C-04;C-09,node:test + 抖音开发者工具/真机,tests/save.test.mjs;tests/flow-e2e.test.mjs;tests/home.test.mjs;tests/boot.test.mjs,evidence/f14/verification.md,部分覆盖,F-14 本地覆盖：含 teaching 字段旧档加载/迁移与结算回放回归；教程页/SCR-11/SCR-01c/探针清理及无残留引用；抖音真机未验证
-TC-UI-01,验收用例 v2.0.1,§H,N,常驻回合/阶段/倒计时/墙血/金币/粮食/待入场；兵营显示占用/容量、字类型、费用、可留存标记,JYKJ-67,B-10,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b10/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
-TC-UI-02,验收用例 v2.0.1,§H,N,展示双方武将与「折峡回阵」；首版不显示难度选择、不显示地形效果,JYKJ-68,B-01,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b01/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
+TC-UI-01,验收用例 v2.0.1,§H,N,常驻回合/阶段/倒计时/墙血/金币/粮食/待入场；兵营显示占用/容量、字类型、费用、可留存标记；锁定后只显示等待（AI 1s 后锁定）并直接进入战斗，不出现本轮结果/2s Reveal 等待（F-16）,JYKJ-67,B-10,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b10/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
+TC-UI-02,验收用例 v2.0.1,§H,N,展示双方武将与「折峡回阵」；首版不显示难度选择、不显示地形效果（F-16 流程变更不影响加载用例）,JYKJ-68,B-01,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b01/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-UI-03,验收用例 v2.0.1,§H,N,田位「开垦中」、产量进度、距下次产粮回合；广屯/丰仓/精耕即时反映,JYKJ-67,B-10,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b10/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-UI-04,验收用例 v2.0.1,§H,N,摘要与结算数据一致；只读本地，无跨设备,JYKJ-79,C-10,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/c10/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
 TC-UI-05,验收用例 v2.0.1,§H,N,设计基准 750×1334；战场逻辑视口 720×960、左右各 46，外侧各 15 边框；90+960+280=1330，余 4px 由安全区吸收,JYKJ-55,B-00,B-09;C-12,node:test + 抖音开发者工具/真机,,evidence/b00/verification.md,待实现,需 UI 状态帧/真机或模拟器证据
@@ -127,7 +127,7 @@ UI-AC-12,UI设计规格 v0.1,§12.3,UI,原因提示，不扣字/金,JYKJ-71,B-11
 UI-AC-13,UI设计规格 v0.1,§12.3,UI,原因提示，不扣资源，无「满员」,JYKJ-71,B-11,B-10;C-04;C-07,抖音开发者工具/真机,,evidence/b11/verification.md,待实现,状态: SCR-05/SCR05-P04
 UI-AC-14,UI设计规格 v0.1,§12.3,UI,12 格全为已合成/已出战时不阻塞出战；征兵置灰并写明原因，不扣费,JYKJ-71,B-11,B-10;C-04;C-07,抖音开发者工具/真机,,evidence/b11/verification.md,待实现,"状态: SCR-05/SCR05-P05, SCR-05/SCR05-P07"
 UI-AC-15,UI设计规格 v0.1,§12.3,UI,提示，不消耗,JYKJ-71,B-11,B-10;C-04;C-07,抖音开发者工具/真机,,evidence/b11/verification.md,待实现,状态: SCR-05/SCR05-P06
-UI-AC-16,UI设计规格 v0.1,§12.3,UI,全部操作禁用，显示等待,JYKJ-67,B-10,B-11;B-13;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,"状态: SCR-05/SCR05-P11, SCR-07/SCR07-W01"
+UI-AC-16,UI设计规格 v0.1,§12.3,UI,全部操作禁用，显示等待；AI 锁定 1s 后直接进入战斗，不出现本轮结果/2s Reveal 等待（F-16）,JYKJ-67,B-10,B-11;B-13;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,"状态: SCR-05/SCR05-P11, SCR-07/SCR07-W01"
 UI-AC-17,UI设计规格 v0.1,§12.3,UI,原子提交并锁定，说明已自动提交,JYKJ-76,C-09,B-11;C-04;C-07,抖音开发者工具/真机,,evidence/c09/verification.md,待实现,
 UI-AC-18,UI设计规格 v0.1,§12.3,UI,槽位 9→10 当轮可用,JYKJ-67,B-10,B-11;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,
 UI-AC-19,UI设计规格 v0.1,§12.3,UI,提示下轮生效，不在当轮补,JYKJ-67,B-10,B-11;C-04;C-07,抖音开发者工具/真机,,evidence/b10/verification.md,待实现,

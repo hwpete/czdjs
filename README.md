@@ -142,7 +142,7 @@ npm.cmd run package:check
 
 ## C-09 回合状态机（AI 本地版）
 
-- `src/core/match/index.ts` 提供冻结配置驱动的 AI 本地对局状态机：`MatchInit→RoundStart→Prep→LockWait→Reveal→Battle→RoundCheck→Settle/Abort`、15s 备战/2s 公开/13s（130 tick）战斗、第 3/6/9 轮双方独立科技流抽三选一、提前锁定与超时原子提交科技（暂选优先，否则默认项；已确认不重复应用）、兵营动作事务与订单记录、公开摘要/私有信息隔离、前后台不暂停倒计时与回到前台按原截止时刻补结算、杀进程作废不恢复、主动退出/异常无奖励不计战绩；接口与下游衔接见 `src/core/match/README.md`。
+- `src/core/match/index.ts` 提供冻结配置驱动的 AI 本地对局状态机：`MatchInit→RoundStart→Prep→LockWait→Battle→RoundCheck→Settle/Abort`、30s 备战（现行配置）/13s（130 tick）战斗；F-16 起双方锁定后直接进入战斗，不再等待 2s Reveal、第 3/6/9 轮双方独立科技流抽三选一、提前锁定与超时原子提交科技（暂选优先，否则默认项；已确认不重复应用）、兵营动作事务与订单记录、公开摘要/私有信息隔离、前后台不暂停倒计时与回到前台按原截止时刻补结算、杀进程作废不恢复、主动退出/异常无奖励不计战绩；接口与下游衔接见 `src/core/match/README.md`。
 - `tests/match.test.mjs`（16 项）覆盖 TC-TECH-01、状态转移/计时、原子提交、超时默认、AI 先锁/锁定等待、10 轮完整对局、退出/杀进程、前后台补结算、备战事务与 E-07 回放订单校验、可见性边界与固定种子确定性；验证记录见 `evidence/c09/verification.md`。
 - 已知边界：AI 决策（C-08）、UI 页面（B-08/B-13/B-14/B-15）、局外奖励/战绩持久化（C-10）、回放文件整合（C-11）与抖音真机表现（E-09）由后续子单承接；不含真人联网/断线恢复。
 
@@ -153,12 +153,12 @@ npm.cmd run package:check
 - 接入：`src/main.ts` 将主界面 `onStartMatch` → `openMatchPage`；进入战斗（点击或 2 秒自动）事件由宿主记录 `route=SCR-05 pending B-13/B-14 integration`（备战/战斗页由 B-13/B-14 接入，避免 B-08 提前打包 SCR-05 超出代码预算）；取消确认后页面 `popPage()` 回主界面。不接联机/网络/服务端/微信/支付/广告/云存档，不实现真人分支。
 - 本地验证：`node --test tests/matchmaking.test.mjs`（10 项）通过；本地 SVG/PNG/JSON 证据见 `evidence/b08/verification.md` 与 `evidence/b08/ui/`。抖音开发者工具/真机画面、安全区/胶囊、触控与 B-13/B-14/B-15 完整对局联调未验证，由 E-09/T-01 承接。
 
-## B-13 锁定等待/公开（SCR-07）
+## B-13 锁定等待（SCR-07，F-16 起无公开结果帧）
 
-- `src/core/reveal/index.ts` 提供 SCR-07 状态/文案常量（`SCR07-W01`/`SCR07-W02`）、`resolveLockRevealStateId`、`buildLockRevealView(snapshot, tables)`：只读取 C-09 公开快照与 `reveal` 公开摘要，生成等待/公开两态视图、双方锁定状态文案、敌/己墙血值与比例、己方待入场数、按「己方/对手」分列的 `新兵入场`（兵种计数）/`召出武将`（去重）/`科技选择`（名称+T 阶）公开结果；不读取 `getSideState`/资源/科技选项/兵营/订单，不显示对手或己方私有准备。
-- `src/view/pages/lock-reveal.ts` 实现 SCR-07a/07b：顶栏 88（返回/置/回合阶段胶囊/「—」倒计时，右侧不越 550 胶囊避让）、720×960 折峡回阵 20×30 六边格战场背景 + 上下墙带、中央等待态（「已锁定」+「己方 已锁定」/「对手 准备中…」/「对手 已锁定」+「锁定后不可再操作」）与公开态（同一容器位置「本轮结果」+ 己方/对手三行公开结果 +「只展示结果，不回放操作过程与私有兵营。」）、底部等待 72px「等待对手…」/公开 88px「跳过展示」（≥88 热区）+「展示结束自动进入战斗」；等待与公开均禁用备战操作，返回走 B-09 `openExitConfirm`（SCR-13，确认后 `abort("quit")` 无奖励离开）。
-- 时序与 AI 对手路径：`createLockRevealPage` 驱动 C-09 `update`/`lock`；己方锁定后进入 `lock_wait`，AI 在己方锁定满 `1000ms`（`AI_LOCK_DELAY_AFTER_PLAYER_MS`，页面默认 `aiLockDelayMs=1000ms` 兜底）后才锁定并进入 `reveal`，持续 `reveal_seconds=2` 后由状态机进入 `battle` 并只触发一次 `onEnterBattle`；前后台切换按真实经过时间判断，返回时若延迟已满则在返回时刻锁定并从该时刻展示完整 2 秒公开，不重置延迟也不跳过公开；AI 先锁路径直接进入公开态（无等待帧）。`跳过展示` 仅记录 `onSkipReveal`，不改变 2 秒流程与战果（与 §5.8「跳过不改变流程」一致）。
-- 本地验证：`node --test tests/lock-reveal.test.mjs`（9 项）、`npm.cmd test`、`typecheck`、`build:douyin`、`package:check` 通过；本地渲染证据见 `evidence/b13/verification.md` 与 `evidence/b13/ui/`（`SCR-07a-SCR07-W01`、`SCR-07b-SCR07-W02` SVG/PNG/JSON）。抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、与 B-10 备战/B-14 战斗/C-08 AI 决策/主流程联调未验证，由 E-09/T-01 承接。
+- `src/core/reveal/index.ts` 提供 SCR-07 等待态常量（`SCR07-W01`、`已锁定`、`等待对手…` 等）、`resolveLockRevealStateId`、`buildLockRevealView(snapshot, tables)`：只读取 C-09 公开快照，输出双方锁定状态文案与敌/己墙血值/比例、己方待入场数；不读取 `getSideState`/`getSideResourceState`/`getSideTechState`，不显示对手或己方私有准备。F-16 移除「本轮结果/新兵入场/召出武将/科技选择」视图与 `SCR07-W02`。
+- `src/view/pages/lock-reveal.ts` 实现 SCR-07 等待态：顶栏 88（返回/置/回合阶段胶囊/「—」倒计时，右侧不越 550 胶囊避让）、720×960 折峡回阵 20×30 六边格战场背景 + 上下墙带、中央等待态（「已锁定」+「己方 已锁定」/「对手 准备中…」/「对手 已锁定」+「锁定后不可再操作」）、底部 72px「等待对手…」；无跳过展示、无结果面板、无 2s 等待；等待期禁用备战操作，返回走 B-09 `openExitConfirm`（SCR-13，确认后 `abort("quit")` 无奖励离开）。
+- 时序与 AI 对手路径：`createLockRevealPage` 驱动 C-09 `update`/`lock`；己方锁定后进入 `lock_wait`，AI 在己方锁定满 `1000ms`（`AI_LOCK_DELAY_AFTER_PLAYER_MS`，页面默认 `aiLockDelayMs=1000ms` 兜底）后锁定并直接进入 `battle`（无 `reveal` 阶段，只触发一次 `onEnterBattle`）；前后台切换按真实经过时间判断，返回时若延迟已满则在返回时刻锁定并直接进入战斗，不重置延迟；AI 先锁路径在玩家锁定后直接进入战斗（无等待帧）。战斗页 0.5s 入场淡入不展示数据、不阻断输入、不计入 13s/130 tick；订单/随机流/战斗结果/回放摘要不变；`reveal_seconds=2` 作为冻结配置值保留。
+- 本地验证：`node --test tests/lock-reveal.test.mjs`（10 项），`npm.cmd test`、`typecheck`、`build:douyin`、`package:check` 通过；本地渲染证据见 `evidence/b13/verification.md` 与 `evidence/b13/ui/`（仅 `SCR-07a-SCR07-W01`）及 `evidence/f16/verification.md`。抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、与 B-10 备战/B-14 战斗/C-08 AI 决策/主流程联调未验证，由 E-09/T-01 承接。
 
 ## C-08 AI 普通单档
 

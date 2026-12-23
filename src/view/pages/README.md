@@ -630,24 +630,24 @@ const match = openMatchPage(app, {
 
 取消确认复用 B-09：`openConfirmScene(app, theme, "cancel-match")`（SCR-04c / `SCR04-M05`）。
 
-## B-13 锁定等待/公开（SCR-07）
+## B-13 锁定等待（SCR-07，F-16 起无公开结果帧）
 
-对应 `ui_design/字战三国_UI状态表_v0.1.csv` `SCR07-W01`/`SCR07-W02`、UI 设计规格 §5.8、开发规格 §3.6/§6.3 与 C-09 `src/core/match` 公开快照。
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` `SCR07-W01`（F-16 删除 `SCR07-W02`）、UI 设计规格 §5.8、开发规格 §3.6/§6.3 与 C-09 `src/core/match` 公开快照。
 
 | 模块 | 职责 |
 |---|---|
-| `src/core/reveal/index.ts` | 状态/文案常量（`SCR07-W01`/`SCR07-W02`、`已锁定`、`本轮结果`、`跳过展示` 等）、`resolveLockRevealStateId`、`buildRevealSideView`/`buildLockRevealView`：仅基于 `PublicMatchSnapshot` 与 `reveal` 公开摘要输出等待/公开视图、双方锁定状态、墙血/比例、己方待入场数、己方/对手「新兵入场/召出武将/科技选择」结果；不接触私有状态 |
-| `src/view/pages/lock-reveal.ts` | `computeLockRevealLayout`/`drawLockReveal`/`hitTestLockReveal`/`createLockRevealPage`/`openLockRevealPage`：SCR-07a/07b 布局、绘制、命中、页面时序（AI 占位锁定、2 秒进入战斗）、跳过展示、返回退出确认 |
-| `tests/lock-reveal.test.mjs` | 9 项：视图可见性/结果格式化、布局矩阵、等待/公开文案与命中、AI 对手路径、AI 先锁路径、SCR-13 退出确认、静态边界 |
+| `src/core/reveal/index.ts` | 状态/文案常量（`SCR07-W01`、`已锁定`、`等待对手…` 等）、`resolveLockRevealStateId`、`buildLockRevealView`：仅基于 `PublicMatchSnapshot` 输出等待视图、双方锁定状态、墙血/比例、己方待入场数；F-16 已移除公开结果数据与 `SCR07-W02`；不接触私有状态 |
+| `src/view/pages/lock-reveal.ts` | `computeLockRevealLayout`/`drawLockReveal`/`hitTestLockReveal`/`createLockRevealPage`/`openLockRevealPage`：SCR-07 等待布局、绘制、命中、页面时序（AI 1s 后锁定并直接进入战斗，无 reveal 等待）、返回退出确认 |
+| `tests/lock-reveal.test.mjs` | 10 项：等待视图可见性/布局矩阵/命中、AI 对手路径（1s 后直接战斗）、重进等待页、AI 先锁路径、SCR-13 退出确认、modal 背景、F-16 静态边界（无结果文案/无公开状态） |
 
 ### 口径
 
-- 等待帧（`SCR07-W01`）：仅显示「已锁定」+ 双方锁状态（「己方 已锁定」/「对手 准备中…」或「对手 已锁定」）+「锁定后不可再操作」+ 底部 72px「等待对手…」；不显示跳过/本轮结果，不响应备战操作区点击。
-- 公开帧（`SCR07-W02`）：同一容器位置显示「本轮结果」，按「己方/对手」列出三行公开结果（新兵入场按兵种计数、召出武将去重、科技选择名称+T 阶），附「只展示结果，不回放操作过程与私有兵营。」；底部 88px「跳过展示」（≥88 热区）+「展示结束自动进入战斗」；约 2 秒后 `onEnterBattle` 只触发一次。
-- 公开数据仅来自 C-09 `getState()` 公开快照（`walls`/`battlefield`/`reveal`）；不读 `getSideState`/`getSideResourceState`/`getSideTechState`，不显示私有兵营、金币、科技选项或操作回放。
-- AI 对手路径：`createLockRevealPage` 在 `lock_wait` 且 AI 未锁定时按 `aiLockDelayMs`（默认 1000ms，与 C-09 `AI_LOCK_DELAY_AFTER_PLAYER_MS` 同源）调用 `lock("ai")`；等待起点取快照中进入 `lock_wait` 的真实时间，前后台切换不重置。C-09 本身也会在玩家锁定（手动或超时）满 1000ms 后自动锁定 AI，页面延迟锁定作为兜底；也支持外部先锁 AI（直接进入公开态、无等待帧）。不实现 AI 决策/行动。
-- 返回/系统返回：复用 B-09 `openExitConfirm`（`SCR13-E01`）；取消回到等待/公开，确认后 `abort("quit")` 生成 `aborted/quit` 结果并回退页面；事件 `onExitConfirmed` 供宿主接结算路由。
-- 跳过展示：仅记录 `onSkipReveal`/`skipRequested`，不改变 C-09 2 秒 `reveal` 与之后 `battle` 流程（§5.8「跳过不改变流程」）。
+- 等待帧（`SCR07-W01`）：仅显示「已锁定」+ 双方锁状态（「己方 已锁定」/「对手 准备中…」或「对手 已锁定」）+「锁定后不可再操作」+ 底部 72px「等待对手…」；不响应备战操作区点击。
+- F-16 变更：移除 `SCR07-W02` 公开结果帧、「本轮结果」三行摘要、`跳过展示`/88px 活区与 2s Reveal 等待；AI 锁定后直接进入战斗（战斗页 0.5s 入场淡入，不展示数据、不阻断输入、不计入 13s/130 tick）。
+- 等待数据仅来自 C-09 `getState()` 公开快照（`walls`/`battlefield`）；不读 `getSideState`/`getSideResourceState`/`getSideTechState`，不显示私有兵营、金币、科技选项或操作回放。
+- AI 对手路径：`createLockRevealPage` 在 `lock_wait` 且 AI 未锁定时按 `aiLockDelayMs`（默认 1000ms，与 C-09 `AI_LOCK_DELAY_AFTER_PLAYER_MS` 同源）调用 `lock("ai")`；等待起点取快照中进入 `lock_wait` 的真实时间，前后台切换不重置。C-09 本身也会在玩家锁定（手动或超时）满 1000ms 后自动锁定 AI 并直接开始战斗，页面延迟锁定作为兜底；也支持外部先锁 AI（玩家锁定后直接进入战斗、无等待帧）。不实现 AI 决策/行动。
+- 返回/系统返回：复用 B-09 `openExitConfirm`（`SCR13-E01`）；取消回到等待帧，确认后 `abort("quit")` 生成 `aborted/quit` 结果并回退页面；事件 `onExitConfirmed` 供宿主接结算路由。
+- modal 呈现（运行时使用）：`presentation="modal"` 时只绘制备战背景，不叠「已锁定」弹窗（F-13）；`onEnterBattle` 在 `lock_wait→battle` 转移时只触发一次，宿主据此路由到 B-14 战斗页。
 
 ### 使用示例
 
@@ -664,10 +664,7 @@ const page = openLockRevealPage(app, {
   now: () => clock,
   aiLockDelayMs: 1000,
   onEnterBattle(event) {
-    // 公开 2s 结束：host 路由到 B-14 战斗页（或等待中的战斗视图）
-  },
-  onSkipReveal(event) {
-    // 仅记录跳过；流程仍按 2s 进入战斗
+    // AI 锁定后直接进入战斗：host 路由到 B-14 战斗页
   },
   onExitConfirmed(event) {
     // event.result.outcome === "aborted" / reason === "quit"

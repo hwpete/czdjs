@@ -959,9 +959,6 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         log(`[CZDJS] reveal enter-battle notice round=${event.round}`);
         scheduleReconcile();
       },
-      onSkipReveal() {
-        sfx("ui_tap");
-      },
       onSettings() {
         sfx("ui_tap");
         openInGameSettings();
@@ -1170,7 +1167,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     }
     if (currentId === DEX_PAGE_ID || currentId === "SCR-02") return;
 
-    if (snapshot.phase === "lock_wait" || snapshot.phase === "reveal") {
+    if (snapshot.phase === "lock_wait") {
       if (!forceReplace && currentId === REVEAL_PAGE_ID && revealPage) return;
       if (
         currentId === TECH_CHOICE_PAGE_ID ||

@@ -205,14 +205,8 @@ const safeBottom = 34;
 
 const match = createMatch({ tables, matchSeed: 20261219 });
 match.start(0);
-for (const at of [15000, 17000, 30000, 45000, 47000, 60000]) {
-  match.update(at);
-}
-match.recruit("player", 60001);
-match.lock("player", 61000);
-const waitView = buildLockRevealView(match.getState(61000), tables);
-match.lock("ai", 62000);
-const revealView = buildLockRevealView(match.getState(62000), tables);
+match.lock("player", 1000);
+const waitView = buildLockRevealView(match.getState(1000), tables);
 
 const scenarios = [
   {
@@ -223,15 +217,6 @@ const scenarios = [
     expected:
       "锁定等待（SCR07-W01）：20×30 折峡回阵战场背景 + 敌/己墙血值与比例；中央「已锁定」+「己方 已锁定 / 对手 准备中…」+「锁定后不可再操作」；底部 72px 状态条「等待对手…」；无跳过展示/无本轮结果/无备战操作。",
     view: waitView,
-  },
-  {
-    file: "SCR-07b-SCR07-W02",
-    screenId: "SCR-07",
-    stateId: REVEAL_STATE_IDS.reveal,
-    caseId: "—",
-    expected:
-      "公开结果（SCR07-W02）：同一容器位置展示「本轮结果」，分己方/对手列出新兵入场/召出武将/科技选择（仅公开结果，不含私有兵营与操作过程）；底部 88px 含 88 热区「跳过展示」+「展示结束自动进入战斗」；约 2s 后进入战斗。",
-    view: revealView,
   },
 ];
 
@@ -253,7 +238,7 @@ for (const scenario of scenarios) {
     stateId: scenario.stateId,
     title: scenario.file,
     expected: scenario.expected,
-    actual: `本地 Canvas→SVG 渲染（750×1334，安全区 ${safeTop}/${safeBottom}）；状态 ${scenario.stateId}；回合 ${scenario.view.round}/${scenario.view.roundsTotal}；chip=${scenario.view.chipText}；skipAllowed=${String(scenario.view.skipAllowed)}。`,
+    actual: `本地 Canvas→SVG 渲染（750×1334，安全区 ${safeTop}/${safeBottom}）；状态 ${scenario.stateId}；回合 ${scenario.view.round}/${scenario.view.roundsTotal}；chip=${scenario.view.chipText}；F-16 已移除 SCR07-W02 本轮结果展示与 2s Reveal 等待。`,
     result: "通过（本地）",
     environment: {
       tool: "local-render-harness（本地 Canvas→SVG，非抖音开发者工具/真机）",
@@ -277,7 +262,6 @@ for (const scenario of scenarios) {
     stateId: scenario.stateId,
     phase: scenario.view.phase,
     chipText: scenario.view.chipText,
-    skipAllowed: scenario.view.skipAllowed,
   });
 }
 await writeFile(

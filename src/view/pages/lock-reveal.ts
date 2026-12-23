@@ -9,19 +9,12 @@ import { AI_LOCK_DELAY_AFTER_PLAYER_MS } from "../../core/match/index.ts";
 import { pixelFixedToPx, offsetToPixelFixed } from "../../core/hex/index.ts";
 import { zhexiaMap } from "../../core/map/index.ts";
 import {
-  REVEAL_AI_HEADING,
-  REVEAL_AUTO_HINT,
-  REVEAL_AUTO_ENTER_MS,
   REVEAL_BACK_LABEL,
   REVEAL_PAGE_ID,
-  REVEAL_PLAYER_HEADING,
-  REVEAL_PRIVACY_NOTE,
   REVEAL_SCREEN_ID,
   REVEAL_SETTINGS_LABEL,
-  REVEAL_SKIP_LABEL,
   REVEAL_STATE_IDS,
   REVEAL_TIMER_TEXT,
-  REVEAL_TITLE,
   REVEAL_WAIT_HINT,
   REVEAL_WAIT_OP_LABEL,
   REVEAL_WAIT_TITLE,
@@ -31,19 +24,12 @@ import {
 import type {
   LockRevealStateId,
   LockRevealView,
-  RevealSideView,
   RevealTableRows,
   RevealWallView,
 } from "../../core/reveal/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
-import { drawButton, hitTestButton } from "../ui/button.ts";
-import {
-  drawText,
-  estimateTextWidth,
-  fillCircle,
-  fillRoundedRect,
-  strokeRoundedRect,
-} from "../ui/draw.ts";
+import { drawButton } from "../ui/button.ts";
+import { drawText, estimateTextWidth, fillCircle, fillRoundedRect, strokeRoundedRect } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import {
   computeSafeAreaInsets,
@@ -64,7 +50,6 @@ export const REVEAL_FIELD_WIDTH = 726;
 export const REVEAL_STAGE_WIDTH = 720;
 export const REVEAL_STAGE_HEIGHT = 960;
 export const REVEAL_WAIT_OPS_HEIGHT = 72;
-export const REVEAL_REVEAL_OPS_HEIGHT = 88;
 export const REVEAL_BACK_LABEL_TEXT = REVEAL_BACK_LABEL;
 export const REVEAL_SETTINGS_LABEL_TEXT = REVEAL_SETTINGS_LABEL;
 export const REVEAL_DEFAULT_AI_LOCK_DELAY_MS = AI_LOCK_DELAY_AFTER_PLAYER_MS;
@@ -112,14 +97,7 @@ export interface LockRevealLayout {
   readonly opsHeight: number;
   readonly overlayRect: Rect;
   readonly overlayTitleSize: number;
-  readonly overlayHeadingSize: number;
-  readonly overlayRowSize: number;
   readonly overlayHintSize: number;
-  readonly skipButtonRect: Rect;
-  readonly skipHitRect: Rect;
-  readonly autoHintX: number;
-  readonly autoHintY: number;
-  readonly autoHintSize: number;
 }
 
 export interface LockRevealLayoutInput {
@@ -207,10 +185,7 @@ export function computeLockRevealLayout(
     height: 44,
   });
 
-  const opsHeight =
-    stateId === REVEAL_STATE_IDS.reveal
-      ? REVEAL_REVEAL_OPS_HEIGHT
-      : REVEAL_WAIT_OPS_HEIGHT;
+  const opsHeight = REVEAL_WAIT_OPS_HEIGHT;
   const opsRect: Rect = Object.freeze({
     x: 0,
     y: logicalHeight - safeBottom - opsHeight,
@@ -256,32 +231,20 @@ export function computeLockRevealLayout(
     height: wallBandHeight,
   });
 
-  const overlayTitleSize = largeText ? 34 : stateId === REVEAL_STATE_IDS.wait ? 30 : 28;
-  const overlayHeadingSize = largeText ? 26 : 24;
-  const overlayRowSize = largeText ? 26 : 24;
+  const overlayTitleSize = largeText ? 34 : 30;
   const overlayHintSize = largeText ? 24 : 22;
-  const overlayWidth =
-    stateId === REVEAL_STATE_IDS.reveal
-      ? Math.min(fieldRect.width - 16, stageRect.width * 0.88)
-      : Math.min(fieldRect.width - 16, Math.max(420 * stageScale, 520));
-  const rowHeight = Math.max(38, Math.round(overlayRowSize * 1.9));
-  const sideHeadingHeight = Math.max(30, Math.round(overlayHeadingSize * 1.5));
+  const overlayWidth = Math.min(
+    fieldRect.width - 16,
+    Math.max(420 * stageScale, 520),
+  );
   const overlayHeightBase =
-    stateId === REVEAL_STATE_IDS.reveal
-      ? 20 +
-        overlayTitleSize * 1.4 +
-        12 +
-        (sideHeadingHeight + rowHeight * 3 + 8) * 2 +
-        8 +
-        overlayHintSize * 1.5 +
-        20
-      : 24 +
-        overlayTitleSize * 1.4 +
-        18 +
-        44 +
-        16 +
-        overlayHintSize * 1.5 +
-        24;
+    24 +
+    overlayTitleSize * 1.4 +
+    18 +
+    44 +
+    16 +
+    overlayHintSize * 1.5 +
+    24;
   const overlayHeight = Math.min(
     Math.max(140, fieldRect.height - 16),
     Math.ceil(overlayHeightBase),
@@ -297,29 +260,6 @@ export function computeLockRevealLayout(
     ),
     width: overlayWidth,
     height: overlayHeight,
-  });
-
-  const skipLabel = REVEAL_SKIP_LABEL;
-  const autoHint = REVEAL_AUTO_HINT;
-  const autoHintSize = largeText ? 22 : 20;
-  const skipWidth = Math.max(
-    160,
-    Math.ceil(estimateTextWidth(skipLabel, overlayRowSize)) + 48,
-  );
-  const autoHintWidth = estimateTextWidth(autoHint, autoHintSize);
-  const rowWidth = skipWidth + 12 + autoHintWidth;
-  const rowStartX = Math.max(12, (LOGICAL_WIDTH - rowWidth) / 2);
-  const skipButtonRect: Rect = Object.freeze({
-    x: rowStartX,
-    y: opsRect.y + (opsRect.height - 64) / 2,
-    width: skipWidth,
-    height: 64,
-  });
-  const skipHitRect: Rect = Object.freeze({
-    x: skipButtonRect.x,
-    y: skipButtonRect.y - (88 - skipButtonRect.height) / 2,
-    width: Math.max(88, skipButtonRect.width),
-    height: 88,
   });
 
   return Object.freeze({
@@ -346,14 +286,7 @@ export function computeLockRevealLayout(
     opsHeight,
     overlayRect,
     overlayTitleSize,
-    overlayHeadingSize,
-    overlayRowSize,
     overlayHintSize,
-    skipButtonRect,
-    skipHitRect,
-    autoHintX: skipButtonRect.x + skipButtonRect.width + 12,
-    autoHintY: opsRect.y + opsRect.height / 2,
-    autoHintSize,
   });
 }
 
@@ -827,144 +760,6 @@ function drawWaitOverlay(
   });
 }
 
-function drawRevealSideBlock(
-  context: PlatformCanvas2DContext,
-  theme: UiTheme,
-  layout: LockRevealLayout,
-  side: RevealSideView,
-  top: number,
-  left: number,
-  width: number,
-  rowHeight: number,
-  headingHeight: number,
-): void {
-  const sideColor =
-    side.side === "player"
-      ? token(theme, "ally/blue")
-      : token(theme, "enemy/red");
-  drawText(
-    context,
-    side.heading,
-    left,
-    top + headingHeight / 2,
-    {
-      size: layout.overlayHeadingSize,
-      color: sideColor,
-      weight: "bold",
-      align: "left",
-      baseline: "middle",
-    },
-  );
-  const rowsTop = top + headingHeight;
-  const innerWidth = width - 16;
-  side.rows.forEach((row, index) => {
-    const rowY = rowsTop + index * rowHeight;
-    if (index > 0) {
-      context.save();
-      context.fillStyle = token(theme, "line/list");
-      context.fillRect(left, rowY, innerWidth, theme.stroke.l1);
-      context.restore();
-    }
-    const centerY = rowY + rowHeight / 2;
-    drawText(context, row.label, left, centerY, {
-      size: layout.overlayRowSize,
-      color: token(theme, "text/secondary"),
-      align: "left",
-      baseline: "middle",
-    });
-    const labelWidth = estimateTextWidth(row.label, layout.overlayRowSize);
-    const valueMaxWidth = Math.max(60, innerWidth - labelWidth - 12);
-    const valueSize = fitFontSize(
-      row.value,
-      layout.overlayRowSize,
-      valueMaxWidth,
-      13,
-    );
-    drawText(context, row.value, left + innerWidth, centerY, {
-      size: valueSize,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "right",
-      baseline: "middle",
-    });
-  });
-}
-
-function drawRevealOverlay(
-  context: PlatformCanvas2DContext,
-  theme: UiTheme,
-  layout: LockRevealLayout,
-  view: LockRevealView,
-): void {
-  const rect = layout.overlayRect;
-  fillRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
-  );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  const centerX = rect.x + rect.width / 2;
-  const titleHeight = layout.overlayTitleSize * 1.4;
-  drawText(context, view.revealTitle, centerX, rect.y + 20 + titleHeight / 2, {
-    size: layout.overlayTitleSize,
-    color: token(theme, "text/primary"),
-    weight: "bold",
-    align: "center",
-    baseline: "middle",
-  });
-
-  const panelLeft = rect.x + 20;
-  const panelWidth = rect.width - 40;
-  const rowHeight = Math.max(38, Math.round(layout.overlayRowSize * 1.9));
-  const headingHeight = Math.max(
-    30,
-    Math.round(layout.overlayHeadingSize * 1.5),
-  );
-  const sideHeight = headingHeight + rowHeight * 3;
-  const sidesTop = rect.y + 20 + titleHeight + 12;
-  view.revealSides.forEach((side, index) => {
-    const top = sidesTop + index * (sideHeight + 8);
-    if (index > 0) {
-      context.save();
-      context.fillStyle = token(theme, "line/list");
-      context.fillRect(panelLeft, top - 4, panelWidth, theme.stroke.l1);
-      context.restore();
-    }
-    drawRevealSideBlock(
-      context,
-      theme,
-      layout,
-      side,
-      top,
-      panelLeft + 8,
-      panelWidth,
-      rowHeight,
-      headingHeight,
-    );
-  });
-  const noteY =
-    sidesTop + view.revealSides.length * (sideHeight + 8) + layout.overlayHintSize / 2;
-  drawText(context, view.privacyNote, centerX, noteY, {
-    size: layout.overlayHintSize,
-    color: token(theme, "text/secondary"),
-    align: "center",
-    baseline: "middle",
-  });
-}
-
 function drawOps(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -981,37 +776,15 @@ function drawOps(
     0,
     token(theme, "bg/base"),
   );
-  if (layout.stateId === REVEAL_STATE_IDS.wait) {
-    drawText(
-      context,
-      view.waitOpLabel,
-      LOGICAL_WIDTH / 2,
-      ops.y + ops.height / 2,
-      {
-        size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
-    return;
-  }
-  drawButton(context, theme, {
-    id: "reveal-skip",
-    rect: layout.skipButtonRect,
-    label: view.skipLabel,
-    variant: "secondary",
-    state: view.skipAllowed ? "normal" : "disabled",
-  });
   drawText(
     context,
-    view.autoHint,
-    layout.autoHintX,
-    layout.autoHintY,
+    view.waitOpLabel,
+    LOGICAL_WIDTH / 2,
+    ops.y + ops.height / 2,
     {
-      size: layout.autoHintSize,
+      size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
       color: token(theme, "text/secondary"),
-      align: "left",
+      align: "center",
       baseline: "middle",
     },
   );
@@ -1052,43 +825,17 @@ export function drawLockRevealModal(
   context.fillStyle = token(theme, "bg/overlay");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
-  if (layout.stateId === REVEAL_STATE_IDS.reveal) {
-    drawRevealOverlay(context, theme, layout, view);
-  } else {
-    drawWaitOverlay(context, theme, layout, view);
-  }
+  drawWaitOverlay(context, theme, layout, view);
   const ops = layout.opsRect;
-  if (layout.stateId === REVEAL_STATE_IDS.wait) {
-    drawText(
-      context,
-      view.waitOpLabel,
-      LOGICAL_WIDTH / 2,
-      ops.y + ops.height / 2,
-      {
-        size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
-        color: "#E7D5AC",
-        align: "center",
-        baseline: "middle",
-      },
-    );
-    return;
-  }
-  drawButton(context, theme, {
-    id: "reveal-skip",
-    rect: layout.skipButtonRect,
-    label: view.skipLabel,
-    variant: "secondary",
-    state: view.skipAllowed ? "normal" : "disabled",
-  });
   drawText(
     context,
-    view.autoHint,
-    layout.autoHintX,
-    layout.autoHintY,
+    view.waitOpLabel,
+    LOGICAL_WIDTH / 2,
+    ops.y + ops.height / 2,
     {
-      size: layout.autoHintSize,
+      size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
       color: "#E7D5AC",
-      align: "left",
+      align: "center",
       baseline: "middle",
     },
   );
@@ -1108,18 +855,13 @@ export function drawLockReveal(
   drawTopBar(context, theme, layout);
   drawBattlefield(context, theme, layout, view);
   drawLockedCoverBase(context, theme, layout);
-  if (layout.stateId === REVEAL_STATE_IDS.reveal) {
-    drawRevealOverlay(context, theme, layout, view);
-  } else {
-    drawWaitOverlay(context, theme, layout, view);
-  }
+  drawWaitOverlay(context, theme, layout, view);
   drawOps(context, theme, layout, view);
 }
 
 export type LockRevealHitTarget =
   | { readonly kind: "back" }
-  | { readonly kind: "settings" }
-  | { readonly kind: "skip-reveal" };
+  | { readonly kind: "settings" };
 
 function pointInRect(rect: Rect, x: number, y: number): boolean {
   return (
@@ -1140,21 +882,6 @@ export function hitTestLockReveal(
   }
   if (pointInRect(layout.settingsRect, x, y)) {
     return { kind: "settings" };
-  }
-  if (
-    layout.stateId === REVEAL_STATE_IDS.reveal &&
-    hitTestButton(
-      {
-        id: "reveal-skip",
-        rect: layout.skipButtonRect,
-        label: REVEAL_SKIP_LABEL,
-        variant: "secondary",
-      },
-      x,
-      y,
-    )
-  ) {
-    return { kind: "skip-reveal" };
   }
   return null;
 }
@@ -1183,20 +910,11 @@ export interface LockRevealSettingsEvent {
   readonly at: number;
 }
 
-export interface LockRevealSkipEvent {
-  readonly pageId: typeof REVEAL_PAGE_ID;
-  readonly screenId: typeof REVEAL_SCREEN_ID;
-  readonly stateId: typeof REVEAL_STATE_IDS.reveal;
-  readonly round: number;
-  readonly at: number;
-  readonly remainingMs: number;
-}
-
 export interface LockRevealEnterBattleEvent {
   readonly pageId: typeof REVEAL_PAGE_ID;
   readonly screenId: typeof REVEAL_SCREEN_ID;
-  readonly stateId: typeof REVEAL_STATE_IDS.reveal;
-  readonly frameId: typeof REVEAL_STATE_IDS.reveal;
+  readonly stateId: LockRevealStateId;
+  readonly frameId: LockRevealStateId;
   readonly round: number;
   readonly at: number;
   readonly source: "auto";
@@ -1225,7 +943,6 @@ export interface LockRevealPageOptions {
   readonly onStateChange?: (event: LockRevealStateEvent) => void;
   readonly onBack?: (event: LockRevealBackEvent) => void;
   readonly onSettings?: (event: LockRevealSettingsEvent) => void;
-  readonly onSkipReveal?: (event: LockRevealSkipEvent) => void;
   readonly onEnterBattle?: (event: LockRevealEnterBattleEvent) => void;
   readonly onExitConfirmed?: (event: LockRevealExitConfirmedEvent) => void;
 }
@@ -1243,8 +960,6 @@ export interface LockRevealPageState {
   readonly aiLocked: boolean;
   readonly playerStatusLabel: string;
   readonly aiStatusLabel: string;
-  readonly revealRemainingMs: number;
-  readonly skipRequested: boolean;
   readonly enteredBattle: boolean;
   readonly lastAction: string | null;
   readonly seenStateIds: readonly LockRevealStateId[];
@@ -1280,7 +995,6 @@ export function createLockRevealPage(
   let lastNow = now();
   let lockWaitStartedAt: number | null = null;
   let lastAction: string | null = null;
-  let skipRequested = false;
   let enteredBattle = false;
   let exitConfirmOpen = false;
   let lastView: LockRevealView | null = null;
@@ -1292,8 +1006,8 @@ export function createLockRevealPage(
   const buildViewAt = (at: number): LockRevealView => {
     const snapshot = controller.getState(at);
     const view = buildLockRevealView(snapshot, tables);
+    lastView = view;
     if (view.stateId !== null) {
-      lastView = view;
       lastStateId = view.stateId;
     }
     return view;
@@ -1349,7 +1063,13 @@ export function createLockRevealPage(
     if (enteredBattle) return;
     const battleTransition = [...transitions]
       .reverse()
-      .find((entry) => entry.from === "reveal" && entry.to === "battle");
+      .find(
+        (entry) =>
+          entry.to === "battle" &&
+          (entry.from === "lock_wait" ||
+            entry.from === "prep" ||
+            entry.from === "reveal"),
+      );
     if (!battleTransition) return;
     enteredBattle = true;
     lastAction = "enter-battle-auto";
@@ -1357,8 +1077,8 @@ export function createLockRevealPage(
     const event: LockRevealEnterBattleEvent = Object.freeze({
       pageId: REVEAL_PAGE_ID,
       screenId: REVEAL_SCREEN_ID,
-      stateId: REVEAL_STATE_IDS.reveal,
-      frameId: REVEAL_STATE_IDS.reveal,
+      stateId: REVEAL_STATE_IDS.wait,
+      frameId: REVEAL_STATE_IDS.wait,
       round: battleTransition.round ?? snapshot.round,
       at: battleTransition.at,
       source: "auto",
@@ -1478,17 +1198,7 @@ export function createLockRevealPage(
       const view = currentView(frame.now);
       const layout = currentLayout(view);
       if (presentation === "modal") {
-        if (layout.stateId === REVEAL_STATE_IDS.wait) {
-          options.background?.(frame);
-          return;
-        }
-        drawLockRevealModal(
-          frame.context,
-          theme,
-          layout,
-          view,
-          options.background ? () => options.background!(frame) : undefined,
-        );
+        options.background?.(frame);
         return;
       }
       drawLockReveal(frame.context, theme, layout, view);
@@ -1519,22 +1229,6 @@ export function createLockRevealPage(
         );
         return true;
       }
-      if (hit.kind === "skip-reveal" && layout.stateId === REVEAL_STATE_IDS.reveal) {
-        if (skipRequested) return true;
-        skipRequested = true;
-        lastAction = "skip-reveal";
-        options.onSkipReveal?.(
-          Object.freeze({
-            pageId: REVEAL_PAGE_ID,
-            screenId: REVEAL_SCREEN_ID,
-            stateId: REVEAL_STATE_IDS.reveal,
-            round: view.round,
-            at: lastNow,
-            remainingMs: view.revealRemainingMs,
-          }),
-        );
-        return true;
-      }
       return true;
     },
     handleBack() {
@@ -1559,8 +1253,6 @@ export function createLockRevealPage(
         aiLocked: view.aiLocked,
         playerStatusLabel: view.playerStatusLabel,
         aiStatusLabel: view.aiStatusLabel,
-        revealRemainingMs: view.revealRemainingMs,
-        skipRequested,
         enteredBattle,
         lastAction,
         seenStateIds: Object.freeze([...seenStateIds]),
@@ -1598,5 +1290,3 @@ export function openLockRevealPage(
   app.pushPage(page);
   return page;
 }
-
-export { REVEAL_AI_HEADING, REVEAL_PLAYER_HEADING, REVEAL_TITLE };

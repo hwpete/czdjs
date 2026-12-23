@@ -1279,17 +1279,17 @@ test("real C-09 match playback: ticks advance, round-end bar lasts 0.8s, finish 
   assert.equal(match.lock("player", 1000).ok, true);
   assert.equal(match.getState(1999).aiLocked, false);
   match.update(2000);
-  assert.equal(match.getState(2000).phase, "reveal");
-  assert.equal(match.getState(4000).phase, "battle");
+  assert.equal(match.getState().phase, "battle");
   const record = match.getBattleRecord(1);
   assert.ok(record);
+  assert.equal(record.startedAt, 2000);
   const ordersBefore = match.getOrders().length;
   const goldBefore = match.getSideResourceState("player").gold;
 
   const stateEvents = [];
   const finishEvents = [];
   const roundEndEvents = [];
-  clock = 4000;
+  clock = 2000;
   const page = createBattlePage({
     controller: match,
     tables,
@@ -1308,13 +1308,13 @@ test("real C-09 match playback: ticks advance, round-end bar lasts 0.8s, finish 
   assert.equal(state.roundEndActive, false);
   assert.equal(state.view.walls.enemy.hpText, "5000");
 
-  clock = 4100;
+  clock = 2100;
   page.update?.(100, clock);
   state = page.getState();
   assert.equal(state.tick, 2);
   assert.equal(state.tick, 2);
 
-  clock = 5000;
+  clock = 3000;
   page.update?.(900, clock);
   state = page.getState();
   assert.equal(state.tick, 11);

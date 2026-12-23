@@ -5,23 +5,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMatch } from "../src/core/match/index.ts";
 import {
-  REVEAL_AI_HEADING,
   REVEAL_AI_PREPARING_LABEL,
-  REVEAL_AUTO_HINT,
-  REVEAL_AUTO_ENTER_MS,
   REVEAL_PAGE_ID,
-  REVEAL_PLAYER_HEADING,
   REVEAL_PLAYER_LOCKED_LABEL,
-  REVEAL_PRIVACY_NOTE,
   REVEAL_SCREEN_ID,
-  REVEAL_SKIP_LABEL,
   REVEAL_STATE_IDS,
-  REVEAL_TITLE,
   REVEAL_WAIT_HINT,
   REVEAL_WAIT_OP_LABEL,
   REVEAL_WAIT_TITLE,
   buildLockRevealView,
-  buildRevealSideView,
   createLockRevealPage,
   computeLockRevealLayout,
   drawLockReveal,
@@ -170,11 +162,21 @@ function createRootPage() {
   };
 }
 
-test("SCR-07 view resolves wait and reveal states from public match snapshots only", () => {
+const REMOVED_REVEAL_COPY = [
+  "本轮结果",
+  "新兵入场",
+  "召出武将",
+  "科技选择",
+  "跳过展示",
+  "展示结束自动进入战斗",
+];
+
+test("SCR-07 only resolves the wait state and never exposes a result summary view", () => {
   assert.equal(resolveLockRevealStateId("lock_wait"), REVEAL_STATE_IDS.wait);
-  assert.equal(resolveLockRevealStateId("reveal"), REVEAL_STATE_IDS.reveal);
+  assert.equal(resolveLockRevealStateId("reveal"), null);
   assert.equal(resolveLockRevealStateId("prep"), null);
   assert.equal(resolveLockRevealStateId("battle"), null);
+  assert.deepEqual(Object.keys(REVEAL_STATE_IDS), ["wait"]);
 
   const match = makeMatch();
   const lock = match.lock("player", 1000);
@@ -193,12 +195,14 @@ test("SCR-07 view resolves wait and reveal states from public match snapshots on
   assert.equal(waitView.aiStatusLabel, REVEAL_AI_PREPARING_LABEL);
   assert.equal(waitView.waitTitle, REVEAL_WAIT_TITLE);
   assert.equal(waitView.waitHint, REVEAL_WAIT_HINT);
-  assert.equal(waitView.skipAllowed, false);
-  assert.equal(waitView.revealRemainingMs, 0);
   assert.equal(waitView.enemyWall.hpText, "5000");
   assert.equal(waitView.enemyWall.percentText, "100%");
   assert.equal(waitView.allyWall.hpText, "5000");
   assert.equal(waitView.allyWall.pendingEntry, 0);
+  assert.equal("revealSides" in waitView, false);
+  assert.equal("revealTitle" in waitView, false);
+  assert.equal("skipLabel" in waitView, false);
+
   // Lock wait view must not expose private prep state.
   const waitSerialized = JSON.stringify(waitView);
   for (const privateKey of [
@@ -214,85 +218,19 @@ test("SCR-07 view resolves wait and reveal states from public match snapshots on
 
   assert.equal(match.getState(1999).phase, "lock_wait");
   assert.equal(match.getState(1999).aiLocked, false);
-  match.update(2000);
-  const revealSnapshot = match.getState(2000);
-  assert.equal(revealSnapshot.phase, "reveal");
-  const revealView = buildLockRevealView(revealSnapshot, tables);
-  assert.equal(revealView.stateId, REVEAL_STATE_IDS.reveal);
-  assert.equal(revealView.phase, "reveal");
-  assert.equal(revealView.chipText, "第 1/10 回合 · 公开");
-  assert.equal(revealView.playerLocked, true);
-  assert.equal(revealView.aiLocked, true);
-  assert.equal(revealView.skipAllowed, true);
-  assert.equal(revealView.skipLabel, REVEAL_SKIP_LABEL);
-  assert.equal(revealView.autoHint, REVEAL_AUTO_HINT);
-  assert.equal(revealView.revealTitle, REVEAL_TITLE);
-  assert.equal(revealView.revealSides.length, 2);
-  assert.equal(revealView.revealSides[0].heading, REVEAL_PLAYER_HEADING);
-  assert.equal(revealView.revealSides[1].heading, REVEAL_AI_HEADING);
-  assert.equal(revealView.revealRemainingMs, REVEAL_AUTO_ENTER_MS);
-  assert.ok(revealView.revealSides.every((side) => side.rows.length === 3));
-  assert.equal(revealView.privacyNote, REVEAL_PRIVACY_NOTE);
+  const battleSnapshot = match.update(2000);
+  assert.equal(battleSnapshot.phase, "battle");
+  assert.equal(battleSnapshot.aiLocked, true);
+  assert.equal(
+    battleSnapshot.transitions.some((entry) => entry.to === "reveal"),
+    false,
+  );
+  const battleView = buildLockRevealView(battleSnapshot, tables);
+  assert.equal(battleView.stateId, null);
+  assert.equal("revealSides" in battleView, false);
 });
 
-test("reveal side rows aggregate new units, generals and tech from public result only", () => {
-  const summary = {
-    round: 3,
-    player: {
-      units: [
-        { id: "u1", kind: "unit", refId: "unit_daodun" },
-        { id: "u2", kind: "unit", refId: "unit_daodun" },
-        { id: "u3", kind: "unit", refId: "unit_gongbing" },
-        { id: "g1", kind: "general", refId: "gen_guanyu" },
-      ],
-      generals: ["gen_guanyu", "gen_guanyu"],
-      tech: {
-        optionId: "t1",
-        familyId: "f1",
-        name: "强弩",
-        tier: 2,
-        direction: "attack",
-        trigger: "lock",
-        usedDefault: false,
-      },
-    },
-    ai: {
-      units: [],
-      generals: [],
-      tech: null,
-    },
-  };
-  const player = buildRevealSideView("player", summary.player, tables);
-  assert.equal(player.units.value, "刀盾兵 ×2 · 弓兵 ×1");
-  assert.deepEqual(player.units.entries, ["刀盾兵 ×2", "弓兵 ×1"]);
-  assert.equal(player.generals.value, "关羽");
-  assert.equal(player.tech.value, "强弩 T2");
-  assert.deepEqual(
-    player.rows.map((row) => row.label),
-    ["新兵入场", "召出武将", "科技选择"],
-  );
-  const ai = buildRevealSideView("ai", summary.ai, tables);
-  assert.equal(ai.units.value, "无");
-  assert.equal(ai.generals.value, "无");
-  assert.equal(ai.tech.value, "无");
-
-  const snapshot = makeMatch().getState(0);
-  const view = buildLockRevealView(
-    {
-      ...snapshot,
-      phase: "reveal",
-      reveal: summary,
-      remainingMs: 1200,
-    },
-    tables,
-  );
-  assert.equal(view.stateId, REVEAL_STATE_IDS.reveal);
-  assert.equal(view.revealSides[0].units.value, "刀盾兵 ×2 · 弓兵 ×1");
-  assert.equal(view.revealSides[1].units.value, "无");
-  assert.equal(view.revealRemainingMs, 1200);
-});
-
-test("SCR-07 layout keeps topbar, 720x960 stage, wall bands, overlay and ops within 750x1334", () => {
+test("SCR-07 layout keeps wait topbar, 720x960 stage, wall bands, overlay and ops within 750x1334", () => {
   const preferencesMatrix = [
     {},
     { largeText: true },
@@ -308,86 +246,65 @@ test("SCR-07 layout keeps topbar, 720x960 stage, wall bands, overlay and ops wit
   for (const preferences of preferencesMatrix) {
     const theme = createTheme(preferences);
     for (const insets of insetsMatrix) {
-      for (const stateId of [REVEAL_STATE_IDS.wait, REVEAL_STATE_IDS.reveal]) {
-        const layout = computeLockRevealLayout(
-          theme,
-          { stateId, chipText: "第 10/10 回合 · 等待" },
-          insets,
-        );
-        assert.equal(layout.screenId, REVEAL_SCREEN_ID);
-        assert.equal(layout.stateId, stateId);
-        assert.equal(layout.topBarRect.height, 88);
-        assert.equal(layout.topBarRect.y, insets.safeTop);
-        assert.equal(layout.backRect.width, 88);
-        assert.equal(layout.backRect.height, 88);
-        assert.equal(layout.settingsRect.width, 88);
-        assert.equal(layout.settingsRect.height, 88);
-        assert.equal(layout.timerText, "—");
+      const layout = computeLockRevealLayout(
+        theme,
+        { stateId: REVEAL_STATE_IDS.wait, chipText: "第 10/10 回合 · 等待" },
+        insets,
+      );
+      assert.equal(layout.screenId, REVEAL_SCREEN_ID);
+      assert.equal(layout.stateId, REVEAL_STATE_IDS.wait);
+      assert.equal(layout.topBarRect.height, 88);
+      assert.equal(layout.topBarRect.y, insets.safeTop);
+      assert.equal(layout.backRect.width, 88);
+      assert.equal(layout.backRect.height, 88);
+      assert.equal(layout.settingsRect.width, 88);
+      assert.equal(layout.settingsRect.height, 88);
+      assert.equal(layout.timerText, "—");
+      assert.ok(
+        layout.statusChipRect.x + layout.statusChipRect.width <=
+          layout.timerRect.x - 7,
+      );
+      assert.ok(layout.timerRect.x + layout.timerRect.width <= 734);
+      assert.ok(layout.fieldRect.y >= insets.safeTop + 88);
+      assert.ok(layout.fieldRect.x >= 0);
+      assert.ok(layout.fieldRect.x + layout.fieldRect.width <= 750);
+      assert.ok(layout.stageScale > 0 && layout.stageScale <= 1);
+      assert.ok(layout.stageRect.x >= layout.fieldRect.x - 0.5);
+      assert.ok(
+        layout.stageRect.x + layout.stageRect.width <=
+          layout.fieldRect.x + layout.fieldRect.width + 0.5,
+      );
+      assert.ok(layout.stageRect.y >= layout.fieldRect.y - 0.5);
+      assert.ok(
+        layout.stageRect.y + layout.stageRect.height <=
+          layout.opsRect.y + 0.5,
+      );
+      for (const band of [layout.enemyWallBandRect, layout.allyWallBandRect]) {
+        assert.ok(band.x >= layout.stageRect.x - 0.5);
         assert.ok(
-          layout.statusChipRect.x + layout.statusChipRect.width <=
-            layout.timerRect.x - 7,
+          band.x + band.width <= layout.stageRect.x + layout.stageRect.width + 0.5,
         );
-        assert.ok(layout.timerRect.x + layout.timerRect.width <= 734);
-        assert.ok(layout.fieldRect.y >= insets.safeTop + 88);
-        assert.ok(layout.fieldRect.x >= 0);
-        assert.ok(
-          layout.fieldRect.x + layout.fieldRect.width <= 750,
-        );
-        assert.ok(layout.stageScale > 0 && layout.stageScale <= 1);
-        assert.ok(layout.stageRect.x >= layout.fieldRect.x - 0.5);
-        assert.ok(
-          layout.stageRect.x + layout.stageRect.width <=
-            layout.fieldRect.x + layout.fieldRect.width + 0.5,
-        );
-        assert.ok(layout.stageRect.y >= layout.fieldRect.y - 0.5);
-        assert.ok(
-          layout.stageRect.y + layout.stageRect.height <=
-            layout.opsRect.y + 0.5,
-        );
-        for (const band of [
-          layout.enemyWallBandRect,
-          layout.allyWallBandRect,
-        ]) {
-          assert.ok(band.x >= layout.stageRect.x - 0.5);
-          assert.ok(
-            band.x + band.width <=
-              layout.stageRect.x + layout.stageRect.width + 0.5,
-          );
-        }
-        const expectedOpsHeight =
-          stateId === REVEAL_STATE_IDS.reveal ? 88 : 72;
-        assert.equal(layout.opsRect.height, expectedOpsHeight);
-        assert.equal(
-          layout.opsRect.y + layout.opsRect.height,
-          1334 - insets.safeBottom,
-        );
-        assert.ok(layout.opsRect.y >= layout.fieldRect.y);
-        assert.ok(layout.overlayRect.x >= layout.fieldRect.x);
-        assert.ok(
-          layout.overlayRect.x + layout.overlayRect.width <=
-            layout.fieldRect.x + layout.fieldRect.width,
-        );
-        assert.ok(layout.overlayRect.y >= layout.fieldRect.y);
-        assert.ok(
-          layout.overlayRect.y + layout.overlayRect.height <=
-            layout.opsRect.y,
-        );
-        if (stateId === REVEAL_STATE_IDS.reveal) {
-          assert.ok(layout.skipHitRect.width >= 88);
-          assert.ok(layout.skipHitRect.height >= 88);
-          assert.ok(layout.skipHitRect.y >= layout.opsRect.y - 1);
-          assert.ok(
-            layout.skipHitRect.y + layout.skipHitRect.height <=
-              layout.opsRect.y + layout.opsRect.height + 1,
-          );
-          assert.ok(layout.skipButtonRect.width >= 88);
-        }
       }
+      assert.equal(layout.opsRect.height, 72);
+      assert.equal(
+        layout.opsRect.y + layout.opsRect.height,
+        1334 - insets.safeBottom,
+      );
+      assert.ok(layout.opsRect.y >= layout.fieldRect.y);
+      assert.ok(layout.overlayRect.x >= layout.fieldRect.x);
+      assert.ok(
+        layout.overlayRect.x + layout.overlayRect.width <=
+          layout.fieldRect.x + layout.fieldRect.width,
+      );
+      assert.ok(layout.overlayRect.y >= layout.fieldRect.y);
+      assert.ok(layout.overlayRect.y + layout.overlayRect.height <= layout.opsRect.y);
+      assert.equal("skipButtonRect" in layout, false);
+      assert.equal("skipHitRect" in layout, false);
     }
   }
 });
 
-test("wait frame renders locked status, no skip, and only back/settings are interactive", () => {
+test("wait frame renders locked status, no result/skip, and only back/settings are interactive", () => {
   const theme = createTheme();
   const match = makeMatch();
   match.lock("player", 1000);
@@ -418,11 +335,9 @@ test("wait frame renders locked status, no skip, and only back/settings are inte
     );
   }
   const joined = rendered.texts.join("\n");
-  assert.equal(joined.includes(REVEAL_TITLE), false);
-  assert.equal(joined.includes(REVEAL_SKIP_LABEL), false);
-  assert.equal(joined.includes(REVEAL_AUTO_HINT), false);
-  assert.equal(joined.includes("新兵入场"), false);
-  assert.equal(joined.includes("跳过"), false);
+  for (const removed of REMOVED_REVEAL_COPY) {
+    assert.equal(joined.includes(removed), false, `must not render ${removed}`);
+  }
 
   const backPoint = centerOf(layout.backRect);
   assert.deepEqual(hitTestLockReveal(layout, backPoint.x, backPoint.y), {
@@ -439,68 +354,18 @@ test("wait frame renders locked status, no skip, and only back/settings are inte
   assert.equal(hitTestLockReveal(layout, opsPoint.x, opsPoint.y), null);
 });
 
-test("reveal frame renders public results, privacy note and skip action", () => {
-  const theme = createTheme();
-  const match = makeMatch();
-  match.lock("player", 1000);
-  match.lock("ai", 2000);
-  const snapshot = match.getState(2000);
-  const view = buildLockRevealView(snapshot, tables);
-  const layout = computeLockRevealLayout(
-    theme,
-    { stateId: view.stateId, chipText: view.chipText },
-    { safeTop: 44, safeBottom: 34 },
-  );
-  const rendered = renderView(theme, layout, view);
-  for (const expected of [
-    "第 1/10 回合 · 公开",
-    "—",
-    REVEAL_TITLE,
-    REVEAL_PLAYER_HEADING,
-    REVEAL_AI_HEADING,
-    "新兵入场",
-    "召出武将",
-    "科技选择",
-    REVEAL_PRIVACY_NOTE,
-    REVEAL_SKIP_LABEL,
-    REVEAL_AUTO_HINT,
-  ]) {
-    assert.ok(
-      rendered.texts.some((text) => text.includes(expected)),
-      `missing text: ${expected}`,
-    );
-  }
-  const joined = rendered.texts.join("\n");
-  assert.equal(joined.includes(REVEAL_WAIT_TITLE), false);
-  assert.equal(joined.includes(REVEAL_WAIT_OP_LABEL), false);
-  // Reveal only shows results; no operation replay or private values.
-  assert.equal(joined.includes("操作过程回放"), false);
-  assert.equal(joined.includes("征"), false);
-
-  const skipPoint = centerOf(layout.skipButtonRect);
-  assert.deepEqual(hitTestLockReveal(layout, skipPoint.x, skipPoint.y), {
-    kind: "skip-reveal",
-  });
-  const backPoint = centerOf(layout.backRect);
-  assert.deepEqual(hitTestLockReveal(layout, backPoint.x, backPoint.y), {
-    kind: "back",
-  });
-});
-
-test("AI opponent path: wait shows until AI locks 1s after player, reveal lasts 2s then enters battle once", () => {
+test("AI opponent path: wait shows until AI locks 1s after player, then enters battle directly", () => {
   let clock = 1000;
   const match = makeMatch();
   assert.equal(match.lock("player", clock).ok, true);
   const stateEvents = [];
   const enterEvents = [];
-  const skipEvents = [];
   const page = createLockRevealPage({
     controller: match,
     tables,
     now: () => clock,
     onStateChange: (event) => stateEvents.push(event),
     onEnterBattle: (event) => enterEvents.push(event),
-    onSkipReveal: (event) => skipEvents.push(event),
   });
   page.onEnter?.();
   let state = page.getState();
@@ -522,7 +387,6 @@ test("AI opponent path: wait shows until AI locks 1s after player, reveal lasts 
   assert.equal(state.stateId, REVEAL_STATE_IDS.wait);
   assert.equal(state.aiLocked, false);
   assert.equal(state.aiStatusLabel, REVEAL_AI_PREPARING_LABEL);
-  // No prep hit targets; tapping battlefield does not mutate match state.
   const point = centerOf(state.layout.stageRect);
   page.onInput?.(tapInput(point.x, point.y, clock));
   assert.equal(match.getOrders().length, ordersBefore);
@@ -537,61 +401,29 @@ test("AI opponent path: wait shows until AI locks 1s after player, reveal lasts 
   assert.equal(state.aiLocked, false);
   assert.equal(match.getState(clock).phase, "lock_wait");
 
-  // At 1000ms after player lock, AI locks and phase moves to reveal.
+  // At 1000ms after player lock, AI locks and battle starts immediately (no 2s reveal).
   clock = 2000;
   page.update?.(1, clock);
   state = page.getState();
-  assert.equal(state.stateId, REVEAL_STATE_IDS.reveal);
-  assert.equal(state.phase, "reveal");
   assert.equal(state.aiLocked, true);
-  assert.equal(state.chipText, "第 1/10 回合 · 公开");
-  assert.equal(stateEvents.length, 2);
-  assert.equal(stateEvents[1].stateId, REVEAL_STATE_IDS.reveal);
-  assert.deepEqual(state.seenStateIds, [
-    REVEAL_STATE_IDS.wait,
-    REVEAL_STATE_IDS.reveal,
-  ]);
-  assert.equal(state.revealRemainingMs, REVEAL_AUTO_ENTER_MS);
-  assert.equal(state.enteredBattle, false);
-
-  // Skip only records the request and does not alter the 2s match flow.
-  const skipPoint = centerOf(state.layout.skipButtonRect);
-  clock = 2100;
-  page.update?.(100, clock);
-  assert.equal(page.onInput?.(tapInput(skipPoint.x, skipPoint.y, 2100)), true);
-  assert.equal(skipEvents.length, 1);
-  assert.equal(skipEvents[0].stateId, REVEAL_STATE_IDS.reveal);
-  assert.equal(skipEvents[0].remainingMs, 1900);
-  assert.equal(page.getState().skipRequested, true);
-  assert.equal(match.getState(2100).phase, "reveal");
-  clock = 2150;
-  page.update?.(50, clock);
-  page.onInput?.(tapInput(skipPoint.x, skipPoint.y, 2150));
-  assert.equal(skipEvents.length, 1);
-
-  clock = 3999;
-  page.update?.(0, clock);
-  assert.equal(page.getState().enteredBattle, false);
-  assert.equal(enterEvents.length, 0);
-  assert.equal(match.getState(clock).phase, "reveal");
-
-  clock = 4000;
-  page.update?.(1, clock);
-  state = page.getState();
   assert.equal(state.enteredBattle, true);
+  assert.equal(state.phase, "battle");
   assert.equal(enterEvents.length, 1);
   assert.equal(enterEvents[0].source, "auto");
-  assert.equal(enterEvents[0].stateId, REVEAL_STATE_IDS.reveal);
+  assert.equal(enterEvents[0].stateId, REVEAL_STATE_IDS.wait);
   assert.equal(enterEvents[0].round, 1);
-  assert.equal(enterEvents[0].at, 4000);
+  assert.equal(enterEvents[0].at, 2000);
   assert.equal(match.getState(clock).phase, "battle");
+  assert.equal(match.getBattleRecord(1)?.startedAt, 2000);
+  assert.equal(stateEvents.length, 1);
+  assert.deepEqual(state.seenStateIds, [REVEAL_STATE_IDS.wait]);
 
   clock = 5000;
   page.update?.(0, clock);
   assert.equal(enterEvents.length, 1);
 });
 
-test("re-entering wait page keeps real lock-wait elapsed and resume shows full reveal", () => {
+test("re-entering wait page keeps real lock-wait elapsed and enters battle directly when resumed", () => {
   const first = makeMatch();
   assert.equal(first.lock("player", 1000).ok, true);
   let clock = 1500;
@@ -614,13 +446,15 @@ test("re-entering wait page keeps real lock-wait elapsed and resume shows full r
   clock = 1999;
   pageB.update?.(0, clock);
   assert.equal(pageB.getState().aiLocked, false);
+  assert.equal(first.getState(clock).phase, "lock_wait");
   clock = 2000;
   pageB.update?.(1, clock);
-  assert.equal(pageB.getState().stateId, REVEAL_STATE_IDS.reveal);
   assert.equal(pageB.getState().aiLocked, true);
-  assert.equal(pageB.getState().revealRemainingMs, 2000);
+  assert.equal(pageB.getState().enteredBattle, true);
+  assert.equal(first.getState(clock).phase, "battle");
+  assert.equal(first.getBattleRecord(1)?.startedAt, 2000);
 
-  // If the delay already elapsed, returning locks at return time with full 2s reveal.
+  // If the delay already elapsed, returning locks at return time and enters battle directly.
   const second = makeMatch();
   assert.equal(second.lock("player", 1000).ok, true);
   clock = 9000;
@@ -631,14 +465,14 @@ test("re-entering wait page keeps real lock-wait elapsed and resume shows full r
   });
   resumed.onEnter?.();
   const state = resumed.getState();
-  assert.equal(state.stateId, REVEAL_STATE_IDS.reveal);
   assert.equal(state.aiLocked, true);
-  assert.equal(state.revealRemainingMs, 2000);
-  assert.equal(second.getState(clock).phase, "reveal");
-  assert.equal(second.getState(clock).phaseEndsAt, 11000);
+  assert.equal(state.enteredBattle, true);
+  assert.equal(second.getState(clock).phase, "battle");
+  assert.equal(second.getState(clock).phaseEndsAt, 22000);
+  assert.equal(second.getBattleRecord(1)?.startedAt, 9000);
 });
 
-test("AI-first path enters reveal directly without a wait frame and still enters battle at reveal end", () => {
+test("AI-first path enters battle directly when player locks without a wait or reveal phase", () => {
   let clock = 1000;
   const match = makeMatch();
   assert.equal(match.lock("ai", 1000).ok, true);
@@ -647,7 +481,7 @@ test("AI-first path enters reveal directly without a wait frame and still enters
   assert.equal(snapshot.aiLocked, true);
   assert.equal(match.lock("player", 1200).ok, true);
   snapshot = match.getState(1200);
-  assert.equal(snapshot.phase, "reveal");
+  assert.equal(snapshot.phase, "battle");
   clock = 1200;
 
   const stateEvents = [];
@@ -660,20 +494,15 @@ test("AI-first path enters reveal directly without a wait frame and still enters
     onEnterBattle: (event) => enterEvents.push(event),
   });
   page.onEnter?.();
-  let state = page.getState();
-  assert.equal(state.stateId, REVEAL_STATE_IDS.reveal);
-  assert.deepEqual(state.seenStateIds, [REVEAL_STATE_IDS.reveal]);
+  const state = page.getState();
   assert.equal(state.playerLocked, true);
   assert.equal(state.aiLocked, true);
-  assert.equal(state.revealRemainingMs, 2000);
-
-  clock = 3200;
-  page.update?.(0, clock);
-  state = page.getState();
   assert.equal(state.enteredBattle, true);
   assert.equal(enterEvents.length, 1);
-  assert.equal(enterEvents[0].at, 3200);
+  assert.equal(enterEvents[0].at, 1200);
   assert.equal(match.getState(clock).phase, "battle");
+  assert.equal(match.getBattleRecord(1)?.startedAt, 1200);
+  assert.deepEqual(stateEvents, []);
 });
 
 test("back opens SCR-13 exit confirm; cancel resumes, confirm aborts with quit result", () => {
@@ -748,7 +577,7 @@ test("back opens SCR-13 exit confirm; cancel resumes, confirm aborts with quit r
   app.dispose();
 });
 
-test("modal presentation keeps the previous background and only pops a round-result dialog", () => {
+test("modal presentation keeps the previous background; wait popup renders only when drawn directly", () => {
   const theme = createTheme();
   const match = makeMatch();
   match.lock("player", 1000);
@@ -758,19 +587,19 @@ test("modal presentation keeps the previous background and only pops a round-res
     { stateId: waitView.stateId, chipText: waitView.chipText },
     { safeTop: 44, safeBottom: 34 },
   );
-  let waitBackgroundCalls = 0;
-  const waitRecorder = createRecordingContext();
+  let backgroundCalls = 0;
+  const recorder = createRecordingContext();
   drawLockRevealModal(
-    waitRecorder.context,
+    recorder.context,
     theme,
     waitLayout,
     waitView,
     () => {
-      waitBackgroundCalls += 1;
+      backgroundCalls += 1;
     },
   );
-  assert.equal(waitBackgroundCalls, 1);
-  const waitTexts = waitRecorder.ops
+  assert.equal(backgroundCalls, 1);
+  const texts = recorder.ops
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
   for (const expected of [
@@ -780,44 +609,12 @@ test("modal presentation keeps the previous background and only pops a round-res
     REVEAL_PLAYER_LOCKED_LABEL,
     REVEAL_AI_PREPARING_LABEL,
   ]) {
-    assert.ok(waitTexts.some((text) => text.includes(expected)), `missing modal wait text: ${expected}`);
+    assert.ok(texts.some((text) => text.includes(expected)), `missing modal wait text: ${expected}`);
   }
-  assert.equal(waitTexts.join("\n").includes(REVEAL_SKIP_LABEL), false);
-
-  match.lock("ai", 2000);
-  const revealView = buildLockRevealView(match.getState(2000), tables);
-  const revealLayout = computeLockRevealLayout(
-    theme,
-    { stateId: revealView.stateId, chipText: revealView.chipText },
-    { safeTop: 44, safeBottom: 34 },
-  );
-  let revealBackgroundCalls = 0;
-  const revealRecorder = createRecordingContext();
-  drawLockRevealModal(
-    revealRecorder.context,
-    theme,
-    revealLayout,
-    revealView,
-    () => {
-      revealBackgroundCalls += 1;
-    },
-  );
-  assert.equal(revealBackgroundCalls, 1);
-  const revealTexts = revealRecorder.ops
-    .filter((entry) => entry.op === "fillText")
-    .map((entry) => entry.text);
-  for (const expected of [
-    REVEAL_TITLE,
-    REVEAL_PLAYER_HEADING,
-    REVEAL_AI_HEADING,
-    REVEAL_PRIVACY_NOTE,
-    REVEAL_SKIP_LABEL,
-    REVEAL_AUTO_HINT,
-  ]) {
-    assert.ok(revealTexts.some((text) => text.includes(expected)), `missing modal reveal text: ${expected}`);
+  const joined = texts.join("\n");
+  for (const removed of REMOVED_REVEAL_COPY) {
+    assert.equal(joined.includes(removed), false, `must not render ${removed}`);
   }
-  assert.equal(revealTexts.join("\n").includes(REVEAL_WAIT_TITLE), false);
-  assert.equal(revealTexts.join("\n").includes(REVEAL_WAIT_OP_LABEL), false);
 
   const modalPage = createLockRevealPage({
     controller: makeMatch(),
@@ -834,7 +631,7 @@ test("modal presentation keeps the previous background and only pops a round-res
   assert.equal(pageMode.getState().presentation, "page");
 });
 
-test("modal lock_wait hides locked popup and only draws prep background; reveal still draws result dialog", () => {
+test("modal lock_wait hides locked popup and only draws prep background; no result dialog ever appears", () => {
   const match = makeMatch();
   let clock = 1000;
   assert.equal(match.lock("player", clock).ok, true);
@@ -877,24 +674,24 @@ test("modal lock_wait hides locked popup and only draws prep background; reveal 
 
   clock = 2000;
   page.update?.(1000, clock);
-  assert.equal(match.getState().phase, "reveal");
-  const revealRecorder = createRecordingContext();
+  assert.equal(match.getState().phase, "battle");
+  assert.equal(page.getState().enteredBattle, true);
+  const afterRecorder = createRecordingContext();
   page.render({
-    context: revealRecorder.context,
+    context: afterRecorder.context,
     viewport,
     logicalWidth: 750,
     logicalHeight: 960,
     now: clock,
   });
   assert.equal(backgroundCalls, 2);
-  const revealTexts = revealRecorder.ops
+  const afterTexts = afterRecorder.ops
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
-  assert.ok(revealTexts.some((text) => text.includes(REVEAL_TITLE)));
-  assert.equal(revealTexts.join("\n").includes(REVEAL_WAIT_TITLE), false);
+  assert.deepEqual(afterTexts, [], "modal must never draw a round-result dialog");
 });
 
-test("reveal page static boundaries: no host API, network, save, payment or private enemy reads", async () => {
+test("F-16 wait page static boundaries: no result panel copy, host API, network, save, payment or private enemy reads", async () => {
   const pageSource = await readFile(
     path.join(ROOT, "src", "view", "pages", "lock-reveal.ts"),
     "utf8",
@@ -913,9 +710,14 @@ test("reveal page static boundaries: no host API, network, save, payment or priv
     assert.equal(source.includes("getSideResourceState"), false);
     assert.equal(source.includes("getSideState"), false);
     assert.equal(source.includes("getSideTechState"), false);
+    for (const removed of REMOVED_REVEAL_COPY) {
+      assert.equal(source.includes(removed), false, `source must not keep ${removed}`);
+    }
+    assert.equal(source.includes("SCR07-W02"), false);
+    assert.equal(source.includes("REVEAL_SKIP_LABEL"), false);
+    assert.equal(source.includes("REVEAL_AUTO_ENTER_MS"), false);
   }
   // Core reveal only consumes the public snapshot fields.
   assert.ok(coreSource.includes("PublicMatchSnapshot"));
-  assert.equal(coreSource.includes("RevealSideSummary"), true);
   assert.ok(pageSource.includes("buildLockRevealView"));
 });

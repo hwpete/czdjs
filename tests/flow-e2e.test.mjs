@@ -450,7 +450,7 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.deepEqual(ctx.errors, []);
 });
 
-test("E2E: human vs AI waits 1s after player lock before AI locks and reveals", async () => {
+test("E2E: player lock waits 1s for AI lock then enters battle directly without reveal results", async () => {
   const ctx = createRuntime({ matchSeed: 20261221 });
   await bootAndStartAiMatch(ctx);
   await waitForMatchEntry(ctx);
@@ -466,27 +466,29 @@ test("E2E: human vs AI waits 1s after player lock before AI locks and reveals", 
   const revealPage = ctx.runtime.getPages().reveal;
   assert.ok(revealPage);
   assert.equal(revealPage.getState().stateId, REVEAL_STATE_IDS.wait);
+  assert.equal(revealPage.getState().presentation, "modal");
 
   await ctx.frames(999, 100);
   assert.equal(ctx.clock.now, lockedAt + 999);
   assert.equal(match.getState().aiLocked, false);
+  assert.equal(match.getState().phase, "lock_wait");
   assert.equal(revealPage.getState().stateId, REVEAL_STATE_IDS.wait);
 
   await ctx.frames(1, 1);
-  assert.equal(match.getState().aiLocked, true);
-  assert.equal(match.getState().phase, "reveal");
-  assert.equal(revealPage.getState().stateId, REVEAL_STATE_IDS.reveal);
-  assert.equal(revealPage.getState().revealRemainingMs, 2000);
-
-  await ctx.frames(1999, 100);
-  assert.equal(ctx.clock.now, lockedAt + 2999);
-  assert.equal(match.getState().phase, "reveal");
-  assert.equal(ctx.runtime.getState().app.currentPageId, REVEAL_PAGE_ID);
-
-  await ctx.frames(1, 1);
   await flush();
+  assert.equal(ctx.clock.now, lockedAt + 1000);
+  assert.equal(match.getState().aiLocked, true);
   assert.equal(match.getState().phase, "battle");
+  assert.equal(
+    match.getState().transitions.some((entry) => entry.to === "reveal"),
+    false,
+    "no reveal phase or 2s reveal wait is entered",
+  );
+  const record = match.getBattleRecord(1);
+  assert.ok(record);
+  assert.equal(record.startedAt, lockedAt + 1000);
   assert.equal(ctx.runtime.getState().app.currentPageId, BATTLE_PAGE_ID);
+  assert.equal(ctx.runtime.getPages().reveal, null);
   assert.deepEqual(ctx.errors, []);
 });
 
