@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<defs><clipPath id="clip1"><rect x="0" y="370" width="750" height="924"/></clipPath></defs>
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="0" width="750" height="262" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="261" width="750" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="32" y="194" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="198" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="32" cy="198" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="44" y="194" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="194" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="198" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="72" cy="198" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="210" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="44" y="210" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="210" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="226" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="226" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="32" cy="238" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="44" y="226" width="16" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="226" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="60" y="226" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="72" cy="238" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="194" width="40" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="32" y="240" width="40" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="28" y="198" width="2" height="40" fill="#8A7355" fill-opacity="1"/>
+<rect x="74" y="198" width="2" height="40" fill="#8A7355" fill-opacity="1"/>
+<path d="M 29 198 A 3 3 0 0 1 32 195" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 72 195 A 3 3 0 0 1 75 198" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 75 238 A 3 3 0 0 1 72 241" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<path d="M 32 241 A 3 3 0 0 1 29 238" fill="none" stroke="#8A7355" stroke-width="2" stroke-opacity="1"/>
+<text x="52" y="218" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">‹</text>
+<text x="375" y="218" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">资料/百科</text>
+<rect x="28" y="270" width="218" height="88" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="24" y="274" width="226" height="80" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="28" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="246" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="28" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="246" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="28" y="270" width="218" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="28" y="357" width="218" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="24" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="249" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 24.5 274 A 3.5 3.5 0 0 1 28 270.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 246 270.5 A 3.5 3.5 0 0 1 249.5 274" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 249.5 354 A 3.5 3.5 0 0 1 246 357.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 28 357.5 A 3.5 3.5 0 0 1 24.5 354" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<text x="98.84" y="314" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">兵种</text>
+<text x="162.84" y="315" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">4</text>
+<rect x="266" y="270" width="218" height="88" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="262" y="274" width="226" height="80" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="266" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="484" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="266" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="484" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="266" y="270" width="218" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="266" y="357" width="218" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="262" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="487" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 262.5 274 A 3.5 3.5 0 0 1 266 270.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 484 270.5 A 3.5 3.5 0 0 1 487.5 274" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 487.5 354 A 3.5 3.5 0 0 1 484 357.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 266 357.5 A 3.5 3.5 0 0 1 262.5 354" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<text x="336.84" y="314" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">阵法</text>
+<text x="400.84" y="315" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">3</text>
+<rect x="504" y="270" width="218" height="88" fill="#DEC6A6" fill-opacity="1"/>
+<rect x="500" y="274" width="226" height="80" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="504" cy="274" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="722" cy="274" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="504" cy="354" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="722" cy="354" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<rect x="504" y="270" width="218" height="3" fill="#8F463B" fill-opacity="1"/>
+<rect x="504" y="355" width="218" height="3" fill="#8F463B" fill-opacity="1"/>
+<rect x="500" y="274" width="3" height="80" fill="#8F463B" fill-opacity="1"/>
+<rect x="723" y="274" width="3" height="80" fill="#8F463B" fill-opacity="1"/>
+<path d="M 501.5 274 A 2.5 2.5 0 0 1 504 271.5" fill="none" stroke="#8F463B" stroke-width="3" stroke-opacity="1"/>
+<path d="M 722 271.5 A 2.5 2.5 0 0 1 724.5 274" fill="none" stroke="#8F463B" stroke-width="3" stroke-opacity="1"/>
+<path d="M 724.5 354 A 2.5 2.5 0 0 1 722 356.5" fill="none" stroke="#8F463B" stroke-width="3" stroke-opacity="1"/>
+<path d="M 504 356.5 A 2.5 2.5 0 0 1 501.5 354" fill="none" stroke="#8F463B" stroke-width="3" stroke-opacity="1"/>
+<text x="568.68" y="314" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">科技</text>
+<text x="632.68" y="315" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">11</text>
+<g clip-path="url(#clip1)">
+<text x="24" y="337" font-size="34" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">农业</text>
+<text x="726" y="337" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">3 族</text>
+<rect x="24" y="369" width="702" height="1" fill="#8A7355" fill-opacity="1"/>
+<text x="24" y="401.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">精耕</text>
+<text x="726" y="401.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">屯田位</text>
+<text x="24" y="425" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 屯田产出 +2 · 二阶 屯田产出 +4 · 三阶 屯田产出 +7</text>
+<rect x="24" y="467" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="499.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">广屯</text>
+<text x="726" y="499.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">屯田位</text>
+<text x="24" y="523" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 屯田位 +1 · 二阶 屯田位 +2 · 三阶 屯田位 +3</text>
+<rect x="24" y="565" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="597.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">丰仓</text>
+<text x="726" y="597.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">己方全局</text>
+<text x="24" y="621" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 粮食上限 +6 · 二阶 粮食上限 +12 · 三阶 粮食上限 +20</text>
+<rect x="24" y="663" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="693" font-size="34" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">城防</text>
+<text x="726" y="693" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">3 族</text>
+<rect x="24" y="725" width="702" height="1" fill="#8A7355" fill-opacity="1"/>
+<text x="24" y="757.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">加固</text>
+<text x="726" y="757.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">己方城墙</text>
+<text x="24" y="781" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 城墙减伤 +8% · 二阶 城墙减伤 +14% · 三阶 城墙减伤 +22%</text>
+<rect x="24" y="823" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="855.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">瓮城</text>
+<text x="726" y="855.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">己方城墙</text>
+<text x="24" y="879" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 城墙护盾 +500 · 二阶 城墙护盾 +1000 · 三阶 城墙护盾 +1800</text>
+<rect x="24" y="921" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="953.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">修补</text>
+<text x="726" y="953.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">己方城墙</text>
+<text x="24" y="977" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 城墙减伤 +10% · 二阶 城墙减伤 +16% · 三阶 城墙减伤 +26%</text>
+<rect x="24" y="1019" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="1049" font-size="34" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">通用</text>
+<text x="726" y="1049" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">2 族</text>
+<rect x="24" y="1081" width="702" height="1" fill="#8A7355" fill-opacity="1"/>
+<text x="24" y="1113.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">扩军</text>
+<text x="726" y="1113.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">己方全局</text>
+<text x="24" y="1137" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 粮食上限 +4 · 二阶 粮食上限 +8 · 三阶 粮食上限 +14</text>
+<rect x="24" y="1179" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+<text x="24" y="1211.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">军费</text>
+<text x="726" y="1211.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">己方全局</text>
+<text x="24" y="1235" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">一阶 每回合金币 +3 · 二阶 每回合金币 +6 · 三阶 每回合金币 +10</text>
+<rect x="24" y="1277" width="702" height="1" fill="#C4B18E" fill-opacity="1"/>
+</g>
+<rect x="734" y="373" width="6" height="918" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="737" cy="373" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="737" cy="373" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="737" cy="1291" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="737" cy="1291" r="3" fill="#DECBA4" fill-opacity="1"/>
+<rect x="734" y="666" width="6" height="625" fill="#8A7355" fill-opacity="1"/>
+<circle cx="737" cy="666" r="3" fill="#8A7355" fill-opacity="1"/>
+<circle cx="737" cy="666" r="3" fill="#8A7355" fill-opacity="1"/>
+<circle cx="737" cy="1291" r="3" fill="#8A7355" fill-opacity="1"/>
+<circle cx="737" cy="1291" r="3" fill="#8A7355" fill-opacity="1"/>
+</svg>

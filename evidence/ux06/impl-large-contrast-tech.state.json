@@ -1,0 +1,120 @@
+{
+  "id": "impl-large-contrast-tech",
+  "task": "F-20 / UX-06",
+  "title": "方案 A 已实现大字 1.25× + 高对比 + 减少动效科技 Tab（2175 / maxScroll 1251，无截断）",
+  "viewport": {
+    "width": 750,
+    "height": 1334
+  },
+  "expected": [
+    "军事",
+    "强弩",
+    "一阶 攻击 +8%",
+    "二阶 攻击 +14%",
+    "三阶 攻击 +22%"
+  ],
+  "forbidden": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "visibleTexts": [
+    "‹",
+    "资料/百科",
+    "兵种",
+    "4",
+    "阵法",
+    "3",
+    "科技",
+    "11",
+    "军事",
+    "3 族",
+    "强弩",
+    "弓兵",
+    "一阶 攻击 +8% · 二阶 攻击 +14% · 三阶 攻击 +22%",
+    "铁壁",
+    "刀盾兵",
+    "一阶 生命 +12% · 二阶 生命 +20% · 三阶 生命 +32%",
+    "锋矢",
+    "长枪兵",
+    "一阶 攻击 +8% · 二阶 攻击 +14% · 三阶 攻击 +22%",
+    "农业",
+    "3 族",
+    "精耕",
+    "屯田位",
+    "一阶 屯田产出 +2 · 二阶 屯田产出 +4 · 三阶 屯田产出",
+    " +7",
+    "广屯",
+    "屯田位",
+    "一阶 屯田位 +1 · 二阶 屯田位 +2 · 三阶 屯田位 +3",
+    "丰仓",
+    "己方全局",
+    "一阶 粮食上限 +6 · 二阶 粮食上限 +12 · 三阶 粮食上",
+    "限 +20"
+  ],
+  "state": {
+    "activeTab": "tech",
+    "counts": {
+      "units": 4,
+      "formations": 3,
+      "techFamilies": 11
+    },
+    "scrollOffset": 0,
+    "maxScroll": 1251,
+    "empty": false
+  },
+  "geometry": {
+    "titleCenterX": 375,
+    "safeTop": 174,
+    "tabsTop": 270,
+    "tabs": [
+      {
+        "id": "units",
+        "label": "兵种",
+        "count": 4,
+        "selected": false,
+        "x": 24,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "formations",
+        "label": "阵法",
+        "count": 3,
+        "selected": false,
+        "x": 262,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "tech",
+        "label": "科技",
+        "count": 11,
+        "selected": true,
+        "x": 500,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      }
+    ],
+    "contentTop": 370,
+    "contentBottom": 1294,
+    "viewportHeight": 924,
+    "contentHeight": 2175,
+    "maxScroll": 1251,
+    "offset": 0,
+    "scrollbar": {
+      "trackX": 734,
+      "trackWidth": 6,
+      "thumbY": 370,
+      "thumbHeight": 393
+    },
+    "activeTab": "tech",
+    "empty": false,
+    "emptyGlobal": false,
+    "emptyDescription": "",
+    "returnButton": null
+  }
+}

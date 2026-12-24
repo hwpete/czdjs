@@ -1,0 +1,98 @@
+{
+  "id": "impl-empty-partial",
+  "task": "F-20 / UX-06",
+  "title": "方案 A 已实现部分缺失空态（兵种 0 / 阵法 3 / 科技 11，按 Tab 文案 + 返回）",
+  "viewport": {
+    "width": 750,
+    "height": 1334
+  },
+  "expected": [
+    "暂无资料数据",
+    "未取到兵种配置，可切换其他分类查看",
+    "返回",
+    "阵法",
+    "科技"
+  ],
+  "forbidden": [
+    "未取到兵种 / 阵法 / 科技配置"
+  ],
+  "visibleTexts": [
+    "‹",
+    "资料/百科",
+    "兵种",
+    "0",
+    "阵法",
+    "3",
+    "科技",
+    "11",
+    "典",
+    "暂无资料数据",
+    "未取到兵种配置，可切换其他分类查看",
+    "返回"
+  ],
+  "state": {
+    "activeTab": "units",
+    "counts": {
+      "units": 0,
+      "formations": 3,
+      "techFamilies": 11
+    },
+    "scrollOffset": 0,
+    "maxScroll": 0,
+    "empty": true
+  },
+  "geometry": {
+    "titleCenterX": 375,
+    "safeTop": 174,
+    "tabsTop": 270,
+    "tabs": [
+      {
+        "id": "units",
+        "label": "兵种",
+        "count": 0,
+        "selected": true,
+        "x": 24,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "formations",
+        "label": "阵法",
+        "count": 3,
+        "selected": false,
+        "x": 262,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "tech",
+        "label": "科技",
+        "count": 11,
+        "selected": false,
+        "x": 500,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      }
+    ],
+    "contentTop": 370,
+    "contentBottom": 1294,
+    "viewportHeight": 924,
+    "contentHeight": 0,
+    "maxScroll": 0,
+    "offset": 0,
+    "scrollbar": null,
+    "activeTab": "units",
+    "empty": true,
+    "emptyGlobal": false,
+    "emptyDescription": "未取到兵种配置，可切换其他分类查看",
+    "returnButton": {
+      "x": 187.5,
+      "y": 899,
+      "width": 375,
+      "height": 96
+    }
+  }
+}

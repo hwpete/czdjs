@@ -9,12 +9,15 @@ import {
   REFERENCE_RETURN_LABEL,
   REFERENCE_TABS,
   REFERENCE_TITLE,
+  referenceEmptyDescription,
+  referenceTierLabel,
 } from "../../core/home/reference.ts";
 import type {
   HomeTableRows,
   ReferenceModel,
   ReferenceTab,
   ReferenceTabDefinition,
+  ReferenceUnitStat,
 } from "../../core/home/index.ts";
 import type {
   PlatformCanvas2DContext,
@@ -58,52 +61,97 @@ const TABS_TOP_GAP = 8;
 const TABS_BOTTOM_GAP = 12;
 const TAB_HEIGHT = 88;
 const TAB_GAP = 12;
-const TAB_FONT_SIZE = 26;
-const SECTION_HEADER_HEIGHT = 68;
-const ROW_PADDING_Y = 16;
+const TAB_COUNT_GAP = 8;
+const CARD_PADDING = 20;
+const CARD_GAP = 12;
+const CARD_RADIUS = 6;
+const CONTENT_TOP_PADDING = 12;
+const CONTENT_BOTTOM_PADDING = 16;
+const CARD_INSET = PAGE_PADDING_X + CARD_PADDING;
+const CARD_INNER_WIDTH = LOGICAL_WIDTH - CARD_INSET * 2;
+const FORMATION_COL_GAP = 12;
+const FORMATION_ROW_GAP = 6;
+const TECH_GROUP_HEADER_EXTRA = 14;
+const TECH_ROW_PADDING_Y = 12;
 const EMPTY_ICON_SIZE = 64;
 const EMPTY_BUTTON_WIDTH = 375;
 const EMPTY_BUTTON_HEIGHT = 96;
+const SCROLLBAR_TRACK_X = LOGICAL_WIDTH - 16;
+const SCROLLBAR_TRACK_WIDTH = 6;
+const SCROLLBAR_THUMB_MIN_HEIGHT = 48;
+const DRAG_THRESHOLD = 8;
+const TAP_SUPPRESS_MS = 200;
+const DIRECTION_ORDER = ["军事", "农业", "城防", "通用"] as const;
+
+export type ReferenceUnitRow = {
+  readonly kind: "unit";
+  readonly y: number;
+  readonly height: number;
+  readonly name: string;
+  readonly statText: string;
+  readonly stats: readonly ReferenceUnitStat[];
+  readonly tag: string;
+};
+
+export interface ReferenceFormationCell {
+  readonly text: string;
+  readonly lines: readonly string[];
+}
+
+export interface ReferenceFormationGridRow {
+  readonly cells: readonly ReferenceFormationCell[];
+  readonly height: number;
+}
+
+export type ReferenceFormationRow = {
+  readonly kind: "formation";
+  readonly y: number;
+  readonly height: number;
+  readonly name: string;
+  readonly meta: string;
+  readonly bonusLines: readonly string[];
+  readonly gridRows: readonly ReferenceFormationGridRow[];
+  readonly cols: number;
+  readonly colWidth: number;
+};
+
+export type ReferenceTechGroupRow = {
+  readonly kind: "group";
+  readonly y: number;
+  readonly height: number;
+  readonly title: string;
+  readonly meta: string;
+  readonly direction: string;
+  readonly count: number;
+};
+
+export type ReferenceTechRow = {
+  readonly kind: "tech";
+  readonly y: number;
+  readonly height: number;
+  readonly name: string;
+  readonly meta: string | null;
+  readonly tierLines: readonly string[];
+};
 
 export type ReferenceRow =
-  | {
-      readonly kind: "section";
-      readonly y: number;
-      readonly height: number;
-      readonly title: string;
-      readonly meta: string | null;
-      readonly tag: string | null;
-    }
-  | {
-      readonly kind: "unit";
-      readonly y: number;
-      readonly height: number;
-      readonly name: string;
-      readonly statText: string;
-      readonly tag: string;
-    }
-  | {
-      readonly kind: "formation";
-      readonly y: number;
-      readonly height: number;
-      readonly name: string;
-      readonly meta: string;
-      readonly bonusLines: readonly string[];
-    }
-  | {
-      readonly kind: "tech";
-      readonly y: number;
-      readonly height: number;
-      readonly name: string;
-      readonly meta: string;
-      readonly tierLines: readonly string[];
-    };
+  | ReferenceUnitRow
+  | ReferenceFormationRow
+  | ReferenceTechGroupRow
+  | ReferenceTechRow;
 
 export interface ReferenceTabLayout {
   readonly id: ReferenceTab;
   readonly label: string;
+  readonly count: number;
   readonly rect: Rect;
   readonly selected: boolean;
+}
+
+export interface ReferenceScrollbarLayout {
+  readonly track: Rect;
+  readonly thumb: Rect;
+  readonly trackWidth: number;
 }
 
 export interface ReferenceLayoutOptions {
@@ -129,7 +177,10 @@ export interface ReferenceLayout {
   readonly maxScroll: number;
   readonly scrollOffset: number;
   readonly rows: readonly ReferenceRow[];
+  readonly scrollbar: ReferenceScrollbarLayout | null;
   readonly empty: boolean;
+  readonly emptyGlobal: boolean;
+  readonly emptyDescription: string;
   readonly emptyIconRect: Rect | null;
   readonly emptyIconFontSize: number;
   readonly emptyHeadingY: number;
@@ -146,10 +197,58 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+function lineHeightFor(size: number, theme: UiTheme): number {
+  return Math.round(size * theme.lineHeight);
+}
+
 function isReferenceTab(value: unknown): value is ReferenceTab {
   return (
     value === "units" || value === "formations" || value === "tech"
   );
+}
+
+function groupTechFamilies(
+  model: ReferenceModel,
+): readonly { direction: string; families: ReferenceModel["techFamilies"] }[] {
+  const map = new Map<string, ReferenceModel["techFamilies"][number][]>();
+  for (const family of model.techFamilies) {
+    const existing = map.get(family.directionText);
+    if (existing) {
+      existing.push(family);
+    } else {
+      map.set(family.directionText, [family]);
+    }
+  }
+  const groups: { direction: string; families: ReferenceModel["techFamilies"] }[] =
+    [];
+  for (const direction of DIRECTION_ORDER) {
+    const families = map.get(direction);
+    if (families) {
+      groups.push({ direction, families: Object.freeze(families) });
+      map.delete(direction);
+    }
+  }
+  for (const [direction, families] of map) {
+    groups.push({ direction, families: Object.freeze(families) });
+  }
+  return groups;
+}
+
+function buildTechTierLine(
+  tiers: ReferenceModel["techFamilies"][number]["tiers"],
+): { line: string; headerTarget: string | null } {
+  const firstTarget = tiers[0]?.targetText ?? "";
+  const commonTarget = tiers.every((tier) => tier.targetText === firstTarget);
+  const line = tiers
+    .map((tier) => {
+      const base = `${referenceTierLabel(tier.tier)} ${tier.effectText}`;
+      return commonTarget ? base : `${base} · ${tier.targetText}`;
+    })
+    .join(" · ");
+  return {
+    line,
+    headerTarget: commonTarget && firstTarget.length > 0 ? firstTarget : null,
+  };
 }
 
 export function computeReferenceLayout(
@@ -169,16 +268,23 @@ export function computeReferenceLayout(
     capsule: options.capsule,
     hasBack: true,
     title: REFERENCE_TITLE,
+    centerTitle: true,
   });
   const tabsTop = titleBar.totalHeight + TABS_TOP_GAP;
   const tabsWidth = LOGICAL_WIDTH - PAGE_PADDING_X * 2;
   const tabWidth =
     (tabsWidth - TAB_GAP * (REFERENCE_TABS.length - 1)) /
     REFERENCE_TABS.length;
+  const counts: Record<ReferenceTab, number> = {
+    units: model.units.length,
+    formations: model.formations.length,
+    tech: model.techFamilies.length,
+  };
   const tabs: ReferenceTabLayout[] = REFERENCE_TABS.map((tab, index) =>
     Object.freeze({
       id: tab.id,
       label: tab.label,
+      count: counts[tab.id],
       rect: Object.freeze({
         x: PAGE_PADDING_X + index * (tabWidth + TAB_GAP),
         y: tabsTop,
@@ -203,29 +309,34 @@ export function computeReferenceLayout(
     width: LOGICAL_WIDTH,
     height: contentHeight,
   });
-  const contentWidth = LOGICAL_WIDTH - PAGE_PADDING_X * 2;
   const captionSize = theme.typography.caption;
   const bodySize = theme.typography.body;
-  const captionLineHeight = Math.round(captionSize * theme.lineHeight);
+  const headingSize = theme.typography.h3;
+  const captionLineHeight = lineHeightFor(captionSize, theme);
+  const bodyLineHeight = lineHeightFor(bodySize, theme);
+  const h3LineHeight = lineHeightFor(headingSize, theme);
 
-  const hasTabData =
-    (activeTab === "units" && model.units.length > 0) ||
-    (activeTab === "formations" && model.formations.length > 0) ||
-    (activeTab === "tech" && model.techFamilies.length > 0);
+  const hasTabData = counts[activeTab] > 0;
 
   if (!hasTabData) {
+    const emptyGlobal =
+      model.units.length === 0 &&
+      model.formations.length === 0 &&
+      model.techFamilies.length === 0;
+    const description = referenceEmptyDescription(model, activeTab);
     const descriptionLines = wrapTextLines(
-      REFERENCE_EMPTY_DESCRIPTION,
+      description,
       captionSize,
       LOGICAL_WIDTH - 120,
       3,
     );
     const descriptionHeight = descriptionLines.length * captionLineHeight;
-    const headingSize = theme.typography.h2;
+    const emptyHeadingSize = theme.typography.h2;
+    const emptyHeadingLineHeight = lineHeightFor(emptyHeadingSize, theme);
     const total =
       EMPTY_ICON_SIZE +
       20 +
-      headingSize +
+      emptyHeadingLineHeight +
       20 +
       descriptionHeight +
       36 +
@@ -239,7 +350,7 @@ export function computeReferenceLayout(
       height: EMPTY_ICON_SIZE,
     });
     const headingY = startY + EMPTY_ICON_SIZE + 20;
-    const descriptionTop = headingY + headingSize + 20;
+    const descriptionTop = headingY + emptyHeadingLineHeight + 20;
     const returnButton: Rect = Object.freeze({
       x: (LOGICAL_WIDTH - EMPTY_BUTTON_WIDTH) / 2,
       y: descriptionTop + descriptionHeight + 36,
@@ -260,11 +371,14 @@ export function computeReferenceLayout(
       maxScroll: 0,
       scrollOffset: 0,
       rows: Object.freeze([]),
+      scrollbar: null,
       empty: true,
+      emptyGlobal,
+      emptyDescription: description,
       emptyIconRect: iconRect,
       emptyIconFontSize: EMPTY_ICON_SIZE,
       emptyHeadingY: headingY,
-      emptyHeadingFontSize: headingSize,
+      emptyHeadingFontSize: emptyHeadingSize,
       emptyDescriptionTop: descriptionTop,
       emptyDescriptionFontSize: captionSize,
       emptyDescriptionLineHeight: captionLineHeight,
@@ -275,117 +389,141 @@ export function computeReferenceLayout(
   }
 
   const rows: ReferenceRow[] = [];
-  let cursor = 12;
-
-  const pushSection = (
-    title: string,
-    meta: string | null,
-    tag: string | null,
-  ): void => {
-    rows.push(
-      Object.freeze({
-        kind: "section" as const,
-        y: cursor,
-        height: SECTION_HEADER_HEIGHT,
-        title,
-        meta,
-        tag,
-      }),
-    );
-    cursor += SECTION_HEADER_HEIGHT;
-  };
+  let cursor = CONTENT_TOP_PADDING;
+  let totalHeight = 0;
 
   if (activeTab === "units") {
-    pushSection("兵种", `${model.units.length} 项`, null);
+    const statBlockHeight = captionLineHeight + 2 + bodyLineHeight;
+    const cardHeight =
+      CARD_PADDING + bodyLineHeight + 8 + statBlockHeight + CARD_PADDING;
     for (const unit of model.units) {
-      const statLines = wrapTextLines(
-        unit.statText,
-        captionSize,
-        contentWidth,
-        2,
-      );
-      const height =
-        ROW_PADDING_Y +
-        bodySize +
-        8 +
-        statLines.length * captionLineHeight +
-        ROW_PADDING_Y;
       rows.push(
         Object.freeze({
           kind: "unit" as const,
           y: cursor,
-          height,
+          height: cardHeight,
           name: unit.name,
-          statText: statLines.join("\n"),
+          statText: unit.statText,
+          stats: unit.stats,
           tag: unit.roleText || unit.tag,
         }),
       );
-      cursor += height;
+      cursor += cardHeight + CARD_GAP;
     }
+    totalHeight =
+      model.units.length > 0
+        ? cursor - CARD_GAP + CONTENT_BOTTOM_PADDING
+        : 28;
   } else if (activeTab === "formations") {
-    pushSection("阵法", `${model.formations.length} 阵`, null);
+    const cols = theme.preferences.largeText ? 1 : 2;
+    const colWidth =
+      (CARD_INNER_WIDTH - (cols - 1) * FORMATION_COL_GAP) / cols;
     for (const formation of model.formations) {
-      const sourceLines = [formation.bonusText, ...formation.slotLines];
-      const wrapped: string[] = [];
-      for (const line of sourceLines) {
-        const pieces = wrapTextLines(line, captionSize, contentWidth, 2);
-        for (const piece of pieces) {
-          wrapped.push(piece);
-        }
+      const bonusLines = wrapTextLines(
+        formation.bonusText,
+        captionSize,
+        CARD_INNER_WIDTH,
+        999,
+      );
+      const gridRows: ReferenceFormationGridRow[] = [];
+      for (let index = 0; index < formation.slotLines.length; index += cols) {
+        const cells = formation.slotLines
+          .slice(index, index + cols)
+          .map((text) =>
+            Object.freeze({
+              text,
+              lines: Object.freeze(
+                wrapTextLines(text, captionSize, colWidth, 999),
+              ),
+            }),
+          );
+        const lineCount = Math.max(
+          1,
+          ...cells.map((cell) => cell.lines.length),
+        );
+        gridRows.push(
+          Object.freeze({
+            cells: Object.freeze(cells),
+            height: lineCount * captionLineHeight,
+          }),
+        );
       }
-      const height =
-        ROW_PADDING_Y +
-        bodySize +
-        8 +
-        wrapped.length * captionLineHeight +
-        ROW_PADDING_Y;
+      const slotsHeight =
+        gridRows.reduce((total, row) => total + row.height, 0) +
+        Math.max(0, gridRows.length - 1) * FORMATION_ROW_GAP;
+      const bonusHeight = bonusLines.length * captionLineHeight;
+      const cardHeight =
+        CARD_PADDING +
+        bodyLineHeight +
+        6 +
+        bonusHeight +
+        10 +
+        slotsHeight +
+        CARD_PADDING;
       rows.push(
         Object.freeze({
           kind: "formation" as const,
           y: cursor,
-          height,
+          height: cardHeight,
           name: formation.name,
           meta: `${formation.generalName} · ${formation.sizeText}`,
-          bonusLines: Object.freeze(wrapped),
+          bonusLines: Object.freeze(bonusLines),
+          gridRows: Object.freeze(gridRows),
+          cols,
+          colWidth,
         }),
       );
-      cursor += height;
+      cursor += cardHeight + CARD_GAP;
     }
+    totalHeight =
+      model.formations.length > 0
+        ? cursor - CARD_GAP + CONTENT_BOTTOM_PADDING
+        : 28;
   } else {
-    pushSection("科技", `${model.techFamilies.length} 族`, null);
-    for (const family of model.techFamilies) {
-      const tierLines = family.tiers.map(
-        (tier) =>
-          `${tier.name} ${tier.tierText} ${tier.effectText} · ${tier.targetText}`,
-      );
-      const wrapped: string[] = [];
-      for (const line of tierLines) {
-        const pieces = wrapTextLines(line, captionSize, contentWidth, 2);
-        for (const piece of pieces) {
-          wrapped.push(piece);
-        }
-      }
-      const height =
-        ROW_PADDING_Y +
-        bodySize +
-        8 +
-        wrapped.length * captionLineHeight +
-        ROW_PADDING_Y;
+    const groupHeight = h3LineHeight + TECH_GROUP_HEADER_EXTRA;
+    for (const group of groupTechFamilies(model)) {
       rows.push(
         Object.freeze({
-          kind: "tech" as const,
+          kind: "group" as const,
           y: cursor,
-          height,
-          name: family.name,
-          meta: family.directionText,
-          tierLines: Object.freeze(wrapped),
+          height: groupHeight,
+          title: group.direction,
+          meta: `${group.families.length} 族`,
+          direction: group.direction,
+          count: group.families.length,
         }),
       );
-      cursor += height;
+      cursor += groupHeight;
+      for (const family of group.families) {
+        const tierInfo = buildTechTierLine(family.tiers);
+        const tierLines = wrapTextLines(
+          tierInfo.line,
+          captionSize,
+          CARD_INNER_WIDTH,
+          999,
+        );
+        const height =
+          TECH_ROW_PADDING_Y +
+          bodyLineHeight +
+          4 +
+          tierLines.length * captionLineHeight +
+          TECH_ROW_PADDING_Y;
+        rows.push(
+          Object.freeze({
+            kind: "tech" as const,
+            y: cursor,
+            height,
+            name: family.name,
+            meta: tierInfo.headerTarget,
+            tierLines: Object.freeze(tierLines),
+          }),
+        );
+        cursor += height;
+      }
     }
+    totalHeight = cursor + CONTENT_BOTTOM_PADDING;
   }
 
-  const totalHeight = cursor + 24;
   const maxScroll = Math.max(0, totalHeight - contentHeight);
   const requested = options.scrollOffset ?? 0;
   const scrollOffset = clamp(
@@ -393,6 +531,32 @@ export function computeReferenceLayout(
     0,
     maxScroll,
   );
+  let scrollbar: ReferenceScrollbarLayout | null = null;
+  if (maxScroll > 0) {
+    const thumbHeight = Math.max(
+      SCROLLBAR_THUMB_MIN_HEIGHT,
+      Math.round((contentHeight * contentHeight) / totalHeight),
+    );
+    const thumbTravel = Math.max(0, contentHeight - thumbHeight);
+    const thumbY =
+      contentTop +
+      Math.round((scrollOffset / maxScroll) * thumbTravel);
+    scrollbar = Object.freeze({
+      track: Object.freeze({
+        x: SCROLLBAR_TRACK_X,
+        y: contentTop,
+        width: SCROLLBAR_TRACK_WIDTH,
+        height: contentHeight,
+      }),
+      thumb: Object.freeze({
+        x: SCROLLBAR_TRACK_X,
+        y: thumbY,
+        width: SCROLLBAR_TRACK_WIDTH,
+        height: thumbHeight,
+      }),
+      trackWidth: SCROLLBAR_TRACK_WIDTH,
+    });
+  }
 
   return Object.freeze({
     model,
@@ -408,7 +572,10 @@ export function computeReferenceLayout(
     maxScroll,
     scrollOffset,
     rows: Object.freeze(rows),
+    scrollbar,
     empty: false,
+    emptyGlobal: false,
+    emptyDescription: "",
     emptyIconRect: null,
     emptyIconFontSize: EMPTY_ICON_SIZE,
     emptyHeadingY: 0,
@@ -441,7 +608,14 @@ export function drawReference(
     safeTop: layout.titleBar.safeTop,
     hasBack: true,
     title: REFERENCE_TITLE,
+    centerTitle: true,
   });
+
+  const bodySize = theme.typography.body;
+  const captionSize = theme.typography.caption;
+  const headingSize = theme.typography.h3;
+  const bodyLineHeight = lineHeightFor(bodySize, theme);
+  const captionLineHeight = layout.emptyDescriptionLineHeight;
 
   for (const tab of layout.tabs) {
     fillRoundedRect(
@@ -467,24 +641,26 @@ export function drawReference(
         : token(theme, "line/strong"),
       tab.selected ? theme.stroke.selected : theme.stroke.l1,
     );
-    drawText(
-      context,
-      tab.label,
-      tab.rect.x + tab.rect.width / 2,
-      tab.rect.y + tab.rect.height / 2,
-      {
-        size: TAB_FONT_SIZE,
-        color: token(theme, "text/primary"),
-        weight: tab.selected ? "bold" : "normal",
-        align: "center",
-        baseline: "middle",
-      },
-    );
+    const countText = String(tab.count);
+    const labelWidth = estimateTextWidth(tab.label, bodySize);
+    const countWidth = estimateTextWidth(countText, captionSize);
+    const totalWidth = labelWidth + TAB_COUNT_GAP + countWidth;
+    const startX = tab.rect.x + tab.rect.width / 2 - totalWidth / 2;
+    const centerY = tab.rect.y + tab.rect.height / 2;
+    drawText(context, tab.label, startX, centerY, {
+      size: bodySize,
+      color: token(theme, "text/primary"),
+      weight: tab.selected ? "bold" : "normal",
+      align: "left",
+      baseline: "middle",
+    });
+    drawText(context, countText, startX + labelWidth + TAB_COUNT_GAP, centerY + 1, {
+      size: captionSize,
+      color: token(theme, "text/secondary"),
+      align: "left",
+      baseline: "middle",
+    });
   }
-
-  const captionSize = theme.typography.caption;
-  const bodySize = theme.typography.body;
-  const captionLineHeight = layout.emptyDescriptionLineHeight;
 
   if (layout.empty) {
     if (layout.emptyIconRect) {
@@ -542,8 +718,7 @@ export function drawReference(
   }
 
   const contentLeft = PAGE_PADDING_X;
-  const contentRight = LOGICAL_WIDTH - PAGE_PADDING_X;
-  const contentWidth = contentRight - contentLeft;
+  const contentWidth = LOGICAL_WIDTH - PAGE_PADDING_X * 2;
   const clipContext = context as PlatformCanvas2DContext & {
     rect?: (x: number, y: number, width: number, height: number) => void;
     clip?: () => void;
@@ -566,51 +741,43 @@ export function drawReference(
     const screenY = rowScreenY(layout, row);
     if (screenY + row.height < layout.contentTop - 2) continue;
     if (screenY > layout.contentBottom + 2) break;
-    if (row.kind === "section") {
-      const titleY = screenY + row.height / 2;
-      drawText(context, row.title, contentLeft, titleY, {
-        size: theme.typography.h3,
-        color: token(theme, "text/primary"),
-        weight: "bold",
-        align: "left",
-        baseline: "middle",
-        family: "serif",
-      });
-      const rightParts: string[] = [];
-      if (row.meta) rightParts.push(row.meta);
-      if (row.tag) rightParts.push(row.tag);
-      if (rightParts.length > 0) {
-        drawText(
-          context,
-          rightParts.join(" · "),
-          contentRight,
-          titleY,
-          {
-            size: captionSize,
-            color: token(theme, "text/secondary"),
-            align: "right",
-            baseline: "middle",
-          },
-        );
-      }
-      context.save();
-      context.fillStyle = token(theme, "line/list");
-      context.fillRect(contentLeft, screenY + row.height - 1, contentWidth, 1);
-      context.restore();
-      continue;
-    }
     if (row.kind === "unit") {
-      drawText(context, row.name, contentLeft, screenY + ROW_PADDING_Y, {
-        size: bodySize,
-        color: token(theme, "text/primary"),
-        weight: "bold",
-        align: "left",
-        baseline: "top",
-      });
+      fillRoundedRect(
+        context,
+        contentLeft,
+        screenY,
+        contentWidth,
+        row.height,
+        CARD_RADIUS,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        contentLeft,
+        screenY,
+        contentWidth,
+        row.height,
+        CARD_RADIUS,
+        token(theme, "line/soft"),
+        theme.stroke.l1,
+      );
+      drawText(
+        context,
+        row.name,
+        CARD_INSET,
+        screenY + CARD_PADDING + bodyLineHeight / 2,
+        {
+          size: bodySize,
+          color: token(theme, "text/primary"),
+          weight: "bold",
+          align: "left",
+          baseline: "middle",
+        },
+      );
       const tagWidth = Math.ceil(estimateTextWidth(row.tag, captionSize) + 20);
       const tagHeight = captionSize + 8;
-      const tagX = contentRight - tagWidth;
-      const tagY = screenY + ROW_PADDING_Y;
+      const tagX = contentLeft + contentWidth - CARD_PADDING - tagWidth;
+      const tagY = screenY + CARD_PADDING + (bodyLineHeight - tagHeight) / 2;
       fillRoundedRect(
         context,
         tagX,
@@ -618,7 +785,7 @@ export function drawReference(
         tagWidth,
         tagHeight,
         tagHeight / 2,
-        token(theme, "bg/raised"),
+        token(theme, "bg/base"),
       );
       strokeRoundedRect(
         context,
@@ -642,47 +809,78 @@ export function drawReference(
           baseline: "middle",
         },
       );
-      const statLines = row.statText.split("\n");
-      for (let index = 0; index < statLines.length; index += 1) {
-        drawText(
-          context,
-          statLines[index],
-          contentLeft,
-          screenY + ROW_PADDING_Y + bodySize + 8 + index * captionLineHeight,
-          {
-            size: captionSize,
-            color: token(theme, "text/secondary"),
-            align: "left",
-            baseline: "top",
-          },
-        );
+      const statTop = screenY + CARD_PADDING + bodyLineHeight + 8;
+      const colWidth = CARD_INNER_WIDTH / 4;
+      for (let index = 0; index < row.stats.length; index += 1) {
+        const stat = row.stats[index];
+        const cellX = CARD_INSET + colWidth * index;
+        drawText(context, stat.label, cellX, statTop, {
+          size: captionSize,
+          color: token(theme, "text/secondary"),
+          align: "left",
+          baseline: "top",
+        });
+        drawText(context, stat.value, cellX, statTop + captionLineHeight + 2, {
+          size: bodySize,
+          color: token(theme, "text/primary"),
+          weight: "bold",
+          align: "left",
+          baseline: "top",
+        });
       }
-      context.save();
-      context.fillStyle = token(theme, "line/list");
-      context.fillRect(contentLeft, screenY + row.height - 1, contentWidth, 1);
-      context.restore();
       continue;
     }
     if (row.kind === "formation") {
-      drawText(context, row.name, contentLeft, screenY + ROW_PADDING_Y, {
-        size: bodySize,
-        color: token(theme, "text/primary"),
-        weight: "bold",
-        align: "left",
-        baseline: "top",
-      });
-      drawText(context, row.meta, contentRight, screenY + ROW_PADDING_Y + 4, {
-        size: captionSize,
-        color: token(theme, "text/secondary"),
-        align: "right",
-        baseline: "top",
-      });
-      const bonusTop = screenY + ROW_PADDING_Y + bodySize + 8;
+      fillRoundedRect(
+        context,
+        contentLeft,
+        screenY,
+        contentWidth,
+        row.height,
+        CARD_RADIUS,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        contentLeft,
+        screenY,
+        contentWidth,
+        row.height,
+        CARD_RADIUS,
+        token(theme, "line/soft"),
+        theme.stroke.l1,
+      );
+      drawText(
+        context,
+        row.name,
+        CARD_INSET,
+        screenY + CARD_PADDING + bodyLineHeight / 2,
+        {
+          size: bodySize,
+          color: token(theme, "text/primary"),
+          weight: "bold",
+          align: "left",
+          baseline: "middle",
+        },
+      );
+      drawText(
+        context,
+        row.meta,
+        contentLeft + contentWidth - CARD_PADDING,
+        screenY + CARD_PADDING + bodyLineHeight / 2,
+        {
+          size: captionSize,
+          color: token(theme, "text/secondary"),
+          align: "right",
+          baseline: "middle",
+        },
+      );
+      const bonusTop = screenY + CARD_PADDING + bodyLineHeight + 6;
       for (let index = 0; index < row.bonusLines.length; index += 1) {
         drawText(
           context,
           row.bonusLines[index],
-          contentLeft,
+          CARD_INSET,
           bonusTop + index * captionLineHeight,
           {
             size: captionSize,
@@ -692,26 +890,76 @@ export function drawReference(
           },
         );
       }
+      let slotTop =
+        bonusTop + row.bonusLines.length * captionLineHeight + 10;
+      for (const gridRow of row.gridRows) {
+        for (let index = 0; index < gridRow.cells.length; index += 1) {
+          const cell = gridRow.cells[index];
+          const cellX = CARD_INSET + index * (row.colWidth + FORMATION_COL_GAP);
+          for (let lineIndex = 0; lineIndex < cell.lines.length; lineIndex += 1) {
+            drawText(
+              context,
+              cell.lines[lineIndex],
+              cellX,
+              slotTop + lineIndex * captionLineHeight,
+              {
+                size: captionSize,
+                color: token(theme, "text/primary"),
+                align: "left",
+                baseline: "top",
+              },
+            );
+          }
+        }
+        slotTop += gridRow.height + FORMATION_ROW_GAP;
+      }
+      continue;
+    }
+    if (row.kind === "group") {
+      const centerY = screenY + row.height / 2 - 2;
+      drawText(context, row.title, contentLeft, centerY, {
+        size: headingSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+        family: "serif",
+      });
+      drawText(
+        context,
+        row.meta,
+        contentLeft + contentWidth,
+        centerY,
+        {
+          size: captionSize,
+          color: token(theme, "text/secondary"),
+          align: "right",
+          baseline: "middle",
+        },
+      );
       context.save();
-      context.fillStyle = token(theme, "line/list");
+      context.fillStyle = token(theme, "line/strong");
       context.fillRect(contentLeft, screenY + row.height - 1, contentWidth, 1);
       context.restore();
       continue;
     }
-    drawText(context, row.name, contentLeft, screenY + ROW_PADDING_Y, {
+    const headerY = screenY + TECH_ROW_PADDING_Y + bodyLineHeight / 2;
+    drawText(context, row.name, contentLeft, headerY, {
       size: bodySize,
       color: token(theme, "text/primary"),
       weight: "bold",
       align: "left",
-      baseline: "top",
+      baseline: "middle",
     });
-    drawText(context, row.meta, contentRight, screenY + ROW_PADDING_Y + 4, {
-      size: captionSize,
-      color: token(theme, "text/secondary"),
-      align: "right",
-      baseline: "top",
-    });
-    const tierTop = screenY + ROW_PADDING_Y + bodySize + 8;
+    if (row.meta) {
+      drawText(context, row.meta, contentLeft + contentWidth, headerY, {
+        size: captionSize,
+        color: token(theme, "text/secondary"),
+        align: "right",
+        baseline: "middle",
+      });
+    }
+    const tierTop = screenY + TECH_ROW_PADDING_Y + bodyLineHeight + 4;
     for (let index = 0; index < row.tierLines.length; index += 1) {
       drawText(
         context,
@@ -720,7 +968,7 @@ export function drawReference(
         tierTop + index * captionLineHeight,
         {
           size: captionSize,
-          color: token(theme, "text/secondary"),
+          color: token(theme, "text/primary"),
           align: "left",
           baseline: "top",
         },
@@ -735,37 +983,24 @@ export function drawReference(
     context.restore();
   }
 
-  if (layout.maxScroll > 0) {
-    const trackX = LOGICAL_WIDTH - 10;
-    const trackHeight = layout.contentBottom - layout.contentTop;
-    const thumbHeight = Math.max(
-      48,
-      Math.round(
-        (trackHeight * (trackHeight / (layout.totalHeight + 16))) * 1,
-      ),
-    );
-    const thumbTravel = Math.max(0, trackHeight - thumbHeight);
-    const thumbY =
-      layout.contentTop +
-      (layout.maxScroll > 0
-        ? Math.round((layout.scrollOffset / layout.maxScroll) * thumbTravel)
-        : 0);
+  if (layout.scrollbar) {
+    const { track, thumb } = layout.scrollbar;
     fillRoundedRect(
       context,
-      trackX,
-      layout.contentTop,
-      4,
-      trackHeight,
-      2,
+      track.x,
+      track.y,
+      track.width,
+      track.height,
+      track.width / 2,
       token(theme, "bg/raised2"),
     );
     fillRoundedRect(
       context,
-      trackX,
-      thumbY,
-      4,
-      thumbHeight,
-      2,
+      thumb.x,
+      thumb.y,
+      thumb.width,
+      thumb.height,
+      thumb.width / 2,
       token(theme, "line/strong"),
     );
   }
@@ -952,7 +1187,10 @@ export function createReferencePage(
     },
     onInput(input: TouchInput) {
       if (input.type === "start") {
-        dragStartY = input.y;
+        const layout = layoutFor();
+        const inContentView =
+          input.y >= layout.contentTop && input.y <= layout.contentBottom;
+        dragStartY = inContentView ? input.y : null;
         dragStartOffset = scrollOffset;
         dragging = false;
         return false;
@@ -960,16 +1198,16 @@ export function createReferencePage(
       if (input.type === "move") {
         if (dragStartY === null) return false;
         const delta = input.y - dragStartY;
-        if (!dragging && Math.abs(delta) < 8) return false;
+        if (!dragging && Math.abs(delta) < DRAG_THRESHOLD) return false;
         dragging = true;
         const layout = layoutFor();
         clampOffset(dragStartOffset - delta, layout);
-        suppressTapUntil = input.timestamp + 200;
+        suppressTapUntil = input.timestamp + TAP_SUPPRESS_MS;
         return true;
       }
       if (input.type === "end" || input.type === "cancel") {
         if (dragging) {
-          suppressTapUntil = input.timestamp + 200;
+          suppressTapUntil = input.timestamp + TAP_SUPPRESS_MS;
           dragging = false;
           dragStartY = null;
           return true;
@@ -988,8 +1226,8 @@ export function createReferencePage(
         if (isReferenceTab(tab)) {
           if (activeTab !== tab) {
             activeTab = tab;
-            scrollOffset = 0;
           }
+          scrollOffset = 0;
           return true;
         }
         return false;

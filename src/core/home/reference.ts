@@ -11,7 +11,35 @@ export const REFERENCE_EMPTY_ICON = "典";
 export const REFERENCE_EMPTY_HEADING = "暂无资料数据";
 export const REFERENCE_EMPTY_DESCRIPTION =
   "未取到兵种 / 阵法 / 科技配置，请返回主界面重试";
+export const REFERENCE_EMPTY_TAB_DESCRIPTIONS: Readonly<
+  Record<ReferenceTab, string>
+> = Object.freeze({
+  units: "未取到兵种配置，可切换其他分类查看",
+  formations: "未取到阵法配置，可切换其他分类查看",
+  tech: "未取到科技配置，可切换其他分类查看",
+});
 export const REFERENCE_RETURN_LABEL = "返回";
+
+export function referenceEmptyDescription(
+  model: ReferenceModel,
+  tab: ReferenceTab,
+): string {
+  const allEmpty =
+    model.units.length === 0 &&
+    model.formations.length === 0 &&
+    model.techFamilies.length === 0;
+  if (allEmpty) {
+    return REFERENCE_EMPTY_DESCRIPTION;
+  }
+  return REFERENCE_EMPTY_TAB_DESCRIPTIONS[tab];
+}
+
+export function referenceTierLabel(tier: number): string {
+  if (tier === 1) return "一阶";
+  if (tier === 2) return "二阶";
+  if (tier === 3) return "三阶";
+  return `${tier} 阶`;
+}
 
 export type ReferenceTab = "units" | "formations" | "tech";
 
@@ -28,10 +56,16 @@ export const REFERENCE_TABS: readonly ReferenceTabDefinition[] = Object.freeze([
 
 export const REFERENCE_DEFAULT_TAB: ReferenceTab = "units";
 
+export interface ReferenceUnitStat {
+  readonly label: string;
+  readonly value: string;
+}
+
 export interface ReferenceUnitItem {
   readonly id: string;
   readonly name: string;
   readonly statText: string;
+  readonly stats: readonly ReferenceUnitStat[];
   readonly roleText: string;
   readonly tag: string;
 }
@@ -155,10 +189,17 @@ function buildUnits(
     const hp = asNumber(row.hp);
     const rangeValue = asNumber(row.range_value);
     const parts: string[] = [];
-    if (attack !== null) parts.push(`攻 ${attack}`);
-    if (defense !== null) parts.push(`防 ${defense}`);
-    if (hp !== null) parts.push(`生命 ${hp}`);
-    if (rangeValue !== null) parts.push(`射程 ${rangeValue}`);
+    const stats: ReferenceUnitStat[] = [];
+    const pushStat = (label: string, value: number | null): void => {
+      if (value === null) return;
+      const text = String(value);
+      parts.push(`${label} ${text}`);
+      stats.push(Object.freeze({ label, value: text }));
+    };
+    pushStat("攻", attack);
+    pushStat("防", defense);
+    pushStat("生命", hp);
+    pushStat("射程", rangeValue);
     const tag = asString(row.range_type) === "ranged" ? "远程" : "近战";
     const roleText = roleTextOf(row);
     items.push(
@@ -166,6 +207,7 @@ function buildUnits(
         id,
         name,
         statText: parts.join(" · "),
+        stats: Object.freeze(stats),
         roleText,
         tag,
       }),
@@ -218,7 +260,7 @@ function buildFormations(
       const line =
         FORMATION_LINE_LABELS[slot.line] ?? slot.line;
       const bonus = BONUS_LABELS[slot.bonusType] ?? slot.bonusType;
-      return `${slot.slotIndex} ${line} ${required} (${slot.offsetQ},${slot.offsetR}) · ${bonus} +${slotPercentText(slot.bonusValue)}`;
+      return `${slot.slotIndex} ${line} ${required} · ${bonus} +${slotPercentText(slot.bonusValue)}`;
     });
     items.push(
       Object.freeze({
@@ -309,7 +351,7 @@ function buildTechFamilies(
       Object.freeze({
         tier,
         name: rowName,
-        tierText: `T${tier}`,
+        tierText: referenceTierLabel(tier),
         effectText: `${label} +${amount}`,
         targetText: techTargetText(
           effectType,

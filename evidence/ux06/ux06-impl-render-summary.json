@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "task": "F-20 / UX-06",
+  "viewport": "750x1334 + 750x1624",
+  "safeArea": {
+    "top": 174,
+    "bottom": 32
+  },
+  "svg": [
+    "impl-units",
+    "impl-formations",
+    "impl-tech",
+    "impl-tech-bottom",
+    "impl-empty-partial",
+    "impl-empty-global",
+    "impl-large-contrast-tech",
+    "impl-large-contrast-formations",
+    "impl-tall-units"
+  ],
+  "png": [
+    "impl-units",
+    "impl-formations",
+    "impl-tech",
+    "impl-tech-bottom",
+    "impl-empty-partial",
+    "impl-empty-global",
+    "impl-large-contrast-tech",
+    "impl-large-contrast-formations",
+    "impl-tall-units"
+  ],
+  "scenarios": [
+    {
+      "id": "impl-units",
+      "title": "方案 A 已实现兵种 Tab（居中标题、带计数 Tab、4 张属性卡、4 列属性格）",
+      "contentHeight": 700,
+      "maxScroll": 0,
+      "empty": false,
+      "visibleTextCount": 48
+    },
+    {
+      "id": "impl-formations",
+      "title": "方案 A 已实现阵法 Tab（3 张阵位卡、2 列阵位、去坐标、完整槽位）",
+      "contentHeight": 671,
+      "maxScroll": 0,
+      "empty": false,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-tech",
+      "title": "方案 A 已实现科技 Tab（4 方向分组、11 族两行、默认 1354/430、滚动条 6px @x=734）",
+      "contentHeight": 1354,
+      "maxScroll": 430,
+      "empty": false,
+      "visibleTextCount": 38
+    },
+    {
+      "id": "impl-tech-bottom",
+      "title": "方案 A 已实现科技 Tab 滚到底（军费末行完整可见、滚动条贴内、底部安全区留空）",
+      "contentHeight": 1354,
+      "maxScroll": 430,
+      "empty": false,
+      "visibleTextCount": 38
+    },
+    {
+      "id": "impl-empty-partial",
+      "title": "方案 A 已实现部分缺失空态（兵种 0 / 阵法 3 / 科技 11，按 Tab 文案 + 返回）",
+      "contentHeight": 0,
+      "maxScroll": 0,
+      "empty": true,
+      "visibleTextCount": 12
+    },
+    {
+      "id": "impl-empty-global",
+      "title": "方案 A 已实现三类全缺空态（全局原文案 + 返回，Tab 0/0/0）",
+      "contentHeight": 0,
+      "maxScroll": 0,
+      "empty": true,
+      "visibleTextCount": 12
+    },
+    {
+      "id": "impl-large-contrast-tech",
+      "title": "方案 A 已实现大字 1.25× + 高对比 + 减少动效科技 Tab（2175 / maxScroll 1251，无截断）",
+      "contentHeight": 2175,
+      "maxScroll": 1251,
+      "empty": false,
+      "visibleTextCount": 32
+    },
+    {
+      "id": "impl-large-contrast-formations",
+      "title": "方案 A 已实现大字 1.25× + 高对比阵法 Tab（自动 1 列、1209 / maxScroll 285）",
+      "contentHeight": 1209,
+      "maxScroll": 285,
+      "empty": false,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-tall-units",
+      "title": "方案 A 已实现高屏 750×1624 兵种 Tab（内容顶部 370、contentBottom 1584、仍一屏 700/0）",
+      "contentHeight": 700,
+      "maxScroll": 0,
+      "empty": false,
+      "visibleTextCount": 48
+    }
+  ]
+}

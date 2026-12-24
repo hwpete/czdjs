@@ -1,0 +1,130 @@
+{
+  "id": "impl-tech",
+  "task": "F-20 / UX-06",
+  "title": "方案 A 已实现科技 Tab（4 方向分组、11 族两行、默认 1354/430、滚动条 6px @x=734）",
+  "viewport": {
+    "width": 750,
+    "height": 1334
+  },
+  "expected": [
+    "军事",
+    "农业",
+    "城防",
+    "强弩",
+    "一阶 攻击 +8% · 二阶 攻击 +14% · 三阶 攻击 +22%",
+    "一阶 屯田位 +1 · 二阶 屯田位 +2 · 三阶 屯田位 +3",
+    "3 族"
+  ],
+  "forbidden": [
+    "T1",
+    "T2",
+    "T3",
+    "屯田位 +1 · 屯田位",
+    "11 族"
+  ],
+  "visibleTexts": [
+    "‹",
+    "资料/百科",
+    "兵种",
+    "4",
+    "阵法",
+    "3",
+    "科技",
+    "11",
+    "军事",
+    "3 族",
+    "强弩",
+    "弓兵",
+    "一阶 攻击 +8% · 二阶 攻击 +14% · 三阶 攻击 +22%",
+    "铁壁",
+    "刀盾兵",
+    "一阶 生命 +12% · 二阶 生命 +20% · 三阶 生命 +32%",
+    "锋矢",
+    "长枪兵",
+    "一阶 攻击 +8% · 二阶 攻击 +14% · 三阶 攻击 +22%",
+    "农业",
+    "3 族",
+    "精耕",
+    "屯田位",
+    "一阶 屯田产出 +2 · 二阶 屯田产出 +4 · 三阶 屯田产出 +7",
+    "广屯",
+    "屯田位",
+    "一阶 屯田位 +1 · 二阶 屯田位 +2 · 三阶 屯田位 +3",
+    "丰仓",
+    "己方全局",
+    "一阶 粮食上限 +6 · 二阶 粮食上限 +12 · 三阶 粮食上限 +20",
+    "城防",
+    "3 族",
+    "加固",
+    "己方城墙",
+    "一阶 城墙减伤 +8% · 二阶 城墙减伤 +14% · 三阶 城墙减伤 +22%",
+    "瓮城",
+    "己方城墙",
+    "一阶 城墙护盾 +500 · 二阶 城墙护盾 +1000 · 三阶 城墙护盾 +1800"
+  ],
+  "state": {
+    "activeTab": "tech",
+    "counts": {
+      "units": 4,
+      "formations": 3,
+      "techFamilies": 11
+    },
+    "scrollOffset": 0,
+    "maxScroll": 430,
+    "empty": false
+  },
+  "geometry": {
+    "titleCenterX": 375,
+    "safeTop": 174,
+    "tabsTop": 270,
+    "tabs": [
+      {
+        "id": "units",
+        "label": "兵种",
+        "count": 4,
+        "selected": false,
+        "x": 24,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "formations",
+        "label": "阵法",
+        "count": 3,
+        "selected": false,
+        "x": 262,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "tech",
+        "label": "科技",
+        "count": 11,
+        "selected": true,
+        "x": 500,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      }
+    ],
+    "contentTop": 370,
+    "contentBottom": 1294,
+    "viewportHeight": 924,
+    "contentHeight": 1354,
+    "maxScroll": 430,
+    "offset": 0,
+    "scrollbar": {
+      "trackX": 734,
+      "trackWidth": 6,
+      "thumbY": 370,
+      "thumbHeight": 631
+    },
+    "activeTab": "tech",
+    "empty": false,
+    "emptyGlobal": false,
+    "emptyDescription": "",
+    "returnButton": null
+  }
+}

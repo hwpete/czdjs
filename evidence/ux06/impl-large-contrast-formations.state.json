@@ -1,0 +1,116 @@
+{
+  "id": "impl-large-contrast-formations",
+  "task": "F-20 / UX-06",
+  "title": "方案 A 已实现大字 1.25× + 高对比阵法 Tab（自动 1 列、1209 / maxScroll 285）",
+  "viewport": {
+    "width": 750,
+    "height": 1334
+  },
+  "expected": [
+    "青龙偃月阵",
+    "1 前排 武将 · 生命上限 +15%",
+    "八卦阵",
+    "6 后排 弓兵 · 攻击 +15%"
+  ],
+  "forbidden": [
+    "(0,0)",
+    "(1,1)"
+  ],
+  "visibleTexts": [
+    "‹",
+    "资料/百科",
+    "兵种",
+    "4",
+    "阵法",
+    "3",
+    "科技",
+    "11",
+    "青龙偃月阵",
+    "关羽 · 4 人阵",
+    "前排生命上限 +15%；后排弓兵攻击 +15%",
+    "1 前排 武将 · 生命上限 +15%",
+    "2 前排 刀盾兵 · 生命上限 +15%",
+    "3 前排 刀盾兵 · 生命上限 +15%",
+    "4 后排 弓兵 · 攻击 +15%",
+    "蛇矛突阵",
+    "张飞 · 3 人阵",
+    "本阵成员攻击 +20%",
+    "1 前排 武将 · 攻击 +20%",
+    "2 前排 长枪兵 · 攻击 +20%",
+    "3 前排 长枪兵 · 攻击 +20%",
+    "八卦阵",
+    "诸葛亮 · 6 人阵",
+    "刀盾生命上限 +15%；武将、长枪和弓兵攻击 +15%",
+    "1 后排 武将 · 攻击 +15%",
+    "2 前排 刀盾兵 · 生命上限 +15%",
+    "3 前排 刀盾兵 · 生命上限 +15%",
+    "4 前排 长枪兵 · 攻击 +15%",
+    "5 后排 弓兵 · 攻击 +15%",
+    "6 后排 弓兵 · 攻击 +15%"
+  ],
+  "state": {
+    "activeTab": "formations",
+    "counts": {
+      "units": 4,
+      "formations": 3,
+      "techFamilies": 11
+    },
+    "scrollOffset": 0,
+    "maxScroll": 285,
+    "empty": false
+  },
+  "geometry": {
+    "titleCenterX": 375,
+    "safeTop": 174,
+    "tabsTop": 270,
+    "tabs": [
+      {
+        "id": "units",
+        "label": "兵种",
+        "count": 4,
+        "selected": false,
+        "x": 24,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "formations",
+        "label": "阵法",
+        "count": 3,
+        "selected": true,
+        "x": 262,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      },
+      {
+        "id": "tech",
+        "label": "科技",
+        "count": 11,
+        "selected": false,
+        "x": 500,
+        "y": 270,
+        "width": 226,
+        "height": 88
+      }
+    ],
+    "contentTop": 370,
+    "contentBottom": 1294,
+    "viewportHeight": 924,
+    "contentHeight": 1209,
+    "maxScroll": 285,
+    "offset": 0,
+    "scrollbar": {
+      "trackX": 734,
+      "trackWidth": 6,
+      "thumbY": 370,
+      "thumbHeight": 706
+    },
+    "activeTab": "formations",
+    "empty": false,
+    "emptyGlobal": false,
+    "emptyDescription": "",
+    "returnButton": null
+  }
+}
