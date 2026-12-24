@@ -98,25 +98,29 @@ node scripts/render-b03-evidence.mjs   # 生成 evidence/b03/ui/*.svg 与状态 
 
 ---
 
-# B-04 阵容与装配页（SCR-02）+ 阵法详情（OVL-07）
+# B-04 阵容（SCR-02，UX-01 v0.2）+ 阵法详情（OVL-07）
 
-对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-02/OVL-07a/b/c、`ui_design/字战三国_UI设计规格_v0.1.md` §5.3/§5.20/§12.7（UI-AC-111/128）与 `sys_design/字战三国_游戏系统设计_v2.0.md` §2.1/§3.3、`字战三国_开发文档_设计侧规格_v2.0.md` §3.3/§8.6–8.8。
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-02（SCR02-L01–L11）/OVL-07a/b/c、`ui_design/字战三国_UI设计规格_v0.1.md` §5.3/§5.20/§12.7（UI-AC-111/128）、`evidence/ux01/阵容页UX改版规格_v0.2_已批准.md` 与 `sys_design/字战三国_游戏系统设计_v2.0.md` §2.1/§3.3、`字战三国_开发文档_设计侧规格_v2.0.md` §3.3/§8.6–8.8。
 
 ## 模块
 
 | 文件 | 职责 |
 |---|---|
-| `src/core/loadout/index.ts` | 配置目录（武将/阵法/装备/槽位）、局前校验与缺项提示、槽位替换/交换、上下阵、装备装配守卫（跨将/跨栏/同件共用禁用、留空合法）、列表行模型、三阵法加成文案与 ally/enemy axial 槽位视图 |
-| `src/view/pages/loadout.ts` | SCR-02 布局/绘制/命中、固定出战行、阵营筛选、列表行、未解锁剪影+碎片、缺项横幅+回退默认、底部已选/保存并返回、全局三导航、长按详情与装备装配、存档写入与重启恢复、`openLoadoutPage(app, options)` |
+| `src/core/loadout/index.ts` | 配置目录（武将/阵法/装备/槽位）、局前校验与缺项提示、槽位替换/交换、上下阵、装备装配守卫（跨将/跨栏/同件共用禁用、留空合法）、Q4 替换/下阵保留 `equipment_by_general` 条目（未上阵条目随存档持久化，`validateLoadout` 仍校验全部条目）、列表行模型、三阵法加成文案与 ally/enemy axial 槽位视图 |
+| `src/view/pages/loadout.ts` | SCR-02 布局/绘制/命中、固定出战行（「当前替换位」徽标 + 1 行装备摘要）、阵营筛选与空态（查看全部）/配置无武将空态、列表行、未解锁剪影+碎片、缺项横幅+回退默认、底栏两行（统计 + 常驻保存状态）、底部详情面板（贴底全宽限高、标题/底栏固定、内容拖拽滚动与裁剪、当前装备项 3px 描边高亮、无上阵/装配并上阵按钮）、离开自动保存（底栏对局/图鉴/系统返回/`openLoadoutPage` 统一收口，失败留页常驻原因）、字号全部取 `theme.typography.*`、`openLoadoutPage(app, options)` |
 | `src/view/pages/formation-modal.ts` | OVL-07a/b/c 三阵法详情弹窗：各自 axial 六边格、真实加成、镜像/半径注记、56 可视/88 热区关闭、点空白/✕ 收起不改阵容 |
 
 ## 口径与边界
 
+- UX-01 v0.2：标题「阵容」居中、无返回；「保存」停留本页；长按已解锁列表行/已上阵槽位（及点未解锁行只读）打开**底部详情面板**；不新增详情按钮、不改轻提示文案、不恢复行内装备标签；面板内不出现「上阵至槽 N/装配并上阵/一键装备」。
+- 离开自动保存（Q2）：面板/阵法打开先只关弹窗；非 dirty 直接离开且不重复写档；dirty 先执行与手动保存相同的本地写入，成功更新状态并 `onSaved` 后才导航/pop，失败留页并常驻 `保存失败：<原因>`；切后台/杀进程不承诺自动保存（本期不做）。
+- 装备保留（Q4）：替换/下阵/互换不清空该将装备条目；未上阵将条目随存档持久化，换回/重启后恢复；原有归属/槽位/解锁/唯一校验不放松，不改存档 schema 版本。
+- 字号与布局：本页全部文本字号取自 `theme.typography.*`，槽高/行高/芯片/底栏/详情选项/面板高度按规格 §2.5 公式与 `lineHeight` 推导；`largeText=true` 不重叠不截断、面板可滚动。
 - 阵容槽固定 3 槽（`max_selected_generals` 来自冻结配置），三将平等、无站位字/出战中角标；少于 3 将允许保存，缺项由主界面人机入口拦截（B-02）。
 - 装备按 `allowed_general_id` 限制，武器/盔甲各一栏、可留空；禁止跨将/跨栏/同件共用；不静默替换缺项阵容，显示缺项并支持「回退默认」。
 - 冻结配置 `generals` 无阵营字段；当前三将的界面阵营标签由 `GENERAL_FACTION_DISPLAY` 临时映射（蜀），未知武将显示「未定」，不伪造魏/吴/群数据。
 - OVL-07 数值与站位全部来自冻结配置 `formations`/`formation_slots`，敌方槽位用 C-01 `mirrorSlotOffset` 镜像 `(-dq,-dr)`；不出现「示意/XXX/数值待定」。
-- 列表行不显示粮耗/等级；装备标签折叠到长按详情；真机画面由 E-09 承接。
+- 列表行不显示粮耗/等级；装备摘要只在槽位卡显示 1 行；真机画面由 E-09 承接。
 
 ## 使用示例
 
@@ -127,6 +131,7 @@ openLoadoutPage(app, {
   tables,            // config/generated/tables/*.json 组成的数据表
   saveStore,         // createSaveStore(...)，已 load 或由页面首次 load
   onSaved(loadout) {},
+  onNavigate(target) {}, // 离开自动保存成功后触发（target: battle | dex）
 });
 ```
 
@@ -135,11 +140,13 @@ openLoadoutPage(app, {
 ```powershell
 npm.cmd run typecheck
 node --test tests/loadout.test.mjs
+node --test tests/flow-e2e.test.mjs
 npm.cmd test
-node scripts/render-b04-evidence.mjs   # 生成 evidence/b04/ui/*.svg 与状态 JSON
+node scripts/render-b04-evidence.mjs   # 旧 B-04 证据（v0.2 前，已过期，仅保留历史）
+node scripts/render-ux01-evidence.mjs  # UX-01 v0.2 证据：evidence/ux01/ux01-v0.2-*.svg + PNG + 状态 JSON
 ```
 
-本地渲染证据与未验证项见 `evidence/b04/verification.md`；抖音开发者工具/真机画面、字体与六边形抗锯齿由 E-09 承接。
+本地渲染证据与未验证项见 `evidence/b04/verification.md`（B-04 初版证据，**已过期**：标题/返回/「保存并返回」/居中详情弹窗以 UX-01 v0.2 为准）与 `evidence/ux01/ux01-v0.2-render-summary.json`；抖音开发者工具/真机胶囊、安全区、字体、拖拽手感与对比度实测未验证，由真机/E-09 承接。
 
 ---
 

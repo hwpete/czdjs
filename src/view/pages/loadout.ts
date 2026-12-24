@@ -82,20 +82,53 @@ export const LOADOUT_NAV_ITEMS = Object.freeze([
 ] as const);
 export const LOADOUT_FILTERS = Object.freeze(["全部", "蜀", "魏", "吴", "群"] as const);
 
+export const LOADOUT_SAVE_STATUS_CLEAN = "✓ 已保存";
+export const LOADOUT_SAVE_STATUS_DIRTY = "● 未保存 · 离开时自动保存";
+export const LOADOUT_SAVE_STATUS_ERROR_PREFIX = "保存失败：";
+export const LOADOUT_SLOT_BADGE = "当前替换位";
+export const LOADOUT_EMPTY_FACTION = "该阵营暂无可上阵武将";
+export const LOADOUT_EMPTY_ALL = "暂无可上阵武将";
+export const LOADOUT_VIEW_ALL = "查看全部";
+export const LOADOUT_EQUIPMENT_NONE = "装备 未装备";
+export const LOADOUT_DETAIL_SUBTITLE = "详情与装备";
+const EMPTY_VIEW_ALL_WIDTH = 192;
+const EMPTY_VIEW_ALL_HEIGHT = 88;
+const SAVE_STATUS_FAILURE_MAX_LINES = 2;
+
 const PAGE_PADDING = 16;
-const SLOT_HEIGHT = 130;
 const SLOT_GAP = 12;
-const ROW_HEIGHT = 112;
-const FILTER_VISUAL_HEIGHT = 56;
-const FILTER_HIT_HEIGHT = 88;
+const SLOT_BASE_HEIGHT = 130;
+const ROW_BASE_HEIGHT = 112;
+const FILTER_BASE_HEIGHT = 56;
+const FILTER_HIT_BASE_HEIGHT = 88;
 const NAV_HEIGHT = 110;
 const NAV_ITEM_HEIGHT = 92;
-const BOTTOM_BAR_HEIGHT = 104;
-const BANNER_HEIGHT = 104;
+const BOTTOM_BAR_BASE_HEIGHT = 104;
+const BANNER_BASE_HEIGHT = 104;
 const SAVE_BUTTON_WIDTH = 236;
 const SAVE_BUTTON_HEIGHT = 88;
 const BANNER_BUTTON_WIDTH = 148;
 const BANNER_BUTTON_HEIGHT = 88;
+const PANEL_BASE_PADDING = 24;
+
+export type LoadoutSaveStatusState = "clean" | "dirty" | "error";
+export type LoadoutSaveStatusTone = "success" | "danger";
+
+export function lineHeightFor(theme: UiTheme, size: number): number {
+  return Math.round(size * theme.lineHeight);
+}
+
+function truncateWithEllipsis(text: string, size: number, maxWidth: number): string {
+  if (maxWidth <= 0) return "";
+  if (estimateTextWidth(text, size) <= maxWidth) return text;
+  const ellipsis = "…";
+  let result = "";
+  for (const char of text) {
+    if (estimateTextWidth(result + char + ellipsis, size) > maxWidth) break;
+    result += char;
+  }
+  return `${result}${ellipsis}`;
+}
 
 export function loadoutStateIdForSelection(count: number): string {
   if (count >= 3) return "SCR02-L01";
@@ -135,6 +168,10 @@ export function computeLoadoutRowLayout(
   activeRowId: string | null = null,
 ): LoadoutRowLayout {
   const selected = row.id === activeRowId;
+  const bodySize = theme.typography.body;
+  const captionSize = theme.typography.caption;
+  const bodyLh = lineHeightFor(theme, bodySize);
+  const captionLh = lineHeightFor(theme, captionSize);
   const leadingSize = 84;
   const leadingRect: Rect = Object.freeze({
     x: rect.x + 16,
@@ -153,59 +190,64 @@ export function computeLoadoutRowLayout(
     width: mainWidth,
     height: rect.height - 16,
   });
-  const nameY = rect.y + (row.unlocked ? 12 : 20);
+  const contentHeight = row.unlocked
+    ? bodyLh + 4 + captionLh
+    : bodyLh + 8 + captionLh;
+  const contentTop = rect.y + (rect.height - contentHeight) / 2;
+  const nameY = contentTop;
   const nameRect: Rect = Object.freeze({
     x: mainX,
     y: nameY,
-    width: Math.min(mainWidth, 150),
-    height: 38,
+    width: Math.min(mainWidth, estimateTextWidth(row.name, bodySize) + 8),
+    height: bodyLh,
   });
-  const factionWidth = Math.max(40, theme.typography.caption * 2);
+  const factionWidth = Math.max(40, captionSize * 2);
   const factionRect: Rect = Object.freeze({
-    x: mainX + estimateTextWidth(row.name, theme.typography.h3) + 12,
-    y: nameY + 4,
+    x: mainX + estimateTextWidth(row.name, bodySize) + 12,
+    y: nameY + (bodyLh - captionLh) / 2,
     width: factionWidth,
-    height: 30,
+    height: captionLh,
   });
   const lockTagRect = row.unlocked
     ? null
     : Object.freeze({
         x: factionRect.x + factionRect.width + 8,
-        y: nameY + 4,
-        width: 88,
-        height: 30,
+        y: nameY + (bodyLh - captionLh) / 2,
+        width: Math.max(88, estimateTextWidth("未解锁", captionSize) + 20),
+        height: captionLh,
       });
   const attrsRect: Rect = Object.freeze({
     x: mainX,
-    y: rect.y + (row.unlocked ? 52 : 60),
+    y: row.unlocked ? nameY + bodyLh + 4 : nameY + bodyLh + 8,
     width: mainWidth,
-    height: 32,
+    height: captionLh,
   });
+  const fragmentRowTop = attrsRect.y;
   const fragmentBarRect = row.unlocked
     ? null
     : Object.freeze({
-        x: mainX + 56,
-        y: rect.y + 70,
-        width: Math.min(220, mainWidth - 120),
+        x: mainX + estimateTextWidth("碎片 ", captionSize) + 8,
+        y: fragmentRowTop + (captionLh - 10) / 2,
+        width: Math.min(220, Math.max(40, mainWidth - 180)),
         height: 10,
       });
   const fragmentTextRect = row.unlocked
     ? null
     : Object.freeze({
         x:
-          (mainX + 56) +
-          Math.min(220, mainWidth - 120) +
+          (fragmentBarRect?.x ?? mainX) +
+          (fragmentBarRect?.width ?? 0) +
           12,
-        y: rect.y + 60,
+        y: fragmentRowTop,
         width: 90,
-        height: 32,
+        height: captionLh,
       });
   const formationBlockRect = row.unlocked
     ? Object.freeze({
         x: rect.x + rect.width - 16 - formationWidth,
         y: rect.y + 12,
         width: formationWidth,
-        height: 88,
+        height: rect.height - 24,
       })
     : null;
   const formationHitRect = formationBlockRect
@@ -235,6 +277,13 @@ export interface LoadoutFilterChipLayout {
   readonly selected: boolean;
 }
 
+export interface LoadoutEmptyStateLayout {
+  readonly text: string;
+  readonly textX: number;
+  readonly textY: number;
+  readonly buttonRect: Rect | null;
+}
+
 export interface LoadoutLayoutInput {
   readonly safeTop?: number;
   readonly safeBottom?: number;
@@ -245,6 +294,8 @@ export interface LoadoutLayoutInput {
   readonly filter: string;
   readonly rows: readonly LoadoutGeneralRow[];
   readonly issues: readonly LoadoutIssue[];
+  readonly saveState?: LoadoutSaveStatusState;
+  readonly saveErrorMessage?: string | null;
 }
 
 export interface LoadoutLayout {
@@ -259,16 +310,26 @@ export interface LoadoutLayout {
   readonly slotHintX: number;
   readonly slotHintY: number;
   readonly slotRects: readonly Rect[];
+  readonly slotBadges: readonly (Rect | null)[];
   readonly filterChips: readonly LoadoutFilterChipLayout[];
   readonly listRect: Rect;
   readonly rows: readonly LoadoutRowLayout[];
+  readonly emptyState: LoadoutEmptyStateLayout | null;
+  readonly slotHeight: number;
+  readonly rowHeight: number;
   readonly bannerRect: Rect | null;
   readonly bannerLines: readonly string[];
+  readonly bannerLineHeight: number;
   readonly bannerButtonRect: Rect | null;
   readonly bottomBarRect: Rect;
   readonly statusText: string;
   readonly statusX: number;
   readonly statusY: number;
+  readonly saveStatusLines: readonly string[];
+  readonly saveStatusTone: LoadoutSaveStatusTone;
+  readonly saveStatusX: number;
+  readonly saveStatusY: number;
+  readonly saveStatusLineHeight: number;
   readonly saveButtonRect: Rect;
   readonly navRect: Rect;
   readonly navItems: readonly {
@@ -278,10 +339,43 @@ export interface LoadoutLayout {
   }[];
 }
 
+export function resolveSaveStatus(
+  dirty: boolean,
+  errorMessage: string | null | undefined,
+): {
+  readonly state: LoadoutSaveStatusState;
+  readonly text: string;
+  readonly tone: LoadoutSaveStatusTone;
+} {
+  if (errorMessage !== null && errorMessage !== undefined) {
+    return {
+      state: "error",
+      text: `${LOADOUT_SAVE_STATUS_ERROR_PREFIX}${errorMessage}`,
+      tone: "danger",
+    };
+  }
+  if (dirty) {
+    return {
+      state: "dirty",
+      text: LOADOUT_SAVE_STATUS_DIRTY,
+      tone: "danger",
+    };
+  }
+  return {
+    state: "clean",
+    text: LOADOUT_SAVE_STATUS_CLEAN,
+    tone: "success",
+  };
+}
+
 export function computeLoadoutLayout(
   theme: UiTheme,
   input: LoadoutLayoutInput,
 ): LoadoutLayout {
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const microLh = lineHeightFor(theme, typo.micro);
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
   const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
@@ -300,10 +394,32 @@ export function computeLoadoutLayout(
 
   const contentX = PAGE_PADDING;
   const contentWidth = LOGICAL_WIDTH - PAGE_PADDING * 2;
+  const slotHeight = Math.max(
+    SLOT_BASE_HEIGHT,
+    20 + bodyLh + 6 + microLh + 16,
+  );
+  const rowHeight = Math.max(
+    ROW_BASE_HEIGHT,
+    84 + 24,
+    12 + bodyLh + 4 + captionLh + 12,
+  );
+  const filterVisualHeight = Math.max(FILTER_BASE_HEIGHT, bodyLh + 20);
+  const filterHitHeight = Math.max(
+    FILTER_HIT_BASE_HEIGHT,
+    filterVisualHeight + 32,
+  );
+  const badgeWidth = estimateTextWidth(LOADOUT_SLOT_BADGE, typo.micro) + 16;
+  const badgeHeight = microLh + 6;
+  const headingRowHeight = Math.max(
+    44,
+    bodyLh + 6,
+    bodyLh + badgeHeight + 12,
+  );
+
   const slotBarTop = titleBar.totalHeight + 8;
-  const slotHeadingY = slotBarTop + 4;
-  const slotHintY = slotBarTop + 4;
-  const slotRectsTop = slotBarTop + 44;
+  const slotHeadingY = slotBarTop + headingRowHeight / 2;
+  const slotHintY = slotBarTop + headingRowHeight / 2;
+  const slotRectsTop = slotBarTop + headingRowHeight;
   const slotCount = Math.max(1, input.slots.length);
   const slotWidth = (contentWidth - SLOT_GAP * (slotCount - 1)) / slotCount;
   const slotRects: Rect[] = [];
@@ -313,28 +429,39 @@ export function computeLoadoutLayout(
         x: contentX + index * (slotWidth + SLOT_GAP),
         y: slotRectsTop,
         width: slotWidth,
-        height: SLOT_HEIGHT,
+        height: slotHeight,
       }),
     );
   }
+  const slotBadges: Array<Rect | null> = slotRects.map((rect, index) => {
+    if (index !== input.selectedSlot) return null;
+    return Object.freeze({
+      x: rect.x + (rect.width - badgeWidth) / 2,
+      y: rect.y - badgeHeight / 2,
+      width: badgeWidth,
+      height: badgeHeight,
+    });
+  });
   const slotBarRect: Rect = Object.freeze({
     x: contentX,
     y: slotBarTop,
     width: contentWidth,
-    height: 44 + SLOT_HEIGHT,
+    height: headingRowHeight + slotHeight,
   });
 
-  const filterTop = slotRectsTop + SLOT_HEIGHT + 14;
+  const filterTop = slotRectsTop + slotHeight + 14;
   const filterChips: LoadoutFilterChipLayout[] = [];
   const chipGap = 10;
-  const chipWidth = (contentWidth - chipGap * (LOADOUT_FILTERS.length - 1)) / LOADOUT_FILTERS.length;
+  const chipWidth =
+    (contentWidth - chipGap * (LOADOUT_FILTERS.length - 1)) /
+    LOADOUT_FILTERS.length;
   for (let index = 0; index < LOADOUT_FILTERS.length; index += 1) {
     const label = LOADOUT_FILTERS[index];
     const rect: Rect = Object.freeze({
       x: contentX + index * (chipWidth + chipGap),
       y: filterTop,
       width: chipWidth,
-      height: FILTER_VISUAL_HEIGHT,
+      height: filterVisualHeight,
     });
     filterChips.push(
       Object.freeze({
@@ -342,51 +469,78 @@ export function computeLoadoutLayout(
         rect,
         hitRect: Object.freeze({
           x: rect.x,
-          y: rect.y - (FILTER_HIT_HEIGHT - FILTER_VISUAL_HEIGHT) / 2,
+          y: rect.y - (filterHitHeight - filterVisualHeight) / 2,
           width: rect.width,
-          height: FILTER_HIT_HEIGHT,
+          height: filterHitHeight,
         }),
         selected: label === input.filter,
       }),
     );
   }
 
-  const listTop = filterTop + FILTER_VISUAL_HEIGHT + 20;
+  const listTop = filterTop + filterVisualHeight + 20;
   const navRect: Rect = Object.freeze({
     x: 0,
     y: logicalHeight - safeBottom - NAV_HEIGHT,
     width: LOGICAL_WIDTH,
     height: NAV_HEIGHT,
   });
+
+  const saveButtonX = contentX + contentWidth - SAVE_BUTTON_WIDTH;
+  const saveStatusX = contentX;
+  const saveStatusWidth = saveButtonX - 16 - 12 - saveStatusX;
+  const saveStatus = resolveSaveStatus(
+    input.saveState === "dirty" || input.saveState === "error",
+    input.saveState === "error" ? input.saveErrorMessage ?? "" : null,
+  );
+  const saveStatusLines = Object.freeze(
+    wrapTextLines(
+      saveStatus.text,
+      typo.caption,
+      Math.max(40, saveStatusWidth),
+      SAVE_STATUS_FAILURE_MAX_LINES,
+    ),
+  );
+  const bottomBarHeight = Math.max(
+    BOTTOM_BAR_BASE_HEIGHT,
+    16 + bodyLh + 4 + saveStatusLines.length * captionLh + 16,
+  );
   const bottomBarRect: Rect = Object.freeze({
     x: 0,
-    y: navRect.y - BOTTOM_BAR_HEIGHT,
+    y: navRect.y - bottomBarHeight,
     width: LOGICAL_WIDTH,
-    height: BOTTOM_BAR_HEIGHT,
+    height: bottomBarHeight,
   });
 
   let bannerRect: Rect | null = null;
   let bannerLines: readonly string[] = Object.freeze([]);
   let bannerButtonRect: Rect | null = null;
   if (input.issues.length > 0) {
-    const bannerY = bottomBarRect.y - BANNER_HEIGHT - 8;
+    const bannerX = contentX;
+    const bannerWidth = contentWidth;
+    const buttonX = bannerX + bannerWidth - 16 - BANNER_BUTTON_WIDTH;
+    const textWidth = buttonX - (bannerX + 20) - 12;
+    const message = `缺项：${input.issues.map((issue) => issue.message).join("；")}`;
+    bannerLines = Object.freeze(
+      wrapTextLines(message, typo.caption, Math.max(40, textWidth), 2),
+    );
+    const bannerHeight = Math.max(
+      BANNER_BASE_HEIGHT,
+      16 + bannerLines.length * captionLh + 16,
+    );
+    const bannerY = bottomBarRect.y - bannerHeight - 8;
     bannerRect = Object.freeze({
-      x: contentX,
+      x: bannerX,
       y: bannerY,
-      width: contentWidth,
-      height: BANNER_HEIGHT,
+      width: bannerWidth,
+      height: bannerHeight,
     });
     bannerButtonRect = Object.freeze({
-      x: bannerRect.x + bannerRect.width - 16 - BANNER_BUTTON_WIDTH,
-      y: bannerRect.y + (BANNER_HEIGHT - BANNER_BUTTON_HEIGHT) / 2,
+      x: buttonX,
+      y: bannerRect.y + (bannerRect.height - BANNER_BUTTON_HEIGHT) / 2,
       width: BANNER_BUTTON_WIDTH,
       height: BANNER_BUTTON_HEIGHT,
     });
-    const textWidth = bannerButtonRect.x - (bannerRect.x + 20) - 12;
-    const message = `缺项：${input.issues.map((issue) => issue.message).join("；")}`;
-    bannerLines = Object.freeze(
-      wrapTextLines(message, theme.typography.caption, textWidth, 2),
-    );
   }
   const listBottom = (bannerRect ? bannerRect.y : bottomBarRect.y) - 8;
   const listRect: Rect = Object.freeze({
@@ -398,17 +552,39 @@ export function computeLoadoutLayout(
 
   const activeRowId = input.slots[input.selectedSlot] ?? null;
   const rowLayouts: LoadoutRowLayout[] = [];
-  const maxVisible = Math.max(0, Math.floor(listRect.height / ROW_HEIGHT));
+  const maxVisible = Math.max(0, Math.floor(listRect.height / rowHeight));
   for (let index = 0; index < Math.min(input.rows.length, maxVisible); index += 1) {
     const rect: Rect = Object.freeze({
       x: contentX,
-      y: listRect.y + index * ROW_HEIGHT,
+      y: listRect.y + index * rowHeight,
       width: contentWidth,
-      height: ROW_HEIGHT,
+      height: rowHeight,
     });
     rowLayouts.push(
       computeLoadoutRowLayout(theme, input.rows[index], rect, activeRowId),
     );
+  }
+
+  let emptyState: LoadoutEmptyStateLayout | null = null;
+  if (input.rows.length === 0) {
+    const showViewAll = input.filter !== "全部";
+    const text = showViewAll ? LOADOUT_EMPTY_FACTION : LOADOUT_EMPTY_ALL;
+    const blockHeight = bodyLh + (showViewAll ? 16 + EMPTY_VIEW_ALL_HEIGHT : 0);
+    const top = listRect.y + Math.max(0, (listRect.height - blockHeight) / 2);
+    const buttonRect = showViewAll
+      ? Object.freeze({
+          x: (LOGICAL_WIDTH - EMPTY_VIEW_ALL_WIDTH) / 2,
+          y: top + bodyLh + 16,
+          width: EMPTY_VIEW_ALL_WIDTH,
+          height: EMPTY_VIEW_ALL_HEIGHT,
+        })
+      : null;
+    emptyState = Object.freeze({
+      text,
+      textX: LOGICAL_WIDTH / 2,
+      textY: top,
+      buttonRect,
+    });
   }
 
   const selectedCountForStatus = selectedCount;
@@ -419,8 +595,8 @@ export function computeLoadoutLayout(
       ? `已选 ${selectedCountForStatus} 名 · 可再上 ${missing} 名`
       : `已选 ${selectedCountForStatus} 名武将`;
   const saveButtonRect: Rect = Object.freeze({
-    x: contentX + contentWidth - SAVE_BUTTON_WIDTH,
-    y: bottomBarRect.y + (BOTTOM_BAR_HEIGHT - SAVE_BUTTON_HEIGHT) / 2,
+    x: saveButtonX,
+    y: bottomBarRect.y + (bottomBarHeight - SAVE_BUTTON_HEIGHT) / 2,
     width: SAVE_BUTTON_WIDTH,
     height: SAVE_BUTTON_HEIGHT,
   });
@@ -454,16 +630,26 @@ export function computeLoadoutLayout(
     slotHintX: contentX + contentWidth,
     slotHintY,
     slotRects: Object.freeze(slotRects),
+    slotBadges: Object.freeze(slotBadges),
     filterChips: Object.freeze(filterChips),
     listRect,
     rows: Object.freeze(rowLayouts),
+    emptyState,
+    slotHeight,
+    rowHeight,
     bannerRect,
     bannerLines,
+    bannerLineHeight: captionLh,
     bannerButtonRect,
     bottomBarRect,
     statusText,
     statusX: contentX,
-    statusY: bottomBarRect.y + BOTTOM_BAR_HEIGHT / 2,
+    statusY: bottomBarRect.y + 16 + bodyLh / 2,
+    saveStatusLines,
+    saveStatusTone: saveStatus.tone,
+    saveStatusX,
+    saveStatusY: bottomBarRect.y + 16 + bodyLh + 4,
+    saveStatusLineHeight: captionLh,
     saveButtonRect,
     navRect,
     navItems: Object.freeze(navItems),
@@ -476,13 +662,32 @@ export interface LoadoutDetailOptionButton {
   readonly rect: Rect;
 }
 
+export interface LoadoutDetailLayoutOptions {
+  readonly logicalHeight?: number;
+  readonly safeTop?: number;
+  readonly safeBottom?: number;
+  readonly scrollOffset?: number;
+}
+
 export interface LoadoutDetailLayout {
   readonly detail: GeneralDetailView;
   readonly stateId: string;
+  readonly panelRect: Rect;
   readonly cardRect: Rect;
+  readonly maxHeight: number;
+  readonly naturalHeight: number;
+  readonly contentHeight: number;
+  readonly viewportRect: Rect;
+  readonly headerRect: Rect;
+  readonly footerRect: Rect;
+  readonly scrollOffset: number;
+  readonly maxScroll: number;
   readonly titleX: number;
   readonly titleY: number;
   readonly titleFontSize: number;
+  readonly subtitleX: number;
+  readonly subtitleY: number;
+  readonly subtitleFontSize: number;
   readonly closeHitRect: Rect;
   readonly closeVisualRect: Rect;
   readonly infoTop: number;
@@ -491,6 +696,7 @@ export interface LoadoutDetailLayout {
   readonly infoLines: readonly string[];
   readonly formationTop: number;
   readonly formationLines: readonly string[];
+  readonly formationLineHeight: number;
   readonly equipmentSections: readonly {
     readonly slot: LoadoutEquipmentSlot;
     readonly label: string;
@@ -502,24 +708,48 @@ export interface LoadoutDetailLayout {
   readonly logicalHeight: number;
 }
 
-const DETAIL_OPTION_HEIGHT = 96;
 const DETAIL_OPTION_GAP = 12;
 const DETAIL_OPTION_COLS = 2;
 const DETAIL_BUTTON_HEIGHT = 88;
 const DETAIL_BUTTON_WIDTH = 180;
+const PANEL_CLOSE_HIT = 88;
+const PANEL_CLOSE_VISUAL = 56;
+
+export function detailOptionSublabel(option: LoadoutEquipmentOption): string {
+  if (option.selectable) {
+    return `${option.effectText} · ${option.equippedHere ? "当前" : "可装备"}`;
+  }
+  if (option.locked) return `未解锁（碎片 ${option.fragmentText}）`;
+  if (option.equippedByOtherName) {
+    return `已被${option.equippedByOtherName}装备`;
+  }
+  return option.reason ?? "不可用";
+}
 
 export function computeLoadoutDetailLayout(
   theme: UiTheme,
   detail: GeneralDetailView,
-  logicalHeight: number = LOGICAL_HEIGHT,
+  optionsInput: LoadoutDetailLayoutOptions | number = {},
 ): LoadoutDetailLayout {
-  const width = Math.min(660, LOGICAL_WIDTH - 32);
-  const padding = 28;
-  const innerWidth = width - padding * 2;
-  const cardX = (LOGICAL_WIDTH - width) / 2;
-  const titleRowHeight = 88;
-  const infoFontSize = theme.typography.body;
-  const infoLineHeight = Math.round(infoFontSize * theme.lineHeight);
+  const options: LoadoutDetailLayoutOptions =
+    typeof optionsInput === "number"
+      ? { logicalHeight: optionsInput }
+      : optionsInput;
+  const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
+  const safeTop = Math.max(0, options.safeTop ?? 0);
+  const safeBottom = Math.max(0, options.safeBottom ?? 0);
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const titleLh = lineHeightFor(theme, typo.h2);
+  const paddingX = PANEL_BASE_PADDING;
+  const innerWidth = LOGICAL_WIDTH - paddingX * 2;
+  const headerPadTop = 16;
+  const headerHeight = headerPadTop + titleLh + 2 + captionLh + 12;
+  const footerHeight = 12 + DETAIL_BUTTON_HEIGHT + safeBottom + 16;
+
+  const infoFontSize = typo.body;
+  const infoLineHeight = bodyLh;
   const infoLines: string[] = [];
   infoLines.push(
     `阵营 ${detail.faction} · 攻 ${detail.general.attack} · 防 ${detail.general.defense} · 兵 ${detail.troops}`,
@@ -532,155 +762,272 @@ export function computeLoadoutDetailLayout(
   }
   const formationName = detail.formation?.name ?? detail.general.formationName;
   const formationLines: string[] = [];
-  formationLines.push(...wrapTextLines(`领阵阵法：${formationName}`, theme.typography.body, innerWidth, 1));
+  formationLines.push(
+    ...wrapTextLines(`领阵阵法：${formationName}`, typo.body, innerWidth, 1),
+  );
   if (detail.formation?.bonusText) {
     formationLines.push(
       ...wrapTextLines(
         `加成：${detail.formation.bonusText}`,
-        theme.typography.caption,
+        typo.caption,
         innerWidth,
         2,
       ),
     );
   }
-  const captionLineHeight = Math.round(
-    theme.typography.caption * theme.lineHeight,
-  );
-  const sectionBySlot: Record<LoadoutEquipmentSlot, {
-    slot: LoadoutEquipmentSlot;
-    label: string;
-    labelY: number;
-    options: LoadoutDetailOptionButton[];
-  }> = {
-    weapon: { slot: "weapon", label: "武器", labelY: 0, options: [] },
-    armor: { slot: "armor", label: "盔甲", labelY: 0, options: [] },
-  };
-  const computeButtonRect = (
-    optionIndex: number,
-    rowTopAbsolute: number,
-  ): Rect => {
-    const col = optionIndex % DETAIL_OPTION_COLS;
-    const buttonWidth = (innerWidth - DETAIL_OPTION_GAP) / DETAIL_OPTION_COLS;
-    return Object.freeze({
-      x: cardX + padding + col * (buttonWidth + DETAIL_OPTION_GAP),
-      y: rowTopAbsolute,
-      width: buttonWidth,
-      height: DETAIL_OPTION_HEIGHT,
-    });
-  };
 
-  // First pass: build relative heights to calculate card height.
-  const tempSections: Array<{
+  const optionWidth = (innerWidth - DETAIL_OPTION_GAP) / DETAIL_OPTION_COLS;
+  const allOptions: LoadoutEquipmentOption[] = [
+    ...detail.weaponOptions,
+    ...detail.armorOptions,
+  ];
+  let maxSublabelLines = 1;
+  for (const option of allOptions) {
+    const lines = wrapTextLines(
+      detailOptionSublabel(option),
+      typo.caption,
+      Math.max(20, optionWidth - 16),
+      2,
+    );
+    maxSublabelLines = Math.max(maxSublabelLines, lines.length);
+  }
+  const optionHeight = Math.max(
+    96,
+    12 + bodyLh + maxSublabelLines * captionLh + 12,
+  );
+
+  const contentPadTop = 12;
+  const contentPadBottom = 16;
+  let relY = contentPadTop;
+  const infoRelTop = relY;
+  relY += infoLines.length * infoLineHeight + 12;
+  const formationRelTop = relY;
+  const firstFormationCount = Math.min(
+    formationLines.length,
+    wrapTextLines(`领阵阵法：${formationName}`, typo.body, innerWidth, 1).length,
+  );
+  relY +=
+    firstFormationCount * bodyLh +
+    Math.max(0, formationLines.length - firstFormationCount) * captionLh +
+    16;
+
+  const sectionInputs: Array<{
     slot: LoadoutEquipmentSlot;
     label: string;
-    options: LoadoutEquipmentOption[];
+    options: readonly LoadoutEquipmentOption[];
   }> = [
-    { slot: "weapon", label: "武器", options: [...detail.weaponOptions] },
-    { slot: "armor", label: "盔甲", options: [...detail.armorOptions] },
+    { slot: "weapon", label: "武器", options: detail.weaponOptions },
+    { slot: "armor", label: "盔甲", options: detail.armorOptions },
   ];
-  const infoHeight = infoLines.length * infoLineHeight;
-  const formationHeight = formationLines.length * captionLineHeight;
-  let relativeY =
-    padding + titleRowHeight + 8 + infoHeight + 12 + formationHeight + 16;
-  for (const section of tempSections) {
-    const labelHeight = Math.round(theme.typography.body * theme.lineHeight);
-    relativeY += labelHeight + 8;
-    const rows = Math.ceil(section.options.length / DETAIL_OPTION_COLS);
-    relativeY += rows * DETAIL_OPTION_HEIGHT + Math.max(0, rows - 1) * DETAIL_OPTION_GAP + 16;
-  }
-  const hasRemove = detail.selected;
-  const bottomRowTop = relativeY;
-  const cardHeight = bottomRowTop + DETAIL_BUTTON_HEIGHT + padding;
-  const cardY = Math.max(36, Math.round((logicalHeight - cardHeight) / 2));
-  const cardRect: Rect = Object.freeze({
-    x: cardX,
-    y: cardY,
-    width,
-    height: cardHeight,
-  });
-  const titleX = cardX + padding;
-  const titleY = cardY + padding + titleRowHeight / 2;
-  const closeHitRect: Rect = Object.freeze({
-    x: cardRect.x + cardRect.width - 12 - 88,
-    y: cardRect.y + 8,
-    width: 88,
-    height: 88,
-  });
-  const closeVisualRect: Rect = Object.freeze({
-    x: closeHitRect.x + (88 - 56) / 2,
-    y: closeHitRect.y + (88 - 56) / 2,
-    width: 56,
-    height: 56,
-  });
-  const infoTop = cardY + padding + titleRowHeight + 8;
-  const formationTop = infoTop + infoHeight + 12;
-  let absoluteY = formationTop + formationHeight + 16;
-  for (const section of tempSections) {
-    const labelHeight = Math.round(theme.typography.body * theme.lineHeight);
-    const labelY = absoluteY;
-    absoluteY += labelHeight + 8;
-    const buttons: LoadoutDetailOptionButton[] = [];
+  const relativeSections: Array<{
+    slot: LoadoutEquipmentSlot;
+    label: string;
+    labelRelY: number;
+    options: Array<{
+      slot: LoadoutEquipmentSlot;
+      option: LoadoutEquipmentOption;
+      relRect: Rect;
+    }>;
+  }> = [];
+  for (const section of sectionInputs) {
+    const labelRelY = relY;
+    relY += bodyLh + 8;
+    const optionRects: Array<{
+      slot: LoadoutEquipmentSlot;
+      option: LoadoutEquipmentOption;
+      relRect: Rect;
+    }> = [];
     for (let index = 0; index < section.options.length; index += 1) {
       const rowIndex = Math.floor(index / DETAIL_OPTION_COLS);
-      const rect = computeButtonRect(
-        index,
-        absoluteY + rowIndex * (DETAIL_OPTION_HEIGHT + DETAIL_OPTION_GAP),
-      );
-      buttons.push(
-        Object.freeze({
-          slot: section.slot,
-          option: section.options[index],
-          rect,
+      const col = index % DETAIL_OPTION_COLS;
+      optionRects.push({
+        slot: section.slot,
+        option: section.options[index],
+        relRect: Object.freeze({
+          x: paddingX + col * (optionWidth + DETAIL_OPTION_GAP),
+          y: relY + rowIndex * (optionHeight + DETAIL_OPTION_GAP),
+          width: optionWidth,
+          height: optionHeight,
         }),
-      );
+      });
     }
     const rows = Math.ceil(section.options.length / DETAIL_OPTION_COLS);
-    absoluteY += rows * DETAIL_OPTION_HEIGHT + Math.max(0, rows - 1) * DETAIL_OPTION_GAP + 16;
-    sectionBySlot[section.slot] = {
+    relY +=
+      rows * optionHeight +
+      Math.max(0, rows - 1) * DETAIL_OPTION_GAP +
+      16;
+    relativeSections.push({
       slot: section.slot,
       label: section.label,
-      labelY,
-      options: buttons,
-    };
+      labelRelY,
+      options: optionRects,
+    });
   }
-  const bottomY = cardY + cardHeight - padding - DETAIL_BUTTON_HEIGHT;
+  const contentHeight = relY + contentPadBottom;
+
+  const maxHeight = logicalHeight - safeTop - 32;
+  const naturalHeight = headerHeight + contentHeight + footerHeight;
+  const panelHeight = Math.min(naturalHeight, Math.max(0, maxHeight));
+  const panelTop = logicalHeight - panelHeight;
+  const viewportRect: Rect = Object.freeze({
+    x: 0,
+    y: panelTop + headerHeight,
+    width: LOGICAL_WIDTH,
+    height: Math.max(0, panelHeight - headerHeight - footerHeight),
+  });
+  const maxScroll = Math.max(0, contentHeight - viewportRect.height);
+  const rawOffset = options.scrollOffset ?? 0;
+  const scrollOffset = Math.min(
+    maxScroll,
+    Math.max(0, Number.isFinite(rawOffset) ? rawOffset : 0),
+  );
+  const contentAbsTop = viewportRect.y - scrollOffset;
+  const footerTop = panelTop + panelHeight - footerHeight;
+
+  const headerRect: Rect = Object.freeze({
+    x: 0,
+    y: panelTop,
+    width: LOGICAL_WIDTH,
+    height: headerHeight,
+  });
+  const footerRect: Rect = Object.freeze({
+    x: 0,
+    y: footerTop,
+    width: LOGICAL_WIDTH,
+    height: footerHeight,
+  });
+  const panelRect: Rect = Object.freeze({
+    x: 0,
+    y: panelTop,
+    width: LOGICAL_WIDTH,
+    height: panelHeight,
+  });
+  const closeHitRect: Rect = Object.freeze({
+    x: LOGICAL_WIDTH - 12 - PANEL_CLOSE_HIT,
+    y: panelTop + 4,
+    width: PANEL_CLOSE_HIT,
+    height: PANEL_CLOSE_HIT,
+  });
+  const closeVisualRect: Rect = Object.freeze({
+    x: closeHitRect.x + (PANEL_CLOSE_HIT - PANEL_CLOSE_VISUAL) / 2,
+    y: closeHitRect.y + (PANEL_CLOSE_HIT - PANEL_CLOSE_VISUAL) / 2,
+    width: PANEL_CLOSE_VISUAL,
+    height: PANEL_CLOSE_VISUAL,
+  });
+  const footerButtonY = footerTop + 12;
   const closeButtonRect: Rect = Object.freeze({
-    x: cardRect.x + cardRect.width - padding - DETAIL_BUTTON_WIDTH,
-    y: bottomY,
+    x: LOGICAL_WIDTH - paddingX - DETAIL_BUTTON_WIDTH,
+    y: footerButtonY,
     width: DETAIL_BUTTON_WIDTH,
     height: DETAIL_BUTTON_HEIGHT,
   });
-  const removeButtonRect = hasRemove
+  const removeButtonRect = detail.selected
     ? Object.freeze({
-        x: cardRect.x + padding,
-        y: bottomY,
+        x: paddingX,
+        y: footerButtonY,
         width: DETAIL_BUTTON_WIDTH,
         height: DETAIL_BUTTON_HEIGHT,
       })
     : null;
+
+  const equipmentSections = relativeSections.map((section) =>
+    Object.freeze({
+      slot: section.slot,
+      label: section.label,
+      labelY: contentAbsTop + section.labelRelY,
+      options: Object.freeze(
+        section.options.map((button) =>
+          Object.freeze({
+            slot: button.slot,
+            option: button.option,
+            rect: Object.freeze({
+              x: button.relRect.x,
+              y: contentAbsTop + button.relRect.y,
+              width: button.relRect.width,
+              height: button.relRect.height,
+            }),
+          }),
+        ),
+      ),
+    }),
+  );
+
   return Object.freeze({
     detail,
     stateId: detail.selected ? "SCR02-L06" : detail.unlocked ? "SCR02-L01" : "SCR02-L04",
-    cardRect,
-    titleX,
-    titleY,
-    titleFontSize: theme.typography.h2,
+    panelRect,
+    cardRect: panelRect,
+    maxHeight,
+    naturalHeight,
+    contentHeight,
+    viewportRect,
+    headerRect,
+    footerRect,
+    scrollOffset,
+    maxScroll,
+    titleX: paddingX,
+    titleY: panelTop + headerPadTop,
+    titleFontSize: typo.h2,
+    subtitleX: paddingX,
+    subtitleY: panelTop + headerPadTop + titleLh + 2,
+    subtitleFontSize: typo.caption,
     closeHitRect,
     closeVisualRect,
-    infoTop,
+    infoTop: contentAbsTop + infoRelTop,
     infoFontSize,
     infoLineHeight,
     infoLines: Object.freeze(infoLines),
-    formationTop,
+    formationTop: contentAbsTop + formationRelTop,
     formationLines: Object.freeze(formationLines),
-    equipmentSections: Object.freeze([
-      Object.freeze(sectionBySlot.weapon),
-      Object.freeze(sectionBySlot.armor),
-    ]),
+    formationLineHeight: captionLh,
+    equipmentSections: Object.freeze(equipmentSections),
     removeButtonRect,
     closeButtonRect,
     logicalHeight,
   });
+}
+
+export type LoadoutDetailHit =
+  | { readonly kind: "close" }
+  | { readonly kind: "dismiss" }
+  | { readonly kind: "remove" }
+  | { readonly kind: "option"; readonly slot: LoadoutEquipmentSlot; readonly option: LoadoutEquipmentOption }
+  | { readonly kind: "panel" };
+
+export function hitTestLoadoutDetail(
+  layout: LoadoutDetailLayout,
+  x: number,
+  y: number,
+): LoadoutDetailHit {
+  if (inside(layout.closeHitRect, x, y)) {
+    return Object.freeze({ kind: "close" });
+  }
+  if (!inside(layout.panelRect, x, y)) {
+    return Object.freeze({ kind: "dismiss" });
+  }
+  if (inside(layout.footerRect, x, y)) {
+    if (layout.removeButtonRect && inside(layout.removeButtonRect, x, y)) {
+      return Object.freeze({ kind: "remove" });
+    }
+    if (inside(layout.closeButtonRect, x, y)) {
+      return Object.freeze({ kind: "close" });
+    }
+    return Object.freeze({ kind: "panel" });
+  }
+  if (inside(layout.viewportRect, x, y)) {
+    for (const section of layout.equipmentSections) {
+      for (const button of section.options) {
+        if (inside(button.rect, x, y)) {
+          return Object.freeze({
+            kind: "option",
+            slot: button.slot,
+            option: button.option,
+          });
+        }
+      }
+    }
+  }
+  return Object.freeze({ kind: "panel" });
 }
 
 function drawCloseButton(
@@ -728,7 +1075,12 @@ function drawSlotBox(
   rect: Rect,
   general: LoadoutGeneralRow | null,
   selected: boolean,
+  badgeRect: Rect | null,
 ): void {
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const microLh = lineHeightFor(theme, typo.micro);
+  const captionLh = lineHeightFor(theme, typo.caption);
   const fill = selected
     ? token(theme, "bg/selected")
     : token(theme, "bg/raised");
@@ -776,68 +1128,109 @@ function drawSlotBox(
     context.stroke();
     context.restore();
     drawText(context, general.glyph, avatarX + avatar / 2, avatarY + avatar / 2, {
-      size: 34,
+      size: typo.h3,
       color: token(theme, "text/primary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
       family: "serif",
     });
+    const textX = avatarX + avatar + 14;
+    const contentHeight = bodyLh + 4 + microLh;
+    const contentTop = rect.y + (rect.height - contentHeight) / 2;
+    drawText(context, general.name, textX, contentTop, {
+      size: typo.body,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    });
+    const summary =
+      !general.weaponName && !general.armorName
+        ? LOADOUT_EQUIPMENT_NONE
+        : `装备 ${general.weaponName ?? "留空"} · ${general.armorName ?? "留空"}`;
+    const maxWidth = Math.max(0, rect.x + rect.width - 10 - textX);
     drawText(
       context,
-      general.name,
-      avatarX + avatar + 14,
-      rect.y + rect.height / 2,
+      truncateWithEllipsis(summary, typo.micro, maxWidth),
+      textX,
+      contentTop + bodyLh + 4,
       {
-        size: 26,
-        color: token(theme, "text/primary"),
-        weight: "bold",
+        size: typo.micro,
+        color: token(theme, "text/secondary"),
         align: "left",
+        baseline: "top",
+      },
+    );
+  } else {
+    drawDashedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      selected ? token(theme, "action/primary") : token(theme, "line/strong"),
+      selected ? theme.stroke.selected : theme.stroke.l2,
+      10,
+      6,
+    );
+    const plusLh = lineHeightFor(theme, typo.h2);
+    const blockHeight = plusLh + 4 + captionLh;
+    const top = rect.y + (rect.height - blockHeight) / 2;
+    drawText(
+      context,
+      "＋",
+      rect.x + rect.width / 2,
+      top,
+      {
+        size: typo.h2,
+        color: selected
+          ? token(theme, "action/primary")
+          : token(theme, "text/secondary"),
+        weight: "bold",
+        align: "center",
+        baseline: "top",
+      },
+    );
+    drawText(
+      context,
+      LOADOUT_EMPTY_SLOT_LABEL,
+      rect.x + rect.width / 2,
+      top + plusLh + 4,
+      {
+        size: typo.caption,
+        color: selected
+          ? token(theme, "action/primary")
+          : token(theme, "text/secondary"),
+        align: "center",
+        baseline: "top",
+      },
+    );
+  }
+  if (badgeRect) {
+    fillRoundedRect(
+      context,
+      badgeRect.x,
+      badgeRect.y,
+      badgeRect.width,
+      badgeRect.height,
+      theme.radius.panel,
+      token(theme, "action/primary"),
+    );
+    drawText(
+      context,
+      LOADOUT_SLOT_BADGE,
+      badgeRect.x + badgeRect.width / 2,
+      badgeRect.y + badgeRect.height / 2,
+      {
+        size: typo.micro,
+        color: token(theme, "text/on-primary"),
+        weight: "bold",
+        align: "center",
         baseline: "middle",
       },
     );
-    return;
   }
-  drawDashedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    selected ? token(theme, "action/primary") : token(theme, "line/strong"),
-    selected ? theme.stroke.selected : theme.stroke.l2,
-    10,
-    6,
-  );
-  drawText(
-    context,
-    "＋",
-    rect.x + rect.width / 2,
-    rect.y + rect.height / 2 - 20,
-    {
-      size: 42,
-      color: selected
-        ? token(theme, "action/primary")
-        : token(theme, "text/secondary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
-  drawText(
-    context,
-    LOADOUT_EMPTY_SLOT_LABEL,
-    rect.x + rect.width / 2,
-    rect.y + rect.height / 2 + 28,
-    {
-      size: 20,
-      color: selected
-        ? token(theme, "action/primary")
-        : token(theme, "text/secondary"),
-      align: "center",
-      baseline: "middle",
-    },
-  );
 }
 
 function drawAttr(
@@ -848,7 +1241,7 @@ function drawAttr(
   x: number,
   y: number,
 ): number {
-  const size = 24;
+  const size = theme.typography.caption;
   const labelWidth = estimateTextWidth(`${label} `, size);
   drawText(context, `${label} `, x, y, {
     size,
@@ -871,6 +1264,9 @@ function drawGeneralRow(
   theme: UiTheme,
   rowLayout: LoadoutRowLayout,
 ): void {
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
   const { row, rect } = rowLayout;
   const background = rowLayout.selected
     ? token(theme, "accent-soft")
@@ -920,7 +1316,7 @@ function drawGeneralRow(
     leading.x + leading.width / 2,
     leading.y + leading.height / 2,
     {
-      size: row.unlocked ? 38 : 34,
+      size: typo.h3,
       color: row.unlocked
         ? token(theme, "text/primary")
         : token(theme, "text/disabled"),
@@ -937,7 +1333,7 @@ function drawGeneralRow(
     rowLayout.nameRect.x,
     rowLayout.nameRect.y + rowLayout.nameRect.height / 2,
     {
-      size: 28,
+      size: typo.body,
       color: row.unlocked
         ? token(theme, "text/primary")
         : token(theme, "text/disabled"),
@@ -972,7 +1368,7 @@ function drawGeneralRow(
     faction.x + faction.width / 2,
     faction.y + faction.height / 2,
     {
-      size: theme.typography.caption,
+      size: typo.caption,
       color: token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
@@ -1006,7 +1402,7 @@ function drawGeneralRow(
       lock.x + lock.width / 2,
       lock.y + lock.height / 2,
       {
-        size: theme.typography.caption,
+        size: typo.caption,
         color: token(theme, "text/secondary"),
         weight: "bold",
         align: "center",
@@ -1045,17 +1441,19 @@ function drawGeneralRow(
         token(theme, "line/list"),
         theme.stroke.l1,
       );
+      const blockContentHeight = bodyLh + 4 + captionLh;
+      const blockTop = block.y + Math.max(0, (block.height - blockContentHeight) / 2);
       drawText(
         context,
         row.formationName,
         block.x + 12,
-        block.y + 28,
+        blockTop,
         {
-          size: 24,
+          size: typo.body,
           color: token(theme, "text/primary"),
           weight: "bold",
           align: "left",
-          baseline: "middle",
+          baseline: "top",
           family: "serif",
         },
       );
@@ -1063,24 +1461,25 @@ function drawGeneralRow(
         context,
         LOADOUT_FORMATION_HINT,
         block.x + 12,
-        block.y + 64,
+        blockTop + bodyLh + 4,
         {
-          size: theme.typography.caption,
+          size: typo.caption,
           color: token(theme, "text/secondary"),
           align: "left",
-          baseline: "middle",
+          baseline: "top",
         },
       );
     }
   } else if (rowLayout.fragmentBarRect && rowLayout.fragmentTextRect) {
     const bar = rowLayout.fragmentBarRect;
+    const fragmentRowCenter = rowLayout.attrsRect.y + rowLayout.attrsRect.height / 2;
     drawText(
       context,
       "碎片",
       rowLayout.attrsRect.x,
-      bar.y + bar.height / 2,
+      fragmentRowCenter,
       {
-        size: theme.typography.caption,
+        size: typo.caption,
         color: token(theme, "text/secondary"),
         align: "left",
         baseline: "middle",
@@ -1111,9 +1510,9 @@ function drawGeneralRow(
       context,
       row.fragmentText,
       rowLayout.fragmentTextRect.x,
-      rowLayout.fragmentTextRect.y + 16,
+      rowLayout.fragmentTextRect.y + rowLayout.fragmentTextRect.height / 2,
       {
-        size: theme.typography.caption,
+        size: typo.caption,
         color: row.unlocked
           ? token(theme, "sem/success")
           : token(theme, "text/secondary"),
@@ -1167,13 +1566,17 @@ export function drawLoadout(
     },
   );
 
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
+
   drawText(
     context,
     LOADOUT_SLOT_HEADING,
     layout.slotHeadingX,
-    layout.slotHeadingY + 18,
+    layout.slotHeadingY,
     {
-      size: 26,
+      size: typo.body,
       color: token(theme, "text/primary"),
       weight: "bold",
       align: "left",
@@ -1184,9 +1587,9 @@ export function drawLoadout(
     context,
     LOADOUT_SLOT_HINT,
     layout.slotHintX,
-    layout.slotHintY + 18,
+    layout.slotHintY,
     {
-      size: theme.typography.caption,
+      size: typo.caption,
       color: token(theme, "text/secondary"),
       align: "right",
       baseline: "middle",
@@ -1201,11 +1604,13 @@ export function drawLoadout(
       layout.slotRects[index],
       general,
       index === model.selectedSlot,
+      layout.slotBadges[index] ?? null,
     );
     drawPressTint(context, theme, layout.slotRects[index], theme.radius.panel);
   }
 
   for (const chip of layout.filterChips) {
+    const labelWidth = estimateTextWidth(chip.label, typo.body);
     if (chip.selected) {
       fillRoundedRect(
         context,
@@ -1216,14 +1621,13 @@ export function drawLoadout(
         theme.radius.pill,
         token(theme, "action/primary"),
       );
-      const labelWidth = estimateTextWidth(chip.label, 26);
       drawText(
         context,
         chip.label,
         chip.rect.x + (chip.rect.width - labelWidth) / 2,
         chip.rect.y + chip.rect.height / 2,
         {
-          size: 26,
+          size: typo.body,
           color: token(theme, "text/on-primary"),
           weight: "bold",
           align: "left",
@@ -1250,14 +1654,13 @@ export function drawLoadout(
         token(theme, "line/strong"),
         theme.stroke.l1,
       );
-      const labelWidth = estimateTextWidth(chip.label, 26);
       drawText(
         context,
         chip.label,
         chip.rect.x + (chip.rect.width - labelWidth) / 2,
         chip.rect.y + chip.rect.height / 2,
         {
-          size: 26,
+          size: typo.body,
           color: token(theme, "text/secondary"),
           align: "left",
           baseline: "middle",
@@ -1269,6 +1672,30 @@ export function drawLoadout(
 
   for (const rowLayout of layout.rows) {
     drawGeneralRow(context, theme, rowLayout);
+  }
+
+  if (layout.emptyState) {
+    drawText(
+      context,
+      layout.emptyState.text,
+      layout.emptyState.textX,
+      layout.emptyState.textY,
+      {
+        size: typo.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "top",
+      },
+    );
+    if (layout.emptyState.buttonRect) {
+      drawButton(context, theme, {
+        id: "loadout-empty-view-all",
+        rect: layout.emptyState.buttonRect,
+        label: LOADOUT_VIEW_ALL,
+        variant: "secondary",
+      });
+    }
   }
 
   context.save();
@@ -1283,13 +1710,32 @@ export function drawLoadout(
     layout.statusX,
     layout.statusY,
     {
-      size: 24,
+      size: typo.body,
       color: token(theme, "text/secondary"),
       weight: "bold",
       align: "left",
       baseline: "middle",
     },
   );
+  const saveStatusColor =
+    layout.saveStatusTone === "success"
+      ? token(theme, "sem/success")
+      : token(theme, "sem/danger");
+  layout.saveStatusLines.forEach((line, index) => {
+    drawText(
+      context,
+      line,
+      layout.saveStatusX,
+      layout.saveStatusY + index * layout.saveStatusLineHeight,
+      {
+        size: typo.caption,
+        color: saveStatusColor,
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  });
   drawButton(context, theme, {
     id: "loadout-save",
     rect: layout.saveButtonRect,
@@ -1327,10 +1773,12 @@ export function drawLoadout(
       token(theme, "sem/warning"),
       theme.stroke.l2,
     );
-    const lineTop = banner.y + (banner.height - layout.bannerLines.length * 31) / 2;
+    const lineHeight = layout.bannerLineHeight || captionLh;
+    const lineTop =
+      banner.y + (banner.height - layout.bannerLines.length * lineHeight) / 2;
     layout.bannerLines.forEach((line, index) => {
-      drawText(context, line, banner.x + 20, lineTop + index * 31, {
-        size: theme.typography.caption,
+      drawText(context, line, banner.x + 20, lineTop + index * lineHeight, {
+        size: typo.caption,
         color: token(theme, "text/secondary"),
         align: "left",
         baseline: "top",
@@ -1343,6 +1791,95 @@ export function drawLoadout(
       variant: "secondary",
     });
   }
+  void bodyLh;
+}
+
+function drawDetailOptionButton(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  button: LoadoutDetailOptionButton,
+): void {
+  const option = button.option;
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const rect = button.rect;
+  const disabled = !option.selectable;
+  const equipped = option.equippedHere;
+  const fill = equipped
+    ? token(theme, "bg/selected")
+    : token(theme, "bg/raised");
+  const border = disabled
+    ? token(theme, "line/soft")
+    : equipped
+      ? token(theme, "action/primary")
+      : token(theme, "line/strong");
+  const borderWidth = disabled
+    ? Math.max(1, theme.stroke.l1)
+    : equipped
+      ? theme.stroke.selected
+      : theme.stroke.l2;
+  fillRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.button,
+    fill,
+  );
+  strokeRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.button,
+    border,
+    borderWidth,
+  );
+  if (!disabled) {
+    drawPressTint(context, theme, rect, theme.radius.button);
+  }
+  const subLines = wrapTextLines(
+    detailOptionSublabel(option),
+    typo.caption,
+    Math.max(20, rect.width - 16),
+    2,
+  );
+  const totalHeight = bodyLh + 2 + subLines.length * captionLh;
+  const top = rect.y + Math.max(0, (rect.height - totalHeight) / 2);
+  drawText(
+    context,
+    option.name,
+    rect.x + rect.width / 2,
+    top,
+    {
+      size: typo.body,
+      color: disabled
+        ? token(theme, "text/disabled")
+        : token(theme, "text/primary"),
+      weight: equipped ? "bold" : "normal",
+      align: "center",
+      baseline: "top",
+    },
+  );
+  subLines.forEach((line, index) => {
+    drawText(
+      context,
+      line,
+      rect.x + rect.width / 2,
+      top + bodyLh + 2 + index * captionLh,
+      {
+        size: typo.caption,
+        color: disabled
+          ? token(theme, "text/disabled")
+          : token(theme, "text/secondary"),
+        align: "center",
+        baseline: "top",
+      },
+    );
+  });
 }
 
 function drawDetailModal(
@@ -1350,31 +1887,138 @@ function drawDetailModal(
   theme: UiTheme,
   layout: LoadoutDetailLayout,
 ): void {
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
   context.save();
   context.globalAlpha = 0.55;
   context.fillStyle = token(theme, "bg/overlay");
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
-  const card = layout.cardRect;
+
+  const panel = layout.panelRect;
+  const panelRadius = theme.radius.overlay;
   fillRoundedRect(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
+    panel.x,
+    panel.y,
+    panel.width,
+    panel.height,
+    panelRadius,
     token(theme, "bg/selected"),
   );
+  if (panel.height > panelRadius) {
+    context.save();
+    context.fillStyle = token(theme, "bg/selected");
+    context.fillRect(
+      panel.x,
+      panel.y + panel.height - panelRadius,
+      panel.width,
+      panelRadius,
+    );
+    context.restore();
+  }
+
+  const viewport = layout.viewportRect;
+  const rectFn = context.rect;
+  const clipFn = context.clip;
+  const canClip =
+    typeof rectFn === "function" && typeof clipFn === "function";
+  context.save();
+  if (canClip) {
+    context.beginPath();
+    rectFn.call(context, viewport.x, viewport.y, viewport.width, viewport.height);
+    clipFn.call(context);
+  }
+  layout.infoLines.forEach((line, index) => {
+    drawText(
+      context,
+      line,
+      layout.titleX,
+      layout.infoTop + index * layout.infoLineHeight,
+      {
+        size: layout.infoFontSize,
+        color: token(theme, "text/primary"),
+        align: "left",
+        baseline: "top",
+      },
+    );
+  });
+  let formationY = layout.formationTop;
+  layout.formationLines.forEach((line, index) => {
+    const lineSize = index === 0 ? typo.body : typo.caption;
+    drawText(context, line, layout.titleX, formationY, {
+      size: lineSize,
+      color:
+        index === 0
+          ? token(theme, "text/primary")
+          : token(theme, "text/secondary"),
+      align: "left",
+      baseline: "top",
+    });
+    formationY += index === 0 ? bodyLh : layout.formationLineHeight || captionLh;
+  });
+  for (const section of layout.equipmentSections) {
+    drawText(
+      context,
+      section.label,
+      layout.titleX,
+      section.labelY,
+      {
+        size: typo.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+    for (const button of section.options) {
+      drawDetailOptionButton(context, theme, button);
+    }
+  }
+  context.restore();
+
+  if (!canClip) {
+    context.save();
+    context.fillStyle = token(theme, "bg/selected");
+    context.fillRect(
+      layout.headerRect.x,
+      layout.headerRect.y,
+      layout.headerRect.width,
+      layout.headerRect.height,
+    );
+    context.fillRect(
+      layout.footerRect.x,
+      layout.footerRect.y,
+      layout.footerRect.width,
+      layout.footerRect.height,
+    );
+    context.restore();
+  }
+
   strokeRoundedRect(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
+    panel.x,
+    panel.y,
+    panel.width,
+    panel.height,
+    panelRadius,
     token(theme, "line/strong"),
     theme.stroke.l2,
   );
+
+  const headerLineY = layout.headerRect.y + layout.headerRect.height - 1;
+  context.save();
+  context.fillStyle = token(theme, "line/list");
+  context.fillRect(layout.headerRect.x, headerLineY, layout.headerRect.width, 1);
+  context.fillRect(
+    layout.footerRect.x,
+    layout.footerRect.y,
+    layout.footerRect.width,
+    1,
+  );
+  context.restore();
+
   drawText(
     context,
     layout.detail.general.name,
@@ -1385,81 +2029,23 @@ function drawDetailModal(
       color: token(theme, "text/primary"),
       weight: "bold",
       align: "left",
-      baseline: "middle",
+      baseline: "top",
       family: "serif",
     },
   );
+  drawText(
+    context,
+    LOADOUT_DETAIL_SUBTITLE,
+    layout.subtitleX,
+    layout.subtitleY,
+    {
+      size: layout.subtitleFontSize,
+      color: token(theme, "text/secondary"),
+      align: "left",
+      baseline: "top",
+    },
+  );
   drawCloseButton(context, theme, layout.closeVisualRect);
-
-  layout.infoLines.forEach((line, index) => {
-    drawText(
-      context,
-      line,
-      card.x + 28,
-      layout.infoTop + index * layout.infoLineHeight,
-      {
-        size: layout.infoFontSize,
-        color: token(theme, "text/primary"),
-        align: "left",
-        baseline: "top",
-      },
-    );
-  });
-  const captionSize = theme.typography.caption;
-  const captionLineHeight = Math.round(captionSize * theme.lineHeight);
-  layout.formationLines.forEach((line, index) => {
-    drawText(
-      context,
-      line,
-      card.x + 28,
-      layout.formationTop + index * captionLineHeight,
-      {
-        size: index === 0 ? layout.infoFontSize : captionSize,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "top",
-      },
-    );
-  });
-
-  for (const section of layout.equipmentSections) {
-    drawText(
-      context,
-      section.label,
-      card.x + 28,
-      section.labelY + 16,
-      {
-        size: layout.infoFontSize,
-        color: token(theme, "text/primary"),
-        weight: "bold",
-        align: "left",
-        baseline: "middle",
-      },
-    );
-    for (const button of section.options) {
-      const option = button.option;
-      const state = option.equippedHere
-        ? "focused"
-        : option.selectable
-          ? "normal"
-          : "disabled";
-      const sublabel = option.selectable
-        ? `${option.effectText} · ${option.equippedHere ? "当前" : "可装备"}`
-        : option.locked
-          ? `未解锁（碎片 ${option.fragmentText}）`
-          : option.equippedByOtherName
-            ? `已被${option.equippedByOtherName}装备`
-            : option.reason ?? "不可用";
-      drawButton(context, theme, {
-        id: `detail-${section.slot}-${option.id ?? "empty"}`,
-        rect: button.rect,
-        label: option.name,
-        sublabel,
-        variant: option.equippedHere ? "primary" : "secondary",
-        state,
-      });
-    }
-  }
 
   if (layout.removeButtonRect) {
     drawButton(context, theme, {
@@ -1507,6 +2093,9 @@ export interface LoadoutPageState {
   readonly modal: LoadoutModal;
   readonly lastNotice: LoadoutNotice | null;
   readonly saveError: string | null;
+  readonly saveErrorMessage: string | null;
+  readonly saveStatusText: string;
+  readonly detailScrollOffset: number;
   readonly savedCount: number;
   readonly dirty: boolean;
   readonly entered: boolean;
@@ -1611,8 +2200,18 @@ export function createLoadoutPage(
   let modal: LoadoutModal = null;
   let lastNotice: LoadoutNotice | null = null;
   let saveError: string | null = null;
+  let saveErrorMessage: string | null = null;
   let savedCount = 0;
   let entered = false;
+  let detailScrollOffset = 0;
+  let detailDrag: {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startOffset: number;
+    moved: boolean;
+  } | null = null;
+  let suppressNextTap = false;
   let safeArea: SafeAreaInsets = Object.freeze({
     top: 0,
     right: 0,
@@ -1636,8 +2235,20 @@ export function createLoadoutPage(
     buildGeneralRows(catalog, currentSave, working, "全部");
   const currentValidation = (): LoadoutValidation =>
     validateLoadout(catalog, currentSave, buildLoadoutState(catalog, working));
-  const computeLayout = (): LoadoutLayout =>
-    computeLoadoutLayout(theme, {
+  const isDirtyInternal = (): boolean => {
+    const current = buildLoadoutState(catalog, working);
+    return loadoutSignature(current) !== loadoutSignature(lastSavedLoadout);
+  };
+
+  const computeLayout = (): LoadoutLayout => {
+    const dirtyNow = isDirtyInternal();
+    const saveState: LoadoutSaveStatusState =
+      saveErrorMessage !== null
+        ? "error"
+        : dirtyNow
+          ? "dirty"
+          : "clean";
+    return computeLoadoutLayout(theme, {
       safeTop: safeArea.topStart,
       safeBottom: safeArea.bottomSafe,
       logicalHeight: safeArea.logicalHeight,
@@ -1647,6 +2258,19 @@ export function createLoadoutPage(
       filter,
       rows: currentRows(),
       issues: currentValidation().issues,
+      saveState,
+      saveErrorMessage,
+    });
+  };
+
+  const computeDetailLayoutFor = (
+    detail: GeneralDetailView,
+  ): LoadoutDetailLayout =>
+    computeLoadoutDetailLayout(theme, detail, {
+      logicalHeight: safeArea.logicalHeight,
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
+      scrollOffset: detailScrollOffset,
     });
 
   const buildState = (): LoadoutPageState => {
@@ -1672,6 +2296,8 @@ export function createLoadoutPage(
       missing > 0
         ? `已选 ${selectedCount} 名 · 可再上 ${missing} 名`
         : `已选 ${selectedCount} 名武将`;
+    const dirty = isDirtyInternal();
+    const saveStatus = resolveSaveStatus(dirty, saveErrorMessage);
     return Object.freeze({
       pageId: LOADOUT_PAGE_ID,
       screenId: LOADOUT_SCREEN_ID,
@@ -1689,16 +2315,14 @@ export function createLoadoutPage(
       modal,
       lastNotice,
       saveError,
+      saveErrorMessage,
+      saveStatusText: saveStatus.text,
+      detailScrollOffset,
       savedCount,
-      dirty: isDirtyInternal(),
+      dirty,
       entered,
       safeArea,
     });
-  };
-
-  const isDirtyInternal = (): boolean => {
-    const current = buildLoadoutState(catalog, working);
-    return loadoutSignature(current) !== loadoutSignature(lastSavedLoadout);
   };
 
   const applyWorkingResult = (
@@ -1717,6 +2341,9 @@ export function createLoadoutPage(
   };
 
   const openDetail = (generalId: string): void => {
+    detailScrollOffset = 0;
+    detailDrag = null;
+    suppressNextTap = false;
     modal = Object.freeze({ type: "detail", generalId });
   };
 
@@ -1728,17 +2355,23 @@ export function createLoadoutPage(
   const closeModal = (): boolean => {
     if (modal === null) return false;
     modal = null;
+    detailScrollOffset = 0;
+    detailDrag = null;
+    suppressNextTap = false;
     return true;
   };
 
-  const saveCurrent = (): boolean => {
+  const persistCurrent = (notifyResult: boolean): boolean => {
     const loadout = buildLoadoutState(catalog, working);
     const result = options.saveStore.update((draft) => {
       draft.loadout = cloneLoadout(loadout);
     });
     if (!result.ok) {
       saveError = `${result.code}: ${result.message}`;
-      notify("failure", `保存失败：${result.message}`);
+      saveErrorMessage = result.message;
+      if (notifyResult) {
+        notify("failure", `保存失败：${result.message}`);
+      }
       return false;
     }
     currentSave = result.value.save;
@@ -1746,9 +2379,30 @@ export function createLoadoutPage(
     lastSavedLoadout = cloneLoadout(loadout);
     savedCount += 1;
     saveError = null;
-    notify("success", "阵容已保存");
+    saveErrorMessage = null;
+    if (notifyResult) {
+      notify("success", "阵容已保存");
+    }
     const snapshot = buildState();
     options.onSaved?.(loadout, snapshot);
+    return true;
+  };
+
+  const saveCurrent = (): boolean => persistCurrent(true);
+
+  const attemptLeave = (leave: () => void): boolean => {
+    if (modal !== null) {
+      closeModal();
+      return true;
+    }
+    if (!isDirtyInternal()) {
+      leave();
+      return true;
+    }
+    if (!persistCurrent(false)) {
+      return true;
+    }
+    leave();
     return true;
   };
 
@@ -1763,13 +2417,18 @@ export function createLoadoutPage(
 
   const requestBack = (source: LoadoutBackSource): boolean => {
     if (modal !== null) {
-      modal = null;
+      closeModal();
       return true;
     }
-    if (options.onBackRequested) {
-      options.onBackRequested(source, buildState());
-      return true;
-    }
+    let left = false;
+    attemptLeave(() => {
+      left = true;
+      if (options.onBackRequested) {
+        options.onBackRequested(source, buildState());
+      }
+    });
+    if (options.onBackRequested) return true;
+    if (!left) return true;
     return source !== "system";
   };
 
@@ -1800,56 +2459,86 @@ export function createLoadoutPage(
 
   const handleDetailInput = (input: TouchInput): boolean => {
     if (modal?.type !== "detail") return true;
-    if (input.type !== "tap") return true;
     const detail = getGeneralDetail(catalog, currentSave, working, modal.generalId);
     if (!detail) {
-      modal = null;
+      closeModal();
       return true;
     }
-    const layout = computeLoadoutDetailLayout(theme, detail, safeArea.logicalHeight);
-    if (inside(layout.closeHitRect, input.x, input.y)) {
-      modal = null;
+    const layout = computeDetailLayoutFor(detail);
+    if (input.type === "start") {
+      suppressNextTap = false;
+      if (inside(layout.viewportRect, input.x, input.y)) {
+        detailDrag = {
+          pointerId: input.pointerId,
+          startX: input.x,
+          startY: input.y,
+          startOffset: layout.scrollOffset,
+          moved: false,
+        };
+      } else {
+        detailDrag = null;
+      }
       return true;
     }
-    if (!inside(layout.cardRect, input.x, input.y)) {
-      modal = null;
+    if (input.type === "move") {
+      if (!detailDrag || detailDrag.pointerId !== input.pointerId) return true;
+      const dx = input.x - detailDrag.startX;
+      const dy = input.y - detailDrag.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        detailDrag.moved = true;
+      }
+      if (detailDrag.moved) {
+        detailScrollOffset = Math.min(
+          layout.maxScroll,
+          Math.max(0, detailDrag.startOffset - dy),
+        );
+      }
       return true;
     }
-    if (inside(layout.closeButtonRect, input.x, input.y)) {
-      modal = null;
+    if (input.type === "end" || input.type === "cancel") {
+      if (detailDrag && detailDrag.pointerId === input.pointerId) {
+        if (detailDrag.moved) suppressNextTap = true;
+        detailDrag = null;
+      }
       return true;
     }
-    if (
-      layout.removeButtonRect &&
-      inside(layout.removeButtonRect, input.x, input.y)
-    ) {
+    if (input.type === "longPress") return true;
+    if (input.type !== "tap") return true;
+    if (suppressNextTap) {
+      suppressNextTap = false;
+      return true;
+    }
+    detailDrag = null;
+    const hit = hitTestLoadoutDetail(layout, input.x, input.y);
+    if (hit.kind === "close" || hit.kind === "dismiss") {
+      closeModal();
+      return true;
+    }
+    if (hit.kind === "remove") {
       const result = removeGeneralFromWorking(catalog, working, modal.generalId);
       if (applyWorkingResult(result)) {
-        modal = null;
+        closeModal();
       }
       return true;
     }
-    for (const section of layout.equipmentSections) {
-      for (const button of section.options) {
-        if (!inside(button.rect, input.x, input.y)) continue;
-        if (!button.option.selectable) {
-          notify(
-            "failure",
-            button.option.reason ?? button.option.statusText ?? "不可装备",
-          );
-          return true;
-        }
-        const result = setGeneralEquipment(
-          catalog,
-          currentSave,
-          working,
-          modal.generalId,
-          section.slot,
-          button.option.id,
+    if (hit.kind === "option") {
+      if (!hit.option.selectable) {
+        notify(
+          "failure",
+          hit.option.reason ?? hit.option.statusText ?? "不可装备",
         );
-        applyWorkingResult(result);
         return true;
       }
+      const result = setGeneralEquipment(
+        catalog,
+        currentSave,
+        working,
+        modal.generalId,
+        hit.slot,
+        hit.option.id,
+      );
+      applyWorkingResult(result);
+      return true;
     }
     return true;
   };
@@ -1889,20 +2578,21 @@ export function createLoadoutPage(
       } else if (modal?.type === "detail") {
         const detail = getGeneralDetail(catalog, currentSave, working, modal.generalId);
         if (detail) {
-          const detailLayout = computeLoadoutDetailLayout(theme, detail, safeArea.logicalHeight);
+          const detailLayout = computeDetailLayoutFor(detail);
+          detailScrollOffset = detailLayout.scrollOffset;
           drawDetailModal(frame.context, theme, detailLayout);
         }
       }
     },
     onInput(input: TouchInput) {
+      if (modal?.type === "detail") {
+        return handleDetailInput(input);
+      }
       if (input.type !== "tap" && input.type !== "longPress") {
         return false;
       }
       if (modal?.type === "formation") {
         return handleFormationInput(input);
-      }
-      if (modal?.type === "detail") {
-        return handleDetailInput(input);
       }
       const layout = computeLayout();
       const backHit = hitTestTitleBar(layout.titleBar, input.x, input.y);
@@ -1969,6 +2659,13 @@ export function createLoadoutPage(
         applyWorkingResult(result);
         return true;
       }
+      if (
+        layout.emptyState?.buttonRect &&
+        inside(layout.emptyState.buttonRect, input.x, input.y)
+      ) {
+        filter = "全部";
+        return true;
+      }
       if (inside(layout.saveButtonRect, input.x, input.y)) {
         saveCurrent();
         return true;
@@ -1985,7 +2682,8 @@ export function createLoadoutPage(
           if (item.id === "lineup") {
             notify("info", "当前已在阵容页");
           } else {
-            options.onNavigate?.(item.id as LoadoutNavTarget);
+            const target = item.id as LoadoutNavTarget;
+            attemptLeave(() => options.onNavigate?.(target));
           }
           return true;
         }
@@ -2032,12 +2730,7 @@ export function openLoadoutPage(
       const current = app.getState().currentPageId;
       if (current !== LOADOUT_PAGE_ID) return;
       if (page.isDirty()) {
-        // Leave confirmation is handled by the caller-provided hook if present.
-        if (options.onBack) {
-          options.onBack(source, state);
-          return;
-        }
-        app.popPage();
+        // Auto-save failed: stay on the page with the error shown in the status row.
         return;
       }
       app.popPage();
@@ -2054,6 +2747,7 @@ export type LoadoutPageHit =
   | { readonly kind: "filter"; readonly value: string }
   | { readonly kind: "row"; readonly generalId: string }
   | { readonly kind: "formation"; readonly generalId: string; readonly formationId: string }
+  | { readonly kind: "empty-view-all" }
   | { readonly kind: "save" }
   | { readonly kind: "reset-default" }
   | { readonly kind: "nav"; readonly id: string };
@@ -2090,6 +2784,12 @@ export function hitTestLoadout(
       });
     }
     return Object.freeze({ kind: "row", generalId: rowLayout.row.id });
+  }
+  if (
+    layout.emptyState?.buttonRect &&
+    inside(layout.emptyState.buttonRect, x, y)
+  ) {
+    return Object.freeze({ kind: "empty-view-all" });
   }
   if (inside(layout.saveButtonRect, x, y)) {
     return Object.freeze({ kind: "save" });

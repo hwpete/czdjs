@@ -874,16 +874,22 @@ export function buildLoadoutState(
   working: Pick<WorkingLoadout, "slots" | "equipmentByGeneral">,
 ): LoadoutState {
   const selectedGenerals: string[] = [];
-  const equipmentByGeneral: Record<string, LoadoutEquipmentState> = {};
   for (const generalId of working.slots) {
     if (!generalId) continue;
     if (selectedGenerals.includes(generalId)) continue;
     selectedGenerals.push(generalId);
-    const entry = working.equipmentByGeneral[generalId];
+  }
+  const equipmentByGeneral: Record<string, LoadoutEquipmentState> = {};
+  for (const [generalId, entry] of Object.entries(working.equipmentByGeneral)) {
     equipmentByGeneral[generalId] = {
       weapon: entry?.weapon ?? null,
       armor: entry?.armor ?? null,
     };
+  }
+  for (const generalId of selectedGenerals) {
+    if (!equipmentByGeneral[generalId]) {
+      equipmentByGeneral[generalId] = { weapon: null, armor: null };
+    }
   }
   return {
     selected_generals: selectedGenerals.slice(0, catalog.maxSelectedGenerals),
@@ -1001,11 +1007,7 @@ export function assignGeneralToSelectedSlot(
       equipment[displaced] = { weapon: null, armor: null };
     }
   } else {
-    const replaced = slots[slotIndex];
     slots[slotIndex] = generalId;
-    if (replaced && replaced !== generalId) {
-      delete equipment[replaced];
-    }
     if (!equipment[generalId]) {
       equipment[generalId] = { weapon: null, armor: null };
     }
@@ -1034,7 +1036,6 @@ export function removeGeneralFromWorking(
   const slots = [...working.slots];
   slots[index] = null;
   const equipment = cloneEquipmentMap(working.equipmentByGeneral);
-  delete equipment[generalId];
   const general = catalog.getGeneral(generalId);
   return Object.freeze({
     ok: true,
