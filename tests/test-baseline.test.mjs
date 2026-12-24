@@ -77,7 +77,7 @@ test("T-00 baseline scripts expose test entry points and reuse existing suites",
   }
 });
 
-test("seed registry and fixed fixtures stay bound to config 2.0.1", async () => {
+test("seed registry and fixed fixtures stay bound to config 2.0.2", async () => {
   const runtime = await readJson("config/runtime.json");
   const registry = await readJson("fixtures/seed-registry.json");
   const vectors = await readJson("fixtures/rng/reference-vectors.json");

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "versions": {
     "2.0.0": "081e6372685e3df0c370115b27d16e19781e86efb3d2ef0e68c3c69ebfcc407c",
-    "2.0.1": "9d04afee0eb8939d9f7ffaebb89621557527a3e3192d37b6a6e4b2d5593505c9"
+    "2.0.1": "9d04afee0eb8939d9f7ffaebb89621557527a3e3192d37b6a6e4b2d5593505c9",
+    "2.0.2": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d"
   }
 }

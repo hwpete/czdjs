@@ -131,7 +131,7 @@ test("C-09 start enters round 1 prep with fixed economy and 30s deadline", () =>
   assert.equal(player.resource.round, 1);
   assert.equal(player.resource.phase, "prep");
   assert.equal(ai.resource.phase, "prep");
-  assert.equal(player.resource.barracksSlots.length, 12);
+  assert.equal(player.resource.barracksSlots.length, 8);
   assert.equal(player.resource.farmSlots.length, 4);
   assert.equal(
     events.filter((event) => event.type === "round_start").length,
@@ -658,7 +658,7 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
   assert.equal(match.getOrders().at(-1).action, "refresh");
   assert.equal(match.getOrders().at(-1).payload.slotIndex, firstRecruit.result.entry.slotIndex);
 
-  // Fill barracks on a high-gold fixture match so 12 slots are reachable regardless of baseline gold.
+  // Fill barracks on a high-gold fixture match so 8 slots are reachable regardless of baseline gold.
   const richTables = {
     ...tables,
     economy_params: tables.economy_params.map((row) =>
@@ -710,7 +710,7 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
     schemaVersion: 1,
     header: {
       matchSeed: 20261219,
-      configVersion: "2.0.1",
+      configVersion: "2.0.2",
       configDigest: "a".repeat(64),
       simVersion: "match-sim.v1",
       prngVersion: PRNG_VERSION,
@@ -718,8 +718,8 @@ test("C-09 prep actions are transactional, record replay-compatible orders and r
     openingSnapshot: {
       mode: { mode: "ai_local" },
       map: { id: "zhexia_huizhen_v0.1" },
-      player: { lineup: [], equipment: [], initialGold: FIRST_ROUND_GOLD, initialFood: 24, barracks: new Array(12).fill(null) },
-      ai: { lineup: [], equipment: [], initialGold: FIRST_ROUND_GOLD, initialFood: 24, barracks: new Array(12).fill(null) },
+      player: { lineup: [], equipment: [], initialGold: FIRST_ROUND_GOLD, initialFood: 24, barracks: new Array(8).fill(null) },
+      ai: { lineup: [], equipment: [], initialGold: FIRST_ROUND_GOLD, initialFood: 24, barracks: new Array(8).fill(null) },
     },
     orders: orders.map((item) => ({ ...item })),
   };
@@ -784,7 +784,7 @@ test("C-09 public snapshot hides AI private state until reveal", () => {
   assert.equal(serialized.includes("gold"), false);
   const playerSide = match.getSideState("player");
   assert.equal(playerSide.side, "player");
-  assert.ok(playerSide.resource.barracksSlots.length === 12);
+  assert.ok(playerSide.resource.barracksSlots.length === 8);
   assert.ok(playerSide.techOffer);
   assert.equal("ai" in playerSide, false);
   // AI private state is only available through explicit side accessor.

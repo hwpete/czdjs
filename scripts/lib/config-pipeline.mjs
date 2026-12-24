@@ -2021,7 +2021,7 @@ export async function runPipeline({
 
   // Barracks/character/economy duplicate parameter consistency.
   const barracksMap = paramMap("barracks");
-  if (barracksMap.get("barracks_slots")?.value !== 12) {
+  if (barracksMap.get("barracks_slots")?.value !== 8) {
     pushViolation(
       violation({
         rule: "PARAM_DUPLICATE_CONSISTENCY",
@@ -2030,7 +2030,7 @@ export async function runPipeline({
         row: barracksMap.get("barracks_slots")?.rowNumber ?? null,
         column: "value",
         key: "key=barracks_slots",
-        message: "barracks_slots must be 12",
+        message: "barracks_slots must be 8",
       }),
     );
   }

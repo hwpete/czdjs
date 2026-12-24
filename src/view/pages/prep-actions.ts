@@ -201,9 +201,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-function normalizePageIndex(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return clamp(Math.trunc(value), 0, PREP_BARRACKS_PAGE_COUNT - 1);
+function normalizePageIndex(_value: number): number {
+  return 0;
 }
 
 export function createPrepSession(options: PrepSessionOptions): PrepSession {
@@ -1586,7 +1585,6 @@ export function createPrepActionsPage(
   let lastAction: string | null = null;
   let actionCount = 0;
   let lastPageSource: string | null = null;
-  let lastSwipeAt: number | null = null;
   let suppressNextTap = false;
   let drawerStartedAt: number | null = null;
   let cameraOverride: PrepMapCamera | null = null;
@@ -1793,19 +1791,6 @@ export function createPrepActionsPage(
     rulesOpen = false;
   };
 
-  const changePage = (nextIndex: number, source: "pager" | "swipe"): void => {
-    session.setPageIndex(nextIndex);
-    lastPageSource = source;
-    lastAction = "page";
-    actionCount += 1;
-    options.onAction?.({
-      type: "page",
-      source,
-      pageIndex: session.getPageIndex(),
-      stateId: session.getScene(nowFn()).stateId,
-    });
-  };
-
   const handleTap = (input: TouchInput, now: number): boolean => {
     if (rulesOpen) {
       if (!rulesLayout) ensureRulesLayout();
@@ -1872,12 +1857,6 @@ export function createPrepActionsPage(
         return true;
       case "settings":
         emit({ type: "settings", source: "tap", stateId: session.getScene(now).stateId });
-        return true;
-      case "page-prev":
-        changePage(pageIndex - 1, "pager");
-        return true;
-      case "page-next":
-        changePage(pageIndex + 1, "pager");
         return true;
       case "recruit": {
         session.recruit(now);
@@ -2136,26 +2115,6 @@ export function createPrepActionsPage(
     const active = press;
     if (!active) return true;
     press = null;
-    const dx = input.x - active.startX;
-    const dy = input.y - active.startY;
-    const layout = computeLayout(now);
-    const inBarracksBand =
-      active.startY >= layout.barracksRect.y - 16 &&
-      active.startY <= layout.barracksRect.y + layout.barracksRect.height + 16 &&
-      active.startX >= 20 &&
-      active.startX <= LOGICAL_WIDTH - 20;
-    if (
-      inBarracksBand &&
-      !active.longPressStarted &&
-      session.getLockState() === "none" &&
-      Math.abs(dx) >= PREP_SWIPE_THRESHOLD &&
-      Math.abs(dx) > Math.abs(dy)
-    ) {
-      suppressNextTap = true;
-      lastSwipeAt = input.timestamp;
-      changePage(session.getPageIndex() + (dx < 0 ? 1 : -1), "swipe");
-      return true;
-    }
     if (active.longPressStarted) {
       session.commitSwap(now);
       return true;
@@ -2245,23 +2204,12 @@ export function createPrepActionsPage(
           suppressNextTap = false;
           return true;
         }
-        if (
-          lastSwipeAt !== null &&
-          input.timestamp - lastSwipeAt >= 0 &&
-          input.timestamp - lastSwipeAt < PREP_SWIPE_TAP_BLOCK_MS
-        ) {
-          return true;
-        }
         return handleTap(input, now);
       }
       return false;
     },
     update(_deltaMs: number, at: number) {
-      const scene = session.getScene(sceneNow(at));
-      const visibleCards = scene.barracks.filter((card) => card !== null).length;
-      if (session.getPageIndex() === 1 && visibleCards <= PREP_BARRACKS_PAGE_SIZE) {
-        session.setPageIndex(0);
-      }
+      void at;
     },
     handleBack() {
       if (rulesOpen) {

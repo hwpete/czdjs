@@ -195,14 +195,14 @@ node scripts/render-b17-evidence.mjs   # 生成 evidence/b17/ui/*.svg 与状态 
 
 | 文件 | 职责 |
 |---|---|
-| `src/view/pages/prep.ts` | SCR-05 主框架：顶部 88 信息条（返回/技/置、回合·阶段、倒计时）、20×30 折峡回阵战场框（600 格静态填充无格线、上下墙带血值/比例、己墙带右端待入场 N、18/13px token 与武将血条+装饰金环）、100 高屯田行（四态与右上角每回合 +N 粮胶囊）、308 高操作区（金/粮+页码胶囊+常驻提示行+兵营 2 页×6 格 106×106+征兵/规则/锁定）、状态帧覆盖（P01–P25 可显示项、F01–F04）、锁定/超时只读遮罩、原因提示条；`computePrepLayout`/`computePrepLayoutForScene`、`drawPrep`、`hitTestPrep`、`createPrepPage`/`openPrepPage`、`createDefaultPrepScene`、`resolvePrepCardVisual` |
+| `src/view/pages/prep.ts` | SCR-05 主框架：顶部 88 信息条（返回/技/置、回合·阶段、倒计时）、20×30 折峡回阵战场框（600 格静态填充无格线、上下墙带血值/比例、己墙带右端待入场 N、18/13px token 与武将血条+装饰金环）、100 高屯田行（四态与右上角每回合 +N 粮胶囊）、308 高操作区（金/粮+常驻提示行+兵营单行 8 格 84×106+征兵/规则/锁定）、状态帧覆盖（P01–P25 可显示项、F01–F04）、锁定/超时只读遮罩、原因提示条；`computePrepLayout`/`computePrepLayoutForScene`、`drawPrep`、`hitTestPrep`、`createPrepPage`/`openPrepPage`、`createDefaultPrepScene`、`resolvePrepCardVisual` |
 | `src/view/pages/prep-rules.ts` | SCR-05j 征兵规则与概率弹层：`buildPrepRulesModel(tables, selectedGeneralIds)` 按冻结配置权重（兵种 16/姓名 8/农 4，姓名字按已选武将）实时计算三段百分比；`computePrepRulesLayout`、`drawPrepRulesModal`、`hitTestPrepRules`（×(88×88)/关闭/空白返回备战） |
 
 ## 口径与边界
 
-- 仅展示与本地 UI 状态（翻页、规则弹层、输入命中与动作回调）；**不实现动作事务**：征兵/换字/招农/出战/锁定/科技/设置/返回均通过 `onAction(event)` 交给 B-11/B-12 等接入，页面不改金币、粮食、兵营、屯田状态。
+- 仅展示与本地 UI 状态（规则弹层、输入命中与动作回调）；**不实现动作事务**：征兵/换字/招农/出战/锁定/科技/设置/返回均通过 `onAction(event)` 交给 B-11/B-12 等接入，页面不改金币、粮食、兵营、屯田状态。
 - 竖屏预算：顶部 88 + 战场框 860（舞台 570×760，scale 0.7917 + 屯田行 100） + 操作区 308 + 运行时安全区（示例 44+34）= 1334；安全区由平台 `safeArea` 实时换算，insets 更大时压缩战场不压热区。大字模式兵营卡高切 120（106 宽不变），高对比/减少动效走 B-00 令牌；≤5s 倒计时为静态警告色+加粗+描边（无脉冲）。
-- 兵营 12 格 = 2 页×6，页码胶囊两格视觉 48×44、热区各 88×88 恰好相接不重叠、间距 40；点按或横滑翻页且页码同步，翻页不清空另一页；横滑结束 200ms 内不触发卡牌动作。
+- 兵营 8 格单行一页（D-05）：无页码胶囊与翻页/横滑；每格视觉 84×106、热区 88×106 居中扩展且相邻不重叠；pageIndex 恒为 0。
 - 屯田行无「屯田 n/4」文字标签，仅四态（空槽招农/开垦中/产粮中/缺N金）与右上角「每回合 +N 粮」胶囊；支持 4–7 田位且每格 ≥88 宽。
 - 静态帧不画六边格线（UI-AC-122）；门格纯视觉、不显示城门指示/队列角标；首版不显示地形效果/拒马；不显示人数硬上限（仅「待入场 N」）。
 - 征兵规则弹层内容全部来自注入的配置表（`characters`/`generals`/`barracks`/`mode_params`），不在页面内写死概率；首版不展示付费抽取。
@@ -247,8 +247,8 @@ node scripts/render-b10-evidence.mjs   # 生成 evidence/b10/ui/*.svg、*.json �
 
 | 文件 | 职责 |
 |---|---|
-| `src/view/pages/prep-actions.ts` | `createPrepSession`：持有 C-04 `SideResourceState`/`BarracksConfig`/随机流，封装征兵（4 金）、单击出战/招农/缺字提示、长按 400ms 换字（松手提交）、自动合成、锁定/超时只读、回合推进，生成与 B-10 一致的 `PrepSceneModel` 并记录操作历史；`createPrepActionsPage`/`openPrepActionsPage`：在 B-10 布局/绘制上接入指针手势（400ms 分界、取消/移出、滑动翻页 200ms 防误触）、规则弹层、翻页、锁定、返回与状态探针 |
-| `tests/prep-actions.test.mjs` | 15 项单测：资源不误扣、随机抽样不消耗、400ms 分界、取消、自动合成、锁定不可撤销、翻页/规则/返回/滑动防误触、app shell 集成 |
+| `src/view/pages/prep-actions.ts` | `createPrepSession`：持有 C-04 `SideResourceState`/`BarracksConfig`/随机流，封装征兵（4 金）、单击出战/招农/缺字提示、长按 400ms 换字（松手提交）、自动合成、锁定/超时只读、回合推进，生成与 B-10 一致的 `PrepSceneModel` 并记录操作历史；`createPrepActionsPage`/`openPrepActionsPage`：在 B-10 布局/绘制上接入指针手势（400ms 分界、取消/移出）、规则弹层、锁定、返回与状态探针 |
+| `tests/prep-actions.test.mjs` | 15 项单测：资源不误扣、随机抽样不消耗、400ms 分界、取消、自动合成、锁定不可撤销、规则/返回、app shell 集成 |
 | `scripts/render-b11-evidence.mjs` | 11 个真实动作状态帧 SVG/JSON（`evidence/b11/ui/*`） |
 
 ## 口径与边界

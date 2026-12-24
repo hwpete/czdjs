@@ -1,7 +1,7 @@
 [
   {
     "key": "barracks_slots",
-    "value": 12
+    "value": 8
   },
   {
     "key": "barracks_auto_refill",
@@ -61,6 +61,6 @@
   },
   {
     "key": "barracks_area_slots",
-    "value": 12
+    "value": 8
   }
 ]

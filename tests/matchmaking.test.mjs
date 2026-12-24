@@ -49,7 +49,7 @@ import {
 } from "../src/core/matchmaking/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 
 async function readTable(name) {
   return JSON.parse(

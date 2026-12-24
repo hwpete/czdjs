@@ -1,5 +1,5 @@
 key,value,unit,note,source
-barracks_slots,12,slot,12格全部可用，固定不扩,v2.0
+barracks_slots,8,slot,8 格全部可用（单行一页，一页 8 格），固定不扩（D-05）,v2.0.2
 barracks_auto_refill,0,bool,回合开始不自动补字,v2.0
 barracks_unused_persist,1,bool,未用字跨回合保留,v2.0
 recruit_draw_cost_gold,4,gold,征兵抽 1 字；样机初值待重估,v2.0
@@ -14,4 +14,4 @@ card_primary_action,long_press,enum,兵种字=出战、姓名齐=召将、农字
 refresh_trigger,card_button,enum,单张置换由卡面按钮触发，长按不触发置换；不可丢弃,v2.0
 slot_soft_pity,0,bool,槽位/单位无软保底；姓名字软保底见 mode_params.name_pity_*,v2.0
 card_weight_semantics,per_char,enum,逐字权重：每兵种16/姓名8/农4；不是先类后字,v2.0
-barracks_area_slots,12,slot,兵营区 2×6 共 12 格；不能扩到第 13 格,v2.0
+barracks_area_slots,8,slot,兵营区单行 8 格（一页 8 格）；不能扩到第 9 格（D-05）,v2.0.2

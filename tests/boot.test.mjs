@@ -52,7 +52,7 @@ import {
 } from "../src/view/canvas/viewport.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 
 function createRecordingContext() {
   const ops = [];

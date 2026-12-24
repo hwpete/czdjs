@@ -133,10 +133,10 @@ function realDrawStream(seed = 20261219) {
   return new MatchRandomStreams(seed).draw("player");
 }
 
-test("TC-BAR-01 / TC-BAR-09 兵营固定 12 格、唯一持字区、无扩槽与库存字段", () => {
+test("TC-BAR-01 / TC-BAR-09 兵营固定 8 格、唯一持字区、无扩槽与库存字段", () => {
   const state = createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] });
-  assert.equal(config.barracksSlots, 12);
-  assert.equal(state.barracksSlots.length, 12);
+  assert.equal(config.barracksSlots, 8);
+  assert.equal(state.barracksSlots.length, 8);
   assert.equal(state.barracksSlots.every((slot) => slot === null), true);
   assert.equal(state.farmSlots.length, 4);
   const serialized = JSON.stringify(state);
@@ -146,7 +146,7 @@ test("TC-BAR-01 / TC-BAR-09 兵营固定 12 格、唯一持字区、无扩槽与
   assert.equal(Object.prototype.hasOwnProperty.call(state, "inventorySlots"), false);
   const afterFarmTech = applyFarmSlotAdd(state, 3, config);
   assert.equal(afterFarmTech.farmSlots.length, 7);
-  assert.equal(afterFarmTech.barracksSlots.length, 12);
+  assert.equal(afterFarmTech.barracksSlots.length, 8);
   const cap = applyFarmSlotAdd(afterFarmTech, 5, config);
   assert.equal(cap.farmSlots.length, 7);
 });
@@ -238,14 +238,14 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；兵营满失败不扣金不�
   assert.equal(first.entry.charId, "char_daodun");
   assert.equal(first.synthesis, null);
   state = first.state;
-  for (let count = 1; count < 12; count += 1) {
+  for (let count = 1; count < 8; count += 1) {
     const result = drawFixed(state, "char_daodun");
     assert.equal(result.ok, true, `draw ${count}`);
     assert.equal(result.entry.slotIndex, count);
     state = result.state;
   }
   assert.equal(state.barracksSlots.every((slot) => slot !== null), true);
-  assert.equal(state.gold, 80 - 12 * 4);
+  assert.equal(state.gold, 80 - 8 * 4);
   const stream = realDrawStream();
   const drawsBefore = stream.snapshot().draws;
   const stateBefore = state;
@@ -302,19 +302,19 @@ test("TC-BAR-04 兵种字出战 0 金、占粮并进入入场队列；阵亡释�
   assert.equal(dead.state.foodCap, 60);
 
   const manyChars = emptySlots();
-  for (let index = 0; index < 12; index += 1) manyChars[index] = "char_daodun";
+  for (let index = 0; index < 8; index += 1) manyChars[index] = "char_daodun";
   let manyState = stateWith({ barracksSlots: Object.freeze(manyChars) });
   const ids = [];
-  for (let index = 0; index < 12; index += 1) {
+  for (let index = 0; index < 8; index += 1) {
     const result = deployUnitFromSlot(manyState, config, index);
     assert.equal(result.ok, true, `deploy ${index}`);
     ids.push(result.entity.id);
     manyState = result.state;
   }
   assert.equal(activeGeneralCount(manyState), 0);
-  assert.equal(manyState.units.length, 12);
-  assert.equal(foodUsed(manyState), 12);
-  assert.equal(new Set(ids).size, 12);
+  assert.equal(manyState.units.length, 8);
+  assert.equal(foodUsed(manyState), 8);
+  assert.equal(new Set(ids).size, 8);
 });
 
 test("TC-BAR-06 / TC-BAR-13 核心：农字 0 金招农；未集成单击仅缺字；第二字自动合成；已集成 0 金出战占粮 2", () => {
@@ -432,7 +432,7 @@ test("TC-BAR-08 失败回滚且不消耗随机：缺金/满营/空槽/粮不足/
   assert.deepEqual(poor, { ...base, gold: 3 });
 
   const full = withSlots(
-    Array.from({ length: 12 }, (_, index) => [index, "char_daodun"]),
+    Array.from({ length: 8 }, (_, index) => [index, "char_daodun"]),
     { gold: 100 },
   );
   const fullStream = realDrawStream();
@@ -541,7 +541,7 @@ test("TC-BAR-11 持字状态只含 barracks_slots；同 seed/orders 抽字与召
       state = result.state;
     }
     const slotsSnapshot = toReplayBarracks(state);
-    assert.equal(slotsSnapshot.length, 12);
+    assert.equal(slotsSnapshot.length, 8);
     assert.equal(Array.isArray(slotsSnapshot), true);
     assert.equal(/candidate_slots|inventory/.test(JSON.stringify(state)), false);
     return { state, log, rng: streams.snapshot() };

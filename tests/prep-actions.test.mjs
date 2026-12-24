@@ -209,11 +209,10 @@ function makePage(options = {}) {
 }
 
 function cardCenter(layout, slotIndex) {
-  const pageIndex = Math.floor(slotIndex / 6);
   return {
-    pageIndex,
-    x: layout.cardRects[slotIndex % 6].x + 40,
-    y: layout.cardRects[slotIndex % 6].y + 40,
+    pageIndex: 0,
+    x: layout.cardRects[slotIndex].x + 40,
+    y: layout.cardRects[slotIndex].y + 40,
   };
 }
 
@@ -248,7 +247,7 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
   assert.equal(state.barracksSlots[0], "char_daodun");
   void done;
 
-  const fullSlots = Array.from({ length: 12 }, () => "char_daodun");
+  const fullSlots = Array.from({ length: 8 }, () => "char_daodun");
   const fullStream = fixedStream("char_daodun");
   const fullSession = createPrepSession({
     config,
@@ -267,7 +266,7 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
   assert.equal(fullSession.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(
     fullSession.getResourceState().barracksSlots.filter((slot) => slot !== null).length,
-    12,
+    8,
   );
 
   const poorStream = fixedStream("char_daodun");
@@ -757,25 +756,18 @@ test("页面：征兵按钮、规则弹层、翻页、锁定、返回与滑动�
   assert.equal(events.at(-1).type, "back");
   assert.equal(events.at(-1).source, "system");
 
-  // 翻页后点选页 2 槽位，槽位索引按页换算。
-  const pager = page.getState().layout.pager;
-  page.onInput(touch("tap", pager.nextHitRect.x + 40, pager.nextHitRect.y + 40, 30));
-  assert.equal(page.getState().pageIndex, 1);
-  assert.equal(events.at(-1).type, "page");
-  assert.equal(events.at(-1).source, "pager");
-
-  // 横滑翻页后 200ms 内点击被吞掉。
+  // 单页 8 格无翻页：pageIndex 恒为 0，横滑不产生 page 事件。
+  page.setPageIndex(1);
+  assert.equal(page.getState().pageIndex, 0);
+  const beforeSwipe = page.getState().actionCount;
   const midY = layout.cardRects[0].y + 40;
   clock.set(1000);
   page.onInput(touch("start", 400, midY, 1000));
   page.onInput(touch("end", 600, midY, 1010));
   assert.equal(page.getState().pageIndex, 0);
-  assert.equal(page.getState().lastPageSource, "swipe");
-  const before = page.getState().actionCount;
-  page.onInput(touch("tap", layout.cardRects[0].x + 20, layout.cardRects[0].y + 20, 1020));
-  assert.equal(page.getState().actionCount, before);
+  assert.equal(page.getState().lastPageSource, null);
+  assert.equal(page.getState().actionCount, beforeSwipe);
 
-  // 锁定后只读，仅返回可点。
   clock.set(2000);
   page.onInput(touch("tap", layout.lockButton.x + 20, layout.lockButton.y + 20, 2000));
   assert.equal(session.getLockState(), "locked");

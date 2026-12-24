@@ -233,11 +233,11 @@ function readSideOpening(
   if (!Array.isArray(record.barracks)) {
     shapeFail("invalid_shape", `${path}.barracks`, "must be an array");
   }
-  if (record.barracks.length !== 12) {
+  if (record.barracks.length !== 8) {
     shapeFail(
       "invalid_shape",
       `${path}.barracks`,
-      "must contain exactly 12 slots",
+      "must contain exactly 8 slots",
     );
   }
   const barracks: (string | null)[] = [];

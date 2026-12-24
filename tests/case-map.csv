@@ -6,7 +6,7 @@ TC-AV-04,验收用例 v2.0.1,§B,E,尝试回目标方向，禁止立即反向抖
 TC-AV-05,验收用例 v2.0.1,§B,E,允许非后退的横向绕行；仍无路则等待,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 连续被挡累计 stuck_ticks≥3 解锁非后退横向绕行；仍无路继续等待且进度封顶 1000
 TC-AV-06,验收用例 v2.0.1,§B,E,按优先级顺序预留；失败者重算一次；不重叠/不互换,JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,C-03 连锁争同一格按优先级顺序预留，失败者等待/重算；不重叠不互换
 TC-AV-08,验收用例 v2.0.1,§B,N,"己方只取 `(q,r-1)`、`(q+1,r-1)`，敌方只取 `(q,r+1)`、`(q-1,r+1)`；四个候选与当前格距离均为 1；不得出现 `(q-1,r-1)`/`(q+1,r+1)`",JYKJ-61,C-03,C-01;C-02;E-07,node:test,tests/movement.test.mjs,evidence/c03/verification.md,已覆盖（本地单测）,"C-03 前向候选仅己方 (q,r-1)/(q+1,r-1)、敌方 (q,r+1)/(q-1,r+1)，距离均 1"
-TC-BAR-01,验收用例 v2.0.1,§G,N,只有兵营一个持字区，兵营区 12 格全部可用；无候选区、无库存面板/格、无存字/取字入口,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 兵营固定 12 格全可用、唯一持字区，无候选区/库存/存字取字字段
+TC-BAR-01,验收用例 v2.0.1,§G,N,只有兵营一个持字区，兵营区单行 8 格（一页，无翻页）全部可用；无候选区、无库存面板/格、无存字/取字入口,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 兵营固定 12 格全可用、唯一持字区，无候选区/库存/存字取字字段
 TC-BAR-02,验收用例 v2.0.1,§G,N,不自动补字；上轮未用字仍在原槽,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 回合推进不补字，上轮未用字仍在原槽
 TC-BAR-03,验收用例 v2.0.1,§G,N,扣 4 金，随机出 1 张字牌进空槽；兵营满时失败且不扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 征兵扣 4 金抽 1 张入空槽；12 格满失败不扣金、不消耗随机
 TC-BAR-04,验收用例 v2.0.1,§G,N,不另付金币，占粮并进入队列；可本回合或后续回合出战,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 兵种字出战 0 金、占粮并进 pending_entry 队列；无人数硬上限；阵亡释放占用不回退容量
@@ -14,7 +14,7 @@ TC-BAR-05,验收用例 v2.0.1,§G,N,本轮不用直接锁定，字牌跨回合�
 TC-BAR-06,验收用例 v2.0.1,§G,N,农字不另付金币直接招农；姓名字 0 金拼名召将；齐名才可召，同字取最小槽 ID,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 农字 0 金招农、姓名字 0 金自动合成/召将、齐名才可召、同字取最小槽 ID
 TC-BAR-07,验收用例 v2.0.1,§G,N,固定 4 金，可抽回同字；空槽不可置换；不提供丢弃,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 单张置换 4 金、可抽回同字、空槽不可置换、无丢弃接口
 TC-BAR-08,验收用例 v2.0.1,§G,E,金币不足、兵营满、缺字、粮不足均提示原因，不扣字/金、不消耗随机抽样,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 缺金/满营/空槽/粮不足/田位满/缺字/容量满/非 prep 阶段均失败回滚且不消耗随机
-TC-BAR-09,验收用例 v2.0.1,§G,N,首版没有招贤科技/扩槽；兵营固定 12 格，全部可用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 首版无招贤/扩槽，兵营固定 12 格
+TC-BAR-09,验收用例 v2.0.1,§G,N,首版没有招贤科技/扩槽；兵营固定 8 格单行一页，全部可用,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 首版无招贤/扩槽，兵营固定 12 格
 TC-BAR-10,验收用例 v2.0.1,§G,E,同名已在场/排队不可再召；阵亡后姓名重新入池；容量满失败不扣配方/金币,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 同名在场/排队不可再召、阵亡后姓名重新入池、容量满不扣配方/金币
 TC-BAR-11,验收用例 v2.0.1,§G,N,持字状态只含 `barracks_slots[]`，无 `candidate_slots`/`inventory`；同 seed/orders 复现抽字与召将,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,部分覆盖,C-04 持字结构仅 barracks_slots[]、无 candidate/inventory，同 seed 抽字可复现；回放/存档集成由 C-11 承接
 TC-BAR-12,验收用例 v2.0.1,§G,N,`characters.cost_gold` 与 `units.cost_gold` 均为 0；抽字 4 金只由 `economy_params.recruit_draw_cost_gold` 收取；出战/招农不再扣金,JYKJ-58,C-04,B-11;C-10;E-07,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 校验 characters/units cost_gold=0，抽字 4 金只取 recruit_draw_cost_gold，出战/招农 0 金

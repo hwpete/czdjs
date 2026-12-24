@@ -340,7 +340,7 @@ for (const scenario of scenarios) {
       safeArea: { top: 44, right: 0, bottom: 34, left: 0 },
     },
     buildCommit: "01bc9ac + 未提交阶段 6 改动（B-01）",
-    configVersion: "2.0.1",
+    configVersion: "2.0.2",
     screenshot: `evidence/b01/ui/${scenario.file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机截图；真实平台安全区、发行编号/标准适龄 CADPA 图标由发行/合规与 E-09 承接。",

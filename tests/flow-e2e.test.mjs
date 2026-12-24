@@ -30,7 +30,7 @@ import {
 import { createTheme } from "../src/view/ui/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 
 async function readAllTables() {
   const dir = path.join(ROOT, "config", "generated", "tables");

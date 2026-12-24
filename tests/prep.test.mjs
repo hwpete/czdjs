@@ -19,10 +19,7 @@ import {
   PREP_HINT_RIGHT,
   PREP_LOCK_LABEL,
   PREP_OPS_HEIGHT,
-  PREP_PAGER_HIT_SIZE,
-  PREP_PAGER_VISUAL_GAP,
-  PREP_PAGER_VISUAL_HEIGHT,
-  PREP_PAGER_VISUAL_WIDTH,
+  PREP_CARD_HIT_WIDTH,
   PREP_RECRUIT_LABEL,
   PREP_RULES_BUTTON_WIDTH,
   PREP_RULES_LABEL,
@@ -254,11 +251,11 @@ test("B-10 layout matches SCR-05 vertical budget and safe area", () => {
   assert.equal(layout.barracksOccupied, 6);
   assert.equal(layout.cardRects.length, PREP_BARRACKS_PAGE_SIZE);
   for (const rect of layout.cardRects) {
-    assert.equal(rect.width, 106);
-    assert.equal(rect.height, 106);
-    assert.equal(rect.y + rect.height, layout.barracksRect.y + 106);
+    assert.equal(rect.width, PREP_CARD_WIDTH);
+    assert.equal(rect.height, PREP_CARD_HEIGHT);
+    assert.equal(rect.y + rect.height, layout.barracksRect.y + PREP_CARD_HEIGHT);
   }
-  const lastCard = layout.cardRects[5];
+  const lastCard = layout.cardRects[layout.cardRects.length - 1];
   assert.equal(lastCard.x + lastCard.width, 750 - layout.cardRects[0].x);
   // Every top-level box stays inside the screen.
   for (const rect of [
@@ -650,91 +647,76 @@ test("farm row four states, yield pill changes and has no '屯田 n/4' label", (
   assert.ok(renderPage(fivePage).textStrings().includes("每回合 +2 粮"));
 });
 
-test("barracks 12 slots = 2 pages x 6, pager capsule geometry and page flip", () => {
+test("barracks 8 slots single row: no pager, 88px hit zones and no page flip", () => {
   const page = makePage();
   const state = page.getState();
   const layout = state.layout;
+  assert.equal(state.barracksCapacity, 8);
   assert.equal(state.barracksCapacity, PREP_BARRACKS_CAPACITY);
   assert.equal(state.barracksOccupied, 6);
+  assert.equal(state.pageIndex, 0);
+  assert.equal(state.pageCount, 1);
   assert.equal(state.pageCount, PREP_BARRACKS_PAGE_COUNT);
-  const pager = layout.pager;
-  assert.equal(pager.prevVisualRect.width, PREP_PAGER_VISUAL_WIDTH);
-  assert.equal(pager.prevVisualRect.height, PREP_PAGER_VISUAL_HEIGHT);
-  assert.equal(pager.nextVisualRect.width, PREP_PAGER_VISUAL_WIDTH);
-  assert.equal(
-    pager.nextVisualRect.x - (pager.prevVisualRect.x + pager.prevVisualRect.width),
-    PREP_PAGER_VISUAL_GAP,
-  );
-  assert.equal(pager.prevHitRect.width, PREP_PAGER_HIT_SIZE);
-  assert.equal(pager.prevHitRect.height, PREP_PAGER_HIT_SIZE);
-  assert.ok(pager.nextHitRect.x >= pager.prevHitRect.x + pager.prevHitRect.width);
-  assert.ok(pager.nextHitRect.x + pager.nextHitRect.width <= LOGICAL_WIDTH);
-  assert.ok(pager.prevHitRect.x >= 0);
+  assert.equal("pager" in layout, false);
+  assert.equal(layout.cardRects.length, 8);
+  assert.equal(layout.cardRects.length, PREP_BARRACKS_PAGE_SIZE);
+  assert.equal(layout.cardHitRects.length, 8);
+  for (const rect of layout.cardRects) {
+    assert.equal(rect.width, PREP_CARD_WIDTH);
+    assert.equal(rect.height, PREP_CARD_HEIGHT);
+    assert.ok(rect.x >= 0 && rect.x + rect.width <= LOGICAL_WIDTH);
+  }
+  for (let index = 0; index < layout.cardHitRects.length; index += 1) {
+    const hit = layout.cardHitRects[index];
+    assert.equal(hit.width, PREP_CARD_HIT_WIDTH);
+    assert.ok(hit.width >= 88, "card hit zone meets 88px minimum");
+    assert.ok(hit.x >= 0 && hit.x + hit.width <= LOGICAL_WIDTH);
+    if (index > 0) {
+      const prev = layout.cardHitRects[index - 1];
+      assert.ok(hit.x >= prev.x + prev.width, "card hit zones do not overlap");
+    }
+  }
 
-  const page1Texts = renderPage(page).textStrings();
-  assert.ok(page1Texts.includes("刀"));
-  assert.ok(page1Texts.includes("关"));
-  assert.ok(page1Texts.includes("缺羽 1/2"));
-  assert.ok(page1Texts.includes("缺飞 1/2"));
-  assert.ok(page1Texts.includes("1/2"));
-
-  // Click next page via the hit rect center.
-  page.onInput(tapCenter(pager.nextHitRect, 10));
-  assert.equal(page.getState().pageIndex, 1);
-  assert.equal(page.getState().lastPageSource, "pager");
-  const page2Texts = renderPage(page).textStrings();
-  assert.ok(page2Texts.includes("2/2"));
-  // Page 1's cards are untouched in the model.
-  assert.equal(page.getScene().barracks[0].glyph, "刀");
-  assert.equal(page.getScene().barracks[6], null);
-  // Next page clamps at page 2; prev returns to 1.
-  page.onInput(tapCenter(pager.nextHitRect, 20));
-  assert.equal(page.getState().pageIndex, 1);
-  page.onInput(tapCenter(pager.prevHitRect, 30));
+  // Page APIs clamp to the single page; horizontal swipe never flips pages.
+  page.setPageIndex(1);
   assert.equal(page.getState().pageIndex, 0);
-
-  // Swipe left flips to page 2; the immediate tap (<=200ms) is swallowed.
-  const cards = page.getState().layout.cardRects;
-  const midY = cards[0].y + 40;
+  const midY = layout.cardRects[0].y + 40;
+  const beforeSwipe = page.getState().actionCount;
   page.onInput(touch("start", 600, midY, 1000));
   page.onInput(touch("end", 400, midY, 1010));
-  assert.equal(page.getState().pageIndex, 1);
-  assert.equal(page.getState().lastPageSource, "swipe");
-  const before = page.getState().actionCount;
-  page.onInput(tapCenter(cards[0], 1020));
-  assert.equal(page.getState().actionCount, before, "tap blocked after swipe");
-  // Vertical swipe does not flip.
-  page.onInput(touch("start", 600, midY, 1300));
-  page.onInput(touch("end", 590, midY + 120, 1310));
-  assert.equal(page.getState().pageIndex, 1);
+  assert.equal(page.getState().pageIndex, 0);
+  assert.equal(page.getState().lastPageSource, null);
+  assert.equal(page.getState().actionCount, beforeSwipe);
+  // No swipe-tap suppression anymore: a tap still reaches the card.
+  page.onInput(tapCenter(layout.cardRects[2], 1020));
+  assert.equal(page.getState().actionCount, beforeSwipe + 1);
+  assert.equal(page.getState().lastAction, "card");
 });
 
-test("page 2 renders slots 7-12 and full barracks covers all 12 filled cells", () => {
-  const cards = createDefaultPrepScene().barracks.slice();
-  const glyphs = ["刀", "枪", "弓", "骑", "刀", "枪", "弓", "骑", "刀", "枪", "弓", "农"];
-  for (let index = 0; index < 12; index += 1) {
-    cards[index] = {
-      kind: index === 11 ? "farmer" : "troop",
-      state: "normal",
-      glyph: glyphs[index],
-    };
-  }
-  const page = makePage({ barracks: cards, pageIndex: 1 });
+test("single row 8 slots renders all 8 filled cards without overlap", () => {
+  const glyphs = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const cards = glyphs.map((glyph, index) => ({
+    kind: index === 7 ? "farmer" : "troop",
+    state: "normal",
+    glyph,
+  }));
+  const page = makePage({ barracks: cards });
   const state = page.getState();
-  assert.equal(state.barracksOccupied, 12);
-  assert.equal(state.pageIndex, 1);
+  assert.equal(state.barracksOccupied, 8);
+  assert.equal(state.pageIndex, 0);
   const texts = renderPage(page).textStrings();
-  assert.equal(texts.includes("刀"), true);
-  // Last slot farmer is on page 2.
-  assert.equal(texts.includes("农"), true);
-  // Page 2 cards fill 6 rects without overlapping.
+  for (const glyph of glyphs) {
+    assert.equal(texts.includes(glyph), true, glyph);
+  }
   const rects = state.layout.cardRects;
+  assert.equal(rects.length, 8);
   for (let index = 1; index < rects.length; index += 1) {
     assert.equal(
       rects[index].x,
       rects[index - 1].x + PREP_CARD_WIDTH + PREP_CARD_GAP,
     );
   }
+  assert.ok(rects[7].x + rects[7].width <= LOGICAL_WIDTH);
 });
 
 test("card visual states: pending/ready/fused/new/swapping/food_short/empty", () => {
@@ -908,7 +890,7 @@ test("food shortage state shows required/remaining/short and only marks deploy c
 
 test("all SCR-05 state frames render expected state copy", () => {
   const base = createDefaultPrepScene();
-  const fullBarracks = Array.from({ length: 12 }, (_, index) => ({
+  const fullBarracks = Array.from({ length: 8 }, (_, index) => ({
     kind: index % 2 === 0 ? "troop" : "farmer",
     state: "normal",
     glyph: index % 2 === 0 ? "刀" : "农",
@@ -966,11 +948,7 @@ test("all SCR-05 state frames render expected state copy", () => {
       countdownSeconds: 5,
       expect: ["05s"],
     },
-    {
-      stateId: "SCR05-P16",
-      pageIndex: 1,
-      expect: ["2/2"],
-    },
+    { stateId: "SCR05-P16" },
     {
       stateId: "SCR05-P17",
       barracks: [
@@ -1027,7 +1005,7 @@ test("all SCR-05 state frames render expected state copy", () => {
     },
     {
       stateId: "SCR05-P23",
-      barracks: new Array(12).fill(null),
+      barracks: new Array(8).fill(null),
       expect: ["空位"],
     },
     {
@@ -1105,7 +1083,7 @@ test("locked and timeout frames block all prep actions except back", () => {
       { x: layout.farmSlotRects[0].x + 20, y: layout.farmSlotRects[0].y + 20 },
       { x: layout.techRect.x + 40, y: layout.techRect.y + 40 },
       { x: layout.settingsRect.x + 40, y: layout.settingsRect.y + 40 },
-      { x: layout.pager.nextHitRect.x + 40, y: layout.pager.nextHitRect.y + 40 },
+      { x: layout.cardHitRects[7].x + 10, y: layout.cardHitRects[7].y + 10 },
     ]) {
       page.onInput(touch("tap", point.x, point.y));
     }
@@ -1132,12 +1110,9 @@ test("card tap and long-press emit actions without touching resources", () => {
   assert.equal(events.length, 2);
   assert.equal(events[1].type, "card");
   assert.equal(events[1].slotIndex, 2);
-  // Empty slot tap on page 2 does not emit a card action.
-  const pagerRect = layout.pager;
-  page.onInput(tapCenter(pagerRect.nextHitRect, 600));
-  assert.equal(page.getState().pageIndex, 1);
+  // Empty slot tap does not emit a card action.
   const eventCountBeforeEmpty = events.length;
-  page.onInput(tapCenter(layout.cardRects[0], 650));
+  page.onInput(tapCenter(layout.cardRects[6], 650));
   assert.equal(events.length, eventCountBeforeEmpty);
   // Recruit / lock / tech / settings / farm actions are surfaced for B-11.
   page.onInput(tapCenter(layout.recruitButton, 700));
@@ -1311,12 +1286,12 @@ test("prep module is display-only: no transaction or network/payment imports", a
   assert.equal(combined.includes("51.61"), false);
 });
 
-test("F-11 prep barracks packs non-empty cards into page 1 and maps clicks to real slots", () => {
+test("F-11 prep barracks compacts non-empty cards in one row and maps clicks to real slots", () => {
   const base = createDefaultPrepScene();
   const barracks = new Array(PREP_BARRACKS_CAPACITY).fill(null);
   barracks[1] = { ...base.barracks[0], glyph: "A" };
-  barracks[7] = { ...base.barracks[1], glyph: "B" };
-  barracks[9] = { ...base.barracks[4], glyph: "C" };
+  barracks[4] = { ...base.barracks[1], glyph: "B" };
+  barracks[7] = { ...base.barracks[4], glyph: "C" };
   const events = [];
   const page = createPrepPage({
     scene: createDefaultPrepScene({ barracks }),
@@ -1327,18 +1302,16 @@ test("F-11 prep barracks packs non-empty cards into page 1 and maps clicks to re
   const state = page.getState();
   assert.equal(state.pageIndex, 0);
   const map = visiblePrepBarracksSlotMap(page.getScene());
-  assert.deepEqual(Array.from(map), [1, 7, 9]);
+  assert.deepEqual(Array.from(map), [1, 4, 7]);
   page.onInput(tapCenter(state.layout.cardRects[0], 10));
   assert.equal(events[events.length - 1].type, "card");
   assert.equal(events[events.length - 1].slotIndex, 1);
   page.onInput(tapCenter(state.layout.cardRects[1], 20));
-  assert.equal(events[events.length - 1].slotIndex, 7);
+  assert.equal(events[events.length - 1].slotIndex, 4);
   page.onInput(tapCenter(state.layout.cardRects[2], 30));
-  assert.equal(events[events.length - 1].slotIndex, 9);
-  // Page 2 is empty because all three cards already occupy page 1.
-  page.onInput(tapCenter(state.layout.pager.nextHitRect, 40));
-  assert.equal(page.getState().pageIndex, 1);
-  const afterPager = events.length;
-  page.onInput(tapCenter(state.layout.cardRects[0], 50));
-  assert.equal(events.length, afterPager);
+  assert.equal(events[events.length - 1].slotIndex, 7);
+  // Empty card rect emits nothing.
+  const afterCards = events.length;
+  page.onInput(tapCenter(state.layout.cardRects[3], 40));
+  assert.equal(events.length, afterCards);
 });

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.1",
+  "configVersion": "2.0.2",
   "pending": [
     {
       "table": "equipment",

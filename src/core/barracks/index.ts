@@ -447,9 +447,9 @@ export function createBarracksConfig(
 
   const barracksSlots = expectParamInt(barracksParams, "barracks_slots");
   const areaSlots = expectParamInt(barracksParams, "barracks_area_slots");
-  if (barracksSlots !== 12 || areaSlots !== 12) {
+  if (barracksSlots !== 8 || areaSlots !== 8) {
     throw new BarracksConfigError(
-      `barracks capacity must be fixed 12 slots (barracks_slots=${barracksSlots}, barracks_area_slots=${areaSlots})`,
+      `barracks capacity must be fixed 8 slots (barracks_slots=${barracksSlots}, barracks_area_slots=${areaSlots})`,
     );
   }
   if (expectParamBoolean(barracksParams, "barracks_auto_refill") !== false) {
