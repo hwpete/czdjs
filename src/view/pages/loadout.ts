@@ -290,7 +290,7 @@ export interface LoadoutLayoutInput {
   readonly logicalHeight?: number;
   readonly capsule?: LogicalCapsuleRect | null;
   readonly slots: readonly (string | null)[];
-  readonly selectedSlot: number;
+  readonly selectedSlot: number | null;
   readonly filter: string;
   readonly rows: readonly LoadoutGeneralRow[];
   readonly issues: readonly LoadoutIssue[];
@@ -434,7 +434,7 @@ export function computeLoadoutLayout(
     );
   }
   const slotBadges: Array<Rect | null> = slotRects.map((rect, index) => {
-    if (index !== input.selectedSlot) return null;
+    if (input.selectedSlot === null || index !== input.selectedSlot) return null;
     return Object.freeze({
       x: rect.x + (rect.width - badgeWidth) / 2,
       y: rect.y - badgeHeight / 2,
@@ -550,7 +550,10 @@ export function computeLoadoutLayout(
     height: Math.max(0, listBottom - listTop),
   });
 
-  const activeRowId = input.slots[input.selectedSlot] ?? null;
+  const activeRowId =
+    input.selectedSlot === null
+      ? null
+      : input.slots[input.selectedSlot] ?? null;
   const rowLayouts: LoadoutRowLayout[] = [];
   const maxVisible = Math.max(0, Math.floor(listRect.height / rowHeight));
   for (let index = 0; index < Math.min(input.rows.length, maxVisible); index += 1) {
@@ -1526,7 +1529,7 @@ function drawGeneralRow(
 
 export interface LoadoutRenderModel {
   readonly slots: readonly (string | null)[];
-  readonly selectedSlot: number;
+  readonly selectedSlot: number | null;
   readonly filter: string;
   readonly rows: readonly LoadoutGeneralRow[];
   readonly validation: LoadoutValidation;
@@ -2084,7 +2087,7 @@ export interface LoadoutPageState {
   readonly modalStateId: string | null;
   readonly filter: string;
   readonly slots: readonly (string | null)[];
-  readonly selectedSlot: number;
+  readonly selectedSlot: number | null;
   readonly selectedCount: number;
   readonly maxSelected: number;
   readonly statusText: string;
@@ -2212,6 +2215,9 @@ export function createLoadoutPage(
     moved: boolean;
   } | null = null;
   let suppressNextTap = false;
+  let selectionActive = true;
+  const selectedSlotIndex = (): number | null =>
+    selectionActive ? working.selectedSlot : null;
   let safeArea: SafeAreaInsets = Object.freeze({
     top: 0,
     right: 0,
@@ -2254,7 +2260,7 @@ export function createLoadoutPage(
       logicalHeight: safeArea.logicalHeight,
       capsule: safeArea.capsule,
       slots: working.slots,
-      selectedSlot: working.selectedSlot,
+      selectedSlot: selectedSlotIndex(),
       filter,
       rows: currentRows(),
       issues: currentValidation().issues,
@@ -2306,7 +2312,7 @@ export function createLoadoutPage(
       modalStateId,
       filter,
       slots: Object.freeze([...working.slots]),
-      selectedSlot: working.selectedSlot,
+      selectedSlot: selectedSlotIndex(),
       selectedCount,
       maxSelected: catalog.maxSelectedGenerals,
       statusText,
@@ -2412,6 +2418,7 @@ export function createLoadoutPage(
       ...loadoutStateToWorking(catalog, defaults),
       selectedSlot: 0,
     });
+    selectionActive = true;
     notify("info", "已回退默认阵容（关羽、空装备）");
   };
 
@@ -2559,7 +2566,7 @@ export function createLoadoutPage(
       const all = allRows();
       const model: LoadoutRenderModel = Object.freeze({
         slots: working.slots,
-        selectedSlot: working.selectedSlot,
+        selectedSlot: selectedSlotIndex(),
         filter,
         rows,
         validation: currentValidation(),
@@ -2621,6 +2628,7 @@ export function createLoadoutPage(
           const result = selectSlot(catalog, working, index);
           if (result.ok) {
             working = result.value;
+            selectionActive = true;
           } else {
             notify("failure", result.message);
           }
@@ -2648,6 +2656,9 @@ export function createLoadoutPage(
         }
         if (!rowLayout.row.unlocked) {
           openDetail(rowLayout.row.id);
+          return true;
+        }
+        if (!selectionActive) {
           return true;
         }
         const result = assignGeneralToSelectedSlot(
@@ -2687,6 +2698,10 @@ export function createLoadoutPage(
           }
           return true;
         }
+      }
+      if (input.type === "tap" && selectionActive) {
+        selectionActive = false;
+        return true;
       }
       return false;
     },

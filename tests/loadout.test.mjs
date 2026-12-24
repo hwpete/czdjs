@@ -2145,3 +2145,62 @@ test("UX-01 v0.2 Q4 keeps equipment on replace/remove/swap, persists unselected 
   assert.equal(rState.rows.find((row) => row.id === "gen_guanyu").armorId, "eq_xuantiejia");
   assert.equal(rState.validation.ok, true);
 });
+
+test("UX-01 follow-up: tapping blank cancels the selected deployed slot and row tap needs a selection", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    fragments: { frag_zhangfei: 3, frag_zhugeliang: 5 },
+  });
+  const page = createLoadoutPage({ tables, saveStore: store });
+  page.onEnter();
+  let state = page.getState();
+  assert.equal(state.selectedSlot, 0);
+  let layout = layoutFor(page);
+  assert.ok(layout.slotBadges[0]);
+  // Click deployed slot 1: selected target moves to slot 1 and badge follows it.
+  touch(page, "tap", centerOf(layout.slotRects[1]).x, centerOf(layout.slotRects[1]).y);
+  state = page.getState();
+  assert.equal(state.selectedSlot, 1);
+  layout = layoutFor(page);
+  assert.equal(layout.slotBadges[0], null);
+  assert.ok(layout.slotBadges[1]);
+  // Tap blank area below the list rows: selection is cancelled, nothing is dirty.
+  const blankX = LOGICAL_WIDTH / 2;
+  const blankY = layout.listRect.y + layout.listRect.height - 20;
+  assert.equal(hitTestLoadout(layout, blankX, blankY), null);
+  touch(page, "tap", blankX, blankY);
+  state = page.getState();
+  assert.equal(state.selectedSlot, null);
+  assert.equal(state.dirty, false);
+  layout = layoutFor(page);
+  assert.ok(layout.slotBadges.every((badge) => badge === null));
+  assert.ok(layout.rows.every((row) => !row.selected));
+  const rec = renderPage(page);
+  assert.equal(renderedTexts(rec.ops).includes(LOADOUT_SLOT_BADGE), false);
+  // With no selected slot, tapping an unlocked roster row does not replace any slot.
+  const zhangfeiRow = layout.rows.find((row) => row.row.id === "gen_zhangfei");
+  assert.ok(zhangfeiRow);
+  touch(page, "tap", centerOf(zhangfeiRow.leadingRect).x, centerOf(zhangfeiRow.leadingRect).y);
+  state = page.getState();
+  assert.deepEqual(state.slots, ["gen_guanyu", null, null]);
+  assert.equal(state.selectedSlot, null);
+  assert.equal(state.dirty, false);
+  // Tapping a deployed slot again restores selection + badge.
+  touch(page, "tap", centerOf(layout.slotRects[0]).x, centerOf(layout.slotRects[0]).y);
+  state = page.getState();
+  assert.equal(state.selectedSlot, 0);
+  layout = layoutFor(page);
+  assert.ok(layout.slotBadges[0]);
+  // Filter and other controls are not blank: selection stays; blank tap then cancels again.
+  const shu = layout.filterChips.find((chip) => chip.label === "蜀");
+  touch(page, "tap", centerOf(shu.rect).x, centerOf(shu.rect).y);
+  assert.equal(page.getState().selectedSlot, 0);
+  layout = layoutFor(page);
+  touch(page, "tap", blankX, layout.listRect.y + layout.listRect.height - 20);
+  assert.equal(page.getState().selectedSlot, null);
+  // Long press on a row still opens the detail panel even without a selected slot.
+  const guanyuRow = layout.rows.find((row) => row.row.id === "gen_guanyu");
+  touch(page, "longPress", centerOf(guanyuRow.leadingRect).x, centerOf(guanyuRow.leadingRect).y);
+  assert.equal(page.getState().modal.type, "detail");
+  assert.equal(page.getState().selectedSlot, null);
+});
