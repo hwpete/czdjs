@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "task": "JYKJ-127 / UX-04",
+  "viewport": "750x1334",
+  "safeArea": {
+    "top": 174,
+    "bottom": 32
+  },
+  "scenarios": [
+    {
+      "file": "impl-lobby-default",
+      "title": "实现 SCR-10 大厅默认（标题居中/固定状态行/待接入）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 56,
+        "statusY": 262,
+        "viewportTop": 318,
+        "viewportBottom": 1302,
+        "viewportHeight": 984,
+        "contentHeight": 1496,
+        "maxScroll": 512,
+        "scrollOffset": 0,
+        "rowCount": 12
+      },
+      "expected": [
+        "设置",
+        "设置即时生效，自动保存",
+        "联系客服",
+        "用户协议 / 隐私政策",
+        "待接入"
+      ]
+    },
+    {
+      "file": "impl-scrolled-bottom",
+      "title": "实现 SCR-10 滚动到底（版本 v0.1.0/意见反馈/个人信息/恢复默认末位危险色/脚注）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 56,
+        "statusY": 262,
+        "viewportTop": 318,
+        "viewportBottom": 1302,
+        "viewportHeight": 984,
+        "contentHeight": 1496,
+        "maxScroll": 512,
+        "scrollOffset": 512,
+        "rowCount": 12
+      },
+      "expected": [
+        "版本",
+        "v0.1.0",
+        "意见反馈",
+        "个人信息 / 隐私",
+        "恢复默认",
+        "切后台自动暂停全部音频"
+      ]
+    },
+    {
+      "file": "impl-ingame-countdown",
+      "title": "实现 SCR-10 局内打开（状态行右侧 剩 12 秒，不暂停）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 56,
+        "statusY": 262,
+        "viewportTop": 318,
+        "viewportBottom": 1302,
+        "viewportHeight": 984,
+        "contentHeight": 1496,
+        "maxScroll": 512,
+        "scrollOffset": 0,
+        "rowCount": 12
+      },
+      "expected": [
+        "设置",
+        "设置即时生效，自动保存",
+        "剩 12 秒"
+      ]
+    },
+    {
+      "file": "impl-placeholder-feedback",
+      "title": "实现 SCR-10 点按占位入口反馈（联系客服待接入，无弹窗/toast）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 56,
+        "statusY": 262,
+        "viewportTop": 318,
+        "viewportBottom": 1302,
+        "viewportHeight": 984,
+        "contentHeight": 1496,
+        "maxScroll": 512,
+        "scrollOffset": 0,
+        "rowCount": 12
+      },
+      "expected": [
+        "设置",
+        "联系客服待接入",
+        "待接入"
+      ]
+    },
+    {
+      "file": "impl-degraded",
+      "title": "实现 SCR-10 存储降级常驻提示（本地存档不可用）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 56,
+        "statusY": 262,
+        "viewportTop": 318,
+        "viewportBottom": 1302,
+        "viewportHeight": 984,
+        "contentHeight": 1496,
+        "maxScroll": 512,
+        "scrollOffset": 0,
+        "rowCount": 12
+      },
+      "expected": [
+        "设置",
+        "本地存档不可用，设置仅本次运行内生效"
+      ]
+    },
+    {
+      "file": "impl-large-contrast",
+      "title": "实现 SCR-10 大字 1.25x + 高对比（状态行 71，不重叠可滚动）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 71,
+        "statusY": 262,
+        "viewportTop": 333,
+        "viewportBottom": 1302,
+        "viewportHeight": 969,
+        "contentHeight": 1614,
+        "maxScroll": 645,
+        "scrollOffset": 0,
+        "rowCount": 12
+      },
+      "expected": [
+        "设置",
+        "设置即时生效，自动保存"
+      ]
+    },
+    {
+      "file": "impl-restore-confirm",
+      "title": "实现 SCR-10 恢复默认 OVL-04 二次确认（末位行）",
+      "checks": {
+        "titleCenterX": 375,
+        "statusHeight": 56,
+        "statusY": 262,
+        "viewportTop": 318,
+        "viewportBottom": 1302,
+        "viewportHeight": 984,
+        "contentHeight": 1496,
+        "maxScroll": 512,
+        "scrollOffset": 512,
+        "rowCount": 12
+      },
+      "expected": [
+        "恢复默认设置？",
+        "恢复默认",
+        "个人信息 / 隐私"
+      ]
+    }
+  ]
+}

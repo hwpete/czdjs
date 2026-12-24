@@ -1,5 +1,6 @@
 import { createApp } from "../app/index.ts";
 import type { AppShell, FrameScheduler } from "../app/index.ts";
+import { APP_VERSION } from "../app/version.ts";
 import {
   RUNTIME_RESOURCE_MANIFEST,
   createAudioService,
@@ -644,6 +645,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     if (app.getState().currentPageId === SETTINGS_PAGE_ID_VALUE) return;
     openSettingsPage(app, {
       saveStore,
+      clientVersion: APP_VERSION,
       context: "in_game",
       systemInfo,
       audioService,

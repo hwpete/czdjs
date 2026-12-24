@@ -78,6 +78,7 @@ import { LOADOUT_PAGE_ID, openLoadoutPage } from "./loadout.ts";
 import { openProfilePage } from "./profile.ts";
 import { openReferencePage, REFERENCE_PAGE_ID } from "./reference.ts";
 import { openSettingsPage } from "./settings.ts";
+import { APP_VERSION } from "../../app/version.ts";
 const SETTINGS_PAGE_ID = "SCR-10";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
@@ -1897,6 +1898,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
     openedPages.push(SETTINGS_PAGE_ID);
     openSettingsPage(app, {
       saveStore: options.saveStore,
+      clientVersion: APP_VERSION,
       context: "lobby",
       systemInfo: options.systemInfo,
       onPreferencesChange(nextPreferences, nextTheme) {

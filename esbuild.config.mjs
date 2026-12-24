@@ -163,10 +163,19 @@ async function main() {
   const temporarySourcemapPath = path.join(PACKAGE_DIR, "game.js.map");
   const sourcemapPath = path.join(META_DIR, "game.js.map");
 
+  const packageJson = JSON.parse(
+    await readFile(path.join(ROOT, "package.json"), "utf8"),
+  );
+  const clientVersion =
+    typeof packageJson.version === "string" ? packageJson.version : "";
+
   await build({
     absWorkingDir: ROOT,
     entryPoints: ["src/main.ts"],
     outfile: bundlePath,
+    define: {
+      __APP_VERSION__: JSON.stringify(clientVersion),
+    },
     bundle: true,
     format: "iife",
     target: ["es2017"],

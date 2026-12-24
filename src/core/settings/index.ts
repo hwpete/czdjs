@@ -104,6 +104,20 @@ export const SETTINGS_PROFILE_PENDING_NOTICE =
 export const SETTINGS_RESTORE_SUCCESS_NOTICE = "已恢复默认设置（仅重置偏好）";
 export const SETTINGS_SAVE_FAILURE_MESSAGE = "设置保存失败，已保留原设置";
 
+export const SETTINGS_STATUS_DEFAULT_NOTICE = "设置即时生效，自动保存";
+export const SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE = "联系客服待接入";
+export const SETTINGS_STATUS_AGREEMENT_NOTICE =
+  "用户协议正文待接入，当前为占位";
+export const SETTINGS_STATUS_FEEDBACK_NOTICE = "意见反馈待接入";
+export const SETTINGS_STATUS_SAVE_FAILURE_NOTICE = SETTINGS_SAVE_FAILURE_MESSAGE;
+export const SETTINGS_STATUS_DEGRADED_NOTICE =
+  "本地存档不可用，设置仅本次运行内生效";
+export const SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE =
+  SETTINGS_RESTORE_SUCCESS_NOTICE;
+export const SETTINGS_STATUS_RESTORE_FAILURE_NOTICE =
+  "恢复默认失败，已保留原设置";
+export const SETTINGS_PLACEHOLDER_TRAILING = "待接入";
+
 export const SETTINGS_GROUPS: readonly SettingsGroupDefinition[] =
   Object.freeze([
     Object.freeze({
@@ -203,13 +217,6 @@ export const SETTINGS_GROUPS: readonly SettingsGroupDefinition[] =
       note: null,
       rows: Object.freeze([
         Object.freeze({
-          id: "restore_defaults",
-          group: "other",
-          kind: "action",
-          label: "恢复默认",
-          stateId: "SCR10-ST04",
-        }),
-        Object.freeze({
           id: "version",
           group: "other",
           kind: "info",
@@ -229,6 +236,13 @@ export const SETTINGS_GROUPS: readonly SettingsGroupDefinition[] =
           kind: "action",
           label: "个人信息 / 隐私",
           stateId: "SCR10-ST01",
+        }),
+        Object.freeze({
+          id: "restore_defaults",
+          group: "other",
+          kind: "action",
+          label: "恢复默认",
+          stateId: "SCR10-ST04",
         }),
       ]),
     }),

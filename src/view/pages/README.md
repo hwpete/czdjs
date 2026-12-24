@@ -820,3 +820,41 @@ npm.cmd run package:check
 
 本地渲染证据与未验证项见 `evidence/b15/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、主流程端到端联调由 E-09/T-01 承接。
 
+
+---
+
+# B-05 / UX-04 设置页（SCR-10，R27 轻量整理版）
+
+对应 `ui_design/字战三国_UI设计规格_v0.1.md` §5.11 / §15 R27、`ui_design/字战三国_UI状态表_v0.1.csv` SCR10-ST01–ST10、已批准规格 `evidence/ux04/settings-ux-spec-v0.2-approved.md`。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/core/settings/index.ts` | 6 组定义与行顺序（「其他」组：版本、意见反馈、个人信息 / 隐私、恢复默认末位）；状态行文案常量（默认/占位/失败/降级/恢复成功失败）；保留 `commitPreferenceChange` / `commitRestoreDefaultPreferences` 与 6 个偏好键/默认值，不改存档 schema |
+| `src/view/pages/settings.ts` | SCR-10 布局/绘制/命中/页面状态机：标题居中 x=375；固定页内状态行（高 56/大字 71，左文案+局内右「剩 N 秒」，无自动消失/不位移）；组间 12px；占位行右侧「待接入」无 `›`；恢复默认末位 `sem/danger` 粗体无 `›`；版本行读 `clientVersion` 显示 `v<version>` 或 `—`（不读存档 `version`/`config_version`）；保留 OVL-04 恢复默认确认、仅重置 6 项偏好；占位点击仅更新状态行（无跳转/弹窗/toast）；局内每帧读取 `remainingSeconds` 且不暂停不重置 |
+| `src/app/version.ts` + `esbuild.config.mjs` | 构建期读取 `package.json.version` 注入 `__APP_VERSION__`；`APP_VERSION` 供 `home.ts` / `runtime.ts` 打开设置时传 `clientVersion`（未注入时 `—`） |
+| `src/view/pages/home.ts` / `src/game/runtime.ts` | 最小接线：`openSettings` / `openInGameSettings` 传入 `clientVersion` |
+
+## 口径与边界
+
+- 方案 A「轻量整理版」：保留无框分组列表、88px 行高、6 个偏好控件；不新增「玩法与规则说明」、清档/账号、音量滑杆/画质档/延长时间。
+- 状态行优先级：操作反馈（占位/保存失败/恢复结果）覆盖显示直到下一次反馈；无反馈时若 `persistence="memory"` 显示降级文案，否则显示「设置即时生效，自动保存」；无自动消失计时、不产生布局位移。
+- 局内倒计时：`N = max(0, ceil(remainingSeconds))`；N≤5 `sem/danger` 粗体，N>5 `text/secondary` 常规；`remainingSeconds==null` 不显示；左侧文案宽度按公式扣除倒计时；`countdownPaused=false`，不暂停/重置。
+- 占位三行：联系客服 / 用户协议 / 隐私政策 / 意见反馈，右侧「待接入」（caption）、整行可点，点击仅状态行提示；个人信息 / 隐私保留原名并打开 OVL-06。
+- 版本行：`package.json` → `v0.1.0`；不可得 `—`；不读 `settings.version`、不显示 `config_version`。
+- 恢复默认：保留 OVL-04「恢复默认设置？」二次确认（默认焦点取消、遮罩/返回取消不改设置）；确认仅重置 6 项偏好并保留养成/碎片/战绩/`help_seen`/`feedback`/`version`。
+- `evidence/b05/ui/*` 为旧版历史证据（含已移除的延长倒计时说明/旧版本展示），**已过期，不作为新版依据**；现行证据见 `evidence/ux04/impl-*.png|svg|state.json`、`ux04-render-summary.json`、`verification.md`。
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/settings.test.mjs
+npm.cmd test
+npm.cmd run build:douyin
+npm.cmd run package:check
+node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.json 与 ux04-render-summary.json
+```
+
+本地渲染证据与未验证项见 `evidence/ux04/verification.md`；真机胶囊/圆角/字体/触控手感/倒计时读数与 60fps 未验证，由真机自测/T-01 承接。

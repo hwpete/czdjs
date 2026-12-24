@@ -1,0 +1,122 @@
+{
+  "file": "impl-restore-confirm",
+  "stateId": "SCR10-ST01",
+  "context": "lobby",
+  "statusMessage": "设置即时生效，自动保存",
+  "statusTone": "default",
+  "persistence": "save",
+  "countdownPaused": false,
+  "remainingSeconds": null,
+  "clientVersion": "0.1.0",
+  "checkedTexts": [
+    "恢复默认设置？",
+    "恢复默认",
+    "个人信息 / 隐私"
+  ],
+  "forbiddenTexts": [],
+  "checks": {
+    "titleCenterX": 375,
+    "statusHeight": 56,
+    "statusY": 262,
+    "viewportTop": 318,
+    "viewportBottom": 1302,
+    "viewportHeight": 984,
+    "contentHeight": 1496,
+    "maxScroll": 512,
+    "scrollOffset": 512,
+    "rowCount": 12
+  },
+  "layout": {
+    "statusLine": {
+      "text": "设置即时生效，自动保存",
+      "tone": "default",
+      "countdown": null
+    },
+    "rows": [
+      {
+        "id": "music",
+        "y": -142,
+        "trailing": "开",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "sfx",
+        "y": -54,
+        "trailing": "开",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "vibration",
+        "y": 90,
+        "trailing": "开",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "motion",
+        "y": 234,
+        "trailing": null,
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "large_text",
+        "y": 378,
+        "trailing": "关",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "high_contrast",
+        "y": 466,
+        "trailing": "关",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "customer_service",
+        "y": 610,
+        "trailing": "待接入",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "agreement",
+        "y": 698,
+        "trailing": "待接入",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "version",
+        "y": 842,
+        "trailing": "v0.1.0",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "feedback",
+        "y": 930,
+        "trailing": "待接入",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "profile",
+        "y": 1018,
+        "trailing": "›",
+        "color": "#182B31",
+        "weight": "normal"
+      },
+      {
+        "id": "restore_defaults",
+        "y": 1106,
+        "trailing": null,
+        "color": "#8E2F27",
+        "weight": "bold"
+      }
+    ]
+  }
+}
