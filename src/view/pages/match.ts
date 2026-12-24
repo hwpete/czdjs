@@ -94,10 +94,15 @@ import { openConfirmScene } from "./confirm.ts";
 import type { ConfirmCancelReason, ConfirmResolveEvent } from "./confirm.ts";
 import {
   MATCH_INTRO_REDUCED_DURATION_MS,
-  MATCH_INTRO_REVEAL_MS,
-  computeMatchIntroCamera,
+  MATCH_INTRO_REDUCED_SEAL_SFX_MS,
+  MATCH_INTRO_REDUCED_TOTAL_MS,
+  MATCH_INTRO_RESUME_FAST_FORWARD_MS,
+  MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS,
+  MATCH_INTRO_SEAL_SFX_MS,
+  MATCH_INTRO_TOTAL_MS,
   computeMatchIntroLayout,
   drawMatchIntro,
+  resolveMatchIntroTimeline,
 } from "./match-intro.ts";
 
 export const MATCH_TOPBAR_TITLE = MATCH_TITLE;
@@ -185,6 +190,7 @@ export interface MatchViewModel {
   readonly autoEnterProgress?: number;
   readonly matchIntroProgress?: number;
   readonly introRevealProgress?: number;
+  readonly introElapsedMs?: number;
   readonly now?: number;
   readonly matchElapsedMs?: number;
 }
@@ -253,6 +259,7 @@ export interface MatchPageOptions {
   readonly matchDelayMs?: number;
   readonly onPhaseChange?: (event: MatchPhaseEvent) => void;
   readonly onEnterBattle?: (event: MatchEnterBattleEvent) => void;
+  readonly onIntroSeal?: () => void;
   readonly onCancelMatch?: (event: MatchCancelEvent) => void;
   readonly onRetry?: (event: MatchRetryEvent) => void;
 }
@@ -276,6 +283,7 @@ export interface MatchPageState {
   readonly autoEnterRemainingMs: number;
   readonly autoEnterSeconds: number;
   readonly autoEnterLabel: string;
+  readonly introElapsedMs: number;
   readonly cancelConfirmOpen: boolean;
   readonly canceled: boolean;
   readonly enterEmitted: boolean;
@@ -1338,33 +1346,31 @@ export function drawMatch(
     const aiMembers = model.aiGenerals
       ? normalizeLineupMembers(model.aiGenerals)
       : [];
-    const introLayout = computeMatchIntroLayout({
+    const introLayout = computeMatchIntroLayout(theme, {
       topStart: layout.safeTop,
       bottomSafe: layout.safeBottom,
       logicalHeight: layout.logicalHeight,
     });
     const reducedMotion = theme.preferences.reducedMotion;
-    const reveal = reducedMotion
-      ? 0
-      : Math.max(0, Math.min(1, model.introRevealProgress ?? 0));
+    const elapsedMs = Math.max(0, model.introElapsedMs ?? 0);
+    const timeline = resolveMatchIntroTimeline(
+      introLayout,
+      elapsedMs,
+      reducedMotion,
+    );
+    const reveal = timeline.revealProgress;
     if (reveal < 1) {
-      drawSuccessContent(context, theme, layout, model);
+      drawMatchingContent(context, theme, layout, model);
     }
     if (reveal <= 0) {
       return;
     }
-    const progress = reducedMotion
-      ? 1
-      : Math.max(0, Math.min(1, model.matchIntroProgress ?? 0));
-    const camera = computeMatchIntroCamera(introLayout, progress, reducedMotion);
     drawMatchIntro(
       context,
       theme,
       introLayout,
-      camera,
       { player: playerMembers, ai: aiMembers },
-      progress,
-      reducedMotion,
+      timeline,
       reveal,
     );
     return;
@@ -1484,6 +1490,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   let enterEmitted = false;
   let lastEnterSource: "tap" | "auto" | null = null;
   let lastAction: string | null = null;
+  let sealSoundPlayed = false;
+  let resumedWhileMatching = false;
+  let fastForwardPending = false;
+  let pausedAt: number | null = null;
   const seenStateIds: MatchStateId[] = [];
   const phaseEvents: MatchPhaseEvent[] = [];
   const enterBattleEvents: MatchEnterBattleEvent[] = [];
@@ -1519,22 +1529,23 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         ? 0
         : Math.max(0, autoEnterDeadline - lastNow);
     const reduced = theme.preferences.reducedMotion;
-    const introDelayMs = reduced
-      ? successDurationMs
-      : Math.min(MATCH_SUCCESS_HOLD_MS, Math.max(0, successDurationMs - 200));
-    const introWindowMs = Math.max(1, successDurationMs - introDelayMs);
     const successElapsedMs =
       phase === "success" && readyAt !== null
         ? Math.max(0, lastNow - readyAt)
         : 0;
-    const introElapsedMs = Math.max(0, successElapsedMs - introDelayMs);
+    const totalMs = reduced
+      ? MATCH_INTRO_REDUCED_TOTAL_MS
+      : MATCH_INTRO_TOTAL_MS;
+    const introElapsedMs = Math.min(totalMs, successElapsedMs);
     const introProgress =
       phase === "success" && readyAt !== null
-        ? Math.max(0, Math.min(1, introElapsedMs / introWindowMs))
+        ? Math.max(0, Math.min(1, successElapsedMs / successDurationMs))
         : 0;
     const introRevealProgress =
-      phase === "success" && readyAt !== null && !reduced
-        ? Math.max(0, Math.min(1, introElapsedMs / MATCH_INTRO_REVEAL_MS))
+      phase === "success" && readyAt !== null
+        ? reduced
+          ? Math.max(0, Math.min(1, successElapsedMs / 120))
+          : Math.max(0, Math.min(1, successElapsedMs / 200))
         : 0;
     const autoEnterSeconds =
       autoEnterDeadline === null
@@ -1556,6 +1567,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       ),
       matchIntroProgress: introProgress,
       introRevealProgress,
+      introElapsedMs,
       now: lastNow,
       matchElapsedMs:
         startedAt === null ? 0 : Math.max(0, lastNow - startedAt),
@@ -1612,6 +1624,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     canceled = false;
     enterEmitted = false;
     lastEnterSource = null;
+    sealSoundPlayed = false;
+    resumedWhileMatching = false;
+    fastForwardPending = false;
+    pausedAt = null;
     cancelConfirmOpen = false;
     confirmPausedAt = null;
     startedAt = nowMs;
@@ -1647,6 +1663,31 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     options.onEnterBattle?.(event);
   };
 
+  const resumeThresholdMs = (): number =>
+    theme.preferences.reducedMotion
+      ? MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS
+      : MATCH_INTRO_RESUME_FAST_FORWARD_MS;
+
+  const resetIntroFrom = (at: number): void => {
+    readyAt = at;
+    autoEnterDeadline = at + successDurationMs;
+    fastForwardPending = false;
+    lastNow = at;
+  };
+
+  const applyResumeRuleAtSuccess = (nowMs: number): void => {
+    if (readyAt === null) {
+      return;
+    }
+    const actualElapsed = Math.max(0, nowMs - readyAt);
+    if (actualElapsed >= resumeThresholdMs()) {
+      fastForwardPending = true;
+      autoEnterDeadline = nowMs;
+    } else {
+      resetIntroFrom(nowMs);
+    }
+  };
+
   const tick = (nowMs: number): void => {
     if (!entered) {
       entered = true;
@@ -1671,6 +1712,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
           failureReason = null;
           readyAt = startedAt + matchDelayMs;
           autoEnterDeadline = readyAt + successDurationMs;
+          if (resumedWhileMatching) {
+            applyResumeRuleAtSuccess(nowMs);
+            resumedWhileMatching = false;
+          }
           lastAction = "match-ready";
           emitPhase(nowMs);
         } else {
@@ -1682,6 +1727,31 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
           lastAction = "match-failed";
           emitPhase(nowMs);
         }
+      }
+    }
+    if (
+      fastForwardPending &&
+      phase === "success" &&
+      !enterEmitted &&
+      autoEnterDeadline !== null &&
+      nowMs >= autoEnterDeadline
+    ) {
+      fastForwardPending = false;
+      emitEnterBattle("auto", nowMs);
+      return;
+    }
+    if (
+      phase === "success" &&
+      readyAt !== null &&
+      !enterEmitted &&
+      !sealSoundPlayed
+    ) {
+      const sealMs = theme.preferences.reducedMotion
+        ? MATCH_INTRO_REDUCED_SEAL_SFX_MS
+        : MATCH_INTRO_SEAL_SFX_MS;
+      if (nowMs - readyAt >= sealMs) {
+        sealSoundPlayed = true;
+        options.onIntroSeal?.();
       }
     }
     if (
@@ -1792,6 +1862,21 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         beginAttempt(now());
       }
     },
+    onPause() {
+      pausedAt = now();
+    },
+    onResume() {
+      if (entered && !enterEmitted && !canceled) {
+        const nowMs = now();
+        lastNow = nowMs;
+        if (phase === "success" && readyAt !== null) {
+          applyResumeRuleAtSuccess(nowMs);
+        } else if (phase === "matching") {
+          resumedWhileMatching = true;
+        }
+      }
+      pausedAt = null;
+    },
     update(_deltaMs: number, at: number) {
       tick(at);
     },
@@ -1878,6 +1963,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         autoEnterRemainingMs: remaining,
         autoEnterSeconds: view.autoEnterSeconds,
         autoEnterLabel: view.autoEnterLabel,
+        introElapsedMs: view.introElapsedMs ?? 0,
         cancelConfirmOpen,
         canceled,
         enterEmitted,

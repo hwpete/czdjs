@@ -374,6 +374,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   };
 
   const clearMatchSession = (): void => {
+    audioService.releaseSfx("battle_start");
     match = null;
     ai = null;
     aiTurnRound = null;
@@ -459,6 +460,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   ): void => {
     clearMatchSession();
     pendingMatchSeed = null;
+    audioService.preloadSfx("battle_start");
     matchPage = createMatchPage({
       app,
       tables,
@@ -470,14 +472,21 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         log(
           `[CZDJS] match phase=${phaseEvent.phase} state=${phaseEvent.stateId} attempt=${phaseEvent.attempt}`,
         );
-        if (phaseEvent.phase === "success" && pendingMatchSeed === null) {
-          pendingMatchSeed =
-            options.matchSeed !== undefined
-              ? options.matchSeed
-              : defaultSeedFor(phaseEvent.at, matchCounter + 1);
+        if (phaseEvent.phase === "success") {
+          audioService.preloadSfx("battle_start");
+          if (pendingMatchSeed === null) {
+            pendingMatchSeed =
+              options.matchSeed !== undefined
+                ? options.matchSeed
+                : defaultSeedFor(phaseEvent.at, matchCounter + 1);
+          }
         }
       },
+      onIntroSeal() {
+        sfx("battle_start");
+      },
       onCancelMatch(cancelEvent: MatchCancelEvent) {
+        audioService.releaseSfx("battle_start");
         log(
           `[CZDJS] match cancel reason=${cancelEvent.reason} resourcesConsumed=${String(cancelEvent.resourcesConsumed)} lossRecorded=${String(cancelEvent.lossRecorded)}`,
         );
@@ -920,7 +929,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] route prep round=${round} gold=${match.getSideResourceState("player").gold}`,
     );
-    app.replacePage(prepPage);
+    app.replacePage(prepPage, introHandoff ? "none" : undefined);
     if (
       techAutoOpenedRound !== round &&
       match.getSideState("player").techOffer !== null

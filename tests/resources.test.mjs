@@ -536,3 +536,65 @@ test("A-02 build and package check include resources within category and total b
     assert.ok(report.declaredResources.includes(resource.path), resource.id);
   }
 });
+
+test("A-02 audio preload reuses a single battle_start handle and releases it on every exit", () => {
+  let now = 1000;
+  const fake = createLocalPlatform();
+  const audio = createAudioService({ platform: fake, now: () => now });
+  audio.unlock();
+  const creates = () => fake.calls.filter((call) => call.method === "audio.createAudio");
+  const plays = () => fake.calls.filter((call) => call.method === "audio.play");
+  assert.equal(creates().length, 0);
+
+  audio.preloadSfx("battle_start");
+  audio.preloadSfx("battle_start");
+  assert.equal(creates().length, 1, "one preloaded instance per event");
+  assert.equal(creates()[0].args[0].src, "assets/audio/battle_start.m4a");
+  assert.equal(plays().length, 0, "preload never starts playback");
+  assert.deepEqual(audio.getState().preloadedSfx, ["battle_start"]);
+
+  now = 1420;
+  const played = audio.playSfx("battle_start");
+  assert.equal(played.played, true);
+  assert.equal(plays().length, 1);
+  assert.equal(creates().length, 1, "play consumes the preloaded handle without creating a new one");
+  assert.deepEqual(audio.getState().preloadedSfx, []);
+  assert.deepEqual(audio.getState().activeSfx, ["battle_start"]);
+
+  audio.releaseSfx("battle_start");
+  assert.deepEqual(audio.getState().activeSfx, []);
+  assert.deepEqual(audio.getState().preloadedSfx, []);
+
+  audio.preloadSfx("battle_start");
+  assert.equal(creates().length, 2);
+  fake.emitHide();
+  assert.equal(audio.getState().hidden, true);
+  assert.deepEqual(audio.getState().preloadedSfx, [], "hide destroys preloaded handles");
+  fake.emitShow();
+  assert.deepEqual(audio.getState().preloadedSfx, []);
+  assert.equal(plays().length, 1, "onShow does not replay preloaded SFX");
+
+  audio.preloadSfx("battle_start");
+  assert.equal(creates().length, 3);
+  audio.setSettings({ sfx: false });
+  assert.deepEqual(audio.getState().preloadedSfx, [], "disabling SFX clears preload cache");
+  audio.preloadSfx("battle_start");
+  assert.equal(creates().length, 3, "no preload while SFX is disabled");
+  audio.setSettings({ sfx: true });
+  audio.preloadSfx("battle_start");
+  assert.equal(creates().length, 4);
+  audio.dispose();
+  assert.deepEqual(audio.getState().preloadedSfx, []);
+
+  // Active preloaded SFX expires via the existing prune path.
+  const pruneFake = createLocalPlatform();
+  let pruneNow = 0;
+  const pruneAudio = createAudioService({ platform: pruneFake, now: () => pruneNow });
+  pruneAudio.unlock();
+  pruneAudio.preloadSfx("battle_start");
+  pruneAudio.playSfx("battle_start");
+  pruneNow = 600;
+  pruneAudio.playSfx("ui_tap");
+  assert.deepEqual(pruneAudio.getState().activeSfx, ["ui_tap"]);
+  pruneAudio.dispose();
+});

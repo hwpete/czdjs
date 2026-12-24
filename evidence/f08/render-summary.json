@@ -1,7 +1,7 @@
 {
   "feature": "F-08 全站页面切换与按钮点击过渡动效",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-21T07:18:14.042Z",
+  "generatedAt": "2026-12-24T08:59:29.835Z",
   "environment": "node local stub Canvas (instruction recording) + injected clock",
   "checks": [
     {
@@ -140,7 +140,7 @@
       "name": "match intro and prep drawer durations extended",
       "pass": true,
       "details": {
-        "matchAutoEnterMs": 1900,
+        "matchAutoEnterMs": 1760,
         "prepDrawerMs": 420
       }
     },

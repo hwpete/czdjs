@@ -1,0 +1,1104 @@
+{
+  "feature": "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.2）",
+  "issue": "JYKJ-98",
+  "generatedAt": "2026-12-24T08:59:30.324Z",
+  "environment": "node local stub SVG/ops Canvas + injected timeline (not device screenshots)",
+  "layout": {
+    "mapViewportRect": {
+      "x": 12,
+      "y": 176,
+      "width": 726,
+      "height": 718
+    },
+    "opponentCardRect": {
+      "x": 24,
+      "y": 94,
+      "width": 702,
+      "height": 120
+    },
+    "playerCardRect": {
+      "x": 24,
+      "y": 1018,
+      "width": 702,
+      "height": 120
+    },
+    "sealRect": {
+      "x": 205,
+      "y": 483,
+      "width": 340,
+      "height": 104
+    },
+    "skipAnchor": {
+      "x": 375,
+      "y": 1278
+    },
+    "panelHeight": 120,
+    "sealFontSize": 46
+  },
+  "mapProfile": {
+    "cells": 600,
+    "cellsByTerrain": {
+      "plain": 440,
+      "mountain": 120,
+      "wall": 36,
+      "gate": 4
+    },
+    "hexPathCallsPerCell": 11,
+    "expectedHexCalls": 6600,
+    "fieldFrameCalls": 3,
+    "fieldBorderCalls": 6,
+    "clipPasses": 1,
+    "expectedMethodCalls": 6614,
+    "tokensDrawn": false,
+    "drawImage": false
+  },
+  "mapMeasured": {
+    "methodCalls": 6614,
+    "propertyWrites": 604,
+    "clipCalls": 1
+  },
+  "handoff": {
+    "firstFrame": {
+      "methodCalls": 6617,
+      "propertyWrites": 605,
+      "clipCalls": 1,
+      "fillTextCalls": 0
+    },
+    "mid": {
+      "methodCalls": 8342,
+      "translateCalls": 2
+    },
+    "done": {
+      "methodCalls": 8336,
+      "propertyWrites": 1128,
+      "clipCalls": 2
+    }
+  },
+  "frames": [
+    {
+      "elapsedMs": 100,
+      "reducedMotion": false,
+      "revealProgress": 0.5,
+      "camera": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "texts": [
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6624,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 612,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 10,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 8,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 200,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "texts": [
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6624,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 612,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 10,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 8,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 460,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 1.074074074074074,
+        "panX": 4.318016543209873,
+        "panY": -26.59259259259259
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6717,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 103,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 640,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 1.1937827677472648,
+        "panX": 11.296222158442761,
+        "panY": -69.56801362126807
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": "evidence/f08/intro/frame-0640.svg"
+    },
+    {
+      "elapsedMs": 1200,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 1.7059289603668302,
+        "panX": 41.15087454413142,
+        "panY": -253.42849677169207
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": "evidence/f08/intro/frame-1200.svg"
+    },
+    {
+      "elapsedMs": 1600,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 1.9705996392386926,
+        "panX": 56.57938153739382,
+        "panY": -348.4452704866906
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6715,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 101,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 1740,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 1.999511117854313,
+        "panX": 58.264724817231084,
+        "panY": -358.82449130969843
+      },
+      "texts": [],
+      "checks": {
+        "methodCalls": {
+          "value": 6619,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 607,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 5,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 3,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 1760,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [],
+      "checks": {
+        "methodCalls": {
+          "value": 6619,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 607,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 5,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 3,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": "evidence/f08/intro/frame-1760.svg"
+    },
+    {
+      "elapsedMs": 1880,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [],
+      "checks": {
+        "methodCalls": {
+          "value": 6619,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 607,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 5,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 3,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 2000,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [],
+      "checks": {
+        "methodCalls": {
+          "value": 6619,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 607,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 5,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 3,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 60,
+      "reducedMotion": true,
+      "revealProgress": 0.5,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 120,
+      "reducedMotion": true,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 160,
+      "reducedMotion": true,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": "evidence/f08/intro/frame-reduced-160.svg"
+    },
+    {
+      "elapsedMs": 540,
+      "reducedMotion": true,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": "evidence/f08/intro/frame-reduced-540.svg"
+    },
+    {
+      "elapsedMs": 600,
+      "reducedMotion": true,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6713,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 709,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 99,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 105,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    }
+  ],
+  "checks": [
+    {
+      "name": "map backdrop matches profile",
+      "pass": true,
+      "details": {
+        "methodCalls": 6614,
+        "expected": 6614,
+        "clipCalls": 1,
+        "profile": {
+          "cells": 600,
+          "cellsByTerrain": {
+            "plain": 440,
+            "mountain": 120,
+            "wall": 36,
+            "gate": 4
+          },
+          "hexPathCallsPerCell": 11,
+          "expectedHexCalls": 6600,
+          "fieldFrameCalls": 3,
+          "fieldBorderCalls": 6,
+          "clipPasses": 1,
+          "expectedMethodCalls": 6614,
+          "tokensDrawn": false,
+          "drawImage": false
+        }
+      }
+    },
+    {
+      "name": "normal intro camera ends at prep entry focus camera",
+      "pass": true,
+      "details": {
+        "endCamera": {
+          "zoom": 2,
+          "panX": 58.29322333333329,
+          "panY": -359
+        }
+      }
+    },
+    {
+      "name": "normal and reduced frames within approved budgets",
+      "pass": true,
+      "details": []
+    },
+    {
+      "name": "timeline total durations",
+      "pass": true,
+      "details": {
+        "total": 2000,
+        "reducedTotal": 600
+      }
+    },
+    {
+      "name": "same-base handoff first frame is map-only",
+      "pass": true,
+      "details": {
+        "firstFrameMethodCalls": {
+          "value": 6617,
+          "limit": 6650,
+          "pass": true
+        },
+        "firstFrameClipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "firstFrameNoText": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "handoffTotalStageMethodCalls": {
+          "value": 8336,
+          "limit": 8600,
+          "pass": true
+        },
+        "handoffNormalMidMovesDrawers": {
+          "value": 2,
+          "limit": 2,
+          "pass": true
+        },
+        "handoffReducedMidNoTransform": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        }
+      }
+    },
+    {
+      "name": "required copy present at hold frame",
+      "pass": true,
+      "details": {
+        "texts": [
+          "对手",
+          "曹",
+          "曹操",
+          "诸",
+          "诸葛亮",
+          "吕",
+          "吕布",
+          "我方",
+          "关",
+          "关羽",
+          "张",
+          "张飞",
+          "赵",
+          "赵云",
+          "对局开始",
+          "点击跳过"
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "frames": 15,
+    "passedFrames": 15,
+    "checks": 6,
+    "passedChecks": 6
+  }
+}

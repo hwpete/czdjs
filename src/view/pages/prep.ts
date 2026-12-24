@@ -1374,7 +1374,39 @@ export function resolvePrepMapCamera(
   });
 }
 
-export const PREP_INTRO_HANDOFF_MS = 480 as const;
+export const PREP_HANDOFF_FADE_MS = 240 as const;
+export const PREP_HANDOFF_FADE_REDUCED_MS = 60 as const;
+
+export interface PrepMapBackdropProfile {
+  readonly cells: number;
+  readonly cellsByTerrain: Readonly<Record<string, number>>;
+  readonly hexPathCallsPerCell: number;
+  readonly expectedHexCalls: number;
+  readonly fieldFrameCalls: number;
+  readonly fieldBorderCalls: number;
+  readonly clipPasses: number;
+  readonly expectedMethodCalls: number;
+  readonly tokensDrawn: boolean;
+  readonly drawImage: boolean;
+}
+
+export const PREP_MAP_BACKDROP_PROFILE: PrepMapBackdropProfile = Object.freeze({
+  cells: 600,
+  cellsByTerrain: Object.freeze({
+    plain: 440,
+    mountain: 120,
+    wall: 36,
+    gate: 4,
+  }),
+  hexPathCallsPerCell: 11,
+  expectedHexCalls: 6600,
+  fieldFrameCalls: 3,
+  fieldBorderCalls: 6,
+  clipPasses: 1,
+  expectedMethodCalls: 6614,
+  tokensDrawn: false,
+  drawImage: false,
+});
 
 export function computePrepEntryFocusCamera(
   layout: PrepLayout,
@@ -1423,11 +1455,10 @@ export function prepCameraStagePoint(
   };
 }
 
-function drawPrepBattlefield(
+export function drawPrepMapBackdrop(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: PrepLayout,
-  scene: PrepSceneModel,
   cameraInput?: PrepMapCamera | null,
 ): void {
   const field = layout.fieldRect;
@@ -1504,6 +1535,32 @@ function drawPrepBattlefield(
   if (canClip) {
     context.restore();
   }
+}
+
+function drawPrepBattlefieldOverlays(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+  cameraInput?: PrepMapCamera | null,
+): void {
+  const field = layout.fieldRect;
+  const scale = layout.stageScale;
+  const camera = resolvePrepMapCamera(layout, cameraInput);
+  const cameraScale = scale * camera.zoom;
+  const mapViewport: Rect = Object.freeze({
+    x: field.x,
+    y: field.y,
+    width: field.width,
+    height: Math.max(0, field.height - PREP_FARM_ROW_HEIGHT),
+  });
+  const clipContext = context as PlatformCanvas2DContext & {
+    rect?: (x: number, y: number, width: number, height: number) => void;
+    clip?: () => void;
+  };
+  const canClip =
+    typeof clipContext.rect === "function" &&
+    typeof clipContext.clip === "function";
 
   // Wall bands overlay row 0-1 / 28-29 with HP value and ratio.
   drawWallBand(
@@ -1623,6 +1680,17 @@ function drawPrepBattlefield(
     context.restore();
   }
 
+}
+
+function drawPrepBattlefield(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+  cameraInput?: PrepMapCamera | null,
+): void {
+  drawPrepMapBackdrop(context, theme, layout, cameraInput);
+  drawPrepBattlefieldOverlays(context, theme, layout, scene, cameraInput);
 }
 
 function drawWallBand(
@@ -2989,6 +3057,7 @@ function drawWithVerticalOffset(
 export interface PrepRenderOptions {
   readonly suppressLockedCover?: boolean;
   readonly suppressRulesModal?: boolean;
+  readonly handoffFade?: number;
 }
 
 export function drawPrep(
@@ -3007,29 +3076,41 @@ export function drawPrep(
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.height);
   context.restore();
 
-  drawPrepBattlefield(context, theme, layout, scene, mapCamera);
+  drawPrepMapBackdrop(context, theme, layout, mapCamera);
 
-  const offsets = computePrepDrawerOffsets(
-    layout,
-    theme.preferences.reducedMotion ? 1 : drawerProgress,
-  );
-  drawWithVerticalOffset(context, offsets.topOffset, () => {
-    drawTopBar(context, theme, layout, scene);
-  });
-  drawWithVerticalOffset(context, offsets.bottomOffset, () => {
-    drawPrepFarmRow(context, theme, layout, scene);
-    drawOps(context, theme, layout, scene);
-  });
-
-  const lockState = scene.lockState ?? "none";
-  if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
-    drawLockedCover(context, theme, layout);
+  const handoffFade =
+    typeof renderOptions.handoffFade === "number" &&
+    Number.isFinite(renderOptions.handoffFade)
+      ? Math.max(0, Math.min(1, renderOptions.handoffFade))
+      : 1;
+  if (handoffFade > 0) {
+    context.save();
+    if (handoffFade < 1) {
+      context.globalAlpha = context.globalAlpha * handoffFade;
+    }
+    drawPrepBattlefieldOverlays(context, theme, layout, scene, mapCamera);
+    const offsets = computePrepDrawerOffsets(
+      layout,
+      theme.preferences.reducedMotion ? 1 : drawerProgress,
+    );
+    drawWithVerticalOffset(context, offsets.topOffset, () => {
+      drawTopBar(context, theme, layout, scene);
+    });
+    drawWithVerticalOffset(context, offsets.bottomOffset, () => {
+      drawPrepFarmRow(context, theme, layout, scene);
+      drawOps(context, theme, layout, scene);
+    });
+    const lockState = scene.lockState ?? "none";
+    if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
+      drawLockedCover(context, theme, layout);
+    }
+    drawPrepTeamBars(
+      context,
+      theme,
+      teamBars ?? computePrepTeamBarsLayout(theme, layout, scene),
+    );
+    context.restore();
   }
-  drawPrepTeamBars(
-    context,
-    theme,
-    teamBars ?? computePrepTeamBarsLayout(theme, layout, scene),
-  );
 }
 
 export type PrepHitTarget =

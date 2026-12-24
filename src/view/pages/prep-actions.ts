@@ -23,6 +23,7 @@ import { MatchRandomStreams } from "../../core/rng/index.ts";
 import type { Xorshift32Stream } from "../../core/rng/index.ts";
 import type { MatchController, MatchSide } from "../../core/match/index.ts";
 import type { PlatformSystemInfo } from "../../platform/types.ts";
+import { easeOutCubic } from "../../app/motion.ts";
 import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
@@ -32,6 +33,8 @@ import {
   PREP_BARRACKS_PAGE_COUNT,
   PREP_BARRACKS_PAGE_SIZE,
   PREP_DRAWER_MS,
+  PREP_HANDOFF_FADE_MS,
+  PREP_HANDOFF_FADE_REDUCED_MS,
   PREP_FARM_FULL_NOTICE,
   PREP_FARM_ROW_HEIGHT,
   PREP_MAP_ZOOM_MAX,
@@ -1587,11 +1590,11 @@ export function createPrepActionsPage(
   let lastPageSource: string | null = null;
   let suppressNextTap = false;
   let drawerStartedAt: number | null = null;
+  let handoffStartedAt: number | null = null;
   let cameraOverride: PrepMapCamera | null = null;
   let allyTeamCollapsed = false;
   let enemyTeamCollapsed = false;
-  let handoffActive =
-    options.introHandoff === true && !theme.preferences.reducedMotion;
+  let handoffActive = options.introHandoff === true;
   const activePointers = new Map<
     number,
     { readonly x: number; readonly y: number; readonly onMap: boolean }
@@ -2150,6 +2153,7 @@ export function createPrepActionsPage(
     id: PREP_PAGE_ID,
     onEnter() {
       if (drawerStartedAt === null) drawerStartedAt = nowFn();
+      if (handoffStartedAt === null) handoffStartedAt = nowFn();
     },
     render(frame: RenderContext, renderOptions: PrepRenderOptions = {}) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
@@ -2162,6 +2166,15 @@ export function createPrepActionsPage(
       });
       const mapCamera = currentCamera(layout, now);
       const drawerProgress = drawerProgressAt(now);
+      let handoffFade = 1;
+      if (options.introHandoff === true) {
+        if (handoffStartedAt === null) handoffStartedAt = now;
+        const duration = theme.preferences.reducedMotion
+          ? PREP_HANDOFF_FADE_REDUCED_MS
+          : PREP_HANDOFF_FADE_MS;
+        const raw = Math.max(0, (now - handoffStartedAt) / Math.max(1, duration));
+        handoffFade = raw >= 1 ? 1 : easeOutCubic(raw);
+      }
       drawPrep(
         frame.context,
         theme,
@@ -2171,7 +2184,7 @@ export function createPrepActionsPage(
         mapCamera,
         drawerProgress,
         computeTeamBars(scene, layout),
-        renderOptions,
+        { ...renderOptions, handoffFade },
       );
       if (rulesOpen && renderOptions.suppressRulesModal !== true) {
         const model = ensureRulesModel();

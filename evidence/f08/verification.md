@@ -150,3 +150,44 @@
 | `node ./scripts/render-f08-evidence.mjs` | 0 | `F-08 evidence: 15/15 checks passed` |
 
 未验证：真机上的交叉淡入流畅度/帧率（交叉淡入期间同帧渲染旧页+新页）、匹配页内 260ms 交叉淡入观感、战斗开场亮度遮罩与页面淡入叠加后的实际亮度曲线、420ms 抽屉与淡入叠加手感；需抖音开发者工具/真机确认。
+
+## 七、对局开始纸墨「对阵牌」入场重设计（设计 `match-intro-design-v1.2.md`，JYKJ-98 触发评论 `01a2a723-9e0c-7b1c-8cf5-1b8708262845`）
+
+> 范围：用「匹配成功 → 对阵牌 → 同一底图首轮备战」替换旧 1900ms 深色入场 + 普通 fade 交接；单机 AI 本地对局、抖音小游戏，不改玩法数值/配置/存档/随机与回放；不新增弹层提示、第三方动画库、音频或美术资产。
+
+### A. 实现变更
+
+- `src/view/pages/match-intro.ts`（重写）：2000ms（正常）/600ms（`reduced_effects`），三拍「落纸（0–200）→ 推移对聚（200–1760，含 420 题字落印）→ 让位（1500–1760）」+ 逐字墨晕（`fillRect` 无 clip）；新增 `computeMatchIntroLayout / computeMatchIntroCamera / resolveMatchIntroTimeline / drawMatchIntro`；对阵牌标签 `对手`/`我方`/`对局开始`/`点击跳过`；牌面与印章用低层 `fillRect/strokeRect/arc/fillText`，按预算压至 ≤180 新元素绘制/≤220 属性写入。
+- `src/view/pages/match.ts`：成功阶段按 `introElapsedMs` 驱动对阵牌；`introRevealProgress`（200/120ms）下先绘匹配中底图再绘纸墨入场；新增 `onIntroSeal`（正常 t=420 / reduced t=160）、`onPause/onResume` 后台恢复阈值（正常 ≥1500ms、reduced ≥300ms 直接快进交接不重播；低于阈值重置入场）；匹配中跨后台到成功同样套用；自动进入对局 `MATCH_AUTO_ENTER_MS=1760`。
+- `src/view/pages/match-intro.ts` 纸墨预算：正常帧峰值实测 6,718 调用 / 709 属性 / 1 clip / 0 drawImage；非地图新增约 104 调用，均在门限内；`reduced_effects` 无 translate/scale。
+- 首轮备战同底衔接：`src/view/pages/prep.ts` 拆出 `drawPrepMapBackdrop`（纯地图背景；`PREP_MAP_BACKDROP_PROFILE`：600 格、地形 plain 440/mountain 120/wall 36/gate 4、hex 11 调用/格、预计 6,614 调用、1 clip、0 drawImage）；`drawPrepBattlefield` 保持原完整战场。`drawPrep` 新增 `handoffFade`：0 时仅纸张+地图，>0 时 HUD/棋子/城防带/抽屉/锁定遮罩/队伍栏按 `handoffFade` 淡入；`PREP_HANDOFF_FADE_MS=240`（reduced 60ms）。
+- `src/view/pages/prep-actions.ts`：`introHandoff` 时首帧起相机保持 `computePrepEntryFocusCamera`（reduced 也保持静态终帧相机），抽屉与门控逻辑照常从首帧启动；玩家操作相机后释放保持。`src/view/pages/index.ts` 导出新 API/常量；`src/game/runtime.ts` 首轮入场改用 `replacePage(prepPage, "none")`，launchMatch 预加载并在成功阶段补加载 `battle_start`，取消/失败/返回主界面/清场/隐藏/关闭音效/降级/销毁均释放。
+- `src/assets/audio.ts`：新增 `preloadSfx/releaseSfx` 单实例缓存（按事件名缓存经 `platform.audio.createAudio` 创建的句柄，`playSfx` 消费缓存句柄后转入 active 列表；所有退出路径清理）。`src/core/matchmaking/index.ts`：`MATCH_AUTO_ENTER_MS` 1760。
+
+### B. 测试与证据
+
+- `tests/match-intro.test.mjs`（6）：布局/安全区（含胶囊）/大牌/高屏/reduced；三拍时间线/镜头；渲染文本/纸面/墨晕无 clip/预算/非地图预算/地图 profile；两层揭示/reduced 无 transform；静态边界守护。
+- `tests/matchmaking.test.mjs`（13）：成功帧由匹配中 → 纸墨入场；印章音效 420/160ms 单次触发与提前跳过抑制；后台恢复长/短/去重；匹配中跨后台到成功套用阈值；reduced 阈值。
+- `tests/prep-actions.test.mjs`（23）：新增 introHandoff 首帧仅纸张+地图（0 文本、地图预算内、clip=1）、240ms 非地图淡入、抽屉同起、reduced 60ms 无 translate/scale、玩家操作相机释放保持。
+- `tests/motion.test.mjs` / `tests/resources.test.mjs`：更新 1760 自动进入与纸墨揭示断言；新增 sfx 预加载复用/释放/隐藏/关闭音效/降级清理测试。
+- `scripts/render-match-intro-evidence.mjs` → `evidence/f08/intro/render-summary.json` 与 `frame-0640.svg`/`frame-1200.svg`/`frame-1760.svg`/`frame-reduced-160.svg`/`frame-reduced-540.svg`：15 帧逐帧预算/文本/相机采样 + 同底首帧对照，6/6 检查、15/15 帧在预算内。
+- `scripts/render-f08-evidence.mjs` 同步 `MATCH_AUTO_ENTER_MS=1760`，重新生成 `evidence/f08/render-summary.json`（15/15）。
+
+### C. 本轮验证命令与实际结果（2026-12-24，本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 556 / pass 556 / fail 0 |
+| `node --test tests/match-intro.test.mjs tests/matchmaking.test.mjs tests/motion.test.mjs tests/prep-actions.test.mjs tests/resources.test.mjs` | 0 | 通过（含上列新增用例） |
+| `node ./scripts/render-match-intro-evidence.mjs` | 0 | 6/6 检查、15/15 帧预算通过 |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | 15/15 通过 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,670,644 bytes, package sha256 `92852e609c37019e0062c56949b760f48759ecbfe3038f79af6eb95dbd510744`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+### D. 偏差、未验证项与剩余风险
+
+- **实现偏差**：对阵牌面板/印章按 v1.2 §7.1 低层 `fillRect/strokeRect/fillText` 预算实现为直角，不使用圆角 4 路径；`PREP_MAP_BACKDROP_PROFILE` 实测 6,614 调用（比 v1.2 初稿多 6 次边框路径），v1.2 §7.1 已同步为 6,614。
+- **未验证（真机/开发者工具）**：抖音开发者工具与真机上的视觉观感、2000ms 三拍节奏、420ms 落印同步、240ms 非地图淡入与抽屉叠加、reduced 600ms、后台恢复阈值手感；Android 中端机 Profiles/FPS/卡顿帧/纯地图帧 >8ms 门限、包体字节、iOS 走查、`high-performance`/`high-performance+` 范围外确认；需按 v1.2 §9.2 在真机执行并回填 `evidence/f08/intro/device-profile.json`。
+- **剩余风险**：纯 stub Canvas + 注入时钟验证，不代表真机 GPU/Canvas bridge 性能；真机如果纯地图帧 >8ms 需按设计停止并上报，不能宣称双端通过或发布就绪。
+- 工作区中存在其他任务的未提交改动（`src/game/runtime.ts`、`src/view/pages/prep.ts`、`tests/flow-e2e.test.mjs` 等与本次改动混合的部分），提交时需隔离，不混入本单交付。

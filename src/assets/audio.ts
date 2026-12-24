@@ -55,6 +55,7 @@ export interface AudioServiceState {
   readonly settings: AudioSettings;
   readonly desiredBgm: string | null;
   readonly activeSfx: readonly string[];
+  readonly preloadedSfx: readonly string[];
   readonly noticeCount: number;
   readonly lastNotice: AudioNotice | null;
 }
@@ -71,6 +72,8 @@ export interface AudioService {
   unlock(): void;
   playMusic(eventName: string): AudioPlayResult;
   stopMusic(): void;
+  preloadSfx(eventName: string): void;
+  releaseSfx(eventName: string): void;
   playSfx(eventName: string): AudioPlayResult;
   stopAllSfx(): void;
   setSettings(patch: Partial<AudioSettings>): void;
@@ -107,6 +110,12 @@ interface ActiveSfx {
   readonly errorSubscription: PlatformSubscription | null;
 }
 
+interface PreloadedSfx {
+  readonly event: AudioEventMeta;
+  readonly handle: PlatformAudioHandle;
+  readonly errorSubscription: PlatformSubscription | null;
+}
+
 export function createAudioService(options: AudioServiceOptions): AudioService {
   const { platform } = options;
   const catalog = options.catalog ?? createResourceCatalog();
@@ -134,6 +143,7 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
   let bgmErrorSubscription: PlatformSubscription | null = null;
   let nextInstanceId = 1;
   let activeSfx: ActiveSfx[] = [];
+  const preloadedSfx = new Map<string, PreloadedSfx>();
   const lastPlayedAt = new Map<string, number>();
   let disposed = false;
   let lifecycleSubscription: PlatformSubscription | null = null;
@@ -179,10 +189,28 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
     activeSfx = [];
   };
 
+  const destroyPreloaded = (entry: PreloadedSfx): void => {
+    entry.errorSubscription?.dispose();
+    try {
+      entry.handle.stop();
+    } catch {
+      // Best-effort cleanup; preloaded handles are never audible until play().
+    }
+    entry.handle.destroy();
+  };
+
+  const clearPreloadedSfx = (): void => {
+    for (const entry of preloadedSfx.values()) {
+      destroyPreloaded(entry);
+    }
+    preloadedSfx.clear();
+  };
+
   const degrade = (): void => {
     const wasMuted = muted;
     muted = true;
     destroyBgm();
+    clearPreloadedSfx();
     clearActiveSfx();
     if (!wasMuted) {
       notifyMutedOnce();
@@ -279,6 +307,23 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
     activeSfx = remaining;
   };
 
+  const releaseSfxEntries = (eventName: string): void => {
+    const cached = preloadedSfx.get(eventName);
+    if (cached) {
+      preloadedSfx.delete(eventName);
+      destroyPreloaded(cached);
+    }
+    const remaining: ActiveSfx[] = [];
+    for (const instance of activeSfx) {
+      if (instance.event.event === eventName) {
+        destroySfx(instance);
+      } else {
+        remaining.push(instance);
+      }
+    }
+    activeSfx = remaining;
+  };
+
   const service: AudioService = {
     unlock() {
       if (disposed || unlocked) {
@@ -323,6 +368,49 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
     stopMusic() {
       desiredBgm = null;
       destroyBgm();
+    },
+
+    preloadSfx(eventName) {
+      if (disposed) {
+        return;
+      }
+      const event = catalog.getAudioEvent(eventName);
+      if (!event || event.bus !== "sfx") {
+        return;
+      }
+      if (!settings.sfx || muted || hidden) {
+        return;
+      }
+      if (preloadedSfx.has(eventName)) {
+        return;
+      }
+      const created = platform.audio.createAudio({
+        src: event.path,
+        loop: false,
+        autoplay: false,
+        volume: settings.sfxVolume / 100,
+      });
+      if (!created.ok) {
+        degrade();
+        return;
+      }
+      const handle = created.value;
+      const errorSubscription = handle.onError(() => {
+        preloadedSfx.delete(eventName);
+        degrade();
+      });
+      preloadedSfx.set(eventName, {
+        event,
+        handle,
+        errorSubscription: errorSubscription.ok ? errorSubscription.value : null,
+      });
+    },
+
+    releaseSfx(eventName) {
+      if (disposed) {
+        return;
+      }
+      releaseSfxEntries(eventName);
     },
 
     playSfx(eventName) {
@@ -411,6 +499,32 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
         destroySfx(victim);
       }
 
+      const preloaded = preloadedSfx.get(eventName);
+      if (preloaded) {
+        preloadedSfx.delete(eventName);
+        const played = preloaded.handle.play();
+        if (!played.ok) {
+          destroyPreloaded(preloaded);
+          degrade();
+          return {
+            ok: false,
+            code: "platform_failure",
+            event: eventName,
+            message: played.message,
+          };
+        }
+        activeSfx.push({
+          instanceId: nextInstanceId,
+          event: preloaded.event,
+          startedAt: at,
+          handle: preloaded.handle,
+          errorSubscription: preloaded.errorSubscription,
+        });
+        nextInstanceId += 1;
+        lastPlayedAt.set(eventName, at);
+        return { ok: true, played: true, event: eventName, bus: "sfx" };
+      }
+
       const created = platform.audio.createAudio({
         src: event.path,
         loop: false,
@@ -476,6 +590,7 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
         }
       }
       if (!settings.sfx) {
+        clearPreloadedSfx();
         clearActiveSfx();
       }
     },
@@ -492,6 +607,7 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
         settings,
         desiredBgm,
         activeSfx: Object.freeze(activeSfx.map((instance) => instance.event.event)),
+        preloadedSfx: Object.freeze([...preloadedSfx.keys()]),
         noticeCount,
         lastNotice,
       });
@@ -505,6 +621,7 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
       lifecycleSubscription?.dispose();
       lifecycleSubscription = null;
       destroyBgm();
+      clearPreloadedSfx();
       clearActiveSfx();
     },
   };
@@ -517,6 +634,7 @@ export function createAudioService(options: AudioServiceOptions): AudioService {
     if (bgmHandle) {
       bgmHandle.pause();
     }
+    clearPreloadedSfx();
     clearActiveSfx();
   });
   const showResult = platform.lifecycle.onShow(() => {

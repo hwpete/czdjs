@@ -334,7 +334,7 @@ async function evidencePageTransitions() {
   );
   check(
     "match intro and prep drawer durations extended",
-    MATCH_AUTO_ENTER_MS === 1900 && PREP_DRAWER_MS === 420,
+    MATCH_AUTO_ENTER_MS === 1760 && PREP_DRAWER_MS === 420,
     { matchAutoEnterMs: MATCH_AUTO_ENTER_MS, prepDrawerMs: PREP_DRAWER_MS },
   );
   return { pushFrames, popMarkers, fadeFrames };
