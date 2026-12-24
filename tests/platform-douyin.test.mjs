@@ -457,3 +457,46 @@ test("Douyin keyboard adapter maps showKeyboard, hideKeyboard and keyboard event
   assert.equal(missing.keyboard.hide().code, "unavailable");
   assert.equal(missing.keyboard.onInput(() => {}).code, "unavailable");
 });
+
+test("Douyin clipboard adapter wraps tt.setClipboardData and degrades error codes to failure", async () => {
+  const payloads = [];
+  const host = {
+    setClipboardData(options) {
+      payloads.push(options.data);
+      options.success?.({ errMsg: "setClipboardData:ok" });
+    },
+  };
+  const platform = createDouyinPlatform(host);
+  const done = await platform.clipboard.setText("local_clipboard_id");
+  assert.equal(done.ok, true);
+  assert.deepEqual(payloads, ["local_clipboard_id"]);
+
+  for (const code of [21000, 20000, 20001]) {
+    const mapped = await createDouyinPlatform({
+      setClipboardData(options) {
+        options.fail?.({ errCode: code, errMsg: `setClipboardData:fail ${code}` });
+      },
+    }).clipboard.setText("x");
+    assert.equal(mapped.ok, false);
+    assert.equal(mapped.code, "failed");
+  }
+  for (const code of [104179, 104180, 104190, 104194]) {
+    const mapped = await createDouyinPlatform({
+      setClipboardData(options) {
+        options.fail?.({ errCode: code, errMsg: `setClipboardData:fail ${code}` });
+      },
+    }).clipboard.setText("x");
+    assert.equal(mapped.ok, false);
+    assert.equal(mapped.code, "no_permission");
+  }
+  const missing = await createDouyinPlatform({}).clipboard.setText("x");
+  assert.equal(missing.ok, false);
+  assert.equal(missing.code, "unavailable");
+  const thrown = await createDouyinPlatform({
+    setClipboardData() {
+      throw new Error("host boom");
+    },
+  }).clipboard.setText("x");
+  assert.equal(thrown.ok, false);
+  assert.equal(thrown.code, "failed");
+});

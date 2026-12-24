@@ -86,6 +86,9 @@ import type {
   TechReadonlyPage,
 } from "../view/pages/index.ts";
 import { createPlatformTextInput } from "../platform/keyboard.ts";
+import { createPlatformClipboard } from "../platform/clipboard.ts";
+import { createPlatformCapabilities } from "../core/platform-capabilities.ts";
+import type { ProfileIdentityInput } from "../core/profile/index.ts";
 import { createMatchTechSession } from "./adapters.ts";
 
 export type GameTableRows = Readonly<
@@ -112,6 +115,7 @@ export interface GameRuntimeOptions {
   readonly now?: () => number;
   readonly scheduler?: FrameScheduler;
   readonly matchSeed?: number;
+  readonly sensitiveWords?: readonly string[];
   readonly onLog?: (message: string) => void;
   readonly onError?: (message: string) => void;
 }
@@ -208,6 +212,77 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   const dialogTheme = createTheme({});
   const tables = options.tables;
   const requestTextInput = createPlatformTextInput(platform);
+  const clipboard = createPlatformClipboard(platform);
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      const result = await clipboard.setText(text);
+      return result.ok;
+    } catch {
+      return false;
+    }
+  };
+  let resolvedProfileIdentity: ProfileIdentityInput | null = null;
+  let profileIdentityPromise: Promise<ProfileIdentityInput> | null = null;
+  const resolveProfileIdentity = (): Promise<ProfileIdentityInput> => {
+    if (resolvedProfileIdentity) {
+      return Promise.resolve(resolvedProfileIdentity);
+    }
+    if (profileIdentityPromise) return profileIdentityPromise;
+    const nickname =
+      saveStore.getState()?.save?.player_profile?.nickname ?? "";
+    let capability;
+    try {
+      capability = createPlatformCapabilities(platform, { now });
+    } catch {
+      resolvedProfileIdentity = Object.freeze({
+        source: "local_default",
+        nickname,
+        avatarUrl: null,
+        failure: Object.freeze({
+          code: "failed",
+          message: "platform capabilities unavailable",
+        }),
+      });
+      return Promise.resolve(resolvedProfileIdentity);
+    }
+    profileIdentityPromise = capability
+      .resolvePlayerIdentity({ nickname })
+      .catch(() =>
+        Object.freeze({
+          source: "local_default" as const,
+          nickname,
+          avatarUrl: null,
+          failure: Object.freeze({
+            code: "failed",
+            message: "resolvePlayerIdentity failed",
+          }),
+        }),
+      )
+      .then((result) => {
+        resolvedProfileIdentity = Object.freeze({
+          source: result.source,
+          nickname: result.nickname,
+          avatarUrl: result.avatarUrl,
+          failure: result.failure,
+        });
+        return resolvedProfileIdentity;
+      });
+    return profileIdentityPromise;
+  };
+  const requestProfileIdentity = (
+    onResolved: (identity: ProfileIdentityInput) => void,
+  ): void => {
+    if (resolvedProfileIdentity) {
+      onResolved(resolvedProfileIdentity);
+      return;
+    }
+    resolveProfileIdentity().then(
+      (identity) => onResolved(identity),
+      () => {
+        // Resolution failures are cached as local-default identity above.
+      },
+    );
+  };
 
   const saveStore =
     options.saveStore ??
@@ -429,6 +504,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       systemInfo,
       now,
       onRequestTextInput: requestTextInput,
+      onCopyText: copyText,
+      resolveProfileIdentity: requestProfileIdentity,
+      sensitiveWords: options.sensitiveWords,
       onStartMatch(event) {
         openMatchFromHome(event);
       },
@@ -677,11 +755,16 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         vibrationService.setEnabled(nextPreferences.vibration);
       },
       onOpenProfile() {
-        openProfilePage(app, {
+        const page = openProfilePage(app, {
           saveStore,
           tables,
           systemInfo,
+          sensitiveWords: options.sensitiveWords,
           onRequestTextInput: requestTextInput,
+          onCopyText: copyText,
+        });
+        requestProfileIdentity((identity) => {
+          page.applyPlatformIdentity(identity);
         });
       },
       onBack() {

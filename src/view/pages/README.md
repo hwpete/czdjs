@@ -406,18 +406,18 @@ node scripts/render-b01-evidence.mjs   # 生成 evidence/b01/ui/*.svg、*.json �
 
 状态帧 PNG、验收用例映射与未验证项见 `evidence/b01/verification.md`；抖音真机、平台标准适龄图标与后续路由联调由 C-12/E-09/B-16/B-02 承接。
 
-## B-06 个人信息（OVL-06）
+## B-06 个人信息（OVL-06；UX-05 v0.2 方案 B）
 
-- **文件**：`src/core/profile/index.ts`（只读资料视图、昵称校验与本地改名提交）、`src/view/pages/profile.ts`（OVL-06 个人信息浮层与改名弹窗）、`tests/profile.test.mjs`。
-- **状态**：已授权（平台头像昵称）/ 未授权（本地默认）/ 无存档（默认资料，不阻塞）/ 改名中 / 改名成功 / 改名失败（长度、字符、敏感词、重复、本地保存失败）。
-- **数据来源**：仅读取本地存档 `player_profile` / `meta` / `unlocked` / `save_version`；解锁进度总数来自冻结配置 `generals`、`equipment`（可注入 `tables`）。不新增统计真值，不采集手机号/真实姓名/位置/通讯录等额外隐私。
-- **昵称规则**：`2–12` 字符（中文/字母/数字），敏感词过滤，重复校验；只写本地 `player_profile.nickname`，失败保留原名、提示原因、不扣资源。
-- **敏感词数据源**：`DEFAULT_PROFILE_SENSITIVE_WORDS` 为本地内置最小词表（占位）；U21/D-04 未指定正式词源，待产品/合规确认后通过 `options.sensitiveWords` 注入替换。
-- **待确认项**：`等级` 字段本地存档与设计均未定义具体数值，当前显示占位 `—`（不摆假数值）；平台头像图未拉取，头像以昵称首字占位展示。
-- **入口**：`openProfilePage(app, options)` 供 B-02 主界面头像/设置页入口调用；点击「改名」打开输入弹窗，草稿可通过 `page.setRenameDraft()`、平台输入法回调 `options.onRequestTextInput` 或测试驱动编辑（统一 Platform 接口当前无文本输入 API，尚未接入抖音输入法）。
-- **协议与隐私**：底部「协议与隐私：用户协议 · 隐私政策 ›」为占位入口，默认提示正文由法务/发行提供，支持 `onOpenAgreement` 回调。
-- **验证**：`npm.cmd run typecheck`、`node --test tests/profile.test.mjs`、`npm.cmd test`、`npm.cmd run test:map`、`npm.cmd run config:check`、`npm.cmd run assets:check`、`npm.cmd run build:douyin`、`npm.cmd run package:check`；本地状态帧：`node scripts/render-b06-evidence.mjs`（生成 `evidence/b06/ui/*.svg`、`*.json`、`render-summary.json`，PNG 由 Edge 无头渲染）。
-- **证据与未验证项**：`evidence/b06/verification.md`。
+- **文件**：`src/core/profile/index.ts`（只读资料视图、状态行/来源小字派生、昵称校验与本地改名提交）、`src/view/pages/profile.ts`（OVL-06 方案 B 浮层卡、顶部锚定改名面板、卡内滚动与命中）、`src/platform/types.ts` / `src/platform/clipboard.ts` / `src/platform/douyin/index.ts` / `src/platform/local/fake.ts`（平台剪贴板能力）、`src/game/runtime.ts` + `src/view/pages/home.ts`（首次打开解析身份并会话缓存、`onCopyText` 接线）、`tests/profile.test.mjs`。
+- **布局**：保留居中浮层卡（x=45/w=660，右上 × 88×88、底部关闭 88）；卡内固定状态行 → 身份行（首字头像/昵称/来源小字/改名 100×88）→ 玩家 ID 完整 + 复制 100×88 → 三指标战绩条（场次/胜场/胜率 + 右上「段位 · 天梯未开放」仅一次）→ 收集进度 3 行真实比例 → 协议占位行（「用户协议 / 隐私政策」+ 右「待接入」，无 `›`）→ 脚注「卸载或清除应用数据后进度不可恢复。」。默认 750×1334（safeTop=174/safeBottom=32）卡 45,178,660×1075、`maxScroll=0`；大字 1.25×+高对比卡高 1120、状态行 59、内部滚动 `maxScroll=195`（固定头/状态/关闭不动）。
+- **状态行**：默认「仅本地展示，不采集额外隐私」；无存档「无本地存档，使用默认资料」/ 身份拒绝失败 `view.identityNotice` / 协议占位「协议正文待接入，当前为占位」warning；复制成功「玩家 ID 已复制」success；复制失败「复制失败，请稍后重试」/ 改名校验或写档失败 / 键盘不可用 failure；均无自动消失计时、无位移、无弹窗/toast。
+- **改名**：顶部锚定面板（x=45, y=186, w=660，按钮 y=526–614，位于估算键盘区上方）；打开即调 `onRequestTextInput`（平台键盘），草稿与 `n/12` 实时；相同昵称改为内联提示并停留「新昵称不能与当前昵称相同」（不再静默关闭）；长度/字符/敏感词/写档失败内联 + 状态行 failure；成功关闭并更新昵称/首字头像/状态行 success；取消/遮罩/系统返回不改名并作废旧输入 token；规则保持 2–12 字符、中文/字母/数字、敏感词过滤、只写本地、不扣资源。
+- **复制玩家 ID**：`onCopyText(text)` 页面选项回调（页面不导入/直调 `tt.*`）；复制完整 `player_id`（含 `local_` 前缀）；无回调/返回 false/抛错/拒绝一律按失败；平台层 `PlatformClipboardApi.setText` 包装 `tt.setClipboardData`，错误码 21000/20000/20001 → failed、104179/104180/104190/104194 → no_permission；不读取剪贴板。
+- **协议占位**：整行可点；传 `onOpenAgreement` 时交由调用方，未传时仅固定状态行显示「协议正文待接入，当前为占位」；无跳转/弹窗/位移。
+- **身份接线（Q7）**：不启动/首屏主动授权；首次打开 OVL-06 时由 runtime 调用既有 `createPlatformCapabilities(...).resolvePlayerIdentity({ nickname })`，会话内缓存结果（含失败/拒绝，后续打开不再调起）；`home` 与局内入口复用同一结果并 `applyPlatformIdentity`；成功显示平台昵称与「等级 — · 平台昵称已授权」（头像仍首字占位），拒绝/失败显示本地资料与状态行 warning，仍可正常游戏/改名/复制。
+- **明确不做**：不改存档 schema/统计口径/解锁数据/昵称规则/敏感词默认数据源；不重加「存档版本」；不加载平台头像图片、不做头像更换/称号/排行/清档/账号；不接真实协议正文/客服/分享/云存档；不新增弹窗/toast/自绘键盘。
+- **验证**：`npm.cmd run typecheck`、`node --test tests/profile.test.mjs`、`npm.cmd test`、`npm.cmd run build:douyin`、`npm.cmd run package:check`；本地实现渲染：`node scripts/render-ux05-impl.mjs` 生成 `evidence/ux05/impl-*.svg/.png/.state.json` 与 `ux05-impl-render-summary.json`（Edge 无头 PNG）；旧 `evidence/b06/ui/*` 为历史过期证据。
+- **未验证项**：真机/抖音开发者工具、胶囊与圆角、原生键盘实际高度/遮挡、平台剪贴板权限/宿主自动 toast、`tt.getUserInfo` 授权弹窗/拒绝回调、平台头像加载、60fps 均为**未验证**。
 
 ---
 

@@ -10,6 +10,7 @@ import type {
   PlatformCanvas,
   PlatformCanvas2DContext,
   PlatformCapsuleRect,
+  PlatformClipboardApi,
   PlatformComplianceApi,
   PlatformFailure,
   PlatformKeyboardApi,
@@ -299,6 +300,22 @@ function classifyRealNameAuthError(error: unknown): PlatformResult<void> {
   }
   if (code === 21000) {
     return fail("unavailable", message);
+  }
+  return classifyDouyinError(error);
+}
+
+function classifyClipboardError(error: unknown): PlatformFailure {
+  const code = rawHostErrorCode(error);
+  if (code === 21000 || code === 20000 || code === 20001) {
+    return fail("failed", errorMessage(error));
+  }
+  if (
+    code === 104179 ||
+    code === 104180 ||
+    code === 104190 ||
+    code === 104194
+  ) {
+    return fail("no_permission", errorMessage(error));
   }
   return classifyDouyinError(error);
 }
@@ -765,6 +782,39 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
     },
   };
 
+  const clipboard: PlatformClipboardApi = {
+    setText(text: string): Promise<PlatformResult<void>> {
+      const record = resolveRecord();
+      const fn = hostFunction(record, "setClipboardData");
+      if (!fn) {
+        return Promise.resolve(
+          fail("unavailable", "tt.setClipboardData unavailable"),
+        );
+      }
+      return new Promise<PlatformResult<void>>((resolve) => {
+        let settled = false;
+        const finish = (value: PlatformResult<void>): void => {
+          if (settled) return;
+          settled = true;
+          resolve(value);
+        };
+        try {
+          fn.call(record, {
+            data: text,
+            success() {
+              finish(ok(undefined));
+            },
+            fail(error?: unknown) {
+              finish(classifyClipboardError(error));
+            },
+          });
+        } catch (error) {
+          finish(classifyClipboardError(error));
+        }
+      });
+    },
+  };
+
   return {
     canvas,
     input,
@@ -775,6 +825,7 @@ export function createDouyinPlatform(runtime?: DouyinRuntime): Platform {
     profile,
     compliance,
     keyboard,
+    clipboard,
   };
 }
 

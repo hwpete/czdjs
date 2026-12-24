@@ -14,12 +14,36 @@ export const PROFILE_PLATFORM_AUTHORIZED_LABEL = "已授权平台头像昵称";
 export const PROFILE_MISSING_SAVE_NOTICE = "无本地存档，已使用默认资料";
 export const PROFILE_PRIVACY_FOOTNOTE =
   "仅本地展示，不采集额外隐私；卸载或清除应用数据后进度不可恢复。";
-export const PROFILE_AGREEMENT_TEXT = "协议与隐私：用户协议 · 隐私政策 ›";
+export const PROFILE_FOOTNOTE = "卸载或清除应用数据后进度不可恢复。";
+export const PROFILE_AGREEMENT_TEXT = "用户协议 / 隐私政策";
+export const PROFILE_AGREEMENT_TRAILING = "待接入";
 export const PROFILE_AGREEMENT_PENDING_NOTICE =
-  "协议正文由法务/发行提供，当前为占位入口";
+  "协议正文待接入，当前为占位";
 export const PROFILE_RANK_CLOSED_TEXT = "天梯未开放";
+export const PROFILE_RANK_FULL_TEXT = "段位 · 天梯未开放";
 export const PROFILE_LEVEL_PLACEHOLDER = "—";
 export const PROFILE_SAVE_VERSION_PREFIX = "v";
+
+export const PROFILE_STATUS_DEFAULT_TEXT = "仅本地展示，不采集额外隐私";
+export const PROFILE_STATUS_NO_SAVE_TEXT = "无本地存档，使用默认资料";
+export const PROFILE_COPY_SUCCESS_TEXT = "玩家 ID 已复制";
+export const PROFILE_COPY_FAILURE_TEXT = "复制失败，请稍后重试";
+export const PROFILE_PLAYER_ID_LABEL = "玩家 ID";
+export const PROFILE_COPY_LABEL = "复制";
+export const PROFILE_STATS_HELPER = "首版仅支持 AI 本地对局";
+export const PROFILE_STATS_EMPTY_HELPER =
+  "暂无对局记录 · 完成首局 AI 对战后显示战绩";
+export const PROFILE_COLLECTION_TITLE = "收集进度";
+export const PROFILE_SOURCE_LOCAL = "本地资料";
+export const PROFILE_SOURCE_AUTHORIZED = "平台昵称已授权";
+export const PROFILE_SOURCE_NO_SAVE = "无本地存档";
+
+export type ProfileStatusTone = "default" | "warning" | "success" | "failure";
+
+export interface ProfileStatusLine {
+  readonly tone: ProfileStatusTone;
+  readonly text: string;
+}
 
 export const PROFILE_UNLOCK_GROUPS = Object.freeze([
   Object.freeze({ id: "general" as const, label: "武将" }),
@@ -144,15 +168,26 @@ export interface ProfileView {
   readonly avatarGlyph: string;
   readonly nickname: string;
   readonly levelText: string;
+  readonly levelCaption: string;
   readonly playerId: string;
   readonly matchesPlayed: number;
   readonly wins: number;
   readonly winRateText: string;
+  readonly hasPlayed: boolean;
   readonly rankText: string;
+  readonly rankFullText: string;
+  readonly statsHelper: string;
+  readonly collectionTitle: string;
   readonly unlockProgress: readonly ProfileUnlockProgressItem[];
   readonly saveVersionText: string;
   readonly agreementText: string;
+  readonly agreementLabel: string;
+  readonly agreementTrailing: string;
   readonly privacyFootnote: string;
+  readonly footnote: string;
+  readonly playerIdLabel: string;
+  readonly copyLabel: string;
+  readonly baseStatus: ProfileStatusLine;
 }
 
 export interface BuildProfileViewOptions {
@@ -324,6 +359,22 @@ export function buildProfileView(
   const saveState = options.saveState ?? "ready";
   const matchesPlayed = save.meta.matches_played;
   const wins = save.meta.wins;
+  const hasPlayed = matchesPlayed > 0;
+  const levelText = PROFILE_LEVEL_PLACEHOLDER;
+  const levelCaption = authorized
+    ? `等级 ${levelText} · ${PROFILE_SOURCE_AUTHORIZED}`
+    : saveState === "missing"
+      ? `等级 ${levelText} · ${PROFILE_SOURCE_NO_SAVE}`
+      : `等级 ${levelText} · ${PROFILE_SOURCE_LOCAL}`;
+  const baseStatus: ProfileStatusLine =
+    saveState === "missing"
+      ? Object.freeze({ tone: "warning", text: PROFILE_STATUS_NO_SAVE_TEXT })
+      : identity && !authorized
+        ? Object.freeze({
+            tone: "warning",
+            text: identityNotice ?? PROFILE_STATUS_DEFAULT_TEXT,
+          })
+        : Object.freeze({ tone: "default", text: PROFILE_STATUS_DEFAULT_TEXT });
   return Object.freeze({
     saveState,
     saveNotice:
@@ -337,16 +388,27 @@ export function buildProfileView(
     avatarUrl,
     avatarGlyph: firstGlyph(nickname),
     nickname,
-    levelText: PROFILE_LEVEL_PLACEHOLDER,
+    levelText,
+    levelCaption,
     playerId: save.player_profile.player_id,
     matchesPlayed,
     wins,
     winRateText: formatWinRate(wins, matchesPlayed),
+    hasPlayed,
     rankText: PROFILE_RANK_CLOSED_TEXT,
+    rankFullText: PROFILE_RANK_FULL_TEXT,
+    statsHelper: hasPlayed ? PROFILE_STATS_HELPER : PROFILE_STATS_EMPTY_HELPER,
+    collectionTitle: PROFILE_COLLECTION_TITLE,
     unlockProgress: unlockProgress(save, options.catalog),
     saveVersionText: `${PROFILE_SAVE_VERSION_PREFIX}${save.save_version}`,
     agreementText: PROFILE_AGREEMENT_TEXT,
+    agreementLabel: PROFILE_AGREEMENT_TEXT,
+    agreementTrailing: PROFILE_AGREEMENT_TRAILING,
     privacyFootnote: PROFILE_PRIVACY_FOOTNOTE,
+    footnote: PROFILE_FOOTNOTE,
+    playerIdLabel: PROFILE_PLAYER_ID_LABEL,
+    copyLabel: PROFILE_COPY_LABEL,
+    baseStatus,
   });
 }
 

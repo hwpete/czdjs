@@ -1688,6 +1688,10 @@ export interface HomePageOptions {
     maxLength: number,
     onChange?: (value: string) => void,
   ) => Promise<string | null> | string | null;
+  readonly onCopyText?: (text: string) => Promise<boolean> | boolean;
+  readonly resolveProfileIdentity?: (
+    onResolved: (identity: ProfileIdentityInput) => void,
+  ) => void;
   readonly onPreferencesChange?: (
     preferences: SettingsPreferences,
     theme: UiTheme,
@@ -1879,7 +1883,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
   const openProfile = (): void => {
     if (!app) return;
     openedPages.push("OVL-06");
-    openProfilePage(app, {
+    const page = openProfilePage(app, {
       saveStore: options.saveStore,
       tables: options.tables,
       theme,
@@ -1887,9 +1891,13 @@ export function createHomePage(options: HomePageOptions): HomePage {
       identity: options.identity,
       sensitiveWords: options.sensitiveWords,
       onRequestTextInput: options.onRequestTextInput,
+      onCopyText: options.onCopyText,
       onBack() {
         refreshSave();
       },
+    });
+    options.resolveProfileIdentity?.((resolved) => {
+      page.applyPlatformIdentity(resolved);
     });
   };
 

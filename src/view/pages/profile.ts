@@ -9,9 +9,13 @@ import { createDefaultSave } from "../../core/save/index.ts";
 import {
   PROFILE_AGREEMENT_PENDING_NOTICE,
   PROFILE_AGREEMENT_TEXT,
+  PROFILE_COPY_FAILURE_TEXT,
+  PROFILE_COPY_SUCCESS_TEXT,
   PROFILE_LEVEL_PLACEHOLDER,
   PROFILE_MISSING_SAVE_NOTICE,
   PROFILE_NICKNAME_MAX,
+  PROFILE_STATUS_DEFAULT_TEXT,
+  PROFILE_STATUS_NO_SAVE_TEXT,
   buildProfileView,
   commitNicknameRename,
   createProfileCatalog,
@@ -23,6 +27,8 @@ import type {
   ProfileIdentityInput,
   ProfileRenameReason,
   ProfileSaveLike,
+  ProfileStatusLine,
+  ProfileStatusTone,
   ProfileTableRows,
   ProfileView,
 } from "../../core/profile/index.ts";
@@ -59,6 +65,15 @@ export const PROFILE_KEYBOARD_UNAVAILABLE = "系统键盘不可用，请稍后�
 export const PROFILE_AVATAR_SIZE = 76;
 export const PROFILE_CLOSE_ICON_HIT = 88;
 export const PROFILE_CLOSE_ICON_VISUAL = 48;
+export const PROFILE_SCROLL_DRAG_THRESHOLD = 12;
+export const PROFILE_CARD_MAX_WIDTH = 660;
+export const PROFILE_CARD_PADDING = 20;
+export const PROFILE_CONTENT_GAP = 8;
+export const PROFILE_BLOCK_GAP = 10;
+export const PROFILE_AGREEMENT_HEIGHT = 88;
+export const PROFILE_CLOSE_GAP = 10;
+export const PROFILE_CLOSE_HEIGHT = 88;
+export const PROFILE_PADDING_BOTTOM = 20;
 
 export type ProfileNotice = {
   readonly tone: ToastTone;
@@ -78,21 +93,43 @@ export interface ProfileLayoutOptions {
   readonly safeBottom?: number;
   readonly logicalHeight?: number;
   readonly view: ProfileView;
+  readonly status?: ProfileStatusLine | null;
   readonly notice?: ProfileNotice | null;
+  readonly scrollOffset?: number;
 }
 
-export interface ProfileValueRowLayout {
-  readonly id: string;
+export interface ProfileMetricLayout {
   readonly label: string;
   readonly value: string;
-  readonly lines: readonly string[];
-  readonly fontSize: number;
-  readonly lineHeight: number;
+  readonly centerX: number;
+  readonly valueY: number;
+  readonly labelY: number;
+  readonly valueFontSize: number;
+  readonly labelFontSize: number;
+}
+
+export interface ProfileProgressRowLayout {
+  readonly id: "general" | "weapon" | "armor";
+  readonly label: string;
+  readonly unlocked: number;
+  readonly total: number | null;
+  readonly valueText: string;
   readonly rect: Rect;
   readonly labelX: number;
   readonly labelY: number;
   readonly valueRightX: number;
-  readonly valueTop: number;
+  readonly valueY: number;
+  readonly fontSize: number;
+  readonly barRect: Rect | null;
+  readonly fillRect: Rect | null;
+}
+
+export interface ProfileScrollLayout {
+  readonly trackRect: Rect;
+  readonly thumbRect: Rect;
+  readonly contentHeight: number;
+  readonly viewportHeight: number;
+  readonly maxScroll: number;
 }
 
 export interface ProfileLayout {
@@ -108,6 +145,23 @@ export interface ProfileLayout {
   readonly titleFontSize: number;
   readonly closeIconRect: Rect;
   readonly closeIconHitRect: Rect;
+  readonly statusRect: Rect;
+  readonly statusHeight: number;
+  readonly statusText: string;
+  readonly statusTone: ProfileStatusTone;
+  readonly statusColor: string;
+  readonly statusFontSize: number;
+  readonly statusX: number;
+  readonly statusY: number;
+  readonly statusWeight: "normal" | "bold";
+  readonly viewportTop: number;
+  readonly viewportBottom: number;
+  readonly viewportRect: Rect;
+  readonly contentHeight: number;
+  readonly maxScroll: number;
+  readonly scrollOffset: number;
+  readonly scroll: ProfileScrollLayout | null;
+  readonly heroRect: Rect;
   readonly avatarRect: Rect;
   readonly avatarGlyph: string;
   readonly avatarGlyphY: number;
@@ -115,32 +169,60 @@ export interface ProfileLayout {
   readonly nicknameX: number;
   readonly nicknameY: number;
   readonly nicknameFontSize: number;
-  readonly levelLines: readonly string[];
+  readonly nicknameText: string;
+  readonly levelCaption: string;
   readonly levelX: number;
   readonly levelTop: number;
+  readonly levelFontSize: number;
   readonly levelLineHeight: number;
-  readonly nicknameRowRect: Rect;
-  readonly nicknameLabelX: number;
-  readonly nicknameLabelY: number;
-  readonly nicknameLabelFontSize: number;
-  readonly nicknameValueRightX: number;
-  readonly nicknameValueY: number;
-  readonly nicknameValueFontSize: number;
-  readonly nicknameValueText: string;
   readonly renameButtonRect: Rect;
   readonly renameButtonLabel: string;
-  readonly dividers: readonly Rect[];
-  readonly rows: readonly ProfileValueRowLayout[];
+  readonly idRect: Rect;
+  readonly playerIdLabel: string;
+  readonly playerIdLabelX: number;
+  readonly playerIdLabelY: number;
+  readonly playerIdLabelFontSize: number;
+  readonly idValueLines: readonly string[];
+  readonly idValueX: number;
+  readonly idValueTop: number;
+  readonly idValueFontSize: number;
+  readonly idValueLineHeight: number;
+  readonly copyButtonRect: Rect;
+  readonly copyButtonLabel: string;
+  readonly statsRect: Rect;
+  readonly statsTitle: string;
+  readonly statsTitleX: number;
+  readonly statsTitleY: number;
+  readonly statsTitleFontSize: number;
+  readonly rankText: string;
+  readonly rankX: number;
+  readonly rankY: number;
+  readonly rankFontSize: number;
+  readonly statsPanelRect: Rect;
+  readonly metrics: readonly ProfileMetricLayout[];
+  readonly statsHelperText: string;
+  readonly statsHelperX: number;
+  readonly statsHelperY: number;
+  readonly statsHelperFontSize: number;
+  readonly collectionRect: Rect;
+  readonly collectionTitle: string;
+  readonly collectionTitleX: number;
+  readonly collectionTitleY: number;
+  readonly collectionTitleFontSize: number;
+  readonly progressRows: readonly ProfileProgressRowLayout[];
   readonly agreementRect: Rect;
   readonly agreementLabel: string;
+  readonly agreementLabelX: number;
+  readonly agreementLabelY: number;
+  readonly agreementLabelFontSize: number;
+  readonly agreementTrailing: string;
+  readonly agreementTrailingX: number;
+  readonly agreementTrailingY: number;
+  readonly agreementTrailingFontSize: number;
   readonly footnoteTop: number;
   readonly footnoteLines: readonly string[];
   readonly footnoteFontSize: number;
   readonly footnoteLineHeight: number;
-  readonly noticeLines: readonly string[];
-  readonly noticeTop: number;
-  readonly noticeLineHeight: number;
-  readonly noticeColor: string | null;
   readonly closeButtonRect: Rect;
   readonly closeButtonLabel: string;
 }
@@ -193,27 +275,42 @@ function lineHeightFor(theme: UiTheme, size: number): number {
   return Math.round(size * theme.lineHeight);
 }
 
-function unitLineHeight(theme: UiTheme): number {
-  return Math.max(theme.typography.body * theme.lineHeight, 40);
+function clamp(value: number, min: number, max: number): number {
+  if (max < min) return min;
+  return Math.min(Math.max(value, min), max);
 }
 
-function formatProgressText(view: ProfileView): string {
-  return view.unlockProgress
-    .map((item) =>
-      item.total !== null
-        ? `${item.label} ${Math.min(item.unlocked, item.total)}/${item.total}`
-        : `${item.label} 已解锁 ${item.unlocked}`,
-    )
-    .join(" · ");
+export function profileStatusColor(
+  theme: UiTheme,
+  tone: ProfileStatusTone,
+): string {
+  switch (tone) {
+    case "warning":
+      return token(theme, "sem/warning");
+    case "success":
+      return token(theme, "sem/success");
+    case "failure":
+      return token(theme, "sem/danger");
+    default:
+      return token(theme, "text/secondary");
+  }
 }
 
-function levelLinesFor(view: ProfileView): readonly string[] {
-  const source = view.authorized
-    ? view.authorizedLabel ?? "已授权平台头像昵称"
-    : view.saveState === "missing"
-      ? "无本地存档，使用默认资料"
-      : "本地默认资料";
-  return Object.freeze([`等级 ${view.levelText} · ${source}`]);
+function resolveStatus(
+  view: ProfileView,
+  input: ProfileLayoutOptions,
+): ProfileStatusLine {
+  if (input.status) return input.status;
+  if (input.notice && input.notice.message.length > 0) {
+    const tone: ProfileStatusTone =
+      input.notice.tone === "success"
+        ? "success"
+        : input.notice.tone === "failure"
+          ? "failure"
+          : "default";
+    return Object.freeze({ tone, text: input.notice.message });
+  }
+  return view.baseStatus;
 }
 
 export function computeProfileLayout(
@@ -224,154 +321,71 @@ export function computeProfileLayout(
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
   const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const view = input.view;
-  const width = Math.min(660, LOGICAL_WIDTH - 32);
-  const padding = 20;
+  const width = Math.min(PROFILE_CARD_MAX_WIDTH, LOGICAL_WIDTH - 32);
+  const padding = PROFILE_CARD_PADDING;
   const innerWidth = width - padding * 2;
-  const titleFontSize = theme.typography.h3;
-  const titleLineHeight = lineHeightFor(theme, titleFontSize);
-  const titleRowHeight = Math.max(PROFILE_CLOSE_ICON_HIT, titleLineHeight + 24);
-  const avatarFontSize = Math.round(PROFILE_AVATAR_SIZE * 0.55);
-  const nicknameFontSize = theme.typography.h3;
-  const nicknameLineHeight = lineHeightFor(theme, nicknameFontSize);
-  const levelFontSize = theme.typography.caption;
-  const levelLineHeight = Math.round(levelFontSize * theme.lineHeight);
-  const levelLines = levelLinesFor(view);
-  const avatarRowHeight = Math.max(
-    PROFILE_AVATAR_SIZE,
-    nicknameLineHeight + levelLines.length * levelLineHeight,
-  );
-  const nicknameRowHeight = Math.max(88, unitLineHeight(theme) + 20);
-  const labelFontSize = theme.typography.body;
-  const valueFontSize = theme.typography.body;
-  const valueLineHeight = lineHeightFor(theme, valueFontSize);
-  const microFontSize = theme.typography.micro;
-  const microLineHeight = lineHeightFor(theme, microFontSize);
-  const rowGap = 5;
-  const blockGap = 7;
-  const footnoteFontSize = theme.typography.micro;
-  const footnoteLineHeight = Math.round(footnoteFontSize * theme.lineHeight);
-  const noticeFontSize = theme.typography.caption;
-  const noticeLineHeight = Math.round(noticeFontSize * theme.lineHeight);
+  const innerX = (LOGICAL_WIDTH - width) / 2 + padding;
+  const innerRight = innerX + innerWidth;
+  const innerLeft = innerX;
 
-  const labelSamples = ["昵称", "战绩", "段位", "解锁进度", "玩家 ID"];
-  let labelWidth = 0;
-  for (const sample of labelSamples) {
-    labelWidth = Math.max(
-      labelWidth,
-      estimateTextWidth(sample, labelFontSize),
-    );
-  }
-  labelWidth = Math.ceil(labelWidth) + 24;
-  const valueWidth = Math.max(120, innerWidth - labelWidth);
-  const renameLabelWidth = Math.max(
-    88,
-    estimateTextWidth(PROFILE_RENAME_LABEL, valueFontSize) + 44,
-  );
-  const nicknameValueWidth = Math.max(80, valueWidth - renameLabelWidth - 8);
+  const h3 = theme.typography.h3;
+  const h2 = theme.typography.h2;
+  const body = theme.typography.body;
+  const caption = theme.typography.caption;
+  const micro = theme.typography.micro;
+  const h3LH = lineHeightFor(theme, h3);
+  const h2LH = lineHeightFor(theme, h2);
+  const bodyLH = lineHeightFor(theme, body);
+  const capLH = lineHeightFor(theme, caption);
+  const microLH = lineHeightFor(theme, micro);
+  const large = theme.preferences.largeText;
 
-  const footnoteLines = wrapTextLines(
-    view.privacyFootnote,
-    footnoteFontSize,
-    innerWidth,
-    3,
-  );
-  const noticeLines =
-    input.notice && input.notice.message.length > 0
-      ? wrapTextLines(input.notice.message, noticeFontSize, innerWidth, 2)
-      : [];
-  const noticeColor =
-    input.notice === null || input.notice === undefined
-      ? null
-      : input.notice.tone === "success"
-        ? token(theme, "sem/success")
-        : input.notice.tone === "failure"
-          ? token(theme, "sem/danger")
-          : token(theme, "text/secondary");
+  const headerH = 88;
+  const statusH = Math.max(44, Math.round(caption * theme.lineHeight) + 12);
+  const contentGap = PROFILE_CONTENT_GAP;
+  const blockGap = PROFILE_BLOCK_GAP;
+  const agreementH = PROFILE_AGREEMENT_HEIGHT;
+  const closeGap = PROFILE_CLOSE_GAP;
+  const closeH = PROFILE_CLOSE_HEIGHT;
+  const paddingBottom = PROFILE_PADDING_BOTTOM;
 
-  const statRows: Array<{
-    id: string;
-    label: string;
-    value: string;
-    fontSize: number;
-    lineHeight: number;
-    maxLines: number;
-  }> = [
-    {
-      id: "stats",
-      label: "战绩",
-      value: `${view.matchesPlayed} 局 / ${view.wins} 胜 / 胜率 ${view.winRateText}`,
-      fontSize: valueFontSize,
-      lineHeight: valueLineHeight,
-      maxLines: 2,
-    },
-    {
-      id: "rank",
-      label: "段位",
-      value: view.rankText,
-      fontSize: valueFontSize,
-      lineHeight: valueLineHeight,
-      maxLines: 1,
-    },
-    {
-      id: "progress",
-      label: "解锁进度",
-      value: formatProgressText(view),
-      fontSize: valueFontSize,
-      lineHeight: valueValueLineHeightFallback(theme),
-      maxLines: 2,
-    },
-    {
-      id: "player-id",
-      label: "玩家 ID",
-      value: view.playerId,
-      fontSize: microFontSize,
-      lineHeight: microLineHeight,
-      maxLines: 2,
-    },
-  ];
+  const heroH = Math.max(88, PROFILE_AVATAR_SIZE, h3LH + 4 + capLH);
+  const idValueLines = wrapTextLines(view.playerId, micro, innerWidth, 2);
+  const idH = 88 + 4 + idValueLines.length * microLH;
+  const statsPanelH = 16 + h2LH + 4 + capLH + 16;
+  const statsH = capLH + 8 + statsPanelH + 6 + capLH;
+  const collectionRowGap = large ? 14 : 10;
+  const collectionRowH = bodyLH + 5 + 10;
+  const collectionRowsH =
+    3 * collectionRowH + 2 * collectionRowGap;
+  const collectionH = capLH + 8 + collectionRowsH;
+  const footnoteLines = wrapTextLines(view.footnote, micro, innerWidth, 2);
+  const footnoteH = footnoteLines.length * microLH;
 
-  const resolvedRows = statRows.map((row) => {
-    const lines = wrapTextLines(row.value, row.fontSize, valueWidth, row.maxLines);
-    const rectHeight = Math.max(
-      40,
-      lines.length * row.lineHeight + 10,
-    );
-    return { ...row, lines, rectHeight };
-  });
+  const contentHeight =
+    heroH +
+    blockGap +
+    idH +
+    blockGap +
+    statsH +
+    blockGap +
+    collectionH +
+    blockGap +
+    agreementH +
+    blockGap +
+    footnoteH;
 
-  const heightWithoutRows =
-    padding +
-    titleRowHeight +
-    8 +
-    avatarRowHeight +
-    blockGap +
-    nicknameRowHeight +
-    blockGap +
-    1 +
-    blockGap;
-  let rowsHeight = 0;
-  for (let index = 0; index < resolvedRows.length; index += 1) {
-    rowsHeight += resolvedRows[index].rectHeight;
-    if (index < resolvedRows.length - 1) rowsHeight += rowGap;
-  }
-  const heightAfterRows =
-    rowsHeight +
-    blockGap +
-    1 +
-    blockGap +
-    88 +
-    blockGap +
-    footnoteLines.length * footnoteLineHeight +
-    blockGap +
-    (noticeLines.length > 0
-      ? noticeLines.length * noticeLineHeight + blockGap
-      : 0) +
-    88 +
-    padding;
-  const cardHeight = heightWithoutRows + heightAfterRows;
+  const fixedTop = padding + headerH + statusH + contentGap;
+  const fixedBottom = closeGap + closeH + paddingBottom;
+  const naturalHeight = fixedTop + contentHeight + fixedBottom;
   const minY = safeTop + 4;
-  const maxY = Math.max(minY, logicalHeight - safeBottom - 4 - cardHeight);
-  const cardY = Math.min(Math.max(minY, Math.round((logicalHeight - cardHeight) / 2)), maxY);
+  const maxY = logicalHeight - safeBottom - 4;
+  const maxCardHeight = maxY - minY;
+  const cardHeight = Math.min(naturalHeight, maxCardHeight);
+  const cardY = Math.min(
+    Math.max(minY, Math.round((logicalHeight - cardHeight) / 2)),
+    maxY - cardHeight,
+  );
   const cardX = (LOGICAL_WIDTH - width) / 2;
   const cardRect: Rect = Object.freeze({
     x: cardX,
@@ -379,129 +393,242 @@ export function computeProfileLayout(
     width,
     height: cardHeight,
   });
-  const innerX = cardX + padding;
-  let cursorY = cardY + padding;
+  const cardBottom = cardY + cardHeight;
+  const viewportTop = cardY + fixedTop;
+  const closeY = cardBottom - paddingBottom - closeH;
+  const viewportBottom = closeY - closeGap;
+  const viewportHeight = Math.max(0, viewportBottom - viewportTop);
+  const maxScroll = Math.max(0, contentHeight - viewportHeight);
+  const scrollOffset = clamp(input.scrollOffset ?? 0, 0, maxScroll);
+  const baseY = viewportTop - scrollOffset;
+
+  const heroTop = baseY;
+  const idTop = heroTop + heroH + blockGap;
+  const statsTop = idTop + idH + blockGap;
+  const statsPanelY = statsTop + capLH + 8;
+  const statsHelperTop = statsPanelY + statsPanelH + 6;
+  const collectionTop = statsTop + statsH + blockGap;
+  const collectionRowsTop = collectionTop + capLH + 8;
+  const agreementTop = collectionTop + collectionH + blockGap;
+  const footnoteTop = agreementTop + agreementH + blockGap;
 
   const closeIconHitRect: Rect = Object.freeze({
-    x: cardX + width - padding - PROFILE_CLOSE_ICON_HIT + 12,
-    y: cursorY,
+    x: cardX + width - padding - PROFILE_CLOSE_ICON_HIT,
+    y: cardY + padding,
     width: PROFILE_CLOSE_ICON_HIT,
     height: PROFILE_CLOSE_ICON_HIT,
   });
-  const closeIconVisualSize = PROFILE_CLOSE_ICON_VISUAL;
-  const closeIconVisualRect: Rect = Object.freeze({
-    x: closeIconHitRect.x + (PROFILE_CLOSE_ICON_HIT - closeIconVisualSize) / 2,
-    y: closeIconHitRect.y + (PROFILE_CLOSE_ICON_HIT - closeIconVisualSize) / 2,
-    width: closeIconVisualSize,
-    height: closeIconVisualSize,
+  const closeIconRect: Rect = Object.freeze({
+    x: closeIconHitRect.x + (PROFILE_CLOSE_ICON_HIT - PROFILE_CLOSE_ICON_VISUAL) / 2,
+    y: closeIconHitRect.y + (PROFILE_CLOSE_ICON_HIT - PROFILE_CLOSE_ICON_VISUAL) / 2,
+    width: PROFILE_CLOSE_ICON_VISUAL,
+    height: PROFILE_CLOSE_ICON_VISUAL,
   });
-  void closeIconVisualRect;
-  const titleX = innerX;
-  const titleY = cursorY + titleRowHeight / 2;
-  cursorY += titleRowHeight + 8;
+  const statusRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: cardY + padding + headerH,
+    width: innerWidth,
+    height: statusH,
+  });
+  const status = resolveStatus(view, input);
+  const statusTone = status.tone;
+  const statusColor = profileStatusColor(theme, statusTone);
+  const statusWeight: "normal" | "bold" =
+    statusTone === "default" ? "normal" : "bold";
 
+  const viewportRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: viewportTop,
+    width: innerWidth,
+    height: viewportHeight,
+  });
+
+  const avatarSize = PROFILE_AVATAR_SIZE;
   const avatarRect: Rect = Object.freeze({
-    x: innerX,
-    y: cursorY + Math.max(0, (avatarRowHeight - PROFILE_AVATAR_SIZE) / 2),
-    width: PROFILE_AVATAR_SIZE,
-    height: PROFILE_AVATAR_SIZE,
+    x: innerLeft,
+    y: heroTop + (heroH - avatarSize) / 2,
+    width: avatarSize,
+    height: avatarSize,
   });
-  const nicknameX = innerX + PROFILE_AVATAR_SIZE + 18;
-  const nicknameY = cursorY + Math.max(0, (avatarRowHeight - (nicknameLineHeight + levelLines.length * levelLineHeight)) / 2) + nicknameLineHeight / 2;
-  const levelTop = cursorY + Math.max(0, (avatarRowHeight - (nicknameLineHeight + levelLines.length * levelLineHeight)) / 2) + nicknameLineHeight + 2;
-  cursorY += avatarRowHeight + blockGap;
-
-  const nicknameRowRect: Rect = Object.freeze({
-    x: innerX,
-    y: cursorY,
-    width: innerWidth,
-    height: nicknameRowHeight,
-  });
+  const avatarFontSize = Math.round(avatarSize * 0.55);
+  const heroTextX = innerLeft + avatarSize + 18;
+  const heroTextH = h3LH + 4 + capLH;
+  const heroTextTop = heroTop + (heroH - heroTextH) / 2;
+  const nicknameText =
+    wrapTextLines(
+      view.nickname,
+      h3,
+      Math.max(120, innerRight - 100 - 12 - heroTextX),
+      1,
+    )[0] ?? view.nickname;
   const renameButtonRect: Rect = Object.freeze({
-    x: innerX + innerWidth - renameLabelWidth,
-    y: cursorY + (nicknameRowHeight - Math.max(88, unitLineHeight(theme))) / 2,
-    width: renameLabelWidth,
-    height: Math.max(88, unitLineHeight(theme)),
+    x: innerRight - 100,
+    y: heroTop + heroH / 2 - 44,
+    width: 100,
+    height: 88,
   });
-  const nicknameValueText = wrapTextLines(
-    view.nickname,
-    valueFontSize,
-    nicknameValueWidth,
-    1,
-  )[0] ?? view.nickname;
-  const nicknameLabelX = innerX + 4;
-  const nicknameLabelY = cursorY + nicknameRowHeight / 2;
-  const nicknameValueRightX = renameButtonRect.x - 12;
-  const nicknameValueY = cursorY + nicknameRowHeight / 2;
-  cursorY += nicknameRowHeight + blockGap;
-
-  const dividerOne: Rect = Object.freeze({
-    x: innerX,
-    y: cursorY,
+  const heroRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: heroTop,
     width: innerWidth,
-    height: 1,
+    height: heroH,
   });
-  cursorY += 1 + blockGap;
 
-  const rows: ProfileValueRowLayout[] = [];
-  for (let index = 0; index < resolvedRows.length; index += 1) {
-    const row = resolvedRows[index];
-    const firstValueLineHeight = row.lineHeight;
-    const rect: Rect = Object.freeze({
-      x: innerX,
-      y: cursorY,
-      width: innerWidth,
-      height: row.rectHeight,
-    });
-    rows.push(
+  const idRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: idTop,
+    width: innerWidth,
+    height: idH,
+  });
+  const copyButtonRect: Rect = Object.freeze({
+    x: innerRight - 100,
+    y: idTop,
+    width: 100,
+    height: 88,
+  });
+
+  const statsRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: statsTop,
+    width: innerWidth,
+    height: statsH,
+  });
+  const statsPanelRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: statsPanelY,
+    width: innerWidth,
+    height: statsPanelH,
+  });
+  const metricsValues: readonly [string, string][] = [
+    [String(view.matchesPlayed), "场次"],
+    [String(view.wins), "胜场"],
+    [view.winRateText, "胜率"],
+  ];
+  const columnWidth = innerWidth / 3;
+  const metrics: readonly ProfileMetricLayout[] = Object.freeze(
+    metricsValues.map(([value, label], index) =>
       Object.freeze({
-        id: row.id,
-        label: row.label,
-        value: row.value,
-        lines: Object.freeze(row.lines),
-        fontSize: row.fontSize,
-        lineHeight: row.lineHeight,
-        rect,
-        labelX: innerX + 4,
-        labelY: cursorY + Math.max(20, rect.height / 2),
-        valueRightX: innerX + innerWidth - 4,
-        valueTop: cursorY + Math.max(4, (rect.height - row.lines.length * firstValueLineHeight) / 2),
+        label,
+        value,
+        centerX: innerLeft + columnWidth * (index + 0.5),
+        valueY: statsPanelY + 16 + h2LH / 2,
+        labelY: statsPanelY + 16 + h2LH + 4 + capLH / 2,
+        valueFontSize: h2,
+        labelFontSize: caption,
+      }),
+    ),
+  );
+
+  const statsHelperText = view.statsHelper;
+  const statsHelperFontSize = caption;
+  const statsHelperX = innerLeft;
+  const statsHelperY = statsHelperTop + capLH / 2;
+
+  const collectionRect: Rect = Object.freeze({
+    x: innerLeft,
+    y: collectionTop,
+    width: innerWidth,
+    height: collectionH,
+  });
+  const progressRows: ProfileProgressRowLayout[] = [];
+  for (let index = 0; index < view.unlockProgress.length; index += 1) {
+    const item = view.unlockProgress[index];
+    const rowTop =
+      collectionRowsTop + index * (collectionRowH + collectionRowGap);
+    const valueText =
+      item.total !== null
+        ? `${Math.min(item.unlocked, item.total)}/${item.total}`
+        : `已解锁 ${item.unlocked}`;
+    const showBar = item.total !== null && item.total > 0;
+    const barRect: Rect | null = showBar
+      ? Object.freeze({
+          x: innerLeft,
+          y: rowTop + bodyLH + 5,
+          width: innerWidth,
+          height: 10,
+        })
+      : null;
+    const ratio =
+      showBar && item.total !== null
+        ? clamp(item.unlocked / item.total, 0, 1)
+        : 0;
+    const fillRect: Rect | null =
+      showBar && barRect && ratio > 0
+        ? Object.freeze({
+            x: innerLeft,
+            y: barRect.y,
+            width: Math.max(10, innerWidth * ratio),
+            height: barRect.height,
+          })
+        : null;
+    progressRows.push(
+      Object.freeze({
+        id: item.id,
+        label: item.label,
+        unlocked: item.unlocked,
+        total: item.total,
+        valueText,
+        rect: Object.freeze({
+          x: innerLeft,
+          y: rowTop,
+          width: innerWidth,
+          height: collectionRowH,
+        }),
+        labelX: innerLeft,
+        labelY: rowTop + bodyLH / 2,
+        valueRightX: innerRight,
+        valueY: rowTop + bodyLH / 2,
+        fontSize: body,
+        barRect,
+        fillRect,
       }),
     );
-    cursorY += rect.height + (index < resolvedRows.length - 1 ? rowGap : 0);
   }
-  cursorY += blockGap;
-
-  const dividerTwo: Rect = Object.freeze({
-    x: innerX,
-    y: cursorY,
-    width: innerWidth,
-    height: 1,
-  });
-  cursorY += 1 + blockGap;
 
   const agreementRect: Rect = Object.freeze({
-    x: innerX,
-    y: cursorY,
+    x: innerLeft,
+    y: agreementTop,
     width: innerWidth,
-    height: 88,
+    height: agreementH,
   });
-  cursorY += 88 + blockGap;
-
-  const footnoteTop = cursorY;
-  cursorY += footnoteLines.length * footnoteLineHeight + blockGap;
-
-  const noticeTop = cursorY;
-  if (noticeLines.length > 0) {
-    cursorY += noticeLines.length * noticeLineHeight + blockGap;
-  }
 
   const closeButtonRect: Rect = Object.freeze({
-    x: innerX,
-    y: cursorY,
+    x: innerLeft,
+    y: closeY,
     width: innerWidth,
-    height: 88,
+    height: closeH,
   });
+
+  let scroll: ProfileScrollLayout | null = null;
+  if (maxScroll > 0) {
+    const trackRect: Rect = Object.freeze({
+      x: innerRight + 6,
+      y: viewportTop,
+      width: 6,
+      height: viewportHeight,
+    });
+    const thumbHeight = Math.max(
+      48,
+      (viewportHeight * viewportHeight) / contentHeight,
+    );
+    const thumbY =
+      viewportTop +
+      (maxScroll > 0
+        ? (scrollOffset / maxScroll) * (viewportHeight - thumbHeight)
+        : 0);
+    scroll = Object.freeze({
+      trackRect,
+      thumbRect: Object.freeze({
+        x: trackRect.x,
+        y: thumbY,
+        width: 6,
+        height: thumbHeight,
+      }),
+      contentHeight,
+      viewportHeight,
+      maxScroll,
+    });
+  }
 
   return Object.freeze({
     view,
@@ -511,51 +638,92 @@ export function computeProfileLayout(
     cardRect,
     padding,
     title: PROFILE_TITLE,
-    titleX,
-    titleY,
-    titleFontSize,
-    closeIconRect: closeIconVisualRect,
+    titleX: innerLeft,
+    titleY: cardY + padding + headerH / 2,
+    titleFontSize: h3,
+    closeIconRect,
     closeIconHitRect,
+    statusRect,
+    statusHeight: statusH,
+    statusText: status.text,
+    statusTone,
+    statusColor,
+    statusFontSize: caption,
+    statusX: statusRect.x + 12,
+    statusY: statusRect.y + statusH / 2,
+    statusWeight,
+    viewportTop,
+    viewportBottom,
+    viewportRect,
+    contentHeight,
+    maxScroll,
+    scrollOffset,
+    scroll,
+    heroRect,
     avatarRect,
     avatarGlyph: view.avatarGlyph,
     avatarGlyphY: avatarRect.y + avatarRect.height / 2,
     avatarFontSize,
-    nicknameX,
-    nicknameY,
-    nicknameFontSize,
-    levelLines,
-    levelX: nicknameX,
-    levelTop,
-    levelLineHeight,
-    nicknameRowRect,
-    nicknameLabelX,
-    nicknameLabelY,
-    nicknameLabelFontSize: labelFontSize,
-    nicknameValueRightX,
-    nicknameValueY,
-    nicknameValueFontSize: valueFontSize,
-    nicknameValueText,
+    nicknameX: heroTextX,
+    nicknameY: heroTextTop + h3LH / 2,
+    nicknameFontSize: h3,
+    nicknameText,
+    levelCaption: view.levelCaption,
+    levelX: heroTextX,
+    levelTop: heroTextTop + h3LH + 4,
+    levelFontSize: caption,
+    levelLineHeight: capLH,
     renameButtonRect,
     renameButtonLabel: PROFILE_RENAME_LABEL,
-    dividers: Object.freeze([dividerOne, dividerTwo]),
-    rows: Object.freeze(rows),
+    idRect,
+    playerIdLabel: view.playerIdLabel,
+    playerIdLabelX: innerLeft,
+    playerIdLabelY: idTop + 44,
+    playerIdLabelFontSize: micro,
+    idValueLines: Object.freeze(idValueLines),
+    idValueX: innerLeft,
+    idValueTop: idTop + 88 + 4,
+    idValueFontSize: micro,
+    idValueLineHeight: microLH,
+    copyButtonRect,
+    copyButtonLabel: view.copyLabel,
+    statsRect,
+    statsTitle: "战绩",
+    statsTitleX: innerLeft,
+    statsTitleY: statsTop + capLH / 2,
+    statsTitleFontSize: caption,
+    rankText: view.rankFullText,
+    rankX: innerRight,
+    rankY: statsTop + capLH / 2,
+    rankFontSize: caption,
+    statsPanelRect,
+    metrics,
+    statsHelperText,
+    statsHelperX,
+    statsHelperY,
+    statsHelperFontSize,
+    collectionRect,
+    collectionTitle: view.collectionTitle,
+    collectionTitleX: innerLeft,
+    collectionTitleY: collectionTop + capLH / 2,
+    collectionTitleFontSize: caption,
+    progressRows: Object.freeze(progressRows),
     agreementRect,
-    agreementLabel: view.agreementText,
+    agreementLabel: view.agreementLabel,
+    agreementLabelX: innerLeft + 16,
+    agreementLabelY: agreementTop + agreementH / 2,
+    agreementLabelFontSize: body,
+    agreementTrailing: view.agreementTrailing,
+    agreementTrailingX: innerRight - 16,
+    agreementTrailingY: agreementTop + agreementH / 2,
+    agreementTrailingFontSize: caption,
     footnoteTop,
     footnoteLines: Object.freeze(footnoteLines),
-    footnoteFontSize,
-    footnoteLineHeight,
-    noticeLines: Object.freeze(noticeLines),
-    noticeTop,
-    noticeLineHeight,
-    noticeColor,
+    footnoteFontSize: micro,
+    footnoteLineHeight: microLH,
     closeButtonRect,
     closeButtonLabel: PROFILE_CLOSE_LABEL,
   });
-}
-
-function valueValueLineHeightFallback(theme: UiTheme): number {
-  return lineHeightFor(theme, theme.typography.body);
 }
 
 export interface ProfileRenameLayoutOptions {
@@ -569,21 +737,22 @@ export function computeProfileRenameLayout(
   theme: UiTheme,
   input: ProfileRenameLayoutOptions,
 ): ProfileRenameLayout {
-  const width = Math.min(620, LOGICAL_WIDTH - 48);
-  const padding = 26;
+  const width = Math.min(PROFILE_CARD_MAX_WIDTH, LOGICAL_WIDTH - 32);
+  const padding = 24;
   const logicalHeight = input.logicalHeight ?? LOGICAL_HEIGHT;
   const innerWidth = width - padding * 2;
+  const x = (LOGICAL_WIDTH - width) / 2;
+  const y = 186;
   const titleFontSize = theme.typography.h3;
   const titleLineHeight = lineHeightFor(theme, titleFontSize);
-  const titleHeight = Math.max(64, titleLineHeight + 16);
   const currentFontSize = theme.typography.caption;
-  const currentLineHeight = Math.round(currentFontSize * theme.lineHeight);
+  const currentLineHeight = lineHeightFor(theme, currentFontSize);
   const fieldHeight = 88;
   const fieldFontSize = theme.typography.body;
   const countFontSize = theme.typography.micro;
-  const countLineHeight = Math.round(countFontSize * theme.lineHeight);
+  const countLineHeight = lineHeightFor(theme, countFontSize);
   const hintFontSize = theme.typography.micro;
-  const hintLineHeight = Math.round(hintFontSize * theme.lineHeight);
+  const hintLineHeight = lineHeightFor(theme, hintFontSize);
   const hintLines = wrapTextLines(
     PROFILE_RENAME_HINT,
     hintFontSize,
@@ -591,7 +760,7 @@ export function computeProfileRenameLayout(
     2,
   );
   const errorFontSize = theme.typography.caption;
-  const errorLineHeight = Math.round(errorFontSize * theme.lineHeight);
+  const errorLineHeight = lineHeightFor(theme, errorFontSize);
   const errorLines = input.error
     ? wrapTextLines(input.error, errorFontSize, innerWidth, 2)
     : [];
@@ -600,41 +769,38 @@ export function computeProfileRenameLayout(
   const buttonWidth = (innerWidth - buttonGap) / 2;
   const cardHeight =
     padding +
-    titleHeight +
+    titleLineHeight +
     8 +
     currentLineHeight +
     12 +
     fieldHeight +
-    6 +
+    8 +
     countLineHeight +
-    10 +
+    8 +
     hintLines.length * hintLineHeight +
-    (errorLines.length > 0 ? 10 + errorLines.length * errorLineHeight : 0) +
-    24 +
+    10 +
+    errorLines.length * errorLineHeight +
+    16 +
     buttonHeight +
     padding;
-  const cardY = Math.max(
-    60,
-    Math.round((logicalHeight - cardHeight) / 2),
-  );
-  const cardX = (LOGICAL_WIDTH - width) / 2;
   const cardRect: Rect = Object.freeze({
-    x: cardX,
-    y: cardY,
+    x,
+    y,
     width,
     height: cardHeight,
   });
-  const innerX = cardX + padding;
-  let cursorY = cardY + padding;
-  const titleY = cursorY + titleHeight / 2;
-  cursorY += titleHeight + 8;
+  const innerX = x + padding;
+  let cursorY = y + padding;
+  const titleY = cursorY + titleLineHeight / 2;
+  cursorY += titleLineHeight + 8;
   const currentTop = cursorY;
-  const currentText = wrapTextLines(
-    `当前昵称：${input.currentNickname}`,
-    currentFontSize,
-    innerWidth,
-    1,
-  )[0] ?? `当前昵称：${input.currentNickname}`;
+  const currentText =
+    wrapTextLines(
+      `当前昵称：${input.currentNickname}`,
+      currentFontSize,
+      innerWidth,
+      1,
+    )[0] ?? `当前昵称：${input.currentNickname}`;
   cursorY += currentLineHeight + 12;
   const fieldRect: Rect = Object.freeze({
     x: innerX,
@@ -642,18 +808,15 @@ export function computeProfileRenameLayout(
     width: innerWidth,
     height: fieldHeight,
   });
-  cursorY += fieldHeight + 6;
+  cursorY += fieldHeight + 8;
   const countText = `${Array.from(input.draft).length}/${PROFILE_NICKNAME_MAX}`;
   const countRightX = innerX + innerWidth;
   const countY = cursorY + countLineHeight / 2;
-  cursorY += countLineHeight + 10;
+  cursorY += countLineHeight + 8;
   const hintTop = cursorY;
-  cursorY += hintLines.length * hintLineHeight;
-  const errorTop = cursorY + 10;
-  if (errorLines.length > 0) {
-    cursorY += 10 + errorLines.length * errorLineHeight;
-  }
-  cursorY += 24;
+  cursorY += hintLines.length * hintLineHeight + 10;
+  const errorTop = cursorY;
+  cursorY += errorLines.length * errorLineHeight + 16;
   const cancelRect: Rect = Object.freeze({
     x: innerX,
     y: cursorY,
@@ -745,6 +908,301 @@ export function drawProfile(
 
   drawCard(context, theme, layout.cardRect);
 
+  const cardFill = token(theme, "bg/selected");
+  const strokeWidth = theme.stroke.l1;
+
+  const drawScrollable = (): void => {
+    // Hero row: avatar + nickname + level caption + rename button.
+    const avatar = layout.avatarRect;
+    fillCircle(
+      context,
+      avatar.x + avatar.width / 2,
+      avatar.y + avatar.height / 2,
+      avatar.width / 2,
+      token(theme, "bg/raised"),
+    );
+    context.save();
+    context.strokeStyle = token(theme, "line/strong");
+    context.lineWidth = theme.stroke.l2;
+    context.beginPath();
+    context.arc(
+      avatar.x + avatar.width / 2,
+      avatar.y + avatar.height / 2,
+      avatar.width / 2 - context.lineWidth / 2,
+      0,
+      Math.PI * 2,
+    );
+    context.stroke();
+    context.restore();
+    drawText(
+      context,
+      layout.avatarGlyph,
+      avatar.x + avatar.width / 2,
+      layout.avatarGlyphY,
+      {
+        size: layout.avatarFontSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+    drawText(
+      context,
+      layout.nicknameText,
+      layout.nicknameX,
+      layout.nicknameY,
+      {
+        size: layout.nicknameFontSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+      },
+    );
+    drawText(
+      context,
+      layout.levelCaption,
+      layout.levelX,
+      layout.levelTop,
+      {
+        size: layout.levelFontSize,
+        color: token(theme, "text/secondary"),
+        align: "left",
+        baseline: "top",
+      },
+    );
+    drawButton(context, theme, {
+      id: "profile-rename",
+      rect: layout.renameButtonRect,
+      label: layout.renameButtonLabel,
+      variant: "secondary",
+    });
+
+    // Player ID block: label + copy button, then full ID lines.
+    drawText(
+      context,
+      layout.playerIdLabel,
+      layout.playerIdLabelX,
+      layout.playerIdLabelY,
+      {
+        size: layout.playerIdLabelFontSize,
+        color: token(theme, "text/secondary"),
+        align: "left",
+        baseline: "middle",
+      },
+    );
+    drawButton(context, theme, {
+      id: "profile-copy",
+      rect: layout.copyButtonRect,
+      label: layout.copyButtonLabel,
+      variant: "secondary",
+    });
+    layout.idValueLines.forEach((line, index) => {
+      drawText(
+        context,
+        line,
+        layout.idValueX,
+        layout.idValueTop + index * layout.idValueLineHeight,
+        {
+          size: layout.idValueFontSize,
+          color: token(theme, "text/primary"),
+          align: "left",
+          baseline: "top",
+        },
+      );
+    });
+
+    // Stats block.
+    drawText(context, layout.statsTitle, layout.statsTitleX, layout.statsTitleY, {
+      size: layout.statsTitleFontSize,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    });
+    drawText(context, layout.rankText, layout.rankX, layout.rankY, {
+      size: layout.rankFontSize,
+      color: token(theme, "text/secondary"),
+      align: "right",
+      baseline: "middle",
+    });
+    const panel = layout.statsPanelRect;
+    fillRoundedRect(
+      context,
+      panel.x,
+      panel.y,
+      panel.width,
+      panel.height,
+      theme.radius.overlay,
+      token(theme, "bg/raised"),
+    );
+    for (const metric of layout.metrics) {
+      drawText(context, metric.value, metric.centerX, metric.valueY, {
+        size: metric.valueFontSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      });
+      drawText(context, metric.label, metric.centerX, metric.labelY, {
+        size: metric.labelFontSize,
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      });
+    }
+    drawText(
+      context,
+      layout.statsHelperText,
+      layout.statsHelperX,
+      layout.statsHelperY,
+      {
+        size: layout.statsHelperFontSize,
+        color: token(theme, "text/secondary"),
+        align: "left",
+        baseline: "middle",
+      },
+    );
+
+    // Collection block.
+    drawText(
+      context,
+      layout.collectionTitle,
+      layout.collectionTitleX,
+      layout.collectionTitleY,
+      {
+        size: layout.collectionTitleFontSize,
+        color: token(theme, "text/secondary"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+      },
+    );
+    for (const row of layout.progressRows) {
+      drawText(context, row.label, row.labelX, row.labelY, {
+        size: row.fontSize,
+        color: token(theme, "text/primary"),
+        align: "left",
+        baseline: "middle",
+      });
+      drawText(context, row.valueText, row.valueRightX, row.valueY, {
+        size: row.fontSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "right",
+        baseline: "middle",
+      });
+      if (row.barRect) {
+        fillRoundedRect(
+          context,
+          row.barRect.x,
+          row.barRect.y,
+          row.barRect.width,
+          row.barRect.height,
+          5,
+          token(theme, "bg/raised2"),
+        );
+        if (row.fillRect) {
+          fillRoundedRect(
+            context,
+            row.fillRect.x,
+            row.fillRect.y,
+            row.fillRect.width,
+            row.fillRect.height,
+            5,
+            token(theme, "action/primary"),
+          );
+        }
+      }
+    }
+
+    // Agreement placeholder row.
+    fillRoundedRect(
+      context,
+      layout.agreementRect.x,
+      layout.agreementRect.y,
+      layout.agreementRect.width,
+      layout.agreementRect.height,
+      theme.radius.overlay,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      layout.agreementRect.x,
+      layout.agreementRect.y,
+      layout.agreementRect.width,
+      layout.agreementRect.height,
+      theme.radius.overlay,
+      token(theme, "line/soft"),
+      strokeWidth,
+    );
+    drawText(
+      context,
+      layout.agreementLabel,
+      layout.agreementLabelX,
+      layout.agreementLabelY,
+      {
+        size: layout.agreementLabelFontSize,
+        color: token(theme, "text/primary"),
+        align: "left",
+        baseline: "middle",
+      },
+    );
+    drawText(
+      context,
+      layout.agreementTrailing,
+      layout.agreementTrailingX,
+      layout.agreementTrailingY,
+      {
+        size: layout.agreementTrailingFontSize,
+        color: token(theme, "text/secondary"),
+        align: "right",
+        baseline: "middle",
+      },
+    );
+
+    // Footnote.
+    layout.footnoteLines.forEach((line, index) => {
+      drawText(
+        context,
+        line,
+        layout.viewportRect.x,
+        layout.footnoteTop + index * layout.footnoteLineHeight,
+        {
+          size: layout.footnoteFontSize,
+          color: token(theme, "text/secondary"),
+          align: "left",
+          baseline: "top",
+        },
+      );
+    });
+  };
+
+  const viewport = layout.viewportRect;
+  context.save();
+  if (typeof context.rect === "function" && typeof context.clip === "function") {
+    const clip = context.clip.bind(context);
+    context.beginPath();
+    context.rect(viewport.x, viewport.y, viewport.width, viewport.height);
+    clip();
+  }
+  drawScrollable();
+  context.restore();
+
+  // Fixed top band: cover any scroll overflow under header/status.
+  const card = layout.cardRect;
+  context.save();
+  context.fillStyle = cardFill;
+  context.fillRect(
+    card.x + strokeWidth,
+    card.y + strokeWidth,
+    card.width - strokeWidth * 2,
+    layout.viewportTop - card.y - strokeWidth,
+  );
+  context.restore();
+
   drawText(context, layout.title, layout.titleX, layout.titleY, {
     size: layout.titleFontSize,
     color: token(theme, "text/primary"),
@@ -760,189 +1218,79 @@ export function drawProfile(
     variant: "icon",
   });
 
-  fillCircle(
-    context,
-    layout.avatarRect.x + layout.avatarRect.width / 2,
-    layout.avatarRect.y + layout.avatarRect.height / 2,
-    layout.avatarRect.width / 2,
-    token(theme, "bg/raised"),
-  );
-  context.save();
-  context.strokeStyle = token(theme, "line/strong");
-  context.lineWidth = theme.stroke.l2;
-  context.beginPath();
-  context.arc(
-    layout.avatarRect.x + layout.avatarRect.width / 2,
-    layout.avatarRect.y + layout.avatarRect.height / 2,
-    layout.avatarRect.width / 2 - context.lineWidth / 2,
-    0,
-    Math.PI * 2,
-  );
-  context.stroke();
-  context.restore();
-  drawText(
-    context,
-    layout.avatarGlyph,
-    layout.avatarRect.x + layout.avatarRect.width / 2,
-    layout.avatarGlyphY,
-    {
-      size: layout.avatarFontSize,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
-  drawText(context, layout.view.nickname, layout.nicknameX, layout.nicknameY, {
-    size: layout.nicknameFontSize,
-    color: token(theme, "text/primary"),
-    weight: "bold",
-    align: "left",
-    baseline: "middle",
-  });
-  layout.levelLines.forEach((line, index) => {
-    drawText(
-      context,
-      line,
-      layout.levelX,
-      layout.levelTop + index * layout.levelLineHeight,
-      {
-        size: theme.typography.caption,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "top",
-      },
-    );
-  });
-
-  drawText(context, "昵称", layout.nicknameLabelX, layout.nicknameLabelY, {
-    size: layout.nicknameLabelFontSize,
-    color: token(theme, "text/secondary"),
-    align: "left",
-    baseline: "middle",
-  });
-  drawText(
-    context,
-    layout.nicknameValueText,
-    layout.nicknameValueRightX,
-    layout.nicknameValueY,
-    {
-      size: layout.nicknameValueFontSize,
-      color: token(theme, "text/primary"),
-      align: "right",
-      baseline: "middle",
-    },
-  );
-  drawButton(context, theme, {
-    id: "profile-rename",
-    rect: layout.renameButtonRect,
-    label: layout.renameButtonLabel,
-    variant: "secondary",
-  });
-
-  for (const divider of layout.dividers) {
-    context.save();
-    context.fillStyle = token(theme, "line/list");
-    context.fillRect(divider.x, divider.y, divider.width, divider.height);
-    context.restore();
-  }
-
-  for (const row of layout.rows) {
-    drawText(context, row.label, row.labelX, row.labelY, {
-      size: theme.typography.body,
-      color: token(theme, "text/secondary"),
-      align: "left",
-      baseline: "middle",
-    });
-    row.lines.forEach((line, index) => {
-      drawText(
-        context,
-        line,
-        row.valueRightX,
-        row.valueTop + index * row.lineHeight,
-        {
-          size: row.fontSize,
-          color: token(theme, "text/primary"),
-          align: "right",
-          baseline: "top",
-        },
-      );
-    });
-  }
-
   fillRoundedRect(
     context,
-    layout.agreementRect.x,
-    layout.agreementRect.y,
-    layout.agreementRect.width,
-    layout.agreementRect.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
-  );
-  strokeRoundedRect(
-    context,
-    layout.agreementRect.x,
-    layout.agreementRect.y,
-    layout.agreementRect.width,
-    layout.agreementRect.height,
-    theme.radius.panel,
-    token(theme, "line/soft"),
-    theme.stroke.l1,
+    layout.statusRect.x,
+    layout.statusRect.y,
+    layout.statusRect.width,
+    layout.statusRect.height,
+    theme.radius.overlay,
+    token(theme, "bg/raised2"),
   );
   drawText(
     context,
-    layout.agreementLabel,
-    layout.agreementRect.x + layout.agreementRect.width / 2,
-    layout.agreementRect.y + layout.agreementRect.height / 2,
+    layout.statusText,
+    layout.statusX,
+    layout.statusY,
     {
-      size: theme.typography.body,
-      color: token(theme, "action/primary"),
-      weight: "bold",
-      align: "center",
+      size: layout.statusFontSize,
+      color: layout.statusColor,
+      weight: layout.statusWeight,
+      align: "left",
       baseline: "middle",
     },
   );
 
-  layout.footnoteLines.forEach((line, index) => {
-    drawText(
-      context,
-      line,
-      layout.cardRect.x + layout.padding,
-      layout.footnoteTop + index * layout.footnoteLineHeight,
-      {
-        size: layout.footnoteFontSize,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "top",
-      },
-    );
-  });
-
-  if (layout.noticeColor) {
-    layout.noticeLines.forEach((line, index) => {
-      drawText(
-        context,
-        line,
-        layout.cardRect.x + layout.padding,
-        layout.noticeTop + index * layout.noticeLineHeight,
-        {
-          size: theme.typography.caption,
-          color: layout.noticeColor as string,
-          weight: "bold",
-          align: "left",
-          baseline: "top",
-        },
-      );
-    });
-  }
-
+  // Fixed bottom band: cover content and draw the close button.
+  context.save();
+  context.fillStyle = cardFill;
+  context.fillRect(
+    card.x + strokeWidth,
+    layout.viewportBottom,
+    card.width - strokeWidth * 2,
+    card.y + card.height - strokeWidth - layout.viewportBottom,
+  );
+  context.restore();
   drawButton(context, theme, {
     id: "profile-close-button",
     rect: layout.closeButtonRect,
     label: layout.closeButtonLabel,
     variant: "secondary",
   });
+
+  if (layout.scroll) {
+    const { trackRect, thumbRect } = layout.scroll;
+    fillRoundedRect(
+      context,
+      trackRect.x,
+      trackRect.y,
+      trackRect.width,
+      trackRect.height,
+      3,
+      token(theme, "bg/raised2"),
+    );
+    fillRoundedRect(
+      context,
+      thumbRect.x,
+      thumbRect.y,
+      thumbRect.width,
+      thumbRect.height,
+      3,
+      token(theme, "line/strong"),
+    );
+  }
+
+  // Redraw card border on top of content and bands.
+  strokeRoundedRect(
+    context,
+    card.x,
+    card.y,
+    card.width,
+    card.height,
+    theme.radius.overlay,
+    token(theme, "line/strong"),
+    theme.stroke.l2,
+  );
 }
 
 export function drawProfileRename(
@@ -977,7 +1325,7 @@ export function drawProfileRename(
     field.y,
     field.width,
     field.height,
-    theme.radius.panel,
+    theme.radius.overlay,
     token(theme, "bg/raised"),
   );
   strokeRoundedRect(
@@ -986,9 +1334,9 @@ export function drawProfileRename(
     field.y,
     field.width,
     field.height,
-    theme.radius.panel,
+    theme.radius.overlay,
     token(theme, "action/primary"),
-    theme.stroke.l1,
+    theme.stroke.l2,
   );
   const empty = layout.fieldText.length === 0;
   const shown = empty ? layout.fieldPlaceholder : layout.fieldText;
@@ -1019,7 +1367,7 @@ export function drawProfileRename(
     drawText(
       context,
       line,
-      layout.cardRect.x + 26,
+      layout.cardRect.x + 24,
       layout.hintTop + index * layout.hintLineHeight,
       {
         size: layout.hintFontSize,
@@ -1033,7 +1381,7 @@ export function drawProfileRename(
     drawText(
       context,
       line,
-      layout.cardRect.x + 26,
+      layout.cardRect.x + 24,
       layout.errorTop + index * layout.errorLineHeight,
       {
         size: layout.errorFontSize,
@@ -1061,6 +1409,7 @@ export function drawProfileRename(
 export type ProfileHit =
   | { readonly kind: "close-icon" }
   | { readonly kind: "rename" }
+  | { readonly kind: "copy" }
   | { readonly kind: "agreement" }
   | { readonly kind: "close-button" };
 
@@ -1073,14 +1422,26 @@ export function hitTestProfile(
   if (inside(layout.closeIconHitRect, x, y)) {
     return Object.freeze({ kind: "close-icon" });
   }
-  if (inside(layout.renameButtonRect, x, y)) {
-    return Object.freeze({ kind: "rename" });
-  }
-  if (inside(layout.agreementRect, x, y)) {
-    return Object.freeze({ kind: "agreement" });
-  }
   if (inside(layout.closeButtonRect, x, y)) {
     return Object.freeze({ kind: "close-button" });
+  }
+  if (
+    inside(layout.viewportRect, x, y) &&
+    inside(layout.renameButtonRect, x, y)
+  ) {
+    return Object.freeze({ kind: "rename" });
+  }
+  if (
+    inside(layout.viewportRect, x, y) &&
+    inside(layout.copyButtonRect, x, y)
+  ) {
+    return Object.freeze({ kind: "copy" });
+  }
+  if (
+    inside(layout.viewportRect, x, y) &&
+    inside(layout.agreementRect, x, y)
+  ) {
+    return Object.freeze({ kind: "agreement" });
   }
   return null;
 }
@@ -1105,6 +1466,9 @@ export interface ProfilePageState {
   readonly stateId: string;
   readonly status: "authorized" | "unauthorized" | "no_save";
   readonly view: ProfileView;
+  readonly statusLine: ProfileStatusLine;
+  readonly scrollOffset: number;
+  readonly maxScroll: number;
   readonly renameOpen: boolean;
   readonly renameState: ProfileRenameState;
   readonly renameDraft: string;
@@ -1131,6 +1495,7 @@ export interface ProfilePageOptions {
     maxLength: number,
     onChange?: (value: string) => void,
   ) => Promise<string | null> | string | null;
+  readonly onCopyText?: (text: string) => Promise<boolean> | boolean;
   readonly onOpenAgreement?: (kind: "agreement" | "privacy") => void;
   readonly onNotice?: (notice: ProfileNotice) => void;
   readonly onRenameStateChange?: (state: ProfileRenameState) => void;
@@ -1152,6 +1517,7 @@ export interface ProfilePage extends Page {
   cancelRename(): boolean;
   close(): boolean;
   isRenameOpen(): boolean;
+  setScrollOffset(offset: number): boolean;
   applyPlatformIdentity(identity: ProfileIdentityInput): void;
 }
 
@@ -1187,11 +1553,17 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
   let renameState: ProfileRenameState = "idle";
   let renameDraft = "";
   let renameError: string | null = null;
+  let actionStatus: ProfileStatusLine | null = null;
+  let scrollOffset = 0;
   let lastNotice: ProfileNotice | null = null;
   let entered = false;
   let safeArea: SafeAreaInsets = DEFAULT_SAFE_AREA;
   let inputRequestToken = 0;
   let inputRequestActive = false;
+  let copyRequestToken = 0;
+  let scrollDrag: { startY: number; startScroll: number; moved: boolean } | null =
+    null;
+  let suppressTap = false;
 
   const setRenameState = (next: ProfileRenameState): void => {
     if (renameState === next) return;
@@ -1202,6 +1574,13 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
   const notify = (tone: ToastTone, message: string): void => {
     lastNotice = Object.freeze({ tone, message });
     options.onNotice?.(lastNotice);
+  };
+
+  const setActionStatus = (
+    tone: ProfileStatusTone,
+    text: string,
+  ): void => {
+    actionStatus = Object.freeze({ tone, text });
   };
 
   const applyStoreState = (
@@ -1267,14 +1646,36 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       nicknameOverride,
     });
 
+  const currentStatusLine = (view: ProfileView): ProfileStatusLine =>
+    actionStatus ?? view.baseStatus;
+
+  const computeLayout = (
+    view?: ProfileView,
+    offset?: number,
+  ): ProfileLayout => {
+    const resolvedView = view ?? currentView();
+    return computeProfileLayout(theme, {
+      safeTop: safeArea.topStart,
+      safeBottom: safeArea.bottomSafe,
+      logicalHeight: safeArea.logicalHeight,
+      view: resolvedView,
+      status: currentStatusLine(resolvedView),
+      scrollOffset: offset ?? scrollOffset,
+    });
+  };
+
   const buildState = (): ProfilePageState => {
     const view = currentView();
+    const layout = computeLayout(view);
     return Object.freeze({
       pageId: PROFILE_PAGE_ID,
       screenId: PROFILE_SCREEN_ID,
       stateId: "OVL06-PR01",
       status: describeProfileState(view),
       view,
+      statusLine: currentStatusLine(view),
+      scrollOffset: layout.scrollOffset,
+      maxScroll: layout.maxScroll,
       renameOpen,
       renameState,
       renameDraft,
@@ -1285,15 +1686,6 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       safeArea,
     });
   };
-
-  const computeLayout = (view?: ProfileView): ProfileLayout =>
-    computeProfileLayout(theme, {
-      safeTop: safeArea.topStart,
-      safeBottom: safeArea.bottomSafe,
-      logicalHeight: safeArea.logicalHeight,
-      view: view ?? currentView(),
-      notice: null,
-    });
 
   const closeProfile = (source: ProfileCloseSource): boolean => {
     if (options.onBackRequested) {
@@ -1323,7 +1715,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       if (!isCurrent()) return;
       renameError = PROFILE_KEYBOARD_UNAVAILABLE;
       setRenameState("failure");
-      notify("info", PROFILE_KEYBOARD_UNAVAILABLE);
+      setActionStatus("failure", PROFILE_KEYBOARD_UNAVAILABLE);
+      notify("failure", PROFILE_KEYBOARD_UNAVAILABLE);
     };
     try {
       const result = handler(renameDraft, PROFILE_NICKNAME_MAX, (value) => {
@@ -1353,6 +1746,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     renameOpen = true;
     renameDraft = currentView().nickname;
     renameError = null;
+    actionStatus = null;
+    copyRequestToken += 1;
     setRenameState("editing");
     requestKeyboardInput();
     return true;
@@ -1363,6 +1758,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     renameDraft = typeof value === "string" ? value : "";
     if (renameError) renameError = null;
     if (renameState === "failure") setRenameState("editing");
+    if (actionStatus) actionStatus = null;
     return true;
   };
 
@@ -1373,6 +1769,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     renameOpen = false;
     renameDraft = "";
     renameError = null;
+    actionStatus = null;
     setRenameState("idle");
     return true;
   };
@@ -1390,17 +1787,9 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       beforeWrite: options.beforeRenameWrite,
     });
     if (!result.ok) {
-      if (result.reason === "duplicate") {
-        inputRequestToken += 1;
-        inputRequestActive = false;
-        renameOpen = false;
-        renameDraft = "";
-        renameError = null;
-        setRenameState("idle");
-        return true;
-      }
       renameError = result.message;
       setRenameState("failure");
+      setActionStatus("failure", result.message);
       notify("failure", `改名失败：${result.message}`);
       return false;
     }
@@ -1415,7 +1804,48 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     renameDraft = "";
     renameError = null;
     setRenameState("success");
-    notify("success", `昵称已更新为“${result.nickname}”`);
+    const message = `昵称已更新为「${result.nickname}」`;
+    setActionStatus("success", message);
+    notify("success", message);
+    return true;
+  };
+
+  const copyPlayerId = (): boolean => {
+    const text = currentView().playerId;
+    const handler = options.onCopyText;
+    const token = ++copyRequestToken;
+    const applyResult = (ok: boolean): void => {
+      if (token !== copyRequestToken) return;
+      if (ok) {
+        setActionStatus("success", PROFILE_COPY_SUCCESS_TEXT);
+        notify("success", PROFILE_COPY_SUCCESS_TEXT);
+      } else {
+        setActionStatus("failure", PROFILE_COPY_FAILURE_TEXT);
+        notify("failure", PROFILE_COPY_FAILURE_TEXT);
+      }
+    };
+    if (!handler) {
+      applyResult(false);
+      return true;
+    }
+    try {
+      const result: boolean | Promise<boolean> = handler(text);
+      const asyncResult = result as boolean | Promise<boolean>;
+      if (
+        typeof asyncResult === "object" &&
+        asyncResult !== null &&
+        typeof asyncResult.then === "function"
+      ) {
+        asyncResult.then(
+          (value: boolean) => applyResult(value === true),
+          () => applyResult(false),
+        );
+      } else {
+        applyResult(asyncResult === true);
+      }
+    } catch {
+      applyResult(false);
+    }
     return true;
   };
 
@@ -1448,6 +1878,8 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     id: PROFILE_PAGE_ID,
     onEnter() {
       entered = true;
+      actionStatus = null;
+      scrollOffset = 0;
       resolveSave();
     },
     onResume() {
@@ -1457,6 +1889,7 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const view = currentView();
       const layout = computeLayout(view);
+      scrollOffset = layout.scrollOffset;
       drawProfile(frame.context, theme, layout);
       if (renameOpen) {
         const renameLayout = computeProfileRenameLayout(theme, {
@@ -1470,17 +1903,52 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     },
     onInput(input: TouchInput) {
       if (renameOpen) return handleRenameInput(input);
+      if (input.type === "start") {
+        scrollDrag = { startY: input.y, startScroll: scrollOffset, moved: false };
+        suppressTap = false;
+        return false;
+      }
+      if (input.type === "move") {
+        if (!scrollDrag) return false;
+        const dy = input.y - scrollDrag.startY;
+        if (!scrollDrag.moved && Math.abs(dy) >= PROFILE_SCROLL_DRAG_THRESHOLD) {
+          scrollDrag.moved = true;
+        }
+        if (scrollDrag.moved) {
+          const maxScroll = computeLayout().maxScroll;
+          scrollOffset = clamp(scrollDrag.startScroll - dy, 0, maxScroll);
+          suppressTap = true;
+          return true;
+        }
+        return false;
+      }
+      if (input.type === "cancel") {
+        scrollDrag = null;
+        return false;
+      }
+      if (input.type === "end") {
+        if (scrollDrag?.moved) suppressTap = true;
+        scrollDrag = null;
+        return false;
+      }
       if (input.type !== "tap") return false;
+      if (suppressTap) {
+        suppressTap = false;
+        return true;
+      }
       const layout = computeLayout();
       const hit = hitTestProfile(layout, input.x, input.y);
       if (!hit) return false;
       if (hit.kind === "close-icon") return closeProfile("close-icon");
       if (hit.kind === "close-button") return closeProfile("close-button");
       if (hit.kind === "rename") return openRename();
+      if (hit.kind === "copy") return copyPlayerId();
       if (hit.kind === "agreement") {
         if (options.onOpenAgreement) {
           options.onOpenAgreement("agreement");
         } else {
+          copyRequestToken += 1;
+          setActionStatus("warning", PROFILE_AGREEMENT_PENDING_NOTICE);
           notify("info", PROFILE_AGREEMENT_PENDING_NOTICE);
         }
         return true;
@@ -1507,6 +1975,12 @@ export function createProfilePage(options: ProfilePageOptions): ProfilePage {
     },
     isRenameOpen() {
       return renameOpen;
+    },
+    setScrollOffset(offset) {
+      const numeric = Number.isFinite(offset) ? offset : 0;
+      const maxScroll = computeLayout().maxScroll;
+      scrollOffset = clamp(numeric, 0, maxScroll);
+      return true;
     },
     applyPlatformIdentity(next) {
       identity = next;
@@ -1549,5 +2023,10 @@ export function previewRenameValidation(
   return validateNickname(draft, { currentNickname, sensitiveWords });
 }
 
-export type { ProfileRenameReason };
-export { PROFILE_LEVEL_PLACEHOLDER, PROFILE_AGREEMENT_TEXT };
+export type { ProfileRenameReason, ProfileStatusLine, ProfileStatusTone };
+export {
+  PROFILE_AGREEMENT_TEXT,
+  PROFILE_LEVEL_PLACEHOLDER,
+  PROFILE_STATUS_DEFAULT_TEXT,
+  PROFILE_STATUS_NO_SAVE_TEXT,
+};
