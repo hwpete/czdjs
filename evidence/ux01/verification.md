@@ -5,6 +5,11 @@
 - 规格：`evidence/ux01/阵容页UX改版规格_v0.2_已批准.md`；线框：`wireframe-approved-main.png`、`wireframe-approved-detail-panel.png`
 - 环境：Windows / Node `v24.22.3` / npm `11.19.1` / TypeScript `5.9.3` / esbuild `0.25.12` / 配置版本 `2.0.2`
 
+## 后续交互修订（2026-12-24，HuangWei 评论）
+
+- 点击顶部已出战/空槽选中后，点击页面空白取消选中（`selectedSlot=null`，隐藏徽标与行高亮；无选中时点已解锁列表行不替换、不置 dirty；再点任一槽恢复选中；筛选/按钮/长按不取消）。
+- 验证：`tests/loadout.test.mjs` 新增「UX-01 follow-up: tapping blank cancels the selected deployed slot and row tap needs a selection」，20/20 通过。
+
 ## 结论
 
 本地验证通过（限规格范围内）。SCR-02 已按 v0.2 落地：标题「阵容」居中无返回、槽位「当前替换位」徽标与 1 行装备摘要、底部详情面板（全宽贴底限高、标题与底栏固定、内容拖拽滚动与裁剪、当前装备项 3px 描边高亮、无上阵/装配并上阵/一键装备按钮）、5 筛选空态与「查看全部」、配置 0 将空态、底栏两行常驻保存状态、离开自动保存（失败留页并常驻原因）、Q4 替换/下阵/互换保留装备条目并持久化、本页字号 token 化与大字适配。OVL-07 阵法弹窗未改。
