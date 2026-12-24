@@ -43,7 +43,10 @@ import {
 import { createResultPage } from "../src/view/pages/result.ts";
 import { createTechChoicePage } from "../src/view/pages/tech.ts";
 import {
+  MATCH_ENTER_BATTLE_LABEL,
   MATCH_INTRO_TITLE,
+  MATCH_READY_TEXT,
+  MATCH_SUCCESS_HINT,
   MATCH_TITLE,
   computeMatchLayout,
   drawMatch,
@@ -476,7 +479,7 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   app.dispose();
 });
 
-test("match success reveals the paper intro over matching, then only paper intro remains", () => {
+test("match success shows the retained success screen, then reveals the paper intro over it", () => {
   const theme = createTheme();
   const layout = matchLayout(theme);
   const renderModel = (introElapsedMs) => {
@@ -495,12 +498,16 @@ test("match success reveals the paper intro over matching, then only paper intro
   };
   const start = renderModel(0);
   const startTexts = start.ops.filter((op) => op.op === "fillText").map((op) => op.text);
-  assert.ok(startTexts.includes(MATCH_TITLE), "matching screen is visible at reveal start");
+  assert.ok(startTexts.includes(MATCH_TITLE), "match-success top bar is visible first");
+  assert.ok(startTexts.includes(MATCH_READY_TEXT), "match-success ready title is retained");
+  assert.ok(startTexts.includes(MATCH_SUCCESS_HINT), "match-success hint is retained");
+  assert.ok(startTexts.includes(MATCH_ENTER_BATTLE_LABEL), "enter-battle button is retained");
   assert.equal(startTexts.includes(MATCH_INTRO_TITLE), false);
 
   const middle = renderModel(100);
   const middleTexts = middle.ops.filter((op) => op.op === "fillText").map((op) => op.text);
   assert.ok(middleTexts.includes(MATCH_TITLE));
+  assert.ok(middleTexts.includes(MATCH_READY_TEXT), "success screen remains under the reveal");
   assert.equal(middleTexts.includes(MATCH_INTRO_TITLE), false);
   const middlePaper = middle.ops.find(
     (op) =>
@@ -513,7 +520,8 @@ test("match success reveals the paper intro over matching, then only paper intro
 
   const end = renderModel(640);
   const endTexts = end.ops.filter((op) => op.op === "fillText").map((op) => op.text);
-  assert.equal(endTexts.includes(MATCH_TITLE), false, "matching screen is gone once reveal completes");
+  assert.equal(endTexts.includes(MATCH_TITLE), false, "success screen is gone once reveal completes");
+  assert.equal(endTexts.includes(MATCH_READY_TEXT), false);
   assert.ok(endTexts.includes(MATCH_INTRO_TITLE));
   assert.equal(
     end.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD"),

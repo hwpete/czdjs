@@ -1,7 +1,7 @@
 {
   "feature": "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.2）",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-24T08:59:30.324Z",
+  "generatedAt": "2026-12-24T15:05:56.310Z",
   "environment": "node local stub SVG/ops Canvas + injected timeline (not device screenshots)",
   "layout": {
     "mapViewportRect": {
@@ -34,6 +34,62 @@
     },
     "panelHeight": 120,
     "sealFontSize": 46
+  },
+  "successScreen": {
+    "svg": "evidence/f08/intro/frame-success-screen.svg",
+    "texts": [
+      "‹",
+      "对局匹配",
+      "对手出战阵容",
+      "✓ 已就绪",
+      "曹",
+      "曹操",
+      "诸",
+      "诸葛亮",
+      "吕",
+      "吕布",
+      "✓ 对手已就绪",
+      "我",
+      "AI",
+      "我方",
+      "对手",
+      "VS",
+      "点击「进入战斗」立即进入 · 不点则自动进入",
+      "我的出战阵容",
+      "✓ 已就绪",
+      "关",
+      "关羽",
+      "张",
+      "张飞",
+      "赵",
+      "赵云",
+      "进入战斗",
+      "3s"
+    ],
+    "methodCalls": 979,
+    "propertyWrites": 285,
+    "clipCalls": 0,
+    "drawImageCalls": 0,
+    "checks": {
+      "readyTitle": {
+        "pass": true,
+        "details": {
+          "expected": "✓ 对手已就绪"
+        }
+      },
+      "readyStats": {
+        "pass": true
+      },
+      "hint": {
+        "pass": true
+      },
+      "enterButton": {
+        "pass": true
+      },
+      "notPaperIntro": {
+        "pass": true
+      }
+    }
   },
   "mapProfile": {
     "cells": 600,
@@ -985,6 +1041,40 @@
   ],
   "checks": [
     {
+      "name": "match-success screen retained before paper intro",
+      "pass": true,
+      "details": {
+        "readyTitle": {
+          "pass": true,
+          "details": {
+            "expected": "✓ 对手已就绪"
+          }
+        },
+        "readyStats": {
+          "pass": true
+        },
+        "hint": {
+          "pass": true
+        },
+        "enterButton": {
+          "pass": true
+        },
+        "notPaperIntro": {
+          "pass": true
+        }
+      }
+    },
+    {
+      "name": "success screen hold and total auto-enter durations",
+      "pass": true,
+      "details": {
+        "screenMs": 1000,
+        "screenReducedMs": 300,
+        "autoEnterMs": 2760,
+        "reducedAutoEnterMs": 840
+      }
+    },
+    {
       "name": "map backdrop matches profile",
       "pass": true,
       "details": {
@@ -1098,7 +1188,7 @@
   "totals": {
     "frames": 15,
     "passedFrames": 15,
-    "checks": 6,
-    "passedChecks": 6
+    "checks": 8,
+    "passedChecks": 8
   }
 }

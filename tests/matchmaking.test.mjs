@@ -25,7 +25,11 @@ import {
   MATCH_RETURN_LABEL,
   MATCH_SCREEN_ID,
   MATCH_STATE_IDS,
+  MATCH_SUCCESS_AUTO_ENTER_MS,
   MATCH_SUCCESS_HINT,
+  MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS,
+  MATCH_SUCCESS_SCREEN_MS,
+  MATCH_SUCCESS_SCREEN_REDUCED_MS,
   MATCH_TITLE,
   MATCH_TOPBAR_HEIGHT,
   MATCH_SLOT_COUNT,
@@ -313,22 +317,29 @@ test("match page renders matching and success frames with mirror squads and no e
   const backHit = hitTestMatch(layout, "matching", 46, 44);
   assert.deepEqual(backHit, { kind: "back" });
 
-  // t=0 of success: matching screen remains under the intro reveal.
+  // t=0 of success: the match-success screen is retained before the paper intro.
   const successStart = renderMatch(theme, layout, {
     phase: "success",
     opponentReady: true,
     playerGenerals: player,
     aiGenerals: ai.members,
     failureReason: null,
-    autoEnterLabel: "2s",
-    autoEnterSeconds: 2,
+    autoEnterLabel: "3s",
+    autoEnterSeconds: 3,
     autoEnterProgress: 1,
     introElapsedMs: 0,
   });
-  assert.ok(successStart.texts.includes(MATCH_TITLE));
-  assert.equal(successStart.texts.includes(MATCH_INTRO_TITLE), false);
+  const successJoined = successStart.texts.join("\n");
+  assert.ok(successJoined.includes(MATCH_TITLE));
+  assert.ok(successJoined.includes(MATCH_READY_TEXT));
+  assert.ok(successJoined.includes(MATCH_SUCCESS_HINT));
+  assert.ok(successJoined.includes(MATCH_ENTER_BATTLE_LABEL));
+  assert.ok(successJoined.includes(MATCH_OPPONENT_READY_STAT));
+  assert.ok(successJoined.includes(MATCH_PLAYER_READY_STAT));
+  assert.ok(successJoined.includes(MATCH_VS_LABEL));
+  assert.equal(successJoined.includes(MATCH_INTRO_TITLE), false);
 
-  // Mid reveal (100ms): matching screen underneath + paper intro fading in.
+  // Mid reveal (100ms): match-success screen underneath + paper intro fading in.
   const revealed = renderMatch(theme, layout, {
     phase: "success",
     opponentReady: true,
@@ -341,6 +352,7 @@ test("match page renders matching and success frames with mirror squads and no e
     introElapsedMs: 100,
   });
   assert.ok(revealed.texts.includes(MATCH_TITLE));
+  assert.ok(revealed.texts.includes(MATCH_READY_TEXT));
   assert.equal(revealed.texts.includes(MATCH_INTRO_TITLE), false);
   const revealedPaper = revealed.ops.find(
     (entry) =>
@@ -349,7 +361,7 @@ test("match page renders matching and success frames with mirror squads and no e
       entry.globalAlpha > 0 &&
       entry.globalAlpha < 1,
   );
-  assert.ok(revealedPaper, "paper intro layer fades in over matching screen");
+  assert.ok(revealedPaper, "paper intro layer fades in over match-success screen");
 
   // Paper-ink intro at 640ms: seal landed, both lineups, skip hint; no legacy success copy.
   const intro = renderMatch(theme, layout, {
@@ -403,7 +415,7 @@ test("matching uses AI instant timing and auto-enters battle after the success c
   assert.deepEqual(state.playerGenerals.map((member) => member.name), ["关羽", "张飞", "诸葛亮"]);
   assert.equal(state.matchDelayMs, MATCH_AI_MATCH_DELAY_MS);
   assert.equal(state.matchRemainingMs, MATCH_AI_MATCH_DELAY_MS);
-  assert.equal(state.autoEnterMs, MATCH_AUTO_ENTER_MS);
+  assert.equal(state.autoEnterMs, MATCH_SUCCESS_AUTO_ENTER_MS);
 
   clock = 1000 + MATCH_AI_MATCH_DELAY_MS - 1;
   page.update?.(0, clock);
@@ -419,25 +431,34 @@ test("matching uses AI instant timing and auto-enters battle after the success c
   assert.equal(state.opponentReady, true);
   assert.equal(state.aiGenerals.length, 3);
   assert.deepEqual(state.aiGeneralIds, state.aiGenerals.map((member) => member.id));
-  assert.equal(state.autoEnterRemainingMs, MATCH_AUTO_ENTER_MS);
-  assert.equal(state.autoEnterSeconds, 2);
-  assert.equal(state.autoEnterLabel, "2s");
+  assert.equal(state.autoEnterRemainingMs, MATCH_SUCCESS_AUTO_ENTER_MS);
+  assert.equal(state.autoEnterSeconds, 3);
+  assert.equal(state.autoEnterLabel, "3s");
+  assert.equal(state.introElapsedMs, 0);
+  assert.equal(state.autoEnterRemainingMs, MATCH_SUCCESS_SCREEN_MS + MATCH_AUTO_ENTER_MS);
   assert.equal(state.enterEmitted, false);
   assert.equal(enterEvents.length, 0);
   assert.equal(phaseEvents.filter((event) => event.phase === "success").length, 1);
 
+  clock = 1000 + MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_SCREEN_MS - 1;
+  page.update?.(0, clock);
+  state = page.getState();
+  assert.equal(state.introElapsedMs, 0, "success screen holds before the paper intro starts");
+  assert.equal(state.autoEnterLabel, "2s");
+
   clock = 1000 + MATCH_AI_MATCH_DELAY_MS + 1000;
   page.update?.(0, clock);
   state = page.getState();
-  assert.equal(state.autoEnterSeconds, 1);
-  assert.equal(state.autoEnterLabel, "1s");
+  assert.equal(state.introElapsedMs, 0);
+  assert.equal(state.autoEnterSeconds, 2);
+  assert.equal(state.autoEnterLabel, "2s");
   assert.equal(enterEvents.length, 0);
 
-  clock = 1000 + MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS - 1;
+  clock = 1000 + MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_AUTO_ENTER_MS - 1;
   page.update?.(0, clock);
   assert.equal(enterEvents.length, 0);
 
-  clock = 1000 + MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS;
+  clock = 1000 + MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_AUTO_ENTER_MS;
   page.update?.(0, clock);
   state = page.getState();
   assert.equal(enterEvents.length, 1);
@@ -500,10 +521,10 @@ test("merged A intro: success tap skips, back is swallowed, auto-enter fires onc
   autoClock = MATCH_AI_MATCH_DELAY_MS;
   autoPage.update?.(0, autoClock);
   assert.equal(autoPage.getState().phase, "success");
-  autoClock = MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS - 1;
+  autoClock = MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_AUTO_ENTER_MS - 1;
   autoPage.update?.(0, autoClock);
   assert.equal(autoEvents.length, 0);
-  autoClock = MATCH_AI_MATCH_DELAY_MS + MATCH_AUTO_ENTER_MS;
+  autoClock = MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_AUTO_ENTER_MS;
   autoPage.update?.(0, autoClock);
   assert.equal(autoEvents.length, 1);
   assert.equal(autoEvents[0].source, "auto");
@@ -875,10 +896,10 @@ test("intro seal sfx fires once at 420ms (reduced 160ms) and not after early tap
   page.update?.(0, clock.value);
   assert.equal(page.getState().phase, "success");
   const readyAt = clock.value;
-  clock.value = readyAt + MATCH_INTRO_SEAL_SFX_MS - 1;
+  clock.value = readyAt + MATCH_SUCCESS_SCREEN_MS + MATCH_INTRO_SEAL_SFX_MS - 1;
   page.update?.(0, clock.value);
-  assert.equal(seals.length, 0);
-  clock.value = readyAt + MATCH_INTRO_SEAL_SFX_MS;
+  assert.equal(seals.length, 0, "seal sfx waits for the success screen plus 420ms");
+  clock.value = readyAt + MATCH_SUCCESS_SCREEN_MS + MATCH_INTRO_SEAL_SFX_MS;
   page.update?.(0, clock.value);
   assert.deepEqual(seals, [clock.value]);
   clock.value += 500;
@@ -924,10 +945,12 @@ test("intro seal sfx fires once at 420ms (reduced 160ms) and not after early tap
   reducedClock.value = MATCH_AI_MATCH_DELAY_MS;
   reduced.update?.(0, reducedClock.value);
   const reducedReady = reducedClock.value;
-  reducedClock.value = reducedReady + MATCH_INTRO_REDUCED_SEAL_SFX_MS - 1;
+  reducedClock.value =
+    reducedReady + MATCH_SUCCESS_SCREEN_REDUCED_MS + MATCH_INTRO_REDUCED_SEAL_SFX_MS - 1;
   reduced.update?.(0, reducedClock.value);
   assert.equal(reducedSeals.length, 0);
-  reducedClock.value = reducedReady + MATCH_INTRO_REDUCED_SEAL_SFX_MS;
+  reducedClock.value =
+    reducedReady + MATCH_SUCCESS_SCREEN_REDUCED_MS + MATCH_INTRO_REDUCED_SEAL_SFX_MS;
   reduced.update?.(0, reducedClock.value);
   assert.deepEqual(reducedSeals, [reducedClock.value]);
 });
@@ -989,16 +1012,16 @@ test("background resume: long absence fast-forwards handoff, short absence repla
   const resetAt = shortClock.value;
   assert.equal(shortEnters.length, 0);
   assert.equal(shortPage.getState().introElapsedMs, 0);
-  shortClock.value = resetAt + MATCH_INTRO_SEAL_SFX_MS - 1;
+  shortClock.value = resetAt + MATCH_SUCCESS_SCREEN_MS + MATCH_INTRO_SEAL_SFX_MS - 1;
   shortPage.update?.(0, shortClock.value);
   assert.equal(shortSeals.length, 0);
-  shortClock.value = resetAt + MATCH_INTRO_SEAL_SFX_MS;
+  shortClock.value = resetAt + MATCH_SUCCESS_SCREEN_MS + MATCH_INTRO_SEAL_SFX_MS;
   shortPage.update?.(0, shortClock.value);
   assert.deepEqual(shortSeals, [shortClock.value]);
-  shortClock.value = resetAt + MATCH_AUTO_ENTER_MS - 1;
+  shortClock.value = resetAt + MATCH_SUCCESS_AUTO_ENTER_MS - 1;
   shortPage.update?.(0, shortClock.value);
   assert.equal(shortEnters.length, 0);
-  shortClock.value = resetAt + MATCH_AUTO_ENTER_MS;
+  shortClock.value = resetAt + MATCH_SUCCESS_AUTO_ENTER_MS;
   shortPage.update?.(0, shortClock.value);
   assert.equal(shortEnters.length, 1);
   assert.equal(shortEnters[0].source, "auto");
@@ -1016,7 +1039,7 @@ test("background resume: long absence fast-forwards handoff, short absence repla
   dedupeClock.value = MATCH_AI_MATCH_DELAY_MS;
   dedupePage.update?.(0, dedupeClock.value);
   const dedupeReady = dedupeClock.value;
-  dedupeClock.value = dedupeReady + MATCH_INTRO_SEAL_SFX_MS + 50;
+  dedupeClock.value = dedupeReady + MATCH_SUCCESS_SCREEN_MS + MATCH_INTRO_SEAL_SFX_MS + 50;
   dedupePage.update?.(0, dedupeClock.value);
   assert.equal(dedupeSeals.length, 1);
   dedupePage.onPause?.();
@@ -1067,8 +1090,8 @@ test("background resume: matching crossing into success applies the same thresho
   assert.equal(shortEnters.length, 0);
   assert.equal(
     shortPage.getState().autoEnterRemainingMs,
-    MATCH_AUTO_ENTER_MS,
-    "short matching absence resets the intro timeline from now",
+    MATCH_SUCCESS_AUTO_ENTER_MS,
+    "short matching absence resets the success screen + intro timeline from now",
   );
   assert.equal(shortClock.value, MATCH_AI_MATCH_DELAY_MS + 50);
 
