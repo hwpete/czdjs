@@ -96,3 +96,9 @@
 - **保留说明**：科技页顶部池状态横幅、匹配页匹配状态/失败原因、结算说明等页内常驻文案仍会显示（非 toast/弹窗，不拦截输入）。如决策人希望这些也改为纯音效反馈，需另行确认。
 - **工作区协调**：本次提交仅包含 F-04 文件与 `evidence/f04/`、`scripts/render-f04-evidence.mjs`；未提交工作区中已有的 JYKJ-90（B-19）改动（`README.md`、`src/app/input-dispatcher.ts`、`src/core/battle/index.ts`、`src/game/runtime.ts`、`src/view/pages/battle.ts`、`tests/app-shell.test.mjs`、`tests/battle.test.mjs`、`evidence/b19/`、`log/`、`attachments/`）。
 - **回滚方式**：单独 `git revert` 本次 F-04 提交即可恢复提示弹窗与旧阵容标题/保存行为；不涉及配置表、数值、存档 schema 或平台能力变更。
+
+## R25 修订说明（2026-12-24，JYKJ-124 / UX-02 方案 B）
+
+- 本节仅追加说明，不重写 F-04 历史证据。上述「保留的弹窗清单」中「图鉴解锁确认（`b03-unlock-confirm`）」已按 HuangWei 2026-12-24 评审移除：图鉴页点可解锁卡底部「解锁」条带或详情「解锁」现在**直接生效**（无确认弹窗、无 toast），成功以一次性 ≤350ms 高亮 + 页内提示条「X 已解锁，可前往阵容调整 ›」反馈，失败页内反馈且状态不变。
+- 现行图鉴页以 `evidence/ux02/`、`tests/dex.test.mjs` 与 UI 规格 §5.4/R25、UI 状态表 SCR-03 D01–D12 为准；旧 `evidence/b03/ui/*` 为 4 列旧版历史。
+- 未验证项：真机触控/滚动手感、胶囊与安全区实测、大字/高对比实际观感与色觉检查未验证。

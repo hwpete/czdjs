@@ -45,27 +45,27 @@ node scripts/render-b07-evidence.mjs   # 生成 evidence/b07/ui/*.svg 与状态 
 
 ---
 
-# B-03 图鉴装备页（SCR-03a/03b）
+# B-03R 图鉴装备页（SCR-03a/03b，UX-02 方案 B）
 
-对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-03（`SCR03-D01`–`SCR03-D06`）、`ui_design/字战三国_UI设计规格_v0.1.md` §5.4/§12.2/§12.7（R14/R19/R21/R23/R24、UI-AC-08/113/129）、`sys_design/字战三国_游戏系统设计_v2.0.md` §7/§8/附录 A.4、`字战三国_开发文档_设计侧规格_v2.0.md` §3.4/§8.11、`字战三国_验收用例_v2.0.md` `TC-META-01/02/03` 与 D-04 统一口径（保留武将+装备两类图鉴）。
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-03（`SCR03-D01`–`SCR03-D12`，R25）、`ui_design/字战三国_UI设计规格_v0.1.md` §5.4/§0.17 R25/§12.2/§12.7（UI-AC-08/113/129）、`sys_design/字战三国_游戏系统设计_v2.0.md` §7/§8/附录 A.4、`字战三国_开发文档_设计侧规格_v2.0.md` §3.4/§8.11、`字战三国_验收用例_v2.0.md` `TC-META-01/02/03`、`TC-UI-09` 与 D-04 统一口径（保留武将+装备两类图鉴）。
 
 ## 模块
 
 | 文件 | 职责 |
 |---|---|
-| `src/core/dex/index.ts` | 冻结配置驱动的图鉴目录（门槛直接读取 `drops_unlocks` 并校验缺失/重复）、`buildDexEntries`（三态/碎片进度/超出值/姓名配方/阵法/装备归属与槽位/「允许留空」）、`buildDexView`（两 tab 计数/收集 n/N/提示/状态行集合）、`getDexDetail`（只读详情）、`unlockDexEntry`（纯函数解锁，仅追加 `unlocked`，保留碎片与阵容/装备） |
-| `src/view/pages/dex.ts` | SCR-03 布局/绘制/命中/页面状态机：标题栏+收集、两 tab、提示行、4 列 3:4 网格、三态视觉、空态、底部全局三导航、未解锁/已拥有详情与「前往阵容」、解锁二次确认（复用 B-00 `createConfirmOverlay`）、`openDexPage(app, options)` |
+| `src/core/dex/index.ts` | 冻结配置驱动的图鉴目录（门槛直接读取 `drops_unlocks` 并校验缺失/重复）、`buildDexEntries`（三态/碎片进度/溢出/卡面与详情碎片文案/姓名配方/阵法/装备归属与槽位/允许留空/已拥有未上阵或已装备标记）、`buildDexView`（两 tab 已拥有/总数、状态计数、状态筛选/槽位筛选/稳定解锁优先排序、条件提示文案、状态行集合、无结果标记）、`createEmptyDexView`（配置错误兜底视图）、`getDexDetail`、`unlockDexEntry`（纯函数解锁，仅追加 `unlocked`，保留碎片与阵容/装备） |
+| `src/view/pages/dex.ts` | SCR-03 布局/绘制/命中/页面状态机：标题栏+收集（无返回）、两 tab（已拥有/总数）、状态筛选+排序、装备槽位筛选、条件提示条、3 列 3:4 滚动网格、三态卡片与 88 高动作条带、空池/无结果/配置错误兜底、底部详情抽屉（限高 72%、滚动、关闭 88/视觉 56）、无确认弹窗直接解锁与页内成功/失败反馈、一次性高亮、`openDexPage(app, options)` |
 | `index.ts` | 统一导出 |
 
 ## 口径与边界
 
-- 三态统一：未解锁（虚线格+剪影「？」+碎片 n/N+「未解锁」）/ 可解锁（不放大、静态朱红 3px 描边+柔光+左上「可解锁」角标+底部「点击解锁」胶囊）/ 已拥有（墨绿「已拥有」标签与字牌、名称与进度 24px）。
-- 分类仅武将/装备两 tab，各带条目计数；切换只过滤不重置碎片进度；顶栏「收集 n/N」统计全部已拥有/总数。
-- 点可解锁格先弹二次确认；确认后解锁并提示「已加入可用列表」，不自动替换当前阵容或装备；未解锁只读查看，已拥有详情可「前往阵容」（通过 `onNavigate("lineup")` 暴露给导航接入方）。
-- 解锁门槛来自 `drops_unlocks`，装备归属/槽位/效果来自 `equipment` 配置；多余碎片保留在存档并以 n/N 封顶显示，无丢弃入口；不展示掉落概率/权重，不实现掉落逻辑或网络能力。
-- 空池/无可收集项显示统一空态（图标 64 +「暂无可收集项」+「前往阵容」）；`SCR03-D06`（旧碎片说明页）已取消，不进入状态集合、不渲染旧入口/旧图。
-- `TC-META-03` 连续解锁排队属结算奖励流（C-10/B-15），本单未实现；资料页 4 兵种/3 阵法/地图信息/科技族数值不在本单范围。
-- 冻结配置当前每 tab 最多 2 行、4 行可见范围内容纳全部条目；未实现拖拽滚动（后续配置增多超过 4 行时需补滚动/分页）。
+- 三态：未解锁（虚线格 + 「？」 + 灰色保留名称 + 进度 + 底部「未解锁」）/ 可解锁（静态 3px 朱红描边 + 底部主按钮「解锁」，无角标、无旧「点击解锁」胶囊、无循环发光）/ 已拥有（实线边框 + 墨绿状态胶囊「已拥有」；武将未上阵附「未上阵」，装备已装备附「已装备」，只读 `save.loadout.equipment_by_general`）。
+- 分类仅武将/装备两 tab，显示「已拥有/总数」；顶栏「收集 n/N」统计全部已拥有/总数。状态筛选（全部/可解锁/未解锁/已拥有，带当前 Tab 计数）、装备槽位筛选（全部/武器/盔甲）、排序（默认顺序/解锁优先，稳定）；筛选与排序仅会话内存在，切 Tab 重置并回顶，不写存档。
+- 条件提示条固定 56 高：优先可解锁数量与下一步；否则距解锁最近；结果全已拥有为本页已集齐/已筛选已拥有；无结果交给网格无结果态（清除筛选）；解锁成功临时显示「X 已解锁，可前往阵容调整 ›」（整条可点 → 关闭抽屉并 `navigateTo("lineup")`），约 3.5s 恢复。
+- 点卡面主体任意状态打开底部详情抽屉；点可解锁卡底部 88 高动作条带或详情主按钮「解锁」直接生效（无确认弹窗、无 toast、不扣碎片、不自动替换阵容/装备）；成功一次性高亮 ≤350ms（reducedMotion 关闭），失败页内显示失败原因且状态不变、可重试。
+- 解锁门槛来自 `drops_unlocks`，装备归属/槽位/效果来自 `equipment` 配置；多余碎片保留，详情显示真实数量与溢出（如 `5/3 · 多余 2 片保留`），卡面显示 `n/N 已满`；`threshold<=0` 不显示 `0/0`；不展示掉落概率/权重，不实现掉落逻辑或网络能力。
+- 空池显示「暂无可收集项」+「返回」；筛选交集为空显示「当前筛选无可收集项」+「清除筛选」；配置缺失/损坏不崩溃，显示「图鉴数据未就绪」+「返回」。
+- 旧 `SCR03-D06`（碎片说明页取消）保持取消；`evidence/b03/ui/*` 为旧版历史证据，不再作为新版依据；`TC-META-03` 连续解锁排队仍属结算奖励流（C-10/B-15）。
 
 ## 使用示例
 
@@ -76,11 +76,15 @@ openDexPage(app, {
   tables,            // config/generated/tables/*.json 组成的数据表
   saveStore,         // createSaveStore(...)
   initialTab: "general",
+  now,               // 可选：注入时钟用于反馈/高亮过期断言
+  onUnlocked(lists, state) {
+    // 解锁成功：仅追加 unlocked，碎片与 loadout 不变
+  },
   onNavigate(target) {
-    // target: "lineup" | "battle"；"dex" 仅提示当前已在图鉴页
+    // target: "lineup" | "battle"；"dex" 当前页无操作且不弹提示
   },
   onBack(source) {
-    // source: "title" | "system"；返回后自动 popPage
+    // source: "title" | "system" | "empty" | "error"；返回后自动 popPage
   },
 });
 ```
@@ -91,10 +95,10 @@ openDexPage(app, {
 npm.cmd run typecheck
 node --test tests/dex.test.mjs
 npm.cmd test
-node scripts/render-b03-evidence.mjs   # 生成 evidence/b03/ui/*.svg 与状态 JSON
+node scripts/render-ux02-evidence.mjs   # 生成 evidence/ux02/*.svg 与 ux02-render-summary.json
 ```
 
-本地渲染证据与未验证项见 `evidence/b03/verification.md`；抖音开发者工具/真机画面、字体与返回键由 E-09 承接。
+本地渲染证据与未验证项见 `evidence/ux02/verification.md`；旧 `evidence/b03/verification.md` 保留为历史。抖音开发者工具/真机触控与滚动手感尚未验证，由后续真机验证承接。
 
 ---
 
