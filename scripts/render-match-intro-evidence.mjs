@@ -2,17 +2,26 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  MATCH_ENTER_BATTLE_LABEL,
   MATCH_INTRO_AI_LABEL,
   MATCH_INTRO_PLAYER_LABEL,
   MATCH_INTRO_SKIP_LABEL,
   MATCH_INTRO_TITLE,
+  MATCH_READY_TEXT,
+  MATCH_SUCCESS_AUTO_ENTER_MS,
+  MATCH_SUCCESS_HINT,
+  MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS,
+  MATCH_SUCCESS_SCREEN_MS,
+  MATCH_SUCCESS_SCREEN_REDUCED_MS,
   PREP_MAP_BACKDROP_PROFILE,
   computeMatchIntroLayout,
+  computeMatchLayout,
   computePrepEntryFocusCamera,
   computePrepLayoutForScene,
   createDefaultPrepScene,
   drawPrep,
   drawPrepMapBackdrop,
+  drawMatch,
   resolveMatchIntroTimeline,
   drawMatchIntro,
 } from "../src/view/pages/index.ts";
@@ -22,6 +31,10 @@ import {
   MATCH_INTRO_TOTAL_MS,
 } from "../src/view/pages/match-intro.ts";
 import { createTheme } from "../src/view/ui/tokens.ts";
+import {
+  MATCH_OPPONENT_READY_STAT,
+  MATCH_PLAYER_READY_STAT,
+} from "../src/core/matchmaking/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(ROOT, "evidence", "f08", "intro");
@@ -184,6 +197,42 @@ function createSvgRecorder() {
         Object.assign(state, previous);
       }
       bump("restore");
+    },
+    quadraticCurveTo(cpx, cpy, x, y) {
+      bump("quadraticCurveTo");
+      commandX = x;
+      commandY = y;
+      if (currentPath?.kind === "polygon") {
+        currentPath.points.push([x, y]);
+      }
+    },
+    arcTo(x1, y1, x2, y2, r) {
+      bump("arcTo");
+      commandX = x2;
+      commandY = y2;
+      if (currentPath?.kind === "polygon") {
+        currentPath.points.push([x2, y2]);
+      }
+    },
+    ellipse() {
+      bump("ellipse");
+      currentPath = { kind: "circle", cx: 0, cy: 0, r: 0 };
+    },
+    rotate() {
+      bump("rotate");
+    },
+    setTransform() {
+      bump("setTransform");
+    },
+    resetTransform() {
+      bump("resetTransform");
+    },
+    setLineDash() {
+      bump("setLineDash");
+    },
+    measureText(text) {
+      bump("measureText");
+      return { width: String(text).length * 10 };
     },
     translate(x, y) {
       bump("translate");
@@ -496,7 +545,74 @@ const handoffChecks = {
   },
 };
 
+// Retained match-success screen (SCR-04b) shown before the paper intro.
+const matchLayout = computeMatchLayout(theme, {
+  safeTop: SAFE.topStart,
+  safeBottom: SAFE.bottomSafe,
+  logicalHeight: SAFE.logicalHeight,
+});
+const successRecorder = createSvgRecorder();
+drawMatch(successRecorder.context, theme, matchLayout, {
+  phase: "success",
+  opponentReady: true,
+  playerGenerals: MEMBERS.player,
+  aiGenerals: MEMBERS.ai,
+  failureReason: null,
+  autoEnterLabel: "3s",
+  autoEnterSeconds: 3,
+  autoEnterProgress: 1,
+  introElapsedMs: 0,
+});
+const successTexts = successRecorder.body
+  .filter((line) => line.startsWith("<text "))
+  .map((line) => line.replace(/<[^>]+>/g, ""));
+const successJoined = successTexts.join("\n");
+const successChecks = {
+  readyTitle: {
+    pass: successJoined.includes(MATCH_READY_TEXT),
+    details: { expected: MATCH_READY_TEXT },
+  },
+  readyStats: {
+    pass:
+      successJoined.includes(MATCH_OPPONENT_READY_STAT) &&
+      successJoined.includes(MATCH_PLAYER_READY_STAT),
+  },
+  hint: {
+    pass: successJoined.includes(MATCH_SUCCESS_HINT),
+  },
+  enterButton: {
+    pass: successJoined.includes(MATCH_ENTER_BATTLE_LABEL),
+  },
+  notPaperIntro: {
+    pass: !successJoined.includes(MATCH_INTRO_TITLE),
+  },
+};
+await writeFile(
+  path.join(OUT_DIR, "frame-success-screen.svg"),
+  `${successRecorder.toSvg(matchLayout.logicalHeight)}\n`,
+  "utf8",
+);
+
 const checks = [
+  {
+    name: "match-success screen retained before paper intro",
+    pass: Object.values(successChecks).every((check) => check.pass),
+    details: successChecks,
+  },
+  {
+    name: "success screen hold and total auto-enter durations",
+    pass:
+      MATCH_SUCCESS_SCREEN_MS === 1000 &&
+      MATCH_SUCCESS_SCREEN_REDUCED_MS === 300 &&
+      MATCH_SUCCESS_AUTO_ENTER_MS === 1000 + 1760 &&
+      MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS === 300 + 540,
+    details: {
+      screenMs: MATCH_SUCCESS_SCREEN_MS,
+      screenReducedMs: MATCH_SUCCESS_SCREEN_REDUCED_MS,
+      autoEnterMs: MATCH_SUCCESS_AUTO_ENTER_MS,
+      reducedAutoEnterMs: MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS,
+    },
+  },
   {
     name: "map backdrop matches profile",
     pass:
@@ -576,6 +692,15 @@ const summary = {
     skipAnchor: layout.skipAnchor,
     panelHeight: layout.panelHeight,
     sealFontSize: layout.sealFontSize,
+  },
+  successScreen: {
+    svg: "evidence/f08/intro/frame-success-screen.svg",
+    texts: successTexts,
+    methodCalls: successRecorder.methodCalls,
+    propertyWrites: successRecorder.propertyWrites,
+    clipCalls: successRecorder.clipCalls,
+    drawImageCalls: successRecorder.drawImageCalls,
+    checks: successChecks,
   },
   mapProfile: PREP_MAP_BACKDROP_PROFILE,
   mapMeasured: {

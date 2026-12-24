@@ -191,3 +191,30 @@
 - **未验证（真机/开发者工具）**：抖音开发者工具与真机上的视觉观感、2000ms 三拍节奏、420ms 落印同步、240ms 非地图淡入与抽屉叠加、reduced 600ms、后台恢复阈值手感；Android 中端机 Profiles/FPS/卡顿帧/纯地图帧 >8ms 门限、包体字节、iOS 走查、`high-performance`/`high-performance+` 范围外确认；需按 v1.2 §9.2 在真机执行并回填 `evidence/f08/intro/device-profile.json`。
 - **剩余风险**：纯 stub Canvas + 注入时钟验证，不代表真机 GPU/Canvas bridge 性能；真机如果纯地图帧 >8ms 需按设计停止并上报，不能宣称双端通过或发布就绪。
 - 工作区中存在其他任务的未提交改动（`src/game/runtime.ts`、`src/view/pages/prep.ts`、`tests/flow-e2e.test.mjs` 等与本次改动混合的部分），提交时需隔离，不混入本单交付。
+
+## 八、修订：保留「匹配成功」界面（HuangWei 评论 `01a2a886-254f-7b5b-9edd-ae143c02ccc0`）
+
+> 反馈：「现在缺少了匹配成功的界面，这个应该保留，为了以后接入玩家对局」
+
+按补充设计 `evidence/f08/match-intro-design-v1.3.md` 实施；仅调整成功阶段前置界面与时长，v1.2 纸墨入场本身、同底备战交接和预算不变。
+
+- `src/view/pages/match.ts`：
+  - 恢复成功阶段首屏 `drawSuccessContent`（`SCR-04b`：顶栏「对局匹配」、双方阵容「✓ 已就绪」、中段「✓ 对手已就绪」/双方头像/VS、提示、「进入战斗」按钮、倒计时徽标）；新增并导出 `MATCH_SUCCESS_SCREEN_MS=1000`、`MATCH_SUCCESS_SCREEN_REDUCED_MS=300`、`MATCH_SUCCESS_AUTO_ENTER_MS=2760`、`MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS=840`。
+  - 成功阶段先停留成功界面，再播放纸墨入场（`introElapsedMs = successElapsedMs - successScreenMs`，200/120ms 揭示覆盖在成功界面之上）；自动进入推迟为成功界面 + 1760/540ms；落印音效为成功界面 + 420/160ms；后台恢复阈值同步为成功界面 + 1500/300ms；成功界面/入场期间点击仍立即 `emitEnterBattle("tap")`；`reduced_effects` 同样保留 300ms 成功界面。
+  - `src/view/pages/index.ts` 导出新常量；`src/core/matchmaking/index.ts` 的成功提示改为「点击「进入战斗」立即进入 · 不点则自动进入」（不再写死 2 秒，避免与含成功界面的总时长不一致）。
+- `tests/matchmaking.test.mjs` / `tests/motion.test.mjs`：更新成功帧断言为保留成功界面（提示/就绪/进入战斗均在，纸墨入场覆盖其上），并更新停留、落印、自动进入、后台恢复与 reduced 阈值断言。
+- `scripts/render-match-intro-evidence.mjs`：新增 `evidence/f08/intro/frame-success-screen.svg` 与成功界面文本检查，输出 8/8 检查、15/15 帧预算通过；`render-summary.json` 重新生成。
+- `scripts/render-f08-evidence.mjs`：仍 15/15 通过（未改变 `MATCH_AUTO_ENTER_MS=1760` 与抽屉 420ms）。
+
+### 修订后验证（2026-12-24，本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 573 / pass 573 / fail 0（工作区含其他任务新增测试） |
+| `node ./scripts/render-match-intro-evidence.mjs` | 0 | 8/8 检查、15/15 帧预算通过 |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | 15/15 通过 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,695,796 bytes, package sha256 `0816018d3a2971aeb2b061bea81215ad8eeb210e43bb4d80bbb5e674ff8d9444`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证项同第七节：真机观感、成功界面 1000ms/300ms 停留与 3s/1s 倒计时的实际节奏、落印音画同步、后台恢复阈值、Android 中端机帧率/纯地图帧 >8ms、iOS 走查、`high-performance` 范围外确认；无 `evidence/f08/intro/device-profile.json`，待真机回填。

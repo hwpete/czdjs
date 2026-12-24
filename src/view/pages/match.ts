@@ -107,7 +107,12 @@ import {
 
 export const MATCH_TOPBAR_TITLE = MATCH_TITLE;
 export const MATCH_AUTO_ENTER_SECONDS = 2;
-export const MATCH_SUCCESS_HOLD_MS = 1200;
+export const MATCH_SUCCESS_SCREEN_MS = 1000;
+export const MATCH_SUCCESS_SCREEN_REDUCED_MS = 300;
+export const MATCH_SUCCESS_AUTO_ENTER_MS =
+  MATCH_SUCCESS_SCREEN_MS + MATCH_AUTO_ENTER_MS;
+export const MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS =
+  MATCH_SUCCESS_SCREEN_REDUCED_MS + MATCH_INTRO_REDUCED_DURATION_MS;
 
 export type MatchHitTargetKind =
   | "back"
@@ -1360,7 +1365,7 @@ export function drawMatch(
     );
     const reveal = timeline.revealProgress;
     if (reveal < 1) {
-      drawMatchingContent(context, theme, layout, model);
+      drawSuccessContent(context, theme, layout, model);
     }
     if (reveal <= 0) {
       return;
@@ -1458,9 +1463,13 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   const app = options.app ?? null;
   const theme = options.theme ?? createTheme(options.preferences);
   const matchDelayMs = normalizeMatchDelayMs(options.matchDelayMs);
-  const successDurationMs = theme.preferences.reducedMotion
-    ? MATCH_INTRO_REDUCED_DURATION_MS
-    : MATCH_AUTO_ENTER_MS;
+  const reducedMotion = theme.preferences.reducedMotion;
+  const successScreenMs = reducedMotion
+    ? MATCH_SUCCESS_SCREEN_REDUCED_MS
+    : MATCH_SUCCESS_SCREEN_MS;
+  const successDurationMs = reducedMotion
+    ? MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS
+    : MATCH_SUCCESS_AUTO_ENTER_MS;
   const aiSeed = resolveAiSeed(options.aiSeed);
   const maxOpponentGenerals = Math.max(
     1,
@@ -1528,24 +1537,29 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       autoEnterDeadline === null
         ? 0
         : Math.max(0, autoEnterDeadline - lastNow);
-    const reduced = theme.preferences.reducedMotion;
     const successElapsedMs =
       phase === "success" && readyAt !== null
         ? Math.max(0, lastNow - readyAt)
         : 0;
-    const totalMs = reduced
+    const totalMs = reducedMotion
       ? MATCH_INTRO_REDUCED_TOTAL_MS
       : MATCH_INTRO_TOTAL_MS;
-    const introElapsedMs = Math.min(totalMs, successElapsedMs);
+    const introElapsedMs = Math.max(
+      0,
+      Math.min(totalMs, successElapsedMs - successScreenMs),
+    );
     const introProgress =
       phase === "success" && readyAt !== null
-        ? Math.max(0, Math.min(1, successElapsedMs / successDurationMs))
+        ? Math.max(
+            0,
+            Math.min(1, introElapsedMs / (successDurationMs - successScreenMs)),
+          )
         : 0;
     const introRevealProgress =
       phase === "success" && readyAt !== null
-        ? reduced
-          ? Math.max(0, Math.min(1, successElapsedMs / 120))
-          : Math.max(0, Math.min(1, successElapsedMs / 200))
+        ? reducedMotion
+          ? Math.max(0, Math.min(1, introElapsedMs / 120))
+          : Math.max(0, Math.min(1, introElapsedMs / 200))
         : 0;
     const autoEnterSeconds =
       autoEnterDeadline === null
@@ -1563,7 +1577,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       autoEnterSeconds: seconds,
       autoEnterProgress: Math.max(
         0,
-        Math.min(1, remaining / MATCH_AUTO_ENTER_MS),
+        Math.min(1, remaining / successDurationMs),
       ),
       matchIntroProgress: introProgress,
       introRevealProgress,
@@ -1664,9 +1678,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   };
 
   const resumeThresholdMs = (): number =>
-    theme.preferences.reducedMotion
+    successScreenMs +
+    (reducedMotion
       ? MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS
-      : MATCH_INTRO_RESUME_FAST_FORWARD_MS;
+      : MATCH_INTRO_RESUME_FAST_FORWARD_MS);
 
   const resetIntroFrom = (at: number): void => {
     readyAt = at;
@@ -1746,10 +1761,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       !enterEmitted &&
       !sealSoundPlayed
     ) {
-      const sealMs = theme.preferences.reducedMotion
+      const sealMs = reducedMotion
         ? MATCH_INTRO_REDUCED_SEAL_SFX_MS
         : MATCH_INTRO_SEAL_SFX_MS;
-      if (nowMs - readyAt >= sealMs) {
+      if (nowMs - readyAt - successScreenMs >= sealMs) {
         sealSoundPlayed = true;
         options.onIntroSeal?.();
       }

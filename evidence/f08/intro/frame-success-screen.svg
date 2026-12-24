@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0.00" y="0.00" width="750.00" height="1334.00" fill="#F3E4BD"/>
+<rect x="28.00" y="108.00" width="12.00" height="16.00" fill="#E9D8B4"/>
+<rect x="24.00" y="112.00" width="16.00" height="12.00" fill="#E9D8B4"/>
+<circle cx="28.00" cy="112.00" r="4.00" fill="#E9D8B4"/>
+<rect x="40.00" y="108.00" width="16.00" height="16.00" fill="#E9D8B4"/>
+<rect x="56.00" y="108.00" width="12.00" height="16.00" fill="#E9D8B4"/>
+<rect x="56.00" y="112.00" width="16.00" height="12.00" fill="#E9D8B4"/>
+<circle cx="68.00" cy="112.00" r="4.00" fill="#E9D8B4"/>
+<rect x="24.00" y="124.00" width="16.00" height="16.00" fill="#E9D8B4"/>
+<rect x="40.00" y="124.00" width="16.00" height="16.00" fill="#E9D8B4"/>
+<rect x="56.00" y="124.00" width="16.00" height="16.00" fill="#E9D8B4"/>
+<rect x="28.00" y="140.00" width="12.00" height="16.00" fill="#E9D8B4"/>
+<rect x="24.00" y="140.00" width="16.00" height="12.00" fill="#E9D8B4"/>
+<circle cx="28.00" cy="152.00" r="4.00" fill="#E9D8B4"/>
+<rect x="40.00" y="140.00" width="16.00" height="16.00" fill="#E9D8B4"/>
+<rect x="56.00" y="140.00" width="12.00" height="16.00" fill="#E9D8B4"/>
+<rect x="56.00" y="140.00" width="16.00" height="12.00" fill="#E9D8B4"/>
+<circle cx="68.00" cy="152.00" r="4.00" fill="#E9D8B4"/>
+<rect x="28.00" y="108.00" width="40.00" height="2.00" fill="#8A7355"/>
+<rect x="28.00" y="154.00" width="40.00" height="2.00" fill="#8A7355"/>
+<rect x="24.00" y="112.00" width="2.00" height="40.00" fill="#8A7355"/>
+<rect x="70.00" y="112.00" width="2.00" height="40.00" fill="#8A7355"/>
+<text x="48.00" y="132.00" fill="#182B31" font-weight="bold" font-size="28.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">‹</text>
+<text x="375.00" y="132.00" fill="#182B31" font-weight="bold" font-size="34.00" font-family="serif" text-anchor="middle" dominant-baseline="central">对局匹配</text>
+<rect x="0.00" y="175.00" width="750.00" height="1.00" fill="#C4B18E"/>
+<rect x="22.00" y="192.00" width="706.00" height="139.00" fill="#E9D8B4"/>
+<rect x="16.00" y="198.00" width="718.00" height="127.00" fill="#E9D8B4"/>
+<circle cx="22.00" cy="198.00" r="6.00" fill="#E9D8B4"/>
+<circle cx="728.00" cy="198.00" r="6.00" fill="#E9D8B4"/>
+<circle cx="22.00" cy="325.00" r="6.00" fill="#E9D8B4"/>
+<circle cx="728.00" cy="325.00" r="6.00" fill="#E9D8B4"/>
+<rect x="22.00" y="192.00" width="706.00" height="2.00" fill="#8A3B33"/>
+<rect x="22.00" y="329.00" width="706.00" height="2.00" fill="#8A3B33"/>
+<rect x="16.00" y="198.00" width="2.00" height="127.00" fill="#8A3B33"/>
+<rect x="732.00" y="198.00" width="2.00" height="127.00" fill="#8A3B33"/>
+<text x="28.00" y="220.50" fill="#8A3B33" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">对手出战阵容</text>
+<text x="722.00" y="220.50" fill="#2F6B4F" font-weight="bold" font-size="22.00" font-family="sans-serif" text-anchor="end" dominant-baseline="central">✓ 已就绪</text>
+<rect x="32.00" y="247.00" width="216.67" height="72.00" fill="#DECBA4"/>
+<rect x="28.00" y="251.00" width="224.67" height="64.00" fill="#DECBA4"/>
+<circle cx="32.00" cy="251.00" r="4.00" fill="#DECBA4"/>
+<circle cx="248.67" cy="251.00" r="4.00" fill="#DECBA4"/>
+<circle cx="32.00" cy="315.00" r="4.00" fill="#DECBA4"/>
+<circle cx="248.67" cy="315.00" r="4.00" fill="#DECBA4"/>
+<rect x="32.00" y="247.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="32.00" y="318.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="28.00" y="251.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="251.67" y="251.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="40.00" y="255.00" width="48.00" height="56.00" fill="#DECBA4"/>
+<rect x="36.00" y="259.00" width="56.00" height="48.00" fill="#DECBA4"/>
+<circle cx="40.00" cy="259.00" r="4.00" fill="#DECBA4"/>
+<circle cx="88.00" cy="259.00" r="4.00" fill="#DECBA4"/>
+<circle cx="40.00" cy="307.00" r="4.00" fill="#DECBA4"/>
+<circle cx="88.00" cy="307.00" r="4.00" fill="#DECBA4"/>
+<rect x="40.00" y="255.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="40.00" y="309.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="36.00" y="259.00" width="2.00" height="48.00" fill="#8A7355"/>
+<rect x="90.00" y="259.00" width="2.00" height="48.00" fill="#8A7355"/>
+<text x="64.00" y="283.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="middle" dominant-baseline="central">曹</text>
+<text x="102.00" y="283.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">曹操</text>
+<rect x="266.67" y="247.00" width="216.67" height="72.00" fill="#DECBA4"/>
+<rect x="262.67" y="251.00" width="224.67" height="64.00" fill="#DECBA4"/>
+<circle cx="266.67" cy="251.00" r="4.00" fill="#DECBA4"/>
+<circle cx="483.33" cy="251.00" r="4.00" fill="#DECBA4"/>
+<circle cx="266.67" cy="315.00" r="4.00" fill="#DECBA4"/>
+<circle cx="483.33" cy="315.00" r="4.00" fill="#DECBA4"/>
+<rect x="266.67" y="247.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="266.67" y="318.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="262.67" y="251.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="486.33" y="251.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="274.67" y="255.00" width="48.00" height="56.00" fill="#DECBA4"/>
+<rect x="270.67" y="259.00" width="56.00" height="48.00" fill="#DECBA4"/>
+<circle cx="274.67" cy="259.00" r="4.00" fill="#DECBA4"/>
+<circle cx="322.67" cy="259.00" r="4.00" fill="#DECBA4"/>
+<circle cx="274.67" cy="307.00" r="4.00" fill="#DECBA4"/>
+<circle cx="322.67" cy="307.00" r="4.00" fill="#DECBA4"/>
+<rect x="274.67" y="255.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="274.67" y="309.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="270.67" y="259.00" width="2.00" height="48.00" fill="#8A7355"/>
+<rect x="324.67" y="259.00" width="2.00" height="48.00" fill="#8A7355"/>
+<text x="298.67" y="283.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="middle" dominant-baseline="central">诸</text>
+<text x="336.67" y="283.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">诸葛亮</text>
+<rect x="501.33" y="247.00" width="216.67" height="72.00" fill="#DECBA4"/>
+<rect x="497.33" y="251.00" width="224.67" height="64.00" fill="#DECBA4"/>
+<circle cx="501.33" cy="251.00" r="4.00" fill="#DECBA4"/>
+<circle cx="718.00" cy="251.00" r="4.00" fill="#DECBA4"/>
+<circle cx="501.33" cy="315.00" r="4.00" fill="#DECBA4"/>
+<circle cx="718.00" cy="315.00" r="4.00" fill="#DECBA4"/>
+<rect x="501.33" y="247.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="501.33" y="318.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="497.33" y="251.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="721.00" y="251.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="509.33" y="255.00" width="48.00" height="56.00" fill="#DECBA4"/>
+<rect x="505.33" y="259.00" width="56.00" height="48.00" fill="#DECBA4"/>
+<circle cx="509.33" cy="259.00" r="4.00" fill="#DECBA4"/>
+<circle cx="557.33" cy="259.00" r="4.00" fill="#DECBA4"/>
+<circle cx="509.33" cy="307.00" r="4.00" fill="#DECBA4"/>
+<circle cx="557.33" cy="307.00" r="4.00" fill="#DECBA4"/>
+<rect x="509.33" y="255.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="509.33" y="309.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="505.33" y="259.00" width="2.00" height="48.00" fill="#8A7355"/>
+<rect x="559.33" y="259.00" width="2.00" height="48.00" fill="#8A7355"/>
+<text x="533.33" y="283.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="middle" dominant-baseline="central">吕</text>
+<text x="571.33" y="283.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">吕布</text>
+<rect x="24.00" y="343.00" width="702.00" height="692.00" fill="#F8EFD6"/>
+<rect x="16.00" y="351.00" width="718.00" height="676.00" fill="#F8EFD6"/>
+<circle cx="24.00" cy="351.00" r="8.00" fill="#F8EFD6"/>
+<circle cx="726.00" cy="351.00" r="8.00" fill="#F8EFD6"/>
+<circle cx="24.00" cy="1027.00" r="8.00" fill="#F8EFD6"/>
+<circle cx="726.00" cy="1027.00" r="8.00" fill="#F8EFD6"/>
+<rect x="24.00" y="343.00" width="702.00" height="3.00" fill="#7A5A1A"/>
+<rect x="24.00" y="1032.00" width="702.00" height="3.00" fill="#7A5A1A"/>
+<rect x="16.00" y="351.00" width="3.00" height="676.00" fill="#7A5A1A"/>
+<rect x="731.00" y="351.00" width="3.00" height="676.00" fill="#7A5A1A"/>
+<text x="375.00" y="580.00" fill="#2F6B4F" font-weight="bold" font-size="46.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">✓ 对手已就绪</text>
+<rect x="213.00" y="627.00" width="92.00" height="104.00" fill="#DECBA4"/>
+<rect x="207.00" y="633.00" width="104.00" height="92.00" fill="#DECBA4"/>
+<circle cx="213.00" cy="633.00" r="6.00" fill="#DECBA4"/>
+<circle cx="305.00" cy="633.00" r="6.00" fill="#DECBA4"/>
+<circle cx="213.00" cy="725.00" r="6.00" fill="#DECBA4"/>
+<circle cx="305.00" cy="725.00" r="6.00" fill="#DECBA4"/>
+<rect x="213.00" y="627.00" width="92.00" height="2.00" fill="#8A7355"/>
+<rect x="213.00" y="729.00" width="92.00" height="2.00" fill="#8A7355"/>
+<rect x="207.00" y="633.00" width="2.00" height="92.00" fill="#8A7355"/>
+<rect x="309.00" y="633.00" width="2.00" height="92.00" fill="#8A7355"/>
+<text x="259.00" y="679.00" fill="#182B31" font-weight="bold" font-size="34.00" font-family="serif" text-anchor="middle" dominant-baseline="central">我</text>
+<rect x="445.00" y="627.00" width="92.00" height="104.00" fill="#DECBA4"/>
+<rect x="439.00" y="633.00" width="104.00" height="92.00" fill="#DECBA4"/>
+<circle cx="445.00" cy="633.00" r="6.00" fill="#DECBA4"/>
+<circle cx="537.00" cy="633.00" r="6.00" fill="#DECBA4"/>
+<circle cx="445.00" cy="725.00" r="6.00" fill="#DECBA4"/>
+<circle cx="537.00" cy="725.00" r="6.00" fill="#DECBA4"/>
+<rect x="439.00" y="627.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="439.00" y="729.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="455.00" y="627.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="455.00" y="729.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="471.00" y="627.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="471.00" y="729.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="487.00" y="627.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="487.00" y="729.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="503.00" y="627.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="503.00" y="729.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="519.00" y="627.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="519.00" y="729.00" width="10.00" height="2.00" fill="#8A7355"/>
+<rect x="535.00" y="627.00" width="8.00" height="2.00" fill="#8A7355"/>
+<rect x="535.00" y="729.00" width="8.00" height="2.00" fill="#8A7355"/>
+<rect x="439.00" y="627.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="541.00" y="627.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="439.00" y="643.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="541.00" y="643.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="439.00" y="659.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="541.00" y="659.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="439.00" y="675.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="541.00" y="675.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="439.00" y="691.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="541.00" y="691.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="439.00" y="707.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="541.00" y="707.00" width="2.00" height="10.00" fill="#8A7355"/>
+<rect x="439.00" y="723.00" width="2.00" height="8.00" fill="#8A7355"/>
+<rect x="541.00" y="723.00" width="2.00" height="8.00" fill="#8A7355"/>
+<text x="491.00" y="679.00" fill="#4C4234" font-weight="bold" font-size="34.00" font-family="serif" text-anchor="middle" dominant-baseline="central">AI</text>
+<text x="259.00" y="750.00" fill="#4C4234" font-weight="normal" font-size="22.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">我方</text>
+<text x="491.00" y="750.00" fill="#4C4234" font-weight="normal" font-size="22.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">对手</text>
+<text x="375.00" y="679.00" fill="#8F463B" font-weight="bold" font-size="40.00" font-family="serif" text-anchor="middle" dominant-baseline="central">VS</text>
+<text x="375.00" y="803.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">点击「进入战斗」立即进入 · 不点则自动进入</text>
+<rect x="22.00" y="1047.00" width="706.00" height="139.00" fill="#E9D8B4"/>
+<rect x="16.00" y="1053.00" width="718.00" height="127.00" fill="#E9D8B4"/>
+<circle cx="22.00" cy="1053.00" r="6.00" fill="#E9D8B4"/>
+<circle cx="728.00" cy="1053.00" r="6.00" fill="#E9D8B4"/>
+<circle cx="22.00" cy="1180.00" r="6.00" fill="#E9D8B4"/>
+<circle cx="728.00" cy="1180.00" r="6.00" fill="#E9D8B4"/>
+<rect x="22.00" y="1047.00" width="706.00" height="2.00" fill="#8A7355"/>
+<rect x="22.00" y="1184.00" width="706.00" height="2.00" fill="#8A7355"/>
+<rect x="16.00" y="1053.00" width="2.00" height="127.00" fill="#8A7355"/>
+<rect x="732.00" y="1053.00" width="2.00" height="127.00" fill="#8A7355"/>
+<text x="28.00" y="1075.50" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">我的出战阵容</text>
+<text x="722.00" y="1075.50" fill="#2F6B4F" font-weight="bold" font-size="22.00" font-family="sans-serif" text-anchor="end" dominant-baseline="central">✓ 已就绪</text>
+<rect x="32.00" y="1102.00" width="216.67" height="72.00" fill="#DECBA4"/>
+<rect x="28.00" y="1106.00" width="224.67" height="64.00" fill="#DECBA4"/>
+<circle cx="32.00" cy="1106.00" r="4.00" fill="#DECBA4"/>
+<circle cx="248.67" cy="1106.00" r="4.00" fill="#DECBA4"/>
+<circle cx="32.00" cy="1170.00" r="4.00" fill="#DECBA4"/>
+<circle cx="248.67" cy="1170.00" r="4.00" fill="#DECBA4"/>
+<rect x="32.00" y="1102.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="32.00" y="1173.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="28.00" y="1106.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="251.67" y="1106.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="40.00" y="1110.00" width="48.00" height="56.00" fill="#DECBA4"/>
+<rect x="36.00" y="1114.00" width="56.00" height="48.00" fill="#DECBA4"/>
+<circle cx="40.00" cy="1114.00" r="4.00" fill="#DECBA4"/>
+<circle cx="88.00" cy="1114.00" r="4.00" fill="#DECBA4"/>
+<circle cx="40.00" cy="1162.00" r="4.00" fill="#DECBA4"/>
+<circle cx="88.00" cy="1162.00" r="4.00" fill="#DECBA4"/>
+<rect x="40.00" y="1110.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="40.00" y="1164.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="36.00" y="1114.00" width="2.00" height="48.00" fill="#8A7355"/>
+<rect x="90.00" y="1114.00" width="2.00" height="48.00" fill="#8A7355"/>
+<text x="64.00" y="1138.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="middle" dominant-baseline="central">关</text>
+<text x="102.00" y="1138.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">关羽</text>
+<rect x="266.67" y="1102.00" width="216.67" height="72.00" fill="#DECBA4"/>
+<rect x="262.67" y="1106.00" width="224.67" height="64.00" fill="#DECBA4"/>
+<circle cx="266.67" cy="1106.00" r="4.00" fill="#DECBA4"/>
+<circle cx="483.33" cy="1106.00" r="4.00" fill="#DECBA4"/>
+<circle cx="266.67" cy="1170.00" r="4.00" fill="#DECBA4"/>
+<circle cx="483.33" cy="1170.00" r="4.00" fill="#DECBA4"/>
+<rect x="266.67" y="1102.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="266.67" y="1173.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="262.67" y="1106.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="486.33" y="1106.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="274.67" y="1110.00" width="48.00" height="56.00" fill="#DECBA4"/>
+<rect x="270.67" y="1114.00" width="56.00" height="48.00" fill="#DECBA4"/>
+<circle cx="274.67" cy="1114.00" r="4.00" fill="#DECBA4"/>
+<circle cx="322.67" cy="1114.00" r="4.00" fill="#DECBA4"/>
+<circle cx="274.67" cy="1162.00" r="4.00" fill="#DECBA4"/>
+<circle cx="322.67" cy="1162.00" r="4.00" fill="#DECBA4"/>
+<rect x="274.67" y="1110.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="274.67" y="1164.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="270.67" y="1114.00" width="2.00" height="48.00" fill="#8A7355"/>
+<rect x="324.67" y="1114.00" width="2.00" height="48.00" fill="#8A7355"/>
+<text x="298.67" y="1138.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="middle" dominant-baseline="central">张</text>
+<text x="336.67" y="1138.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">张飞</text>
+<rect x="501.33" y="1102.00" width="216.67" height="72.00" fill="#DECBA4"/>
+<rect x="497.33" y="1106.00" width="224.67" height="64.00" fill="#DECBA4"/>
+<circle cx="501.33" cy="1106.00" r="4.00" fill="#DECBA4"/>
+<circle cx="718.00" cy="1106.00" r="4.00" fill="#DECBA4"/>
+<circle cx="501.33" cy="1170.00" r="4.00" fill="#DECBA4"/>
+<circle cx="718.00" cy="1170.00" r="4.00" fill="#DECBA4"/>
+<rect x="501.33" y="1102.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="501.33" y="1173.00" width="216.67" height="1.00" fill="#8A7355"/>
+<rect x="497.33" y="1106.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="721.00" y="1106.00" width="1.00" height="64.00" fill="#8A7355"/>
+<rect x="509.33" y="1110.00" width="48.00" height="56.00" fill="#DECBA4"/>
+<rect x="505.33" y="1114.00" width="56.00" height="48.00" fill="#DECBA4"/>
+<circle cx="509.33" cy="1114.00" r="4.00" fill="#DECBA4"/>
+<circle cx="557.33" cy="1114.00" r="4.00" fill="#DECBA4"/>
+<circle cx="509.33" cy="1162.00" r="4.00" fill="#DECBA4"/>
+<circle cx="557.33" cy="1162.00" r="4.00" fill="#DECBA4"/>
+<rect x="509.33" y="1110.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="509.33" y="1164.00" width="48.00" height="2.00" fill="#8A7355"/>
+<rect x="505.33" y="1114.00" width="2.00" height="48.00" fill="#8A7355"/>
+<rect x="559.33" y="1114.00" width="2.00" height="48.00" fill="#8A7355"/>
+<text x="533.33" y="1138.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="middle" dominant-baseline="central">赵</text>
+<text x="571.33" y="1138.00" fill="#182B31" font-weight="bold" font-size="26.00" font-family="serif" text-anchor="start" dominant-baseline="central">赵云</text>
+<rect x="20.00" y="1198.00" width="12.00" height="16.00" fill="#8F463B"/>
+<rect x="16.00" y="1202.00" width="16.00" height="12.00" fill="#8F463B"/>
+<circle cx="20.00" cy="1202.00" r="4.00" fill="#8F463B"/>
+<rect x="32.00" y="1198.00" width="686.00" height="16.00" fill="#8F463B"/>
+<rect x="718.00" y="1198.00" width="12.00" height="16.00" fill="#8F463B"/>
+<rect x="718.00" y="1202.00" width="16.00" height="12.00" fill="#8F463B"/>
+<circle cx="730.00" cy="1202.00" r="4.00" fill="#8F463B"/>
+<rect x="16.00" y="1214.00" width="16.00" height="56.00" fill="#8F463B"/>
+<rect x="32.00" y="1214.00" width="686.00" height="56.00" fill="#8F463B"/>
+<rect x="718.00" y="1214.00" width="16.00" height="56.00" fill="#8F463B"/>
+<rect x="20.00" y="1270.00" width="12.00" height="16.00" fill="#8F463B"/>
+<rect x="16.00" y="1270.00" width="16.00" height="12.00" fill="#8F463B"/>
+<circle cx="20.00" cy="1282.00" r="4.00" fill="#8F463B"/>
+<rect x="32.00" y="1270.00" width="686.00" height="16.00" fill="#8F463B"/>
+<rect x="718.00" y="1270.00" width="12.00" height="16.00" fill="#8F463B"/>
+<rect x="718.00" y="1270.00" width="16.00" height="12.00" fill="#8F463B"/>
+<circle cx="730.00" cy="1282.00" r="4.00" fill="#8F463B"/>
+<rect x="20.00" y="1198.00" width="710.00" height="2.00" fill="#8F463B"/>
+<rect x="20.00" y="1284.00" width="710.00" height="2.00" fill="#8F463B"/>
+<rect x="16.00" y="1202.00" width="2.00" height="80.00" fill="#8F463B"/>
+<rect x="732.00" y="1202.00" width="2.00" height="80.00" fill="#8F463B"/>
+<text x="375.00" y="1242.00" fill="#F8EFD6" font-weight="bold" font-size="28.00" font-family="serif" text-anchor="middle" dominant-baseline="central">进入战斗</text>
+<rect x="19.00" y="1193.00" width="712.00" height="3.00" fill="#7A5A1A"/>
+<rect x="19.00" y="1288.00" width="712.00" height="3.00" fill="#7A5A1A"/>
+<rect x="11.00" y="1201.00" width="3.00" height="82.00" fill="#7A5A1A"/>
+<rect x="736.00" y="1201.00" width="3.00" height="82.00" fill="#7A5A1A"/>
+<circle cx="467.00" cy="1242.00" r="22.00" fill="none" stroke="#F8EFD6" stroke-width="3" opacity="0.55"/>
+<circle cx="467.00" cy="1242.00" r="22.00" fill="none" stroke="#F8EFD6" stroke-width="3"/>
+<text x="467.00" y="1242.00" fill="#F8EFD6" font-weight="bold" font-size="22.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">3s</text>
+</svg>

@@ -77,7 +77,7 @@ export const MATCH_ALLY_LABEL = "我方";
 export const MATCH_OPPONENT_FACE = "AI";
 export const MATCH_OPPONENT_LABEL = "对手";
 export const MATCH_SUCCESS_HINT =
-  "点击「进入战斗」立即进入 · 不点则 2 秒后自动进入";
+  "点击「进入战斗」立即进入 · 不点则自动进入";
 export const MATCH_ENTER_BATTLE_LABEL = "进入战斗";
 export const MATCH_CANCEL_LABEL = "取消匹配";
 export const MATCH_RETRY_LABEL = "重试";
