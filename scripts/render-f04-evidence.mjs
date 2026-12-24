@@ -146,7 +146,7 @@ const tables = Object.fromEntries(
 
 const theme = createTheme();
 const fake = createLocalPlatform();
-const loadoutStore = createSaveStore(fake, { configVersion: "2.0.1" });
+const loadoutStore = createSaveStore(fake, { configVersion: "2.0.2" });
 loadoutStore.load();
 loadoutStore.update((draft) => {
   draft.unlocked.generals = ["gen_guanyu", "gen_zhangfei"];
@@ -201,7 +201,7 @@ const slotLongPressDetail = getGeneralDetail(
 );
 const slotDetailLayout = computeLoadoutDetailLayout(theme, slotLongPressDetail);
 
-const dexStore = createSaveStore(createLocalPlatform(), { configVersion: "2.0.1" });
+const dexStore = createSaveStore(createLocalPlatform(), { configVersion: "2.0.2" });
 dexStore.load();
 dexStore.update((draft) => {
   draft.fragments = { frag_zhangfei: 3, frag_zhugeliang: 2 };

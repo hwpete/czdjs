@@ -4,7 +4,17 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGameRuntime } from "../src/game/runtime.ts";
+import { ok } from "../src/platform/types.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
+import {
+  buildGeneralRows,
+  buildLoadoutState,
+  createLoadoutCatalog,
+  createWorkingLoadout,
+  validateLoadout,
+} from "../src/core/loadout/index.ts";
+import { computeViewport } from "../src/view/canvas/viewport.ts";
+import { computeSafeAreaInsets } from "../src/view/ui/safe-area.ts";
 import {
   SAVE_SLOT_KEYS,
   createDefaultSave,
@@ -24,13 +34,15 @@ import {
   TECH_CHOICE_PAGE_ID,
   computeConfirmLayout,
   computeHomeLayout,
+  computeLoadoutLayout,
   getConfirmScene,
   hitTestHome,
+  LOADOUT_PAGE_ID,
 } from "../src/view/pages/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 
 async function readAllTables() {
   const dir = path.join(ROOT, "config", "generated", "tables");
@@ -101,9 +113,11 @@ function createClock() {
 }
 
 function createRuntime(options = {}) {
-  const platform = createLocalPlatform({
-    initialStorage: options.initialStorage,
-  });
+  const platform =
+    options.platform ??
+    createLocalPlatform({
+      initialStorage: options.initialStorage,
+    });
   const scheduler = createManualScheduler();
   const clock = createClock();
   const logs = [];
@@ -663,5 +677,180 @@ test("E2E: legacy save with only Guanyu unlocked is granted Zhang Fei and Zhuge 
     "gen_zhugeliang",
   ]);
   assert.equal(save.loadout.selected_generals.includes("gen_zhangfei"), false);
+  assert.deepEqual(ctx.errors, []);
+});
+
+function createTextRecordingPlatform(options = {}) {
+  const base = createLocalPlatform(options);
+  const originalCanvas = base.canvas.createCanvas();
+  if (!originalCanvas.ok) throw new Error("failed to create recording canvas");
+  const originalContext = originalCanvas.value.getContext("2d");
+  if (!originalContext) throw new Error("missing 2d context");
+  let texts = [];
+  const recordingContext = new Proxy(originalContext, {
+    get(target, property) {
+      if (property === "fillText") {
+        return (text, x, y) => {
+          texts.push(String(text));
+          target.fillText(text, x, y);
+        };
+      }
+      const value = target[property];
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+    set(target, property, value) {
+      target[property] = value;
+      return true;
+    },
+  });
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext(contextType) {
+      return contextType === "2d" ? recordingContext : null;
+    },
+  };
+  const platform = {
+    ...base,
+    canvas: {
+      ...base.canvas,
+      createCanvas() {
+        return ok(canvas);
+      },
+    },
+  };
+  return {
+    platform,
+    texts() {
+      return texts;
+    },
+    clearTexts() {
+      texts = [];
+    },
+  };
+}
+
+test("E2E: loadout home->edit->auto-save on leave->re-enter restore; failure stays with bottom error and retry succeeds", async () => {
+  const recorder = createTextRecordingPlatform({});
+  const ctx = createRuntime({ platform: recorder.platform });
+  assert.equal(ctx.runtime.boot().ok, true);
+  ctx.scheduler.runOnce();
+  await flush();
+  ctx.scheduler.runOnce();
+  await flush();
+  await ctx.frames(3600, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
+
+  const homeLayout = computeHomeLayout(createTheme());
+  const homeLineup = homeLayout.navButtons.find((button) => button.id === "lineup");
+  assert.ok(homeLineup);
+  ctx.tapCenter(homeLineup.visualRect);
+  await ctx.frames(200, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, LOADOUT_PAGE_ID);
+
+  const infoResult = recorder.platform.canvas.getSystemInfo();
+  const systemInfo = infoResult.ok ? infoResult.value : {};
+  const viewport = computeViewport(systemInfo);
+  const insets = computeSafeAreaInsets(systemInfo, viewport);
+  const theme = createTheme();
+  const catalog = createLoadoutCatalog(tables);
+  const layoutForSave = (saveData, selectedSlot = 0, filter = "全部") => {
+    const working = {
+      ...createWorkingLoadout(catalog, saveData),
+      selectedSlot,
+    };
+    const rows = buildGeneralRows(catalog, saveData, working, filter);
+    return computeLoadoutLayout(theme, {
+      safeTop: insets.topStart,
+      safeBottom: insets.bottomSafe,
+      logicalHeight: insets.logicalHeight,
+      capsule: insets.capsule,
+      slots: working.slots,
+      selectedSlot,
+      filter,
+      rows,
+      issues: validateLoadout(
+        catalog,
+        saveData,
+        buildLoadoutState(catalog, working),
+      ).issues,
+    });
+  };
+
+  // Modify: select slot 1 and assign Zhang Fei -> dirty.
+  const savedBefore = ctx.runtime.saveStore.getState().save;
+  const baseLayout = layoutForSave(savedBefore, 0, "全部");
+  ctx.tapCenter(baseLayout.slotRects[1]);
+  const zhangfeiRow = baseLayout.rows.find(
+    (rowLayout) => rowLayout.row.id === "gen_zhangfei",
+  );
+  assert.ok(zhangfeiRow);
+  ctx.tapCenter(zhangfeiRow.leadingRect);
+  recorder.clearTexts();
+  await ctx.frames(100, 100);
+  assert.ok(recorder.texts().includes("已选 2 名 · 可再上 1 名"));
+  assert.ok(recorder.texts().includes("● 未保存 · 离开时自动保存"));
+  assert.equal(ctx.runtime.getState().app.currentPageId, LOADOUT_PAGE_ID);
+
+  // Leave via bottom nav 对局 -> auto-save succeeds and returns home.
+  const battleNav = baseLayout.navItems.find((item) => item.id === "battle");
+  assert.ok(battleNav);
+  ctx.tapCenter(battleNav.rect);
+  await ctx.frames(200, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
+  assert.deepEqual(
+    ctx.runtime.saveStore.getState().save.loadout.selected_generals,
+    ["gen_guanyu", "gen_zhangfei"],
+  );
+
+  // Re-enter loadout: restored loadout shows 2 selected and clean status.
+  ctx.tapCenter(homeLineup.visualRect);
+  await ctx.frames(200, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, LOADOUT_PAGE_ID);
+  recorder.clearTexts();
+  await ctx.frames(100, 100);
+  assert.ok(recorder.texts().includes("已选 2 名 · 可再上 1 名"));
+  assert.ok(recorder.texts().includes("✓ 已保存"));
+
+  // Modify again: slot 2 -> Zhuge Liang, then inject a storage write failure.
+  const savedTwo = ctx.runtime.saveStore.getState().save;
+  const layoutTwo = layoutForSave(savedTwo, 0, "全部");
+  ctx.tapCenter(layoutTwo.slotRects[2]);
+  const zhugeRow = layoutTwo.rows.find(
+    (rowLayout) => rowLayout.row.id === "gen_zhugeliang",
+  );
+  assert.ok(zhugeRow);
+  ctx.tapCenter(zhugeRow.leadingRect);
+  recorder.platform.failNext(
+    "storage.setItem",
+    "failed",
+    "模拟写入失败",
+  );
+  recorder.clearTexts();
+  // Leave attempt fails: stay on loadout, store keeps previous 2 generals, failure reason is shown in bottom bar.
+  ctx.tapCenter(battleNav.rect);
+  await ctx.frames(200, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, LOADOUT_PAGE_ID);
+  assert.deepEqual(
+    ctx.runtime.saveStore.getState().save.loadout.selected_generals,
+    ["gen_guanyu", "gen_zhangfei"],
+  );
+  const failureTexts = recorder.texts();
+  const failureJoined = failureTexts.join("\n");
+  const failureCleaned = failureJoined.replace(/\s+/g, "");
+  assert.ok(failureCleaned.includes("保存失败："));
+  assert.ok(failureCleaned.includes("模拟"));
+  assert.ok(failureCleaned.includes("写入失败"));
+  assert.ok(failureTexts.some((text) => text.includes("已选 3 名武将")));
+
+  // Retry without failure: auto-save succeeds and leaves to home.
+  recorder.clearTexts();
+  ctx.tapCenter(battleNav.rect);
+  await ctx.frames(200, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, HOME_PAGE_ID);
+  assert.deepEqual(
+    ctx.runtime.saveStore.getState().save.loadout.selected_generals,
+    ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+  );
   assert.deepEqual(ctx.errors, []);
 });

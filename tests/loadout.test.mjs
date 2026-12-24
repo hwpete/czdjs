@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,17 +30,30 @@ import {
   FORMATION_CELL_WIDTH,
   FORMATION_CLOSE_HIT,
   FORMATION_CLOSE_VISUAL,
+  LOADOUT_DETAIL_SUBTITLE,
+  LOADOUT_EMPTY_ALL,
+  LOADOUT_EMPTY_FACTION,
+  LOADOUT_EQUIPMENT_NONE,
   LOADOUT_FILTERS,
   LOADOUT_PAGE_ID,
+  LOADOUT_SAVE_STATUS_CLEAN,
+  LOADOUT_SAVE_STATUS_DIRTY,
+  LOADOUT_SAVE_STATUS_ERROR_PREFIX,
+  LOADOUT_SLOT_BADGE,
+  LOADOUT_VIEW_ALL,
   computeFormationModalLayout,
   computeLoadoutDetailLayout,
   computeLoadoutLayout,
   createLoadoutPage,
+  detailOptionSublabel,
   drawFormationModal,
   drawLoadout,
   hitTestFormationModal,
   hitTestLoadout,
+  hitTestLoadoutDetail,
+  lineHeightFor,
   openLoadoutPage,
+  resolveSaveStatus,
 } from "../src/view/pages/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
@@ -86,7 +100,7 @@ const catalog = createLoadoutCatalog(tables);
 
 function createStoreWithSave(overrides) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.1" });
+  const store = createSaveStore(fake, { configVersion: "2.0.2" });
   assert.equal(store.load().ok, true);
   if (overrides) {
     const updated = store.update((draft) => {
@@ -187,11 +201,19 @@ function layoutFor(page) {
   return computeLoadoutLayout(createTheme(), {
     safeTop: state.safeArea.topStart,
     safeBottom: state.safeArea.bottomSafe,
+    logicalHeight: state.safeArea.logicalHeight,
     slots: state.slots,
     selectedSlot: state.selectedSlot,
     filter: state.filter,
     rows: state.rows,
     issues: state.validation.issues,
+    saveState:
+      state.saveErrorMessage !== null
+        ? "error"
+        : state.dirty
+          ? "dirty"
+          : "clean",
+    saveErrorMessage: state.saveErrorMessage,
   });
 }
 
@@ -462,7 +484,11 @@ test("B-04 working actions enforce locked, cross-general, cross-slot and unique 
   const removed = removeGeneralFromWorking(catalog, working, "gen_guanyu");
   assert.equal(removed.ok, true);
   assert.equal(removed.value.slots[0], null);
-  assert.equal(removed.value.equipmentByGeneral.gen_guanyu, undefined);
+  // Q4: removing a general keeps the equipment entry so it can be restored later.
+  assert.deepEqual(removed.value.equipmentByGeneral.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: null,
+  });
 
   const normalized = buildLoadoutState(catalog, working);
   assert.deepEqual(normalized.selected_generals, [
@@ -546,8 +572,21 @@ test("B-04 SCR-02 layout meets fixed slots, filter hit area, row and global nav 
     layout.filterChips.map((chip) => chip.label),
     [...LOADOUT_FILTERS],
   );
-  assert.ok(layout.filterChips.every((chip) => chip.rect.height === 56));
-  assert.ok(layout.filterChips.every((chip) => chip.hitRect.height === 88));
+  const defaultLineHeight = theme.lineHeight;
+  assert.ok(
+    layout.filterChips.every(
+      (chip) =>
+        chip.rect.height ===
+        Math.max(56, Math.round(theme.typography.body * defaultLineHeight) + 20),
+    ),
+  );
+  assert.ok(
+    layout.filterChips.every(
+      (chip) =>
+        chip.hitRect.height ===
+        Math.max(88, chip.rect.height + 32),
+    ),
+  );
   assert.ok(
     layout.filterChips.every((chip, index) =>
       index === 0
@@ -576,7 +615,10 @@ test("B-04 SCR-02 layout meets fixed slots, filter hit area, row and global nav 
       layout.navItems[layout.navItems.length - 1].rect.width <=
       LOGICAL_WIDTH,
   );
-  assert.ok(layout.saveButtonRect.y + layout.saveButtonRect.height <= layout.bottomBarRect.y + 104);
+  assert.ok(
+    layout.saveButtonRect.y + layout.saveButtonRect.height <=
+      layout.bottomBarRect.y + layout.bottomBarRect.height,
+  );
   assert.ok(layout.bottomBarRect.y >= layout.listRect.y + layout.listRect.height);
   assert.equal(
     hitTestLoadout(layout, centerOf(layout.slotRects[0]).x, centerOf(layout.slotRects[0]).y).kind,
@@ -1066,7 +1108,7 @@ test("B-04 page equipment guards: clear/留空 legal, cross-general equipment no
   assert.equal(page.getState().validation.ok, true);
   assert.equal(store.getState().save.loadout.equipment_by_general.gen_zhangfei.weapon, null);
 
-  // Long press 张飞 and remove him: slot becomes empty and equipment entries are freed.
+  // Long press 张飞 and remove him: slot becomes empty; Q4 keeps his equipment entry for re-assignment.
   layout = layoutFor(page);
   const rowLayout = layout.rows.find((row) => row.row.id === "gen_zhangfei");
   touch(page, "longPress", centerOf(rowLayout.leadingRect).x, centerOf(rowLayout.leadingRect).y);
@@ -1124,7 +1166,7 @@ test("B-04 swapping/replacement updates slots and bottom status without duplicat
 
 test("B-04 openLoadoutPage saves in place without back or operation toast", () => {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.0.1" });
+  const store = createSaveStore(fake, { configVersion: "2.0.2" });
   assert.equal(store.load().ok, true);
   const scheduler = {
     pending: new Map(),
@@ -1208,4 +1250,898 @@ test("B-04 openLoadoutPage saves in place without back or operation toast", () =
   assert.equal(app.getState().currentPageId, "root");
   assert.deepEqual(backs, ["system"]);
   app.dispose();
+});
+
+function createFlakyStore(overrides) {
+  const { fake, store } = createStoreWithSave(overrides);
+  let fail = false;
+  let failMessage = "写入失败（模拟）";
+  const saveStore = {
+    load: () => store.load(),
+    getState: () => store.getState(),
+    update: (mutator) =>
+      fail
+        ? { ok: false, code: "storage_failed", message: failMessage }
+        : store.update(mutator),
+    settleMatch: (id, mutator) => store.settleMatch(id, mutator),
+    clear: (confirm) => store.clear(confirm),
+  };
+  return {
+    fake,
+    store,
+    saveStore,
+    setFail(value, message) {
+      fail = value;
+      if (message) failMessage = message;
+    },
+  };
+}
+
+function makeViewport(logicalHeight) {
+  const scale = 0.5;
+  const snapshot = {
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight,
+    screenWidth: LOGICAL_WIDTH * scale,
+    screenHeight: logicalHeight * scale,
+    pixelRatio: 1,
+    scale,
+    offsetX: 0,
+    offsetY: 0,
+    backingWidth: LOGICAL_WIDTH * scale,
+    backingHeight: logicalHeight * scale,
+  };
+  return {
+    ...snapshot,
+    toLogical(x, y) {
+      return { x: x / scale, y: y / scale };
+    },
+    snapshot() {
+      return snapshot;
+    },
+  };
+}
+
+function renderPage(page, logicalHeight = LOGICAL_HEIGHT) {
+  const rec = createRecordingContext();
+  page.render({
+    context: rec.context,
+    viewport: makeViewport(logicalHeight),
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight,
+    now: 0,
+  });
+  return rec;
+}
+
+function insideRectTest(inner, outer) {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
+}
+
+function joinedHas(texts, needle) {
+  return texts.some((text) => text.includes(needle));
+}
+
+test("UX-01 v0.2 main layout derives token heights, slot badge/summary and save status rows", () => {
+  const theme = createTheme();
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const microLh = lineHeightFor(theme, typo.micro);
+  const save = saveLike({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    weapons: ["eq_qinglongdao"],
+    armors: ["eq_xuantiejia"],
+    fragments: { frag_zhangfei: 3 },
+  });
+  const working = {
+    slots: ["gen_guanyu", "gen_zhangfei", null],
+    equipmentByGeneral: {
+      gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+      gen_zhangfei: { weapon: null, armor: null },
+    },
+    selectedSlot: 0,
+  };
+  const rows = buildGeneralRows(catalog, save, working, "全部");
+  const layout = computeLoadoutLayout(theme, {
+    slots: working.slots,
+    selectedSlot: 0,
+    filter: "全部",
+    rows,
+    issues: [],
+  });
+  const expectedSlotHeight = Math.max(130, 20 + bodyLh + 6 + microLh + 16);
+  const expectedRowHeight = Math.max(
+    112,
+    84 + 24,
+    12 + bodyLh + 4 + captionLh + 12,
+  );
+  assert.equal(layout.slotHeight, expectedSlotHeight);
+  assert.ok(layout.slotRects.every((rect) => rect.height === expectedSlotHeight));
+  assert.equal(layout.rowHeight, expectedRowHeight);
+  assert.ok(layout.rows.every((row) => row.rect.height === expectedRowHeight));
+  assert.ok(
+    layout.rows
+      .filter((row) => row.row.unlocked)
+      .every((row) => row.formationBlockRect.height === expectedRowHeight - 24),
+  );
+  assert.equal(layout.slotBadges.filter(Boolean).length, 1);
+  const badge = layout.slotBadges[0];
+  assert.ok(badge);
+  assert.ok(badge.y < layout.slotRects[0].y, "badge sits on the slot top edge");
+  assert.equal(layout.slotBadges[1], null);
+  assert.equal(layout.slotBadges[2], null);
+  assert.equal(layout.saveStatusLines.join(""), LOADOUT_SAVE_STATUS_CLEAN);
+  assert.equal(layout.saveStatusTone, "success");
+  const { context, ops } = createRecordingContext();
+  drawLoadout(context, theme, layout, {
+    slots: working.slots,
+    selectedSlot: working.selectedSlot,
+    filter: "全部",
+    rows,
+    validation: validateLoadout(catalog, save, buildLoadoutState(catalog, working)),
+    byId: new Map(rows.map((row) => [row.id, row])),
+    fullRows: rows,
+  });
+  const texts = renderedTexts(ops);
+  assert.ok(texts.includes(LOADOUT_SLOT_BADGE));
+  assert.ok(
+    texts.some(
+      (text) =>
+        text.startsWith("装备 ") && text.endsWith("…"),
+    ),
+    "long equipment summary is truncated with an ellipsis",
+  );
+  assert.ok(texts.includes(LOADOUT_EQUIPMENT_NONE));
+  assert.ok(texts.includes(LOADOUT_SAVE_STATUS_CLEAN));
+  // List rows never regain inline equipment tags (only the slot card summary starts with 装备).
+  const rowEquipmentLabels = texts.filter((text) => text.startsWith("装备 "));
+  assert.equal(rowEquipmentLabels.length, 2);
+
+  const dirtyLayout = computeLoadoutLayout(theme, {
+    slots: working.slots,
+    selectedSlot: 0,
+    filter: "全部",
+    rows,
+    issues: [],
+    saveState: "dirty",
+  });
+  assert.equal(dirtyLayout.saveStatusLines.join(""), LOADOUT_SAVE_STATUS_DIRTY);
+  assert.equal(dirtyLayout.saveStatusTone, "danger");
+
+  const longReason =
+    "磁盘空间不足，无法写入存档槽，请清理空间后重试，否则本次阵容修改会丢失";
+  const errorLayout = computeLoadoutLayout(theme, {
+    slots: working.slots,
+    selectedSlot: 0,
+    filter: "全部",
+    rows,
+    issues: [],
+    saveState: "error",
+    saveErrorMessage: longReason,
+  });
+  assert.equal(errorLayout.saveStatusTone, "danger");
+  assert.ok(errorLayout.saveStatusLines.length <= 2);
+  assert.ok(errorLayout.saveStatusLines.join("").startsWith(LOADOUT_SAVE_STATUS_ERROR_PREFIX));
+  assert.equal(
+    errorLayout.bottomBarRect.height,
+    Math.max(104, 16 + bodyLh + 4 + errorLayout.saveStatusLines.length * captionLh + 16),
+  );
+  assert.ok(
+    errorLayout.saveButtonRect.y + errorLayout.saveButtonRect.height <=
+      errorLayout.bottomBarRect.y + errorLayout.bottomBarRect.height,
+  );
+  assert.ok(errorLayout.saveStatusX < errorLayout.saveButtonRect.x);
+});
+
+test("UX-01 v0.2 large text layout keeps regions ordered without overlap", () => {
+  const theme = createTheme({ largeText: true, highContrast: true, reducedMotion: true });
+  const typo = theme.typography;
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const microLh = lineHeightFor(theme, typo.micro);
+  const save = saveLike({
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    fragments: { frag_zhangfei: 3, frag_zhugeliang: 5 },
+  });
+  const working = createWorkingLoadout(catalog, save);
+  const rows = buildGeneralRows(catalog, save, working, "全部");
+  const layout = computeLoadoutLayout(theme, {
+    safeTop: 96,
+    safeBottom: 48,
+    logicalHeight: 1400,
+    slots: working.slots,
+    selectedSlot: 0,
+    filter: "全部",
+    rows,
+    issues: [],
+  });
+  assert.equal(layout.slotHeight, Math.max(130, 20 + bodyLh + 6 + microLh + 16));
+  assert.ok(layout.slotRects.every((rect) => rect.height >= bodyLh + microLh + 26));
+  assert.ok(layout.filterChips.every((chip) => chip.rect.height >= bodyLh + 20));
+  assert.ok(layout.filterChips.every((chip) => chip.hitRect.height >= chip.rect.height + 32));
+  assert.ok(layout.titleBar.totalHeight <= layout.slotBarRect.y);
+  assert.ok(layout.slotBarRect.y + layout.slotBarRect.height <= layout.filterChips[0].rect.y);
+  assert.ok(
+    layout.filterChips[0].rect.y + layout.filterChips[0].rect.height <=
+      layout.listRect.y,
+  );
+  assert.ok(layout.listRect.y + layout.listRect.height <= layout.bottomBarRect.y);
+  assert.ok(
+    layout.bottomBarRect.y + layout.bottomBarRect.height <= layout.navRect.y,
+  );
+  assert.ok(layout.navRect.y + layout.navRect.height <= 1400 - 48);
+  assert.ok(layout.saveButtonRect.y >= layout.bottomBarRect.y);
+  assert.ok(
+    layout.saveButtonRect.y + layout.saveButtonRect.height <=
+      layout.bottomBarRect.y + layout.bottomBarRect.height,
+  );
+  assert.ok(layout.rows.length >= 1);
+  for (const row of layout.rows) {
+    assert.ok(row.rect.height >= 12 + bodyLh + 4 + captionLh + 12);
+    assert.ok(row.formationBlockRect.height >= 88);
+    assert.equal(row.leadingRect.height, 84);
+    const block = row.formationBlockRect;
+    assert.ok(block.height >= bodyLh + 4 + captionLh);
+  }
+  assert.ok(
+    layout.navItems.every((item) => item.rect.y + item.rect.height <= 1400 - 48),
+  );
+  const emptyLayout = computeLoadoutLayout(theme, {
+    safeTop: 96,
+    safeBottom: 48,
+    logicalHeight: 1400,
+    slots: working.slots,
+    selectedSlot: 0,
+    filter: "魏",
+    rows: [],
+    issues: [],
+  });
+  assert.equal(emptyLayout.emptyState.text, LOADOUT_EMPTY_FACTION);
+  assert.ok(emptyLayout.emptyState.textY >= emptyLayout.listRect.y);
+  assert.ok(
+    emptyLayout.emptyState.buttonRect.y + emptyLayout.emptyState.buttonRect.height <=
+      emptyLayout.listRect.y + emptyLayout.listRect.height,
+  );
+  const source = readFileSync(
+    path.join(ROOT, "src", "view", "pages", "loadout.ts"),
+    "utf8",
+  );
+  assert.equal(/size:\s*\d/.test(source), false, "loadout drawText sizes use theme tokens");
+});
+
+test("UX-01 v0.2 detail panel is bottom-anchored, height-limited, scrollable and clips scrolled options", () => {
+  const theme = createTheme();
+  const save = saveLike({
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    weapons: ["eq_qinglongdao"],
+    armors: ["eq_xuantiejia"],
+    fragments: {
+      frag_zhangfei: 3,
+      frag_eq_qinglongdao: 2,
+      frag_eq_xuantie: 2,
+    },
+  });
+  const working = {
+    slots: ["gen_guanyu", "gen_zhangfei", null],
+    equipmentByGeneral: {
+      gen_guanyu: { weapon: "eq_qinglongdao", armor: null },
+      gen_zhangfei: { weapon: null, armor: null },
+    },
+    selectedSlot: 0,
+  };
+  const detail = getGeneralDetail(catalog, save, working, "gen_guanyu");
+  const logicalHeight = 620;
+  const options = { logicalHeight, safeTop: 60, safeBottom: 30, scrollOffset: 0 };
+  const layout = computeLoadoutDetailLayout(theme, detail, options);
+  assert.equal(layout.maxHeight, logicalHeight - 60 - 32);
+  assert.equal(layout.panelRect.x, 0);
+  assert.equal(layout.panelRect.width, LOGICAL_WIDTH);
+  assert.equal(layout.panelRect.height, layout.maxHeight);
+  assert.equal(layout.panelRect.y, logicalHeight - layout.maxHeight);
+  assert.ok(layout.naturalHeight > layout.maxHeight);
+  assert.ok(layout.maxScroll > 0);
+  assert.equal(layout.headerRect.y, layout.panelRect.y);
+  assert.equal(layout.footerRect.y + layout.footerRect.height, logicalHeight);
+  assert.ok(layout.closeHitRect.width === 88 && layout.closeHitRect.height === 88);
+  assert.ok(layout.closeVisualRect.width === 56 && layout.closeVisualRect.height === 56);
+  assert.ok(layout.closeButtonRect.y >= layout.footerRect.y);
+  assert.ok(layout.removeButtonRect);
+  assert.ok(insideRectTest(layout.removeButtonRect, layout.footerRect));
+  assert.ok(insideRectTest(layout.closeButtonRect, layout.footerRect));
+  assert.equal(layout.removeButtonRect.y, layout.closeButtonRect.y);
+  const typo = theme.typography;
+  assert.ok(
+    layout.titleY + lineHeightFor(theme, typo.h2) <= layout.headerRect.y + layout.headerRect.height,
+  );
+  assert.ok(
+    layout.subtitleY + lineHeightFor(theme, typo.caption) <=
+      layout.headerRect.y + layout.headerRect.height,
+  );
+  const maxLayout = computeLoadoutDetailLayout(theme, detail, {
+    ...options,
+    scrollOffset: layout.maxScroll,
+  });
+  assert.equal(maxLayout.scrollOffset, layout.maxScroll);
+  assert.deepEqual(maxLayout.headerRect, layout.headerRect);
+  assert.deepEqual(maxLayout.footerRect, layout.footerRect);
+  assert.deepEqual(maxLayout.closeHitRect, layout.closeHitRect);
+  assert.equal(maxLayout.infoTop, layout.infoTop - layout.maxScroll);
+  const firstOption = layout.equipmentSections[0].options[0];
+  const firstOptionScrolled = maxLayout.equipmentSections[0].options[0];
+  assert.equal(firstOptionScrolled.rect.y, firstOption.rect.y - layout.maxScroll);
+  const offscreenPoint = {
+    x: centerOf(firstOptionScrolled.rect).x,
+    y: firstOptionScrolled.rect.y + 4,
+  };
+  assert.ok(offscreenPoint.y < maxLayout.viewportRect.y);
+  const hitOut = hitTestLoadoutDetail(maxLayout, offscreenPoint.x, offscreenPoint.y);
+  assert.equal(hitOut.kind === "option", false, "point outside the scroll viewport cannot hit an option");
+  const lastSection = maxLayout.equipmentSections[1];
+  const lastOption = lastSection.options[lastSection.options.length - 1];
+  assert.ok(insideRectTest(lastOption.rect, maxLayout.viewportRect));
+  const hitIn = hitTestLoadoutDetail(
+    maxLayout,
+    centerOf(lastOption.rect).x,
+    centerOf(lastOption.rect).y,
+  );
+  assert.equal(hitIn.kind, "option");
+  assert.equal(hitIn.option.id, lastOption.option.id);
+  assert.equal(hitIn.slot, "armor");
+  assert.equal(
+    hitTestLoadoutDetail(layout, centerOf(layout.closeHitRect).x, centerOf(layout.closeHitRect).y).kind,
+    "close",
+  );
+  assert.equal(hitTestLoadoutDetail(layout, 10, 10).kind, "dismiss");
+  assert.equal(
+    hitTestLoadoutDetail(
+      layout,
+      centerOf(layout.removeButtonRect).x,
+      centerOf(layout.removeButtonRect).y,
+    ).kind,
+    "remove",
+  );
+  assert.equal(
+    hitTestLoadoutDetail(
+      layout,
+      centerOf(layout.closeButtonRect).x,
+      centerOf(layout.closeButtonRect).y,
+    ).kind,
+    "close",
+  );
+  const lockedSave = saveLike({ generals: ["gen_guanyu"], weapons: [], armors: [] });
+  const lockedDetail = getGeneralDetail(catalog, lockedSave, working, "gen_zhugeliang");
+  const lockedLayout = computeLoadoutDetailLayout(theme, lockedDetail, options);
+  assert.equal(lockedLayout.removeButtonRect, null);
+  assert.ok(lockedLayout.infoLines.some((line) => line.includes("未解锁")));
+  const weaponSection = layout.equipmentSections.find((s) => s.slot === "weapon");
+  const current = weaponSection.options.find((b) => b.option.id === "eq_qinglongdao");
+  assert.equal(current.option.equippedHere, true);
+  assert.equal(current.option.selectable, true);
+  assert.equal(detailOptionSublabel(current.option), "攻击 +10% · 当前");
+  const largeTheme = createTheme({ largeText: true });
+  const largeLayout = computeLoadoutDetailLayout(largeTheme, detail, {
+    logicalHeight: 900,
+    safeTop: 60,
+    safeBottom: 40,
+    scrollOffset: 0,
+  });
+  assert.ok(largeLayout.maxScroll > 0);
+  assert.equal(largeLayout.panelRect.height, largeLayout.maxHeight);
+  const largeOption = largeLayout.equipmentSections[0].options[0].rect;
+  assert.ok(
+    largeOption.height >=
+      12 +
+        lineHeightFor(largeTheme, largeTheme.typography.body) +
+        lineHeightFor(largeTheme, largeTheme.typography.caption) +
+        12,
+  );
+});
+
+test("UX-01 v0.2 detail page: long-press entry, drag scroll, tap suppression, no extra buttons, close paths", () => {
+  const flaky = createFlakyStore({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    weapons: ["eq_qinglongdao", "eq_zhangbashemao"],
+    armors: ["eq_xuantiejia"],
+    fragments: {
+      frag_zhangfei: 3,
+      frag_eq_qinglongdao: 2,
+      frag_eq_zhangba: 2,
+      frag_eq_xuantie: 2,
+    },
+  });
+  const page = createLoadoutPage({ tables, saveStore: flaky.saveStore });
+  page.onEnter();
+  let rec = renderPage(page, 700);
+  assert.ok(renderedTexts(rec.ops).includes("阵容"));
+  let layout = layoutFor(page);
+  touch(page, "longPress", centerOf(layout.slotRects[0]).x, centerOf(layout.slotRects[0]).y);
+  let state = page.getState();
+  assert.equal(state.modal.type, "detail");
+  assert.equal(state.modal.generalId, "gen_guanyu");
+  assert.equal(state.detailScrollOffset, 0);
+  rec = renderPage(page, 700);
+  const detailTexts = renderedTexts(rec.ops);
+  for (const expected of [
+    "关羽",
+    LOADOUT_DETAIL_SUBTITLE,
+    "武器",
+    "盔甲",
+    "留空",
+    "青龙偃月刀",
+    "玄铁甲",
+    "关闭",
+    "下阵",
+  ]) {
+    assert.ok(detailTexts.includes(expected) || detailTexts.some((t) => t.includes(expected)), expected);
+  }
+  for (const forbidden of ["上阵至槽", "装配并上阵", "一键装备"]) {
+    assert.equal(joinedHas(detailTexts, forbidden), false, forbidden);
+  }
+  const detailForPage = getGeneralDetail(
+    catalog,
+    flaky.store.getState().save,
+    {
+      slots: state.slots,
+      equipmentByGeneral: {
+        gen_guanyu: { weapon: null, armor: null },
+        gen_zhangfei: { weapon: null, armor: null },
+      },
+      selectedSlot: state.selectedSlot,
+    },
+    "gen_guanyu",
+  );
+  let detailLayout = computeLoadoutDetailLayout(createTheme(), detailForPage, {
+    logicalHeight: 700,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    scrollOffset: 0,
+  });
+  assert.ok(detailLayout.maxScroll > 0);
+  const dragX = 375;
+  const dragStartY = detailLayout.viewportRect.y + 40;
+  touch(page, "start", dragX, dragStartY);
+  touch(page, "move", dragX, dragStartY - 90);
+  touch(page, "end", dragX, dragStartY - 90);
+  state = page.getState();
+  assert.ok(state.detailScrollOffset > 0, "dragging up scrolls the content");
+  const scrolledOffset = state.detailScrollOffset;
+  // A tap right after a drag is suppressed and must not close/change the panel.
+  touch(page, "tap", centerOf(detailLayout.closeHitRect).x, centerOf(detailLayout.closeHitRect).y);
+  state = page.getState();
+  assert.equal(state.modal.type, "detail");
+  assert.equal(state.detailScrollOffset, scrolledOffset);
+  // Options hit-testing uses the current scroll offset: tap an option visible in the scrolled viewport.
+  detailLayout = computeLoadoutDetailLayout(createTheme(), detailForPage, {
+    logicalHeight: 700,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    scrollOffset: state.detailScrollOffset,
+  });
+  const selectable = detailLayout.equipmentSections
+    .flatMap((section) =>
+      section.options.map((button) => ({ slot: section.slot, button })),
+    )
+    .find(
+      ({ button }) =>
+        button.option.selectable &&
+        !button.option.equippedHere &&
+        insideRectTest(button.rect, detailLayout.viewportRect),
+    );
+  assert.ok(selectable);
+  touch(page, "tap", centerOf(selectable.button.rect).x, centerOf(selectable.button.rect).y);
+  state = page.getState();
+  assert.equal(state.modal.type, "detail");
+  assert.equal(state.dirty, true);
+  if (selectable.slot === "weapon") {
+    assert.ok(state.rows.find((row) => row.id === "gen_guanyu").weaponId);
+  } else {
+    assert.ok(state.rows.find((row) => row.id === "gen_guanyu").armorId);
+  }
+  // System back closes the panel first, does not leave or save, and resets scroll.
+  const savedBefore = state.savedCount;
+  assert.equal(page.handleBack(), true);
+  state = page.getState();
+  assert.equal(state.modal, null);
+  assert.equal(state.detailScrollOffset, 0);
+  assert.equal(state.savedCount, savedBefore);
+  assert.equal(state.dirty, true);
+  // Reopen via long-press on the deployed slot; scroll again, then close via mask tap.
+  layout = layoutFor(page);
+  const slot0Center = centerOf(layout.slotRects[0]);
+  touch(page, "longPress", slot0Center.x, slot0Center.y);
+  assert.equal(page.getState().modal.type, "detail");
+  touch(page, "start", dragX, dragStartY);
+  touch(page, "move", dragX, dragStartY - 60);
+  touch(page, "end", dragX, dragStartY - 60);
+  assert.ok(page.getState().detailScrollOffset > 0);
+  touch(page, "start", 20, 20);
+  touch(page, "tap", 20, 20);
+  state = page.getState();
+  assert.equal(state.modal, null);
+  assert.equal(state.detailScrollOffset, 0);
+  assert.equal(state.savedCount, savedBefore);
+  // Reopen and close via footer 关闭.
+  const detailLayoutForState = (currentState) => {
+    const row = currentState.rows.find((item) => item.id === "gen_guanyu");
+    const equipment = {
+      gen_guanyu: {
+        weapon: row.weaponId ?? null,
+        armor: row.armorId ?? null,
+      },
+      gen_zhangfei: { weapon: null, armor: null },
+    };
+    return computeLoadoutDetailLayout(
+      createTheme(),
+      getGeneralDetail(
+        catalog,
+        flaky.store.getState().save,
+        {
+          slots: currentState.slots,
+          equipmentByGeneral: equipment,
+          selectedSlot: currentState.selectedSlot,
+        },
+        "gen_guanyu",
+      ),
+      {
+        logicalHeight: 700,
+        safeTop: currentState.safeArea.topStart,
+        safeBottom: currentState.safeArea.bottomSafe,
+      },
+    );
+  };
+  touch(page, "longPress", slot0Center.x, slot0Center.y);
+  state = page.getState();
+  detailLayout = detailLayoutForState(state);
+  touch(page, "tap", centerOf(detailLayout.closeButtonRect).x, centerOf(detailLayout.closeButtonRect).y);
+  assert.equal(page.getState().modal, null);
+  // Reopen and close via X (closeHitRect).
+  touch(page, "longPress", slot0Center.x, slot0Center.y);
+  state = page.getState();
+  detailLayout = detailLayoutForState(state);
+  touch(page, "tap", centerOf(detailLayout.closeHitRect).x, centerOf(detailLayout.closeHitRect).y);
+  assert.equal(page.getState().modal, null);
+});
+
+test("UX-01 v0.2 filter empty states, view-all and config with no generals", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    fragments: { frag_zhangfei: 3, frag_zhugeliang: 5 },
+  });
+  const page = createLoadoutPage({ tables, saveStore: store });
+  page.onEnter();
+  let layout = layoutFor(page);
+  assert.equal(layout.filterChips.length, 5);
+  assert.equal(layout.emptyState, null);
+  const wei = layout.filterChips.find((chip) => chip.label === "魏");
+  touch(page, "tap", centerOf(wei.rect).x, centerOf(wei.rect).y);
+  let state = page.getState();
+  assert.equal(state.filter, "魏");
+  assert.equal(state.rows.length, 0);
+  assert.equal(state.dirty, false);
+  layout = layoutFor(page);
+  assert.ok(layout.emptyState);
+  assert.equal(layout.emptyState.text, LOADOUT_EMPTY_FACTION);
+  assert.equal(layout.emptyState.buttonRect.width, 192);
+  assert.equal(layout.emptyState.buttonRect.height, 88);
+  assert.equal(
+    hitTestLoadout(layout, centerOf(layout.emptyState.buttonRect).x, centerOf(layout.emptyState.buttonRect).y).kind,
+    "empty-view-all",
+  );
+  const rec = renderPage(page);
+  const texts = renderedTexts(rec.ops);
+  assert.ok(texts.includes(LOADOUT_EMPTY_FACTION));
+  assert.ok(texts.includes(LOADOUT_VIEW_ALL));
+  touch(page, "tap", centerOf(layout.emptyState.buttonRect).x, centerOf(layout.emptyState.buttonRect).y);
+  state = page.getState();
+  assert.equal(state.filter, "全部");
+  assert.equal(state.rows.length, 3);
+  assert.equal(state.dirty, false);
+
+  const emptyTables = { ...tables, generals: [] };
+  const { store: emptyStore } = createStoreWithSave({ generals: [] });
+  const emptyPage = createLoadoutPage({ tables: emptyTables, saveStore: emptyStore });
+  emptyPage.onEnter();
+  const emptyState = emptyPage.getState();
+  assert.equal(emptyState.rows.length, 0);
+  const emptyLayout = layoutFor(emptyPage);
+  assert.equal(emptyLayout.filterChips.length, 5);
+  assert.ok(emptyLayout.emptyState);
+  assert.equal(emptyLayout.emptyState.text, LOADOUT_EMPTY_ALL);
+  assert.equal(emptyLayout.emptyState.buttonRect, null);
+});
+
+test("UX-01 v0.2 bottom bar save status transitions, manual save failure stays, retry succeeds", () => {
+  const flaky = createFlakyStore({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    fragments: { frag_zhangfei: 3 },
+  });
+  const page = createLoadoutPage({ tables, saveStore: flaky.saveStore });
+  page.onEnter();
+  let state = page.getState();
+  assert.equal(state.dirty, false);
+  assert.equal(state.saveStatusText, LOADOUT_SAVE_STATUS_CLEAN);
+  let layout = layoutFor(page);
+  assert.equal(layout.saveStatusLines.join(""), LOADOUT_SAVE_STATUS_CLEAN);
+  touch(page, "tap", centerOf(layout.slotRects[1]).x, centerOf(layout.slotRects[1]).y);
+  layout = layoutFor(page);
+  const zhangfeiRow = layout.rows.find((row) => row.row.id === "gen_zhangfei");
+  touch(page, "tap", centerOf(zhangfeiRow.leadingRect).x, centerOf(zhangfeiRow.leadingRect).y);
+  state = page.getState();
+  assert.equal(state.dirty, true);
+  assert.equal(state.saveStatusText, LOADOUT_SAVE_STATUS_DIRTY);
+  layout = layoutFor(page);
+  assert.equal(layout.saveStatusLines.join(""), LOADOUT_SAVE_STATUS_DIRTY);
+  flaky.setFail(true, "写入失败（模拟）");
+  touch(page, "tap", centerOf(layout.saveButtonRect).x, centerOf(layout.saveButtonRect).y);
+  state = page.getState();
+  assert.equal(state.dirty, true);
+  assert.equal(state.savedCount, 0);
+  assert.equal(state.saveErrorMessage, "写入失败（模拟）");
+  assert.equal(state.saveStatusText, `${LOADOUT_SAVE_STATUS_ERROR_PREFIX}写入失败（模拟）`);
+  assert.ok(state.saveError.includes("写入失败（模拟）"));
+  layout = layoutFor(page);
+  assert.equal(layout.saveStatusTone, "danger");
+  assert.ok(layout.saveStatusLines.join("").includes("写入失败（模拟）"));
+  const rec = renderPage(page);
+  assert.ok(joinedHas(renderedTexts(rec.ops), "保存失败：写入失败（模拟）"));
+  flaky.setFail(false);
+  touch(page, "tap", centerOf(layout.saveButtonRect).x, centerOf(layout.saveButtonRect).y);
+  state = page.getState();
+  assert.equal(state.dirty, false);
+  assert.equal(state.savedCount, 1);
+  assert.equal(state.saveErrorMessage, null);
+  assert.equal(state.saveStatusText, LOADOUT_SAVE_STATUS_CLEAN);
+  assert.equal(flaky.store.getState().save.loadout.selected_generals.length, 2);
+});
+
+test("UX-01 v0.2 leaving auto-saves (nav/back), failure blocks leave, modal closes first, clean does not rewrite", () => {
+  const flaky = createFlakyStore({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    fragments: { frag_zhangfei: 3 },
+  });
+  const navigated = [];
+  const backs = [];
+  const saved = [];
+  const page = createLoadoutPage({
+    tables,
+    saveStore: flaky.saveStore,
+    onNavigate(target) {
+      navigated.push(target);
+    },
+    onBackRequested(source) {
+      backs.push(source);
+    },
+    onSaved(loadout) {
+      saved.push(loadout);
+    },
+  });
+  page.onEnter();
+  let layout = layoutFor(page);
+  const dexItem = layout.navItems.find((item) => item.id === "dex");
+  touch(page, "tap", centerOf(dexItem.rect).x, centerOf(dexItem.rect).y);
+  assert.deepEqual(navigated, ["dex"]);
+  assert.equal(page.getState().savedCount, 0);
+  assert.deepEqual(saved, []);
+  assert.equal(page.getState().dirty, false);
+  layout = layoutFor(page);
+  const zhangfeiRow = layout.rows.find((row) => row.row.id === "gen_zhangfei");
+  touch(page, "tap", centerOf(zhangfeiRow.leadingRect).x, centerOf(zhangfeiRow.leadingRect).y);
+  assert.equal(page.getState().dirty, true);
+  flaky.setFail(true, "写入失败（模拟）");
+  touch(page, "tap", centerOf(dexItem.rect).x, centerOf(dexItem.rect).y);
+  assert.deepEqual(navigated, ["dex"]);
+  let state = page.getState();
+  assert.equal(state.savedCount, 0);
+  assert.equal(state.dirty, true);
+  assert.equal(state.saveStatusText, `${LOADOUT_SAVE_STATUS_ERROR_PREFIX}写入失败（模拟）`);
+  assert.deepEqual(backs, []);
+  assert.equal(page.handleBack(), true);
+  assert.deepEqual(backs, []);
+  assert.equal(page.getState().dirty, true);
+  flaky.setFail(false);
+  touch(page, "tap", centerOf(dexItem.rect).x, centerOf(dexItem.rect).y);
+  assert.deepEqual(navigated, ["dex", "dex"]);
+  state = page.getState();
+  assert.equal(state.dirty, false);
+  assert.equal(state.savedCount, 1);
+  assert.equal(saved.length, 1);
+  assert.deepEqual(saved[0].selected_generals, ["gen_zhangfei"]);
+  assert.deepEqual(flaky.store.getState().save.loadout.selected_generals, ["gen_zhangfei"]);
+  assert.equal(page.handleBack(), true);
+  assert.deepEqual(backs, ["system"]);
+  assert.equal(page.getState().savedCount, 1);
+
+  const flaky2 = createFlakyStore({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    fragments: { frag_zhangfei: 3 },
+  });
+  const backs2 = [];
+  const saved2 = [];
+  const page2 = createLoadoutPage({
+    tables,
+    saveStore: flaky2.saveStore,
+    onBackRequested(source) {
+      backs2.push(source);
+    },
+    onSaved(loadout) {
+      saved2.push(loadout);
+    },
+  });
+  page2.onEnter();
+  let layout2 = layoutFor(page2);
+  const zhangfeiRow2 = layout2.rows.find((row) => row.row.id === "gen_zhangfei");
+  touch(page2, "tap", centerOf(zhangfeiRow2.leadingRect).x, centerOf(zhangfeiRow2.leadingRect).y);
+  assert.equal(page2.getState().dirty, true);
+  touch(page2, "longPress", centerOf(layout2.slotRects[0]).x, centerOf(layout2.slotRects[0]).y);
+  assert.equal(page2.getState().modal.type, "detail");
+  assert.equal(page2.handleBack(), true);
+  assert.equal(page2.getState().modal, null);
+  assert.equal(page2.getState().savedCount, 0);
+  assert.equal(page2.getState().dirty, true);
+  assert.deepEqual(backs2, []);
+  assert.deepEqual(saved2, []);
+  touch(page2, "tap", centerOf(zhangfeiRow2.formationHitRect).x, centerOf(zhangfeiRow2.formationHitRect).y);
+  assert.equal(page2.getState().modal.type, "formation");
+  assert.equal(page2.handleBack(), true);
+  assert.equal(page2.getState().modal, null);
+  assert.equal(page2.getState().savedCount, 0);
+  assert.deepEqual(backs2, []);
+});
+
+test("UX-01 v0.2 Q4 keeps equipment on replace/remove/swap, persists unselected entries, keeps validation strict", () => {
+  const save = saveLike({
+    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    weapons: ["eq_qinglongdao", "eq_zhangbashemao"],
+    armors: ["eq_xuantiejia", "eq_baguapao"],
+  });
+  let working = {
+    slots: ["gen_guanyu", null, null],
+    equipmentByGeneral: {
+      gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+    },
+    selectedSlot: 0,
+  };
+  let assigned = assignGeneralToSelectedSlot(catalog, save, working, "gen_zhangfei");
+  assert.equal(assigned.ok, true);
+  working = assigned.value;
+  assert.deepEqual(working.slots, ["gen_zhangfei", null, null]);
+  assert.deepEqual(working.equipmentByGeneral.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: "eq_xuantiejia",
+  });
+  assert.deepEqual(working.equipmentByGeneral.gen_zhangfei, {
+    weapon: null,
+    armor: null,
+  });
+  working = selectSlot(catalog, working, 0).value;
+  assigned = assignGeneralToSelectedSlot(catalog, save, working, "gen_guanyu");
+  assert.equal(assigned.ok, true);
+  working = assigned.value;
+  assert.deepEqual(working.equipmentByGeneral.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: "eq_xuantiejia",
+  });
+  const removed = removeGeneralFromWorking(catalog, working, "gen_guanyu");
+  assert.equal(removed.ok, true);
+  assert.deepEqual(removed.value.slots, [null, null, null]);
+  assert.deepEqual(removed.value.equipmentByGeneral.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: "eq_xuantiejia",
+  });
+  const built = buildLoadoutState(catalog, removed.value);
+  assert.deepEqual(built.selected_generals, []);
+  assert.deepEqual(built.equipment_by_general.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: "eq_xuantiejia",
+  });
+  const okValidation = validateLoadout(catalog, save, {
+    selected_generals: ["gen_zhangfei"],
+    equipment_by_general: {
+      gen_zhangfei: { weapon: "eq_zhangbashemao", armor: null },
+      gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+    },
+  });
+  assert.equal(okValidation.ok, true);
+  const wrongGeneral = validateLoadout(catalog, save, {
+    selected_generals: ["gen_guanyu"],
+    equipment_by_general: {
+      gen_guanyu: { weapon: null, armor: null },
+      gen_zhangfei: { weapon: "eq_qinglongdao", armor: null },
+    },
+  });
+  assert.ok(wrongGeneral.issues.some((issue) => issue.code === "equipment_wrong_general"));
+  const badSlot = validateLoadout(catalog, save, {
+    selected_generals: ["gen_guanyu"],
+    equipment_by_general: {
+      gen_guanyu: { weapon: "eq_xuantiejia", armor: null },
+    },
+  });
+  assert.ok(badSlot.issues.some((issue) => issue.code === "equipment_slot_mismatch"));
+  const missing = validateLoadout(catalog, save, {
+    selected_generals: ["gen_guanyu"],
+    equipment_by_general: {
+      gen_guanyu: { weapon: "eq_missing", armor: null },
+    },
+  });
+  assert.ok(missing.issues.some((issue) => issue.code === "equipment_not_found"));
+  const both = {
+    slots: ["gen_guanyu", "gen_zhangfei", null],
+    equipmentByGeneral: {
+      gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+      gen_zhangfei: { weapon: "eq_zhangbashemao", armor: null },
+    },
+    selectedSlot: 1,
+  };
+  const swapped = assignGeneralToSelectedSlot(catalog, save, both, "gen_guanyu");
+  assert.equal(swapped.ok, true);
+  assert.deepEqual(swapped.value.slots, ["gen_zhangfei", "gen_guanyu", null]);
+  assert.deepEqual(swapped.value.equipmentByGeneral.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: "eq_xuantiejia",
+  });
+  assert.deepEqual(swapped.value.equipmentByGeneral.gen_zhangfei, {
+    weapon: "eq_zhangbashemao",
+    armor: null,
+  });
+
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    weapons: ["eq_qinglongdao"],
+    armors: ["eq_xuantiejia"],
+    fragments: { frag_zhangfei: 3, frag_eq_qinglongdao: 2, frag_eq_xuantie: 2 },
+    loadout: {
+      selected_generals: ["gen_guanyu"],
+      equipment_by_general: {
+        gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+      },
+    },
+  });
+  const page = createLoadoutPage({ tables, saveStore: store });
+  page.onEnter();
+  let layout = layoutFor(page);
+  touch(page, "longPress", centerOf(layout.slotRects[0]).x, centerOf(layout.slotRects[0]).y);
+  let state = page.getState();
+  const detail = getGeneralDetail(
+    catalog,
+    store.getState().save,
+    {
+      slots: state.slots,
+      equipmentByGeneral: {
+        gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+      },
+      selectedSlot: state.selectedSlot,
+    },
+    "gen_guanyu",
+  );
+  const detailLayout = computeLoadoutDetailLayout(createTheme(), detail);
+  touch(page, "tap", centerOf(detailLayout.removeButtonRect).x, centerOf(detailLayout.removeButtonRect).y);
+  assert.deepEqual(page.getState().slots, [null, null, null]);
+  layout = layoutFor(page);
+  touch(page, "tap", centerOf(layout.saveButtonRect).x, centerOf(layout.saveButtonRect).y);
+  assert.equal(page.getState().dirty, false);
+  assert.deepEqual(store.getState().save.loadout.equipment_by_general.gen_guanyu, {
+    weapon: "eq_qinglongdao",
+    armor: "eq_xuantiejia",
+  });
+  const restarted = createLoadoutPage({ tables, saveStore: store });
+  restarted.onEnter();
+  let rState = restarted.getState();
+  assert.deepEqual(rState.slots, [null, null, null]);
+  assert.equal(rState.rows.find((row) => row.id === "gen_guanyu").weaponId, "eq_qinglongdao");
+  let rLayout = layoutFor(restarted);
+  touch(restarted, "tap", centerOf(rLayout.slotRects[0]).x, centerOf(rLayout.slotRects[0]).y);
+  rLayout = layoutFor(restarted);
+  const guanyuRow = rLayout.rows.find((row) => row.row.id === "gen_guanyu");
+  touch(restarted, "tap", centerOf(guanyuRow.leadingRect).x, centerOf(guanyuRow.leadingRect).y);
+  rState = restarted.getState();
+  assert.deepEqual(rState.slots, ["gen_guanyu", null, null]);
+  assert.equal(rState.rows.find((row) => row.id === "gen_guanyu").weaponId, "eq_qinglongdao");
+  assert.equal(rState.rows.find((row) => row.id === "gen_guanyu").armorId, "eq_xuantiejia");
+  assert.equal(rState.validation.ok, true);
 });

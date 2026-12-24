@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "file": "ux01-v0.2-main-default.svg",
+      "title": "SCR-02 v0.2 默认主界面（徽标/装备摘要/两行底栏）",
+      "logicalHeight": 1334,
+      "preferences": {},
+      "filter": "全部",
+      "modal": null,
+      "dirty": false,
+      "saveStatusText": "✓ 已保存",
+      "detailScrollOffset": 0,
+      "expectedTextsChecked": [
+        "阵容",
+        "当前替换位",
+        "装备 未装备",
+        "✓ 已保存"
+      ]
+    },
+    {
+      "file": "ux01-v0.2-filter-empty.svg",
+      "title": "SCR-02 v0.2 筛选空态（魏）+ 查看全部",
+      "logicalHeight": 1334,
+      "preferences": {},
+      "filter": "魏",
+      "modal": null,
+      "dirty": false,
+      "saveStatusText": "✓ 已保存",
+      "detailScrollOffset": 0,
+      "expectedTextsChecked": [
+        "该阵营暂无可上阵武将",
+        "查看全部"
+      ]
+    },
+    {
+      "file": "ux01-v0.2-detail-panel.svg",
+      "title": "SCR-02 v0.2 底部详情面板（当前装备描边/固定标题与底栏）",
+      "logicalHeight": 1334,
+      "preferences": {},
+      "filter": "全部",
+      "modal": {
+        "type": "detail",
+        "generalId": "gen_guanyu"
+      },
+      "dirty": false,
+      "saveStatusText": "✓ 已保存",
+      "detailScrollOffset": 0,
+      "expectedTextsChecked": [
+        "详情与装备",
+        "青龙偃月刀",
+        "攻击 +10% · 当前",
+        "关闭",
+        "下阵"
+      ]
+    },
+    {
+      "file": "ux01-v0.2-large-text.svg",
+      "title": "SCR-02 v0.2 大字模式主界面（不重叠）",
+      "logicalHeight": 1334,
+      "preferences": {
+        "largeText": true,
+        "highContrast": true,
+        "reducedMotion": true
+      },
+      "filter": "全部",
+      "modal": null,
+      "dirty": false,
+      "saveStatusText": "✓ 已保存",
+      "detailScrollOffset": 0,
+      "expectedTextsChecked": [
+        "阵容",
+        "当前替换位",
+        "已选 3 名武将",
+        "✓ 已保存"
+      ]
+    },
+    {
+      "file": "ux01-v0.2-large-detail-scroll.svg",
+      "title": "SCR-02 v0.2 大字底部面板限高滚动（拖动后）",
+      "logicalHeight": 900,
+      "preferences": {
+        "largeText": true
+      },
+      "filter": "全部",
+      "modal": {
+        "type": "detail",
+        "generalId": "gen_guanyu"
+      },
+      "dirty": false,
+      "saveStatusText": "✓ 已保存",
+      "detailScrollOffset": 140,
+      "expectedTextsChecked": [
+        "详情与装备",
+        "武器",
+        "盔甲",
+        "关闭"
+      ]
+    }
+  ]
+}

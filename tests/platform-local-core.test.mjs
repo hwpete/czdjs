@@ -98,6 +98,18 @@ test("local fake success paths cover every capability without a real host", () =
   );
 });
 
+test("local fake clipboard records setText and supports failure injection", async () => {
+  const fake = createLocalPlatform();
+  const success = await fake.clipboard.setText("local_player_id");
+  assert.equal(success.ok, true);
+  const call = fake.calls.find((entry) => entry.method === "clipboard.setText");
+  assert.deepEqual(call.args, ["local_player_id"]);
+  fake.failNext("clipboard.setText", "no_permission", "denied");
+  const failed = await fake.clipboard.setText("x");
+  assert.equal(failed.ok, false);
+  assert.equal(failed.code, "no_permission");
+});
+
 test("local fake injects every failure code on each capability", () => {
   for (const code of FAILURE_CODES) {
     const fake = createLocalPlatform({

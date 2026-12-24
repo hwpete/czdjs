@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.1",
+  "configVersion": "2.0.2",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "9d04afee0eb8939d9f7ffaebb89621557527a3e3192d37b6a6e4b2d5593505c9",
+  "contentDigest": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "5b32aa39a5ca27364d37256ffa69450fafe8ebbba708a23d33671d80c9557759",
+    "sha256": "4eb688e65193f4a5073c2e9458aaaa5f57dfc83dab31d6fcbe85536eba4d3dfa",
     "tableSheets": [
       "units",
       "characters",
@@ -35,7 +35,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "cb5500f92c17e4cf43368fad898634f3d99c8b28387d0bcf760a99f072b0930d"
+    "sha256": "108452fc194e7eb23921fef38d2692fccc27534c6757e11afff76077f6844d12"
   },
   "tables": {
     "units": {
@@ -327,10 +327,10 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 1276,
-      "csvSha256": "bb1dc0257fd61beb19f51afc3bccdbadc32b38e84e5a90b6091123f653fc95ec",
-      "jsonBytes": 972,
-      "jsonSha256": "bccfe42aa635ab18d90ad83e80bb9be352d381409e62da1aceca40fa3dc95847"
+      "csvBytes": 1344,
+      "csvSha256": "4e8946fe1f55163c7aa6c8304fc584804a976412a05aebf79581c66723f851fa",
+      "jsonBytes": 970,
+      "jsonSha256": "91490f04645307a74519d3175f55c17f964f18c8a572cb79e5df8bc98c34c560"
     },
     "map": {
       "kind": "params",
@@ -366,7 +366,7 @@
       "removedFrom": [
         "economy_params"
       ],
-      "value": 12
+      "value": 8
     },
     {
       "key": "barricade_enabled",
@@ -484,15 +484,15 @@
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 19157,
-    "sha256": "6bb7a9e5c1de580647f49c18632a6d9114c1dd8108af1106b6d42c977605be67",
+    "sha256": "29319761351d4ddbf0089ae3b10b3dc7d99ff2168bc40fca29c8e19e576536b1",
     "pendingCount": 5,
     "provisionalCount": 39
   },
   "files": [
     {
       "path": "config/csv/barracks.csv",
-      "bytes": 1276,
-      "sha256": "bb1dc0257fd61beb19f51afc3bccdbadc32b38e84e5a90b6091123f653fc95ec"
+      "bytes": 1344,
+      "sha256": "4e8946fe1f55163c7aa6c8304fc584804a976412a05aebf79581c66723f851fa"
     },
     {
       "path": "config/csv/characters.csv",
@@ -571,8 +571,8 @@
     },
     {
       "path": "config/generated/tables/barracks.json",
-      "bytes": 972,
-      "sha256": "bccfe42aa635ab18d90ad83e80bb9be352d381409e62da1aceca40fa3dc95847"
+      "bytes": 970,
+      "sha256": "91490f04645307a74519d3175f55c17f964f18c8a572cb79e5df8bc98c34c560"
     },
     {
       "path": "config/generated/tables/characters.json",
@@ -652,7 +652,7 @@
     {
       "path": "config/generated/unconfirmed.json",
       "bytes": 19157,
-      "sha256": "6bb7a9e5c1de580647f49c18632a6d9114c1dd8108af1106b6d42c977605be67"
+      "sha256": "29319761351d4ddbf0089ae3b10b3dc7d99ff2168bc40fca29c8e19e576536b1"
     }
   ]
 }

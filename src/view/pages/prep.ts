@@ -56,21 +56,16 @@ export const PREP_FARM_ROW_HEIGHT = 100;
 export const PREP_OPS_HEIGHT = 308;
 export const PREP_STAGE_LOGICAL_WIDTH = 720;
 export const PREP_STAGE_LOGICAL_HEIGHT = 960;
-export const PREP_BARRACKS_PAGE_SIZE = 6;
-export const PREP_BARRACKS_PAGE_COUNT = 2;
-export const PREP_BARRACKS_CAPACITY = 12;
-export const PREP_CARD_WIDTH = 106;
+export const PREP_BARRACKS_PAGE_SIZE = 8;
+export const PREP_BARRACKS_PAGE_COUNT = 1;
+export const PREP_BARRACKS_CAPACITY = 8;
+export const PREP_CARD_WIDTH = 84;
 export const PREP_CARD_HEIGHT = 106;
 export const PREP_CARD_HEIGHT_LARGE_TEXT = 120;
-export const PREP_CARD_GAP = 8;
+export const PREP_CARD_GAP = 6;
+export const PREP_CARD_HIT_WIDTH = 88;
 export const PREP_ACTION_HEIGHT = 88;
 export const PREP_RULES_BUTTON_WIDTH = 88;
-export const PREP_PAGER_VISUAL_WIDTH = 48;
-export const PREP_PAGER_VISUAL_HEIGHT = 44;
-export const PREP_PAGER_HIT_SIZE = 88;
-export const PREP_PAGER_VISUAL_GAP = 40;
-export const PREP_PAGER_WIDTH =
-  PREP_PAGER_VISUAL_WIDTH * 2 + PREP_PAGER_VISUAL_GAP;
 export const PREP_RECRUIT_COST_GOLD = 4;
 export const PREP_SWAP_COST_GOLD = 4;
 export const PREP_DEFAULT_ROUNDS = 10;
@@ -265,14 +260,6 @@ export interface PrepLayoutOptions {
   readonly capsule?: LogicalCapsuleRect | null;
 }
 
-export interface PrepPagerLayout {
-  readonly rect: Rect;
-  readonly prevVisualRect: Rect;
-  readonly nextVisualRect: Rect;
-  readonly prevHitRect: Rect;
-  readonly nextHitRect: Rect;
-}
-
 export interface PrepLayout {
   readonly width: number;
   readonly height: number;
@@ -302,7 +289,6 @@ export interface PrepLayout {
   readonly farmYieldCount: number;
   readonly opsRect: Rect;
   readonly titleRect: Rect;
-  readonly pager: PrepPagerLayout;
   readonly hintLeftX: number;
   readonly hintRightX: number;
   readonly hintY: number;
@@ -310,6 +296,7 @@ export interface PrepLayout {
   readonly barracksRect: Rect;
   readonly barracksOccupied: number;
   readonly cardRects: readonly Rect[];
+  readonly cardHitRects: readonly Rect[];
   readonly cardHeight: number;
   readonly actionsRect: Rect;
   readonly recruitButton: Rect;
@@ -356,11 +343,8 @@ export function visiblePrepBarracksSlotMap(
   return compactBarracksForDisplay(scene).slotIndices;
 }
 
-function normalizePageIndex(value: number | undefined): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    return 0;
-  }
-  return clamp(Math.trunc(value), 0, PREP_BARRACKS_PAGE_COUNT - 1);
+function normalizePageIndex(_value: number | undefined): number {
+  return 0;
 }
 
 function normalizeProgress(value: number): number {
@@ -597,47 +581,6 @@ export function computePrepLayout(
     height: 88,
   });
 
-  // Pager: two 48x44 visual arrows separated by a 40px visual gap; their
-  // 88x88 hit zones touch exactly and never overlap.
-  const pagerRect: Rect = Object.freeze({
-    x: LOGICAL_WIDTH - 20 - PREP_PAGER_WIDTH,
-    y: titleRect.y + (48 - PREP_PAGER_VISUAL_HEIGHT) / 2,
-    width: PREP_PAGER_WIDTH,
-    height: PREP_PAGER_VISUAL_HEIGHT,
-  });
-  const prevVisualRect: Rect = Object.freeze({
-    x: pagerRect.x,
-    y: pagerRect.y,
-    width: PREP_PAGER_VISUAL_WIDTH,
-    height: PREP_PAGER_VISUAL_HEIGHT,
-  });
-  const nextVisualRect: Rect = Object.freeze({
-    x: pagerRect.x + PREP_PAGER_VISUAL_WIDTH + PREP_PAGER_VISUAL_GAP,
-    y: pagerRect.y,
-    width: PREP_PAGER_VISUAL_WIDTH,
-    height: PREP_PAGER_VISUAL_HEIGHT,
-  });
-  const pagerCenterY = pagerRect.y + pagerRect.height / 2;
-  const prevHitRect: Rect = Object.freeze({
-    x: prevVisualRect.x + PREP_PAGER_VISUAL_WIDTH / 2 - PREP_PAGER_HIT_SIZE / 2,
-    y: pagerCenterY - PREP_PAGER_HIT_SIZE / 2,
-    width: PREP_PAGER_HIT_SIZE,
-    height: PREP_PAGER_HIT_SIZE,
-  });
-  const nextHitRect: Rect = Object.freeze({
-    x: nextVisualRect.x + PREP_PAGER_VISUAL_WIDTH / 2 - PREP_PAGER_HIT_SIZE / 2,
-    y: pagerCenterY - PREP_PAGER_HIT_SIZE / 2,
-    width: PREP_PAGER_HIT_SIZE,
-    height: PREP_PAGER_HIT_SIZE,
-  });
-  const pager: PrepPagerLayout = Object.freeze({
-    rect: pagerRect,
-    prevVisualRect,
-    nextVisualRect,
-    prevHitRect,
-    nextHitRect,
-  });
-
   const hintY = titleRect.y + 66;
   const hintMaxWidth = titleRect.width - 16;
   const hintBaseSize = theme.typography.caption;
@@ -722,6 +665,14 @@ export function computePrepLayout(
       }),
     );
   }
+  const cardHitRects = cardRects.map((rect) =>
+    Object.freeze({
+      x: rect.x + rect.width / 2 - PREP_CARD_HIT_WIDTH / 2,
+      y: rect.y,
+      width: PREP_CARD_HIT_WIDTH,
+      height: rect.height,
+    }),
+  );
   const actionsY = barracksY + cardHeight + barracksGap;
   const actionsRect: Rect = Object.freeze({
     x: 16,
@@ -784,7 +735,6 @@ export function computePrepLayout(
     farmYieldCount: 0,
     opsRect,
     titleRect,
-    pager,
     hintLeftX,
     hintRightX,
     hintY,
@@ -792,6 +742,7 @@ export function computePrepLayout(
     barracksRect,
     barracksOccupied: 0,
     cardRects: Object.freeze(cardRects),
+    cardHitRects: Object.freeze(cardHitRects),
     cardHeight,
     actionsRect,
     recruitButton,
@@ -1423,7 +1374,39 @@ export function resolvePrepMapCamera(
   });
 }
 
-export const PREP_INTRO_HANDOFF_MS = 480 as const;
+export const PREP_HANDOFF_FADE_MS = 240 as const;
+export const PREP_HANDOFF_FADE_REDUCED_MS = 60 as const;
+
+export interface PrepMapBackdropProfile {
+  readonly cells: number;
+  readonly cellsByTerrain: Readonly<Record<string, number>>;
+  readonly hexPathCallsPerCell: number;
+  readonly expectedHexCalls: number;
+  readonly fieldFrameCalls: number;
+  readonly fieldBorderCalls: number;
+  readonly clipPasses: number;
+  readonly expectedMethodCalls: number;
+  readonly tokensDrawn: boolean;
+  readonly drawImage: boolean;
+}
+
+export const PREP_MAP_BACKDROP_PROFILE: PrepMapBackdropProfile = Object.freeze({
+  cells: 600,
+  cellsByTerrain: Object.freeze({
+    plain: 440,
+    mountain: 120,
+    wall: 36,
+    gate: 4,
+  }),
+  hexPathCallsPerCell: 11,
+  expectedHexCalls: 6600,
+  fieldFrameCalls: 3,
+  fieldBorderCalls: 6,
+  clipPasses: 1,
+  expectedMethodCalls: 6614,
+  tokensDrawn: false,
+  drawImage: false,
+});
 
 export function computePrepEntryFocusCamera(
   layout: PrepLayout,
@@ -1472,11 +1455,10 @@ export function prepCameraStagePoint(
   };
 }
 
-function drawPrepBattlefield(
+export function drawPrepMapBackdrop(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
   layout: PrepLayout,
-  scene: PrepSceneModel,
   cameraInput?: PrepMapCamera | null,
 ): void {
   const field = layout.fieldRect;
@@ -1553,6 +1535,32 @@ function drawPrepBattlefield(
   if (canClip) {
     context.restore();
   }
+}
+
+function drawPrepBattlefieldOverlays(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+  cameraInput?: PrepMapCamera | null,
+): void {
+  const field = layout.fieldRect;
+  const scale = layout.stageScale;
+  const camera = resolvePrepMapCamera(layout, cameraInput);
+  const cameraScale = scale * camera.zoom;
+  const mapViewport: Rect = Object.freeze({
+    x: field.x,
+    y: field.y,
+    width: field.width,
+    height: Math.max(0, field.height - PREP_FARM_ROW_HEIGHT),
+  });
+  const clipContext = context as PlatformCanvas2DContext & {
+    rect?: (x: number, y: number, width: number, height: number) => void;
+    clip?: () => void;
+  };
+  const canClip =
+    typeof clipContext.rect === "function" &&
+    typeof clipContext.clip === "function";
 
   // Wall bands overlay row 0-1 / 28-29 with HP value and ratio.
   drawWallBand(
@@ -1671,6 +1679,18 @@ function drawPrepBattlefield(
   if (canClip) {
     context.restore();
   }
+
+}
+
+function drawPrepBattlefield(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+  cameraInput?: PrepMapCamera | null,
+): void {
+  drawPrepMapBackdrop(context, theme, layout, cameraInput);
+  drawPrepBattlefieldOverlays(context, theme, layout, scene, cameraInput);
 }
 
 function drawWallBand(
@@ -2171,84 +2191,6 @@ function drawTopBar(
   void scene;
 }
 
-function drawPager(
-  context: PlatformCanvas2DContext,
-  theme: UiTheme,
-  layout: PrepLayout,
-  pageIndex: number,
-): void {
-  const pager = layout.pager;
-  const centerY = pager.rect.y + pager.rect.height / 2;
-
-  const drawCell = (rect: Rect, label: string): void => {
-    fillRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l2,
-    );
-    drawPressTint(context, theme, rect, theme.radius.panel);
-    drawText(
-      context,
-      label,
-      rect.x + rect.width / 2,
-      rect.y + rect.height / 2,
-      {
-        size: theme.typography.h3,
-        color: token(theme, "text/primary"),
-        weight: "bold",
-        align: "center",
-        baseline: "middle",
-      },
-    );
-  };
-  drawCell(pager.prevVisualRect, "‹");
-  drawCell(pager.nextVisualRect, "›");
-
-  const gapCenterX = pager.rect.x + pager.rect.width / 2;
-  const pageText = `${pageIndex + 1}/${PREP_BARRACKS_PAGE_COUNT}`;
-  const pageTextSize = fitFontSize(
-    pageText,
-    theme.typography.caption,
-    PREP_PAGER_VISUAL_GAP - 4,
-    14,
-  );
-  drawText(context, pageText, gapCenterX, centerY - 8, {
-    size: pageTextSize,
-    color: token(theme, "action/primary"),
-    weight: "bold",
-    align: "center",
-    baseline: "middle",
-  });
-  const dotRadius = 3.5;
-  const dotGap = 10;
-  for (let index = 0; index < PREP_BARRACKS_PAGE_COUNT; index += 1) {
-    const cx = gapCenterX + (index - (PREP_BARRACKS_PAGE_COUNT - 1) / 2) * dotGap;
-    fillCircle(
-      context,
-      cx,
-      centerY + 10,
-      dotRadius,
-      index === pageIndex
-        ? token(theme, "action/primary")
-        : token(theme, "line/soft"),
-    );
-  }
-}
-
 function drawPrepCard(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -2424,8 +2366,13 @@ function drawPrepCard(
       ? drawRect.y + drawRect.height * 0.4
       : drawRect.y + drawRect.height / 2;
     if (card.dimGlyph) {
-      const glyphSize = theme.typography.glyphGeneral;
       const chars = `${card.glyph}${card.dimGlyph}`;
+      const glyphSize = fitFontSize(
+        chars,
+        theme.typography.glyphGeneral,
+        drawRect.width - 10,
+        24,
+      );
       const totalWidth = estimateTextWidth(card.glyph, glyphSize) +
         estimateTextWidth(card.dimGlyph, glyphSize);
       let cursor = centerX - totalWidth / 2;
@@ -2598,7 +2545,6 @@ function drawOps(
   theme: UiTheme,
   layout: PrepLayout,
   scene: PrepSceneModel,
-  pageIndex: number,
 ): void {
   const ops = layout.opsRect;
   fillRoundedRect(
@@ -2626,7 +2572,7 @@ function drawOps(
     ? token(theme, "sem/danger")
     : token(theme, "text/primary");
 
-  // Title row: gold, food, shortfall, pager.
+  // Title row: gold, food, shortfall.
   const rowCenterY = layout.titleRect.y + 24;
   let cursor = layout.titleRect.x;
   const labelSize = theme.typography.caption;
@@ -2677,8 +2623,6 @@ function drawOps(
     baseline: "middle",
   });
 
-  drawPager(context, theme, layout, pageIndex);
-
   // Persistent hint row (R15/R23 U55).
   drawText(context, PREP_HINT_LEFT, layout.hintLeftX, layout.hintY, {
     size: layout.hintFontSize,
@@ -2693,16 +2637,14 @@ function drawOps(
     baseline: "middle",
   });
 
-  // Barracks page: 6 cards per page, no peek. Non-empty cards are packed
-  // from page 1 onward so page-2 cards automatically fill page-1 holes.
+  // Barracks: single row of 8 cards, compacted left-to-right with no paging.
   const selectedSlot = scene.selectedSlot ?? null;
   const display = compactBarracksForDisplay(scene);
   for (let index = 0; index < PREP_BARRACKS_PAGE_SIZE; index += 1) {
     const rect = layout.cardRects[index];
-    const displayIndex = pageIndex * PREP_BARRACKS_PAGE_SIZE + index;
-    const actualSlot = display.slotIndices[displayIndex];
+    const actualSlot = display.slotIndices[index];
     const card =
-      actualSlot === undefined ? null : (display.cards[displayIndex] ?? null);
+      actualSlot === undefined ? null : (display.cards[index] ?? null);
     drawPrepCard(
       context,
       theme,
@@ -3115,6 +3057,7 @@ function drawWithVerticalOffset(
 export interface PrepRenderOptions {
   readonly suppressLockedCover?: boolean;
   readonly suppressRulesModal?: boolean;
+  readonly handoffFade?: number;
 }
 
 export function drawPrep(
@@ -3133,37 +3076,47 @@ export function drawPrep(
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.height);
   context.restore();
 
-  drawPrepBattlefield(context, theme, layout, scene, mapCamera);
+  drawPrepMapBackdrop(context, theme, layout, mapCamera);
 
-  const offsets = computePrepDrawerOffsets(
-    layout,
-    theme.preferences.reducedMotion ? 1 : drawerProgress,
-  );
-  drawWithVerticalOffset(context, offsets.topOffset, () => {
-    drawTopBar(context, theme, layout, scene);
-  });
-  drawWithVerticalOffset(context, offsets.bottomOffset, () => {
-    drawPrepFarmRow(context, theme, layout, scene);
-    drawOps(context, theme, layout, scene, pageIndex);
-  });
-
-  const lockState = scene.lockState ?? "none";
-  if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
-    drawLockedCover(context, theme, layout);
+  const handoffFade =
+    typeof renderOptions.handoffFade === "number" &&
+    Number.isFinite(renderOptions.handoffFade)
+      ? Math.max(0, Math.min(1, renderOptions.handoffFade))
+      : 1;
+  if (handoffFade > 0) {
+    context.save();
+    if (handoffFade < 1) {
+      context.globalAlpha = context.globalAlpha * handoffFade;
+    }
+    drawPrepBattlefieldOverlays(context, theme, layout, scene, mapCamera);
+    const offsets = computePrepDrawerOffsets(
+      layout,
+      theme.preferences.reducedMotion ? 1 : drawerProgress,
+    );
+    drawWithVerticalOffset(context, offsets.topOffset, () => {
+      drawTopBar(context, theme, layout, scene);
+    });
+    drawWithVerticalOffset(context, offsets.bottomOffset, () => {
+      drawPrepFarmRow(context, theme, layout, scene);
+      drawOps(context, theme, layout, scene);
+    });
+    const lockState = scene.lockState ?? "none";
+    if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
+      drawLockedCover(context, theme, layout);
+    }
+    drawPrepTeamBars(
+      context,
+      theme,
+      teamBars ?? computePrepTeamBarsLayout(theme, layout, scene),
+    );
+    context.restore();
   }
-  drawPrepTeamBars(
-    context,
-    theme,
-    teamBars ?? computePrepTeamBarsLayout(theme, layout, scene),
-  );
 }
 
 export type PrepHitTarget =
   | { readonly type: "back" }
   | { readonly type: "tech" }
   | { readonly type: "settings" }
-  | { readonly type: "page-prev" }
-  | { readonly type: "page-next" }
   | { readonly type: "recruit" }
   | { readonly type: "rules" }
   | { readonly type: "lock" }
@@ -3195,7 +3148,7 @@ function pointInRect(rect: Rect, x: number, y: number): boolean {
 
 export function hitTestPrep(
   layout: PrepLayout,
-  pageIndex: number,
+  _pageIndex: number,
   x: number,
   y: number,
 ): PrepHitTarget | null {
@@ -3213,12 +3166,6 @@ export function hitTestPrep(
       return { type: "rules" };
     }
     return null;
-  }
-  if (pointInRect(layout.pager.prevHitRect, x, y)) {
-    return { type: "page-prev" };
-  }
-  if (pointInRect(layout.pager.nextHitRect, x, y)) {
-    return { type: "page-next" };
   }
   if (hitTestButton(
     {
@@ -3256,11 +3203,11 @@ export function hitTestPrep(
   )) {
     return { type: "lock" };
   }
-  for (let index = 0; index < layout.cardRects.length; index += 1) {
-    if (pointInRect(layout.cardRects[index], x, y)) {
+  for (let index = 0; index < layout.cardHitRects.length; index += 1) {
+    if (pointInRect(layout.cardHitRects[index], x, y)) {
       return {
         type: "card",
-        slotIndex: pageIndex * PREP_BARRACKS_PAGE_SIZE + index,
+        slotIndex: index,
         indexInPage: index,
       };
     }
@@ -3333,8 +3280,6 @@ export interface PrepPage extends Page {
   getState(): PrepPageState;
 }
 
-const SWIPE_THRESHOLD = 40;
-const SWIPE_TAP_BLOCK_MS = 200;
 
 export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   const theme = options.theme ?? createTheme(options.preferences);
@@ -3364,8 +3309,6 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   let lastAction: string | null = null;
   let actionCount = 0;
   let lastPageSource: string | null = null;
-  let lastSwipeAt: number | null = null;
-  let suppressNextTap = false;
   let pressStart: { readonly x: number; readonly y: number } | null = null;
   let drawerStartedAt: number | null = null;
   let lastDrawerProgress = 1;
@@ -3415,25 +3358,6 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
       logicalHeight: safeArea.logicalHeight,
     });
     return rulesLayout;
-  };
-
-  const changePage = (
-    nextIndex: number,
-    source: "pager" | "swipe",
-  ): void => {
-    const clamped = normalizePageIndex(nextIndex);
-    const changed = clamped !== pageIndex;
-    pageIndex = clamped;
-    lastPageSource = source;
-    lastAction = "page";
-    actionCount += 1;
-    options.onAction?.({
-      type: "page",
-      source,
-      pageIndex,
-      stateId: scene.stateId,
-    });
-    void changed;
   };
 
   const openRules = (): void => {
@@ -3505,12 +3429,6 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         return true;
       case "settings":
         emit({ type: "settings", source: "tap", stateId: scene.stateId });
-        return true;
-      case "page-prev":
-        changePage(pageIndex - 1, "pager");
-        return true;
-      case "page-next":
-        changePage(pageIndex + 1, "pager");
         return true;
       case "recruit":
         emit({
@@ -3628,7 +3546,6 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
     onInput(input: TouchInput) {
       if (input.type === "start") {
         pressStart = { x: input.x, y: input.y };
-        suppressNextTap = false;
         return true;
       }
       if (input.type === "move") {
@@ -3639,46 +3556,13 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         return true;
       }
       if (input.type === "end") {
-        const start = pressStart;
         pressStart = null;
-        if (!start || rulesOpen) {
-          return true;
-        }
-        const dx = input.x - start.x;
-        const dy = input.y - start.y;
-        const layout = computeLayout();
-        const inBarracksBand =
-          start.y >= layout.barracksRect.y - 16 &&
-          start.y <= layout.barracksRect.y + layout.barracksRect.height + 16 &&
-          start.x >= 20 &&
-          start.x <= LOGICAL_WIDTH - 20;
-        if (
-          inBarracksBand &&
-          (scene.lockState ?? "none") === "none" &&
-          Math.abs(dx) >= SWIPE_THRESHOLD &&
-          Math.abs(dx) > Math.abs(dy)
-        ) {
-          suppressNextTap = true;
-          lastSwipeAt = input.timestamp;
-          changePage(pageIndex + (dx < 0 ? 1 : -1), "swipe");
-        }
         return true;
       }
       if (input.type === "longPress") {
         return handleLongPress(input);
       }
       if (input.type === "tap") {
-        if (suppressNextTap) {
-          suppressNextTap = false;
-          return true;
-        }
-        if (
-          lastSwipeAt !== null &&
-          input.timestamp - lastSwipeAt >= 0 &&
-          input.timestamp - lastSwipeAt < SWIPE_TAP_BLOCK_MS
-        ) {
-          return true;
-        }
         return handleTap(input);
       }
       return false;
@@ -3744,7 +3628,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         lastAction,
         actionCount,
         lastPageSource,
-        lastSwipeAt,
+        lastSwipeAt: null,
         safeArea,
         layout,
         mapCamera: resolvePrepMapCamera(layout, options.mapCamera ?? null),

@@ -5,6 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   PREP_BADGE_MS,
+  PREP_HANDOFF_FADE_MS,
+  PREP_HANDOFF_FADE_REDUCED_MS,
+  PREP_MAP_BACKDROP_PROFILE,
   PREP_NOTICE_BARRACKS_FULL,
   PREP_NOTICE_SWAP_CANCELLED,
   PREP_NOTICE_SWAP_HOLD,
@@ -209,11 +212,10 @@ function makePage(options = {}) {
 }
 
 function cardCenter(layout, slotIndex) {
-  const pageIndex = Math.floor(slotIndex / 6);
   return {
-    pageIndex,
-    x: layout.cardRects[slotIndex % 6].x + 40,
-    y: layout.cardRects[slotIndex % 6].y + 40,
+    pageIndex: 0,
+    x: layout.cardRects[slotIndex].x + 40,
+    y: layout.cardRects[slotIndex].y + 40,
   };
 }
 
@@ -248,7 +250,7 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
   assert.equal(state.barracksSlots[0], "char_daodun");
   void done;
 
-  const fullSlots = Array.from({ length: 12 }, () => "char_daodun");
+  const fullSlots = Array.from({ length: 8 }, () => "char_daodun");
   const fullStream = fixedStream("char_daodun");
   const fullSession = createPrepSession({
     config,
@@ -267,7 +269,7 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
   assert.equal(fullSession.getResourceState().gold, FIRST_ROUND_GOLD);
   assert.equal(
     fullSession.getResourceState().barracksSlots.filter((slot) => slot !== null).length,
-    12,
+    8,
   );
 
   const poorStream = fixedStream("char_daodun");
@@ -757,25 +759,18 @@ test("页面：征兵按钮、规则弹层、翻页、锁定、返回与滑动�
   assert.equal(events.at(-1).type, "back");
   assert.equal(events.at(-1).source, "system");
 
-  // 翻页后点选页 2 槽位，槽位索引按页换算。
-  const pager = page.getState().layout.pager;
-  page.onInput(touch("tap", pager.nextHitRect.x + 40, pager.nextHitRect.y + 40, 30));
-  assert.equal(page.getState().pageIndex, 1);
-  assert.equal(events.at(-1).type, "page");
-  assert.equal(events.at(-1).source, "pager");
-
-  // 横滑翻页后 200ms 内点击被吞掉。
+  // 单页 8 格无翻页：pageIndex 恒为 0，横滑不产生 page 事件。
+  page.setPageIndex(1);
+  assert.equal(page.getState().pageIndex, 0);
+  const beforeSwipe = page.getState().actionCount;
   const midY = layout.cardRects[0].y + 40;
   clock.set(1000);
   page.onInput(touch("start", 400, midY, 1000));
   page.onInput(touch("end", 600, midY, 1010));
   assert.equal(page.getState().pageIndex, 0);
-  assert.equal(page.getState().lastPageSource, "swipe");
-  const before = page.getState().actionCount;
-  page.onInput(touch("tap", layout.cardRects[0].x + 20, layout.cardRects[0].y + 20, 1020));
-  assert.equal(page.getState().actionCount, before);
+  assert.equal(page.getState().lastPageSource, null);
+  assert.equal(page.getState().actionCount, beforeSwipe);
 
-  // 锁定后只读，仅返回可点。
   clock.set(2000);
   page.onInput(touch("tap", layout.lockButton.x + 20, layout.lockButton.y + 20, 2000));
   assert.equal(session.getLockState(), "locked");
@@ -1140,4 +1135,160 @@ test("F-12 enemy preview keeps surviving unit cells and only fallback pending un
   assert.equal(tokens[0].row, 18);
   assert.ok(tokens[1].row >= 2 && tokens[1].row <= 4);
   assert.notEqual(`${tokens[1].col},${tokens[1].row}`, "6,18");
+});
+
+function createIntroHandoffRecorder() {
+  const ops = [];
+  const methods = {};
+  const state = {
+    fillStyle: "#000000",
+    strokeStyle: "#000000",
+    lineWidth: 1,
+    globalAlpha: 1,
+    font: "10px sans-serif",
+    textAlign: "left",
+    textBaseline: "top",
+  };
+  const stack = [];
+  const bump = (name) => {
+    methods[name] = (methods[name] || 0) + 1;
+  };
+  const context = {
+    get fillStyle() { return state.fillStyle; },
+    set fillStyle(v) { state.fillStyle = v; },
+    get strokeStyle() { return state.strokeStyle; },
+    set strokeStyle(v) { state.strokeStyle = v; },
+    get lineWidth() { return state.lineWidth; },
+    set lineWidth(v) { state.lineWidth = v; },
+    get globalAlpha() { return state.globalAlpha; },
+    set globalAlpha(v) { state.globalAlpha = v; },
+    get font() { return state.font; },
+    set font(v) { state.font = v; },
+    get textAlign() { return state.textAlign; },
+    set textAlign(v) { state.textAlign = v; },
+    get textBaseline() { return state.textBaseline; },
+    set textBaseline(v) { state.textBaseline = v; },
+    save() { stack.push({ ...state }); bump("save"); },
+    restore() { const s = stack.pop(); if (s) Object.assign(state, s); bump("restore"); },
+    translate() { bump("translate"); },
+    scale() { bump("scale"); },
+    fillRect() { bump("fillRect"); ops.push({ op: "fillRect", alpha: state.globalAlpha }); },
+    strokeRect() { bump("strokeRect"); ops.push({ op: "strokeRect", alpha: state.globalAlpha }); },
+    beginPath() { bump("beginPath"); },
+    rect() { bump("rect"); },
+    clip() { bump("clip"); },
+    arc() { bump("arc"); },
+    fill() { bump("fill"); },
+    stroke() { bump("stroke"); },
+    moveTo() { bump("moveTo"); },
+    lineTo() { bump("lineTo"); },
+    closePath() { bump("closePath"); },
+    fillText(text) {
+      bump("fillText");
+      ops.push({ op: "fillText", text: String(text), alpha: state.globalAlpha });
+    },
+  };
+  return { context, ops, methods };
+}
+
+test("intro handoff: first frame draws only paper+map; non-map layers fade in 240ms and drawers start together", () => {
+  const clock = createClock(1000);
+  const { page } = makePage({
+    clock,
+    pageOptions: { introHandoff: true },
+  });
+  page.onEnter?.();
+  const renderAt = (at) => {
+    clock.set(at);
+    const recorder = createIntroHandoffRecorder();
+    const viewport = computeViewport(DEFAULT_SYS);
+    page.render({
+      context: recorder.context,
+      viewport,
+      logicalWidth: LOGICAL_WIDTH,
+      logicalHeight: LOGICAL_HEIGHT,
+      now: at,
+    });
+    return recorder;
+  };
+  assert.equal(page.getState().mapCamera.zoom, 2, "round-1 handoff holds the intro end camera");
+  assert.equal(page.getState().drawerProgress, 0);
+
+  const start = renderAt(1000);
+  assert.equal(start.methods.clip, 1, "first frame draws only the map backdrop");
+  assert.equal(start.methods.translate ?? 0, 0);
+  assert.equal(start.methods.scale ?? 0, 0);
+  assert.equal(
+    start.ops.filter((op) => op.op === "fillText").length,
+    0,
+    "first handoff frame has no HUD/wall/team text",
+  );
+  assert.ok(
+    Object.values(start.methods).reduce((sum, value) => sum + value, 0) <=
+      PREP_MAP_BACKDROP_PROFILE.expectedMethodCalls + 40,
+    "first handoff frame matches the map-only budget",
+  );
+
+  const mid = renderAt(1000 + PREP_HANDOFF_FADE_MS / 2);
+  const midTexts = mid.ops.filter((op) => op.op === "fillText");
+  assert.ok(midTexts.length > 0, "non-map layers are present during fade-in");
+  const midMinAlpha = Math.min(...midTexts.map((op) => op.alpha));
+  assert.ok(midMinAlpha > 0 && midMinAlpha < 1, "non-map layers use eased handoffFade alpha");
+  assert.ok((mid.methods.translate ?? 0) > 0, "drawers start sliding at handoff start");
+
+  const end = renderAt(1000 + PREP_HANDOFF_FADE_MS);
+  const endTexts = end.ops.filter((op) => op.op === "fillText");
+  assert.ok(endTexts.length > 0);
+  assert.equal(
+    Math.max(...endTexts.map((op) => op.alpha)),
+    1,
+    "HUD alpha returns to 1 after 240ms",
+  );
+  assert.equal(page.getState().drawerProgress, PREP_HANDOFF_FADE_MS / 420);
+
+  // After the player touches the camera, the entry-focus hold ends.
+  page.resetMapCamera();
+  assert.deepEqual(page.getState().mapCamera, { zoom: 1, panX: 0, panY: 0 });
+});
+
+test("intro handoff reduced_effects: alpha-only 60ms fade, drawers direct, no transforms", () => {
+  const clock = createClock(2000);
+  const { page } = makePage({
+    clock,
+    pageOptions: {
+      introHandoff: true,
+      preferences: { reducedMotion: true },
+    },
+  });
+  page.onEnter?.();
+  assert.equal(page.getState().mapCamera.zoom, 2, "reduced handoff keeps the static end camera");
+  assert.equal(page.getState().drawerProgress, 1);
+  const draw = (at) => {
+    clock.set(at);
+    const recorder = createIntroHandoffRecorder();
+    const viewport = computeViewport(DEFAULT_SYS);
+    page.render({
+      context: recorder.context,
+      viewport,
+      logicalWidth: LOGICAL_WIDTH,
+      logicalHeight: LOGICAL_HEIGHT,
+      now: at,
+    });
+    return recorder;
+  };
+  const start = draw(2000);
+  assert.equal(start.ops.filter((op) => op.op === "fillText").length, 0);
+  assert.equal(start.methods.translate ?? 0, 0);
+  assert.equal(start.methods.scale ?? 0, 0);
+  const mid = draw(2000 + PREP_HANDOFF_FADE_REDUCED_MS / 2);
+  const midTexts = mid.ops.filter((op) => op.op === "fillText");
+  assert.ok(midTexts.length > 0);
+  assert.ok(Math.min(...midTexts.map((op) => op.alpha)) < 1);
+  assert.equal(mid.methods.translate ?? 0, 0, "reduced handoff never translates drawers");
+  assert.equal(mid.methods.scale ?? 0, 0);
+  const end = draw(2000 + PREP_HANDOFF_FADE_REDUCED_MS);
+  assert.equal(
+    Math.max(...end.ops.filter((op) => op.op === "fillText").map((op) => op.alpha)),
+    1,
+  );
 });

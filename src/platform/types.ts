@@ -247,6 +247,10 @@ export interface PlatformKeyboardApi {
   ): PlatformResult<PlatformSubscription>;
 }
 
+export interface PlatformClipboardApi {
+  setText(text: string): Promise<PlatformResult<void>>;
+}
+
 export interface Platform {
   readonly canvas: PlatformCanvasApi;
   readonly input: PlatformInputApi;
@@ -257,4 +261,5 @@ export interface Platform {
   readonly profile: PlatformProfileApi;
   readonly compliance: PlatformComplianceApi;
   readonly keyboard: PlatformKeyboardApi;
+  readonly clipboard?: PlatformClipboardApi;
 }

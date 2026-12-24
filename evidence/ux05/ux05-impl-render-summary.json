@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "task": "JYKJ-130 / F-19",
+  "viewport": "750x1334",
+  "safeArea": {
+    "top": 174,
+    "bottom": 32
+  },
+  "svg": [
+    "impl-default",
+    "impl-new-player",
+    "impl-authorized",
+    "impl-no-save",
+    "impl-copy-success",
+    "impl-copy-failure",
+    "impl-agreement-feedback",
+    "impl-rename-same-nickname",
+    "impl-large-contrast"
+  ],
+  "png": [
+    "impl-default",
+    "impl-new-player",
+    "impl-authorized",
+    "impl-no-save",
+    "impl-copy-success",
+    "impl-copy-failure",
+    "impl-agreement-feedback",
+    "impl-rename-same-nickname",
+    "impl-large-contrast"
+  ],
+  "scenarios": [
+    {
+      "id": "impl-default",
+      "title": "方案 B 已实现默认态（32 局/18 胜/56%，本地资料，卡内状态行/身份/ID+复制/三指标/收集/协议/脚注）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "default",
+        "text": "仅本地展示，不采集额外隐私"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-new-player",
+      "title": "方案 B 已实现新玩家空战绩（0/0/0% + 空态提示 + 真实默认收集 3/3、0/2、0/2）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "default",
+        "text": "仅本地展示，不采集额外隐私"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-authorized",
+      "title": "方案 B 已实现已授权平台昵称（来源小字更新，头像仍首字占位）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "default",
+        "text": "仅本地展示，不采集额外隐私"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-no-save",
+      "title": "方案 B 已实现无本地存档（默认资料，来源小字 + 状态行 warning，不阻塞）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "warning",
+        "text": "无本地存档，使用默认资料"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-copy-success",
+      "title": "方案 B 已实现复制玩家 ID 成功（固定状态行 success，无弹窗/toast）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "success",
+        "text": "玩家 ID 已复制"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-copy-failure",
+      "title": "方案 B 已实现复制玩家 ID 失败/不支持（固定状态行 failure，不伪造成功）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "failure",
+        "text": "复制失败，请稍后重试"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-agreement-feedback",
+      "title": "方案 B 已实现协议占位行点击（固定状态行 warning 说明，无跳转/弹窗/位移）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "warning",
+        "text": "协议正文待接入，当前为占位"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 30
+    },
+    {
+      "id": "impl-rename-same-nickname",
+      "title": "方案 B 已实现改名校验相同昵称（顶部锚定面板停留 + 内联错误 + 状态行 failure）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1075,
+        "bottom": 1253
+      },
+      "statusLine": {
+        "tone": "failure",
+        "text": "新昵称不能与当前昵称相同"
+      },
+      "maxScroll": 0,
+      "visibleTextCount": 38
+    },
+    {
+      "id": "impl-large-contrast",
+      "title": "方案 B 已实现大字 1.25× + 高对比 + 减少动效（卡高 1120、状态行 59、内部滚动 maxScroll=195、固定头/底）",
+      "card": {
+        "x": 45,
+        "y": 178,
+        "width": 660,
+        "height": 1120,
+        "bottom": 1298
+      },
+      "statusLine": {
+        "tone": "default",
+        "text": "仅本地展示，不采集额外隐私"
+      },
+      "maxScroll": 195,
+      "visibleTextCount": 30
+    }
+  ]
+}

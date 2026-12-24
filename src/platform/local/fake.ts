@@ -52,7 +52,8 @@ export type LocalPlatformMethod =
   | "keyboard.hideKeyboard"
   | "keyboard.onInput"
   | "keyboard.onConfirm"
-  | "keyboard.onComplete";
+  | "keyboard.onComplete"
+  | "clipboard.setText";
 
 export interface LocalCall {
   readonly method: LocalPlatformMethod;
@@ -64,10 +65,15 @@ export interface LocalKeyboardStub {
   hide?(): void;
 }
 
+export interface LocalClipboardStub {
+  setText?(text: string): PlatformResult<void> | void;
+}
+
 export interface LocalPlatformOptions {
   readonly systemInfo?: PlatformSystemInfo;
   readonly initialStorage?: Readonly<Record<string, string>>;
   readonly keyboard?: LocalKeyboardStub;
+  readonly clipboard?: LocalClipboardStub;
 }
 
 export interface LocalPlatform extends Platform {
@@ -451,6 +457,30 @@ export function createLocalPlatform(
         });
       },
     } satisfies PlatformKeyboardApi,
+    clipboard: {
+      setText(text: string): Promise<PlatformResult<void>> {
+        return Promise.resolve(
+          consume("clipboard.setText", [text], () => {
+            try {
+              const injected = options.clipboard?.setText?.(text);
+              if (
+                injected &&
+                typeof injected === "object" &&
+                "ok" in injected
+              ) {
+                return injected as PlatformResult<void>;
+              }
+              return ok(undefined);
+            } catch (error) {
+              return fail(
+                "failed",
+                error instanceof Error ? error.message : String(error),
+              );
+            }
+          }),
+        );
+      },
+    },
     enqueue(method, ...results) {
       const queue = queues.get(method) ?? [];
       queue.push(...results);

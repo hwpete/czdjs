@@ -56,7 +56,7 @@ npm.cmd run package:check
 
 ## E-06 配置管线与数据表
 
-- 基线源文件：`sys_design/字战三国_数据表_v2.0.xlsx`（SHA-256 `a99ca742a7b0fee81f60afee14d9171cb6837f0ceb220112f09819bf74fec03e`，D-05 经济数值更新后）、`sys_design/字战三国_数据文档_v2.0.md`、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md`。
+- 基线源文件：`sys_design/字战三国_数据表_v2.0.xlsx`（SHA-256 `4eb688e65193f4a5073c2e9458aaaa5f57dfc83dab31d6fcbe85536eba4d3dfa`，D-05 经济与兵营 8 格更新后）、`sys_design/字战三国_数据文档_v2.0.md`、`sys_design/字战三国_开发文档_设计侧规格_v2.0.md`。
 - `config/schema.json`：16 张数据表字段/枚举/范围/引用/复合键/全局 ID/行数契约、`dedupe` 唯一归属与 `save_schema` 说明；`config/csv/` 为规范化 UTF-8 CSV，`config/generated/tables/` 为运行时 JSON。
 - 小数按 schema 以 ×1000 精确转整数；`source` / `status` / `note` 等分析列不进入运行时 JSON；跨表重复参数键比较后只保留 owner 表，不双写。
 - 待确认/建议值单列在 `config/generated/unconfirmed.json`，并与 `manifest.json` 的 `provenance` 计数互相印证；`pendingPolicy=exclude` 的参数待确认项不进入运行时，实体表待确认行保留并显式登记。
@@ -82,12 +82,12 @@ npm.cmd run package:check
 - `src/view/pages/coming-soon-demo.ts` 提供三入口 → 占位页 → 标题栏返回/系统返回的演示根页，`__comingSoonApp__`/`__gameAutomation__` 暴露状态；`src/main.ts` 自 B-09 起曾改启动退出/确认预览，阶段 6 B-01 起改为启动 SCR-00 启动加载页；该演示仍通过 `bootComingSoonDemoApp` 保留，B-02 直接复用 `openComingSoon`。
 - `tests/coming-soon.test.mjs` 覆盖三屏文案、布局/安全区/大字偏好、渲染文本（仅标题+大字）、命中区、三入口跳转与返回路径、模块解耦；接口说明见 `src/view/pages/README.md`，本地渲染证据见 `evidence/f15/`、`evidence/b07/verification.md` 与 `evidence/b07/ui/`。真机/抖音开发者工具画面未验证，由 E-09 承接。
 
-## B-03 图鉴装备页（SCR-03a/03b）
+## B-03R 图鉴装备页（SCR-03a/03b，UX-02 方案 B）
 
-- `src/core/dex/index.ts` 提供冻结配置驱动的图鉴目录、三态（未解锁/可解锁/已拥有）、碎片进度与保留、武将/装备两 tab 计数、只读详情与纯函数解锁；解锁门槛直接读取 `drops_unlocks` 并校验缺失/重复，装备归属/槽位与「允许留空」来自配置。
-- `src/view/pages/dex.ts` 实现 SCR-03：顶栏 88「图鉴」+「收集 n/N」、武将/装备两 tab（带计数）、提示行、4 列 3:4 网格（170.5×227.33）、可解锁静态朱红 3px 描边+柔光+「可解锁」角标+「点击解锁」胶囊（不放大）、已拥有墨绿标、未解锁虚线剪影+碎片 n/N、空态 64 图标+「暂无可收集项」+「前往阵容」、底部全局三导航常驻；点可解锁格先二次确认再解锁并提示「已加入可用列表」，不自动替换阵容/装备；未解锁/已拥有详情为只读，已拥有可「前往阵容」；`openDexPage(app, options)` 接入存档、toast 与返回。
-- 解锁只追加 `save.unlocked` 对应列表并保留碎片/多余碎片，`save.loadout` 不变；不实现掉落逻辑、不显示概率/权重、不提供丢弃碎片入口。
-- 本地验证：`node --test tests/dex.test.mjs`（12 项）、`npm test`（213/213）；本地渲染证据 `evidence/b03/ui/*` 与 `evidence/b03/verification.md`。抖音开发者工具/真机画面由 E-09 承接。
+- `src/core/dex/index.ts` 提供冻结配置驱动的图鉴目录、三态（未解锁/可解锁/已拥有）、碎片进度与保留、武将/装备两 tab 计数、只读详情与纯函数解锁；新增状态筛选/槽位筛选/稳定「解锁优先」排序、条件提示文案、已拥有「未上阵/已装备」标记与卡面/详情碎片文案（含多余碎片保留）；解锁门槛仍直接读取 `drops_unlocks` 并校验缺失/重复，装备归属/槽位与「允许留空」来自配置。
+- `src/view/pages/dex.ts` 实现 SCR-03：顶栏 88「图鉴」+「收集 n/N」（无返回键）、武将/装备两 tab「已拥有/总数」、状态筛选 + 排序行、装备槽位筛选行、56 高条件提示条、3 列 3:4 网格（231.33×308.44，默认可见 2 行/6 格，超出可纵向拖动滚动）、三态视觉（未解锁虚线 + 保留灰色名称；可解锁静态 3px 朱红描边 + 底部主按钮「解锁」，无左上角标/旧胶囊/循环发光；已拥有墨绿状态胶囊 + 未上阵/已装备条件文案）、空池/无结果/配置错误页内兜底、底部全局三导航常驻；点卡面主体各状态打开底部详情抽屉（宽 750、最大 72% 高、内容可滚动、关闭 88/视觉 56），详情主按钮按状态为「解锁/前往阵容/无」；点可解锁卡底部 88 高动作条带直接解锁（无确认弹窗、无 toast、不扣碎片、不自动改阵容/装备），成功写档并触发 ≤350ms 一次性高亮（reducedMotion 关闭）+ 3.5s 页内提示「X 已解锁，可前往阵容调整 ›」（整条可点进入阵容），失败页内提示且状态不变；`openDexPage(app, options)` 接入存档与返回，配置缺失时显示「图鉴数据未就绪」+「返回」。
+- 筛选/排序仅会话内存在，切 Tab 重置为全部/全部/默认顺序并回顶，不写存档；`typecheck`、`test`、`build:douyin`、`package:check` 全通过。
+- 本地验证：`node --test tests/dex.test.mjs`（21 项）、`node scripts/render-ux02-evidence.mjs`、`npm.cmd test`（540/540）；本地渲染证据 `evidence/ux02/*` 与 `evidence/ux02/verification.md`。旧 `evidence/b03/ui/*` 保留为历史（4 列/确认弹窗/旧提示，不再作为新版依据）。抖音开发者工具/真机触控与滚动手感由后续真机验证承接。
 
 ## B-04 阵容与装配页（SCR-02）+ 阵法详情（OVL-07）
 

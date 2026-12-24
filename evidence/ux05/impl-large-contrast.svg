@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<defs><clipPath id="clip1"><rect x="65" y="353" width="620" height="827"/></clipPath></defs>
+<rect x="0" y="0" width="750" height="1334" fill="#FBF0D4" fill-opacity="1"/>
+<rect x="0" y="0" width="750" height="1334" fill="#182B31" fill-opacity="0.55"/>
+<rect x="51" y="178" width="648" height="1120" fill="#FFF7E2" fill-opacity="1"/>
+<rect x="45" y="184" width="660" height="1108" fill="#FFF7E2" fill-opacity="1"/>
+<circle cx="51" cy="184" r="6" fill="#FFF7E2" fill-opacity="1"/>
+<circle cx="699" cy="184" r="6" fill="#FFF7E2" fill-opacity="1"/>
+<circle cx="51" cy="1292" r="6" fill="#FFF7E2" fill-opacity="1"/>
+<circle cx="699" cy="1292" r="6" fill="#FFF7E2" fill-opacity="1"/>
+<rect x="51" y="178" width="648" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="51" y="1295" width="648" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="45" y="184" width="3" height="1108" fill="#4A3A28" fill-opacity="1"/>
+<rect x="702" y="184" width="3" height="1108" fill="#4A3A28" fill-opacity="1"/>
+<path d="M 46.5 184 A 4.5 4.5 0 0 1 51 179.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 699 179.5 A 4.5 4.5 0 0 1 703.5 184" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 703.5 1292 A 4.5 4.5 0 0 1 699 1296.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 51 1296.5 A 4.5 4.5 0 0 1 46.5 1292" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<g clip-path="url(#clip1)">
+<circle cx="103" cy="414.5" r="38" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="103" cy="414.5" r="36.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<text x="103" y="414.5" font-size="42" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">主</text>
+<text x="159" y="389" font-size="43" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">主公1234</text>
+<text x="159" y="429" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F2618" fill-opacity="1">等级 — · 本地资料</text>
+<rect x="589" y="370.5" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="585" y="374.5" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="589" cy="374.5" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="601" y="370.5" width="68" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="370.5" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="374.5" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="681" cy="374.5" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="585" y="386.5" width="16" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="601" y="386.5" width="68" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="386.5" width="16" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="589" y="442.5" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="585" y="442.5" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="589" cy="454.5" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="601" y="442.5" width="68" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="442.5" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="442.5" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="681" cy="454.5" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="589" y="370.5" width="92" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="589" y="455.5" width="92" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="585" y="374.5" width="3" height="80" fill="#4A3A28" fill-opacity="1"/>
+<rect x="682" y="374.5" width="3" height="80" fill="#4A3A28" fill-opacity="1"/>
+<path d="M 586.5 374.5 A 2.5 2.5 0 0 1 589 372" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 681 372 A 2.5 2.5 0 0 1 683.5 374.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 683.5 454.5 A 2.5 2.5 0 0 1 681 457" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 589 457 A 2.5 2.5 0 0 1 586.5 454.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<text x="635" y="414.5" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">改名</text>
+<text x="65" y="530" font-size="25" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#2F2618" fill-opacity="1">玩家 ID</text>
+<rect x="589" y="486" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="585" y="490" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="589" cy="490" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="601" y="486" width="68" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="486" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="490" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="681" cy="490" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="585" y="502" width="16" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="601" y="502" width="68" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="502" width="16" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="589" y="558" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="585" y="558" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="589" cy="570" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="601" y="558" width="68" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="558" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="558" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="681" cy="570" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="589" y="486" width="92" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="589" y="571" width="92" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="585" y="490" width="3" height="80" fill="#4A3A28" fill-opacity="1"/>
+<rect x="682" y="490" width="3" height="80" fill="#4A3A28" fill-opacity="1"/>
+<path d="M 586.5 490 A 2.5 2.5 0 0 1 589 487.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 681 487.5 A 2.5 2.5 0 0 1 683.5 490" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 683.5 570 A 2.5 2.5 0 0 1 681 572.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 589 572.5 A 2.5 2.5 0 0 1 586.5 570" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<text x="635" y="530" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">复制</text>
+<text x="65" y="578" font-size="25" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#0B1A1E" fill-opacity="1">local_3e1bb8c5-7e38-4f26-b8a7-cea674e4b91a</text>
+<text x="65" y="653.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#2F2618" fill-opacity="1">战绩</text>
+<text x="685" y="653.5" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#2F2618" fill-opacity="1">段位 · 天梯未开放</text>
+<rect x="71" y="685" width="608" height="172" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="65" y="691" width="620" height="160" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="71" cy="691" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="679" cy="691" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="71" cy="851" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="679" cy="851" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<text x="168.33" y="745.5" font-size="53" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">32</text>
+<text x="168.33" y="817.5" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#2F2618" fill-opacity="1">场次</text>
+<text x="375" y="745.5" font-size="53" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">18</text>
+<text x="375" y="817.5" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#2F2618" fill-opacity="1">胜场</text>
+<text x="581.67" y="745.5" font-size="53" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">56%</text>
+<text x="581.67" y="817.5" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#2F2618" fill-opacity="1">胜率</text>
+<text x="65" y="886.5" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#2F2618" fill-opacity="1">首版仅支持 AI 本地对局</text>
+<text x="65" y="943.5" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#2F2618" fill-opacity="1">收集进度</text>
+<text x="65" y="1004.5" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">武将</text>
+<text x="685" y="1004.5" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">1/3</text>
+<rect x="70" y="1039" width="610" height="10" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="70" cy="1044" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="680" cy="1044" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="70" cy="1044" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="680" cy="1044" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="70" y="1039" width="196.67" height="10" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="70" cy="1044" r="5" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="266.67" cy="1044" r="5" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="70" cy="1044" r="5" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="266.67" cy="1044" r="5" fill="#7A2E24" fill-opacity="1"/>
+<text x="65" y="1092.5" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">武器</text>
+<text x="685" y="1092.5" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">1/2</text>
+<rect x="70" y="1127" width="610" height="10" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="70" cy="1132" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="680" cy="1132" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="70" cy="1132" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="680" cy="1132" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="70" y="1127" width="300" height="10" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="70" cy="1132" r="5" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="370" cy="1132" r="5" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="70" cy="1132" r="5" fill="#7A2E24" fill-opacity="1"/>
+<circle cx="370" cy="1132" r="5" fill="#7A2E24" fill-opacity="1"/>
+<text x="65" y="1180.5" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">盔甲</text>
+<text x="685" y="1180.5" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">0/2</text>
+<rect x="70" y="1215" width="610" height="10" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="70" cy="1220" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="680" cy="1220" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="70" cy="1220" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="680" cy="1220" r="5" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="71" y="1235" width="608" height="88" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="65" y="1241" width="620" height="76" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="71" cy="1241" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="679" cy="1241" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="71" cy="1317" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="679" cy="1317" r="6" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="71" y="1235" width="608" height="2" fill="#6B583E" fill-opacity="1"/>
+<rect x="71" y="1321" width="608" height="2" fill="#6B583E" fill-opacity="1"/>
+<rect x="65" y="1241" width="2" height="76" fill="#6B583E" fill-opacity="1"/>
+<rect x="683" y="1241" width="2" height="76" fill="#6B583E" fill-opacity="1"/>
+<path d="M 66 1241 A 5 5 0 0 1 71 1236" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<path d="M 679 1236 A 5 5 0 0 1 684 1241" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<path d="M 684 1317 A 5 5 0 0 1 679 1322" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<path d="M 71 1322 A 5 5 0 0 1 66 1317" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<text x="81" y="1279" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">用户协议 / 隐私政策</text>
+<text x="669" y="1279" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#2F2618" fill-opacity="1">待接入</text>
+<text x="65" y="1333" font-size="25" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F2618" fill-opacity="1">卸载或清除应用数据后进度不可恢复。</text>
+</g>
+<rect x="47" y="180" width="656" height="173" fill="#FFF7E2" fill-opacity="1"/>
+<text x="65" y="242" font-size="43" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">个人信息</text>
+<rect x="621" y="218" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="617" y="222" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="621" cy="222" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="633" y="218" width="16" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="649" y="218" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="649" y="222" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="661" cy="222" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="617" y="234" width="16" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="633" y="234" width="16" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="649" y="234" width="16" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="621" y="250" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="617" y="250" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="621" cy="262" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="633" y="250" width="16" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="649" y="250" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="649" y="250" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="661" cy="262" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="621" y="218" width="40" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="621" y="263" width="40" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="617" y="222" width="3" height="40" fill="#4A3A28" fill-opacity="1"/>
+<rect x="662" y="222" width="3" height="40" fill="#4A3A28" fill-opacity="1"/>
+<path d="M 618.5 222 A 2.5 2.5 0 0 1 621 219.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 661 219.5 A 2.5 2.5 0 0 1 663.5 222" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 663.5 262 A 2.5 2.5 0 0 1 661 264.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 621 264.5 A 2.5 2.5 0 0 1 618.5 262" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<text x="641" y="242" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">✕</text>
+<rect x="71" y="286" width="608" height="59" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="65" y="292" width="620" height="47" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="71" cy="292" r="6" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="679" cy="292" r="6" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="71" cy="339" r="6" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="679" cy="339" r="6" fill="#E7D5AC" fill-opacity="1"/>
+<text x="77" y="315.5" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#2F2618" fill-opacity="1">仅本地展示，不采集额外隐私</text>
+<rect x="47" y="1180" width="656" height="116" fill="#FFF7E2" fill-opacity="1"/>
+<rect x="69" y="1190" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="65" y="1194" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="69" cy="1194" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="81" y="1190" width="588" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="1190" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="1194" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="681" cy="1194" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="65" y="1206" width="16" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="81" y="1206" width="588" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="1206" width="16" height="56" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="69" y="1262" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="65" y="1262" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="69" cy="1274" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="81" y="1262" width="588" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="1262" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="669" y="1262" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/>
+<circle cx="681" cy="1274" r="4" fill="#F0E2C2" fill-opacity="1"/>
+<rect x="69" y="1190" width="612" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="69" y="1275" width="612" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="65" y="1194" width="3" height="80" fill="#4A3A28" fill-opacity="1"/>
+<rect x="682" y="1194" width="3" height="80" fill="#4A3A28" fill-opacity="1"/>
+<path d="M 66.5 1194 A 2.5 2.5 0 0 1 69 1191.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 681 1191.5 A 2.5 2.5 0 0 1 683.5 1194" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 683.5 1274 A 2.5 2.5 0 0 1 681 1276.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 69 1276.5 A 2.5 2.5 0 0 1 66.5 1274" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<text x="375" y="1234" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">关闭</text>
+<rect x="691" y="356" width="6" height="821" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="694" cy="356" r="3" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="694" cy="356" r="3" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="694" cy="1177" r="3" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="694" cy="1177" r="3" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="691" y="356" width="6" height="663.21" fill="#4A3A28" fill-opacity="1"/>
+<circle cx="694" cy="356" r="3" fill="#4A3A28" fill-opacity="1"/>
+<circle cx="694" cy="356" r="3" fill="#4A3A28" fill-opacity="1"/>
+<circle cx="694" cy="1019.21" r="3" fill="#4A3A28" fill-opacity="1"/>
+<circle cx="694" cy="1019.21" r="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="51" y="178" width="648" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="51" y="1295" width="648" height="3" fill="#4A3A28" fill-opacity="1"/>
+<rect x="45" y="184" width="3" height="1108" fill="#4A3A28" fill-opacity="1"/>
+<rect x="702" y="184" width="3" height="1108" fill="#4A3A28" fill-opacity="1"/>
+<path d="M 46.5 184 A 4.5 4.5 0 0 1 51 179.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 699 179.5 A 4.5 4.5 0 0 1 703.5 184" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 703.5 1292 A 4.5 4.5 0 0 1 699 1296.5" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+<path d="M 51 1296.5 A 4.5 4.5 0 0 1 46.5 1292" fill="none" stroke="#4A3A28" stroke-width="3" stroke-opacity="1"/>
+</svg>

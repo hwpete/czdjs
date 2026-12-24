@@ -1,0 +1,255 @@
+{
+  "id": "impl-rename-same-nickname",
+  "task": "JYKJ-130 / F-19",
+  "title": "方案 B 已实现改名校验相同昵称（顶部锚定面板停留 + 内联错误 + 状态行 failure）",
+  "viewport": {
+    "width": 750,
+    "height": 1334
+  },
+  "expected": [
+    "修改昵称",
+    "当前昵称：主公1234",
+    "6/12",
+    "新昵称不能与当前昵称相同",
+    "取消",
+    "保存"
+  ],
+  "forbidden": [
+    "存档版本"
+  ],
+  "visibleTexts": [
+    "主",
+    "主公1234",
+    "等级 — · 本地资料",
+    "改名",
+    "玩家 ID",
+    "复制",
+    "local_3e1bb8c5-7e38-4f26-b8a7-cea674e4b91a",
+    "战绩",
+    "段位 · 天梯未开放",
+    "32",
+    "场次",
+    "18",
+    "胜场",
+    "56%",
+    "胜率",
+    "首版仅支持 AI 本地对局",
+    "收集进度",
+    "武将",
+    "1/3",
+    "武器",
+    "1/2",
+    "盔甲",
+    "0/2",
+    "用户协议 / 隐私政策",
+    "待接入",
+    "卸载或清除应用数据后进度不可恢复。",
+    "个人信息",
+    "✕",
+    "新昵称不能与当前昵称相同",
+    "关闭",
+    "修改昵称",
+    "当前昵称：主公1234",
+    "主公1234",
+    "6/12",
+    "仅写入本地存档；失败保留原名、不扣资源。",
+    "新昵称不能与当前昵称相同",
+    "取消",
+    "保存"
+  ],
+  "snapshot": {
+    "stateId": "OVL06-PR01",
+    "status": "unauthorized",
+    "renameOpen": true,
+    "renameState": "failure",
+    "renameError": "新昵称不能与当前昵称相同",
+    "renameDraft": "主公1234",
+    "lastNotice": {
+      "tone": "failure",
+      "message": "改名失败：新昵称不能与当前昵称相同"
+    },
+    "statusLine": {
+      "tone": "failure",
+      "text": "新昵称不能与当前昵称相同"
+    },
+    "scrollOffset": 0,
+    "maxScroll": 0,
+    "safeArea": {
+      "topStart": 174,
+      "bottomSafe": 32,
+      "logicalHeight": 1334
+    },
+    "card": {
+      "x": 45,
+      "y": 178,
+      "width": 660,
+      "height": 1075,
+      "bottom": 1253
+    },
+    "statusRect": {
+      "x": 65,
+      "y": 286,
+      "width": 620,
+      "height": 44
+    },
+    "statusHeight": 44,
+    "viewportTop": 338,
+    "viewportBottom": 1135,
+    "viewportHeight": 797,
+    "contentHeight": 797,
+    "targets": {
+      "closeIcon": {
+        "x": 597,
+        "y": 198,
+        "width": 88,
+        "height": 88
+      },
+      "rename": {
+        "x": 585,
+        "y": 338,
+        "width": 100,
+        "height": 88
+      },
+      "copy": {
+        "x": 585,
+        "y": 436,
+        "width": 100,
+        "height": 88
+      },
+      "agreement": {
+        "x": 65,
+        "y": 1009,
+        "width": 620,
+        "height": 88
+      },
+      "closeButton": {
+        "x": 65,
+        "y": 1145,
+        "width": 620,
+        "height": 88
+      }
+    },
+    "metrics": [
+      {
+        "label": "场次",
+        "value": "32",
+        "centerX": 168.33333333333331,
+        "valueY": 650.5,
+        "labelY": 699.5,
+        "valueFontSize": 42,
+        "labelFontSize": 22
+      },
+      {
+        "label": "胜场",
+        "value": "18",
+        "centerX": 375,
+        "valueY": 650.5,
+        "labelY": 699.5,
+        "valueFontSize": 42,
+        "labelFontSize": 22
+      },
+      {
+        "label": "胜率",
+        "value": "56%",
+        "centerX": 581.6666666666666,
+        "valueY": 650.5,
+        "labelY": 699.5,
+        "valueFontSize": 42,
+        "labelFontSize": 22
+      }
+    ],
+    "progressRows": [
+      {
+        "id": "general",
+        "label": "武将",
+        "valueText": "1/3",
+        "total": 3,
+        "barRect": {
+          "x": 65,
+          "y": 861,
+          "width": 620,
+          "height": 10
+        },
+        "fillRect": {
+          "x": 65,
+          "y": 861,
+          "width": 206.66666666666666,
+          "height": 10
+        }
+      },
+      {
+        "id": "weapon",
+        "label": "武器",
+        "valueText": "1/2",
+        "total": 2,
+        "barRect": {
+          "x": 65,
+          "y": 925,
+          "width": 620,
+          "height": 10
+        },
+        "fillRect": {
+          "x": 65,
+          "y": 925,
+          "width": 310,
+          "height": 10
+        }
+      },
+      {
+        "id": "armor",
+        "label": "盔甲",
+        "valueText": "0/2",
+        "total": 2,
+        "barRect": {
+          "x": 65,
+          "y": 989,
+          "width": 620,
+          "height": 10
+        },
+        "fillRect": null
+      }
+    ],
+    "view": {
+      "authorized": false,
+      "identitySource": "local_default",
+      "avatarGlyph": "主",
+      "nickname": "主公1234",
+      "levelCaption": "等级 — · 本地资料",
+      "playerId": "local_3e1bb8c5-7e38-4f26-b8a7-cea674e4b91a",
+      "saveState": "ready",
+      "matchesPlayed": 32,
+      "wins": 18,
+      "winRateText": "56%",
+      "rankFullText": "段位 · 天梯未开放",
+      "statsHelper": "首版仅支持 AI 本地对局",
+      "agreementLabel": "用户协议 / 隐私政策",
+      "agreementTrailing": "待接入"
+    }
+  },
+  "renameLayout": {
+    "cardRect": {
+      "x": 45,
+      "y": 186,
+      "width": 660,
+      "height": 452
+    },
+    "fieldRect": {
+      "x": 69,
+      "y": 309,
+      "width": 612,
+      "height": 88
+    },
+    "cancelRect": {
+      "x": 69,
+      "y": 526,
+      "width": 298,
+      "height": 88
+    },
+    "saveRect": {
+      "x": 383,
+      "y": 526,
+      "width": 298,
+      "height": 88
+    }
+  }
+}

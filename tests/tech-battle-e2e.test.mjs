@@ -423,7 +423,7 @@ test("combat engine: attack_pct and hp_pct tech modify unit stats from confirmed
 });
 
 test("replay summary includes selected tech and replays identically", () => {
-  const configVersion = "2.0.1";
+  const configVersion = "2.0.2";
   const configDigest = "a".repeat(64);
   const match = createRecordedMatch({
     tables,

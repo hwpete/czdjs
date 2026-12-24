@@ -14,7 +14,7 @@ const ROOT = path.resolve(
 const OUT_DIR = path.join(ROOT, "evidence", "b05", "ui");
 const WIDTH = 750;
 const HEIGHT = 1334;
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 
 function esc(value) {
   return String(value)

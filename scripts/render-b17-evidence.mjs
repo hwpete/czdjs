@@ -231,7 +231,7 @@ for (const stateId of RECONNECT_STATE_ORDER) {
       safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
     },
     buildCommit: "a7bdc0b + 未提交阶段 5 改动（B-17）",
-    configVersion: "2.0.1",
+    configVersion: "2.0.2",
     screenshot: `evidence/b17/ui/${file}.png`,
     notes:
       "本地渲染证据，不替代抖音开发者工具/真机截图；首版不设入口，真人版启用时按规格 §5.13 与 UI-AC-42/56/57 验收。",

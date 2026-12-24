@@ -92,7 +92,7 @@ function makeSave() {
 
 function makeStore(platform = createLocalPlatform()) {
   const store = createSaveStore(platform, {
-    configVersion: "2.0.1",
+    configVersion: "2.0.2",
     random: deterministicRandom(42),
   });
   const loaded = store.load();

@@ -88,6 +88,7 @@ export interface DouyinRuntime {
   onKeyDown?(listener: DouyinKeyHandler): void;
   exitMiniProgram?(): void;
   offKeyDown?(listener?: DouyinKeyHandler): void;
+  setClipboardData?(options: DouyinCallbackOptions & { readonly data: string }): void;
   showKeyboard?(options: DouyinCallbackOptions & Record<string, unknown>): void;
   hideKeyboard?(options?: DouyinCallbackOptions): void;
   onKeyboardInput?(listener: DouyinKeyboardHandler): void;

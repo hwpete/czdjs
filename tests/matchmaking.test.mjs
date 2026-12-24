@@ -38,7 +38,13 @@ import {
   resolveLineupMembers,
 } from "../src/view/pages/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
-import { MATCH_INTRO_TITLE } from "../src/view/pages/match-intro.ts";
+import {
+  MATCH_INTRO_REDUCED_SEAL_SFX_MS,
+  MATCH_INTRO_RESUME_FAST_FORWARD_MS,
+  MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS,
+  MATCH_INTRO_SEAL_SFX_MS,
+  MATCH_INTRO_TITLE,
+} from "../src/view/pages/match-intro.ts";
 import { createApp } from "../src/app/index.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { computeConfirmLayout, getConfirmScene } from "../src/view/pages/confirm.ts";
@@ -49,7 +55,7 @@ import {
 } from "../src/core/matchmaking/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 
 async function readTable(name) {
   return JSON.parse(
@@ -307,7 +313,8 @@ test("match page renders matching and success frames with mirror squads and no e
   const backHit = hitTestMatch(layout, "matching", 46, 44);
   assert.deepEqual(backHit, { kind: "back" });
 
-  const success = renderMatch(theme, layout, {
+  // t=0 of success: matching screen remains under the intro reveal.
+  const successStart = renderMatch(theme, layout, {
     phase: "success",
     opponentReady: true,
     playerGenerals: player,
@@ -316,29 +323,35 @@ test("match page renders matching and success frames with mirror squads and no e
     autoEnterLabel: "2s",
     autoEnterSeconds: 2,
     autoEnterProgress: 1,
-    matchIntroProgress: 0.5,
+    introElapsedMs: 0,
   });
-  // Success screen first: ready lineups, success hint, enter button and countdown.
-  const successJoined = success.texts.join("\n");
-  for (const expected of [
-    MATCH_READY_TEXT,
-    MATCH_SUCCESS_HINT,
-    MATCH_ENTER_BATTLE_LABEL,
-    MATCH_OPPONENT_READY_STAT,
-    MATCH_PLAYER_READY_STAT,
-    MATCH_VS_LABEL,
-    "2s",
-  ]) {
-    assert.ok(
-      successJoined.includes(expected),
-      "success screen must show: " + expected,
-    );
-  }
-  assert.equal(successJoined.includes(MATCH_INTRO_TITLE), false);
-  assert.equal(successJoined.includes(MATCH_CANCEL_LABEL), false);
-  const enterHit = hitTestMatch(layout, "success", 375, layout.actionRect.y + 44);
-  assert.equal(enterHit, null);
-  // Then transitions into the merged battle-map zoom intro.
+  assert.ok(successStart.texts.includes(MATCH_TITLE));
+  assert.equal(successStart.texts.includes(MATCH_INTRO_TITLE), false);
+
+  // Mid reveal (100ms): matching screen underneath + paper intro fading in.
+  const revealed = renderMatch(theme, layout, {
+    phase: "success",
+    opponentReady: true,
+    playerGenerals: player,
+    aiGenerals: ai.members,
+    failureReason: null,
+    autoEnterLabel: "2s",
+    autoEnterSeconds: 2,
+    autoEnterProgress: 0.6,
+    introElapsedMs: 100,
+  });
+  assert.ok(revealed.texts.includes(MATCH_TITLE));
+  assert.equal(revealed.texts.includes(MATCH_INTRO_TITLE), false);
+  const revealedPaper = revealed.ops.find(
+    (entry) =>
+      entry.op === "fillRect" &&
+      entry.fillStyle === "#F3E4BD" &&
+      entry.globalAlpha > 0 &&
+      entry.globalAlpha < 1,
+  );
+  assert.ok(revealedPaper, "paper intro layer fades in over matching screen");
+
+  // Paper-ink intro at 640ms: seal landed, both lineups, skip hint; no legacy success copy.
   const intro = renderMatch(theme, layout, {
     phase: "success",
     opponentReady: true,
@@ -348,18 +361,23 @@ test("match page renders matching and success frames with mirror squads and no e
     autoEnterLabel: "2s",
     autoEnterSeconds: 2,
     autoEnterProgress: 0.6,
-    matchIntroProgress: 0.5,
-    introRevealProgress: 1,
+    introElapsedMs: 640,
   });
   const introJoined = intro.texts.join("\n");
   assert.ok(introJoined.includes(MATCH_INTRO_TITLE));
   assert.ok(introJoined.includes("点击跳过"));
   assert.equal(introJoined.includes(MATCH_READY_TEXT), false);
+  assert.equal(introJoined.includes(MATCH_SUCCESS_HINT), false);
+  assert.equal(introJoined.includes(MATCH_ENTER_BATTLE_LABEL), false);
+  assert.equal(introJoined.includes(MATCH_VS_LABEL), false);
+  assert.equal(introJoined.includes(MATCH_CANCEL_LABEL), false);
   for (const member of [...player, ...ai.members]) {
     assert.ok(introJoined.includes(member.name));
   }
   assert.equal(introJoined.includes(MATCH_TITLE), false);
   assert.ok(intro.ops.some((entry) => entry.op === "arc"));
+  const enterHit = hitTestMatch(layout, "success", 375, layout.actionRect.y + 44);
+  assert.equal(enterHit, null);
 });
 
 test("matching uses AI instant timing and auto-enters battle after the success camera intro", () => {
@@ -839,4 +857,242 @@ test("match page can be created standalone and renders with no-app state transit
   assert.equal(page.getState().cancelConfirmOpen, true);
   assert.equal(page.getState().cancelEvents.length, 0);
   assert.equal(page.getState().stateId, MATCH_STATE_IDS.cancelConfirm);
+});
+
+test("intro seal sfx fires once at 420ms (reduced 160ms) and not after early tap", () => {
+  const clock = { value: 0 };
+  const seals = [];
+  const enters = [];
+  const page = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => clock.value,
+    onIntroSeal: () => seals.push(clock.value),
+    onEnterBattle: (event) => enters.push(event),
+  });
+  page.onEnter?.();
+  clock.value = MATCH_AI_MATCH_DELAY_MS;
+  page.update?.(0, clock.value);
+  assert.equal(page.getState().phase, "success");
+  const readyAt = clock.value;
+  clock.value = readyAt + MATCH_INTRO_SEAL_SFX_MS - 1;
+  page.update?.(0, clock.value);
+  assert.equal(seals.length, 0);
+  clock.value = readyAt + MATCH_INTRO_SEAL_SFX_MS;
+  page.update?.(0, clock.value);
+  assert.deepEqual(seals, [clock.value]);
+  clock.value += 500;
+  page.update?.(0, clock.value);
+  assert.equal(seals.length, 1, "seal sfx never replays in the same match");
+  assert.equal(enters.length, 0);
+
+  const earlyClock = { value: 0 };
+  const earlySeals = [];
+  const earlyEnters = [];
+  const early = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => earlyClock.value,
+    onIntroSeal: () => earlySeals.push(earlyClock.value),
+    onEnterBattle: (event) => earlyEnters.push(event),
+  });
+  early.onEnter?.();
+  earlyClock.value = MATCH_AI_MATCH_DELAY_MS;
+  early.update?.(0, earlyClock.value);
+  const earlyReady = earlyClock.value;
+  earlyClock.value = earlyReady + 100;
+  early.update?.(0, earlyClock.value);
+  const layout = early.getState().layout;
+  const point = centerOf(layout.actionRect);
+  early.onInput?.(tapInput(point.x, point.y, earlyClock.value));
+  assert.equal(earlyEnters.length, 1);
+  assert.equal(earlyEnters[0].source, "tap");
+  earlyClock.value = earlyReady + 600;
+  early.update?.(0, earlyClock.value);
+  assert.equal(earlySeals.length, 0, "tap before seal point suppresses battle_start");
+
+  const reducedClock = { value: 0 };
+  const reducedSeals = [];
+  const reduced = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => reducedClock.value,
+    preferences: { reducedMotion: true },
+    onIntroSeal: () => reducedSeals.push(reducedClock.value),
+  });
+  reduced.onEnter?.();
+  reducedClock.value = MATCH_AI_MATCH_DELAY_MS;
+  reduced.update?.(0, reducedClock.value);
+  const reducedReady = reducedClock.value;
+  reducedClock.value = reducedReady + MATCH_INTRO_REDUCED_SEAL_SFX_MS - 1;
+  reduced.update?.(0, reducedClock.value);
+  assert.equal(reducedSeals.length, 0);
+  reducedClock.value = reducedReady + MATCH_INTRO_REDUCED_SEAL_SFX_MS;
+  reduced.update?.(0, reducedClock.value);
+  assert.deepEqual(reducedSeals, [reducedClock.value]);
+});
+
+test("background resume: long absence fast-forwards handoff, short absence replays intro", () => {
+  // Long absence during success -> terminal handoff on resume, no seal replay.
+  const longClock = { value: 0 };
+  const longSeals = [];
+  const longEnters = [];
+  const longPage = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => longClock.value,
+    onIntroSeal: () => longSeals.push(longClock.value),
+    onEnterBattle: (event) => longEnters.push(event),
+  });
+  longPage.onEnter?.();
+  longClock.value = MATCH_AI_MATCH_DELAY_MS;
+  longPage.update?.(0, longClock.value);
+  const longReady = longClock.value;
+  longClock.value = longReady + 300;
+  longPage.update?.(0, longClock.value);
+  assert.equal(longPage.getState().phase, "success");
+  longPage.onPause?.();
+  longClock.value += MATCH_INTRO_RESUME_FAST_FORWARD_MS + 5000;
+  longPage.onResume?.();
+  assert.equal(longEnters.length, 0, "resume itself does not re-enter dispatch");
+  longPage.update?.(0, longClock.value);
+  assert.equal(longEnters.length, 1);
+  assert.equal(longEnters[0].source, "auto");
+  assert.equal(longEnters[0].auto, true);
+  assert.equal(longSeals.length, 0, "fast-forward never plays seal sfx");
+  assert.equal(longPage.getState().introElapsedMs, 2000);
+  longClock.value += 5000;
+  longPage.update?.(0, longClock.value);
+  assert.equal(longEnters.length, 1, "auto enter only once");
+
+  // Short absence before seal -> reset intro from 0 and play seal at new +420.
+  const shortClock = { value: 0 };
+  const shortSeals = [];
+  const shortEnters = [];
+  const shortPage = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => shortClock.value,
+    onIntroSeal: () => shortSeals.push(shortClock.value),
+    onEnterBattle: (event) => shortEnters.push(event),
+  });
+  shortPage.onEnter?.();
+  shortClock.value = MATCH_AI_MATCH_DELAY_MS;
+  shortPage.update?.(0, shortClock.value);
+  const shortReady = shortClock.value;
+  shortClock.value = shortReady + 300;
+  shortPage.update?.(0, shortClock.value);
+  shortPage.onPause?.();
+  shortClock.value += 500;
+  shortPage.onResume?.();
+  shortPage.update?.(0, shortClock.value);
+  const resetAt = shortClock.value;
+  assert.equal(shortEnters.length, 0);
+  assert.equal(shortPage.getState().introElapsedMs, 0);
+  shortClock.value = resetAt + MATCH_INTRO_SEAL_SFX_MS - 1;
+  shortPage.update?.(0, shortClock.value);
+  assert.equal(shortSeals.length, 0);
+  shortClock.value = resetAt + MATCH_INTRO_SEAL_SFX_MS;
+  shortPage.update?.(0, shortClock.value);
+  assert.deepEqual(shortSeals, [shortClock.value]);
+  shortClock.value = resetAt + MATCH_AUTO_ENTER_MS - 1;
+  shortPage.update?.(0, shortClock.value);
+  assert.equal(shortEnters.length, 0);
+  shortClock.value = resetAt + MATCH_AUTO_ENTER_MS;
+  shortPage.update?.(0, shortClock.value);
+  assert.equal(shortEnters.length, 1);
+  assert.equal(shortEnters[0].source, "auto");
+
+  // Already-played seal sfx is not replayed after reset.
+  const dedupeClock = { value: 0 };
+  const dedupeSeals = [];
+  const dedupePage = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => dedupeClock.value,
+    onIntroSeal: () => dedupeSeals.push(dedupeClock.value),
+  });
+  dedupePage.onEnter?.();
+  dedupeClock.value = MATCH_AI_MATCH_DELAY_MS;
+  dedupePage.update?.(0, dedupeClock.value);
+  const dedupeReady = dedupeClock.value;
+  dedupeClock.value = dedupeReady + MATCH_INTRO_SEAL_SFX_MS + 50;
+  dedupePage.update?.(0, dedupeClock.value);
+  assert.equal(dedupeSeals.length, 1);
+  dedupePage.onPause?.();
+  dedupeClock.value += 400;
+  dedupePage.onResume?.();
+  dedupePage.update?.(0, dedupeClock.value);
+  dedupeClock.value += MATCH_INTRO_SEAL_SFX_MS + 100;
+  dedupePage.update?.(0, dedupeClock.value);
+  assert.equal(dedupeSeals.length, 1, "seal sfx never replays after reset");
+});
+
+test("background resume: matching crossing into success applies the same threshold rule", () => {
+  const clock = { value: 0 };
+  const seals = [];
+  const enters = [];
+  const page = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => clock.value,
+    onIntroSeal: () => seals.push(clock.value),
+    onEnterBattle: (event) => enters.push(event),
+  });
+  page.onEnter?.();
+  assert.equal(page.getState().phase, "matching");
+  page.onPause?.();
+  clock.value = 12000;
+  page.onResume?.();
+  page.update?.(0, clock.value);
+  assert.equal(page.getState().phase, "success");
+  assert.equal(enters.length, 1, "success long past threshold goes straight to handoff");
+  assert.equal(enters[0].source, "auto");
+  assert.equal(seals.length, 0);
+
+  const shortClock = { value: 0 };
+  const shortEnters = [];
+  const shortPage = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => shortClock.value,
+    onEnterBattle: (event) => shortEnters.push(event),
+  });
+  shortPage.onEnter?.();
+  shortPage.onPause?.();
+  shortClock.value = MATCH_AI_MATCH_DELAY_MS + 50;
+  shortPage.onResume?.();
+  shortPage.update?.(0, shortClock.value);
+  assert.equal(shortPage.getState().phase, "success");
+  assert.equal(shortEnters.length, 0);
+  assert.equal(
+    shortPage.getState().autoEnterRemainingMs,
+    MATCH_AUTO_ENTER_MS,
+    "short matching absence resets the intro timeline from now",
+  );
+  assert.equal(shortClock.value, MATCH_AI_MATCH_DELAY_MS + 50);
+
+  const reducedClock = { value: 0 };
+  const reducedEnters = [];
+  const reduced = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => reducedClock.value,
+    preferences: { reducedMotion: true },
+    onEnterBattle: (event) => reducedEnters.push(event),
+  });
+  reduced.onEnter?.();
+  reducedClock.value = MATCH_AI_MATCH_DELAY_MS;
+  reduced.update?.(0, reducedClock.value);
+  const reducedReady = reducedClock.value;
+  reduced.onPause?.();
+  reducedClock.value += MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS - 1;
+  reduced.onResume?.();
+  reduced.update?.(0, reducedClock.value);
+  assert.equal(reducedEnters.length, 0, "reduced under threshold resets");
+  reducedClock.value = reducedReady + 10000;
+  reduced.onPause?.();
+  reduced.onResume?.();
+  reduced.update?.(0, reducedClock.value);
+  assert.equal(reducedEnters.length, 1, "reduced over 300ms fast-forwards");
 });

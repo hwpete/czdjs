@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.1",
-  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）仅更新 economy_params 金币数值。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。",
+  "configVersion": "2.0.2",
+  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "5b32aa39a5ca27364d37256ffa69450fafe8ebbba708a23d33671d80c9557759",
+    "sha256": "4eb688e65193f4a5073c2e9458aaaa5f57dfc83dab31d6fcbe85536eba4d3dfa",
     "expectedSheetCount": 22,
     "tableSheets": [
       "units",
@@ -471,7 +471,7 @@
       "primaryKey": ["key"],
       "duplicateSourceKeys": [],
       "params": {
-        "barracks_slots": {"type": "integer", "min": 0, "max": 100, "mustEqual": 12},
+        "barracks_slots": {"type": "integer", "min": 0, "max": 100, "mustEqual": 8},
         "barracks_auto_refill": {"type": "boolean"},
         "barracks_unused_persist": {"type": "boolean"},
         "recruit_draw_cost_gold": {"type": "integer", "min": 0, "max": 1000, "mustEqual": 4},
@@ -486,7 +486,7 @@
         "refresh_trigger": {"type": "enum", "values": ["card_button"]},
         "slot_soft_pity": {"type": "boolean"},
         "card_weight_semantics": {"type": "enum", "values": ["per_char"]},
-        "barracks_area_slots": {"type": "integer", "min": 0, "max": 100, "mustEqual": 12}
+        "barracks_area_slots": {"type": "integer", "min": 0, "max": 100, "mustEqual": 8}
       }
     },
     "map": {

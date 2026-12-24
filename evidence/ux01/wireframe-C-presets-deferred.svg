@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <rect width="750" height="1334" fill="#F3E4BD"/>
+  <rect x="0" y="0" width="750" height="104" fill="#F3E4BD"/>
+  <line x1="0" y1="104" x2="750" y2="104" stroke="#8A7355" stroke-width="1"/>
+  <text x="375" y="62" font-size="34" font-weight="bold" text-anchor="middle" fill="#182B31">阵容</text>
+  <text x="720" y="61" font-size="24" font-weight="bold" text-anchor="end" fill="#4C4234">已保存 ✓</text>
+  <!-- preset bar -->
+  <text x="16" y="140" font-size="24" font-weight="bold" fill="#182B31">我的预设</text>
+  <rect x="16" y="156" width="200" height="56" rx="28" fill="#8F463B"/>
+  <text x="116" y="194" font-size="24" font-weight="bold" text-anchor="middle" fill="#F8EFD6">预设 1 · 主力</text>
+  <rect x="228" y="156" width="140" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+  <text x="298" y="194" font-size="24" text-anchor="middle" fill="#4C4234">预设 2 ＋</text>
+  <rect x="380" y="156" width="178" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+  <text x="469" y="194" font-size="22" text-anchor="middle" fill="#4C4234">推荐阵容 ✓</text>
+  <rect x="570" y="156" width="164" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+  <text x="652" y="194" font-size="22" text-anchor="middle" fill="#4C4234">一键上阵</text>
+  <!-- slots -->
+  <rect x="16" y="232" width="232" height="130" rx="4" fill="#F8EFD6" stroke="#8F463B" stroke-width="3"/>
+  <circle cx="62" cy="298" r="32" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+  <text x="62" y="310" font-size="34" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">关</text>
+  <text x="106" y="284" font-size="26" font-weight="bold" fill="#182B31">关羽</text>
+  <text x="106" y="320" font-size="19" fill="#4C4234">青龙刀 · 玄铁甲</text>
+  <rect x="259" y="232" width="232" height="130" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <circle cx="305" cy="298" r="32" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+  <text x="305" y="310" font-size="34" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">张</text>
+  <text x="349" y="284" font-size="26" font-weight="bold" fill="#182B31">张飞</text>
+  <text x="349" y="320" font-size="19" fill="#4C4234">留空 · 留空</text>
+  <rect x="502" y="232" width="232" height="130" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <circle cx="548" cy="298" r="32" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+  <text x="548" y="310" font-size="34" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">诸</text>
+  <text x="592" y="284" font-size="26" font-weight="bold" fill="#182B31">诸葛亮</text>
+  <text x="592" y="320" font-size="19" fill="#4C4234">留空 · 留空</text>
+  <!-- note -->
+  <rect x="16" y="384" width="718" height="220" rx="6" fill="#F8EFD6" stroke="#8A7355" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="34" y="418" font-size="20" fill="#8F463B" font-weight="bold">方案 C 说明（当前不建议实施）</text>
+  <text x="34" y="460" font-size="22" fill="#4C4234">· 以「预设阵容」为核心：可保存多套阵容、一键上阵推荐</text>
+  <text x="34" y="498" font-size="22" fill="#4C4234">· 变更即自动保存（无手动保存按钮）</text>
+  <text x="34" y="536" font-size="22" fill="#4C4234">· 依赖存档新增预设结构 + 推荐算法 + 数值/配置确认</text>
+  <text x="34" y="574" font-size="22" fill="#4C4234">· 冻结配置仅 3 名武将（全蜀），预设收益低，估时与风险最高</text>
+  <!-- bottom bar mock -->
+  <rect x="0" y="1088" width="750" height="104" fill="#E9D8B4"/>
+  <line x1="0" y1="1088" x2="750" y2="1088" stroke="#C4B18E" stroke-width="1"/>
+  <text x="16" y="1140" font-size="24" font-weight="bold" fill="#4C4234">已选 3 名武将</text>
+  <text x="16" y="1172" font-size="21" fill="#2F6B4F">变更已自动保存</text>
+  <rect x="0" y="1192" width="750" height="110" fill="#F3E4BD"/>
+  <line x1="0" y1="1192" x2="750" y2="1192" stroke="#C4B18E" stroke-width="1"/>
+  <rect x="16" y="1201" width="231" height="92" rx="4" fill="#8F463B"/>
+  <text x="131" y="1258" font-size="28" font-weight="bold" text-anchor="middle" fill="#F8EFD6">阵容</text>
+  <rect x="259" y="1201" width="231" height="92" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="374" y="1258" font-size="28" text-anchor="middle" fill="#182B31">对局</text>
+  <rect x="502" y="1201" width="231" height="92" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="617" y="1258" font-size="28" text-anchor="middle" fill="#182B31">图鉴</text>
+  <text x="375" y="1324" font-size="16" text-anchor="middle" fill="#8A7355">方案 C 线框草图 v0.1 · 预设/自动保存/一键上阵 · 需额外数据与算法支持</text>
+</svg>

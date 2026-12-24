@@ -45,27 +45,27 @@ node scripts/render-b07-evidence.mjs   # 生成 evidence/b07/ui/*.svg 与状态 
 
 ---
 
-# B-03 图鉴装备页（SCR-03a/03b）
+# B-03R 图鉴装备页（SCR-03a/03b，UX-02 方案 B）
 
-对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-03（`SCR03-D01`–`SCR03-D06`）、`ui_design/字战三国_UI设计规格_v0.1.md` §5.4/§12.2/§12.7（R14/R19/R21/R23/R24、UI-AC-08/113/129）、`sys_design/字战三国_游戏系统设计_v2.0.md` §7/§8/附录 A.4、`字战三国_开发文档_设计侧规格_v2.0.md` §3.4/§8.11、`字战三国_验收用例_v2.0.md` `TC-META-01/02/03` 与 D-04 统一口径（保留武将+装备两类图鉴）。
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-03（`SCR03-D01`–`SCR03-D12`，R25）、`ui_design/字战三国_UI设计规格_v0.1.md` §5.4/§0.17 R25/§12.2/§12.7（UI-AC-08/113/129）、`sys_design/字战三国_游戏系统设计_v2.0.md` §7/§8/附录 A.4、`字战三国_开发文档_设计侧规格_v2.0.md` §3.4/§8.11、`字战三国_验收用例_v2.0.md` `TC-META-01/02/03`、`TC-UI-09` 与 D-04 统一口径（保留武将+装备两类图鉴）。
 
 ## 模块
 
 | 文件 | 职责 |
 |---|---|
-| `src/core/dex/index.ts` | 冻结配置驱动的图鉴目录（门槛直接读取 `drops_unlocks` 并校验缺失/重复）、`buildDexEntries`（三态/碎片进度/超出值/姓名配方/阵法/装备归属与槽位/「允许留空」）、`buildDexView`（两 tab 计数/收集 n/N/提示/状态行集合）、`getDexDetail`（只读详情）、`unlockDexEntry`（纯函数解锁，仅追加 `unlocked`，保留碎片与阵容/装备） |
-| `src/view/pages/dex.ts` | SCR-03 布局/绘制/命中/页面状态机：标题栏+收集、两 tab、提示行、4 列 3:4 网格、三态视觉、空态、底部全局三导航、未解锁/已拥有详情与「前往阵容」、解锁二次确认（复用 B-00 `createConfirmOverlay`）、`openDexPage(app, options)` |
+| `src/core/dex/index.ts` | 冻结配置驱动的图鉴目录（门槛直接读取 `drops_unlocks` 并校验缺失/重复）、`buildDexEntries`（三态/碎片进度/溢出/卡面与详情碎片文案/姓名配方/阵法/装备归属与槽位/允许留空/已拥有未上阵或已装备标记）、`buildDexView`（两 tab 已拥有/总数、状态计数、状态筛选/槽位筛选/稳定解锁优先排序、条件提示文案、状态行集合、无结果标记）、`createEmptyDexView`（配置错误兜底视图）、`getDexDetail`、`unlockDexEntry`（纯函数解锁，仅追加 `unlocked`，保留碎片与阵容/装备） |
+| `src/view/pages/dex.ts` | SCR-03 布局/绘制/命中/页面状态机：标题栏+收集（无返回）、两 tab（已拥有/总数）、状态筛选+排序、装备槽位筛选、条件提示条、3 列 3:4 滚动网格、三态卡片与 88 高动作条带、空池/无结果/配置错误兜底、底部详情抽屉（限高 72%、滚动、关闭 88/视觉 56）、无确认弹窗直接解锁与页内成功/失败反馈、一次性高亮、`openDexPage(app, options)` |
 | `index.ts` | 统一导出 |
 
 ## 口径与边界
 
-- 三态统一：未解锁（虚线格+剪影「？」+碎片 n/N+「未解锁」）/ 可解锁（不放大、静态朱红 3px 描边+柔光+左上「可解锁」角标+底部「点击解锁」胶囊）/ 已拥有（墨绿「已拥有」标签与字牌、名称与进度 24px）。
-- 分类仅武将/装备两 tab，各带条目计数；切换只过滤不重置碎片进度；顶栏「收集 n/N」统计全部已拥有/总数。
-- 点可解锁格先弹二次确认；确认后解锁并提示「已加入可用列表」，不自动替换当前阵容或装备；未解锁只读查看，已拥有详情可「前往阵容」（通过 `onNavigate("lineup")` 暴露给导航接入方）。
-- 解锁门槛来自 `drops_unlocks`，装备归属/槽位/效果来自 `equipment` 配置；多余碎片保留在存档并以 n/N 封顶显示，无丢弃入口；不展示掉落概率/权重，不实现掉落逻辑或网络能力。
-- 空池/无可收集项显示统一空态（图标 64 +「暂无可收集项」+「前往阵容」）；`SCR03-D06`（旧碎片说明页）已取消，不进入状态集合、不渲染旧入口/旧图。
-- `TC-META-03` 连续解锁排队属结算奖励流（C-10/B-15），本单未实现；资料页 4 兵种/3 阵法/地图信息/科技族数值不在本单范围。
-- 冻结配置当前每 tab 最多 2 行、4 行可见范围内容纳全部条目；未实现拖拽滚动（后续配置增多超过 4 行时需补滚动/分页）。
+- 三态：未解锁（虚线格 + 「？」 + 灰色保留名称 + 进度 + 底部「未解锁」）/ 可解锁（静态 3px 朱红描边 + 底部主按钮「解锁」，无角标、无旧「点击解锁」胶囊、无循环发光）/ 已拥有（实线边框 + 墨绿状态胶囊「已拥有」；武将未上阵附「未上阵」，装备已装备附「已装备」，只读 `save.loadout.equipment_by_general`）。
+- 分类仅武将/装备两 tab，显示「已拥有/总数」；顶栏「收集 n/N」统计全部已拥有/总数。状态筛选（全部/可解锁/未解锁/已拥有，带当前 Tab 计数）、装备槽位筛选（全部/武器/盔甲）、排序（默认顺序/解锁优先，稳定）；筛选与排序仅会话内存在，切 Tab 重置并回顶，不写存档。
+- 条件提示条固定 56 高：优先可解锁数量与下一步；否则距解锁最近；结果全已拥有为本页已集齐/已筛选已拥有；无结果交给网格无结果态（清除筛选）；解锁成功临时显示「X 已解锁，可前往阵容调整 ›」（整条可点 → 关闭抽屉并 `navigateTo("lineup")`），约 3.5s 恢复。
+- 点卡面主体任意状态打开底部详情抽屉；点可解锁卡底部 88 高动作条带或详情主按钮「解锁」直接生效（无确认弹窗、无 toast、不扣碎片、不自动替换阵容/装备）；成功一次性高亮 ≤350ms（reducedMotion 关闭），失败页内显示失败原因且状态不变、可重试。
+- 解锁门槛来自 `drops_unlocks`，装备归属/槽位/效果来自 `equipment` 配置；多余碎片保留，详情显示真实数量与溢出（如 `5/3 · 多余 2 片保留`），卡面显示 `n/N 已满`；`threshold<=0` 不显示 `0/0`；不展示掉落概率/权重，不实现掉落逻辑或网络能力。
+- 空池显示「暂无可收集项」+「返回」；筛选交集为空显示「当前筛选无可收集项」+「清除筛选」；配置缺失/损坏不崩溃，显示「图鉴数据未就绪」+「返回」。
+- 旧 `SCR03-D06`（碎片说明页取消）保持取消；`evidence/b03/ui/*` 为旧版历史证据，不再作为新版依据；`TC-META-03` 连续解锁排队仍属结算奖励流（C-10/B-15）。
 
 ## 使用示例
 
@@ -76,11 +76,15 @@ openDexPage(app, {
   tables,            // config/generated/tables/*.json 组成的数据表
   saveStore,         // createSaveStore(...)
   initialTab: "general",
+  now,               // 可选：注入时钟用于反馈/高亮过期断言
+  onUnlocked(lists, state) {
+    // 解锁成功：仅追加 unlocked，碎片与 loadout 不变
+  },
   onNavigate(target) {
-    // target: "lineup" | "battle"；"dex" 仅提示当前已在图鉴页
+    // target: "lineup" | "battle"；"dex" 当前页无操作且不弹提示
   },
   onBack(source) {
-    // source: "title" | "system"；返回后自动 popPage
+    // source: "title" | "system" | "empty" | "error"；返回后自动 popPage
   },
 });
 ```
@@ -91,32 +95,36 @@ openDexPage(app, {
 npm.cmd run typecheck
 node --test tests/dex.test.mjs
 npm.cmd test
-node scripts/render-b03-evidence.mjs   # 生成 evidence/b03/ui/*.svg 与状态 JSON
+node scripts/render-ux02-evidence.mjs   # 生成 evidence/ux02/*.svg 与 ux02-render-summary.json
 ```
 
-本地渲染证据与未验证项见 `evidence/b03/verification.md`；抖音开发者工具/真机画面、字体与返回键由 E-09 承接。
+本地渲染证据与未验证项见 `evidence/ux02/verification.md`；旧 `evidence/b03/verification.md` 保留为历史。抖音开发者工具/真机触控与滚动手感尚未验证，由后续真机验证承接。
 
 ---
 
-# B-04 阵容与装配页（SCR-02）+ 阵法详情（OVL-07）
+# B-04 阵容（SCR-02，UX-01 v0.2）+ 阵法详情（OVL-07）
 
-对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-02/OVL-07a/b/c、`ui_design/字战三国_UI设计规格_v0.1.md` §5.3/§5.20/§12.7（UI-AC-111/128）与 `sys_design/字战三国_游戏系统设计_v2.0.md` §2.1/§3.3、`字战三国_开发文档_设计侧规格_v2.0.md` §3.3/§8.6–8.8。
+对应 `ui_design/字战三国_UI状态表_v0.1.csv` SCR-02（SCR02-L01–L11）/OVL-07a/b/c、`ui_design/字战三国_UI设计规格_v0.1.md` §5.3/§5.20/§12.7（UI-AC-111/128）、`evidence/ux01/阵容页UX改版规格_v0.2_已批准.md` 与 `sys_design/字战三国_游戏系统设计_v2.0.md` §2.1/§3.3、`字战三国_开发文档_设计侧规格_v2.0.md` §3.3/§8.6–8.8。
 
 ## 模块
 
 | 文件 | 职责 |
 |---|---|
-| `src/core/loadout/index.ts` | 配置目录（武将/阵法/装备/槽位）、局前校验与缺项提示、槽位替换/交换、上下阵、装备装配守卫（跨将/跨栏/同件共用禁用、留空合法）、列表行模型、三阵法加成文案与 ally/enemy axial 槽位视图 |
-| `src/view/pages/loadout.ts` | SCR-02 布局/绘制/命中、固定出战行、阵营筛选、列表行、未解锁剪影+碎片、缺项横幅+回退默认、底部已选/保存并返回、全局三导航、长按详情与装备装配、存档写入与重启恢复、`openLoadoutPage(app, options)` |
+| `src/core/loadout/index.ts` | 配置目录（武将/阵法/装备/槽位）、局前校验与缺项提示、槽位替换/交换、上下阵、装备装配守卫（跨将/跨栏/同件共用禁用、留空合法）、Q4 替换/下阵保留 `equipment_by_general` 条目（未上阵条目随存档持久化，`validateLoadout` 仍校验全部条目）、列表行模型、三阵法加成文案与 ally/enemy axial 槽位视图 |
+| `src/view/pages/loadout.ts` | SCR-02 布局/绘制/命中、固定出战行（「当前替换位」徽标 + 1 行装备摘要）、阵营筛选与空态（查看全部）/配置无武将空态、列表行、未解锁剪影+碎片、缺项横幅+回退默认、底栏两行（统计 + 常驻保存状态）、底部详情面板（贴底全宽限高、标题/底栏固定、内容拖拽滚动与裁剪、当前装备项 3px 描边高亮、无上阵/装配并上阵按钮）、离开自动保存（底栏对局/图鉴/系统返回/`openLoadoutPage` 统一收口，失败留页常驻原因）、字号全部取 `theme.typography.*`、`openLoadoutPage(app, options)` |
 | `src/view/pages/formation-modal.ts` | OVL-07a/b/c 三阵法详情弹窗：各自 axial 六边格、真实加成、镜像/半径注记、56 可视/88 热区关闭、点空白/✕ 收起不改阵容 |
 
 ## 口径与边界
 
+- UX-01 v0.2：标题「阵容」居中、无返回；「保存」停留本页；长按已解锁列表行/已上阵槽位（及点未解锁行只读）打开**底部详情面板**；不新增详情按钮、不改轻提示文案、不恢复行内装备标签；面板内不出现「上阵至槽 N/装配并上阵/一键装备」。
+- 离开自动保存（Q2）：面板/阵法打开先只关弹窗；非 dirty 直接离开且不重复写档；dirty 先执行与手动保存相同的本地写入，成功更新状态并 `onSaved` 后才导航/pop，失败留页并常驻 `保存失败：<原因>`；切后台/杀进程不承诺自动保存（本期不做）。
+- 装备保留（Q4）：替换/下阵/互换不清空该将装备条目；未上阵将条目随存档持久化，换回/重启后恢复；原有归属/槽位/解锁/唯一校验不放松，不改存档 schema 版本。
+- 字号与布局：本页全部文本字号取自 `theme.typography.*`，槽高/行高/芯片/底栏/详情选项/面板高度按规格 §2.5 公式与 `lineHeight` 推导；`largeText=true` 不重叠不截断、面板可滚动。
 - 阵容槽固定 3 槽（`max_selected_generals` 来自冻结配置），三将平等、无站位字/出战中角标；少于 3 将允许保存，缺项由主界面人机入口拦截（B-02）。
 - 装备按 `allowed_general_id` 限制，武器/盔甲各一栏、可留空；禁止跨将/跨栏/同件共用；不静默替换缺项阵容，显示缺项并支持「回退默认」。
 - 冻结配置 `generals` 无阵营字段；当前三将的界面阵营标签由 `GENERAL_FACTION_DISPLAY` 临时映射（蜀），未知武将显示「未定」，不伪造魏/吴/群数据。
 - OVL-07 数值与站位全部来自冻结配置 `formations`/`formation_slots`，敌方槽位用 C-01 `mirrorSlotOffset` 镜像 `(-dq,-dr)`；不出现「示意/XXX/数值待定」。
-- 列表行不显示粮耗/等级；装备标签折叠到长按详情；真机画面由 E-09 承接。
+- 列表行不显示粮耗/等级；装备摘要只在槽位卡显示 1 行；真机画面由 E-09 承接。
 
 ## 使用示例
 
@@ -127,6 +135,7 @@ openLoadoutPage(app, {
   tables,            // config/generated/tables/*.json 组成的数据表
   saveStore,         // createSaveStore(...)，已 load 或由页面首次 load
   onSaved(loadout) {},
+  onNavigate(target) {}, // 离开自动保存成功后触发（target: battle | dex）
 });
 ```
 
@@ -135,11 +144,13 @@ openLoadoutPage(app, {
 ```powershell
 npm.cmd run typecheck
 node --test tests/loadout.test.mjs
+node --test tests/flow-e2e.test.mjs
 npm.cmd test
-node scripts/render-b04-evidence.mjs   # 生成 evidence/b04/ui/*.svg 与状态 JSON
+node scripts/render-b04-evidence.mjs   # 旧 B-04 证据（v0.2 前，已过期，仅保留历史）
+node scripts/render-ux01-evidence.mjs  # UX-01 v0.2 证据：evidence/ux01/ux01-v0.2-*.svg + PNG + 状态 JSON
 ```
 
-本地渲染证据与未验证项见 `evidence/b04/verification.md`；抖音开发者工具/真机画面、字体与六边形抗锯齿由 E-09 承接。
+本地渲染证据与未验证项见 `evidence/b04/verification.md`（B-04 初版证据，**已过期**：标题/返回/「保存并返回」/居中详情弹窗以 UX-01 v0.2 为准）与 `evidence/ux01/ux01-v0.2-render-summary.json`；抖音开发者工具/真机胶囊、安全区、字体、拖拽手感与对比度实测未验证，由真机/E-09 承接。
 
 ---
 
@@ -195,14 +206,14 @@ node scripts/render-b17-evidence.mjs   # 生成 evidence/b17/ui/*.svg 与状态 
 
 | 文件 | 职责 |
 |---|---|
-| `src/view/pages/prep.ts` | SCR-05 主框架：顶部 88 信息条（返回/技/置、回合·阶段、倒计时）、20×30 折峡回阵战场框（600 格静态填充无格线、上下墙带血值/比例、己墙带右端待入场 N、18/13px token 与武将血条+装饰金环）、100 高屯田行（四态与右上角每回合 +N 粮胶囊）、308 高操作区（金/粮+页码胶囊+常驻提示行+兵营 2 页×6 格 106×106+征兵/规则/锁定）、状态帧覆盖（P01–P25 可显示项、F01–F04）、锁定/超时只读遮罩、原因提示条；`computePrepLayout`/`computePrepLayoutForScene`、`drawPrep`、`hitTestPrep`、`createPrepPage`/`openPrepPage`、`createDefaultPrepScene`、`resolvePrepCardVisual` |
+| `src/view/pages/prep.ts` | SCR-05 主框架：顶部 88 信息条（返回/技/置、回合·阶段、倒计时）、20×30 折峡回阵战场框（600 格静态填充无格线、上下墙带血值/比例、己墙带右端待入场 N、18/13px token 与武将血条+装饰金环）、100 高屯田行（四态与右上角每回合 +N 粮胶囊）、308 高操作区（金/粮+常驻提示行+兵营单行 8 格 84×106+征兵/规则/锁定）、状态帧覆盖（P01–P25 可显示项、F01–F04）、锁定/超时只读遮罩、原因提示条；`computePrepLayout`/`computePrepLayoutForScene`、`drawPrep`、`hitTestPrep`、`createPrepPage`/`openPrepPage`、`createDefaultPrepScene`、`resolvePrepCardVisual` |
 | `src/view/pages/prep-rules.ts` | SCR-05j 征兵规则与概率弹层：`buildPrepRulesModel(tables, selectedGeneralIds)` 按冻结配置权重（兵种 16/姓名 8/农 4，姓名字按已选武将）实时计算三段百分比；`computePrepRulesLayout`、`drawPrepRulesModal`、`hitTestPrepRules`（×(88×88)/关闭/空白返回备战） |
 
 ## 口径与边界
 
-- 仅展示与本地 UI 状态（翻页、规则弹层、输入命中与动作回调）；**不实现动作事务**：征兵/换字/招农/出战/锁定/科技/设置/返回均通过 `onAction(event)` 交给 B-11/B-12 等接入，页面不改金币、粮食、兵营、屯田状态。
+- 仅展示与本地 UI 状态（规则弹层、输入命中与动作回调）；**不实现动作事务**：征兵/换字/招农/出战/锁定/科技/设置/返回均通过 `onAction(event)` 交给 B-11/B-12 等接入，页面不改金币、粮食、兵营、屯田状态。
 - 竖屏预算：顶部 88 + 战场框 860（舞台 570×760，scale 0.7917 + 屯田行 100） + 操作区 308 + 运行时安全区（示例 44+34）= 1334；安全区由平台 `safeArea` 实时换算，insets 更大时压缩战场不压热区。大字模式兵营卡高切 120（106 宽不变），高对比/减少动效走 B-00 令牌；≤5s 倒计时为静态警告色+加粗+描边（无脉冲）。
-- 兵营 12 格 = 2 页×6，页码胶囊两格视觉 48×44、热区各 88×88 恰好相接不重叠、间距 40；点按或横滑翻页且页码同步，翻页不清空另一页；横滑结束 200ms 内不触发卡牌动作。
+- 兵营 8 格单行一页（D-05）：无页码胶囊与翻页/横滑；每格视觉 84×106、热区 88×106 居中扩展且相邻不重叠；pageIndex 恒为 0。
 - 屯田行无「屯田 n/4」文字标签，仅四态（空槽招农/开垦中/产粮中/缺N金）与右上角「每回合 +N 粮」胶囊；支持 4–7 田位且每格 ≥88 宽。
 - 静态帧不画六边格线（UI-AC-122）；门格纯视觉、不显示城门指示/队列角标；首版不显示地形效果/拒马；不显示人数硬上限（仅「待入场 N」）。
 - 征兵规则弹层内容全部来自注入的配置表（`characters`/`generals`/`barracks`/`mode_params`），不在页面内写死概率；首版不展示付费抽取。
@@ -247,8 +258,8 @@ node scripts/render-b10-evidence.mjs   # 生成 evidence/b10/ui/*.svg、*.json �
 
 | 文件 | 职责 |
 |---|---|
-| `src/view/pages/prep-actions.ts` | `createPrepSession`：持有 C-04 `SideResourceState`/`BarracksConfig`/随机流，封装征兵（4 金）、单击出战/招农/缺字提示、长按 400ms 换字（松手提交）、自动合成、锁定/超时只读、回合推进，生成与 B-10 一致的 `PrepSceneModel` 并记录操作历史；`createPrepActionsPage`/`openPrepActionsPage`：在 B-10 布局/绘制上接入指针手势（400ms 分界、取消/移出、滑动翻页 200ms 防误触）、规则弹层、翻页、锁定、返回与状态探针 |
-| `tests/prep-actions.test.mjs` | 15 项单测：资源不误扣、随机抽样不消耗、400ms 分界、取消、自动合成、锁定不可撤销、翻页/规则/返回/滑动防误触、app shell 集成 |
+| `src/view/pages/prep-actions.ts` | `createPrepSession`：持有 C-04 `SideResourceState`/`BarracksConfig`/随机流，封装征兵（4 金）、单击出战/招农/缺字提示、长按 400ms 换字（松手提交）、自动合成、锁定/超时只读、回合推进，生成与 B-10 一致的 `PrepSceneModel` 并记录操作历史；`createPrepActionsPage`/`openPrepActionsPage`：在 B-10 布局/绘制上接入指针手势（400ms 分界、取消/移出）、规则弹层、锁定、返回与状态探针 |
+| `tests/prep-actions.test.mjs` | 15 项单测：资源不误扣、随机抽样不消耗、400ms 分界、取消、自动合成、锁定不可撤销、规则/返回、app shell 集成 |
 | `scripts/render-b11-evidence.mjs` | 11 个真实动作状态帧 SVG/JSON（`evidence/b11/ui/*`） |
 
 ## 口径与边界
@@ -395,18 +406,18 @@ node scripts/render-b01-evidence.mjs   # 生成 evidence/b01/ui/*.svg、*.json �
 
 状态帧 PNG、验收用例映射与未验证项见 `evidence/b01/verification.md`；抖音真机、平台标准适龄图标与后续路由联调由 C-12/E-09/B-16/B-02 承接。
 
-## B-06 个人信息（OVL-06）
+## B-06 个人信息（OVL-06；UX-05 v0.2 方案 B）
 
-- **文件**：`src/core/profile/index.ts`（只读资料视图、昵称校验与本地改名提交）、`src/view/pages/profile.ts`（OVL-06 个人信息浮层与改名弹窗）、`tests/profile.test.mjs`。
-- **状态**：已授权（平台头像昵称）/ 未授权（本地默认）/ 无存档（默认资料，不阻塞）/ 改名中 / 改名成功 / 改名失败（长度、字符、敏感词、重复、本地保存失败）。
-- **数据来源**：仅读取本地存档 `player_profile` / `meta` / `unlocked` / `save_version`；解锁进度总数来自冻结配置 `generals`、`equipment`（可注入 `tables`）。不新增统计真值，不采集手机号/真实姓名/位置/通讯录等额外隐私。
-- **昵称规则**：`2–12` 字符（中文/字母/数字），敏感词过滤，重复校验；只写本地 `player_profile.nickname`，失败保留原名、提示原因、不扣资源。
-- **敏感词数据源**：`DEFAULT_PROFILE_SENSITIVE_WORDS` 为本地内置最小词表（占位）；U21/D-04 未指定正式词源，待产品/合规确认后通过 `options.sensitiveWords` 注入替换。
-- **待确认项**：`等级` 字段本地存档与设计均未定义具体数值，当前显示占位 `—`（不摆假数值）；平台头像图未拉取，头像以昵称首字占位展示。
-- **入口**：`openProfilePage(app, options)` 供 B-02 主界面头像/设置页入口调用；点击「改名」打开输入弹窗，草稿可通过 `page.setRenameDraft()`、平台输入法回调 `options.onRequestTextInput` 或测试驱动编辑（统一 Platform 接口当前无文本输入 API，尚未接入抖音输入法）。
-- **协议与隐私**：底部「协议与隐私：用户协议 · 隐私政策 ›」为占位入口，默认提示正文由法务/发行提供，支持 `onOpenAgreement` 回调。
-- **验证**：`npm.cmd run typecheck`、`node --test tests/profile.test.mjs`、`npm.cmd test`、`npm.cmd run test:map`、`npm.cmd run config:check`、`npm.cmd run assets:check`、`npm.cmd run build:douyin`、`npm.cmd run package:check`；本地状态帧：`node scripts/render-b06-evidence.mjs`（生成 `evidence/b06/ui/*.svg`、`*.json`、`render-summary.json`，PNG 由 Edge 无头渲染）。
-- **证据与未验证项**：`evidence/b06/verification.md`。
+- **文件**：`src/core/profile/index.ts`（只读资料视图、状态行/来源小字派生、昵称校验与本地改名提交）、`src/view/pages/profile.ts`（OVL-06 方案 B 浮层卡、顶部锚定改名面板、卡内滚动与命中）、`src/platform/types.ts` / `src/platform/clipboard.ts` / `src/platform/douyin/index.ts` / `src/platform/local/fake.ts`（平台剪贴板能力）、`src/game/runtime.ts` + `src/view/pages/home.ts`（首次打开解析身份并会话缓存、`onCopyText` 接线）、`tests/profile.test.mjs`。
+- **布局**：保留居中浮层卡（x=45/w=660，右上 × 88×88、底部关闭 88）；卡内固定状态行 → 身份行（首字头像/昵称/来源小字/改名 100×88）→ 玩家 ID 完整 + 复制 100×88 → 三指标战绩条（场次/胜场/胜率 + 右上「段位 · 天梯未开放」仅一次）→ 收集进度 3 行真实比例 → 协议占位行（「用户协议 / 隐私政策」+ 右「待接入」，无 `›`）→ 脚注「卸载或清除应用数据后进度不可恢复。」。默认 750×1334（safeTop=174/safeBottom=32）卡 45,178,660×1075、`maxScroll=0`；大字 1.25×+高对比卡高 1120、状态行 59、内部滚动 `maxScroll=195`（固定头/状态/关闭不动）。
+- **状态行**：默认「仅本地展示，不采集额外隐私」；无存档「无本地存档，使用默认资料」/ 身份拒绝失败 `view.identityNotice` / 协议占位「协议正文待接入，当前为占位」warning；复制成功「玩家 ID 已复制」success；复制失败「复制失败，请稍后重试」/ 改名校验或写档失败 / 键盘不可用 failure；均无自动消失计时、无位移、无弹窗/toast。
+- **改名**：顶部锚定面板（x=45, y=186, w=660，按钮 y=526–614，位于估算键盘区上方）；打开即调 `onRequestTextInput`（平台键盘），草稿与 `n/12` 实时；相同昵称改为内联提示并停留「新昵称不能与当前昵称相同」（不再静默关闭）；长度/字符/敏感词/写档失败内联 + 状态行 failure；成功关闭并更新昵称/首字头像/状态行 success；取消/遮罩/系统返回不改名并作废旧输入 token；规则保持 2–12 字符、中文/字母/数字、敏感词过滤、只写本地、不扣资源。
+- **复制玩家 ID**：`onCopyText(text)` 页面选项回调（页面不导入/直调 `tt.*`）；复制完整 `player_id`（含 `local_` 前缀）；无回调/返回 false/抛错/拒绝一律按失败；平台层 `PlatformClipboardApi.setText` 包装 `tt.setClipboardData`，错误码 21000/20000/20001 → failed、104179/104180/104190/104194 → no_permission；不读取剪贴板。
+- **协议占位**：整行可点；传 `onOpenAgreement` 时交由调用方，未传时仅固定状态行显示「协议正文待接入，当前为占位」；无跳转/弹窗/位移。
+- **身份接线（Q7）**：不启动/首屏主动授权；首次打开 OVL-06 时由 runtime 调用既有 `createPlatformCapabilities(...).resolvePlayerIdentity({ nickname })`，会话内缓存结果（含失败/拒绝，后续打开不再调起）；`home` 与局内入口复用同一结果并 `applyPlatformIdentity`；成功显示平台昵称与「等级 — · 平台昵称已授权」（头像仍首字占位），拒绝/失败显示本地资料与状态行 warning，仍可正常游戏/改名/复制。
+- **明确不做**：不改存档 schema/统计口径/解锁数据/昵称规则/敏感词默认数据源；不重加「存档版本」；不加载平台头像图片、不做头像更换/称号/排行/清档/账号；不接真实协议正文/客服/分享/云存档；不新增弹窗/toast/自绘键盘。
+- **验证**：`npm.cmd run typecheck`、`node --test tests/profile.test.mjs`、`npm.cmd test`、`npm.cmd run build:douyin`、`npm.cmd run package:check`；本地实现渲染：`node scripts/render-ux05-impl.mjs` 生成 `evidence/ux05/impl-*.svg/.png/.state.json` 与 `ux05-impl-render-summary.json`（Edge 无头 PNG）；旧 `evidence/b06/ui/*` 为历史过期证据。
+- **未验证项**：真机/抖音开发者工具、胶囊与圆角、原生键盘实际高度/遮挡、平台剪贴板权限/宿主自动 toast、`tt.getUserInfo` 授权弹窗/拒绝回调、平台头像加载、60fps 均为**未验证**。
 
 ---
 
@@ -809,3 +820,41 @@ npm.cmd run package:check
 
 本地渲染证据与未验证项见 `evidence/b15/verification.md`；抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、主流程端到端联调由 E-09/T-01 承接。
 
+
+---
+
+# B-05 / UX-04 设置页（SCR-10，R27 轻量整理版）
+
+对应 `ui_design/字战三国_UI设计规格_v0.1.md` §5.11 / §15 R27、`ui_design/字战三国_UI状态表_v0.1.csv` SCR10-ST01–ST10、已批准规格 `evidence/ux04/settings-ux-spec-v0.2-approved.md`。
+
+## 模块
+
+| 文件 | 职责 |
+|---|---|
+| `src/core/settings/index.ts` | 6 组定义与行顺序（「其他」组：版本、意见反馈、个人信息 / 隐私、恢复默认末位）；状态行文案常量（默认/占位/失败/降级/恢复成功失败）；保留 `commitPreferenceChange` / `commitRestoreDefaultPreferences` 与 6 个偏好键/默认值，不改存档 schema |
+| `src/view/pages/settings.ts` | SCR-10 布局/绘制/命中/页面状态机：标题居中 x=375；固定页内状态行（高 56/大字 71，左文案+局内右「剩 N 秒」，无自动消失/不位移）；组间 12px；占位行右侧「待接入」无 `›`；恢复默认末位 `sem/danger` 粗体无 `›`；版本行读 `clientVersion` 显示 `v<version>` 或 `—`（不读存档 `version`/`config_version`）；保留 OVL-04 恢复默认确认、仅重置 6 项偏好；占位点击仅更新状态行（无跳转/弹窗/toast）；局内每帧读取 `remainingSeconds` 且不暂停不重置 |
+| `src/app/version.ts` + `esbuild.config.mjs` | 构建期读取 `package.json.version` 注入 `__APP_VERSION__`；`APP_VERSION` 供 `home.ts` / `runtime.ts` 打开设置时传 `clientVersion`（未注入时 `—`） |
+| `src/view/pages/home.ts` / `src/game/runtime.ts` | 最小接线：`openSettings` / `openInGameSettings` 传入 `clientVersion` |
+
+## 口径与边界
+
+- 方案 A「轻量整理版」：保留无框分组列表、88px 行高、6 个偏好控件；不新增「玩法与规则说明」、清档/账号、音量滑杆/画质档/延长时间。
+- 状态行优先级：操作反馈（占位/保存失败/恢复结果）覆盖显示直到下一次反馈；无反馈时若 `persistence="memory"` 显示降级文案，否则显示「设置即时生效，自动保存」；无自动消失计时、不产生布局位移。
+- 局内倒计时：`N = max(0, ceil(remainingSeconds))`；N≤5 `sem/danger` 粗体，N>5 `text/secondary` 常规；`remainingSeconds==null` 不显示；左侧文案宽度按公式扣除倒计时；`countdownPaused=false`，不暂停/重置。
+- 占位三行：联系客服 / 用户协议 / 隐私政策 / 意见反馈，右侧「待接入」（caption）、整行可点，点击仅状态行提示；个人信息 / 隐私保留原名并打开 OVL-06。
+- 版本行：`package.json` → `v0.1.0`；不可得 `—`；不读 `settings.version`、不显示 `config_version`。
+- 恢复默认：保留 OVL-04「恢复默认设置？」二次确认（默认焦点取消、遮罩/返回取消不改设置）；确认仅重置 6 项偏好并保留养成/碎片/战绩/`help_seen`/`feedback`/`version`。
+- `evidence/b05/ui/*` 为旧版历史证据（含已移除的延长倒计时说明/旧版本展示），**已过期，不作为新版依据**；现行证据见 `evidence/ux04/impl-*.png|svg|state.json`、`ux04-render-summary.json`、`verification.md`。
+
+## 验证
+
+```powershell
+npm.cmd run typecheck
+node --test tests/settings.test.mjs
+npm.cmd test
+npm.cmd run build:douyin
+npm.cmd run package:check
+node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.json 与 ux04-render-summary.json
+```
+
+本地渲染证据与未验证项见 `evidence/ux04/verification.md`；真机胶囊/圆角/字体/触控手感/倒计时读数与 60fps 未验证，由真机自测/T-01 承接。

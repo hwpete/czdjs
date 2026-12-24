@@ -5,18 +5,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   DEFAULT_SETTINGS_PREFERENCES,
-  SETTINGS_AGREEMENT_PENDING_NOTICE,
   SETTINGS_AUDIO_BACKGROUND_NOTE,
-  SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE,
-  SETTINGS_FEEDBACK_PENDING_NOTICE,
   SETTINGS_GROUPS,
   SETTINGS_PAGE_ID,
+  SETTINGS_PLACEHOLDER_TRAILING,
   SETTINGS_PREFERENCE_KEYS,
-  SETTINGS_PROFILE_PENDING_NOTICE,
-  SETTINGS_RESTORE_SUCCESS_NOTICE,
   SETTINGS_ROW_ORDER,
   SETTINGS_SCREEN_ID,
   SETTINGS_STATE_IDS,
+  SETTINGS_STATUS_AGREEMENT_NOTICE,
+  SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE,
+  SETTINGS_STATUS_DEFAULT_NOTICE,
+  SETTINGS_STATUS_DEGRADED_NOTICE,
+  SETTINGS_STATUS_FEEDBACK_NOTICE,
+  SETTINGS_STATUS_RESTORE_FAILURE_NOTICE,
+  SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE,
+  SETTINGS_STATUS_SAVE_FAILURE_NOTICE,
   SETTINGS_TITLE,
   commitPreferenceChange,
   commitRestoreDefaultPreferences,
@@ -37,14 +41,19 @@ import { createVibrationService } from "../src/assets/vibration.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import {
   SETTINGS_DRAG_THRESHOLD,
+  SETTINGS_GROUP_GAP,
+  SETTINGS_GROUP_HEADER_HEIGHT,
   SETTINGS_NO_SAVE_DEGRADE_MESSAGE,
   SETTINGS_PAGE_TITLE,
+  SETTINGS_PLACEHOLDER_ROW_IDS,
   SETTINGS_SEGMENT_LABELS,
+  SETTINGS_STATUS_HEIGHT_MIN,
   computeSettingsLayout,
   createSettingsPage,
   drawSettings,
   hitTestSettings,
   openSettingsPage,
+  resolveClientVersionLabel,
 } from "../src/view/pages/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
 import {
@@ -55,7 +64,7 @@ import {
 import { createApp } from "../src/app/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.1";
+const CONFIG_VERSION = "2.0.2";
 const SETTINGS_PAGE_SOURCE = path.join(
   ROOT,
   "src",
@@ -200,11 +209,20 @@ function layoutFor(page, options = {}) {
   return computeSettingsLayout(page.getTheme(), {
     values: state.values,
     version: state.version,
+    clientVersion: state.clientVersion,
     context: state.context,
     scrollOffset: state.scrollOffset,
     restoreConfirmOpen: state.restoreConfirmOpen,
+    statusMessage: state.statusMessage,
+    statusTone: state.statusTone,
     safeTop: state.safeArea.topStart,
     safeBottom: state.safeArea.bottomSafe,
+    remainingSeconds:
+      options.remainingSeconds !== undefined
+        ? options.remainingSeconds
+        : state.context === "in_game"
+          ? state.remainingSeconds
+          : null,
     ...options,
   });
 }
@@ -262,11 +280,29 @@ test("B-05 settings definitions cover SCR-10 groups, state rows and U17 is not a
     "high_contrast",
     "customer_service",
     "agreement",
-    "restore_defaults",
     "version",
     "feedback",
     "profile",
+    "restore_defaults",
   ]);
+  assert.equal(SETTINGS_ROW_ORDER[SETTINGS_ROW_ORDER.length - 1], "restore_defaults");
+  assert.equal(SETTINGS_ROW_ORDER.includes("guide"), false);
+  const otherGroup = SETTINGS_GROUPS.find((group) => group.id === "other");
+  assert.ok(otherGroup);
+  assert.deepEqual(
+    otherGroup.rows.map((row) => row.id),
+    ["version", "feedback", "profile", "restore_defaults"],
+  );
+  assert.equal(
+    getSettingsRowDefinition("profile").label,
+    "个人信息 / 隐私",
+  );
+  assert.equal(getSettingsRowDefinition("version").label, "版本");
+  const helpRows = SETTINGS_GROUPS.find((group) => group.id === "help").rows;
+  assert.deepEqual(
+    helpRows.map((row) => row.id),
+    ["customer_service", "agreement"],
+  );
   assert.equal(
     SETTINGS_ROW_ORDER.some((id) => /countdown|extend|extension/i.test(id)),
     false,
@@ -545,8 +581,10 @@ test("restore defaults requires confirmation, resets only preferences and keeps 
   state = page.getState();
   assert.equal(state.restoreConfirmOpen, false);
   assert.deepEqual(state.values, DEFAULT_SETTINGS_PREFERENCES);
-  assert.equal(state.lastNotice.message, SETTINGS_RESTORE_SUCCESS_NOTICE);
+  assert.equal(state.lastNotice.message, SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE);
   assert.equal(state.lastNotice.tone, "success");
+  assert.equal(state.statusMessage, SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE);
+  assert.equal(state.statusTone, "success");
 
   const after = store.getState().save;
   assert.deepEqual(after.settings, {
@@ -657,7 +695,9 @@ test("settings failure/degradation is recorded and keeps last persisted value", 
   assert.equal(page.getState().values.music, true);
   assert.equal(store.getState().save.settings.music, true);
   assert.equal(page.getState().lastNotice.tone, "failure");
-  assert.equal(page.getState().lastNotice.message, "设置保存失败，已保留原设置");
+  assert.equal(page.getState().lastNotice.message, SETTINGS_STATUS_SAVE_FAILURE_NOTICE);
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_SAVE_FAILURE_NOTICE);
+  assert.equal(page.getState().statusTone, "failure");
   assert.ok(
     page
       .getState()
@@ -673,6 +713,8 @@ test("settings failure/degradation is recorded and keeps last persisted value", 
   const memoryPage = createSettingsPage({});
   memoryPage.onEnter();
   assert.equal(memoryPage.getState().persistence, "memory");
+  assert.equal(memoryPage.getState().statusMessage, SETTINGS_STATUS_DEGRADED_NOTICE);
+  assert.equal(memoryPage.getState().statusTone, "failure");
   assert.ok(
     memoryPage
       .getState()
@@ -719,25 +761,42 @@ test("entry rows open callbacks and fall back to honest placeholder notices", ()
 
   const placeholderPage = createSettingsPage({ saveStore: store });
   placeholderPage.onEnter();
-  tapRow(placeholderPage, "customer_service");
-  assert.equal(
-    placeholderPage.getState().lastNotice.message,
-    SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE,
-  );
-  tapRow(placeholderPage, "agreement");
-  assert.equal(
-    placeholderPage.getState().lastNotice.message,
-    SETTINGS_AGREEMENT_PENDING_NOTICE,
-  );
+  const placeholderCases = [
+    ["customer_service", SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE],
+    ["agreement", SETTINGS_STATUS_AGREEMENT_NOTICE],
+    ["feedback", SETTINGS_STATUS_FEEDBACK_NOTICE],
+  ];
+  for (const [id, expected] of placeholderCases) {
+    const { row, layout } = rowFor(placeholderPage, id);
+    assert.equal(row.placeholder, true);
+    assert.equal(row.trailingText, SETTINGS_PLACEHOLDER_TRAILING);
+    assert.equal(row.trailingText.includes("›"), false);
+    assert.equal(row.trailingWeight, "normal");
+    assert.equal(row.trailingFontSize, placeholderPage.getTheme().typography.caption);
+    assert.equal(
+      hitTestSettings(
+        layout,
+        row.rect.x + row.rect.width / 2,
+        row.rect.y + row.rect.height / 2,
+      )?.kind,
+      "row",
+    );
+    tapRow(placeholderPage, id);
+    assert.equal(placeholderPage.getState().statusMessage, expected);
+    assert.equal(placeholderPage.getState().statusTone, "warning");
+    assert.equal(placeholderPage.getState().lastNotice.message, expected);
+    assert.equal(placeholderPage.getState().lastNotice.tone, "info");
+  }
+  // Successful preference change clears the placeholder feedback to default.
+  tapRow(placeholderPage, "music");
+  assert.equal(placeholderPage.getState().statusMessage, SETTINGS_STATUS_DEFAULT_NOTICE);
+  assert.equal(placeholderPage.getState().statusTone, "default");
+  // Memory-only restore feedback overrides degradation until next feedback.
   tapRow(placeholderPage, "profile");
-  assert.equal(
+  assert.equal(placeholderPage.getState().lastNotice.tone, "info");
+  assert.match(
     placeholderPage.getState().lastNotice.message,
-    SETTINGS_PROFILE_PENDING_NOTICE,
-  );
-  tapRow(placeholderPage, "feedback");
-  assert.equal(
-    placeholderPage.getState().lastNotice.message,
-    SETTINGS_FEEDBACK_PENDING_NOTICE,
+    /个人信息入口待接入|个人信息/,
   );
 
   const throwingPage = createSettingsPage({
@@ -749,6 +808,8 @@ test("entry rows open callbacks and fall back to honest placeholder notices", ()
   throwingPage.onEnter();
   tapRow(throwingPage, "profile");
   assert.equal(throwingPage.getState().lastNotice.tone, "failure");
+  assert.equal(throwingPage.getState().statusTone, "failure");
+  assert.equal(throwingPage.getState().statusMessage, "入口打开失败，请稍后重试");
   assert.ok(
     throwingPage
       .getState()
@@ -784,14 +845,28 @@ test("SCR-10 layout fits 750x1334 with safe areas/accessibility, rows are 88 hig
       ]) {
         const layout = computeSettingsLayout(theme, {
           values,
-          version: "v2.0",
+          clientVersion: "0.1.0",
           safeTop: insets.safeTop,
           safeBottom: insets.safeBottom,
         });
+        const expectedStatusHeight = Math.max(
+          SETTINGS_STATUS_HEIGHT_MIN,
+          Math.round(
+            theme.typography.caption * theme.lineHeight,
+          ) + 24,
+        );
+        assert.equal(layout.statusLine.rect.height, expectedStatusHeight);
+        assert.equal(layout.statusLine.rect.y, layout.titleBar.totalHeight);
+        assert.equal(
+          layout.viewportTop,
+          layout.titleBar.totalHeight + expectedStatusHeight,
+        );
+        assert.equal(layout.titleBar.titleRect.x + layout.titleBar.titleRect.width / 2, 375);
+        assert.equal(layout.statusLine.text, SETTINGS_STATUS_DEFAULT_NOTICE);
+        assert.equal(layout.statusLine.tone, "default");
         assert.ok(layout.titleBar.backRect);
         assert.equal(layout.titleBar.backRect.width, 88);
         assert.equal(layout.titleBar.backRect.height, 88);
-        assert.equal(layout.viewportTop, layout.titleBar.totalHeight);
         assert.equal(layout.viewportBottom, LOGICAL_HEIGHT - insets.safeBottom);
         assert.ok(layout.contentHeight > layout.viewportHeight);
         assert.ok(layout.maxScroll > 0);
@@ -800,7 +875,7 @@ test("SCR-10 layout fits 750x1334 with safe areas/accessibility, rows are 88 hig
         // Scroll to bottom: last row must be fully visible and hittable.
         const bottom = computeSettingsLayout(theme, {
           values,
-          version: "v2.0",
+          clientVersion: "0.1.0",
           safeTop: insets.safeTop,
           safeBottom: insets.safeBottom,
           scrollOffset: layout.maxScroll,
@@ -846,7 +921,7 @@ test("SCR-10 layout fits 750x1334 with safe areas/accessibility, rows are 88 hig
           const definition = getSettingsRowDefinition(id);
           const base = computeSettingsLayout(theme, {
             values,
-            version: "v2.0",
+            clientVersion: "0.1.0",
             safeTop: insets.safeTop,
             safeBottom: insets.safeBottom,
           });
@@ -857,7 +932,7 @@ test("SCR-10 layout fits 750x1334 with safe areas/accessibility, rows are 88 hig
           );
           const scrolled = computeSettingsLayout(theme, {
             values,
-            version: "v2.0",
+            clientVersion: "0.1.0",
             safeTop: insets.safeTop,
             safeBottom: insets.safeBottom,
             scrollOffset: offset,
@@ -902,7 +977,7 @@ test("SCR-10 layout fits 750x1334 with safe areas/accessibility, rows are 88 hig
 
 test("settings page scrolls by drag, clamps offset, suppresses tap after drag and renders required copy", () => {
   const { store } = createLoadedStore();
-  const page = createSettingsPage({ saveStore: store });
+  const page = createSettingsPage({ saveStore: store, clientVersion: "0.1.0" });
   page.onEnter();
   page.render({
     context: createRecordingContext().context,
@@ -963,7 +1038,9 @@ test("settings page scrolls by drag, clamps offset, suppresses tap after drag an
     SETTINGS_SEGMENT_LABELS.reduced,
     "开",
     "关",
-    "v2.0",
+    "v0.1.0",
+    "待接入",
+    SETTINGS_STATUS_DEFAULT_NOTICE,
   ]) {
     assert.ok(texts.has(required), `missing text: ${required}`);
   }
@@ -1071,7 +1148,9 @@ test("openSettingsPage integrates with AppShell, silent notices and back/title c
   );
   scheduler.runOnce();
   assert.deepEqual(app.getState().overlays, []);
-  assert.equal(page.getState().lastNotice.message, SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE);
+  assert.equal(page.getState().lastNotice.message, SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE);
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE);
+  assert.equal(page.getState().statusTone, "warning");
   assert.equal(app.getState().errorActive, false);
   assert.equal(app.getState().currentPageId, "SCR-10");
 
@@ -1088,6 +1167,454 @@ test("openSettingsPage integrates with AppShell, silent notices and back/title c
   assert.equal(app.getState().currentPageId, "root");
   assert.deepEqual(backs, ["title"]);
   app.dispose();
+});
+
+test("UX-04 approved geometry: centered title, fixed status line, 12px group gaps and exact 750x1334 layout", () => {
+  const theme = createTheme();
+  const capsule = { x: 576, y: 114, width: 166, height: 52 };
+  const base = computeSettingsLayout(theme, {
+    values: DEFAULT_SETTINGS_PREFERENCES,
+    clientVersion: "0.1.0",
+    safeTop: 174,
+    safeBottom: 32,
+    capsule,
+  });
+  assert.equal(base.titleBar.totalHeight, 262);
+  assert.equal(base.titleBar.titleRect.x + base.titleBar.titleRect.width / 2, 375);
+  assert.equal(base.statusLine.rect.y, 262);
+  assert.equal(base.statusLine.rect.height, 56);
+  assert.equal(base.statusLine.rect.width, LOGICAL_WIDTH);
+  assert.equal(base.statusLine.text, SETTINGS_STATUS_DEFAULT_NOTICE);
+  assert.equal(base.statusLine.tone, "default");
+  assert.equal(base.statusLine.color, theme.colors["text/secondary"]);
+  assert.equal(base.statusLine.weight, "normal");
+  assert.equal(base.statusLine.countdown, null);
+  assert.equal(base.viewportTop, 318);
+  assert.equal(base.viewportBottom, 1302);
+  assert.equal(base.viewportHeight, 984);
+  assert.equal(base.contentHeight, 1496);
+  assert.equal(base.maxScroll, 512);
+
+  const expectedRows = [
+    ["music", 370],
+    ["sfx", 458],
+    ["vibration", 602],
+    ["motion", 746],
+    ["large_text", 890],
+    ["high_contrast", 978],
+    ["customer_service", 1122],
+    ["agreement", 1210],
+    ["version", 1354],
+    ["feedback", 1442],
+    ["profile", 1530],
+    ["restore_defaults", 1618],
+  ];
+  for (const [id, y] of expectedRows) {
+    const row = base.rows.find((candidate) => candidate.id === id);
+    assert.ok(row, `row ${id}`);
+    assert.equal(row.rect.y, y, `row ${id} y`);
+    assert.equal(row.rect.height, 88);
+  }
+  const groups = base.groups.map((group) => group.rect.y);
+  assert.deepEqual(groups, [326, 558, 702, 846, 1078, 1310]);
+  for (const [index, group] of base.groups.entries()) {
+    assert.equal(group.rect.height, SETTINGS_GROUP_HEADER_HEIGHT);
+    if (index > 0) {
+      const previousBottom = Math.max(
+        ...base.rows
+          .filter((row) => row.rect.y < group.rect.y)
+          .map((row) => row.rect.y + row.rect.height),
+      );
+      assert.equal(group.rect.y - previousBottom, SETTINGS_GROUP_GAP);
+      assert.equal(SETTINGS_GROUP_GAP, 12);
+    }
+  }
+  assert.equal(base.texts.length, 1);
+  assert.equal(base.texts[0].kind, "footnote");
+  assert.equal(base.texts[0].rect.y, 1722);
+
+  const restore = base.rows.find((row) => row.id === "restore_defaults");
+  assert.equal(restore.trailingText, null);
+  assert.equal(restore.titleColor, theme.colors["sem/danger"]);
+  assert.equal(restore.titleWeight, "bold");
+  assert.equal(restore.titleFontSize, theme.typography.body);
+  const version = base.rows.find((row) => row.id === "version");
+  assert.equal(version.kind, "info");
+  assert.equal(version.trailingText, "v0.1.0");
+  assert.equal(version.trailingFontSize, theme.typography.body);
+  assert.equal(version.interactive, false);
+  assert.equal(
+    hitTestSettings(base, version.rect.x + 375, version.rect.y + 44),
+    null,
+  );
+  const profile = base.rows.find((row) => row.id === "profile");
+  assert.equal(profile.trailingText, "›");
+  assert.equal(profile.trailingWeight, "bold");
+  assert.equal(profile.label, "个人信息 / 隐私");
+  for (const id of SETTINGS_PLACEHOLDER_ROW_IDS) {
+    const row = base.rows.find((candidate) => candidate.id === id);
+    assert.equal(row.trailingText, SETTINGS_PLACEHOLDER_TRAILING);
+    assert.equal(row.trailingText.includes("›"), false);
+    assert.equal(row.trailingWeight, "normal");
+  }
+  // Status line is never a hit target.
+  assert.equal(
+    hitTestSettings(base, 375, base.statusLine.rect.y + 28),
+    null,
+  );
+
+  // Dynamic height and capsule safe area.
+  const tall = computeSettingsLayout(theme, {
+    values: DEFAULT_SETTINGS_PREFERENCES,
+    clientVersion: "0.1.0",
+    safeTop: 174,
+    safeBottom: 68,
+    logicalHeight: 1624,
+    capsule,
+  });
+  assert.equal(tall.viewportTop, 318);
+  assert.equal(tall.viewportBottom, 1556);
+  assert.equal(tall.viewportHeight, 1238);
+  assert.equal(tall.maxScroll, Math.max(0, tall.contentHeight - 1238));
+  assert.equal(
+    tall.titleBar.titleRect.x + tall.titleBar.titleRect.width / 2,
+    375,
+  );
+});
+
+test("UX-04 status line covers placeholder, save failure, degradation and restore feedback priority", () => {
+  const fake = createLocalPlatform();
+  const { store } = createLoadedStore(fake);
+  const page = createSettingsPage({ saveStore: store, clientVersion: "0.1.0" });
+  page.onEnter();
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_DEFAULT_NOTICE);
+  assert.equal(page.getState().statusTone, "default");
+
+  // Placeholder rows update the fixed status line without overlays/navigation.
+  const placeholders = [
+    ["customer_service", SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE],
+    ["agreement", SETTINGS_STATUS_AGREEMENT_NOTICE],
+    ["feedback", SETTINGS_STATUS_FEEDBACK_NOTICE],
+  ];
+  for (const [id, message] of placeholders) {
+    tapRow(page, id);
+    assert.equal(page.getState().statusMessage, message);
+    assert.equal(page.getState().statusTone, "warning");
+    const layout = layoutFor(page);
+    assert.equal(layout.statusLine.text, message);
+    assert.equal(layout.statusLine.color, page.getTheme().colors["sem/warning"]);
+    assert.equal(layout.statusLine.weight, "bold");
+  }
+
+  // Successful preference write clears feedback back to the default line.
+  tapRow(page, "music");
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_DEFAULT_NOTICE);
+  assert.equal(page.getState().statusTone, "default");
+
+  // Save failure keeps old value and shows failure tone.
+  fake.failNext("storage.setItem", "failed", "disk full");
+  assert.equal(page.setPreference("music", true), false);
+  assert.equal(page.getState().values.music, false);
+  const failureLayout = layoutFor(page);
+  assert.equal(failureLayout.statusLine.text, SETTINGS_STATUS_SAVE_FAILURE_NOTICE);
+  assert.equal(failureLayout.statusLine.tone, "failure");
+  assert.equal(
+    failureLayout.statusLine.color,
+    page.getTheme().colors["sem/danger"],
+  );
+  assert.equal(failureLayout.statusLine.weight, "bold");
+  fake.clearInjected();
+
+  // Next successful write clears failure to default/degraded.
+  assert.equal(page.setPreference("music", true), true);
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_DEFAULT_NOTICE);
+
+  // Restore failure keeps preferences and reports failure in status line.
+  fake.failNext("storage.setItem", "failed", "disk full");
+  assert.equal(page.requestRestoreDefaults(), true);
+  assert.equal(page.restoreDefaults(), false);
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_RESTORE_FAILURE_NOTICE);
+  assert.equal(page.getState().statusTone, "failure");
+  assert.equal(page.getState().values.music, true);
+  fake.clearInjected();
+
+  // Restore success reports success tone.
+  assert.equal(page.setPreference("large_text", true), true);
+  assert.equal(page.requestRestoreDefaults(), true);
+  assert.equal(page.restoreDefaults(), true);
+  assert.equal(page.getState().statusMessage, SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE);
+  assert.equal(page.getState().statusTone, "success");
+  const successLayout = layoutFor(page);
+  assert.equal(successLayout.statusLine.color, page.getTheme().colors["sem/success"]);
+  assert.equal(successLayout.statusLine.weight, "bold");
+
+  // Degraded storage (memory only): degrade copy by default, feedback overrides,
+  // and after feedback clears the degrade copy returns (never claims auto-save).
+  const memoryPage = createSettingsPage({ clientVersion: "0.1.0" });
+  memoryPage.onEnter();
+  assert.equal(memoryPage.getState().persistence, "memory");
+  assert.equal(memoryPage.getState().statusMessage, SETTINGS_STATUS_DEGRADED_NOTICE);
+  assert.equal(memoryPage.getState().statusTone, "failure");
+  const degradedLayout = layoutFor(memoryPage);
+  assert.equal(degradedLayout.statusLine.text, SETTINGS_STATUS_DEGRADED_NOTICE);
+  assert.match(degradedLayout.statusLine.text, /本地存档不可用/);
+  assert.equal(degradedLayout.statusLine.countdown, null);
+  tapRow(memoryPage, "agreement");
+  assert.equal(memoryPage.getState().statusMessage, SETTINGS_STATUS_AGREEMENT_NOTICE);
+  assert.equal(memoryPage.getState().statusTone, "warning");
+  assert.equal(memoryPage.togglePreference("music"), true);
+  assert.equal(memoryPage.getState().statusMessage, SETTINGS_STATUS_DEGRADED_NOTICE);
+  assert.equal(memoryPage.getState().statusTone, "failure");
+  // Memory-only restore is still possible and reports success feedback first.
+  assert.equal(memoryPage.requestRestoreDefaults(), true);
+  assert.equal(memoryPage.restoreDefaults(), true);
+  assert.equal(memoryPage.getState().statusMessage, SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE);
+  assert.equal(memoryPage.getState().statusTone, "success");
+  assert.equal(memoryPage.togglePreference("music"), true);
+  assert.equal(memoryPage.getState().statusMessage, SETTINGS_STATUS_DEGRADED_NOTICE);
+});
+
+test("UX-04 version row reads client package version and never save version/config version", () => {
+  assert.equal(resolveClientVersionLabel("0.1.0"), "v0.1.0");
+  assert.equal(resolveClientVersionLabel("v0.1.0"), "v0.1.0");
+  assert.equal(resolveClientVersionLabel(""), "—");
+  assert.equal(resolveClientVersionLabel("  "), "—");
+  assert.equal(resolveClientVersionLabel(null), "—");
+  assert.equal(resolveClientVersionLabel(undefined), "—");
+
+  const { store } = createLoadedStore();
+  store.update((draft) => {
+    draft.settings.version = "v9.9";
+  });
+  const withClient = createSettingsPage({ saveStore: store, clientVersion: "0.1.0" });
+  withClient.onEnter();
+  const versionRow = layoutFor(withClient).rows.find((row) => row.id === "version");
+  assert.equal(versionRow.trailingText, "v0.1.0");
+  assert.equal(versionRow.trailingText.includes("9.9"), false);
+  assert.equal(versionRow.trailingText.includes("2.0"), false);
+
+  const withoutClient = createSettingsPage({ saveStore: store });
+  withoutClient.onEnter();
+  const fallbackRow = layoutFor(withoutClient).rows.find((row) => row.id === "version");
+  assert.equal(fallbackRow.trailingText, "—");
+  assert.equal(withoutClient.getState().clientVersion, null);
+  assert.equal(withoutClient.getState().statusMessage, SETTINGS_STATUS_DEFAULT_NOTICE);
+});
+
+test("UX-04 in-game status line shows live remaining seconds without pausing or resetting countdown", () => {
+  const { store } = createLoadedStore();
+  let remaining = 12;
+  const page = createSettingsPage({
+    saveStore: store,
+    clientVersion: "0.1.0",
+    context: "in_game",
+    remainingSeconds: () => remaining,
+  });
+  page.onEnter();
+  const state = page.getState();
+  assert.equal(state.countdownPaused, false);
+  assert.equal(state.remainingSeconds, 12);
+  assert.equal(state.statusMessage, SETTINGS_STATUS_DEFAULT_NOTICE);
+
+  const layout12 = layoutFor(page);
+  assert.equal(layout12.context, "in_game");
+  assert.ok(layout12.statusLine.countdown);
+  assert.equal(layout12.statusLine.countdown.text, "剩 12 秒");
+  assert.equal(layout12.statusLine.countdown.tone, "normal");
+  assert.equal(layout12.statusLine.countdown.weight, "normal");
+  assert.equal(layout12.statusLine.countdown.x, 726);
+  assert.equal(layout12.statusLine.countdown.fontSize, page.getTheme().typography.caption);
+  assert.equal(
+    layout12.statusLine.countdown.color,
+    page.getTheme().colors["text/secondary"],
+  );
+  assert.equal(layout12.statusLine.text, SETTINGS_STATUS_DEFAULT_NOTICE);
+  assert.ok(layout12.statusLine.messageMaxWidth > 0);
+  assert.ok(layout12.statusLine.messageMaxWidth < 702);
+
+  // Per-frame buildLayout reads fresh remainingSeconds (no cached value).
+  remaining = 5;
+  const layout5 = layoutFor(page);
+  assert.equal(layout5.statusLine.countdown.text, "剩 5 秒");
+  assert.equal(layout5.statusLine.countdown.tone, "danger");
+  assert.equal(layout5.statusLine.countdown.weight, "bold");
+  assert.equal(
+    layout5.statusLine.countdown.color,
+    page.getTheme().colors["sem/danger"],
+  );
+
+  // Fractional / negative values are ceiled and clamped.
+  remaining = 5.1;
+  assert.equal(layoutFor(page).statusLine.countdown.text, "剩 6 秒");
+  assert.equal(layoutFor(page).statusLine.countdown.tone, "normal");
+  remaining = 0.2;
+  assert.equal(layoutFor(page).statusLine.countdown.text, "剩 1 秒");
+  assert.equal(layoutFor(page).statusLine.countdown.tone, "danger");
+  remaining = -3;
+  const layout0 = layoutFor(page);
+  assert.equal(layout0.statusLine.countdown.text, "剩 0 秒");
+  assert.equal(layout0.statusLine.countdown.tone, "danger");
+  assert.equal(layout0.statusLine.countdown.weight, "bold");
+
+  // Feedback text and countdown coexist; countdown keeps reading live clock.
+  tapRow(page, "customer_service");
+  remaining = 4;
+  const feedbackLayout = layoutFor(page);
+  assert.equal(feedbackLayout.statusLine.text, SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE);
+  assert.equal(feedbackLayout.statusLine.tone, "warning");
+  assert.equal(feedbackLayout.statusLine.countdown.text, "剩 4 秒");
+  assert.equal(page.getState().countdownPaused, false);
+  assert.equal(page.getState().remainingSeconds, 4);
+
+  // Toggling preferences never pauses or resets the countdown.
+  remaining = 3;
+  tapRow(page, "music");
+  assert.equal(page.getState().countdownPaused, false);
+  assert.equal(layoutFor(page).statusLine.countdown.text, "剩 3 秒");
+
+  // Null remainingSeconds hides countdown; lobby context never shows it.
+  const noClock = createSettingsPage({
+    saveStore: store,
+    clientVersion: "0.1.0",
+    context: "in_game",
+  });
+  noClock.onEnter();
+  assert.equal(layoutFor(noClock).statusLine.countdown, null);
+
+  const lobby = createSettingsPage({
+    saveStore: store,
+    clientVersion: "0.1.0",
+    context: "lobby",
+    remainingSeconds: () => 12,
+  });
+  lobby.onEnter();
+  assert.equal(layoutFor(lobby).statusLine.countdown, null);
+});
+
+test("UX-04 in-game countdown continues while settings stays open in AppShell", () => {
+  let clock = 0;
+  const scheduler = createManualScheduler();
+  const fake = createLocalPlatform();
+  const root = { id: "root", render() {} };
+  const app = createApp({ platform: fake, root, scheduler, now: () => clock });
+  assert.equal(app.boot().ok, true);
+  scheduler.runOnce();
+  const remaining = { value: 15 };
+  const page = openSettingsPage(app, {
+    context: "in_game",
+    clientVersion: "0.1.0",
+    remainingSeconds: () => remaining.value,
+  });
+  page.onEnter();
+  assert.equal(layoutFor(page).statusLine.countdown.text, "剩 15 秒");
+  for (let index = 0; index < 5; index += 1) {
+    clock += 1000;
+    remaining.value -= 1;
+    scheduler.runOnce();
+  }
+  assert.equal(page.getState().remainingSeconds, 10);
+  assert.equal(page.getState().countdownPaused, false);
+  assert.equal(layoutFor(page).statusLine.countdown.text, "剩 10 秒");
+  remaining.value = 2;
+  clock += 8000;
+  scheduler.runOnce();
+  const layout = layoutFor(page);
+  assert.equal(layout.statusLine.countdown.text, "剩 2 秒");
+  assert.equal(layout.statusLine.countdown.tone, "danger");
+  assert.equal(app.getState().currentPageId, "SCR-10");
+  app.dispose();
+});
+
+test("UX-04 large text/high contrast/group headers keep status line, rows and footnote layout scrollable", () => {
+  for (const preferences of [
+    { largeText: true },
+    { largeText: true, highContrast: true, reducedMotion: true },
+  ]) {
+    const theme = createTheme(preferences);
+    const layout = computeSettingsLayout(theme, {
+      values: {
+        ...DEFAULT_SETTINGS_PREFERENCES,
+        large_text: preferences.largeText === true,
+        high_contrast: preferences.highContrast === true,
+        reduced_effects: preferences.reducedMotion === true,
+      },
+      clientVersion: "0.1.0",
+      safeTop: 174,
+      safeBottom: 32,
+    });
+    assert.equal(layout.statusLine.rect.height, 71);
+    assert.equal(layout.statusLine.rect.y, 262);
+    assert.equal(layout.statusLine.fontSize, 28);
+    assert.equal(layout.statusLine.text, SETTINGS_STATUS_DEFAULT_NOTICE);
+    assert.equal(layout.statusLine.weight, "normal");
+    assert.equal(layout.viewportTop, 333);
+    assert.equal(layout.viewportBottom, 1302);
+    assert.equal(layout.viewportHeight, 969);
+    assert.equal(layout.maxScroll, layout.contentHeight - layout.viewportHeight);
+    for (const group of layout.groups) {
+      assert.equal(group.rect.height, 59);
+      assert.equal(group.labelFontSize, 28);
+    }
+    for (const row of layout.rows) {
+      assert.equal(row.rect.height, 88);
+    }
+    assert.equal(layout.titleBar.backRect.width, 88);
+    assert.equal(layout.titleBar.backRect.height, 88);
+    const restore = layout.rows.find((row) => row.id === "restore_defaults");
+    assert.equal(restore.titleFontSize, 35);
+    assert.equal(restore.titleWeight, "bold");
+    const bottom = computeSettingsLayout(theme, {
+      values: layout.values,
+      clientVersion: "0.1.0",
+      safeTop: 174,
+      safeBottom: 32,
+      scrollOffset: layout.maxScroll,
+    });
+    const profile = bottom.rows.find((row) => row.id === "profile");
+    assert.equal(profile.visible, true);
+    assert.ok(profile.rect.y >= bottom.viewportTop - 0.01);
+    assert.ok(profile.rect.y + profile.rect.height <= bottom.viewportBottom + 0.01);
+    const restoreBottom = bottom.rows.find((row) => row.id === "restore_defaults");
+    assert.equal(restoreBottom.visible, true);
+    assert.ok(
+      restoreBottom.rect.y + restoreBottom.rect.height <=
+        bottom.viewportBottom + 0.01,
+    );
+    assert.equal(
+      hitTestSettings(bottom, restoreBottom.rect.x + 375, restoreBottom.rect.y + 44)?.kind,
+      "row",
+    );
+  }
+});
+
+test("UX-04 in-game large text status line keeps left message width separate from countdown", () => {
+  const theme = createTheme({ largeText: true, highContrast: true });
+  for (const remaining of [0, 5, 12, 130]) {
+    const layout = computeSettingsLayout(theme, {
+      values: {
+        ...DEFAULT_SETTINGS_PREFERENCES,
+        large_text: true,
+        high_contrast: true,
+      },
+      clientVersion: "0.1.0",
+      context: "in_game",
+      safeTop: 174,
+      safeBottom: 32,
+      statusMessage: SETTINGS_STATUS_DEGRADED_NOTICE,
+      statusTone: "failure",
+      remainingSeconds: remaining,
+    });
+    assert.ok(layout.statusLine.countdown);
+    assert.equal(layout.statusLine.countdown.text, `剩 ${remaining} 秒`);
+    assert.equal(layout.statusLine.countdown.fontSize, 28);
+    assert.ok(layout.statusLine.messageMaxWidth > 0);
+    assert.ok(
+      layout.statusLine.textX + layout.statusLine.messageMaxWidth <
+        layout.statusLine.countdown.x,
+    );
+    assert.equal(layout.statusLine.weight, "bold");
+    assert.equal(layout.statusLine.tone, "failure");
+  }
 });
 
 test("settings page/core stay local-only without raw host, payment, network or audio playback calls", async () => {

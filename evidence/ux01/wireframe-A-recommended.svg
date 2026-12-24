@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <rect width="750" height="1334" fill="#F3E4BD"/>
+  <!-- top bar -->
+  <rect x="0" y="0" width="750" height="104" fill="#F3E4BD"/>
+  <line x1="0" y1="104" x2="750" y2="104" stroke="#8A7355" stroke-width="1"/>
+  <text x="375" y="62" font-size="34" font-weight="bold" text-anchor="middle" fill="#182B31">阵容</text>
+  <text x="720" y="61" font-size="24" font-weight="bold" text-anchor="end" fill="#4C4234">出战 1 位武将</text>
+  <!-- slot header -->
+  <text x="16" y="138" font-size="26" font-weight="bold" fill="#182B31">出战阵容</text>
+  <text x="734" y="138" font-size="22" text-anchor="end" fill="#4C4234">点槽位选目标 · 点行上阵 · 点「详情」配装</text>
+  <!-- slot 1 selected -->
+  <rect x="16" y="156" width="232" height="130" rx="4" fill="#F8EFD6" stroke="#8F463B" stroke-width="3"/>
+  <rect x="142" y="144" width="98" height="26" rx="13" fill="#8F463B"/>
+  <text x="191" y="163" font-size="16" font-weight="bold" text-anchor="middle" fill="#F8EFD6">当前替换位</text>
+  <circle cx="52" cy="210" r="28" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+  <text x="52" y="220" font-size="30" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">关</text>
+  <text x="96" y="204" font-size="26" font-weight="bold" fill="#182B31">关羽</text>
+  <text x="28" y="246" font-size="20" fill="#4C4234">装备 青龙偃月刀 · 留空</text>
+  <!-- slot 2 empty -->
+  <rect x="259" y="156" width="232" height="130" rx="4" fill="none" stroke="#8A7355" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="375" y="216" font-size="42" text-anchor="middle" fill="#4C4234">＋</text>
+  <text x="375" y="252" font-size="22" text-anchor="middle" fill="#4C4234">空位 · 点此补入</text>
+  <!-- slot 3 empty -->
+  <rect x="502" y="156" width="232" height="130" rx="4" fill="none" stroke="#8A7355" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="618" y="216" font-size="42" text-anchor="middle" fill="#4C4234">＋</text>
+  <text x="618" y="252" font-size="22" text-anchor="middle" fill="#4C4234">空位 · 点此补入</text>
+  <!-- filter chips -->
+  <g font-size="26" font-weight="bold">
+    <rect x="16" y="300" width="135" height="56" rx="28" fill="#8F463B"/>
+    <text x="83" y="338" text-anchor="middle" fill="#F8EFD6">全部</text>
+    <rect x="162" y="300" width="135" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+    <text x="229" y="338" text-anchor="middle" fill="#4C4234" font-weight="normal">蜀</text>
+    <rect x="308" y="300" width="135" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+    <text x="375" y="338" text-anchor="middle" fill="#4C4234" font-weight="normal">魏</text>
+    <rect x="454" y="300" width="135" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+    <text x="521" y="338" text-anchor="middle" fill="#4C4234" font-weight="normal">吴</text>
+    <rect x="600" y="300" width="134" height="56" rx="28" fill="#E9D8B4" stroke="#8A7355" stroke-width="1.5"/>
+    <text x="667" y="338" text-anchor="middle" fill="#4C4234" font-weight="normal">群</text>
+  </g>
+  <!-- row 1 selected -->
+  <g>
+    <rect x="16" y="376" width="718" height="112" fill="#DEC6A6"/>
+    <rect x="16" y="376" width="6" height="112" fill="#8F463B"/>
+    <line x1="16" y1="487" x2="734" y2="487" stroke="#C4B18E" stroke-width="1"/>
+    <circle cx="68" cy="432" r="42" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+    <text x="68" y="446" font-size="38" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">关</text>
+    <text x="126" y="412" font-size="28" font-weight="bold" fill="#182B31">关羽</text>
+    <rect x="198" y="386" width="48" height="30" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1"/>
+    <text x="222" y="408" font-size="22" font-weight="bold" text-anchor="middle" fill="#4C4234">蜀</text>
+    <text x="126" y="460" font-size="24" fill="#4C4234">攻 30　防 45　兵 4</text>
+    <rect x="382" y="388" width="248" height="88" rx="4" fill="#F8EFD6" stroke="#C4B18E" stroke-width="1"/>
+    <text x="396" y="424" font-size="24" font-weight="bold" fill="#182B31" font-family="SimSun, serif">青龙偃月阵</text>
+    <text x="396" y="456" font-size="19" fill="#4C4234">点击展开阵法 ⓘ</text>
+    <rect x="640" y="388" width="88" height="88" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+    <text x="684" y="428" font-size="24" font-weight="bold" text-anchor="middle" fill="#182B31">详情</text>
+    <text x="684" y="456" font-size="18" text-anchor="middle" fill="#4C4234">装备</text>
+  </g>
+  <!-- row 2 -->
+  <g>
+    <rect x="16" y="488" width="718" height="112" fill="#E9D8B4"/>
+    <line x1="16" y1="599" x2="734" y2="599" stroke="#C4B18E" stroke-width="1"/>
+    <circle cx="68" cy="544" r="42" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+    <text x="68" y="558" font-size="38" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">张</text>
+    <text x="126" y="524" font-size="28" font-weight="bold" fill="#182B31">张飞</text>
+    <rect x="198" y="498" width="48" height="30" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1"/>
+    <text x="222" y="520" font-size="22" font-weight="bold" text-anchor="middle" fill="#4C4234">蜀</text>
+    <text x="126" y="572" font-size="24" fill="#4C4234">攻 26　防 50　兵 3</text>
+    <rect x="382" y="500" width="248" height="88" rx="4" fill="#E9D8B4" stroke="#C4B18E" stroke-width="1"/>
+    <text x="396" y="536" font-size="24" font-weight="bold" fill="#182B31" font-family="SimSun, serif">蛇矛突阵</text>
+    <text x="396" y="568" font-size="19" fill="#4C4234">点击展开阵法 ⓘ</text>
+    <rect x="640" y="500" width="88" height="88" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+    <text x="684" y="540" font-size="24" font-weight="bold" text-anchor="middle" fill="#182B31">详情</text>
+    <text x="684" y="568" font-size="18" text-anchor="middle" fill="#4C4234">装备</text>
+  </g>
+  <!-- row 3 -->
+  <g>
+    <rect x="16" y="600" width="718" height="112" fill="#E9D8B4"/>
+    <line x1="16" y1="711" x2="734" y2="711" stroke="#C4B18E" stroke-width="1"/>
+    <circle cx="68" cy="656" r="42" fill="#DECBA4" stroke="#8A7355" stroke-width="2"/>
+    <text x="68" y="670" font-size="38" font-weight="bold" text-anchor="middle" fill="#182B31" font-family="SimSun, serif">诸</text>
+    <text x="126" y="636" font-size="28" font-weight="bold" fill="#182B31">诸葛亮</text>
+    <rect x="226" y="610" width="48" height="30" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1"/>
+    <text x="250" y="632" font-size="22" font-weight="bold" text-anchor="middle" fill="#4C4234">蜀</text>
+    <text x="126" y="684" font-size="24" fill="#4C4234">攻 22　防 25　兵 6</text>
+    <rect x="382" y="612" width="248" height="88" rx="4" fill="#E9D8B4" stroke="#C4B18E" stroke-width="1"/>
+    <text x="396" y="648" font-size="24" font-weight="bold" fill="#182B31" font-family="SimSun, serif">八卦阵</text>
+    <text x="396" y="680" font-size="19" fill="#4C4234">点击展开阵法 ⓘ</text>
+    <rect x="640" y="612" width="88" height="88" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+    <text x="684" y="652" font-size="24" font-weight="bold" text-anchor="middle" fill="#182B31">详情</text>
+    <text x="684" y="680" font-size="18" text-anchor="middle" fill="#4C4234">装备</text>
+  </g>
+  <!-- empty state annotation in blank region -->
+  <rect x="16" y="744" width="718" height="232" rx="6" fill="#F8EFD6" stroke="#8A7355" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="34" y="776" font-size="20" fill="#8F463B" font-weight="bold">空态（点「魏 / 吴 / 群」且当前无该阵营武将时）</text>
+  <text x="375" y="848" font-size="26" text-anchor="middle" fill="#4C4234">该阵营暂无可上阵武将</text>
+  <rect x="279" y="884" width="192" height="88" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="375" y="936" font-size="26" font-weight="bold" text-anchor="middle" fill="#182B31">查看全部</text>
+  <!-- bottom bar -->
+  <rect x="0" y="1088" width="750" height="104" fill="#E9D8B4"/>
+  <line x1="0" y1="1088" x2="750" y2="1088" stroke="#C4B18E" stroke-width="1"/>
+  <text x="16" y="1140" font-size="24" font-weight="bold" fill="#4C4234">已选 1 名 · 可再上 2 名</text>
+  <text x="16" y="1172" font-size="20" font-weight="bold" fill="#8E2F27">● 未保存（保存后显示「✓ 已保存」）</text>
+  <rect x="498" y="1096" width="236" height="88" rx="4" fill="#8F463B"/>
+  <text x="616" y="1150" font-size="30" font-weight="bold" text-anchor="middle" fill="#F8EFD6">保存</text>
+  <!-- nav -->
+  <rect x="0" y="1192" width="750" height="110" fill="#F3E4BD"/>
+  <line x1="0" y1="1192" x2="750" y2="1192" stroke="#C4B18E" stroke-width="1"/>
+  <rect x="16" y="1201" width="231" height="92" rx="4" fill="#8F463B"/>
+  <text x="131" y="1258" font-size="28" font-weight="bold" text-anchor="middle" fill="#F8EFD6">阵容</text>
+  <rect x="259" y="1201" width="231" height="92" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="374" y="1258" font-size="28" text-anchor="middle" fill="#182B31">对局</text>
+  <rect x="502" y="1201" width="231" height="92" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="617" y="1258" font-size="28" text-anchor="middle" fill="#182B31">图鉴</text>
+  <!-- caption -->
+  <text x="375" y="1324" font-size="16" text-anchor="middle" fill="#8A7355">方案 A 线框 v0.1（非最终视觉） · 750×1334 · 顶部 88 安全区/胶囊避让沿用现有实现</text>
+</svg>

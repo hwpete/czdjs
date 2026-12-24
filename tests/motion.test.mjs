@@ -323,7 +323,7 @@ test("motion helpers: defaults, progress, easing, frames and duplicate tap", () 
   assert.equal(reduced.offsetX, 0);
   assert.equal(resolvePageTransitionFrame("none", 0.5, false, 750).style, "none");
   assert.equal(resolvePageTransitionFrame("fade", 1, false, 750).style, "none");
-  assert.equal(MATCH_AUTO_ENTER_MS, 1900);
+  assert.equal(MATCH_AUTO_ENTER_MS, 1760);
   assert.equal(PREP_DRAWER_MS, 420);
 
   const overlayEnter = resolveOverlayTransitionFrame(0.5, false, true);
@@ -476,10 +476,10 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   app.dispose();
 });
 
-test("match success crossfades from the matching screen into the intro", () => {
+test("match success reveals the paper intro over matching, then only paper intro remains", () => {
   const theme = createTheme();
   const layout = matchLayout(theme);
-  const renderModel = (overrides) => {
+  const renderModel = (introElapsedMs) => {
     const recorder = createRecordingContext();
     drawMatch(recorder.context, theme, layout, {
       phase: "success",
@@ -489,29 +489,36 @@ test("match success crossfades from the matching screen into the intro", () => {
       failureReason: null,
       autoEnterLabel: "2s",
       autoEnterSeconds: 2,
-      matchIntroProgress: 0.05,
-      ...overrides,
+      introElapsedMs,
     });
     return recorder;
   };
-  const start = renderModel({ introRevealProgress: 0 });
+  const start = renderModel(0);
   const startTexts = start.ops.filter((op) => op.op === "fillText").map((op) => op.text);
   assert.ok(startTexts.includes(MATCH_TITLE), "matching screen is visible at reveal start");
   assert.equal(startTexts.includes(MATCH_INTRO_TITLE), false);
 
-  const middle = renderModel({ introRevealProgress: 0.5 });
+  const middle = renderModel(100);
   const middleTexts = middle.ops.filter((op) => op.op === "fillText").map((op) => op.text);
   assert.ok(middleTexts.includes(MATCH_TITLE));
-  assert.ok(middleTexts.includes(MATCH_INTRO_TITLE));
-  const middleIntroText = middle.ops.find(
-    (op) => op.op === "fillText" && op.text === MATCH_INTRO_TITLE,
+  assert.equal(middleTexts.includes(MATCH_INTRO_TITLE), false);
+  const middlePaper = middle.ops.find(
+    (op) =>
+      op.op === "fillRect" &&
+      op.fillStyle === "#F3E4BD" &&
+      op.globalAlpha > 0 &&
+      op.globalAlpha < 1,
   );
-  assert.ok(middleIntroText.globalAlpha > 0 && middleIntroText.globalAlpha < 1);
+  assert.ok(middlePaper, "paper layer fades in at half alpha over matching");
 
-  const end = renderModel({ introRevealProgress: 1 });
+  const end = renderModel(640);
   const endTexts = end.ops.filter((op) => op.op === "fillText").map((op) => op.text);
-  assert.equal(endTexts.includes(MATCH_TITLE), false, "matching screen is gone once intro revealed");
+  assert.equal(endTexts.includes(MATCH_TITLE), false, "matching screen is gone once reveal completes");
   assert.ok(endTexts.includes(MATCH_INTRO_TITLE));
+  assert.equal(
+    end.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD"),
+    true,
+  );
 });
 
 test("reduced_effects uses short fade-only page and overlay transitions", () => {

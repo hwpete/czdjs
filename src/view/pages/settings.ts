@@ -8,17 +8,22 @@ import type { SaveStore } from "../../core/save/index.ts";
 import type { SaveSettings } from "../../core/save/index.ts";
 import {
   DEFAULT_SETTINGS_PREFERENCES,
-  SETTINGS_AGREEMENT_PENDING_NOTICE,
   SETTINGS_AUDIO_BACKGROUND_NOTE,
-  SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE,
-  SETTINGS_FEEDBACK_PENDING_NOTICE,
   SETTINGS_GROUPS as SETTINGS_GROUP_DEFINITIONS,
   SETTINGS_PAGE_ID,
+  SETTINGS_PLACEHOLDER_TRAILING,
   SETTINGS_PROFILE_PENDING_NOTICE,
-  SETTINGS_RESTORE_SUCCESS_NOTICE,
   SETTINGS_SCREEN_ID,
   SETTINGS_STATE_ID_IN_GAME,
   SETTINGS_STATE_ID_LOBBY,
+  SETTINGS_STATUS_AGREEMENT_NOTICE,
+  SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE,
+  SETTINGS_STATUS_DEFAULT_NOTICE,
+  SETTINGS_STATUS_DEGRADED_NOTICE,
+  SETTINGS_STATUS_FEEDBACK_NOTICE,
+  SETTINGS_STATUS_RESTORE_FAILURE_NOTICE,
+  SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE,
+  SETTINGS_STATUS_SAVE_FAILURE_NOTICE,
   SETTINGS_TITLE,
   commitPreferenceChange,
   commitRestoreDefaultPreferences,
@@ -41,6 +46,7 @@ import {
 } from "./confirm.ts";
 import {
   drawText,
+  estimateTextWidth,
   fillCircle,
   fillRoundedRect,
   strokeRoundedRect,
@@ -80,10 +86,23 @@ export const SETTINGS_SEGMENT_LABELS = Object.freeze({
 });
 export const SETTINGS_NO_SAVE_DEGRADE_MESSAGE =
   "本地存档不可用，设置仅本次运行内生效";
-
+export const SETTINGS_STATUS_HEIGHT_MIN = 56;
+export const SETTINGS_GROUP_GAP = 12;
+export const SETTINGS_PLACEHOLDER_ROW_IDS: readonly SettingsRowId[] =
+  Object.freeze(["customer_service", "agreement", "feedback"]);
 
 export type SettingsContext = "lobby" | "in_game";
 export type SettingsCloseSource = "title" | "system";
+export type SettingsStatusTone = "default" | "warning" | "success" | "failure";
+
+export function resolveClientVersionLabel(
+  clientVersion: string | null | undefined,
+): string {
+  if (typeof clientVersion !== "string") return "—";
+  const trimmed = clientVersion.trim();
+  if (trimmed.length === 0) return "—";
+  return trimmed.startsWith("v") ? trimmed : `v${trimmed}`;
+}
 
 export interface SettingsNotice {
   readonly tone: ToastTone;
@@ -135,6 +154,7 @@ export interface SettingsRowLayout {
   readonly titleY: number;
   readonly titleFontSize: number;
   readonly titleColor: string;
+  readonly titleWeight: "normal" | "bold";
   readonly interactive: boolean;
   readonly visible: boolean;
   readonly renderVisible: boolean;
@@ -142,6 +162,9 @@ export interface SettingsRowLayout {
   readonly trailingX: number;
   readonly trailingY: number;
   readonly trailingFontSize: number;
+  readonly trailingColor: string;
+  readonly trailingWeight: "normal" | "bold";
+  readonly placeholder: boolean;
   readonly switchTrackRect: Rect | null;
   readonly switchThumbRect: Rect | null;
   readonly switchOn: boolean | null;
@@ -162,6 +185,31 @@ export interface SettingsTextItemLayout {
   readonly renderVisible: boolean;
 }
 
+export interface SettingsCountdownLayout {
+  readonly text: string;
+  readonly seconds: number;
+  readonly tone: "normal" | "danger";
+  readonly x: number;
+  readonly centerY: number;
+  readonly fontSize: number;
+  readonly color: string;
+  readonly weight: "normal" | "bold";
+  readonly width: number;
+}
+
+export interface SettingsStatusLineLayout {
+  readonly rect: Rect;
+  readonly text: string;
+  readonly tone: SettingsStatusTone;
+  readonly textX: number;
+  readonly textY: number;
+  readonly fontSize: number;
+  readonly color: string;
+  readonly weight: "normal" | "bold";
+  readonly messageMaxWidth: number;
+  readonly countdown: SettingsCountdownLayout | null;
+}
+
 export interface SettingsScrollbarLayout {
   readonly trackRect: Rect;
   readonly thumbRect: Rect;
@@ -169,7 +217,8 @@ export interface SettingsScrollbarLayout {
 
 export interface SettingsLayoutInput {
   readonly values: SettingsPreferences;
-  readonly version: string;
+  readonly version?: string;
+  readonly clientVersion?: string | null;
   readonly context?: SettingsContext;
   readonly safeTop?: number;
   readonly safeBottom?: number;
@@ -177,6 +226,9 @@ export interface SettingsLayoutInput {
   readonly capsule?: LogicalCapsuleRect | null;
   readonly scrollOffset?: number;
   readonly restoreConfirmOpen?: boolean;
+  readonly statusMessage?: string;
+  readonly statusTone?: SettingsStatusTone;
+  readonly remainingSeconds?: number | null;
 }
 
 export interface SettingsLayout {
@@ -184,8 +236,10 @@ export interface SettingsLayout {
   readonly context: SettingsContext;
   readonly values: SettingsPreferences;
   readonly version: string;
+  readonly clientVersion: string | null;
   readonly logicalHeight: number;
   readonly titleBar: TitleBarLayout;
+  readonly statusLine: SettingsStatusLineLayout;
   readonly viewportTop: number;
   readonly viewportBottom: number;
   readonly viewportHeight: number;
@@ -252,10 +306,26 @@ function toggleValueFor(
   }
 }
 
+function statusToneStyle(
+  theme: UiTheme,
+  tone: SettingsStatusTone,
+): { color: string; weight: "normal" | "bold" } {
+  switch (tone) {
+    case "warning":
+      return { color: token(theme, "sem/warning"), weight: "bold" };
+    case "success":
+      return { color: token(theme, "sem/success"), weight: "bold" };
+    case "failure":
+      return { color: token(theme, "sem/danger"), weight: "bold" };
+    default:
+      return { color: token(theme, "text/secondary"), weight: "normal" };
+  }
+}
+
 function trailingFor(
   id: SettingsRowId,
   values: SettingsPreferences,
-  version: string,
+  clientVersion: string | null,
 ): string | null {
   switch (id) {
     case "music":
@@ -269,9 +339,15 @@ function trailingFor(
     case "high_contrast":
       return values.high_contrast ? "开" : "关";
     case "version":
-      return version;
+      return resolveClientVersionLabel(clientVersion);
     case "motion":
       return null;
+    case "restore_defaults":
+      return null;
+    case "customer_service":
+    case "agreement":
+    case "feedback":
+      return SETTINGS_PLACEHOLDER_TRAILING;
     default:
       return "›";
   }
@@ -304,7 +380,12 @@ export function computeSettingsLayout(
   input: SettingsLayoutInput,
 ): SettingsLayout {
   const values = input.values;
-  const version = input.version;
+  const clientVersion =
+    typeof input.clientVersion === "string" &&
+    input.clientVersion.trim().length > 0
+      ? input.clientVersion.trim()
+      : null;
+  const version = input.version ?? clientVersion ?? "";
   const context = input.context === "in_game" ? "in_game" : "lobby";
   const safeTop = Math.max(0, input.safeTop ?? 0);
   const safeBottom = Math.max(0, input.safeBottom ?? 0);
@@ -315,8 +396,69 @@ export function computeSettingsLayout(
     capsule: input.capsule,
     hasBack: true,
     title: SETTINGS_TITLE,
+    centerTitle: true,
   });
-  const viewportTop = titleBar.totalHeight;
+  const captionFontSize = theme.typography.caption;
+  const statusHeight = Math.max(
+    SETTINGS_STATUS_HEIGHT_MIN,
+    Math.round(captionFontSize * theme.lineHeight) + 24,
+  );
+  const statusRect: Rect = Object.freeze({
+    x: 0,
+    y: titleBar.totalHeight,
+    width: LOGICAL_WIDTH,
+    height: statusHeight,
+  });
+  const statusCenterY = statusRect.y + statusHeight / 2;
+  const statusTone: SettingsStatusTone = input.statusTone ?? "default";
+  const statusMessage = input.statusMessage ?? SETTINGS_STATUS_DEFAULT_NOTICE;
+  const statusStyle = statusToneStyle(theme, statusTone);
+
+  const rawRemaining = input.remainingSeconds;
+  const countdownSeconds =
+    context === "in_game" &&
+    typeof rawRemaining === "number" &&
+    Number.isFinite(rawRemaining)
+      ? Math.max(0, Math.ceil(rawRemaining))
+      : null;
+  let countdown: SettingsCountdownLayout | null = null;
+  if (countdownSeconds !== null) {
+    const text = `剩 ${countdownSeconds} 秒`;
+    const danger = countdownSeconds <= 5;
+    countdown = Object.freeze({
+      text,
+      seconds: countdownSeconds,
+      tone: danger ? "danger" : "normal",
+      x: LOGICAL_WIDTH - SETTINGS_ROW_PADDING_X,
+      centerY: statusCenterY,
+      fontSize: captionFontSize,
+      color: danger
+        ? token(theme, "sem/danger")
+        : token(theme, "text/secondary"),
+      weight: danger ? "bold" : "normal",
+      width: estimateTextWidth(text, captionFontSize),
+    });
+  }
+  const messageMaxWidth = countdown
+    ? LOGICAL_WIDTH -
+      SETTINGS_ROW_PADDING_X -
+      SETTINGS_ROW_PADDING_X -
+      16 -
+      countdown.width
+    : LOGICAL_WIDTH - SETTINGS_ROW_PADDING_X * 2;
+  const statusLine: SettingsStatusLineLayout = Object.freeze({
+    rect: statusRect,
+    text: statusMessage,
+    tone: statusTone,
+    textX: SETTINGS_ROW_PADDING_X,
+    textY: statusCenterY,
+    fontSize: captionFontSize,
+    color: statusStyle.color,
+    weight: statusStyle.weight,
+    messageMaxWidth,
+    countdown,
+  });
+  const viewportTop = titleBar.totalHeight + statusHeight;
   const viewportBottom = logicalHeight - safeBottom;
   const viewportHeight = Math.max(0, viewportBottom - viewportTop);
   const innerWidth = LOGICAL_WIDTH - SETTINGS_ROW_PADDING_X * 2;
@@ -331,7 +473,12 @@ export function computeSettingsLayout(
   let cursorY = viewportTop + 8;
   const contentStart = cursorY;
 
+  let groupIndex = 0;
   for (const group of SETTINGS_GROUP_DEFINITIONS) {
+    if (groupIndex > 0) {
+      cursorY += SETTINGS_GROUP_GAP;
+    }
+    groupIndex += 1;
     rawItems.push({
       kind: "group",
       y: cursorY,
@@ -467,13 +614,21 @@ export function computeSettingsLayout(
     const titleX = SETTINGS_ROW_PADDING_X;
     const titleY = screenY + item.height / 2;
     const titleFontSize = theme.typography.body;
-    const titleColor =
-      definition.kind === "info"
-        ? token(theme, "text/primary")
-        : token(theme, "text/primary");
-    const trailingText = trailingFor(item.rowId, values, version);
-    const trailingFontSize =
-      definition.kind === "action" ? theme.typography.h3 : theme.typography.body;
+    const isRestoreDefault = item.rowId === "restore_defaults";
+    const titleColor = isRestoreDefault
+      ? token(theme, "sem/danger")
+      : token(theme, "text/primary");
+    const titleWeight: "normal" | "bold" = isRestoreDefault ? "bold" : "normal";
+    const isPlaceholder = SETTINGS_PLACEHOLDER_ROW_IDS.includes(item.rowId);
+    const trailingText = trailingFor(item.rowId, values, clientVersion);
+    const trailingFontSize = isPlaceholder
+      ? theme.typography.caption
+      : definition.kind === "action"
+        ? theme.typography.h3
+        : theme.typography.body;
+    const trailingColor = token(theme, "text/secondary");
+    const trailingWeight: "normal" | "bold" =
+      definition.kind === "action" && !isPlaceholder ? "bold" : "normal";
     let switchTrackRect: Rect | null = null;
     let switchThumbRect: Rect | null = null;
     let switchOn: boolean | null = null;
@@ -556,6 +711,7 @@ export function computeSettingsLayout(
         titleY,
         titleFontSize,
         titleColor,
+        titleWeight,
         interactive,
         visible: fullyVisible(rect, viewportTop, viewportBottom),
         renderVisible: intersectsViewport(rect, viewportTop, viewportBottom),
@@ -563,6 +719,9 @@ export function computeSettingsLayout(
         trailingX: LOGICAL_WIDTH - SETTINGS_ROW_PADDING_X,
         trailingY: titleY,
         trailingFontSize,
+        trailingColor,
+        trailingWeight,
+        placeholder: isPlaceholder,
         switchTrackRect,
         switchThumbRect,
         switchOn,
@@ -615,8 +774,10 @@ export function computeSettingsLayout(
     context,
     values,
     version,
+    clientVersion,
     logicalHeight,
     titleBar,
+    statusLine,
     viewportTop,
     viewportBottom,
     viewportHeight,
@@ -761,6 +922,7 @@ export function drawSettings(
       drawText(context, row.label, row.titleX, row.titleY, {
         size: row.titleFontSize,
         color: row.titleColor,
+        weight: row.titleWeight,
         align: "left",
         baseline: "middle",
       });
@@ -866,11 +1028,8 @@ export function drawSettings(
           row.trailingY,
           {
             size: row.trailingFontSize,
-            color:
-              row.kind === "action"
-                ? token(theme, "text/secondary")
-                : token(theme, "text/secondary"),
-            weight: row.kind === "action" ? "bold" : "normal",
+            color: row.trailingColor,
+            weight: row.trailingWeight,
             align: "right",
             baseline: "middle",
           },
@@ -905,6 +1064,46 @@ export function drawSettings(
     }
   }
 
+  const statusLine = layout.statusLine;
+  context.save();
+  context.fillStyle = token(theme, "bg/base");
+  context.fillRect(
+    statusLine.rect.x,
+    statusLine.rect.y,
+    statusLine.rect.width,
+    statusLine.rect.height,
+  );
+  context.fillStyle = token(theme, "line/list");
+  context.fillRect(
+    statusLine.rect.x,
+    statusLine.rect.y + statusLine.rect.height - 1,
+    statusLine.rect.width,
+    1,
+  );
+  drawText(context, statusLine.text, statusLine.textX, statusLine.textY, {
+    size: statusLine.fontSize,
+    color: statusLine.color,
+    weight: statusLine.weight,
+    align: "left",
+    baseline: "middle",
+  });
+  if (statusLine.countdown) {
+    drawText(
+      context,
+      statusLine.countdown.text,
+      statusLine.countdown.x,
+      statusLine.countdown.centerY,
+      {
+        size: statusLine.countdown.fontSize,
+        color: statusLine.countdown.color,
+        weight: statusLine.countdown.weight,
+        align: "right",
+        baseline: "middle",
+      },
+    );
+  }
+  context.restore();
+
   if (layout.viewportBottom < layout.logicalHeight) {
     context.save();
     context.fillStyle = token(theme, "bg/base");
@@ -922,6 +1121,7 @@ export function drawSettings(
     safeTop: layout.titleBar.safeTop,
     hasBack: true,
     title: SETTINGS_TITLE,
+    centerTitle: true,
   });
 
   if (layout.restoreConfirm) {
@@ -940,6 +1140,9 @@ export interface SettingsPageState {
   readonly values: SettingsPreferences;
   readonly preferences: SettingsPreferences;
   readonly version: string;
+  readonly clientVersion: string | null;
+  readonly statusMessage: string;
+  readonly statusTone: SettingsStatusTone;
   readonly helpSeen: boolean;
   readonly scrollOffset: number;
   readonly maxScroll: number;
@@ -957,6 +1160,7 @@ export interface SettingsPageOptions {
   readonly saveStore?: SettingsStoreLike | SaveStore | null;
   readonly initialPreferences?: Partial<SettingsPreferences>;
   readonly preferences?: Partial<SettingsPreferences>;
+  readonly clientVersion?: string | null;
   readonly context?: SettingsContext;
   readonly systemInfo?: PlatformSystemInfo;
   readonly audioService?: SettingsAudioLike | null;
@@ -1027,10 +1231,20 @@ export function createSettingsPage(
     options.context === "in_game" ? "in_game" : "lobby";
   const inGame = context === "in_game";
   const store = options.saveStore ?? null;
+  const clientVersion =
+    typeof options.clientVersion === "string" &&
+    options.clientVersion.trim().length > 0
+      ? options.clientVersion.trim()
+      : null;
+  const legacyVersion = clientVersion ?? "";
   let preferences: SettingsPreferences = readSettingsPreferences(
     options.initialPreferences ?? options.preferences ?? null,
   );
-  let version = "v2.0";
+  interface StatusFeedback {
+    readonly tone: SettingsStatusTone;
+    readonly message: string;
+  }
+  let statusFeedback: StatusFeedback | null = null;
   let helpSeen = false;
   let persistence: "save" | "memory" = "memory";
   let degradeRecords: SettingsDegradeRecord[] = [];
@@ -1078,9 +1292,6 @@ export function createSettingsPage(
     const settings = save.settings as
       | { version?: unknown; help_seen?: unknown; feedback?: unknown }
       | undefined;
-    if (settings && typeof settings.version === "string") {
-      version = settings.version;
-    }
     if (settings && typeof settings.help_seen === "boolean") {
       helpSeen = settings.help_seen;
     }
@@ -1181,13 +1392,34 @@ export function createSettingsPage(
     options.onPreferencesChange?.(preferences, getTheme());
   };
 
+  const resolveStatus = (): StatusFeedback => {
+    if (statusFeedback) return statusFeedback;
+    if (persistence === "memory") {
+      return {
+        tone: "failure",
+        message: SETTINGS_STATUS_DEGRADED_NOTICE,
+      };
+    }
+    return {
+      tone: "default",
+      message: SETTINGS_STATUS_DEFAULT_NOTICE,
+    };
+  };
+
+  const readRemainingSeconds = (): number | null =>
+    typeof options.remainingSeconds === "function"
+      ? options.remainingSeconds()
+      : null;
+
   const buildLayout = (
     offset = scrollOffset,
     confirmOpen = restoreConfirmOpen,
-  ): SettingsLayout =>
-    computeSettingsLayout(getTheme(), {
+  ): SettingsLayout => {
+    const status = resolveStatus();
+    return computeSettingsLayout(getTheme(), {
       values: preferences,
-      version,
+      version: legacyVersion,
+      clientVersion,
       context,
       safeTop: safeArea.topStart,
       safeBottom: safeArea.bottomSafe,
@@ -1195,7 +1427,11 @@ export function createSettingsPage(
       capsule: safeArea.capsule,
       scrollOffset: offset,
       restoreConfirmOpen: confirmOpen,
+      statusMessage: status.message,
+      statusTone: status.tone,
+      remainingSeconds: readRemainingSeconds(),
     });
+  };
 
   const buildState = (layout?: SettingsLayout): SettingsPageState => {
     const current = layout ?? buildLayout();
@@ -1203,6 +1439,7 @@ export function createSettingsPage(
       typeof options.remainingSeconds === "function"
         ? options.remainingSeconds()
         : null;
+    const status = current.statusLine;
     return Object.freeze({
       screenId: "SCR-10",
       pageId: "SCR-10",
@@ -1213,7 +1450,10 @@ export function createSettingsPage(
       remainingSeconds,
       values: preferences,
       preferences,
-      version,
+      version: legacyVersion,
+      clientVersion,
+      statusMessage: status.text,
+      statusTone: status.tone,
       helpSeen,
       scrollOffset: current.scrollOffset,
       maxScroll: current.maxScroll,
@@ -1276,14 +1516,20 @@ export function createSettingsPage(
           result.code,
           result.message,
         );
-        notify("failure", "设置保存失败，已保留原设置");
+        statusFeedback = {
+          tone: "failure",
+          message: SETTINGS_STATUS_SAVE_FAILURE_NOTICE,
+        };
+        notify("failure", SETTINGS_STATUS_SAVE_FAILURE_NOTICE);
         return false;
       }
+      statusFeedback = null;
       syncMetaFromSave(result.save);
       applyPreferences(result.preferences, result.changed);
       return true;
     }
     recordMemoryDegrade(`settings.${key}`);
+    statusFeedback = null;
     applyPreferences(next, true);
     return true;
   };
@@ -1317,7 +1563,11 @@ export function createSettingsPage(
           result.code,
           result.message,
         );
-        notify("failure", "恢复默认失败，已保留原设置");
+        statusFeedback = {
+          tone: "failure",
+          message: SETTINGS_STATUS_RESTORE_FAILURE_NOTICE,
+        };
+        notify("failure", SETTINGS_STATUS_RESTORE_FAILURE_NOTICE);
         return false;
       }
       syncMetaFromSave(result.save);
@@ -1325,7 +1575,11 @@ export function createSettingsPage(
       applyPreferences(result.preferences, changed);
       const base = buildLayout(0, false);
       scrollOffset = clamp(scrollOffset, 0, base.maxScroll);
-      notify("success", SETTINGS_RESTORE_SUCCESS_NOTICE);
+      statusFeedback = {
+        tone: "success",
+        message: SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE,
+      };
+      notify("success", SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE);
       return true;
     }
     recordMemoryDegrade("settings.restore_defaults");
@@ -1333,7 +1587,11 @@ export function createSettingsPage(
     applyPreferences(DEFAULT_SETTINGS_PREFERENCES, changed);
     const base = buildLayout(0, false);
     scrollOffset = clamp(scrollOffset, 0, base.maxScroll);
-    notify("success", SETTINGS_RESTORE_SUCCESS_NOTICE);
+    statusFeedback = {
+      tone: "success",
+      message: SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE,
+    };
+    notify("success", SETTINGS_STATUS_RESTORE_SUCCESS_NOTICE);
     return true;
   };
 
@@ -1344,6 +1602,7 @@ export function createSettingsPage(
   ): void => {
     lastAction = `open:${operation}`;
     if (!handler) {
+      statusFeedback = { tone: "warning", message: pendingMessage };
       notify("info", pendingMessage);
       return;
     }
@@ -1356,6 +1615,10 @@ export function createSettingsPage(
         "failed",
         error instanceof Error ? error.message : String(error),
       );
+      statusFeedback = {
+        tone: "failure",
+        message: "入口打开失败，请稍后重试",
+      };
       notify("failure", "入口打开失败，请稍后重试");
     }
   };
@@ -1369,21 +1632,21 @@ export function createSettingsPage(
         openEntry(
           "customer_service",
           options.onOpenCustomerService,
-          SETTINGS_CUSTOMER_SERVICE_PENDING_NOTICE,
+          SETTINGS_STATUS_CUSTOMER_SERVICE_NOTICE,
         );
         return;
       case "agreement":
         openEntry(
           "agreement",
           options.onOpenAgreement,
-          SETTINGS_AGREEMENT_PENDING_NOTICE,
+          SETTINGS_STATUS_AGREEMENT_NOTICE,
         );
         return;
       case "feedback":
         openEntry(
           "feedback",
           options.onOpenFeedback,
-          SETTINGS_FEEDBACK_PENDING_NOTICE,
+          SETTINGS_STATUS_FEEDBACK_NOTICE,
         );
         return;
       case "profile":
@@ -1435,11 +1698,13 @@ export function createSettingsPage(
 
   resolveSave();
   syncServices();
+  statusFeedback = null;
 
   const page: SettingsPage = {
     id: SETTINGS_PAGE_ID,
     onEnter() {
       entered = true;
+      statusFeedback = null;
       resolveSave();
       syncServices();
       emitPreferencesChange();

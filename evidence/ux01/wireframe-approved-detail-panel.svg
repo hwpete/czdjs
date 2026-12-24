@@ -1,0 +1,58 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <rect width="750" height="1334" fill="#F3E4BD"/>
+  <!-- dimmed underlying page (simplified) -->
+  <rect x="0" y="0" width="750" height="104" fill="#F3E4BD"/>
+  <text x="375" y="62" font-size="34" font-weight="bold" text-anchor="middle" fill="#182B31">阵容</text>
+  <text x="720" y="61" font-size="24" font-weight="bold" text-anchor="end" fill="#4C4234">出战 1 位武将</text>
+  <rect x="16" y="156" width="232" height="130" rx="4" fill="#F8EFD6" stroke="#8F463B" stroke-width="3"/>
+  <rect x="259" y="156" width="232" height="130" rx="4" fill="none" stroke="#8A7355" stroke-width="2" stroke-dasharray="10 6"/>
+  <rect x="502" y="156" width="232" height="130" rx="4" fill="none" stroke="#8A7355" stroke-width="2" stroke-dasharray="10 6"/>
+  <rect x="16" y="376" width="718" height="112" fill="#DEC6A6"/>
+  <rect x="16" y="488" width="718" height="112" fill="#E9D8B4"/>
+  <rect x="16" y="600" width="718" height="112" fill="#E9D8B4"/>
+  <rect x="0" y="0" width="750" height="1334" fill="#182B31" opacity="0.55"/>
+  <!-- bottom detail panel -->
+  <rect x="0" y="300" width="750" height="1034" rx="18" fill="#F8EFD6"/>
+  <line x1="28" y1="388" x2="722" y2="388" stroke="#C4B18E" stroke-width="1"/>
+  <!-- header -->
+  <text x="32" y="360" font-size="40" font-weight="bold" fill="#182B31" font-family="SimSun, serif">关羽</text>
+  <text x="150" y="358" font-size="22" fill="#4C4234">详情与装备</text>
+  <rect x="646" y="316" width="88" height="88" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="690" y="370" font-size="30" font-weight="bold" text-anchor="middle" fill="#182B31">✕</text>
+  <!-- scroll content -->
+  <text x="32" y="436" font-size="24" fill="#182B31">阵营 蜀 · 攻 30 · 防 45 · 兵 4</text>
+  <text x="32" y="474" font-size="24" fill="#182B31">生命 260 · 姓名配方 关 羽</text>
+  <text x="32" y="524" font-size="24" fill="#182B31">领阵阵法：青龙偃月阵</text>
+  <text x="32" y="558" font-size="22" fill="#4C4234">加成：前排生命上限 +15%；后排弓兵攻击 +15%</text>
+  <!-- weapon section -->
+  <text x="32" y="614" font-size="26" font-weight="bold" fill="#182B31">武器</text>
+  <rect x="32" y="630" width="336" height="96" rx="4" fill="#F8EFD6" stroke="#8F463B" stroke-width="3"/>
+  <text x="200" y="670" font-size="26" font-weight="bold" text-anchor="middle" fill="#182B31">留空</text>
+  <text x="200" y="704" font-size="22" font-weight="bold" text-anchor="middle" fill="#4C4234">允许留空 · 当前</text>
+  <rect x="382" y="630" width="336" height="96" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="550" y="670" font-size="26" font-weight="bold" text-anchor="middle" fill="#182B31">青龙偃月刀</text>
+  <text x="550" y="704" font-size="22" text-anchor="middle" fill="#4C4234">攻击 +10% · 可装备</text>
+  <!-- armor section -->
+  <text x="32" y="774" font-size="26" font-weight="bold" fill="#182B31">盔甲</text>
+  <rect x="32" y="790" width="336" height="96" rx="4" fill="#F8EFD6" stroke="#8F463B" stroke-width="3"/>
+  <text x="200" y="830" font-size="26" font-weight="bold" text-anchor="middle" fill="#182B31">留空</text>
+  <text x="200" y="864" font-size="22" font-weight="bold" text-anchor="middle" fill="#4C4234">允许留空 · 当前</text>
+  <rect x="382" y="790" width="336" height="96" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="550" y="830" font-size="26" font-weight="bold" text-anchor="middle" fill="#182B31">玄铁甲</text>
+  <text x="550" y="864" font-size="22" text-anchor="middle" fill="#4C4234">生命上限 +12% · 可装备</text>
+  <!-- scroll annotation -->
+  <rect x="32" y="914" width="686" height="196" rx="6" fill="none" stroke="#8A7355" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="50" y="948" font-size="20" font-weight="bold" fill="#8F463B">滚动内容区（超出面板最大高度时内部滚动，标题与底部动作固定）</text>
+  <text x="50" y="988" font-size="21" fill="#4C4234">· 当前装备项：3px 描边高亮 +「当前」徽标，不再用 primary 实底</text>
+  <text x="50" y="1024" font-size="21" fill="#4C4234">· 副标题色彩：均为 text/secondary，bg/selected 上 ≥4.5:1</text>
+  <text x="50" y="1060" font-size="21" fill="#4C4234">· 面板内不出现「上阵至槽 N / 装配并上阵 / 一键装备」按钮</text>
+  <text x="50" y="1092" font-size="21" fill="#4C4234">· 装备选项点击即装配/留空（原逻辑）；下阵/关闭固定底部</text>
+  <!-- fixed bottom actions -->
+  <rect x="0" y="1136" width="750" height="1" fill="#C4B18E"/>
+  <rect x="28" y="1160" width="200" height="88" rx="4" fill="#E9D8B4" stroke="#8E2F27" stroke-width="2"/>
+  <text x="128" y="1214" font-size="28" font-weight="bold" text-anchor="middle" fill="#8E2F27">下阵</text>
+  <rect x="522" y="1160" width="200" height="88" rx="4" fill="#E9D8B4" stroke="#8A7355" stroke-width="2"/>
+  <text x="622" y="1214" font-size="28" text-anchor="middle" fill="#182B31">关闭</text>
+  <text x="375" y="1304" font-size="16" text-anchor="middle" fill="#8A7355">已批准线框 v0.2（底部详情面板） · 长按打开 · 面板限高 + 内部滚动</text>
+</svg>
+

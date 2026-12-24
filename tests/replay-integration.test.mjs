@@ -163,8 +163,8 @@ test("C-11 replay structure packs seed, config version, opening snapshot and ord
   ]);
   assert.equal(typeof replay.openingSnapshot.map, "object");
   assert.equal(typeof replay.openingSnapshot.mode, "object");
-  assert.equal(replay.openingSnapshot.player.barracks.length, 12);
-  assert.equal(replay.openingSnapshot.ai.barracks.length, 12);
+  assert.equal(replay.openingSnapshot.player.barracks.length, 8);
+  assert.equal(replay.openingSnapshot.ai.barracks.length, 8);
   assert.ok(replay.orders.length > 0);
   for (let index = 1; index < replay.orders.length; index += 1) {
     assert.ok(replay.orders[index].seq > replay.orders[index - 1].seq);

@@ -78,6 +78,7 @@ import { LOADOUT_PAGE_ID, openLoadoutPage } from "./loadout.ts";
 import { openProfilePage } from "./profile.ts";
 import { openReferencePage, REFERENCE_PAGE_ID } from "./reference.ts";
 import { openSettingsPage } from "./settings.ts";
+import { APP_VERSION } from "../../app/version.ts";
 const SETTINGS_PAGE_ID = "SCR-10";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
@@ -1687,6 +1688,10 @@ export interface HomePageOptions {
     maxLength: number,
     onChange?: (value: string) => void,
   ) => Promise<string | null> | string | null;
+  readonly onCopyText?: (text: string) => Promise<boolean> | boolean;
+  readonly resolveProfileIdentity?: (
+    onResolved: (identity: ProfileIdentityInput) => void,
+  ) => void;
   readonly onPreferencesChange?: (
     preferences: SettingsPreferences,
     theme: UiTheme,
@@ -1878,7 +1883,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
   const openProfile = (): void => {
     if (!app) return;
     openedPages.push("OVL-06");
-    openProfilePage(app, {
+    const page = openProfilePage(app, {
       saveStore: options.saveStore,
       tables: options.tables,
       theme,
@@ -1886,9 +1891,13 @@ export function createHomePage(options: HomePageOptions): HomePage {
       identity: options.identity,
       sensitiveWords: options.sensitiveWords,
       onRequestTextInput: options.onRequestTextInput,
+      onCopyText: options.onCopyText,
       onBack() {
         refreshSave();
       },
+    });
+    options.resolveProfileIdentity?.((resolved) => {
+      page.applyPlatformIdentity(resolved);
     });
   };
 
@@ -1897,6 +1906,7 @@ export function createHomePage(options: HomePageOptions): HomePage {
     openedPages.push(SETTINGS_PAGE_ID);
     openSettingsPage(app, {
       saveStore: options.saveStore,
+      clientVersion: APP_VERSION,
       context: "lobby",
       systemInfo: options.systemInfo,
       onPreferencesChange(nextPreferences, nextTheme) {

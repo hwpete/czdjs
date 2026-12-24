@@ -81,6 +81,8 @@ const TASK_TO_TICKET = Object.freeze({
   "E-09": "JYKJ-85",
   "T-01": "JYKJ-86",
   "F-14": "JYKJ-115",
+  "F-17": "JYKJ-123",
+  "B-03R": "JYKJ-124",
 });
 const KNOWN_TICKETS = new Set(Object.values(TASK_TO_TICKET));
 
@@ -132,6 +134,9 @@ const UI_SECTION_DEFAULT = Object.freeze({
 });
 
 const UI_ID_TASK_OVERRIDES = Object.freeze({
+  "UI-AC-08": "B-03R",
+  "UI-AC-113": "B-03R",
+  "UI-AC-132": "B-03R",
   "UI-AC-11": "B-11",
   "UI-AC-12": "B-11",
   "UI-AC-13": "B-11",
@@ -204,6 +209,7 @@ const UI_ID_TASK_OVERRIDES = Object.freeze({
   "UI-AC-126": "B-14",
   "UI-AC-41": "F-14",
   "UI-AC-127": "F-14",
+  "UI-AC-111": "F-17",
   "UI-AC-128": "B-04",
   "UI-AC-129": "B-03",
   "UI-AC-130": "C-12",
@@ -307,6 +313,22 @@ const UI_STATUS_OVERRIDES = Object.freeze({
     status: "阻塞（待确认）",
     notes: "U17 默认不做；未获游戏设计师/决策人批准前不实现 +5s；B-05 仅在帮助与提示以非控件说明展示待确认口径，不提供开关",
   },
+  "UI-AC-111": {
+    status: "部分覆盖",
+    notes: "F-17 UX-01 v0.2：本地单测覆盖标题/徽标/装备摘要/筛选空态+查看全部/底部详情面板限高滚动与命中/当前装备项/底栏三态/离开自动保存失败留页/Q4 装备保留/大字无重叠与面板滚动（tests/loadout.test.mjs、tests/flow-e2e.test.mjs、evidence/ux01/ux01-v0.2-*）；真机胶囊/安全区/字体/拖拽手感/对比度未验证",
+  },
+  "UI-AC-08": {
+    status: "部分覆盖",
+    notes: "B-03R UX-02 方案 B：图鉴可解锁项静态 3px 朱红 +「解锁」主按钮（无发光/角标/旧胶囊），直接解锁无确认弹窗、不扣碎片、不自动改阵容/装备（tests/dex.test.mjs、evidence/ux02/）；B-04 阵容部分与原真机项另计",
+  },
+  "UI-AC-113": {
+    status: "部分覆盖",
+    notes: "B-03R UX-02 方案 B：本地单测覆盖 3 列 3:4、Tab 已拥有/总数、状态/槽位筛选与稳定解锁优先排序、条件提示、无结果清除、三态与未上阵/已装备、详情底部抽屉、直接解锁与成功/失败反馈、溢出碎片、滚动、大字仍 3 列、空池/配置错误兜底（tests/dex.test.mjs、evidence/ux02/ux02-render-summary.json）；真机触控/滚动/安全区/对比度未验证",
+  },
+  "UI-AC-132": {
+    status: "部分覆盖",
+    notes: "B-03R UX-02 方案 B：本地单测覆盖 3 列网格/筛选排序/三态/条件提示/详情抽屉/直接解锁/溢出/无结果/空池/配置错误/大字不重叠（tests/dex.test.mjs、evidence/ux02/ux02-render-summary.json）；真机触控/滚动/安全区/对比度未验证",
+  },
 });
 
 const TC_UI_TASK = Object.freeze({
@@ -317,6 +339,8 @@ const TC_UI_TASK = Object.freeze({
   "TC-UI-05": "B-00",
   "TC-UI-06": "B-01",
   "TC-UI-07": "C-12",
+  "TC-UI-08": "F-17",
+  "TC-UI-09": "B-03R",
 });
 
 const TC_PREFIX_RULES = Object.freeze({
@@ -366,10 +390,22 @@ const COVERED = Object.freeze({
     notes: "F-14 本地覆盖：含 teaching 字段旧档加载/迁移与结算回放回归；教程页/SCR-11/SCR-01c/探针清理及无残留引用；抖音真机未验证",
   },
   "TC-UI-06": {
-    status: "部分覆盖",
+    status: "已覆盖（本地单测）",
     test_files: "tests/boot.test.mjs",
     evidence_path: "evidence/b01/verification.md",
-    notes: "B-01 本地覆盖：三号标签齐全且值「待发行提供」不伪造编号、健康忠告全文、适龄「待发行合规确认（8+/12+ 复核）」不写死 8+、最短展示 3s 默认、无假百分比；真实发行编号/最终适龄等级/平台 CADPA 标准图标与抖音真机未验证",
+    notes: "B-01 本地单测覆盖三号标签齐全、值「待发行提供」不伪造编号、健康忠告全文、适龄「待发行合规确认（8+/12+ 复核）」不写死 8+、最短展示 3s 默认、无假百分比；实际发行编号/最终适龄等级/平台 CADPA 标准图标与抖音真机未验证",
+  },
+  "TC-UI-08": {
+    status: "已覆盖（本地单测）",
+    test_files: "tests/loadout.test.mjs;tests/flow-e2e.test.mjs",
+    evidence_path: "evidence/ux01/ux01-v0.2-render-summary.json",
+    notes: "F-17 UX-01 v0.2：标题阵容居中无返回、槽位徽标+装备摘要、筛选空态+查看全部、底部详情面板贴底限高/拖拽滚动/裁剪命中/关闭方式/无新增上阵按钮、当前装备项描边、底栏三态与手动保存失败、离开自动保存失败留页与重试、Q4 替换/下阵/互换保留装备与持久化、大字无重叠且面板可滚动；真机胶囊/安全区/字体/拖拽手感/对比度未验证",
+  },
+  "TC-UI-09": {
+    status: "已覆盖（本地单测）",
+    test_files: "tests/dex.test.mjs",
+    evidence_path: "evidence/ux02/ux02-render-summary.json",
+    notes: "B-03R UX-02 方案 B：3 列 3:4 网格（231.33×308.44、可见 2 行/6 格、>6 拖动滚动）、Tab 已拥有/总数、状态筛选+稳定解锁优先排序+装备槽位交集、条件提示、三态（未解锁保留灰名/可解锁静态 3px 朱红+解锁按钮/已拥有未上阵或已装备）、详情底部抽屉、直接解锁无确认弹窗、成功高亮≤350ms+页内提示可点、失败状态不变可重试、溢出碎片、无结果清除/空池与配置错误返回、大字仍 3 列不重叠；真机触控/滚动/安全区/对比度未验证",
   },
   "TC-MAP-01": {
     test_files: "tests/map.test.mjs",
@@ -769,6 +805,7 @@ function cleanText(value) {
 }
 
 function taskDir(task) {
+  if (task === "B-03R") return "ux02";
   return task.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
