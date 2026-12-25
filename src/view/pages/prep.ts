@@ -73,8 +73,8 @@ export const PREP_DEFAULT_PREP_SECONDS = 30;
 export const PREP_URGENT_SECONDS = 5;
 export const PREP_MAX_FARM_SLOTS = 7;
 
-export const PREP_HINT_LEFT = "单击=出战/招农 · 占粮 1/2";
-export const PREP_HINT_RIGHT = "长按 400ms = 重掷该格 4 金";
+export const PREP_HINT_LEFT = "单击出战/招农";
+export const PREP_HINT_RIGHT = "长按换字 4 金";
 export const PREP_RECRUIT_LABEL = "征兵";
 export const PREP_RECRUIT_COST_HINT = "4金币";
 export const PREP_RULES_LABEL = "规";
@@ -995,7 +995,7 @@ function computePrepTeamSideLayout(
     const itemGap = 3;
     const available = Math.max(0, itemZoneBottom - itemZoneTop);
     const itemHeight = Math.max(
-      18,
+      28,
       Math.min(
         44,
         Math.floor(

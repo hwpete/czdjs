@@ -816,7 +816,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       app.getState().currentPageId === TECH_CHOICE_PAGE_ID ||
       app.getState().currentPageId === TECH_READONLY_PAGE_ID
     ) {
-      app.popPage();
+      app.popPage("none");
     }
     scheduleReconcile();
   };
@@ -846,6 +846,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         session,
         tables,
         prepScene: scene,
+        prepCamera: prepPage ? prepPage.getMapCamera() : null,
         systemInfo,
         preferences: readUiPreferences(),
         now,
@@ -891,7 +892,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         },
       });
       sfx("tech_draw");
-      app.pushPage(techPage);
+      app.pushPage(techPage, "none");
       return;
     }
     techReadonlyPage = createTechReadonlyPage({
@@ -997,6 +998,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       selectedGeneralIds: selectedGeneralIds,
       mapCamera: lastBattleCamera,
       introHandoff,
+      introCamera: introHandoff && round === 1,
       now,
       onAction: handlePrepAction,
       onCameraChange(camera) {
@@ -1064,7 +1066,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       },
     });
     music("bgm_lobby");
-    app.replacePage(revealPage);
+    app.replacePage(revealPage, "none");
   };
 
   const showBattleForRound = (round: number): void => {
@@ -1087,7 +1089,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       now,
       round,
       preferences: readUiPreferences(),
-      entryOpeningMs: BATTLE_OPENING_MS,
+      entryOpeningMs: 0,
       initialCamera: lastBattleCamera,
       onCameraChange(camera) {
         lastBattleCamera = camera;
@@ -1118,7 +1120,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
           return;
         }
         if (match && match.getState().phase === "prep") {
-          showPrepForCurrentRound();
+          showPrepForCurrentRound(true);
           return;
         }
         routeToCurrentPhase(true);
@@ -1126,7 +1128,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     });
     sfx("battle_start");
     music("bgm_battle");
-    app.replacePage(battlePage);
+    app.replacePage(battlePage, "none");
   };
 
   const showResult = (
@@ -1224,7 +1226,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] route result matchId=${matchId ?? "unknown"} outcome=${result.outcome} reason=${result.reason} round=${result.round} rewardsEligible=${String(result.rewardsEligible)}`,
     );
-    app.replacePage(resultPage);
+    app.replacePage(resultPage, "none");
   };
 
   const routeToCurrentPhase = (forceReplace: boolean): void => {

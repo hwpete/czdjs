@@ -1495,6 +1495,7 @@ export interface PrepActionsPageOptions {
   readonly rulesModel?: PrepRulesModel;
   readonly mapCamera?: PrepMapCamera | null;
   readonly introHandoff?: boolean;
+  readonly introCamera?: boolean;
   readonly onAction?: (event: PrepActionEvent) => void;
   readonly onCameraChange?: (camera: PrepMapCamera) => void;
   readonly onBack?: (source: "tap" | "system") => void;
@@ -1594,7 +1595,8 @@ export function createPrepActionsPage(
   let cameraOverride: PrepMapCamera | null = null;
   let allyTeamCollapsed = false;
   let enemyTeamCollapsed = false;
-  let handoffActive = options.introHandoff === true;
+  let handoffActive =
+    options.introCamera ?? options.introHandoff === true;
   const activePointers = new Map<
     number,
     { readonly x: number; readonly y: number; readonly onMap: boolean }

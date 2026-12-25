@@ -459,14 +459,17 @@ export function computeResultLayout(
   const buttonWidth = dialogWidth - 80;
   const buttonHeight = 88;
   const buttonGap = 10;
-  const closeY = unlocksDialogRect.y + dialogHeight - 20 - buttonHeight;
-  const dexY = closeY - buttonGap - buttonHeight;
-  const skipY = dexY - buttonGap - buttonHeight;
-  const ackY = skipY - buttonGap - buttonHeight;
+  const dexY = unlocksDialogRect.y + dialogHeight - 20 - buttonHeight;
+  const ackY = dexY - buttonGap - buttonHeight;
   const unlockAckRect = rect(buttonX, ackY, buttonWidth, buttonHeight);
-  const unlockSkipRect = rect(buttonX, skipY, buttonWidth, buttonHeight);
   const unlockDexRect = rect(buttonX, dexY, buttonWidth, buttonHeight);
-  const unlockCloseRect = rect(buttonX, closeY, buttonWidth, buttonHeight);
+  const unlockCloseRect = rect(
+    unlocksDialogRect.x + dialogWidth - 8 - 88,
+    unlocksDialogRect.y + 8,
+    88,
+    88,
+  );
+  const unlockSkipRect = unlockCloseRect;
 
   return Object.freeze({
     screenId: RESULT_SCREEN_ID,
@@ -531,10 +534,9 @@ export function hitTestResult(
   options: { readonly unlocksOpen?: boolean } = {},
 ): ResultHitTarget | null {
   if (options.unlocksOpen === true) {
-    if (inside(layout.unlockAckRect, x, y)) return { type: "unlock-ack" };
-    if (inside(layout.unlockSkipRect, x, y)) return { type: "unlock-skip" };
-    if (inside(layout.unlockDexRect, x, y)) return { type: "unlock-dex" };
     if (inside(layout.unlockCloseRect, x, y)) return { type: "unlock-close" };
+    if (inside(layout.unlockAckRect, x, y)) return { type: "unlock-ack" };
+    if (inside(layout.unlockDexRect, x, y)) return { type: "unlock-dex" };
     return null;
   }
   if (inside(layout.replayButtonRect, x, y)) return { type: "replay" };
@@ -816,6 +818,20 @@ function drawRewardPanel(
       baseline: "middle",
     });
   }
+  {
+    const savedY = layout.unlockLinkRect !== null
+      ? layout.unlockLinkRect.y + layout.unlockLinkRect.height / 2
+      : layout.bonusRowRect !== null
+        ? layout.bonusRowRect.y + 16
+        : layout.rewardHeadingRect.y + layout.rewardHeadingRect.height / 2;
+    drawText(context, "奖励已保存", panel.x + panel.width - 16, savedY, {
+      size: theme.preferences.largeText ? 16 : 15,
+      color: token(theme, "sem/success"),
+      weight: "bold",
+      align: "right",
+      baseline: "middle",
+    });
+  }
   if (
     layout.bonusRowRect !== null &&
     layout.bonusTextRect !== null &&
@@ -990,27 +1006,21 @@ function drawUnlockDialog(
     }
   }
   drawButton(context, theme, {
+    id: "result-unlock-close",
+    rect: layout.unlockCloseRect,
+    label: "×",
+    variant: "icon",
+  });
+  drawButton(context, theme, {
     id: "result-unlock-ack",
     rect: layout.unlockAckRect,
     label: RESULT_UNLOCK_ACK_LABEL,
     variant: "primary",
   });
   drawButton(context, theme, {
-    id: "result-unlock-skip",
-    rect: layout.unlockSkipRect,
-    label: RESULT_UNLOCK_SKIP_LABEL,
-    variant: "secondary",
-  });
-  drawButton(context, theme, {
     id: "result-unlock-dex",
     rect: layout.unlockDexRect,
     label: RESULT_UNLOCK_DEX_LABEL,
-    variant: "secondary",
-  });
-  drawButton(context, theme, {
-    id: "result-unlock-close",
-    rect: layout.unlockCloseRect,
-    label: RESULT_UNLOCK_CLOSE_LABEL,
     variant: "secondary",
   });
 }

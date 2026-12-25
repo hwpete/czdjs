@@ -247,9 +247,9 @@ test("SCR-06 opens with three cards, default badge and shared countdown (UI-AC-2
     "选择科技",
     "默认项：未选时自动采用",
     "默认",
-    "确认科技",
-    "确认后本轮立即生效，不可改选",
-    "关闭 × ≠ 确认；到点自动采用暂选/默认项。",
+    "确认科技并锁定本回合",
+    "确认后立即锁定本回合，不可改选",
+    "关闭不确认，倒计时继续 · 到点自动采用暂选/默认项",
     "详情 ›",
     "第 3/10 回合 · 科技",
     "金 24 · 粮 5/24",
@@ -598,7 +598,7 @@ test("OVL-05 detail opens by button or long press, closes without confirm/abando
     "生效",
     "确认后本轮（不追补已结算）",
     "点空白或关闭收起 · 关闭 ≠ 确认/放弃，计时不重置",
-    "确认科技",
+    "确认科技并锁定本回合",
   ]) {
     assert.ok(detailTexts.includes(expected), `missing detail text: ${expected}`);
   }

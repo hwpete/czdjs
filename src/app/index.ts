@@ -105,7 +105,7 @@ export interface AppShell {
   dispose(): void;
   pushPage(page: Page, transitionKind?: TransitionKind): void;
   replacePage(page: Page, transitionKind?: TransitionKind): void;
-  popPage(): boolean;
+  popPage(transitionKind?: TransitionKind): boolean;
   openOverlay(overlay: Overlay): void;
   closeOverlay(): boolean;
   closeAllOverlays(): void;
@@ -636,7 +636,7 @@ export function createApp(options: AppShellOptions): AppShell {
     startPageTransition(previous, page, "replace", transitionKind);
   };
 
-  const popPage = (): boolean => {
+  const popPage = (transitionKind?: TransitionKind): boolean => {
     if (stack.depth() <= 1) {
       return false;
     }
@@ -649,7 +649,7 @@ export function createApp(options: AppShellOptions): AppShell {
     if (resumed) {
       invokePage("page.onResume", resumed, (self) => self.onResume?.(), true);
     }
-    startPageTransition(leaving, resumed, "pop");
+    startPageTransition(leaving, resumed, "pop", transitionKind);
     return true;
   };
 

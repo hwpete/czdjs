@@ -811,6 +811,7 @@ export function drawLockRevealModal(
   layout: LockRevealLayout,
   view: LockRevealView,
   background?: () => void,
+  waitProgress = 0,
 ): void {
   if (background) {
     background();
@@ -820,12 +821,101 @@ export function drawLockRevealModal(
     context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
     context.restore();
   }
+  const field = layout.fieldRect;
+  const sealWidth = Math.min(340, LOGICAL_WIDTH - 32);
+  const sealHeight = 104;
+  const sealX = (LOGICAL_WIDTH - sealWidth) / 2;
+  const sealY = field.y + Math.max(0, (field.height - sealHeight) / 2);
   context.save();
-  context.globalAlpha = context.globalAlpha * 0.55;
+  context.globalAlpha = 0.22;
   context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
+  context.fillRect(sealX + 4, sealY + 5, sealWidth, sealHeight);
   context.restore();
-  drawWaitOverlay(context, theme, layout, view);
+  context.fillStyle = token(theme, "action/primary");
+  context.fillRect(sealX, sealY, sealWidth, sealHeight);
+  context.strokeStyle = token(theme, "enemy/red");
+  context.lineWidth = theme.stroke.l2;
+  context.strokeRect(sealX, sealY, sealWidth, sealHeight);
+  context.fillStyle = token(theme, "bg/base");
+  context.fillRect(sealX - 3, sealY + 30, 9, 7);
+  context.fillRect(sealX + sealWidth - 6, sealY + 62, 8, 9);
+  context.fillRect(sealX + 46, sealY + sealHeight - 4, 12, 6);
+  drawText(context, view.waitTitle, LOGICAL_WIDTH / 2, sealY + sealHeight / 2, {
+    size: 46,
+    color: token(theme, "text/on-primary"),
+    weight: "bold",
+    align: "center",
+    baseline: "middle",
+    family: "serif",
+  });
+
+  const progress = Math.max(0, Math.min(1, waitProgress));
+  const barWidth = 280;
+  const barHeight = 8;
+  const barX = (LOGICAL_WIDTH - barWidth) / 2;
+  const barY = sealY + sealHeight + 26;
+  context.fillStyle = token(theme, "line/list");
+  context.fillRect(barX, barY, barWidth, barHeight);
+  if (progress > 0) {
+    context.fillStyle = token(theme, "action/primary");
+    context.fillRect(barX, barY, barWidth * progress, barHeight);
+  }
+  drawText(context, view.waitOpLabel, LOGICAL_WIDTH / 2, barY + 34, {
+    size: theme.typography.body,
+    color: token(theme, "text/primary"),
+    weight: "bold",
+    align: "center",
+    baseline: "middle",
+  });
+
+  const chipHeight = 44;
+  const chipY = barY + 62;
+  const chipFont = theme.typography.caption;
+  const chipWidth = 180;
+  const gap = 10;
+  const leftX = (LOGICAL_WIDTH - chipWidth * 2 - gap) / 2;
+  const playerChip: Rect = Object.freeze({
+    x: leftX,
+    y: chipY,
+    width: chipWidth,
+    height: chipHeight,
+  });
+  const aiChip: Rect = Object.freeze({
+    x: leftX + chipWidth + gap,
+    y: chipY,
+    width: chipWidth,
+    height: chipHeight,
+  });
+  const playerSize = fitFontSize(view.playerStatusLabel, chipFont, chipWidth - 20, 14);
+  const aiSize = fitFontSize(view.aiStatusLabel, chipFont, chipWidth - 20, 14);
+  drawStatusChip(
+    context,
+    theme,
+    playerChip,
+    view.playerStatusLabel,
+    view.playerLocked,
+    playerSize,
+  );
+  drawStatusChip(
+    context,
+    theme,
+    aiChip,
+    view.aiStatusLabel,
+    view.aiLocked,
+    aiSize,
+  );
+  drawText(
+    context,
+    view.waitHint,
+    LOGICAL_WIDTH / 2,
+    chipY + chipHeight + 26,
+    {
+      size: layout.overlayHintSize,
+      color: token(theme, "text/secondary"),
+      align: "center",
+      baseline: "middle",
+    },
+  );
   const ops = layout.opsRect;
   drawText(
     context,
@@ -834,7 +924,7 @@ export function drawLockRevealModal(
     ops.y + ops.height / 2,
     {
       size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
-      color: "#E7D5AC",
+      color: token(theme, "text/secondary"),
       align: "center",
       baseline: "middle",
     },
@@ -1198,7 +1288,20 @@ export function createLockRevealPage(
       const view = currentView(frame.now);
       const layout = currentLayout(view);
       if (presentation === "modal") {
+        const at = Math.max(frame.now, lastNow);
+        const modalView = currentView(at);
+        const modalLayout = currentLayout(modalView);
+        const progress =
+          lockWaitStartedAt === null || aiLockDelayMs <= 0
+            ? 0
+            : Math.max(
+                0,
+                Math.min(1, (at - lockWaitStartedAt) / aiLockDelayMs),
+              );
         options.background?.(frame);
+        if (modalView.stateId !== null) {
+          drawLockRevealModal(frame.context, theme, modalLayout, modalView, undefined, progress);
+        }
         return;
       }
       drawLockReveal(frame.context, theme, layout, view);

@@ -631,7 +631,7 @@ test("modal presentation keeps the previous background; wait popup renders only 
   assert.equal(pageMode.getState().presentation, "page");
 });
 
-test("modal lock_wait hides locked popup and only draws prep background; no result dialog ever appears", () => {
+test("modal lock_wait draws in-place seal/progress over prep background and never shows a result dialog", () => {
   const match = makeMatch();
   let clock = 1000;
   assert.equal(match.lock("player", clock).ok, true);
@@ -670,7 +670,23 @@ test("modal lock_wait hides locked popup and only draws prep background; no resu
   const waitTexts = waitRecorder.ops
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
-  assert.deepEqual(waitTexts, [], "lock_wait modal must not pop up any 已锁定 dialog");
+  assert.ok(waitTexts.includes(REVEAL_WAIT_TITLE));
+  assert.ok(waitTexts.includes(REVEAL_WAIT_OP_LABEL));
+  assert.ok(waitTexts.includes(REVEAL_WAIT_HINT));
+  assert.equal(
+    waitTexts.some((text) => text.includes("本轮结果") || text.includes("跳过展示")),
+    false,
+    "lock_wait modal never shows a result dialog",
+  );
+  const darkOverlay = waitRecorder.ops.find(
+    (entry) =>
+      entry.op === "fillRect" &&
+      entry.fillStyle === "#182B31" &&
+      entry.args[2] === 750 &&
+      entry.args[3] === 1334 &&
+      entry.globalAlpha >= 1,
+  );
+  assert.equal(darkOverlay, undefined, "no opaque dark full-screen mask over prep");
 
   clock = 2000;
   page.update?.(1000, clock);
