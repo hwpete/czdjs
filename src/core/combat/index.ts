@@ -58,6 +58,9 @@ import {
   type TargetKind,
 } from "./formulas.ts";
 
+const FORMATION_RETRY_COOLDOWN_TICKS = 10 as const;
+export const WALL_GUARD_RELEASE_HOLD_TICKS = 10 as const;
+
 export type CombatUnitKind = "unit" | "general" | "farmer";
 export type CombatUnitStatus = "on_field" | "pending_entry" | "awaiting_spawn";
 
@@ -494,6 +497,7 @@ export class CombatEngine {
   private readonly targetLocks: Map<string, string>;
   private readonly unitMoveOverrides: Map<string, AxialCoord>;
   private readonly guardGoals: Map<string, { readonly threatId: string; readonly goal: AxialCoord }>;
+  private readonly guardLeaseUntil: Map<string, number>;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -527,6 +531,7 @@ export class CombatEngine {
     this.targetLocks = new Map();
     this.unitMoveOverrides = new Map();
     this.guardGoals = new Map();
+    this.guardLeaseUntil = new Map();
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -1153,26 +1158,41 @@ export class CombatEngine {
     return selected;
   }
 
+  private wallAttackRangeFor(unit: RuntimeUnit): number {
+    return unit.rangeType === "ranged"
+      ? Math.max(this.config.wallAttackRange, unit.rangeValue)
+      : this.config.wallAttackRange;
+  }
+
+  private inOwnHalf(unit: RuntimeUnit): boolean {
+    if (unit.cell === null) return false;
+    const row = axialToOffset(unit.cell).row;
+    return unit.side === "ally" ? row >= 15 : row <= 14;
+  }
+
   private guardThreatFor(
     unit: RuntimeUnit,
     candidates: readonly TargetCandidate[],
   ): TargetCandidate | null {
     if (unit.cell === null) return null;
+    if (!this.inOwnHalf(unit)) return null;
     const threats: TargetCandidate[] = [];
     for (const candidate of candidates) {
       if (candidate.side === unit.side) continue;
       if (!isTargetableCandidate(candidate)) continue;
       const candidateCell = candidate.cell as AxialCoord;
-      const offset = axialToOffset(candidateCell);
+      const enemyUnit = this.units.get(candidate.id);
+      const enemyWallRange = enemyUnit
+        ? this.wallAttackRangeFor(enemyUnit)
+        : this.config.wallAttackRange;
       let adjacent = false;
       for (const wallCell of this.wallCells[unit.side]) {
-        if (hexDistance(candidateCell, wallCell) <= this.config.wallAttackRange) {
+        if (hexDistance(candidateCell, wallCell) <= enemyWallRange) {
           adjacent = true;
           break;
         }
       }
       if (!adjacent) continue;
-      void offset;
       threats.push(candidate);
     }
     if (threats.length === 0) return null;
@@ -1214,7 +1234,6 @@ export class CombatEngine {
         const offset = axialToOffset(neighbor);
         if (!this.map.isInGrid(offset.col, offset.row)) continue;
         if (this.map.isBlocked(offset.col, offset.row)) continue;
-        if (this.map.isEntryCell(offset.col, offset.row)) continue;
         const next = { coord: freezeAxial(neighbor), distance: current.distance + 1 };
         if (next.distance <= maxRange) {
           result.push(next.coord);
@@ -1239,53 +1258,68 @@ export class CombatEngine {
         occupiedBy.set(`${unit.cell.q},${unit.cell.r}`, unit.id);
       }
     }
+    const tick = this.roundTick;
+    interface GuardEntry {
+      readonly threatId: string;
+      readonly goal: AxialCoord;
+    }
     interface GuardPlan {
       readonly unit: RuntimeUnit;
-      readonly threat: TargetCandidate;
-      goal: AxialCoord;
+      readonly goal: AxialCoord;
     }
     const guardPlans: GuardPlan[] = [];
     const claimedGoals = new Map<string, string>();
-    const nextGuardGoals = new Map<
-      string,
-      { readonly threatId: string; readonly goal: AxialCoord }
-    >();
+    const nextGuardGoals = new Map<string, GuardEntry>();
+    const nextLease = new Map<string, number>();
+    const activeGuardGoal = new Map<string, AxialCoord>();
+    const claimExisting = (
+      unit: RuntimeUnit,
+      existing: GuardEntry,
+      threatId: string,
+      leaseUntil: number,
+    ): boolean => {
+      const goalKey = `${existing.goal.q},${existing.goal.r}`;
+      if (claimedGoals.has(goalKey)) return false;
+      const occupant = occupiedBy.get(goalKey);
+      if (occupant !== undefined && occupant !== unit.id) return false;
+      claimedGoals.set(goalKey, unit.id);
+      nextGuardGoals.set(unit.id, { threatId, goal: existing.goal });
+      nextLease.set(unit.id, leaseUntil);
+      activeGuardGoal.set(unit.id, existing.goal);
+      return true;
+    };
     for (const unit of ordered) {
       const target = this.selectTargetWithLock(unit, candidates);
       if (target !== null) continue;
       if (this.unitMoveOverrides.has(unit.id)) continue;
       const threat = this.guardThreatFor(unit, candidates);
-      if (threat === null || threat.cell === null) continue;
       const existing = this.guardGoals.get(unit.id);
-      if (
-        existing !== undefined &&
-        existing.threatId === threat.id &&
-        hexDistance(existing.goal, threat.cell) <= unit.rangeValue
-      ) {
-        const goalKey = `${existing.goal.q},${existing.goal.r}`;
-        const occupant = occupiedBy.get(goalKey);
+      if (threat !== null && threat.cell !== null) {
+        const leaseUntil = tick + WALL_GUARD_RELEASE_HOLD_TICKS;
         if (
-          claimedGoals.has(goalKey) === false &&
-          (occupant === undefined || occupant === unit.id)
+          existing !== undefined &&
+          existing.threatId === threat.id &&
+          hexDistance(existing.goal, threat.cell) <= unit.rangeValue
         ) {
-          claimedGoals.set(goalKey, unit.id);
-          nextGuardGoals.set(unit.id, existing);
+          claimExisting(unit, existing, threat.id, leaseUntil);
+        }
+      } else if (existing !== undefined) {
+        const leaseUntil = this.guardLeaseUntil.get(unit.id) ?? -1;
+        if (leaseUntil >= tick) {
+          claimExisting(unit, existing, existing.threatId, leaseUntil);
         }
       }
     }
     for (const unit of ordered) {
       const target = this.selectTargetWithLock(unit, candidates);
       if (target !== null || this.unitMoveOverrides.has(unit.id)) continue;
-      const threat = this.guardThreatFor(unit, candidates);
-      if (threat === null || threat.cell === null) continue;
-      if (nextGuardGoals.has(unit.id)) {
-        const existing = nextGuardGoals.get(unit.id) as {
-          readonly threatId: string;
-          readonly goal: AxialCoord;
-        };
-        guardPlans.push({ unit, threat, goal: existing.goal });
+      const active = activeGuardGoal.get(unit.id);
+      if (active !== undefined) {
+        guardPlans.push({ unit, goal: active });
         continue;
       }
+      const threat = this.guardThreatFor(unit, candidates);
+      if (threat === null || threat.cell === null) continue;
       const candidatesCells = this.guardApproachCells(unit, threat.cell)
         .filter((cell) => {
           const key = `${cell.q},${cell.r}`;
@@ -1306,16 +1340,21 @@ export class CombatEngine {
       if (goal === undefined) continue;
       const key = `${goal.q},${goal.r}`;
       claimedGoals.set(key, unit.id);
-      const entry = Object.freeze({
+      const entry: GuardEntry = {
         threatId: threat.id,
         goal: freezeAxial(goal),
-      });
+      };
       nextGuardGoals.set(unit.id, entry);
-      guardPlans.push({ unit, threat, goal: entry.goal });
+      nextLease.set(unit.id, tick + WALL_GUARD_RELEASE_HOLD_TICKS);
+      guardPlans.push({ unit, goal: entry.goal });
     }
     this.guardGoals.clear();
     for (const [unitId, entry] of nextGuardGoals) {
       this.guardGoals.set(unitId, entry);
+    }
+    this.guardLeaseUntil.clear();
+    for (const [unitId, lease] of nextLease) {
+      this.guardLeaseUntil.set(unitId, lease);
     }
     const goalForUnit = new Map<string, AxialCoord>();
     for (const plan of guardPlans) {
@@ -1326,10 +1365,11 @@ export class CombatEngine {
       const target = this.selectTargetWithLock(unit, candidates);
       let engaged = target !== null;
       let localGoal: AxialCoord | null = null;
-      const offset = axialToOffset(unit.cell as AxialCoord);
+      const cell = unit.cell as AxialCoord;
+      const offset = axialToOffset(cell);
       const onEntryCell = this.map.isEntryCell(offset.col, offset.row);
       if (target !== null) {
-        localGoal = onEntryCell ? null : freezeAxial(unit.cell as AxialCoord);
+        localGoal = onEntryCell ? null : freezeAxial(cell);
       } else if (this.unitMoveOverrides.has(unit.id)) {
         const goal = this.unitMoveOverrides.get(unit.id) as AxialCoord;
         localGoal = freezeAxial(goal);
@@ -1338,6 +1378,8 @@ export class CombatEngine {
         const guardGoal = goalForUnit.get(unit.id);
         if (guardGoal !== undefined) {
           localGoal = freezeAxial(guardGoal);
+        } else if (this.isAdjacentToWall(unit, oppositeSide(unit.side))) {
+          localGoal = freezeAxial(cell);
         }
         engaged = false;
       }
@@ -1385,6 +1427,17 @@ export class CombatEngine {
     for (const inst of this.formations.values()) {
       if (inst.members.has(unitId)) return true;
       if (inst.replacement !== null && inst.replacement.unitId === unitId) return true;
+    }
+    return false;
+  }
+
+  private isInFormedFormation(unitId: string): boolean {
+    for (const inst of this.formations.values()) {
+      if (inst.phase !== "formed") continue;
+      if (inst.members.has(unitId)) return true;
+      if (inst.replacement !== null && inst.replacement.unitId === unitId) {
+        return true;
+      }
     }
     return false;
   }
@@ -1650,6 +1703,23 @@ export class CombatEngine {
     );
   }
 
+  private releaseFormationMovement(inst: RuntimeFormation): void {
+    const ids = new Set<string>([
+      inst.generalUnitId,
+      ...inst.members.keys(),
+    ]);
+    if (inst.replacement !== null) {
+      ids.add(inst.replacement.unitId);
+    }
+    for (const unitId of ids) {
+      if (this.movement.getUnit(unitId) === null) continue;
+      this.movement.updateUnit(unitId, {
+        engaged: false,
+        localGoal: null,
+      });
+    }
+  }
+
   private cancelPlacement(
     inst: RuntimeFormation,
     tick: number,
@@ -1657,7 +1727,11 @@ export class CombatEngine {
     events: CombatFormationEvent[],
   ): void {
     this.formations.delete(inst.generalUnitId);
-    this.formationRetryBlockedUntil.set(inst.generalUnitId, tick + 1);
+    this.releaseFormationMovement(inst);
+    this.formationRetryBlockedUntil.set(
+      inst.generalUnitId,
+      tick + FORMATION_RETRY_COOLDOWN_TICKS,
+    );
     events.push(
       Object.freeze({
         type: "placement_cancelled" as const,
@@ -2453,7 +2527,7 @@ export class CombatEngine {
   private isAdjacentToWall(unit: RuntimeUnit, wallSide: CombatSide): boolean {
     const cell = unit.cell;
     if (cell === null) return false;
-    const range = this.config.wallAttackRange;
+    const range = this.wallAttackRangeFor(unit);
     for (const wallCell of this.wallCells[wallSide]) {
       if (hexDistance(cell, wallCell) <= range) return true;
     }
@@ -2637,6 +2711,7 @@ export class CombatEngine {
       if (!info || info.refId !== "gen_zhangfei" || !info.soloActive) continue;
       const target = this.units.get(attack.targetId);
       if (!target || target.cell === null || target.hp <= 0) continue;
+      if (this.isInFormedFormation(target.id)) continue;
       const roll = this.effectStream.nextUint32() % 100;
       if (roll >= formationConfig.generalSolo.zhangfeiKnockbackChancePct) {
         continue;
