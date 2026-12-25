@@ -509,7 +509,7 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.deepEqual(ctx.errors, []);
 });
 
-test("E2E: player lock waits 1s for AI lock then enters battle directly without reveal results", async () => {
+test("E2E: player lock stays on prep with actions disabled, waits 1s for AI lock then enters battle", async () => {
   const ctx = createRuntime({ matchSeed: 20261221 });
   await bootAndStartAiMatch(ctx);
   await waitForMatchEntry(ctx);
@@ -521,17 +521,18 @@ test("E2E: player lock waits 1s for AI lock then enters battle directly without 
   assert.equal(match.getState().phase, "lock_wait");
   assert.equal(match.getState().playerLocked, true);
   assert.equal(match.getState().aiLocked, false);
-  assert.equal(ctx.runtime.getState().app.currentPageId, REVEAL_PAGE_ID);
-  const revealPage = ctx.runtime.getPages().reveal;
-  assert.ok(revealPage);
-  assert.equal(revealPage.getState().stateId, REVEAL_STATE_IDS.wait);
-  assert.equal(revealPage.getState().presentation, "modal");
+  assert.equal(ctx.runtime.getState().app.currentPageId, PREP_PAGE_ID);
+  assert.equal(ctx.runtime.getPages().reveal, null, "no separate lock-wait page is opened");
+  const prep = ctx.runtime.getPages().prep;
+  assert.ok(prep);
+  assert.equal(prep.getState().locked, "locked");
 
   await ctx.frames(999, 100);
   assert.equal(ctx.clock.now, lockedAt + 999);
   assert.equal(match.getState().aiLocked, false);
   assert.equal(match.getState().phase, "lock_wait");
-  assert.equal(revealPage.getState().stateId, REVEAL_STATE_IDS.wait);
+  assert.equal(ctx.runtime.getState().app.currentPageId, PREP_PAGE_ID);
+  assert.equal(prep.getState().locked, "locked");
 
   await ctx.frames(1, 1);
   await flush();

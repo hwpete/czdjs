@@ -1279,14 +1279,16 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     if (currentId === DEX_PAGE_ID || currentId === "SCR-02") return;
 
     if (snapshot.phase === "lock_wait") {
-      if (!forceReplace && currentId === REVEAL_PAGE_ID && revealPage) return;
       if (
         currentId === TECH_CHOICE_PAGE_ID ||
         currentId === TECH_READONLY_PAGE_ID
       ) {
-        app.popPage();
+        app.popPage("none");
       }
-      showRevealForRound(snapshot.round);
+      if (currentId === PREP_PAGE_ID && prepPage) return;
+      if (prepPage) {
+        app.replacePage(prepPage, "none");
+      }
       return;
     }
     if (snapshot.phase === "battle" || snapshot.phase === "round_check") {

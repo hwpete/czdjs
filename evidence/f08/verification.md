@@ -320,3 +320,24 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机抽屉收回/顶部胶囊/战斗入场推镜+墨线+HUD 淡入观感。
+
+## 十三、去掉锁定等待页（HuangWei 评论 `01a2ada2-667c-7f22-84a9-f26413df9293`）
+
+> 附图顶部胶囊「第 3/10 回合 · 对手准备中」；「这个页面去掉，锁定后直接无法进行出战就可以了」
+
+详见 `evidence/f08/match-flow-lock-removed-v0.5.md`。
+
+- `src/game/runtime.ts`：`lock_wait` 分支不再创建/路由 SCR-07；留在备战页展示锁定态（科技页打开时 `popPage("none")` 回到备战）；AI 1s 锁定后直接 `showBattleForRound`（`replacePage(battle,"none")` + 320ms 入场）。
+- `src/view/pages/prep-actions.ts`：备战页渲染固定 `suppressLockedCover: true`，锁定后不画「已锁定/等待对手」遮罩/大卡；出战/征兵/换字/招田/锁定操作继续被锁定态拦截。
+- 测试：`tests/flow-e2e.test.mjs`（锁定后 `PREP_PAGE_ID`、`reveal=null`、`locked=locked`、1s 后战斗）、`tests/prep-actions.test.mjs`（锁定态无弹层但操作禁用）。
+
+### v0.5 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,707,020 bytes, sha256 `a31a8b08b2c92a5c7f310b67f6ce0e44721833b4aff22f52cda203201acec4fe`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机锁定态备战页观感（按钮置灰/操作区压暗、1s 后战斗入场）。

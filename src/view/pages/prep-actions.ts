@@ -2193,7 +2193,11 @@ export function createPrepActionsPage(
         mapCamera,
         drawerProgress,
         computeTeamBars(scene, layout),
-        { ...renderOptions, handoffFade },
+        {
+          ...renderOptions,
+          handoffFade,
+          suppressLockedCover: true,
+        },
       );
       if (rulesOpen && renderOptions.suppressRulesModal !== true) {
         const model = ensureRulesModel();
