@@ -26,6 +26,7 @@ import {
   drawMatchIntro,
 } from "../src/view/pages/index.ts";
 import {
+  MATCH_INTRO_AUTO_ENTER_MS,
   MATCH_INTRO_PUSH_END_MS,
   MATCH_INTRO_REDUCED_HANDOFF_MS,
   MATCH_INTRO_REDUCED_TOTAL_MS,
@@ -434,7 +435,7 @@ function recordFrame(ms, reduced) {
 }
 
 await mkdir(OUT_DIR, { recursive: true });
-for (const ms of [100, 200, 460, 640, 1200, 1500, 1600, 1740, 1760, 1880, 2000]) {
+for (const ms of [100, 200, 460, 640, 1200, 1760, 2300, 2360, 2540, 2560, 2800]) {
   const frame = recordFrame(ms, false);
   const shouldWriteSvg = svgTimes.has(ms);
   frames.push({
@@ -665,7 +666,7 @@ const checks = [
     pass:
       MATCH_SUCCESS_SCREEN_MS === 1000 &&
       MATCH_SUCCESS_SCREEN_REDUCED_MS === 300 &&
-      MATCH_SUCCESS_AUTO_ENTER_MS === 1000 + 1760 &&
+      MATCH_SUCCESS_AUTO_ENTER_MS === 1000 + 2560 &&
       MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS === 300 + 540,
     details: {
       screenMs: MATCH_SUCCESS_SCREEN_MS,
@@ -692,7 +693,7 @@ const checks = [
     pass:
       JSON.stringify(resolveMatchIntroTimeline(layout, MATCH_INTRO_PUSH_END_MS, false).camera) ===
         JSON.stringify(endCamera) &&
-      JSON.stringify(resolveMatchIntroTimeline(layout, 1760, false).camera) ===
+      JSON.stringify(resolveMatchIntroTimeline(layout, MATCH_INTRO_AUTO_ENTER_MS, false).camera) ===
         JSON.stringify(endCamera) &&
       endCamera.zoom === 2,
     details: { endCamera, pushEndMs: MATCH_INTRO_PUSH_END_MS },
@@ -722,7 +723,7 @@ const checks = [
   {
     name: "timeline total durations",
     pass:
-      MATCH_INTRO_TOTAL_MS === 2000 &&
+      MATCH_INTRO_TOTAL_MS === 2800 &&
       MATCH_INTRO_REDUCED_TOTAL_MS === 600 &&
       MATCH_INTRO_REDUCED_HANDOFF_MS === 60,
     details: {

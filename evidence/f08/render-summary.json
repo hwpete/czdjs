@@ -1,7 +1,7 @@
 {
   "feature": "F-08 全站页面切换与按钮点击过渡动效",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-25T03:56:10.311Z",
+  "generatedAt": "2026-12-25T14:46:56.657Z",
   "environment": "node local stub Canvas (instruction recording) + injected clock",
   "checks": [
     {
@@ -140,7 +140,7 @@
       "name": "match intro and prep drawer durations extended",
       "pass": true,
       "details": {
-        "matchAutoEnterMs": 1760,
+        "matchAutoEnterMs": 2560,
         "prepDrawerMs": 420
       }
     },
@@ -227,7 +227,7 @@
       }
     },
     {
-      "name": "result page title/reward entrance rises 24px and fades over 480ms settle",
+      "name": "result page title/reward entrance rises 24px and fades over the settle token",
       "pass": true,
       "details": {
         "frames": [
@@ -237,17 +237,17 @@
             "textAlpha": 0.25
           },
           {
-            "at": 1240,
+            "at": 1160,
             "translateY": 3,
             "textAlpha": 0.906
           },
           {
-            "at": 1480,
+            "at": 1320,
             "translateY": 0,
             "textAlpha": 1
           }
         ],
-        "durationMs": 480
+        "durationMs": 320
       }
     },
     {
@@ -382,12 +382,12 @@
         "textAlpha": 0.25
       },
       {
-        "at": 1240,
+        "at": 1160,
         "translateY": 3,
         "textAlpha": 0.906
       },
       {
-        "at": 1480,
+        "at": 1320,
         "translateY": 0,
         "textAlpha": 1
       }

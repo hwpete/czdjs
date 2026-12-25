@@ -326,7 +326,7 @@ test("motion helpers: defaults, progress, easing, frames and duplicate tap", () 
   assert.equal(reduced.offsetX, 0);
   assert.equal(resolvePageTransitionFrame("none", 0.5, false, 750).style, "none");
   assert.equal(resolvePageTransitionFrame("fade", 1, false, 750).style, "none");
-  assert.equal(MATCH_AUTO_ENTER_MS, 1760);
+  assert.equal(MATCH_AUTO_ENTER_MS, 2560);
   assert.equal(PREP_DRAWER_MS, 420);
 
   const overlayEnter = resolveOverlayTransitionFrame(0.5, false, true);
