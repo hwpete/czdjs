@@ -218,3 +218,35 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证项同第七节：真机观感、成功界面 1000ms/300ms 停留与 3s/1s 倒计时的实际节奏、落印音画同步、后台恢复阈值、Android 中端机帧率/纯地图帧 >8ms、iOS 走查、`high-performance` 范围外确认；无 `evidence/f08/intro/device-profile.json`，待真机回填。
+
+## 九、美术 / 视角 / 用户体验修订（HuangWei 评论 `01a2ab51-888b-705b-bc8c-0bf7d2403622`）
+
+> 「按照你的建议进行修改（需要保留匹配成功页面）」
+
+设计记录见 `evidence/f08/match-intro-design-v1.4.md`；仅改美术/镜头节奏/交互语义，性能相关建议未纳入，纸墨同底交接、后台恢复、音频预加载与玩法/存档/随机/资源清单不变。
+
+- `src/view/pages/match-intro.ts`：
+  - 镜头：`MATCH_INTRO_PUSH_START_MS=320`、`MATCH_INTRO_PUSH_END_MS=1500`，1500–1760ms 定格在 `computePrepEntryFocusCamera`；新增 `MATCH_INTRO_AUTO_ENTER_MS=1760` 区分交接点与推镜终点。
+  - 退场/可读段：`OUT_START=1560`、`SEAL_OUT=160`、`CARD_OUT=180`；可读段 640–1560ms（约 920ms），1740–1760ms 静帧。
+  - 跳过：`resolveMatchIntroTimeline` 新增可选 `{ skipProgress }`；淡出纸卡/印章/墨晕/跳过提示、轻移 ±16px、镜头缓动收拢到备战终点相机；`MATCH_INTRO_SKIP_OUT_MS=160`、reduced `80`。
+  - 美术：印章 380×116（x=185,y=477,字体 48）、去内描边、`enemy/red` 外描边、4 处印泥缺角、轻投影；纸卡加轻投影；墨晕改暖墨 `line/strong` 中心 α=0.16 + 64px 边缘带 1.75× 渐晕（仍 0 新增 clip）；成员最多显示 5 个并按实际人数等分，超出显示 `其余 N 人`。
+- `src/view/pages/match.ts` + `src/core/matchmaking/index.ts`：
+  - 成功界面轻量版（保留页面）：`匹配成功` + `✓ 双方已就绪` + `我`/`敌` 头像与 VS +「进入战斗」+ 倒计时；不再重复双方阵容行与跳过提示；`MATCH_OPPONENT_FACE: AI→敌`，新增 `MATCH_SUCCESS_TITLE`/`MATCH_SUCCESS_SUBTITLE`。
+  - 成功界面只认「进入战斗」按钮/自动进入（`hitTestMatch` success 仅 `actionRect` 返回 `enter-battle`，其他点击吞掉不进入）；纸墨入场阶段任意点击 → 记录 `skipBaseElapsedMs` 并播放短退场，`160/80ms` 后 `emitEnterBattle("tap")`；退场前不播落印音效、不触发自动进入；后台快进/重置清空跳过状态。
+  - `drawMatch` 将 `introSkipProgress` 传入时间轴；`MatchViewModel` 新增 `introSkipProgress`。
+- 测试：`tests/match-intro.test.mjs`（8 项）、`tests/matchmaking.test.mjs`（14 项）、`tests/motion.test.mjs`（11 项）更新；新增跳过退出、超 5 人、成功界面轻量/仅按钮进入/跳过延迟等断言。
+- 渲染证据：`scripts/render-match-intro-evidence.mjs` 更新成功界面检查、1500ms 帧、`frame-large-contrast.svg`、`frame-skip-mid.svg`，共 10/10 检查、16/16 帧预算通过。
+- 文档：`README.md`、`src/view/pages/README.md`、本文件与 `match-intro-design-v1.4.md`。
+
+### 修订后验证（2026-12-25，本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 576 / pass 576 / fail 0 |
+| `node ./scripts/render-match-intro-evidence.mjs` | 0 | 10/10 检查、16/16 帧预算通过 |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | 15/15 通过 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,698,548 bytes, package sha256 `badeb79f5f0cbe86ce450fb091b04efc21f7b3dc40fd5aaafdc6d5e54b4186f7`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证项：真机实际观感、1500ms 镜头定格与跳过 160ms 反馈手感、朱印投影/缺角与暖墨渐晕真机色感、`large_text`+`high_contrast` 真机排版、Android 中端机 FPS/纯地图帧 >8ms、iOS 走查、`high-performance` 范围外确认；`evidence/f08/intro/device-profile.json` 待真机回填。

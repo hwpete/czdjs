@@ -71,10 +71,12 @@ export const MATCH_RING_CORE_LABEL = "匹配";
 export const MATCH_MATCHING_TEXT = "正在匹配对手…";
 export const MATCH_MATCHING_HINT = "AI 对手组建中，请稍候";
 export const MATCH_READY_TEXT = "✓ 对手已就绪";
+export const MATCH_SUCCESS_TITLE = "匹配成功";
+export const MATCH_SUCCESS_SUBTITLE = "✓ 双方已就绪";
 export const MATCH_VS_LABEL = "VS";
 export const MATCH_ALLY_FACE = "我";
 export const MATCH_ALLY_LABEL = "我方";
-export const MATCH_OPPONENT_FACE = "AI";
+export const MATCH_OPPONENT_FACE = "敌";
 export const MATCH_OPPONENT_LABEL = "对手";
 export const MATCH_SUCCESS_HINT =
   "点击「进入战斗」立即进入 · 不点则自动进入";

@@ -7,12 +7,12 @@ import {
   MATCH_INTRO_PLAYER_LABEL,
   MATCH_INTRO_SKIP_LABEL,
   MATCH_INTRO_TITLE,
-  MATCH_READY_TEXT,
   MATCH_SUCCESS_AUTO_ENTER_MS,
-  MATCH_SUCCESS_HINT,
   MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS,
   MATCH_SUCCESS_SCREEN_MS,
   MATCH_SUCCESS_SCREEN_REDUCED_MS,
+  MATCH_SUCCESS_SUBTITLE,
+  MATCH_SUCCESS_TITLE,
   PREP_MAP_BACKDROP_PROFILE,
   computeMatchIntroLayout,
   computeMatchLayout,
@@ -26,12 +26,17 @@ import {
   drawMatchIntro,
 } from "../src/view/pages/index.ts";
 import {
+  MATCH_INTRO_PUSH_END_MS,
   MATCH_INTRO_REDUCED_HANDOFF_MS,
   MATCH_INTRO_REDUCED_TOTAL_MS,
   MATCH_INTRO_TOTAL_MS,
 } from "../src/view/pages/match-intro.ts";
 import { createTheme } from "../src/view/ui/tokens.ts";
 import {
+  MATCH_ALLY_FACE,
+  MATCH_ALLY_LABEL,
+  MATCH_OPPONENT_FACE,
+  MATCH_OPPONENT_LABEL,
   MATCH_OPPONENT_READY_STAT,
   MATCH_PLAYER_READY_STAT,
 } from "../src/core/matchmaking/index.ts";
@@ -429,7 +434,7 @@ function recordFrame(ms, reduced) {
 }
 
 await mkdir(OUT_DIR, { recursive: true });
-for (const ms of [100, 200, 460, 640, 1200, 1600, 1740, 1760, 1880, 2000]) {
+for (const ms of [100, 200, 460, 640, 1200, 1500, 1600, 1740, 1760, 1880, 2000]) {
   const frame = recordFrame(ms, false);
   const shouldWriteSvg = svgTimes.has(ms);
   frames.push({
@@ -568,17 +573,26 @@ const successTexts = successRecorder.body
   .map((line) => line.replace(/<[^>]+>/g, ""));
 const successJoined = successTexts.join("\n");
 const successChecks = {
-  readyTitle: {
-    pass: successJoined.includes(MATCH_READY_TEXT),
-    details: { expected: MATCH_READY_TEXT },
+  successTitle: {
+    pass: successJoined.includes(MATCH_SUCCESS_TITLE),
+    details: { expected: MATCH_SUCCESS_TITLE },
   },
-  readyStats: {
+  successSubtitle: {
+    pass: successJoined.includes(MATCH_SUCCESS_SUBTITLE),
+    details: { expected: MATCH_SUCCESS_SUBTITLE },
+  },
+  representativeFaces: {
     pass:
-      successJoined.includes(MATCH_OPPONENT_READY_STAT) &&
-      successJoined.includes(MATCH_PLAYER_READY_STAT),
+      successJoined.includes(MATCH_ALLY_FACE) &&
+      successJoined.includes(MATCH_OPPONENT_FACE) &&
+      successJoined.includes(MATCH_ALLY_LABEL) &&
+      successJoined.includes(MATCH_OPPONENT_LABEL),
   },
-  hint: {
-    pass: successJoined.includes(MATCH_SUCCESS_HINT),
+  noDuplicateLineups: {
+    pass: !MEMBERS.player.concat(MEMBERS.ai).some((member) => successJoined.includes(member.name)),
+  },
+  noSkipHint: {
+    pass: !successJoined.includes("点击「进入战斗」立即进入") && !successJoined.includes("AI"),
   },
   enterButton: {
     pass: successJoined.includes(MATCH_ENTER_BATTLE_LABEL),
@@ -587,6 +601,53 @@ const successChecks = {
     pass: !successJoined.includes(MATCH_INTRO_TITLE),
   },
 };
+
+// Large-text + high-contrast intro frame (approved accessibility combination).
+const accessTheme = createTheme({ largeText: true, highContrast: true });
+const accessLayout = computeMatchIntroLayout(accessTheme, SAFE);
+const accessRecorder = createSvgRecorder();
+const accessTimeline = resolveMatchIntroTimeline(accessLayout, 1200, false);
+drawMatchIntro(
+  accessRecorder.context,
+  accessTheme,
+  accessLayout,
+  MEMBERS,
+  accessTimeline,
+  accessTimeline.revealProgress,
+);
+const accessChecks = {
+  methodCalls: { value: accessRecorder.methodCalls, limit: 6800 },
+  propertyWrites: { value: accessRecorder.propertyWrites, limit: 870 },
+  clipCalls: { value: accessRecorder.clipCalls, limit: 1 },
+  drawImageCalls: { value: accessRecorder.drawImageCalls, limit: 0 },
+};
+for (const check of Object.values(accessChecks)) {
+  check.pass = check.value <= check.limit;
+}
+await writeFile(
+  path.join(OUT_DIR, "frame-large-contrast.svg"),
+  `${accessRecorder.toSvg(accessLayout.logicalHeight)}\n`,
+  "utf8",
+);
+
+// Skip exit mid-frame: overlays fade while camera settles to the prep endpoint.
+const skipRecorder = createSvgRecorder();
+const skipTimeline = resolveMatchIntroTimeline(layout, 1200, false, {
+  skipProgress: 0.5,
+});
+drawMatchIntro(
+  skipRecorder.context,
+  theme,
+  layout,
+  MEMBERS,
+  skipTimeline,
+  skipTimeline.revealProgress,
+);
+await writeFile(
+  path.join(OUT_DIR, "frame-skip-mid.svg"),
+  `${skipRecorder.toSvg(layout.logicalHeight)}\n`,
+  "utf8",
+);
 await writeFile(
   path.join(OUT_DIR, "frame-success-screen.svg"),
   `${successRecorder.toSvg(matchLayout.logicalHeight)}\n`,
@@ -627,11 +688,29 @@ const checks = [
     },
   },
   {
-    name: "normal intro camera ends at prep entry focus camera",
+    name: "normal intro camera settles on prep entry focus by push end and holds static",
     pass:
+      JSON.stringify(resolveMatchIntroTimeline(layout, MATCH_INTRO_PUSH_END_MS, false).camera) ===
+        JSON.stringify(endCamera) &&
       JSON.stringify(resolveMatchIntroTimeline(layout, 1760, false).camera) ===
-        JSON.stringify(endCamera) && endCamera.zoom === 2,
-    details: { endCamera },
+        JSON.stringify(endCamera) &&
+      endCamera.zoom === 2,
+    details: { endCamera, pushEndMs: MATCH_INTRO_PUSH_END_MS },
+  },
+  {
+    name: "large_text + high_contrast intro frame within budget",
+    pass: Object.values(accessChecks).every((check) => check.pass),
+    details: accessChecks,
+  },
+  {
+    name: "skip exit frame fades overlays and advances camera",
+    pass:
+      skipTimeline.opponentAlpha < resolveMatchIntroTimeline(layout, 1200, false).opponentAlpha &&
+      skipTimeline.camera.zoom > resolveMatchIntroTimeline(layout, 1200, false).camera.zoom,
+    details: {
+      camera: skipTimeline.camera,
+      opponentAlpha: skipTimeline.opponentAlpha,
+    },
   },
   {
     name: "normal and reduced frames within approved budgets",
@@ -679,7 +758,7 @@ const checks = [
 ];
 
 const summary = {
-  feature: "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.2）",
+  feature: "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.4 美术/视角/UX 修订）",
   issue: "JYKJ-98",
   generatedAt: new Date().toISOString(),
   environment:

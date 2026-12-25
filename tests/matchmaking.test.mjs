@@ -28,6 +28,8 @@ import {
   MATCH_SUCCESS_AUTO_ENTER_MS,
   MATCH_SUCCESS_HINT,
   MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS,
+  MATCH_SUCCESS_SUBTITLE,
+  MATCH_SUCCESS_TITLE,
   MATCH_SUCCESS_SCREEN_MS,
   MATCH_SUCCESS_SCREEN_REDUCED_MS,
   MATCH_TITLE,
@@ -47,12 +49,17 @@ import {
   MATCH_INTRO_RESUME_FAST_FORWARD_MS,
   MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS,
   MATCH_INTRO_SEAL_SFX_MS,
+  MATCH_INTRO_SKIP_OUT_MS,
   MATCH_INTRO_TITLE,
 } from "../src/view/pages/match-intro.ts";
 import { createApp } from "../src/app/index.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { computeConfirmLayout, getConfirmScene } from "../src/view/pages/confirm.ts";
 import {
+  MATCH_ALLY_FACE,
+  MATCH_ALLY_LABEL,
+  MATCH_OPPONENT_FACE,
+  MATCH_OPPONENT_LABEL,
   MATCH_OPPONENT_READY_STAT,
   MATCH_PLAYER_READY_STAT,
   MATCH_VS_LABEL,
@@ -331,12 +338,26 @@ test("match page renders matching and success frames with mirror squads and no e
   });
   const successJoined = successStart.texts.join("\n");
   assert.ok(successJoined.includes(MATCH_TITLE));
-  assert.ok(successJoined.includes(MATCH_READY_TEXT));
-  assert.ok(successJoined.includes(MATCH_SUCCESS_HINT));
+  assert.ok(successJoined.includes(MATCH_SUCCESS_TITLE));
+  assert.ok(successJoined.includes(MATCH_SUCCESS_SUBTITLE));
   assert.ok(successJoined.includes(MATCH_ENTER_BATTLE_LABEL));
-  assert.ok(successJoined.includes(MATCH_OPPONENT_READY_STAT));
-  assert.ok(successJoined.includes(MATCH_PLAYER_READY_STAT));
   assert.ok(successJoined.includes(MATCH_VS_LABEL));
+  assert.ok(successJoined.includes(MATCH_ALLY_FACE));
+  assert.ok(successJoined.includes(MATCH_OPPONENT_FACE));
+  assert.ok(successJoined.includes(MATCH_ALLY_LABEL));
+  assert.ok(successJoined.includes(MATCH_OPPONENT_LABEL));
+  assert.equal(successJoined.includes(MATCH_SUCCESS_HINT), false, "success screen leaves skip hint to the intro");
+  assert.equal(successJoined.includes(MATCH_READY_TEXT), false);
+  assert.equal(successJoined.includes(MATCH_OPPONENT_READY_STAT), false);
+  assert.equal(successJoined.includes(MATCH_PLAYER_READY_STAT), false);
+  assert.equal(successJoined.includes("AI"), false);
+  for (const member of [...player, ...ai.members]) {
+    assert.equal(
+      successJoined.includes(member.name),
+      false,
+      `success screen keeps lineup names for the paper cards: ${member.name}`,
+    );
+  }
   assert.equal(successJoined.includes(MATCH_INTRO_TITLE), false);
 
   // Mid reveal (100ms): match-success screen underneath + paper intro fading in.
@@ -352,7 +373,7 @@ test("match page renders matching and success frames with mirror squads and no e
     introElapsedMs: 100,
   });
   assert.ok(revealed.texts.includes(MATCH_TITLE));
-  assert.ok(revealed.texts.includes(MATCH_READY_TEXT));
+  assert.ok(revealed.texts.includes(MATCH_SUCCESS_TITLE));
   assert.equal(revealed.texts.includes(MATCH_INTRO_TITLE), false);
   const revealedPaper = revealed.ops.find(
     (entry) =>
@@ -378,6 +399,7 @@ test("match page renders matching and success frames with mirror squads and no e
   const introJoined = intro.texts.join("\n");
   assert.ok(introJoined.includes(MATCH_INTRO_TITLE));
   assert.ok(introJoined.includes("点击跳过"));
+  assert.equal(introJoined.includes(MATCH_SUCCESS_TITLE), false);
   assert.equal(introJoined.includes(MATCH_READY_TEXT), false);
   assert.equal(introJoined.includes(MATCH_SUCCESS_HINT), false);
   assert.equal(introJoined.includes(MATCH_ENTER_BATTLE_LABEL), false);
@@ -389,7 +411,8 @@ test("match page renders matching and success frames with mirror squads and no e
   assert.equal(introJoined.includes(MATCH_TITLE), false);
   assert.ok(intro.ops.some((entry) => entry.op === "arc"));
   const enterHit = hitTestMatch(layout, "success", 375, layout.actionRect.y + 44);
-  assert.equal(enterHit, null);
+  assert.deepEqual(enterHit, { kind: "enter-battle" });
+  assert.equal(hitTestMatch(layout, "success", 375, layout.middleRect.y + 20), null);
 });
 
 test("matching uses AI instant timing and auto-enters battle after the success camera intro", () => {
@@ -532,6 +555,56 @@ test("merged A intro: success tap skips, back is swallowed, auto-enter fires onc
   autoClock += 5000;
   autoPage.update?.(0, autoClock);
   assert.equal(autoEvents.length, 1);
+});
+
+test("success screen only enters from its button; intro tap plays a short exit before entering", () => {
+  let clock = 0;
+  const enters = [];
+  const page = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => clock,
+    onEnterBattle: (event) => enters.push(event),
+  });
+  page.onEnter?.();
+  clock = MATCH_AI_MATCH_DELAY_MS;
+  page.update?.(0, clock);
+  const layout = page.getState().layout;
+  assert.equal(page.getState().phase, "success");
+  // Tapping the lineup/middle area on the success screen does not skip it.
+  assert.equal(page.onInput?.(tapInput(375, layout.middleRect.y + 20, clock)), true);
+  assert.equal(enters.length, 0);
+  // Advancing into the paper intro, any tap plays the short exit first.
+  clock = MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_SCREEN_MS + 300;
+  page.update?.(0, clock);
+  const skipAt = clock;
+  assert.equal(page.onInput?.(tapInput(120, 420, clock)), true);
+  assert.equal(enters.length, 0, "tap asks for skip exit instead of cutting instantly");
+  clock = skipAt + MATCH_INTRO_SKIP_OUT_MS - 1;
+  page.update?.(0, clock);
+  assert.equal(enters.length, 0);
+  clock = skipAt + MATCH_INTRO_SKIP_OUT_MS;
+  page.update?.(0, clock);
+  assert.equal(enters.length, 1);
+  assert.equal(enters[0].source, "tap");
+  assert.equal(enters[0].auto, false);
+  const silentClock = { value: 0 };
+  const seals = [];
+  const silentPage = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    now: () => silentClock.value,
+    onIntroSeal: () => seals.push(silentClock.value),
+  });
+  silentPage.onEnter?.();
+  silentClock.value = MATCH_AI_MATCH_DELAY_MS;
+  silentPage.update?.(0, silentClock.value);
+  silentClock.value += MATCH_SUCCESS_SCREEN_MS + 100;
+  silentPage.update?.(0, silentClock.value);
+  silentPage.onInput?.(tapInput(120, 420, silentClock.value));
+  silentClock.value += MATCH_INTRO_SKIP_OUT_MS + 500;
+  silentPage.update?.(0, silentClock.value);
+  assert.equal(seals.length, 0, "skip before the seal point suppresses battle_start");
 });
 
 test("cancel confirm cancels back to home without consuming resources or recording a loss", () => {

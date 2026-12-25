@@ -24,8 +24,9 @@ export const MATCH_INTRO_REDUCED_HANDOFF_MS = 60 as const;
 export const MATCH_INTRO_REVEAL_MS = 200 as const;
 export const MATCH_INTRO_REDUCED_REVEAL_MS = 120 as const;
 export const MATCH_INTRO_REDUCED_ANIM_MS = 160 as const;
-export const MATCH_INTRO_PUSH_START_MS = 200 as const;
-export const MATCH_INTRO_PUSH_END_MS = 1760 as const;
+export const MATCH_INTRO_PUSH_START_MS = 320 as const;
+export const MATCH_INTRO_PUSH_END_MS = 1500 as const;
+export const MATCH_INTRO_AUTO_ENTER_MS = 1760 as const;
 export const MATCH_INTRO_OPPONENT_IN_MS = 200 as const;
 export const MATCH_INTRO_PLAYER_IN_MS = 280 as const;
 export const MATCH_INTRO_CARD_IN_MS = 260 as const;
@@ -34,12 +35,16 @@ export const MATCH_INTRO_SEAL_IN_MS = 420 as const;
 export const MATCH_INTRO_SEAL_ANIM_MS = 220 as const;
 export const MATCH_INTRO_SEAL_SFX_MS = 420 as const;
 export const MATCH_INTRO_REDUCED_SEAL_SFX_MS = 160 as const;
-export const MATCH_INTRO_OUT_START_MS = 1500 as const;
-export const MATCH_INTRO_SEAL_OUT_MS = 180 as const;
-export const MATCH_INTRO_CARD_OUT_MS = 240 as const;
+export const MATCH_INTRO_OUT_START_MS = 1560 as const;
+export const MATCH_INTRO_SEAL_OUT_MS = 160 as const;
+export const MATCH_INTRO_CARD_OUT_MS = 180 as const;
 export const MATCH_INTRO_WASH_IN_START_MS = 200 as const;
 export const MATCH_INTRO_WASH_IN_MS = 300 as const;
-export const MATCH_INTRO_WASH_MAX_ALPHA = 0.18 as const;
+export const MATCH_INTRO_WASH_MAX_ALPHA = 0.16 as const;
+export const MATCH_INTRO_WASH_EDGE_RATIO = 1.75 as const;
+export const MATCH_INTRO_WASH_EDGE_MS = 64 as const;
+export const MATCH_INTRO_SKIP_OUT_MS = 160 as const;
+export const MATCH_INTRO_SKIP_OUT_REDUCED_MS = 80 as const;
 export const MATCH_INTRO_RESUME_FAST_FORWARD_MS = 1500 as const;
 export const MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS = 300 as const;
 
@@ -143,12 +148,12 @@ export function computeMatchIntroLayout(
     width: panelWidth,
     height: panelHeight,
   });
-  const sealFontSize = Math.max(38, theme.typography.h2 + 4);
+  const sealFontSize = Math.max(44, theme.typography.h2 + 6);
   const sealHeight = Math.max(
-    104,
-    Math.ceil(sealFontSize * theme.lineHeight) + 32,
+    116,
+    Math.ceil(sealFontSize * theme.lineHeight) + 36,
   );
-  const sealWidth = Math.min(340, LOGICAL_WIDTH - 32);
+  const sealWidth = Math.min(380, LOGICAL_WIDTH - 32);
   const sealRect: Rect = Object.freeze({
     x: (LOGICAL_WIDTH - sealWidth) / 2,
     y: mapViewportRect.y + Math.max(0, (mapViewportRect.height - sealHeight) / 2),
@@ -203,34 +208,73 @@ export function computeMatchIntroCamera(
   });
 }
 
+export interface MatchIntroTimelineOptions {
+  readonly skipProgress?: number;
+}
+
+function applySkipExit(
+  layout: MatchIntroLayout,
+  base: MatchIntroTimeline,
+  skipProgress: number,
+): MatchIntroTimeline {
+  const clamped = clamp(skipProgress, 0, 1);
+  if (clamped <= 0) {
+    return base;
+  }
+  const eased = easeOut(clamped);
+  const endCamera = computePrepEntryFocusCamera(layout.prepLayout);
+  const fade = 1 - eased;
+  return Object.freeze({
+    ...base,
+    camera: Object.freeze({
+      zoom: base.camera.zoom + (endCamera.zoom - base.camera.zoom) * eased,
+      panX: base.camera.panX + (endCamera.panX - base.camera.panX) * eased,
+      panY: base.camera.panY + (endCamera.panY - base.camera.panY) * eased,
+    }),
+    opponentAlpha: base.opponentAlpha * fade,
+    playerAlpha: base.playerAlpha * fade,
+    opponentOffsetY: base.opponentOffsetY - 16 * eased,
+    playerOffsetY: base.playerOffsetY + 16 * eased,
+    sealAlpha: base.sealAlpha * fade,
+    washAlpha: base.washAlpha * fade,
+    skipAlpha: base.skipAlpha * fade,
+  });
+}
+
 export function resolveMatchIntroTimeline(
   layout: MatchIntroLayout,
   elapsedMs: number,
   reducedMotion: boolean,
+  options: MatchIntroTimelineOptions = {},
 ): MatchIntroTimeline {
+  const skipProgress = options.skipProgress;
   if (reducedMotion) {
     const elapsed = clamp(elapsedMs, 0, MATCH_INTRO_REDUCED_TOTAL_MS);
     const reveal = clamp(elapsed / MATCH_INTRO_REDUCED_REVEAL_MS, 0, 1);
     const appear = clamp(elapsed / MATCH_INTRO_REDUCED_ANIM_MS, 0, 1);
-    return Object.freeze({
-      elapsedMs: elapsed,
-      totalMs: MATCH_INTRO_REDUCED_TOTAL_MS,
-      reducedMotion: true,
-      revealProgress: reveal,
-      camera: computePrepEntryFocusCamera(layout.prepLayout),
-      opponentProgress: appear,
-      playerProgress: appear,
-      opponentOffsetY: 0,
-      playerOffsetY: 0,
-      opponentAlpha: appear,
-      playerAlpha: appear,
-      sealProgress: appear,
-      sealAlpha: appear,
-      sealScale: 1,
-      washAlpha: MATCH_INTRO_WASH_MAX_ALPHA,
-      skipAlpha: appear,
-      handoff: elapsed >= MATCH_INTRO_REDUCED_DURATION_MS,
-    });
+    return applySkipExit(
+      layout,
+      Object.freeze({
+        elapsedMs: elapsed,
+        totalMs: MATCH_INTRO_REDUCED_TOTAL_MS,
+        reducedMotion: true,
+        revealProgress: reveal,
+        camera: computePrepEntryFocusCamera(layout.prepLayout),
+        opponentProgress: appear,
+        playerProgress: appear,
+        opponentOffsetY: 0,
+        playerOffsetY: 0,
+        opponentAlpha: appear,
+        playerAlpha: appear,
+        sealProgress: appear,
+        sealAlpha: appear,
+        sealScale: 1,
+        washAlpha: MATCH_INTRO_WASH_MAX_ALPHA,
+        skipAlpha: appear,
+        handoff: elapsed >= MATCH_INTRO_REDUCED_DURATION_MS,
+      }),
+      typeof skipProgress === "number" ? skipProgress : 0,
+    );
   }
   const elapsed = clamp(elapsedMs, 0, MATCH_INTRO_TOTAL_MS);
   const reveal = clamp(elapsed / MATCH_INTRO_REVEAL_MS, 0, 1);
@@ -288,28 +332,30 @@ export function resolveMatchIntroTimeline(
   const outShift = 16 * out;
   const opponentOffsetY = -shift * (1 - oppIn) - outShift;
   const playerOffsetY = shift * (1 - playerIn) + outShift;
-  return Object.freeze({
-    elapsedMs: elapsed,
-    totalMs: MATCH_INTRO_TOTAL_MS,
-    reducedMotion: false,
-    revealProgress: reveal,
-    camera: computeMatchIntroCamera(layout, elapsed, false),
-    opponentProgress: oppIn,
-    playerProgress: playerIn,
-    opponentOffsetY: opponentOffsetY === 0 ? 0 : opponentOffsetY,
-    playerOffsetY: playerOffsetY === 0 ? 0 : playerOffsetY,
-    opponentAlpha: oppVis * (1 - out),
-    playerAlpha: playerVis * (1 - out),
-    sealProgress: sealIn,
-    sealAlpha: sealIn * (1 - sealOut),
-    sealScale: sealIn >= 1 ? 1 : 1.15 - 0.15 * sealIn,
-    washAlpha: MATCH_INTRO_WASH_MAX_ALPHA * washIn * (1 - out),
-    skipAlpha: reveal * (1 - out),
-    handoff: elapsed >= MATCH_INTRO_AUTO_ENTER_START_MS,
-  });
+  return applySkipExit(
+    layout,
+    Object.freeze({
+      elapsedMs: elapsed,
+      totalMs: MATCH_INTRO_TOTAL_MS,
+      reducedMotion: false,
+      revealProgress: reveal,
+      camera: computeMatchIntroCamera(layout, elapsed, false),
+      opponentProgress: oppIn,
+      playerProgress: playerIn,
+      opponentOffsetY: opponentOffsetY === 0 ? 0 : opponentOffsetY,
+      playerOffsetY: playerOffsetY === 0 ? 0 : playerOffsetY,
+      opponentAlpha: oppVis * (1 - out),
+      playerAlpha: playerVis * (1 - out),
+      sealProgress: sealIn,
+      sealAlpha: sealIn * (1 - sealOut),
+      sealScale: sealIn >= 1 ? 1 : 1.15 - 0.15 * sealIn,
+      washAlpha: MATCH_INTRO_WASH_MAX_ALPHA * washIn * (1 - out),
+      skipAlpha: reveal * (1 - out),
+      handoff: elapsed >= MATCH_INTRO_AUTO_ENTER_MS,
+    }),
+    typeof skipProgress === "number" ? skipProgress : 0,
+  );
 }
-
-const MATCH_INTRO_AUTO_ENTER_START_MS = MATCH_INTRO_PUSH_END_MS;
 
 function inside(rect: Rect, x: number, y: number): boolean {
   return (
@@ -339,6 +385,11 @@ function drawPaperCard(
   if (offsetY !== 0 && typeof context.translate === "function") {
     context.translate(0, offsetY);
   }
+  context.save();
+  context.globalAlpha = alpha * 0.22;
+  context.fillStyle = token(theme, "bg/overlay");
+  context.fillRect(rect.x + 4, rect.y + 5, rect.width, rect.height);
+  context.restore();
   context.fillStyle = token(theme, "bg/raised");
   context.fillRect(rect.x, rect.y, rect.width, rect.height);
   context.fillStyle =
@@ -357,17 +408,25 @@ function drawPaperCard(
     family: "serif",
   });
 
+  const total = members.length;
+  if (total === 0) {
+    context.restore();
+    return;
+  }
+  const maxVisible = 5;
+  const shown = Math.min(total, maxVisible);
+  const overflow = total > shown ? total - shown : 0;
+  const suffixWidth = overflow > 0 ? 88 : 0;
   const memberLeft = rect.x + 96;
-  const memberWidth = Math.max(0, rect.width - 96 - 16);
-  const slotWidth = memberWidth / Math.max(3, members.length);
+  const memberWidth = Math.max(0, rect.width - 96 - 16 - suffixWidth);
+  const slotWidth = memberWidth / Math.max(3, shown);
   const radius = layout.largeText ? 27 : 24;
   const cy = rect.y + (layout.largeText ? 66 : 58);
   const glyphSize = Math.max(
     18,
     Math.min(theme.typography.h3 - 2, radius * 2 * 1.15),
   );
-  const visible = Math.min(3, members.length);
-  for (let index = 0; index < visible; index += 1) {
+  for (let index = 0; index < shown; index += 1) {
     const member = members[index];
     if (!member) {
       continue;
@@ -398,6 +457,14 @@ function drawPaperCard(
       color: token(theme, "text/secondary"),
       align: "center",
       baseline: "top",
+    });
+  }
+  if (overflow > 0) {
+    drawText(context, `其余 ${overflow} 人`, rect.x + rect.width - 16, cy, {
+      size: Math.max(16, theme.typography.caption - 4),
+      color: token(theme, "text/secondary"),
+      align: "right",
+      baseline: "middle",
     });
   }
   context.restore();
@@ -435,10 +502,22 @@ export function drawMatchIntro(
 
   if (timeline.washAlpha > 0) {
     const wash = layout.washRect;
+    const edge = MATCH_INTRO_WASH_EDGE_MS;
     context.save();
+    context.fillStyle = token(theme, "line/strong");
     context.globalAlpha = baseAlpha * timeline.washAlpha;
-    context.fillStyle = token(theme, "bg/overlay");
     context.fillRect(wash.x, wash.y, wash.width, wash.height);
+    context.globalAlpha =
+      baseAlpha * timeline.washAlpha * MATCH_INTRO_WASH_EDGE_RATIO;
+    context.fillRect(wash.x, wash.y, wash.width, edge);
+    context.fillRect(wash.x, wash.y + wash.height - edge, wash.width, edge);
+    context.fillRect(wash.x, wash.y + edge, edge, Math.max(0, wash.height - edge * 2));
+    context.fillRect(
+      wash.x + wash.width - edge,
+      wash.y + edge,
+      edge,
+      Math.max(0, wash.height - edge * 2),
+    );
     context.restore();
   }
 
@@ -480,23 +559,36 @@ export function drawMatchIntro(
       context.scale(timeline.sealScale, timeline.sealScale);
       context.translate(-centerX, -centerY);
     }
+    context.save();
+    context.globalAlpha = baseAlpha * timeline.sealAlpha * 0.25;
+    context.fillStyle = token(theme, "bg/overlay");
+    context.fillRect(rect.x + 5, rect.y + 6, rect.width, rect.height);
+    context.restore();
     context.fillStyle = token(theme, "action/primary");
     context.fillRect(rect.x, rect.y, rect.width, rect.height);
-    context.strokeStyle = token(theme, "decor/gold");
+    context.strokeStyle = token(theme, "enemy/red");
     context.lineWidth = theme.stroke.l2;
     context.strokeRect(rect.x, rect.y, rect.width, rect.height);
-    const inset = 5;
-    context.save();
-    context.globalAlpha = context.globalAlpha * 0.55;
-    context.strokeStyle = token(theme, "text/on-primary");
-    context.lineWidth = 2;
-    context.strokeRect(
-      rect.x + inset,
-      rect.y + inset,
-      Math.max(0, rect.width - inset * 2),
-      Math.max(0, rect.height - inset * 2),
+    context.fillStyle = token(theme, "bg/base");
+    context.fillRect(rect.x - 3, rect.y + Math.round(rect.height * 0.28), 9, 7);
+    context.fillRect(
+      rect.x + Math.round(rect.width * 0.62),
+      rect.y - 3,
+      12,
+      6,
     );
-    context.restore();
+    context.fillRect(
+      rect.x + rect.width - 6,
+      rect.y + Math.round(rect.height * 0.6),
+      8,
+      9,
+    );
+    context.fillRect(
+      rect.x + Math.round(rect.width * 0.16),
+      rect.y + rect.height - 4,
+      13,
+      6,
+    );
     drawText(context, MATCH_INTRO_TITLE, centerX, centerY, {
       size: layout.sealFontSize,
       color: token(theme, "text/on-primary"),

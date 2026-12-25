@@ -31,12 +31,9 @@ import {
   MATCH_OPPONENT_PENDING_AVATAR,
   MATCH_OPPONENT_PENDING_NAME,
   MATCH_OPPONENT_PENDING_STAT,
-  MATCH_OPPONENT_READY_STAT,
   MATCH_PAGE_ID,
   MATCH_PLAYER_HEADING,
   MATCH_PLAYER_MATCHING_STAT,
-  MATCH_PLAYER_READY_STAT,
-  MATCH_READY_TEXT,
   MATCH_RETRY_LABEL,
   MATCH_RETURN_LABEL,
   MATCH_RING_CORE_LABEL,
@@ -51,7 +48,8 @@ import {
   MATCH_SQUAD_PADDING,
   MATCH_SQUAD_ROW_HEIGHT,
   MATCH_STATE_IDS,
-  MATCH_SUCCESS_HINT,
+  MATCH_SUCCESS_SUBTITLE,
+  MATCH_SUCCESS_TITLE,
   MATCH_TITLE,
   MATCH_TOPBAR_HEIGHT,
   MATCH_VS_LABEL,
@@ -99,6 +97,8 @@ import {
   MATCH_INTRO_RESUME_FAST_FORWARD_MS,
   MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS,
   MATCH_INTRO_SEAL_SFX_MS,
+  MATCH_INTRO_SKIP_OUT_MS,
+  MATCH_INTRO_SKIP_OUT_REDUCED_MS,
   MATCH_INTRO_TOTAL_MS,
   computeMatchIntroLayout,
   drawMatchIntro,
@@ -196,6 +196,7 @@ export interface MatchViewModel {
   readonly matchIntroProgress?: number;
   readonly introRevealProgress?: number;
   readonly introElapsedMs?: number;
+  readonly introSkipProgress?: number;
   readonly now?: number;
   readonly matchElapsedMs?: number;
 }
@@ -906,37 +907,48 @@ function drawSuccessMiddle(
   );
 
   const cx = LOGICAL_WIDTH / 2;
-  const hintFontSize = Math.max(22, theme.typography.body - 2);
-  const hintLines = wrapTextLines(
-    MATCH_SUCCESS_HINT,
-    hintFontSize,
-    middle.width - 40,
-    3,
-  );
-  const hintLineHeight = Math.round(hintFontSize * theme.lineHeight);
-  const okSize = Math.max(44, theme.typography.h2 + 4);
+  const titleSize = Math.max(44, theme.typography.h2 + 6);
+  const subtitleSize = theme.typography.body;
+  const subtitleGap = 14;
+  const facesGap = 20;
   const vsFontSize = Math.max(40, theme.typography.h2 - 2);
   const face = layout.faceSize;
   const sideLabelSize = theme.typography.caption;
   const blockHeight =
-    okSize +
-    24 +
+    titleSize +
+    subtitleGap +
+    subtitleSize +
+    facesGap +
     face +
     8 +
-    sideLabelSize +
-    24 +
-    hintLines.length * hintLineHeight;
+    sideLabelSize;
   const top = middle.y + Math.max(0, (middle.height - blockHeight) / 2);
 
-  drawText(context, MATCH_READY_TEXT, cx, top + okSize / 2, {
-    size: okSize,
-    color: token(theme, "sem/success"),
+  drawText(context, MATCH_SUCCESS_TITLE, cx, top + titleSize / 2, {
+    size: titleSize,
+    color: token(theme, "text/primary"),
     weight: "bold",
     align: "center",
     baseline: "middle",
+    family: "serif",
   });
 
-  const vsRowTop = top + okSize + 24;
+  const subtitleTop = top + titleSize + subtitleGap;
+  drawText(
+    context,
+    MATCH_SUCCESS_SUBTITLE,
+    cx,
+    subtitleTop + subtitleSize / 2,
+    {
+      size: subtitleSize,
+      color: token(theme, "sem/success"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+
+  const vsRowTop = subtitleTop + subtitleSize + facesGap;
   const faceGap = 24;
   const vsWidth = Math.max(80, estimateTextWidth(MATCH_VS_LABEL, vsFontSize) + 24);
   const totalWidth = face * 2 + faceGap * 2 + vsWidth;
@@ -1049,24 +1061,6 @@ function drawSuccessMiddle(
       family: "serif",
     },
   );
-
-  const hintTop =
-    vsRowTop + face + 8 + sideLabelSize + 24;
-  for (let index = 0; index < hintLines.length; index += 1) {
-    drawText(
-      context,
-      hintLines[index],
-      cx,
-      hintTop + index * hintLineHeight + hintLineHeight / 2,
-      {
-        size: hintFontSize,
-        color: token(theme, "text/primary"),
-        weight: "bold",
-        align: "center",
-        baseline: "middle",
-      },
-    );
-  }
   void model;
 }
 
@@ -1289,27 +1283,7 @@ function drawSuccessContent(
   model: MatchViewModel,
 ): void {
   drawMatchTopBar(context, theme, layout);
-  const playerMembers = normalizeLineupMembers(model.playerGenerals);
-  const aiMembers = model.aiGenerals
-    ? normalizeLineupMembers(model.aiGenerals)
-    : [];
-  drawSquad(context, theme, layout.opponent, {
-    heading: MATCH_OPPONENT_HEADING,
-    stat: MATCH_OPPONENT_READY_STAT,
-    statReady: true,
-    isOpponent: true,
-    pending: false,
-    members: aiMembers,
-  });
   drawSuccessMiddle(context, theme, layout, model);
-  drawSquad(context, theme, layout.player, {
-    heading: MATCH_PLAYER_HEADING,
-    stat: MATCH_PLAYER_READY_STAT,
-    statReady: true,
-    isOpponent: false,
-    pending: false,
-    members: playerMembers,
-  });
   drawButton(context, theme, {
     id: "match-enter-battle",
     rect: layout.actionRect,
@@ -1362,6 +1336,7 @@ export function drawMatch(
       introLayout,
       elapsedMs,
       reducedMotion,
+      { skipProgress: model.introSkipProgress },
     );
     const reveal = timeline.revealProgress;
     if (reveal < 1) {
@@ -1424,7 +1399,9 @@ export function hitTestMatch(
     return null;
   }
   if (phase === "success") {
-    return null;
+    return inside(layout.actionRect, x, y)
+      ? Object.freeze({ kind: "enter-battle" as const })
+      : null;
   }
   if (phase === "failed") {
     if (
@@ -1502,6 +1479,8 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   let sealSoundPlayed = false;
   let resumedWhileMatching = false;
   let fastForwardPending = false;
+  let skipStartedAt: number | null = null;
+  let skipBaseElapsedMs = 0;
   let pausedAt: number | null = null;
   const seenStateIds: MatchStateId[] = [];
   const phaseEvents: MatchPhaseEvent[] = [];
@@ -1544,10 +1523,21 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     const totalMs = reducedMotion
       ? MATCH_INTRO_REDUCED_TOTAL_MS
       : MATCH_INTRO_TOTAL_MS;
-    const introElapsedMs = Math.max(
+    const computedIntroElapsedMs = Math.max(
       0,
       Math.min(totalMs, successElapsedMs - successScreenMs),
     );
+    const skipOutMs = reducedMotion
+      ? MATCH_INTRO_SKIP_OUT_REDUCED_MS
+      : MATCH_INTRO_SKIP_OUT_MS;
+    const introSkipProgress =
+      skipStartedAt === null
+        ? undefined
+        : Math.max(0, Math.min(1, (lastNow - skipStartedAt) / skipOutMs));
+    const introElapsedMs =
+      skipStartedAt === null
+        ? computedIntroElapsedMs
+        : Math.min(totalMs, skipBaseElapsedMs);
     const introProgress =
       phase === "success" && readyAt !== null
         ? Math.max(
@@ -1582,6 +1572,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       matchIntroProgress: introProgress,
       introRevealProgress,
       introElapsedMs,
+      introSkipProgress,
       now: lastNow,
       matchElapsedMs:
         startedAt === null ? 0 : Math.max(0, lastNow - startedAt),
@@ -1641,6 +1632,8 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     sealSoundPlayed = false;
     resumedWhileMatching = false;
     fastForwardPending = false;
+    skipStartedAt = null;
+    skipBaseElapsedMs = 0;
     pausedAt = null;
     cancelConfirmOpen = false;
     confirmPausedAt = null;
@@ -1687,6 +1680,8 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     readyAt = at;
     autoEnterDeadline = at + successDurationMs;
     fastForwardPending = false;
+    skipStartedAt = null;
+    skipBaseElapsedMs = 0;
     lastNow = at;
   };
 
@@ -1697,6 +1692,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     const actualElapsed = Math.max(0, nowMs - readyAt);
     if (actualElapsed >= resumeThresholdMs()) {
       fastForwardPending = true;
+      skipStartedAt = null;
       autoEnterDeadline = nowMs;
     } else {
       resetIntroFrom(nowMs);
@@ -1752,14 +1748,30 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       nowMs >= autoEnterDeadline
     ) {
       fastForwardPending = false;
+      skipStartedAt = null;
       emitEnterBattle("auto", nowMs);
+      return;
+    }
+    if (
+      phase === "success" &&
+      skipStartedAt !== null &&
+      !enterEmitted
+    ) {
+      const skipMs = reducedMotion
+        ? MATCH_INTRO_SKIP_OUT_REDUCED_MS
+        : MATCH_INTRO_SKIP_OUT_MS;
+      if (nowMs - skipStartedAt >= skipMs) {
+        skipStartedAt = null;
+        emitEnterBattle("tap", nowMs);
+      }
       return;
     }
     if (
       phase === "success" &&
       readyAt !== null &&
       !enterEmitted &&
-      !sealSoundPlayed
+      !sealSoundPlayed &&
+      skipStartedAt === null
     ) {
       const sealMs = reducedMotion
         ? MATCH_INTRO_REDUCED_SEAL_SFX_MS
@@ -1772,6 +1784,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     if (
       phase === "success" &&
       !enterEmitted &&
+      skipStartedAt === null &&
       autoEnterDeadline !== null &&
       nowMs >= autoEnterDeadline
     ) {
@@ -1904,11 +1917,33 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       if (input.type !== "tap") return false;
       tick(now());
       if (cancelConfirmOpen || canceled) return true;
+      const layout = computeLayout();
       if (phase === "success" && !enterEmitted) {
-        emitEnterBattle("tap", now());
+        const tappedAt = now();
+        const successElapsed =
+          readyAt === null ? 0 : Math.max(0, tappedAt - readyAt);
+        if (successElapsed < successScreenMs) {
+          if (hitTestMatch(layout, "success", input.x, input.y)) {
+            emitEnterBattle("tap", tappedAt);
+          }
+          return true;
+        }
+        if (skipStartedAt === null) {
+          skipStartedAt = tappedAt;
+          skipBaseElapsedMs = Math.max(
+            0,
+            Math.min(
+              reducedMotion
+                ? MATCH_INTRO_REDUCED_TOTAL_MS
+                : MATCH_INTRO_TOTAL_MS,
+              successElapsed - successScreenMs,
+            ),
+          );
+          lastNow = tappedAt;
+          lastAction = "skip-intro";
+        }
         return true;
       }
-      const layout = computeLayout();
       const hit = hitTestMatch(layout, phase, input.x, input.y);
       if (!hit) return false;
       if (hit.kind === "back") {

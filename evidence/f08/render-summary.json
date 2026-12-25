@@ -1,7 +1,7 @@
 {
   "feature": "F-08 全站页面切换与按钮点击过渡动效",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-24T15:06:07.909Z",
+  "generatedAt": "2026-12-25T03:56:10.311Z",
   "environment": "node local stub Canvas (instruction recording) + injected clock",
   "checks": [
     {

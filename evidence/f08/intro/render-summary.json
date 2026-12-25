@@ -1,7 +1,7 @@
 {
-  "feature": "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.2）",
+  "feature": "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.4 美术/视角/UX 修订）",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-24T15:05:56.310Z",
+  "generatedAt": "2026-12-25T03:55:46.563Z",
   "environment": "node local stub SVG/ops Canvas + injected timeline (not device screenshots)",
   "layout": {
     "mapViewportRect": {
@@ -23,64 +23,57 @@
       "height": 120
     },
     "sealRect": {
-      "x": 205,
-      "y": 483,
-      "width": 340,
-      "height": 104
+      "x": 185,
+      "y": 477,
+      "width": 380,
+      "height": 116
     },
     "skipAnchor": {
       "x": 375,
       "y": 1278
     },
     "panelHeight": 120,
-    "sealFontSize": 46
+    "sealFontSize": 48
   },
   "successScreen": {
     "svg": "evidence/f08/intro/frame-success-screen.svg",
     "texts": [
       "‹",
       "对局匹配",
-      "对手出战阵容",
-      "✓ 已就绪",
-      "曹",
-      "曹操",
-      "诸",
-      "诸葛亮",
-      "吕",
-      "吕布",
-      "✓ 对手已就绪",
+      "匹配成功",
+      "✓ 双方已就绪",
       "我",
-      "AI",
+      "敌",
       "我方",
       "对手",
       "VS",
-      "点击「进入战斗」立即进入 · 不点则自动进入",
-      "我的出战阵容",
-      "✓ 已就绪",
-      "关",
-      "关羽",
-      "张",
-      "张飞",
-      "赵",
-      "赵云",
       "进入战斗",
       "3s"
     ],
-    "methodCalls": 979,
-    "propertyWrites": 285,
+    "methodCalls": 343,
+    "propertyWrites": 109,
     "clipCalls": 0,
     "drawImageCalls": 0,
     "checks": {
-      "readyTitle": {
+      "successTitle": {
         "pass": true,
         "details": {
-          "expected": "✓ 对手已就绪"
+          "expected": "匹配成功"
         }
       },
-      "readyStats": {
+      "successSubtitle": {
+        "pass": true,
+        "details": {
+          "expected": "✓ 双方已就绪"
+        }
+      },
+      "representativeFaces": {
         "pass": true
       },
-      "hint": {
+      "noDuplicateLineups": {
+        "pass": true
+      },
+      "noSkipHint": {
         "pass": true
       },
       "enterButton": {
@@ -240,9 +233,9 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.074074074074074,
-        "panX": 4.318016543209873,
-        "panY": -26.59259259259259
+        "zoom": 1.0388890782407159,
+        "panX": 2.266969723113527,
+        "panY": -13.961179088417024
       },
       "texts": [
         "对手",
@@ -264,12 +257,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6717,
+          "value": 6731,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -284,12 +277,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 103,
+          "value": 117,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -307,9 +300,9 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.1937827677472648,
-        "panX": 11.296222158442761,
-        "panY": -69.56801362126807
+        "zoom": 1.1807390239508422,
+        "panX": 10.535860288215114,
+        "panY": -64.88530959835232
       },
       "texts": [
         "对手",
@@ -331,12 +324,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -351,12 +344,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -374,9 +367,9 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.7059289603668302,
-        "panX": 41.15087454413142,
-        "panY": -253.42849677169207
+        "zoom": 1.8389562710890597,
+        "panX": 48.90546527749507,
+        "panY": -301.1853013209725
       },
       "texts": [
         "对手",
@@ -398,12 +391,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -418,12 +411,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -437,13 +430,13 @@
       "svg": "evidence/f08/intro/frame-1200.svg"
     },
     {
-      "elapsedMs": 1600,
+      "elapsedMs": 1500,
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.9705996392386926,
-        "panX": 56.57938153739382,
-        "panY": -348.4452704866906
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
       },
       "texts": [
         "对手",
@@ -465,12 +458,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6715,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -485,12 +478,79 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 101,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
+          "limit": 220,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 1600,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "对手",
+        "曹",
+        "曹操",
+        "诸",
+        "诸葛亮",
+        "吕",
+        "吕布",
+        "我方",
+        "关",
+        "关羽",
+        "张",
+        "张飞",
+        "赵",
+        "赵云",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 6729,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 714,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 115,
+          "limit": 180,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -508,9 +568,9 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.999511117854313,
-        "panX": 58.264724817231084,
-        "panY": -358.82449130969843
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
       },
       "texts": [],
       "checks": {
@@ -732,12 +792,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -752,12 +812,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -799,12 +859,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -819,12 +879,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -866,12 +926,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -886,12 +946,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -933,12 +993,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -953,12 +1013,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -1000,12 +1060,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6713,
+          "value": 6727,
           "limit": 6800,
           "pass": true
         },
         "propertyWrites": {
-          "value": 709,
+          "value": 714,
           "limit": 870,
           "pass": true
         },
@@ -1020,12 +1080,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 99,
+          "value": 113,
           "limit": 180,
           "pass": true
         },
         "nonMapProps": {
-          "value": 105,
+          "value": 110,
           "limit": 220,
           "pass": true
         },
@@ -1044,16 +1104,25 @@
       "name": "match-success screen retained before paper intro",
       "pass": true,
       "details": {
-        "readyTitle": {
+        "successTitle": {
           "pass": true,
           "details": {
-            "expected": "✓ 对手已就绪"
+            "expected": "匹配成功"
           }
         },
-        "readyStats": {
+        "successSubtitle": {
+          "pass": true,
+          "details": {
+            "expected": "✓ 双方已就绪"
+          }
+        },
+        "representativeFaces": {
           "pass": true
         },
-        "hint": {
+        "noDuplicateLineups": {
+          "pass": true
+        },
+        "noSkipHint": {
           "pass": true
         },
         "enterButton": {
@@ -1101,14 +1170,53 @@
       }
     },
     {
-      "name": "normal intro camera ends at prep entry focus camera",
+      "name": "normal intro camera settles on prep entry focus by push end and holds static",
       "pass": true,
       "details": {
         "endCamera": {
           "zoom": 2,
           "panX": 58.29322333333329,
           "panY": -359
+        },
+        "pushEndMs": 1500
+      }
+    },
+    {
+      "name": "large_text + high_contrast intro frame within budget",
+      "pass": true,
+      "details": {
+        "methodCalls": {
+          "value": 6727,
+          "limit": 6800,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 714,
+          "limit": 870,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
         }
+      }
+    },
+    {
+      "name": "skip exit frame fades overlays and advances camera",
+      "pass": true,
+      "details": {
+        "camera": {
+          "zoom": 1.9798695338861325,
+          "panX": 57.11975357635351,
+          "panY": -351.77316266512156
+        },
+        "opponentAlpha": 0.125
       }
     },
     {
@@ -1186,9 +1294,9 @@
     }
   ],
   "totals": {
-    "frames": 15,
-    "passedFrames": 15,
-    "checks": 8,
-    "passedChecks": 8
+    "frames": 16,
+    "passedFrames": 16,
+    "checks": 10,
+    "passedChecks": 10
   }
 }
