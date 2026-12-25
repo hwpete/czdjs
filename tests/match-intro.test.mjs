@@ -448,8 +448,7 @@ test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and s
     "征兵",
     "锁定本回合",
     "第 3/10 回合 · 备战",
-    "单击出战/招农",
-    "长按换字 4 金",
+    "+1/回合",
   ]) {
     assert.ok(
       recorder.texts().includes(expected),

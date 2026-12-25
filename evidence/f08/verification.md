@@ -380,3 +380,26 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机锁定后顶部状态条「第 N/10 回合 · 备战」+ 操作禁用的观感。
+
+## 十六、备战操作区文案精简与粮产格式统一（HuangWei 评论 `01a2adbe-fd17-7d74-b782-f14d9e5f4c97`）
+
+> 「单击出战和长按换字都应该去掉，还差四金也应该去掉，每回合加粮的格式应该和粮食，金币保持一致」
+
+- `src/view/pages/prep.ts`：
+  - 删除操作区常驻提示行「单击出战/招农」「长按换字 4 金」的绘制（常量保留兼容，不再显示）；
+  - 删除金币不足时的「还差 N 金」标题行差额与征兵按钮副文案「4金币 · 还差 N 金」；征兵按钮固定「征兵 / 4金币」，金币不足仍置灰禁用；
+  - 每回合加粮改为与金/粮一致的「标签 + 加粗数值」格式：`粮 +N/回合`（去掉胶囊底/描边，与「金 32」「粮 0/24」同排同样式）。
+- `src/view/pages/prep-actions.ts`：金币不足失败提示去掉差额文案：`金币不足` / `金币不足 · 无法换字`。
+- 测试：`tests/prep.test.mjs`、`tests/prep-actions.test.mjs`、`tests/match-intro.test.mjs` 更新；`evidence/f08/intro/*` 重新生成。
+
+### v0.8 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `node ./scripts/render-match-intro-evidence.mjs` | 0 | 10/10 检查、16/16 帧预算通过 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,704,972 bytes, sha256 `ebeb68b41e2441633ab4ff9f39a6979c783f495264dfa77355f1c646016b9d31`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机备战操作区无提示行/无差额文案后的可读性、`粮 +N/回合` 与金/粮同排排版（360×800/390×844/大字/高对比）。

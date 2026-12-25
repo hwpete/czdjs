@@ -357,11 +357,8 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
 
   const describeFailure = (failure: OperationFailure): string => {
     switch (failure.code) {
-      case "NOT_ENOUGH_GOLD": {
-        const required = Number(failure.details?.required ?? config.recruitDrawCostGold);
-        const gold = Number(failure.details?.gold ?? resourceState.gold);
-        return `金币不足，还差 ${Math.max(0, required - gold)} 金`;
-      }
+      case "NOT_ENOUGH_GOLD":
+        return "金币不足";
       case "BARRACKS_FULL":
         return PREP_NOTICE_BARRACKS_FULL;
       case "FOOD_INSUFFICIENT": {
@@ -821,12 +818,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       return failureResult("swap-begin", "EMPTY_SLOT", notice, slotIndex, now);
     }
     if (resourceState.gold < config.refreshCostGold) {
-      const shortfall = config.refreshCostGold - resourceState.gold;
-      const notice = setNotice(
-        "failure",
-        `金币不足，还差 ${shortfall} 金 · 无法换字`,
-        now,
-      );
+      const notice = setNotice("failure", "金币不足 · 无法换字", now);
       syncStateId();
       return failureResult("swap-begin", "NOT_ENOUGH_GOLD", notice, slotIndex, now, goldBefore);
     }
