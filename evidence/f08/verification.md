@@ -250,3 +250,31 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证项：真机实际观感、1500ms 镜头定格与跳过 160ms 反馈手感、朱印投影/缺角与暖墨渐晕真机色感、`large_text`+`high_contrast` 真机排版、Android 中端机 FPS/纯地图帧 >8ms、iOS 走查、`high-performance` 范围外确认；`evidence/f08/intro/device-profile.json` 待真机回填。
+
+## 十、对局全程体验优化（HuangWei 批复 `01a2abfd-13f3-7c72-978a-cb17642a0e27`）
+
+> `Q1:保持并改按钮;Q2保持无倍速/无暂停；Q3:采用；Q4:A；Q5:B;Q6：A;Q7:A;Q8:A;Q9:A`
+
+设计依据：`evidence/f08/match-flow-ux-proposal-v0.1.md`（调研/对比/方案）；实现记录：`evidence/f08/match-flow-ux-v0.2-approved.md`。
+
+- `src/app/index.ts`：`popPage(transitionKind?)` 支持显式过渡类型，默认 `slide-right` 不变。
+- `src/game/runtime.ts`：
+  - 科技页 `pushPage(techPage,"none")`、关闭 `popPage("none")`，并传 `prepCamera`；锁定等待 `replacePage(revealPage,"none")`；战斗 `entryOpeningMs:0` + `replacePage(battlePage,"none")`；结算 `replacePage(resultPage,"none")`；战斗结束下一轮 `showPrepForCurrentRound(true)`（同底 HUD 淡入/抽屉滑入），`introCamera` 仅首轮 true。
+- `src/view/pages/lock-reveal.ts`：modal 改为备战背景上的原地「已锁定」朱印 + 1s 进度条 + 己方/对手状态 chip + 提示；取消 55% 全屏深色遮罩；非 lock_wait 只画背景。
+- `src/view/pages/tech.ts`：`prepCamera` 支持；面板自下滑入 240ms（`TECH_SHEET_IN_MS`）、纸色 veil 0.35；确认按钮「确认科技并锁定本回合」、脚注更新（Q1）；`openTechChoicePage` 用 none。
+- `src/view/pages/prep-actions.ts` / `prep.ts`：`introCamera` 与 `introHandoff` 分离（下一轮继承战斗相机）；提示合并为「单击出战/招农」「长按换字 4 金」；侧栏单位项高下限 18→28px；顶栏四图标保留（Q8）、兵营 8 格保留（Q7）。
+- `src/view/pages/battle.ts`：顶栏移除独立科技 chip；操作条显示「自动战斗中 · 第 N 回合 · 剩余 Xs」+ 右侧可点「已选科技 N」（88 热区）；移除 500ms 全屏黑遮罩（Q2 保持无倍速/无暂停）；回合结束条改「第 N 回合结束 · 城墙 己 X / 敌 Y」（Q9）。
+- `src/view/pages/result.ts`：解锁弹窗精简为「知道了」+「前往图鉴」+ 右上 ×（Q5）；奖励区加「奖励已保存」。
+- `src/view/ui/tokens.ts`：`BASE_MOTION_MS.settle` 480→320；`src/core/battle/index.ts`：`BATTLE_ROUND_END_MS` 800→600。
+- 测试：更新 `battle/lock-reveal/result/tech-ui/motion` 断言（新文案/无黑遮罩/封阵/320ms/2 键+×）；`npm.cmd test` 576/576 通过。
+
+### 实施后验证（2026-12-25，本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 576 / pass 576 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,701,971 bytes, package sha256 `4522d234657ce62d126f0357a4938f5fe1a3a046877dbe73654687e134279fdf`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机/开发者工具观感（同底直切、封阵进度、科技面板滑入、回合结束条、结算 320ms、解锁弹窗触控/大字/高对比）；`prep` 可视区 718 与 `battle` 1054 不同，锁定→战斗为「无 fade/无黑遮罩/继承相机」直切而非逐像素同底；设计基线 UI 规格/状态表/验收用例与渲染证据脚本尚未同步本版文案/交互。

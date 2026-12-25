@@ -608,8 +608,9 @@ test("TC-META-03 unlock queue: threshold order, acknowledge or skip, non-blockin
   assert.equal(opened.activeUnlocks.length, state.view.unlockQueue.length);
   const dialogRender = renderPage(page);
   assert.ok(dialogRender.texts.includes(RESULT_UNLOCK_ACK_LABEL));
-  assert.ok(dialogRender.texts.includes(RESULT_UNLOCK_SKIP_LABEL));
+  assert.equal(dialogRender.texts.includes(RESULT_UNLOCK_SKIP_LABEL), false);
   assert.ok(dialogRender.texts.includes(RESULT_UNLOCK_DEX_LABEL));
+  assert.ok(dialogRender.texts.includes("×"));
   assert.ok(dialogRender.texts.some((text) => text.includes("新解锁")));
 
   // Acknowledge first item one by one in threshold order.

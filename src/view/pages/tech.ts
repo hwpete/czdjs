@@ -62,12 +62,14 @@ import {
   createDefaultPrepScene,
   drawPrep,
 } from "./prep.ts";
-import type { PrepSceneModel, PrepTables } from "./prep.ts";
+import type { PrepMapCamera, PrepSceneModel, PrepTables } from "./prep.ts";
 
 export const TECH_CHOICE_SCREEN_ID = "SCR-06" as const;
 export const TECH_CHOICE_PAGE_ID = "SCR-06" as const;
 export const TECH_DETAIL_OVERLAY_ID = "OVL-05" as const;
 export const TECH_DETAIL_MOTION_MS = 160 as const;
+export const TECH_SHEET_IN_MS = 240 as const;
+export const TECH_VEIL_ALPHA = 0.35 as const;
 
 export const TECH_CHOICE_TOP_BAR_HEIGHT = 88;
 export const TECH_PANEL_X = 12;
@@ -87,7 +89,7 @@ export const TECH_DETAIL_ROW_HEIGHT = 46;
 export const TECH_DETAIL_CLOSE_VISUAL_SIZE = 48;
 
 export const TECH_CHOICE_TITLE = "选择科技";
-export const TECH_CONFIRM_LABEL = "确认科技";
+export const TECH_CONFIRM_LABEL = "确认科技并锁定本回合";
 export const TECH_CONFIRMED_LABEL = "已确认";
 export const TECH_DEFAULT_BADGE = "默认";
 export const TECH_PROVISIONAL_BADGE = "暂选";
@@ -95,8 +97,8 @@ export const TECH_CONFIRMED_BADGE = "已确认";
 export const TECH_DETAIL_LABEL = "详情 ›";
 export const TECH_DEFAULT_HINT = "默认项：未选时自动采用";
 export const TECH_CONFIRMED_HINT = "已确认，不可改选";
-export const TECH_FOOTNOTE_CONFIRM = "确认后本轮立即生效，不可改选";
-export const TECH_FOOTNOTE_CLOSE = "关闭 × ≠ 确认；到点自动采用暂选/默认项。";
+export const TECH_FOOTNOTE_CONFIRM = "确认后立即锁定本回合，不可改选";
+export const TECH_FOOTNOTE_CLOSE = "关闭不确认，倒计时继续 · 到点自动采用暂选/默认项";
 export const TECH_FOOTNOTE_CONFIRMED = "本轮科技已生效，不可改选";
 export const TECH_FOOTNOTE_CONFIRMED_CLOSE =
   "关闭面板返回备战 · 已选科技可在只读页查看";
@@ -2250,13 +2252,14 @@ function renderPrepBackdrop(
   safeTop: number,
   safeBottom: number,
   logicalHeight: number = LOGICAL_HEIGHT,
+  camera?: PrepMapCamera | null,
 ): void {
   const layout = computePrepLayoutForScene(theme, scene, {
     safeTop,
     safeBottom,
     logicalHeight,
   });
-  drawPrep(context, theme, layout, scene, scene.pageIndex ?? 0);
+  drawPrep(context, theme, layout, scene, scene.pageIndex ?? 0, camera ?? null);
 }
 
 export interface TechChoiceResolveEvent {
@@ -2283,6 +2286,7 @@ export interface TechChoicePageOptions {
   readonly round?: number;
   readonly roundsTotal?: number;
   readonly prepScene?: PrepSceneModel;
+  readonly prepCamera?: PrepMapCamera | null;
   readonly tables?: PrepTables;
   readonly theme?: UiTheme;
   readonly preferences?: UiPreferences;
@@ -2393,6 +2397,7 @@ export function createTechChoicePage(
     (() => options.prepScene?.countdownSeconds ?? 30);
   let detailOptionId: string | null = null;
   let closed = false;
+  let enteredAt: number | null = null;
   let lastAction: string | null = null;
   let actionCount = 0;
   let safeArea: SafeAreaInsets = Object.freeze({
@@ -2642,6 +2647,11 @@ export function createTechChoicePage(
 
   const page: TechChoicePage = {
     id: TECH_CHOICE_PAGE_ID,
+    onEnter() {
+      if (enteredAt === null) {
+        enteredAt = now();
+      }
+    },
     render(frame: RenderContext) {
       safeArea = computeSafeAreaInsets(options.systemInfo, frame.viewport);
       const scene = baseScene();
@@ -2657,13 +2667,22 @@ export function createTechChoicePage(
         safeArea.topStart,
         safeArea.bottomSafe,
         safeArea.logicalHeight,
+        options.prepCamera ?? null,
       );
       if (closed) {
         return;
       }
+      const sheetProgress =
+        enteredAt === null || theme.preferences.reducedMotion
+          ? 1
+          : Math.max(
+              0,
+              Math.min(1, (frame.now - enteredAt) / TECH_SHEET_IN_MS),
+            );
+      const sheetEased = easeOutCubic(sheetProgress);
       const veilTop = safeArea.topStart + TECH_CHOICE_TOP_BAR_HEIGHT;
       context.save();
-      context.globalAlpha = 0.62;
+      context.globalAlpha = TECH_VEIL_ALPHA * sheetEased;
       context.fillStyle = token(theme, "bg/base");
       context.fillRect(
         0,
@@ -2691,7 +2710,16 @@ export function createTechChoicePage(
           };
         }
       }
+      const panelOffsetY =
+        sheetProgress >= 1 || typeof context.translate !== "function"
+          ? 0
+          : (1 - sheetEased) * (layout.panelRect.height + 80);
+      context.save();
+      if (panelOffsetY !== 0) {
+        context.translate?.(0, panelOffsetY);
+      }
       drawTechChoicePanel(context, theme, layout, model, activeCardMotion);
+      context.restore();
       if (detailOptionId !== null) {
         const detail = detailModel();
         if (detail) {
@@ -2795,6 +2823,7 @@ export function createTechChoicePage(
     reopen() {
       session.reopenPanel();
       closed = false;
+      enteredAt = now();
       lastAction = "reopen";
       actionCount += 1;
     },
@@ -2872,7 +2901,7 @@ export function openTechChoicePage(
   options: TechChoicePageOptions = {},
 ): TechChoicePage {
   const page = createTechChoicePage(options);
-  app.pushPage(page);
+  app.pushPage(page, "none");
   return page;
 }
 

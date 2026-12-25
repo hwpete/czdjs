@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="1850.8" viewBox="0 0 1510 1850.8">
+<rect x="0" y="0" width="1510" height="1850.8" rx="0" fill="#FBF6E8" stroke="none" stroke-width="1" opacity="1"/>
+<text x="40" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">字战三国 · 对局全程优化方案 A 线框（750×1334 逻辑视口示意，非真机截图）</text>
+<text x="40" y="74" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">备战 SCR-05</text>
+<g transform="translate(40,90) scale(0.6)"><g>
+<rect x="0" y="0" width="750" height="1334" rx="0" fill="#F3E4BD" stroke="#8A7355" stroke-width="3" opacity="1"/>
+<rect x="0" y="0" width="750" height="88" rx="0" fill="#E9D8B4" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="88" x2="750" y2="88" stroke="#8A7355" stroke-width="2"/>
+<text x="24" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">SCR-05 备战（方案 A）</text>
+<text x="726" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">顶栏科技改文字 chip · 提示合并一行 · 侧栏项高≥28</text>
+<rect x="8" y="8" width="88" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="52" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">‹</text>
+<rect x="104" y="8" width="104" height="72" rx="8" fill="#F3E4BD" stroke="#8F463B" stroke-width="3" opacity="1"/>
+<text x="156" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">科技</text>
+<rect x="216" y="8" width="72" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="252" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="normal" fill="#182B31" text-anchor="middle" dominant-baseline="middle">置</text>
+<rect x="296" y="8" width="72" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="332" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="normal" fill="#182B31" text-anchor="middle" dominant-baseline="middle">规</text>
+<rect x="392" y="22" width="230" height="44" rx="22" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<text x="507" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">第 3/10 回合 · 备战</text>
+<text x="730" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="34" font-weight="bold" fill="#182B31" text-anchor="end" dominant-baseline="middle">30s</text>
+<rect x="12" y="176" width="726" height="718" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="210" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">折峡回阵地图（可拖动 / 缩放）</text>
+<rect x="20" y="184" width="710" height="44" rx="4" fill="#8A3B33" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="32" y="206" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#F8EFD6" text-anchor="start" dominant-baseline="middle">敌墙 5000 · 100%</text>
+<rect x="20" y="842" width="710" height="44" rx="4" fill="#2F6478" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="32" y="864" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#F8EFD6" text-anchor="start" dominant-baseline="middle">己墙 4858 · 97% · 待入场 2</text>
+<rect x="16" y="240" width="64" height="560" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="0.9"/>
+<text x="48" y="268" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">敌 3</text>
+<rect x="24" y="288" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="24" y="336" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="24" y="384" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="670" y="240" width="64" height="560" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="0.9"/>
+<text x="702" y="268" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">我 5</text>
+<rect x="678" y="288" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="678" y="336" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="678" y="384" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="678" y="432" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="678" y="480" width="48" height="44" rx="4" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<text x="702" y="560" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">项高≥28</text>
+<rect x="12" y="894" width="726" height="100" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="24" y="902" width="100" height="84" rx="6" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="136" y="902" width="100" height="84" rx="6" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="248" y="902" width="100" height="84" rx="6" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="360" y="902" width="100" height="84" rx="6" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<rect x="472" y="902" width="100" height="84" rx="6" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<text x="700" y="922" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">每回合 +1 粮</text>
+<rect x="0" y="994" width="750" height="308" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="24" y="1030" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">金 12</text>
+<text x="120" y="1030" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">粮 3/5</text>
+<text x="726" y="1030" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">单击出战/招农 · 长按换字 4 金</text>
+<rect x="39" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="129" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="219" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="309" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="399" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="489" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="579" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<rect x="669" y="1082" width="84" height="106" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="81" y="1135" font-family="SimSun, Songti SC, serif" font-size="34" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">关</text>
+<text x="171" y="1135" font-family="SimSun, Songti SC, serif" font-size="34" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">张</text>
+<text x="261" y="1135" font-family="SimSun, Songti SC, serif" font-size="34" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">赵</text>
+<text x="351" y="1135" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">空位</text>
+<rect x="16" y="1204" width="355" height="88" rx="8" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="193" y="1248" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">征兵 · 4金币</text>
+<rect x="379" y="1204" width="355" height="88" rx="8" fill="#8F463B" stroke="#7A5A1A" stroke-width="2" opacity="1"/>
+<text x="556" y="1248" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="bold" fill="#F8EFD6" text-anchor="middle" dominant-baseline="middle">锁定本回合</text>
+<text x="375" y="1318" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">底部安全区 32</text>
+</g></g>
+<text x="530" y="74" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">科技 SCR-06</text>
+<g transform="translate(530,90) scale(0.6)"><g>
+<rect x="0" y="0" width="750" height="1334" rx="0" fill="#F3E4BD" stroke="#8A7355" stroke-width="3" opacity="1"/>
+<rect x="0" y="0" width="750" height="88" rx="0" fill="#E9D8B4" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="88" x2="750" y2="88" stroke="#8A7355" stroke-width="2"/>
+<text x="24" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">SCR-06 科技（方案 A）</text>
+<text x="726" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">备战上方滑入纸卷面板 · 确认语义明确</text>
+<rect x="0" y="88" width="750" height="1246" rx="0" fill="#E9D8B4" stroke="none" stroke-width="0" opacity="0.55"/>
+<rect x="0" y="88" width="750" height="88" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="24" y="132" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">第 3/10 回合 · 科技</text>
+<text x="430" y="132" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="start" dominant-baseline="middle">金 12 · 粮 3/5</text>
+<text x="660" y="132" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="bold" fill="#8F463B" text-anchor="end" dominant-baseline="middle">28s</text>
+<text x="722" y="132" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="end" dominant-baseline="middle">×</text>
+<rect x="12" y="360" width="726" height="700" rx="12" fill="#F3E4BD" stroke="#8A7355" stroke-width="3" opacity="1"/>
+<text x="40" y="408" font-family="SimSun, Songti SC, serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">选择科技</text>
+<text x="716" y="408" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">默认项：未选时自动采用</text>
+<rect x="40" y="448" width="224" height="260" rx="8" fill="#E9D8B4" stroke="#8F463B" stroke-width="3" opacity="1"/>
+<text x="152" y="486" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">默认</text>
+<text x="152" y="540" font-family="SimSun, Songti SC, serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">强弩</text>
+<text x="152" y="590" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">军事 · 二阶</text>
+<text x="152" y="640" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">攻击 +14%</text>
+<text x="152" y="684" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">弓兵</text>
+<rect x="276" y="448" width="224" height="260" rx="8" fill="#E9D8B4" stroke="#8F463B" stroke-width="4" opacity="1"/>
+<text x="388" y="486" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">暂选</text>
+<text x="388" y="540" font-family="SimSun, Songti SC, serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">加固</text>
+<text x="388" y="590" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">城防 · 一阶</text>
+<text x="388" y="640" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">城墙减伤 +8%</text>
+<text x="388" y="684" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">己方城墙</text>
+<rect x="512" y="448" width="224" height="260" rx="8" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="624" y="540" font-family="SimSun, Songti SC, serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">广屯</text>
+<text x="624" y="590" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">农业 · 一阶</text>
+<text x="624" y="640" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">屯田位 +1</text>
+<text x="624" y="684" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">屯田位</text>
+<rect x="40" y="740" width="670" height="88" rx="8" fill="#8F463B" stroke="#7A5A1A" stroke-width="2" opacity="1"/>
+<text x="375" y="784" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#F8EFD6" text-anchor="middle" dominant-baseline="middle">确认科技并锁定本回合</text>
+<text x="375" y="864" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">确认后本轮立即生效，不可改选</text>
+<text x="375" y="898" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">关闭不确认，倒计时继续 · 到点自动采用暂选/默认项</text>
+<text x="375" y="1010" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">面板自下滑入 240ms · 底图/倒计时保持可见</text>
+</g></g>
+<text x="1020" y="74" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">锁定等待 SCR-07</text>
+<g transform="translate(1020,90) scale(0.6)"><g>
+<rect x="0" y="0" width="750" height="1334" rx="0" fill="#F3E4BD" stroke="#8A7355" stroke-width="3" opacity="1"/>
+<rect x="0" y="0" width="750" height="88" rx="0" fill="#E9D8B4" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="88" x2="750" y2="88" stroke="#8A7355" stroke-width="2"/>
+<text x="24" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">SCR-07 锁定等待（方案 A）</text>
+<text x="726" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">原地封阵 · 不切页 · 不黑屏</text>
+<rect x="8" y="8" width="88" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="52" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">‹</text>
+<rect x="104" y="8" width="104" height="72" rx="8" fill="#F3E4BD" stroke="#8F463B" stroke-width="3" opacity="1"/>
+<text x="156" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">科技</text>
+<rect x="216" y="8" width="72" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="252" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="normal" fill="#182B31" text-anchor="middle" dominant-baseline="middle">置</text>
+<rect x="296" y="8" width="72" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="332" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="normal" fill="#182B31" text-anchor="middle" dominant-baseline="middle">规</text>
+<rect x="392" y="22" width="230" height="44" rx="22" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<text x="507" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">第 3/10 回合 · 备战</text>
+<text x="730" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="34" font-weight="bold" fill="#182B31" text-anchor="end" dominant-baseline="middle">30s</text>
+<rect x="12" y="176" width="726" height="718" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="210" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">折峡回阵地图（保持可见，不压暗整屏）</text>
+<rect x="20" y="184" width="710" height="44" rx="4" fill="#8A3B33" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="32" y="206" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#F8EFD6" text-anchor="start" dominant-baseline="middle">敌墙 5000 · 100%</text>
+<rect x="20" y="842" width="710" height="44" rx="4" fill="#2F6478" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="32" y="864" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#F8EFD6" text-anchor="start" dominant-baseline="middle">己墙 4858 · 97% · 待入场 2</text>
+<rect x="185" y="470" width="380" height="116" rx="4" fill="#8F463B" stroke="#8A3B33" stroke-width="3" opacity="1"/>
+<text x="375" y="528" font-family="SimSun, Songti SC, serif" font-size="48" font-weight="bold" fill="#F8EFD6" text-anchor="middle" dominant-baseline="middle">已 锁 定</text>
+<rect x="180" y="300" width="390" height="56" rx="28" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="328" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">等待对手 1s  ◔ 进度环</text>
+<rect x="180" y="650" width="180" height="48" rx="24" fill="#F3E4BD" stroke="#8F463B" stroke-width="2" opacity="1"/>
+<text x="270" y="674" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">己方 已锁定 ✓</text>
+<rect x="390" y="650" width="180" height="48" rx="24" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="480" y="674" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">对手 准备中…</text>
+<rect x="0" y="994" width="750" height="308" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="1100" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">等待对手…（不可操作 · 返回/设置保留）</text>
+<text x="375" y="1180" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">原地封阵：朱印 180ms + 1s 进度环；无整页 replace / 无 55% 深色遮罩</text>
+</g></g>
+<text x="285" y="944.4" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">战斗 SCR-08</text>
+<g transform="translate(285,960.4) scale(0.6)"><g>
+<rect x="0" y="0" width="750" height="1334" rx="0" fill="#F3E4BD" stroke="#8A7355" stroke-width="3" opacity="1"/>
+<rect x="0" y="0" width="750" height="88" rx="0" fill="#E9D8B4" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="88" x2="750" y2="88" stroke="#8A7355" stroke-width="2"/>
+<text x="24" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">SCR-08 战斗（方案 A）</text>
+<text x="726" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">顶栏精简 · 操作条去 tick · 同底入场</text>
+<rect x="8" y="8" width="88" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="52" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">‹</text>
+<rect x="104" y="8" width="72" height="72" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="140" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="normal" fill="#182B31" text-anchor="middle" dominant-baseline="middle">置</text>
+<rect x="200" y="22" width="300" height="44" rx="22" fill="#DECBA4" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<text x="350" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">第 3/10 回合 · 战斗</text>
+<text x="730" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="34" font-weight="bold" fill="#182B31" text-anchor="end" dominant-baseline="middle">8.7s</text>
+<rect x="12" y="176" width="726" height="1054" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="210" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">折峡回阵地图（同底推镜 320ms · 无黑遮罩）</text>
+<rect x="20" y="184" width="710" height="44" rx="4" fill="#8A3B33" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="32" y="206" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#F8EFD6" text-anchor="start" dominant-baseline="middle">敌墙 5000 · 100%</text>
+<rect x="20" y="1178" width="710" height="44" rx="4" fill="#2F6478" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="32" y="1200" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#F8EFD6" text-anchor="start" dominant-baseline="middle">己墙 4858 · 97% · 待入场 2</text>
+<circle cx="240" cy="420" r="26" fill="#F3E4BD" stroke="#2F6478" stroke-width="4"/>
+<text x="240" y="421" font-family="SimSun, Songti SC, serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">关</text>
+<circle cx="330" cy="470" r="26" fill="#F3E4BD" stroke="#2F6478" stroke-width="4"/>
+<text x="330" y="471" font-family="SimSun, Songti SC, serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">张</text>
+<circle cx="420" cy="520" r="26" fill="#F3E4BD" stroke="#2F6478" stroke-width="4"/>
+<text x="420" y="521" font-family="SimSun, Songti SC, serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">赵</text>
+<circle cx="300" cy="760" r="26" fill="#F3E4BD" stroke="#8A3B33" stroke-width="4"/>
+<text x="300" y="761" font-family="SimSun, Songti SC, serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">曹</text>
+<circle cx="390" cy="810" r="26" fill="#F3E4BD" stroke="#8A3B33" stroke-width="4"/>
+<text x="390" y="811" font-family="SimSun, Songti SC, serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">诸</text>
+<circle cx="480" cy="860" r="26" fill="#F3E4BD" stroke="#8A3B33" stroke-width="4"/>
+<text x="480" y="861" font-family="SimSun, Songti SC, serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">吕</text>
+<rect x="0" y="1230" width="750" height="72" rx="0" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="20" y="1266" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">自动战斗中 · 第 3/10 回合 · 剩余 8.7s</text>
+<rect x="560" y="1244" width="170" height="44" rx="22" fill="#F3E4BD" stroke="#8F463B" stroke-width="2" opacity="1"/>
+<text x="645" y="1266" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">已选科技 2</text>
+<text x="375" y="1318" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">底部安全区 32</text>
+</g></g>
+<text x="775" y="944.4" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">结算 SCR-09</text>
+<g transform="translate(775,960.4) scale(0.6)"><g>
+<rect x="0" y="0" width="750" height="1334" rx="0" fill="#F3E4BD" stroke="#8A7355" stroke-width="3" opacity="1"/>
+<rect x="0" y="0" width="750" height="88" rx="0" fill="#E9D8B4" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="88" x2="750" y2="88" stroke="#8A7355" stroke-width="2"/>
+<text x="24" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">SCR-09 结算（方案 A）</text>
+<text x="726" y="44" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="end" dominant-baseline="middle">单层错层入场 320ms · 奖励已保存</text>
+<text x="375" y="150" font-family="SimSun, Songti SC, serif" font-size="64" font-weight="bold" fill="#8F463B" text-anchor="middle" dominant-baseline="middle">胜 利</text>
+<rect x="235" y="196" width="280" height="44" rx="22" fill="#E9D8B4" stroke="#8F463B" stroke-width="2" opacity="1"/>
+<text x="375" y="218" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">拆墙胜利 · 第 10 回合</text>
+<rect x="16" y="260" width="718" height="136" rx="8" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="32" y="284" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">城墙余量</text>
+<text x="32" y="330" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#2F6478" text-anchor="start" dominant-baseline="middle">己 4858 / 5000 · 97%</text>
+<text x="32" y="372" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8A3B33" text-anchor="start" dominant-baseline="middle">敌 0 / 5000 · 0%</text>
+<rect x="16" y="408" width="718" height="300" rx="8" fill="#E9D8B4" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="32" y="440" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">获得碎片</text>
+<rect x="32" y="462" width="686" height="66" rx="6" fill="#F3E4BD" stroke="#8A7355" stroke-width="1" opacity="1"/>
+<text x="52" y="495" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="start" dominant-baseline="middle">关羽碎片 +1</text>
+<text x="52" y="560" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">首胜额外 +1</text>
+<text x="52" y="610" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="bold" fill="#8F463B" text-anchor="start" dominant-baseline="middle">查看新解锁 ›</text>
+<text x="52" y="660" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="18" font-weight="normal" fill="#4C4234" text-anchor="start" dominant-baseline="middle">奖励含随机加成 ⓘ</text>
+<text x="52" y="692" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="16" font-weight="bold" fill="#3F6B4F" text-anchor="start" dominant-baseline="middle">奖励已保存</text>
+<rect x="16" y="720" width="718" height="88" rx="8" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="764" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="22" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">查看详细数据 ›</text>
+<rect x="16" y="1124" width="718" height="96" rx="8" fill="#8F463B" stroke="#7A5A1A" stroke-width="2" opacity="1"/>
+<text x="375" y="1172" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="28" font-weight="bold" fill="#F8EFD6" text-anchor="middle" dominant-baseline="middle">再来一局</text>
+<rect x="16" y="1232" width="718" height="88" rx="8" fill="#F3E4BD" stroke="#8A7355" stroke-width="2" opacity="1"/>
+<text x="375" y="1276" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="24" font-weight="bold" fill="#182B31" text-anchor="middle" dominant-baseline="middle">返回主界面</text>
+<text x="375" y="1318" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="normal" fill="#4C4234" text-anchor="middle" dominant-baseline="middle">底部安全区 32</text>
+</g></g>
+</svg>

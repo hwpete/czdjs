@@ -381,24 +381,17 @@ export function computeBattleLayout(
     height: 56,
   });
   const techChipText = buildBattleTechChipText(input.techCount ?? 0);
-  const techChipX = 192;
   const techChipFontSize = fitFontSize(
     techChipText,
     theme.typography.caption,
-    116,
+    150,
     14,
   );
   const techChipWidth = Math.min(
-    132,
+    170,
     Math.max(88, Math.ceil(estimateTextWidth(techChipText, techChipFontSize)) + 18),
   );
-  const techChipRect: Rect = Object.freeze({
-    x: techChipX,
-    y: topBarRect.y + (BATTLE_TOP_BAR_HEIGHT - 44) / 2,
-    width: techChipWidth,
-    height: 44,
-  });
-  const chipX = techChipRect.x + techChipRect.width + 8;
+  const chipX = 192;
   const chipAvailableWidth = timerRect.x - 8 - chipX;
   const chipFontSize = fitFontSize(
     chipText,
@@ -422,6 +415,12 @@ export function computeBattleLayout(
     y: logicalHeight - safeBottom - BATTLE_OPS_HEIGHT,
     width: LOGICAL_WIDTH,
     height: BATTLE_OPS_HEIGHT,
+  });
+  const techChipRect: Rect = Object.freeze({
+    x: LOGICAL_WIDTH - 16 - techChipWidth,
+    y: opsRect.y + (BATTLE_OPS_HEIGHT - 44) / 2,
+    width: techChipWidth,
+    height: 44,
   });
   const fieldHeight = Math.max(
     320,
@@ -827,39 +826,6 @@ function drawTopBar(
     label: BATTLE_SETTINGS_LABEL,
     variant: "icon",
   });
-  const techChip = layout.techChipRect;
-  fillRoundedRect(
-    context,
-    techChip.x,
-    techChip.y,
-    techChip.width,
-    techChip.height,
-    techChip.height / 2,
-    token(theme, "bg/raised2"),
-  );
-  strokeRoundedRect(
-    context,
-    techChip.x,
-    techChip.y,
-    techChip.width,
-    techChip.height,
-    techChip.height / 2,
-    token(theme, "action/primary"),
-    theme.stroke.l1,
-  );
-  drawText(
-    context,
-    layout.techChipText,
-    techChip.x + techChip.width / 2,
-    techChip.y + techChip.height / 2,
-    {
-      size: layout.techChipFontSize,
-      color: token(theme, "action/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
 
   const chip = layout.statusChipRect;
   fillRoundedRect(
@@ -1476,15 +1442,25 @@ function drawOps(
   context.restore();
   if (layout.roundEnd) {
     if (roundEndAlpha <= 0) return;
+    const roundEndText =
+      view === null
+        ? BATTLE_ROUND_END_TEXT
+        : `第 ${view.round} 回合结束 · 城墙 己 ${Math.round(view.walls.ally.hp)} / 敌 ${Math.round(view.walls.enemy.hp)}`;
+    const roundEndSize = fitFontSize(
+      roundEndText,
+      theme.typography.body,
+      LOGICAL_WIDTH - 40,
+      16,
+    );
     context.save();
     context.globalAlpha = context.globalAlpha * roundEndAlpha;
     drawText(
       context,
-      BATTLE_ROUND_END_TEXT,
+      roundEndText,
       LOGICAL_WIDTH / 2,
       ops.y + ops.height / 2,
       {
-        size: theme.typography.body,
+        size: roundEndSize,
         color: token(theme, "text/primary"),
         weight: "bold",
         align: "center",
@@ -1494,11 +1470,47 @@ function drawOps(
     context.restore();
     return;
   }
-  const hint = BATTLE_AUTO_HINT;
+  const techChip = layout.techChipRect;
+  fillRoundedRect(
+    context,
+    techChip.x,
+    techChip.y,
+    techChip.width,
+    techChip.height,
+    techChip.height / 2,
+    token(theme, "bg/raised2"),
+  );
+  strokeRoundedRect(
+    context,
+    techChip.x,
+    techChip.y,
+    techChip.width,
+    techChip.height,
+    techChip.height / 2,
+    token(theme, "action/primary"),
+    theme.stroke.l1,
+  );
+  drawText(
+    context,
+    layout.techChipText,
+    techChip.x + techChip.width / 2,
+    techChip.y + techChip.height / 2,
+    {
+      size: layout.techChipFontSize,
+      color: token(theme, "action/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+    },
+  );
+  const hint =
+    view === null
+      ? BATTLE_AUTO_HINT
+      : `自动战斗中 · 第 ${view.round} 回合 · 剩余 ${layout.timerText}`;
   const hintSize = fitFontSize(
     hint,
     theme.typography.caption,
-    LOGICAL_WIDTH / 2 - 24,
+    techChip.x - 32,
     14,
   );
   drawText(context, hint, 20, ops.y + ops.height / 2, {
@@ -1508,28 +1520,6 @@ function drawOps(
     align: "left",
     baseline: "middle",
   });
-  const tickText =
-    view === null
-      ? BATTLE_NO_PAUSE_NOTE
-      : `tick ${view.tick} · ${layout.timerText}`;
-  const tickSize = fitFontSize(
-    tickText,
-    theme.typography.caption,
-    LOGICAL_WIDTH / 2 - 24,
-    14,
-  );
-  drawText(
-    context,
-    tickText,
-    LOGICAL_WIDTH - 20,
-    ops.y + ops.height / 2,
-    {
-      size: tickSize,
-      color: token(theme, "text/secondary"),
-      align: "right",
-      baseline: "middle",
-    },
-  );
 }
 
 export interface BattleTechEnemyItemView {
@@ -2373,10 +2363,6 @@ export function drawBattle(
     drawDetailCard(context, theme, layout, detail);
   }
   drawOps(context, theme, layout, view, extras.roundEndAlpha ?? 1);
-  const openingProgress = extras.openingProgress;
-  if (openingProgress !== undefined && openingProgress < 1) {
-    drawEntryOpeningOverlay(context, theme, layout, openingProgress);
-  }
   if (extras.techOverlay) {
     drawBattleTechOverlay(
       context,
@@ -2445,7 +2431,13 @@ export function hitTestBattle(
 ): BattleHitTarget | null {
   if (pointInRect(layout.backRect, x, y)) return { kind: "back" };
   if (pointInRect(layout.settingsRect, x, y)) return { kind: "settings" };
-  if (pointInRect(layout.techChipRect, x, y)) return { kind: "tech" };
+  const techHit: Rect = Object.freeze({
+    x: layout.techChipRect.x - 8,
+    y: layout.techChipRect.y - 22,
+    width: layout.techChipRect.width + 8,
+    height: 88,
+  });
+  if (pointInRect(techHit, x, y)) return { kind: "tech" };
   if (
     layout.detailCloseHitRect !== null &&
     pointInRect(layout.detailCloseHitRect, x, y)

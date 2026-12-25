@@ -164,7 +164,7 @@ export const BASE_MOTION_MS = Object.freeze({
   glyphSelect: 180,
   techConfirm: 320,
   push: 320,
-  settle: 480,
+  settle: 320,
   badgeFade: 1200,
 });
 

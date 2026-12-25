@@ -918,8 +918,8 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     "5000",
     "100%",
     "待入场 0",
-    BATTLE_AUTO_HINT,
-    "tick 1",
+    "自动战斗中 · 第 1 回合 · 剩余 9.9s",
+    "已选科技 0",
     "◆",
     "▲",
   ]) {
@@ -999,7 +999,11 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     { safeTop: 44, safeBottom: 34 },
   );
   const roundEndRendered = renderBattleFrame(theme, roundEndLayout, view);
-  assert.ok(roundEndRendered.texts.some((text) => text === BATTLE_ROUND_END_TEXT));
+  assert.ok(
+    roundEndRendered.texts.some(
+      (text) => text.includes("回合结束") && text.includes("城墙"),
+    ),
+  );
   assert.equal(roundEndRendered.texts.includes(BATTLE_AUTO_HINT), false);
 });
 
@@ -1575,7 +1579,7 @@ test("default 200% ally-entry view, continuous pinch zoom and world anchored hit
   assert.ok(Math.abs(laterEntry.y - laterCenter.y) < 1e-6);
 });
 
-test("battle B opening overlay: 500ms brightness fade with no text that never consumes battle timing", () => {
+test("battle B entry opening no longer draws a full-screen dark overlay and never consumes battle timing", () => {
   let clock = 1000;
   const record = buildFormationRecord({ maxTicks: 130 });
   const controller = createStubController(record);
@@ -1605,14 +1609,8 @@ test("battle B opening overlay: 500ms brightness fade with no text that never co
   const atEnd = renderBattleFrame(theme, layout, view, { openingProgress: 1 });
   assert.deepEqual(atStart.texts, atEnd.texts, "opening adds no text");
   assert.deepEqual(halfway.texts, atEnd.texts, "opening adds no text");
-  assert.ok(atStart.ops.length > atEnd.ops.length, "overlay covers the frame at start");
-  assert.ok(halfway.ops.length > atEnd.ops.length, "overlay still partially covers at 50%");
-  const startFill = atStart.ops[atStart.ops.length - 2];
-  const endFill = atEnd.ops[atEnd.ops.length - 1];
-  assert.equal(startFill.op, "fillRect");
-  assert.ok(startFill.globalAlpha === 1);
-  assert.ok(atEnd.ops.length < atStart.ops.length);
-  void endFill;
+  assert.equal(atStart.ops.length, atEnd.ops.length, "no dark overlay covers the frame");
+  assert.equal(halfway.ops.length, atEnd.ops.length, "no dark overlay at 50%");
 
   const reduced = createBattlePage({
     controller,
@@ -1678,10 +1676,11 @@ test("F-11 battle suppresses transient prompts and fades out the round-end resul
   );
   const fading = renderBattleFrame(theme, roundEndLayout, view, { roundEndAlpha: 0.5 });
   const endText = fading.ops.find(
-    (op) => op.op === "fillText" && op.args[0] === BATTLE_ROUND_END_TEXT,
+    (op) => op.op === "fillText" && String(op.args[0]).includes("回合结束"),
   );
   assert.ok(endText);
+  assert.ok(endText.args[0].includes("城墙"));
   assert.ok(endText.globalAlpha > 0 && endText.globalAlpha <= 0.5);
   const gone = renderBattleFrame(theme, roundEndLayout, view, { roundEndAlpha: 0 });
-  assert.equal(gone.texts.includes(BATTLE_ROUND_END_TEXT), false);
+  assert.equal(gone.texts.some((text) => text.includes("回合结束")), false);
 });

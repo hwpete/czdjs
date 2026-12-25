@@ -1168,7 +1168,7 @@ test("tech card select/confirm and detail overlay play motion unless reduced", a
   );
 });
 
-test("result page entrance motion fades/rises over 480ms and is skipped when reduced", () => {
+test("result page entrance motion fades/rises over 320ms and is skipped when reduced", () => {
   const result = {
     outcome: "player_win",
     reason: "wall_broken",
@@ -1215,7 +1215,7 @@ test("result page entrance motion fades/rises over 480ms and is skipped when red
   const startText = start.ops.find((op) => op.op === "fillText");
   assert.ok(startText.globalAlpha >= 0.25 && startText.globalAlpha < 0.3);
 
-  const middle = renderAt(1240);
+  const middle = renderAt(1000 + BASE_MOTION_MS.settle / 2);
   const middleText = middle.ops.find((op) => op.op === "fillText");
   assert.ok(Math.abs(middleText.globalAlpha - (0.25 + 0.75 * 0.875)) < 1e-6);
 
