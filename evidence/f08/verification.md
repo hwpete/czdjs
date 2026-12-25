@@ -362,3 +362,21 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机 2800ms 入场书卷手感与去墨晕后的观感。
+
+## 十五、锁定后状态条不再显示「已锁定」（HuangWei 评论 `01a2adb2-f016-7b36-a404-1c6e258a4738`）
+
+> 「点击锁定时，在屏幕下面有一行小字：已锁定」
+
+- `src/view/pages/prep-actions.ts`：`buildScene` 的 `phaseLabel` 在 `lock_wait` 仍为「备战」（仅超时保留「超时」），不再把顶部状态条变成「已锁定」；锁定后仅通过操作禁用/置灰与操作区压暗表达，不再出现任何「已锁定」文案（`suppressLockedCover` 维持）。
+- 测试：`tests/prep-actions.test.mjs` 锁定态 `phaseLabel` 断言改为「备战」。
+
+### v0.7 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,706,289 bytes, sha256 `c200771628edb24f8e5a31a60fd3b8ce41cc718d6470ac07bfae4aa836760802`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机锁定后顶部状态条「第 N/10 回合 · 备战」+ 操作禁用的观感。

@@ -606,7 +606,7 @@ test("锁定后所有备战动作被拒绝且不可撤销；超时态只读", ()
   assert.equal(session.getLockState(), "locked");
   assert.equal(session.getResourceState().phase, "lock_wait");
   assert.equal(session.getScene(0).stateId, "SCR05-P11");
-  assert.equal(session.getScene(0).phaseLabel, "已锁定");
+  assert.equal(session.getScene(0).phaseLabel, "备战");
   const before = session.getResourceState();
   assert.equal(session.recruit(0).code, "LOCKED");
   assert.equal(session.clickCard(0, 0).code, "LOCKED");
