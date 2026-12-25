@@ -1079,10 +1079,15 @@ test("F-13 locked prep background suppresses lock popup and rules modal behind S
   };
 
   assert.equal(page.getState().locked, "locked");
+  const lockedTexts = renderTexts();
   assert.equal(
-    renderTexts().some((text) => text.includes("锁定后不可再操作")),
+    lockedTexts.some((text) => text.includes("锁定后不可再操作")),
     false,
     "locked prep no longer shows a separate lock popup; controls are simply disabled",
+  );
+  assert.ok(
+    lockedTexts.includes("已锁定"),
+    "locked prep shows a small 已锁定 line at the bottom",
   );
   const actionsDisabled = page.getState().locked;
   assert.equal(actionsDisabled, "locked");

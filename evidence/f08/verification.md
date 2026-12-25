@@ -403,3 +403,21 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机备战操作区无提示行/无差额文案后的可读性、`粮 +N/回合` 与金/粮同排排版（360×800/390×844/大字/高对比）。
+
+## 十七、锁定后在屏幕底部显示「已锁定」小字（HuangWei 评论 `01a2adc6-d02d-704a-b596-3b470a7ecd69`）
+
+> 「我的意思是点击锁定后，下面应该要有一行已锁定的小字」
+
+- `src/view/pages/prep.ts`：`drawOps` 在锁定态（`lockState !== "none"`）操作区压暗后，于屏幕底部安全区居中绘制一行小字「已锁定」（`caption-4`、`text/secondary`）；顶部状态条仍保持「第 N/10 回合 · 备战」，不恢复已锁定大卡/遮罩。
+- 测试：`tests/prep-actions.test.mjs` 断言锁定态页面渲染包含「已锁定」小字且无「锁定后不可再操作」弹层。
+
+### v0.9 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,705,214 bytes, sha256 `3d5788d0dba964eaa9471c6a220f8d7b59abc97b83a3d931199315ec10502338`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机底部安全区「已锁定」小字位置/可读性（含底部圆角与不同 safeBottom）。

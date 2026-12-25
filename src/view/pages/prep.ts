@@ -2641,6 +2641,20 @@ function drawOps(
     context.fillStyle = token(theme, "bg/overlay");
     context.fillRect(ops.x, ops.y, ops.width, ops.height);
     context.restore();
+    context.save();
+    drawText(
+      context,
+      "已锁定",
+      LOGICAL_WIDTH / 2,
+      layout.height - Math.max(14, layout.safeBottom / 2),
+      {
+        size: Math.max(14, theme.typography.caption - 4),
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+    context.restore();
   }
 }
 
