@@ -607,7 +607,12 @@
 <polygon points="794.72,734.69 818.04,748.16 818.04,775.08 794.72,788.54 771.40,775.08 771.40,748.16 794.72,734.69" fill="#7B6B55" clip-path="url(#clip1)"/>
 <polygon points="841.36,734.69 864.67,748.16 864.67,775.08 841.36,788.54 818.04,775.08 818.04,748.16 841.36,734.69" fill="#7B6B55" clip-path="url(#clip1)"/>
 <polygon points="887.99,734.69 911.31,748.16 911.31,775.08 887.99,788.54 864.67,775.08 864.67,748.16 887.99,734.69" fill="#7B6B55" clip-path="url(#clip1)"/>
-<rect x="12.00" y="176.00" width="726.00" height="718.00" fill="#182B31" opacity="0.18"/>
+<rect x="12.00" y="176.00" width="726.00" height="718.00" fill="#8A7355" opacity="0.16"/>
+<rect x="12.00" y="176.00" width="726.00" height="64.00" fill="#8A7355" opacity="0.28"/>
+<rect x="12.00" y="830.00" width="726.00" height="64.00" fill="#8A7355" opacity="0.28"/>
+<rect x="12.00" y="240.00" width="64.00" height="590.00" fill="#8A7355" opacity="0.28"/>
+<rect x="674.00" y="240.00" width="64.00" height="590.00" fill="#8A7355" opacity="0.28"/>
+<rect x="28.00" y="99.00" width="702.00" height="120.00" fill="#182B31" opacity="0.22"/>
 <rect x="24.00" y="94.00" width="702.00" height="120.00" fill="#E9D8B4"/>
 <rect x="24.00" y="94.00" width="6.00" height="120.00" fill="#8A3B33"/>
 <rect x="24.00" y="94.00" width="702.00" height="120.00" fill="none" stroke="#8A7355" stroke-width="2"/>
@@ -624,6 +629,7 @@
 <circle cx="611.67" cy="152.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
 <text x="611.67" y="152.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">吕</text>
 <text x="611.67" y="180.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">吕布</text>
+<rect x="28.00" y="1023.00" width="702.00" height="120.00" fill="#182B31" opacity="0.22"/>
 <rect x="24.00" y="1018.00" width="702.00" height="120.00" fill="#E9D8B4"/>
 <rect x="24.00" y="1018.00" width="6.00" height="120.00" fill="#2F6478"/>
 <rect x="24.00" y="1018.00" width="702.00" height="120.00" fill="none" stroke="#8A7355" stroke-width="2"/>
@@ -640,9 +646,13 @@
 <circle cx="611.67" cy="1076.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
 <text x="611.67" y="1076.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">赵</text>
 <text x="611.67" y="1104.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">赵云</text>
-<rect x="205.00" y="483.00" width="340.00" height="104.00" fill="#8F463B"/>
-<rect x="205.00" y="483.00" width="340.00" height="104.00" fill="none" stroke="#7A5A1A" stroke-width="2"/>
-<rect x="210.00" y="488.00" width="330.00" height="94.00" fill="none" stroke="#F8EFD6" stroke-width="2" opacity="0.55"/>
-<text x="375.00" y="535.00" fill="#F8EFD6" font-weight="bold" font-size="46.00" font-family="serif" text-anchor="middle" dominant-baseline="central">对局开始</text>
+<rect x="190.00" y="483.00" width="380.00" height="116.00" fill="#182B31" opacity="0.25"/>
+<rect x="185.00" y="477.00" width="380.00" height="116.00" fill="#8F463B"/>
+<rect x="185.00" y="477.00" width="380.00" height="116.00" fill="none" stroke="#8A3B33" stroke-width="2"/>
+<rect x="182.00" y="509.00" width="9.00" height="7.00" fill="#F3E4BD"/>
+<rect x="421.00" y="474.00" width="12.00" height="6.00" fill="#F3E4BD"/>
+<rect x="559.00" y="547.00" width="8.00" height="9.00" fill="#F3E4BD"/>
+<rect x="246.00" y="589.00" width="13.00" height="6.00" fill="#F3E4BD"/>
+<text x="375.00" y="535.00" fill="#F8EFD6" font-weight="bold" font-size="48.00" font-family="serif" text-anchor="middle" dominant-baseline="central">对局开始</text>
 <text x="375.00" y="1278.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-after-edge">点击跳过</text>
 </svg>

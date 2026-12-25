@@ -20,6 +20,7 @@ import {
   resolveMatchIntroTimeline,
 } from "../src/view/pages/index.ts";
 import {
+  MATCH_INTRO_AUTO_ENTER_MS,
   MATCH_INTRO_CARD_IN_MS,
   MATCH_INTRO_OUT_START_MS,
   MATCH_INTRO_PUSH_END_MS,
@@ -28,8 +29,10 @@ import {
   MATCH_INTRO_REDUCED_TOTAL_MS,
   MATCH_INTRO_SEAL_IN_MS,
   MATCH_INTRO_SEAL_SFX_MS,
+  MATCH_INTRO_SKIP_OUT_MS,
   MATCH_INTRO_TOTAL_MS,
   MATCH_INTRO_REDUCED_SEAL_SFX_MS,
+  MATCH_INTRO_WASH_MAX_ALPHA,
 } from "../src/view/pages/match-intro.ts";
 import { createTheme } from "../src/view/ui/tokens.ts";
 import { computeSafeAreaInsets } from "../src/view/ui/safe-area.ts";
@@ -256,10 +259,10 @@ test("paper-ink intro layout derives from prep layout and capsule-aware safe are
     height: 120,
   });
   assert.deepEqual(layout.sealRect, {
-    x: 205,
-    y: 483,
-    width: 340,
-    height: 104,
+    x: 185,
+    y: 477,
+    width: 380,
+    height: 116,
   });
   assert.deepEqual(layout.skipAnchor, { x: 375, y: 1278 });
   assert.ok(
@@ -378,7 +381,7 @@ test("timeline: 2000ms three-beat paper intro and 1760ms camera handoff", () => 
     ) < 1e-9,
   );
   const hold = resolveMatchIntroTimeline(layout, 1200, false);
-  assert.ok(Math.abs(hold.washAlpha - 0.18) < 1e-9);
+  assert.ok(Math.abs(hold.washAlpha - MATCH_INTRO_WASH_MAX_ALPHA) < 1e-9);
   assert.equal(hold.skipAlpha, 1);
   assert.equal(hold.handoff, false);
   const outStart = resolveMatchIntroTimeline(
@@ -395,8 +398,13 @@ test("timeline: 2000ms three-beat paper intro and 1760ms camera handoff", () => 
   assert.equal(outDone.washAlpha, 0);
   assert.equal(outDone.skipAlpha, 0);
   assert.equal(outDone.handoff, false);
+  assert.deepEqual(computeMatchIntroCamera(layout, MATCH_INTRO_PUSH_END_MS + 200, false), endCamera);
   assert.equal(
-    resolveMatchIntroTimeline(layout, MATCH_INTRO_PUSH_END_MS, false).handoff,
+    resolveMatchIntroTimeline(layout, MATCH_INTRO_AUTO_ENTER_MS - 1, false).handoff,
+    false,
+  );
+  assert.equal(
+    resolveMatchIntroTimeline(layout, MATCH_INTRO_AUTO_ENTER_MS, false).handoff,
     true,
   );
   const atEnd = resolveMatchIntroTimeline(layout, 2000, false);
@@ -420,7 +428,7 @@ test("timeline: reduced_effects is 600ms static endpoint with no motion", () => 
   assert.equal(at160.sealScale, 1);
   assert.equal(at160.opponentOffsetY, 0);
   assert.equal(at160.playerOffsetY, 0);
-  assert.equal(at160.washAlpha, 0.18);
+  assert.equal(at160.washAlpha, MATCH_INTRO_WASH_MAX_ALPHA);
   const atHandoff = resolveMatchIntroTimeline(
     layout,
     MATCH_INTRO_REDUCED_DURATION_MS,
@@ -472,22 +480,31 @@ test("render: paper-ink intro shows cards, seal, skip hint and stays within draw
   const wash = recorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
-      entry.fillStyle === "#182B31" &&
+      entry.fillStyle === "#8A7355" &&
       entry.globalAlpha > 0 &&
-      entry.globalAlpha <= 0.19,
+      entry.globalAlpha <= MATCH_INTRO_WASH_MAX_ALPHA + 1e-9,
   );
-  assert.ok(wash, "ink wash uses map viewport fillRect with alpha <= 0.18");
+  assert.ok(wash, "warm ink wash uses map viewport fillRect within alpha budget");
   assert.deepEqual(wash.args, [
     layout.mapViewportRect.x,
     layout.mapViewportRect.y,
     layout.mapViewportRect.width,
     layout.mapViewportRect.height,
   ]);
+  const edgeWash = recorder.ops.find(
+    (entry) =>
+      entry.op === "fillRect" &&
+      entry.fillStyle === "#8A7355" &&
+      entry.globalAlpha > MATCH_INTRO_WASH_MAX_ALPHA + 1e-9,
+  );
+  assert.ok(edgeWash, "vignette edge bands darken the map border");
   const opaqueOverlay = recorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
-      entry.fillStyle === "#182B31" &&
-      entry.globalAlpha === 1,
+      (entry.fillStyle === "#182B31" || entry.fillStyle === "#8A7355") &&
+      entry.globalAlpha === 1 &&
+      entry.args[2] >= 750 &&
+      entry.args[3] >= layout.logicalHeight,
   );
   assert.equal(opaqueOverlay, undefined, "no opaque dark full-screen overlay");
 
@@ -608,6 +625,54 @@ test("render: wash adds zero clips; reveal fades intro over underlay; reduced ha
 
   const atStart = renderAt(0, false);
   assert.equal(atStart.recorder.total, 0, "reveal 0 draws nothing");
+});
+
+test("timeline: skip exit fades overlays while camera settles on the prep endpoint", () => {
+  const layout = computeMatchIntroLayout(createTheme(), SAFE);
+  const endCamera = computePrepEntryFocusCamera(layout.prepLayout);
+  const base = resolveMatchIntroTimeline(layout, 1200, false);
+  const half = resolveMatchIntroTimeline(layout, 1200, false, { skipProgress: 0.5 });
+  assert.ok(half.opponentAlpha > 0 && half.opponentAlpha < base.opponentAlpha);
+  assert.ok(half.sealAlpha > 0 && half.sealAlpha < base.sealAlpha);
+  assert.equal(half.handoff, false);
+  const done = resolveMatchIntroTimeline(layout, 1200, false, { skipProgress: 1 });
+  assert.equal(done.opponentAlpha, 0);
+  assert.equal(done.playerAlpha, 0);
+  assert.equal(done.sealAlpha, 0);
+  assert.equal(done.washAlpha, 0);
+  assert.equal(done.skipAlpha, 0);
+  assert.deepEqual(done.camera, endCamera);
+  assert.equal(MATCH_INTRO_SKIP_OUT_MS, 160);
+  const reducedDone = resolveMatchIntroTimeline(layout, 160, true, { skipProgress: 1 });
+  assert.equal(reducedDone.opponentAlpha, 0);
+  assert.equal(reducedDone.sealAlpha, 0);
+  assert.deepEqual(reducedDone.camera, endCamera);
+});
+
+test("render: overflow lineups show first five members plus remaining count", () => {
+  const theme = createTheme();
+  const layout = computeMatchIntroLayout(theme, SAFE);
+  const many = [
+    ...MEMBERS.player,
+    { id: "gen_machao", name: "马超", glyph: "马" },
+    { id: "gen_huangzhong", name: "黄忠", glyph: "黄" },
+    { id: "gen_weiyan", name: "魏延", glyph: "魏" },
+  ];
+  const recorder = createRecorder();
+  drawMatchIntro(
+    recorder.context,
+    theme,
+    layout,
+    { player: many, ai: MEMBERS.ai },
+    resolveMatchIntroTimeline(layout, 1200, false),
+    1,
+  );
+  const texts = recorder.texts();
+  assert.ok(texts.includes("其余 1 人"));
+  for (const member of many.slice(0, 5)) {
+    assert.ok(texts.includes(member.name), `missing ${member.name}`);
+  }
+  assert.equal(texts.includes("魏延"), false);
 });
 
 test("static boundaries keep host APIs out of match intro and match page", async () => {

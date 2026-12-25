@@ -613,11 +613,12 @@ node scripts/render-b02-evidence.mjs   # 生成 evidence/b02/ui/*.svg、*.json �
 
 - `src/core/matchmaking/index.ts`：SCR-04 状态/文案常量（`SCR04-M01`–`M05`、帧 `SCR-04a/04b`）、AI 即时匹配时长（800–1500ms，默认 1500ms）与成功帧 2 秒自动进入、玩家阵容按 `generals` 名称解析、AI 阵容默认从配置启用武将确定性抽取（`aiSeed` + `ai.draw` 派生流，独立于 C-09 对局随机流实例）、失败原因与归一化。
 - `src/view/pages/match.ts`：`computeMatchLayout`/`drawMatch`/`hitTestMatch`/`createMatchPage`/`openMatchPage`。上下镜像双方阵容（上对手/下我方，同宽同结构，3 槽；头像+武将名，只显武将名，不显装备/等级）；对手匹配中为「?／待定」，成功亮出真实首字头像+武将名；顶栏 88 返回/标题/胶囊避让，按 R16/CSV M01/M02 不渲染右上设置图标；无底部导航/模式 tab/「去调整」。
-- 状态：`SCR04-M01` 匹配中（匹配环+「正在匹配对手…」+「AI 对手组建中，请稍候」+ 整行 88 次按钮「取消匹配」，取消在上层不被环动画遮挡）；`SCR04-M02` 匹配成功（「✓ 对手已就绪」+「我方 VS 对手」+「点击「进入战斗」立即进入 · 不点则 2 秒后自动进入」+ 唯一实底朱红「进入战斗」+ 2s 倒计时环）；`SCR04-M04` 对手生成失败（原因条 +「重试/返回」）；`SCR04-M05` 取消匹配确认（复用 B-09 `openConfirmScene(app, theme, "cancel-match")`，默认焦点「继续匹配」、取消为非危险次按钮）；`SCR04-M03` 取消确认后回主界面（不扣资源、不计败，事件显式 `resourcesConsumed=false`/`lossRecorded=false`）。
-- 时序：进入后 AI 即时匹配 1500ms（区间 800–1500ms，无真人等待/无匹配超时）→ 成功帧；成功帧点击立即进入，否则 2 秒自动进入；点击与自动进入同一时刻只触发一次 `onEnterBattle`（`source: "tap" | "auto"`）。取消确认弹层打开期间暂停匹配/自动进入计时，继续匹配后保留剩余时间；失败返回直接回主界面，不经过取消确认。
+- 状态：`SCR04-M01` 匹配中（匹配环+「正在匹配对手…」+「AI 对手组建中，请稍候」+ 整行 88 次按钮「取消匹配」，取消在上层不被环动画遮挡）；`SCR04-M02` 匹配成功（F-08 v1.4 轻量版：「匹配成功」+「✓ 双方已就绪」+「我方 敌」头像与 VS + 唯一实底朱红「进入战斗」+ 倒计时环；完整阵容只在纸墨对阵牌展示，不重复画阵容行、不显示跳过提示）；`SCR04-M04` 对手生成失败（原因条 +「重试/返回」）；`SCR04-M05` 取消匹配确认（复用 B-09 `openConfirmScene(app, theme, "cancel-match")`，默认焦点「继续匹配」、取消为非危险次按钮）；`SCR04-M03` 取消确认后回主界面（不扣资源、不计败，事件显式 `resourcesConsumed=false`/`lossRecorded=false`）。
+- 时序：进入后 AI 即时匹配 1500ms（区间 800–1500ms，无真人等待/无匹配超时）→ 匹配成功界面停留 1000ms（`reduced_effects` 300ms）→ 纸墨入场 2000ms（reduced 600ms，120ms 交叉揭示覆盖在成功界面之上；`onIntroSeal` 落印音效在入场 +420/160ms 单次触发）→ 1760/540ms 同底交接首轮备战。成功界面只认「进入战斗」按钮或自动进入（点其他区域不跳过；返回键吞掉）；纸墨入场阶段任意点击触发 160ms（reduced 80ms）淡出与镜头收尾后再 `emitEnterBattle("tap")`；点击与自动进入只触发一次 `onEnterBattle`（`source: "tap" | "auto"`）。取消确认弹层打开期间暂停匹配/自动进入计时，继续匹配后保留剩余时间；失败返回直接回主界面，不经过取消确认。
+- F-08 v1.4 美术/视角/UX 修订（2026-12-25，HuangWei 批准）：推镜 `320→1500ms` 前移到位后静止定格至 1760ms；纸卡/朱印加轻投影、朱印放大去按钮化（无内描边/印泥缺角/深红边）、墨晕改暖棕 + 边缘渐晕、纸卡成员超过 5 人显示「其余 N 人」、成功界面对手头像由 `AI` 改 `敌`；`scripts/render-match-intro-evidence.mjs` 新增大字+高对比帧与跳过中帧。
 - 接入：`onEnterBattle(event)` 交给宿主路由；`src/main.ts` 已把主界面 `onStartMatch` → `openMatchPage`，进入战斗事件记录 `route=SCR-05 pending B-13/B-14 integration`（备战/战斗页由 B-13/B-14 接入；避免在 B-08 提前打包 SCR-05 触发代码预算超限）；取消由页面在确认后 `app.popPage()` 回主界面并触发主界面 `onResume`。
 - 边界：不接联机/网络/服务端/微信/支付/广告/云存档；不实现真人匹配、段位、假玩家昵称；不读写存档、不扣资源、不记战绩；AI 阵容生成异常仅由配置缺失或注入生成器失败触发，不伪造失败。
-- 验证：`node --test tests/matchmaking.test.mjs`（10 项）覆盖布局/文案/镜像/触控热区、AI 时序与 2s 自动进入、点击立即进入去重、取消确认/暂停/继续/确认回主界面/不扣资源不记败、系统返回、失败重试/返回、生成器确定性/异常归一化与静态边界；证据见 `evidence/b08/verification.md` 与 `evidence/b08/ui/`（5 状态帧 SVG/PNG/JSON）。
+- 验证：`node --test tests/matchmaking.test.mjs`（14 项）覆盖布局/文案/镜像/触控热区、AI 时序与成功界面停留、成功界面仅按钮进入、入场跳过短退场、落印音效、后台恢复、取消确认/暂停/继续/确认回主界面/不扣资源不记败、系统返回、失败重试/返回、生成器确定性/异常归一化与静态边界；证据见 `evidence/f08/verification.md`、`evidence/f08/intro/`（render-summary 与帧 SVG）及 `evidence/b08/`。
 - 边界与未验证：抖音开发者工具/真机画面、真实安全区/胶囊/字体、触控与 B-13/B-14/B-15 完整对局联调未验证，由 E-09/T-01 及对应页面承接。
 
 ## 使用示例

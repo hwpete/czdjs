@@ -45,8 +45,8 @@ import { createTechChoicePage } from "../src/view/pages/tech.ts";
 import {
   MATCH_ENTER_BATTLE_LABEL,
   MATCH_INTRO_TITLE,
-  MATCH_READY_TEXT,
   MATCH_SUCCESS_HINT,
+  MATCH_SUCCESS_TITLE,
   MATCH_TITLE,
   computeMatchLayout,
   drawMatch,
@@ -499,15 +499,19 @@ test("match success shows the retained success screen, then reveals the paper in
   const start = renderModel(0);
   const startTexts = start.ops.filter((op) => op.op === "fillText").map((op) => op.text);
   assert.ok(startTexts.includes(MATCH_TITLE), "match-success top bar is visible first");
-  assert.ok(startTexts.includes(MATCH_READY_TEXT), "match-success ready title is retained");
-  assert.ok(startTexts.includes(MATCH_SUCCESS_HINT), "match-success hint is retained");
+  assert.ok(startTexts.includes(MATCH_SUCCESS_TITLE), "match-success title is retained");
+  assert.equal(
+    startTexts.includes(MATCH_SUCCESS_HINT),
+    false,
+    "success screen leaves the skip hint to the paper intro",
+  );
   assert.ok(startTexts.includes(MATCH_ENTER_BATTLE_LABEL), "enter-battle button is retained");
   assert.equal(startTexts.includes(MATCH_INTRO_TITLE), false);
 
   const middle = renderModel(100);
   const middleTexts = middle.ops.filter((op) => op.op === "fillText").map((op) => op.text);
   assert.ok(middleTexts.includes(MATCH_TITLE));
-  assert.ok(middleTexts.includes(MATCH_READY_TEXT), "success screen remains under the reveal");
+  assert.ok(middleTexts.includes(MATCH_SUCCESS_TITLE), "success screen remains under the reveal");
   assert.equal(middleTexts.includes(MATCH_INTRO_TITLE), false);
   const middlePaper = middle.ops.find(
     (op) =>
@@ -521,7 +525,7 @@ test("match success shows the retained success screen, then reveals the paper in
   const end = renderModel(640);
   const endTexts = end.ops.filter((op) => op.op === "fillText").map((op) => op.text);
   assert.equal(endTexts.includes(MATCH_TITLE), false, "success screen is gone once reveal completes");
-  assert.equal(endTexts.includes(MATCH_READY_TEXT), false);
+  assert.equal(endTexts.includes(MATCH_SUCCESS_TITLE), false);
   assert.ok(endTexts.includes(MATCH_INTRO_TITLE));
   assert.equal(
     end.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD"),
