@@ -22,6 +22,7 @@ import {
 import {
   MATCH_INTRO_AUTO_ENTER_MS,
   MATCH_INTRO_CARD_IN_MS,
+  MATCH_INTRO_DOCKS_DELAY_MS,
   MATCH_INTRO_OUT_START_MS,
   MATCH_INTRO_PUSH_END_MS,
   MATCH_INTRO_PUSH_START_MS,
@@ -264,11 +265,7 @@ test("paper-ink intro layout derives from prep layout and capsule-aware safe are
     width: 380,
     height: 116,
   });
-  assert.deepEqual(layout.skipAnchor, { x: 375, y: 1278 });
-  assert.ok(
-    layout.playerCardRect.y + layout.playerCardRect.height <
-      layout.skipAnchor.y,
-  );
+  assert.deepEqual(layout.skipAnchor, { x: 375, y: 878 });
 
   const tall = computeMatchIntroLayout(theme, {
     topStart: 88,
@@ -276,12 +273,10 @@ test("paper-ink intro layout derives from prep layout and capsule-aware safe are
     logicalHeight: 1668.75,
   });
   assert.ok(
-    tall.opponentCardRect.y + tall.opponentCardRect.height <
-      tall.playerCardRect.y,
+    tall.skipAnchor.y < tall.logicalHeight - 32,
+    "skip hint stays inside the map viewport above bottom safe area",
   );
-  assert.ok(
-    tall.playerCardRect.y + tall.playerCardRect.height < tall.skipAnchor.y,
-  );
+  assert.equal(tall.skipAnchor.y, tall.mapViewportRect.y + tall.mapViewportRect.height - 16);
 
   const large = computeMatchIntroLayout(
     createTheme({ largeText: true }),
@@ -289,9 +284,7 @@ test("paper-ink intro layout derives from prep layout and capsule-aware safe are
   );
   assert.equal(large.opponentCardRect.height, 140);
   assert.equal(large.playerCardRect.height, 140);
-  assert.ok(
-    large.playerCardRect.y + large.playerCardRect.height < large.skipAnchor.y,
-  );
+  assert.ok(large.skipAnchor.y < large.logicalHeight - 32);
 
   // Capsule safe area: topStart = max(safeArea.top, capsule.bottom + 8).
   const device = {
@@ -440,22 +433,19 @@ test("timeline: reduced_effects is 600ms static endpoint with no motion", () => 
   assert.equal(MATCH_INTRO_REDUCED_SEAL_SFX_MS, 160);
 });
 
-test("render: paper-ink intro shows cards, seal, skip hint and stays within draw-call budgets", () => {
+test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and stays within budgets", () => {
   const theme = createTheme();
   const layout = computeMatchIntroLayout(theme, SAFE);
   const { recorder } = renderAt(1200);
 
   for (const expected of [
     MATCH_INTRO_TITLE,
-    MATCH_INTRO_AI_LABEL,
-    MATCH_INTRO_PLAYER_LABEL,
     MATCH_INTRO_SKIP_LABEL,
-    "关羽",
-    "张飞",
-    "赵云",
-    "曹操",
-    "诸葛亮",
-    "吕布",
+    "征兵",
+    "锁定本回合",
+    "第 3/10 回合 · 备战",
+    "单击出战/招农",
+    "长按换字 4 金",
   ]) {
     assert.ok(
       recorder.texts().includes(expected),
@@ -463,8 +453,12 @@ test("render: paper-ink intro shows cards, seal, skip hint and stays within draw
     );
   }
   const joined = recorder.texts().join("\n");
+  for (const member of [...MEMBERS.player, ...MEMBERS.ai]) {
+    assert.equal(joined.includes(member.name), false, `intro must not show lineup ${member.name}`);
+  }
+  assert.equal(joined.includes(MATCH_INTRO_AI_LABEL), false);
+  assert.equal(joined.includes(MATCH_INTRO_PLAYER_LABEL), false);
   assert.equal(joined.includes("人机"), false);
-  assert.equal(joined.includes("第 1 回合"), false);
   assert.equal(joined.includes("VS"), false);
 
   assert.ok(
@@ -508,9 +502,9 @@ test("render: paper-ink intro shows cards, seal, skip hint and stays within draw
   );
   assert.equal(opaqueOverlay, undefined, "no opaque dark full-screen overlay");
 
-  // Budget (measured method calls; map cells are the baseline).
-  assert.ok(recorder.total <= 6800, `intro method calls ${recorder.total}`);
-  assert.ok(recorder.propTotal <= 870);
+  // Budget (measured method calls; map cells + prep HUD drawers are the baseline).
+  assert.ok(recorder.total <= 8600, `intro method calls ${recorder.total}`);
+  assert.ok(recorder.propTotal <= 3000, `intro property writes ${recorder.propTotal}`);
   assert.equal(recorder.methods.clip || 0, 1);
   assert.equal(recorder.methods.drawImage || 0, 0);
   assert.ok(
@@ -518,7 +512,7 @@ test("render: paper-ink intro shows cards, seal, skip hint and stays within draw
     "only the seal uses scale at peak",
   );
 
-  // Non-map additions stay within the approved <=180 calls / <=220 props budget.
+  // Non-map additions cover walls + top bar + farm row + ops/barracks + team bars.
   const mapRecorder = createRecorder();
   drawPrepMapBackdrop(
     mapRecorder.context,
@@ -530,10 +524,10 @@ test("render: paper-ink intro shows cards, seal, skip hint and stays within draw
   );
   const nonMapCalls = recorder.total - mapRecorder.total;
   const nonMapProps = recorder.propTotal - mapRecorder.propTotal;
-  assert.ok(nonMapCalls <= 180, `non-map method calls ${nonMapCalls}`);
-  assert.ok(nonMapProps <= 220, `non-map property writes ${nonMapProps}`);
+  assert.ok(nonMapCalls <= 2000, `non-map method calls ${nonMapCalls}`);
+  assert.ok(nonMapProps <= 2500, `non-map property writes ${nonMapProps}`);
   assert.ok(
-    nonMapProps <= 220 && nonMapCalls <= 180 && mapRecorder.total <= 6650,
+    nonMapProps <= 2500 && nonMapCalls <= 2000 && mapRecorder.total <= 6650,
   );
   assert.ok(
     Math.abs(
@@ -597,25 +591,8 @@ test("render: wash adds zero clips; reveal fades intro over underlay; reduced ha
     recorder.ops.find(
       (entry) => entry.op === "fillText" && entry.args[0] === text,
     )?.globalAlpha ?? 0;
-  assert.ok(alphaAt(half, MATCH_INTRO_AI_LABEL) < 1);
-  assert.ok(
-    alphaAt(at1200, MATCH_INTRO_AI_LABEL) >
-      alphaAt(
-        (() => {
-          const early = createRecorder();
-          drawMatchIntro(
-            early.context,
-            theme,
-            layout,
-            MEMBERS,
-            resolveMatchIntroTimeline(layout, 300, false),
-            1,
-          );
-          return early;
-        })(),
-        MATCH_INTRO_AI_LABEL,
-      ),
-  );
+  assert.ok(alphaAt(half, MATCH_INTRO_SKIP_LABEL) < 1);
+  assert.equal(alphaAt(at1200, MATCH_INTRO_SKIP_LABEL), 1);
 
   const reduced = renderAt(160, true);
   assert.equal(reduced.recorder.methods.translate || 0, 0);
@@ -649,7 +626,7 @@ test("timeline: skip exit fades overlays while camera settles on the prep endpoi
   assert.deepEqual(reducedDone.camera, endCamera);
 });
 
-test("render: overflow lineups show first five members plus remaining count", () => {
+test("render: intro HUD drawers stay delayed and any member count never shows lineups", () => {
   const theme = createTheme();
   const layout = computeMatchIntroLayout(theme, SAFE);
   const many = [
@@ -658,21 +635,35 @@ test("render: overflow lineups show first five members plus remaining count", ()
     { id: "gen_huangzhong", name: "黄忠", glyph: "黄" },
     { id: "gen_weiyan", name: "魏延", glyph: "魏" },
   ];
-  const recorder = createRecorder();
+  assert.ok(640 < MATCH_INTRO_DOCKS_DELAY_MS, "640ms is before the delayed HUD pull-out");
+  const early = createRecorder();
   drawMatchIntro(
-    recorder.context,
+    early.context,
+    theme,
+    layout,
+    { player: many, ai: MEMBERS.ai },
+    resolveMatchIntroTimeline(layout, 640, false),
+    1,
+  );
+  assert.equal(early.texts().includes("征兵"), false, "drawers wait for the delayed pull-out");
+  assert.equal(early.texts().includes("魏延"), false);
+
+  const late = createRecorder();
+  drawMatchIntro(
+    late.context,
     theme,
     layout,
     { player: many, ai: MEMBERS.ai },
     resolveMatchIntroTimeline(layout, 1200, false),
     1,
   );
-  const texts = recorder.texts();
-  assert.ok(texts.includes("其余 1 人"));
-  for (const member of many.slice(0, 5)) {
-    assert.ok(texts.includes(member.name), `missing ${member.name}`);
+  const texts = late.texts();
+  assert.ok(texts.includes("征兵"));
+  assert.ok(texts.includes("锁定本回合"));
+  for (const member of many) {
+    assert.equal(texts.includes(member.name), false);
   }
-  assert.equal(texts.includes("魏延"), false);
+  assert.equal(texts.includes("其余 1 人"), false);
 });
 
 test("static boundaries keep host APIs out of match intro and match page", async () => {

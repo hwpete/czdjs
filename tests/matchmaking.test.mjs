@@ -339,23 +339,24 @@ test("match page renders matching and success frames with mirror squads and no e
   const successJoined = successStart.texts.join("\n");
   assert.ok(successJoined.includes(MATCH_TITLE));
   assert.ok(successJoined.includes(MATCH_SUCCESS_TITLE));
-  assert.ok(successJoined.includes(MATCH_SUCCESS_SUBTITLE));
+  assert.equal(successJoined.includes(MATCH_SUCCESS_SUBTITLE), false);
   assert.ok(successJoined.includes(MATCH_ENTER_BATTLE_LABEL));
   assert.ok(successJoined.includes(MATCH_VS_LABEL));
   assert.ok(successJoined.includes(MATCH_ALLY_FACE));
   assert.ok(successJoined.includes(MATCH_OPPONENT_FACE));
   assert.ok(successJoined.includes(MATCH_ALLY_LABEL));
   assert.ok(successJoined.includes(MATCH_OPPONENT_LABEL));
+  assert.ok(successJoined.includes(MATCH_OPPONENT_HEADING));
+  assert.ok(successJoined.includes(MATCH_PLAYER_HEADING));
   assert.equal(successJoined.includes(MATCH_SUCCESS_HINT), false, "success screen leaves skip hint to the intro");
   assert.equal(successJoined.includes(MATCH_READY_TEXT), false);
   assert.equal(successJoined.includes(MATCH_OPPONENT_READY_STAT), false);
   assert.equal(successJoined.includes(MATCH_PLAYER_READY_STAT), false);
   assert.equal(successJoined.includes("AI"), false);
   for (const member of [...player, ...ai.members]) {
-    assert.equal(
+    assert.ok(
       successJoined.includes(member.name),
-      false,
-      `success screen keeps lineup names for the paper cards: ${member.name}`,
+      `success screen keeps the matching squads: ${member.name}`,
     );
   }
   assert.equal(successJoined.includes(MATCH_INTRO_TITLE), false);
@@ -406,7 +407,11 @@ test("match page renders matching and success frames with mirror squads and no e
   assert.equal(introJoined.includes(MATCH_VS_LABEL), false);
   assert.equal(introJoined.includes(MATCH_CANCEL_LABEL), false);
   for (const member of [...player, ...ai.members]) {
-    assert.ok(introJoined.includes(member.name));
+    assert.equal(
+      introJoined.includes(member.name),
+      false,
+      `intro no longer shows lineups: ${member.name}`,
+    );
   }
   assert.equal(introJoined.includes(MATCH_TITLE), false);
   assert.ok(intro.ops.some((entry) => entry.op === "arc"));

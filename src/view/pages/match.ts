@@ -88,6 +88,7 @@ import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { SafeAreaInsets } from "../ui/safe-area.ts";
 import { createTheme, token } from "../ui/tokens.ts";
 import type { UiPreferences, UiTheme } from "../ui/tokens.ts";
+import type { PrepSceneModel } from "./prep.ts";
 import { openConfirmScene } from "./confirm.ts";
 import type { ConfirmCancelReason, ConfirmResolveEvent } from "./confirm.ts";
 import {
@@ -197,6 +198,7 @@ export interface MatchViewModel {
   readonly introRevealProgress?: number;
   readonly introElapsedMs?: number;
   readonly introSkipProgress?: number;
+  readonly introPrepScene?: PrepSceneModel | null;
   readonly now?: number;
   readonly matchElapsedMs?: number;
 }
@@ -257,6 +259,7 @@ export interface MatchPageOptions {
   readonly playerGeneralIds?: readonly string[];
   readonly aiLineupGenerator?: MatchAiLineupGenerator;
   readonly aiSeed?: number;
+  readonly introPrepScene?: PrepSceneModel | null;
   readonly maxOpponentGenerals?: number;
   readonly preferences?: UiPreferences;
   readonly theme?: UiTheme;
@@ -892,8 +895,8 @@ function drawSuccessMiddle(
     middle.y,
     middle.width,
     middle.height,
-    8,
-    token(theme, "bg/selected"),
+    6,
+    token(theme, "bg/raised2"),
   );
   strokeRoundedRect(
     context,
@@ -901,27 +904,19 @@ function drawSuccessMiddle(
     middle.y,
     middle.width,
     middle.height,
-    8,
-    token(theme, "decor/gold"),
-    Math.max(3, theme.stroke.l2),
+    6,
+    token(theme, "line/strong"),
+    theme.stroke.l2,
   );
 
   const cx = LOGICAL_WIDTH / 2;
-  const titleSize = Math.max(44, theme.typography.h2 + 6);
-  const subtitleSize = theme.typography.body;
-  const subtitleGap = 14;
-  const facesGap = 20;
+  const titleSize = Math.max(44, theme.typography.h2 + 4);
+  const facesGap = 24;
   const vsFontSize = Math.max(40, theme.typography.h2 - 2);
   const face = layout.faceSize;
   const sideLabelSize = theme.typography.caption;
   const blockHeight =
-    titleSize +
-    subtitleGap +
-    subtitleSize +
-    facesGap +
-    face +
-    8 +
-    sideLabelSize;
+    titleSize + facesGap + face + 8 + sideLabelSize;
   const top = middle.y + Math.max(0, (middle.height - blockHeight) / 2);
 
   drawText(context, MATCH_SUCCESS_TITLE, cx, top + titleSize / 2, {
@@ -933,22 +928,7 @@ function drawSuccessMiddle(
     family: "serif",
   });
 
-  const subtitleTop = top + titleSize + subtitleGap;
-  drawText(
-    context,
-    MATCH_SUCCESS_SUBTITLE,
-    cx,
-    subtitleTop + subtitleSize / 2,
-    {
-      size: subtitleSize,
-      color: token(theme, "sem/success"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
-
-  const vsRowTop = subtitleTop + subtitleSize + facesGap;
+  const vsRowTop = top + titleSize + facesGap;
   const faceGap = 24;
   const vsWidth = Math.max(80, estimateTextWidth(MATCH_VS_LABEL, vsFontSize) + 24);
   const totalWidth = face * 2 + faceGap * 2 + vsWidth;
@@ -1283,7 +1263,26 @@ function drawSuccessContent(
   model: MatchViewModel,
 ): void {
   drawMatchTopBar(context, theme, layout);
+  const opponentMembers = model.aiGenerals
+    ? normalizeLineupMembers(model.aiGenerals)
+    : [];
+  drawSquad(context, theme, layout.opponent, {
+    heading: MATCH_OPPONENT_HEADING,
+    stat: MATCH_SUCCESS_TITLE,
+    statReady: false,
+    isOpponent: true,
+    pending: false,
+    members: opponentMembers,
+  });
   drawSuccessMiddle(context, theme, layout, model);
+  drawSquad(context, theme, layout.player, {
+    heading: MATCH_PLAYER_HEADING,
+    stat: MATCH_PLAYER_MATCHING_STAT,
+    statReady: false,
+    isOpponent: false,
+    pending: false,
+    members: normalizeLineupMembers(model.playerGenerals),
+  });
   drawButton(context, theme, {
     id: "match-enter-battle",
     rect: layout.actionRect,
@@ -1325,11 +1324,15 @@ export function drawMatch(
     const aiMembers = model.aiGenerals
       ? normalizeLineupMembers(model.aiGenerals)
       : [];
-    const introLayout = computeMatchIntroLayout(theme, {
-      topStart: layout.safeTop,
-      bottomSafe: layout.safeBottom,
-      logicalHeight: layout.logicalHeight,
-    });
+    const introLayout = computeMatchIntroLayout(
+      theme,
+      {
+        topStart: layout.safeTop,
+        bottomSafe: layout.safeBottom,
+        logicalHeight: layout.logicalHeight,
+      },
+      model.introPrepScene ?? null,
+    );
     const reducedMotion = theme.preferences.reducedMotion;
     const elapsedMs = Math.max(0, model.introElapsedMs ?? 0);
     const timeline = resolveMatchIntroTimeline(
@@ -1448,6 +1451,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     ? MATCH_SUCCESS_REDUCED_AUTO_ENTER_MS
     : MATCH_SUCCESS_AUTO_ENTER_MS;
   const aiSeed = resolveAiSeed(options.aiSeed);
+  const introPrepScene = options.introPrepScene ?? null;
   const maxOpponentGenerals = Math.max(
     1,
     Math.floor(options.maxOpponentGenerals ?? MATCH_SLOT_COUNT),
@@ -1573,6 +1577,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       introRevealProgress,
       introElapsedMs,
       introSkipProgress,
+      introPrepScene,
       now: lastNow,
       matchElapsedMs:
         startedAt === null ? 0 : Math.max(0, lastNow - startedAt),

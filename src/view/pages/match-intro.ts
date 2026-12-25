@@ -14,8 +14,9 @@ import {
   computePrepLayoutForScene,
   createDefaultPrepScene,
   drawPrepMapBackdrop,
+  drawPrepHudOnly,
 } from "./prep.ts";
-import type { PrepLayout, PrepMapCamera } from "./prep.ts";
+import type { PrepLayout, PrepMapCamera, PrepSceneModel } from "./prep.ts";
 
 export const MATCH_INTRO_TOTAL_MS = 2000 as const;
 export const MATCH_INTRO_REDUCED_TOTAL_MS = 600 as const;
@@ -45,6 +46,8 @@ export const MATCH_INTRO_WASH_EDGE_RATIO = 1.75 as const;
 export const MATCH_INTRO_WASH_EDGE_MS = 64 as const;
 export const MATCH_INTRO_SKIP_OUT_MS = 160 as const;
 export const MATCH_INTRO_SKIP_OUT_REDUCED_MS = 80 as const;
+export const MATCH_INTRO_DOCKS_DELAY_MS = 760 as const;
+export const MATCH_INTRO_DOCKS_IN_MS = 420 as const;
 export const MATCH_INTRO_RESUME_FAST_FORWARD_MS = 1500 as const;
 export const MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS = 300 as const;
 
@@ -65,6 +68,7 @@ export interface MatchIntroLayout {
   readonly bottom: number;
   readonly logicalHeight: number;
   readonly prepLayout: PrepLayout;
+  readonly prepScene: PrepSceneModel;
   readonly mapViewportRect: Rect;
   readonly washRect: Rect;
   readonly opponentCardRect: Rect;
@@ -112,11 +116,13 @@ function easeOut(value: number): number {
 export function computeMatchIntroLayout(
   theme: UiTheme,
   safeArea: Pick<SafeAreaInsets, "topStart" | "bottomSafe" | "logicalHeight">,
+  previewScene?: PrepSceneModel | null,
 ): MatchIntroLayout {
   const topStart = safeArea.topStart;
   const logicalHeight = safeArea.logicalHeight;
   const bottom = logicalHeight - safeArea.bottomSafe;
-  const prepLayout = computePrepLayoutForScene(theme, createDefaultPrepScene(), {
+  const prepScene = previewScene ?? createDefaultPrepScene();
+  const prepLayout = computePrepLayoutForScene(theme, prepScene, {
     safeTop: topStart,
     safeBottom: safeArea.bottomSafe,
     logicalHeight,
@@ -165,6 +171,7 @@ export function computeMatchIntroLayout(
     bottom,
     logicalHeight,
     prepLayout,
+    prepScene,
     mapViewportRect,
     washRect,
     opponentCardRect,
@@ -172,7 +179,7 @@ export function computeMatchIntroLayout(
     sealRect,
     skipAnchor: Object.freeze({
       x: LOGICAL_WIDTH / 2,
-      y: Math.max(0, bottom - 24),
+      y: mapViewportRect.y + mapViewportRect.height - 16,
     }),
     panelHeight,
     sealFontSize,
@@ -521,28 +528,29 @@ export function drawMatchIntro(
     context.restore();
   }
 
-  drawPaperCard(
-    context,
-    theme,
-    layout,
-    layout.opponentCardRect,
-    MATCH_INTRO_AI_LABEL,
-    "enemy",
-    members.ai,
-    baseAlpha * timeline.opponentAlpha,
-    timeline.opponentOffsetY,
-  );
-  drawPaperCard(
-    context,
-    theme,
-    layout,
-    layout.playerCardRect,
-    MATCH_INTRO_PLAYER_LABEL,
-    "ally",
-    members.player,
-    baseAlpha * timeline.playerAlpha,
-    timeline.playerOffsetY,
-  );
+  const dockProgress = timeline.reducedMotion
+    ? 1
+    : easeOut(
+        clamp(
+          (timeline.elapsedMs - MATCH_INTRO_DOCKS_DELAY_MS) /
+            MATCH_INTRO_DOCKS_IN_MS,
+          0,
+          1,
+        ),
+      );
+  if (dockProgress > 0) {
+    context.save();
+    context.globalAlpha = baseAlpha;
+    drawPrepHudOnly(
+      context,
+      theme,
+      layout.prepLayout,
+      layout.prepScene,
+      dockProgress,
+    );
+    context.restore();
+  }
+  void members;
 
   if (timeline.sealAlpha > 0) {
     const rect = layout.sealRect;

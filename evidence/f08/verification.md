@@ -278,3 +278,25 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机/开发者工具观感（同底直切、封阵进度、科技面板滑入、回合结束条、结算 320ms、解锁弹窗触控/大字/高对比）；`prep` 可视区 718 与 `battle` 1054 不同，锁定→战斗为「无 fade/无黑遮罩/继承相机」直切而非逐像素同底；设计基线 UI 规格/状态表/验收用例与渲染证据脚本尚未同步本版文案/交互。
+
+## 十一、反馈修订 v0.3（HuangWei 评论 `01a2ad11-89db-771e-a204-d97a40c129ab`）
+
+详见 `evidence/f08/match-flow-feedback-v0.3.md`。本轮实现 1、3、4、5；第 2 项（去掉每回合「已锁定」界面、改其他过渡）只出 A/B/C 设计待评审。
+
+- `src/game/runtime.ts`：设置 `remainingSeconds` 回调内 `match.update` 与 `getState` 一并 try/catch（战斗设置返回防御）；`launchMatch` 用 `createPrepSession({selectedGenerals, round:1})` 生成 `introPrepScene`；`startMatchSession` 改 `showPrepForCurrentRound(false, true)`（introCamera/跳过抽屉动画/同底 none），`showPrepForCurrentRound(introHandoff, introHudShown)` 支持 `skipDrawerAnimation`。
+- `src/view/pages/match.ts`：成功界面回到匹配中布局（双方阵容卡 + 对手「匹配成功」+ 我方「沿用阵容页」+ 中央「匹配成功」与双头像 VS）；`MatchPageOptions/ViewModel` 新增 `introPrepScene`。
+- `src/view/pages/match-intro.ts`：去双方阵容纸卡；地图推镜 + `MATCH_INTRO_DOCKS_DELAY_MS=760` 延迟 420ms 抽出备战上下抽屉（`drawPrepHudOnly`/`drawPrepWallBands`）；跳过提示移至地图下沿上方；`computeMatchIntroLayout` 接收 preview scene。
+- `src/view/pages/prep.ts` / `prep-actions.ts`：`computeFarmSlotRects` 农田整行铺满；「每回合 +N 粮」胶囊移至操作区标题行右上（`drawOps` 内绘制）；新增 `drawPrepHudOnly`/`drawPrepWallBands` 导出与 `skipDrawerAnimation` 选项。
+- `tests/flow-e2e.test.mjs`：新增战斗内设置打开/返回（含战斗已结束再返回）回归；`tests/match-intro.test.mjs`、`tests/matchmaking.test.mjs` 更新；`scripts/render-match-intro-evidence.mjs` 预算/检查更新并重生成 `evidence/f08/intro/*`。
+
+### v0.3 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `node ./scripts/render-match-intro-evidence.mjs` | 0 | 10/10 检查、16/16 帧预算通过 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,706,603 bytes, sha256 `e7d12f578ba3d31f3e23b2fa12510e08c8081dc1aa85ce5649beb51a68d33ed7`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机设置返回复测（本地未能复现原报错栈，已加防御与回归）、匹配成功界面观感、入场抽屉与真实首轮备战逐帧一致、农田满行/粮产胶囊真机排版；第 2 项待评审。

@@ -1496,6 +1496,7 @@ export interface PrepActionsPageOptions {
   readonly mapCamera?: PrepMapCamera | null;
   readonly introHandoff?: boolean;
   readonly introCamera?: boolean;
+  readonly skipDrawerAnimation?: boolean;
   readonly onAction?: (event: PrepActionEvent) => void;
   readonly onCameraChange?: (camera: PrepMapCamera) => void;
   readonly onBack?: (source: "tap" | "system") => void;
@@ -1620,7 +1621,9 @@ export function createPrepActionsPage(
   let lastMapTap: { readonly x: number; readonly y: number; readonly at: number } | null = null;
 
   const drawerProgressAt = (now: number): number => {
-    if (theme.preferences.reducedMotion) return 1;
+    if (theme.preferences.reducedMotion || options.skipDrawerAnimation === true) {
+      return 1;
+    }
     if (drawerStartedAt === null) drawerStartedAt = now;
     const elapsed = Math.max(0, now - drawerStartedAt);
     return Math.max(0, Math.min(1, elapsed / PREP_DRAWER_MS));
