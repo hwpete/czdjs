@@ -635,8 +635,8 @@ export function computePrepLayout(
   const yieldPillWidth = Math.ceil(estimateTextWidth(yieldTextSample, yieldFontSize)) + 20;
   const yieldPillHeight = 32;
   const farmYieldPillRect: Rect = Object.freeze({
-    x: farmRect.x + farmRect.width - 8 - yieldPillWidth,
-    y: farmRect.y + 4,
+    x: titleRect.x + titleRect.width - 8 - yieldPillWidth,
+    y: titleRect.y + 8,
     width: yieldPillWidth,
     height: yieldPillHeight,
   });
@@ -763,23 +763,17 @@ export function computePrepLayout(
 
 export function computeFarmSlotRects(
   farmRect: Rect,
-  yieldPillWidth: number,
+  _yieldPillWidth: number,
   slotCount: number,
 ): readonly Rect[] {
   const count = clamp(Math.trunc(slotCount), 1, PREP_MAX_FARM_SLOTS);
   const padding = 10;
   const gap = 8;
-  const reservePill = count <= 5;
-  const available =
-    farmRect.width - padding * 2 - (reservePill ? yieldPillWidth + 8 : 0);
-  const slotWidth = Math.min(
-    147,
-    Math.floor((available - gap * (count - 1)) / count),
-  );
+  const available = farmRect.width - padding * 2;
+  const slotWidth = Math.floor((available - gap * (count - 1)) / count);
   const width = Math.max(88, slotWidth);
   const totalWidth = count * width + (count - 1) * gap;
-  const startX =
-    count <= 5 ? farmRect.x + padding : farmRect.x + (farmRect.width - totalWidth) / 2;
+  const startX = farmRect.x + (farmRect.width - totalWidth) / 2;
   const rects: Rect[] = [];
   for (let index = 0; index < count; index += 1) {
     rects.push(
@@ -836,7 +830,7 @@ export function computePrepLayoutForScene(
   );
   const farmYieldPillRect: Rect = Object.freeze({
     ...base.farmYieldPillRect,
-    x: base.farmRect.x + base.farmRect.width - 8 - yieldPillWidth,
+    x: base.titleRect.x + base.titleRect.width - 8 - yieldPillWidth,
     width: yieldPillWidth,
   });
   const farmSlotRects = computeFarmSlotRects(
@@ -1843,8 +1837,14 @@ function drawPrepFarmRow(
     }
     drawFarmSlot(context, theme, rect, scene.farmSlots[index]);
   }
+}
 
-  // Yield pill at the top-right corner; no "屯田 n/4" label text.
+function drawFarmYieldPill(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+): void {
+  // Yield pill sits in the ops title row, never inside the farmland row.
   const pill = layout.farmYieldPillRect;
   fillRoundedRect(
     context,
@@ -2623,6 +2623,8 @@ function drawOps(
     baseline: "middle",
   });
 
+  drawFarmYieldPill(context, theme, layout);
+
   // Persistent hint row (R15/R23 U55).
   drawText(context, PREP_HINT_LEFT, layout.hintLeftX, layout.hintY, {
     size: layout.hintFontSize,
@@ -3111,6 +3113,62 @@ export function drawPrep(
     );
     context.restore();
   }
+}
+
+export function drawPrepWallBands(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+): void {
+  const scale = layout.stageScale;
+  drawWallBand(
+    context,
+    theme,
+    layout.enemyWallBandRect,
+    "敌墙",
+    scene.enemyWall,
+    "enemy",
+    null,
+    scale,
+  );
+  drawWallBand(
+    context,
+    theme,
+    layout.allyWallBandRect,
+    "己墙",
+    scene.allyWall,
+    "ally",
+    scene.pendingEntry,
+    scale,
+  );
+}
+
+export function drawPrepHudOnly(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  scene: PrepSceneModel,
+  drawerProgress = 1,
+  teamBars?: PrepTeamBarsLayout | null,
+): void {
+  drawPrepWallBands(context, theme, layout, scene);
+  const offsets = computePrepDrawerOffsets(
+    layout,
+    theme.preferences.reducedMotion ? 1 : drawerProgress,
+  );
+  drawWithVerticalOffset(context, offsets.topOffset, () => {
+    drawTopBar(context, theme, layout, scene);
+  });
+  drawWithVerticalOffset(context, offsets.bottomOffset, () => {
+    drawPrepFarmRow(context, theme, layout, scene);
+    drawOps(context, theme, layout, scene);
+  });
+  drawPrepTeamBars(
+    context,
+    theme,
+    teamBars ?? computePrepTeamBarsLayout(theme, layout, scene),
+  );
 }
 
 export type PrepHitTarget =

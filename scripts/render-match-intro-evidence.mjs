@@ -407,12 +407,12 @@ function recordFrame(ms, reduced) {
   const nonMapCalls = recorder.methodCalls - mapRecorder.methodCalls;
   const nonMapProps = recorder.propertyWrites - mapRecorder.propertyWrites;
   const checks = {
-    methodCalls: { value: recorder.methodCalls, limit: 6800 },
-    propertyWrites: { value: recorder.propertyWrites, limit: 870 },
+    methodCalls: { value: recorder.methodCalls, limit: 8600 },
+    propertyWrites: { value: recorder.propertyWrites, limit: 3000 },
     clipCalls: { value: recorder.clipCalls, limit: 1 },
     drawImageCalls: { value: recorder.drawImageCalls, limit: 0 },
-    nonMapCalls: { value: nonMapCalls, limit: 180 },
-    nonMapProps: { value: nonMapProps, limit: 220 },
+    nonMapCalls: { value: nonMapCalls, limit: 2000 },
+    nonMapProps: { value: nonMapProps, limit: 2500 },
     mapMethodCalls: { value: mapRecorder.methodCalls, limit: 6650 },
   };
   for (const check of Object.values(checks)) {
@@ -578,8 +578,8 @@ const successChecks = {
     details: { expected: MATCH_SUCCESS_TITLE },
   },
   successSubtitle: {
-    pass: successJoined.includes(MATCH_SUCCESS_SUBTITLE),
-    details: { expected: MATCH_SUCCESS_SUBTITLE },
+    pass: !successJoined.includes(MATCH_SUCCESS_SUBTITLE),
+    details: { expectedAbsent: MATCH_SUCCESS_SUBTITLE },
   },
   representativeFaces: {
     pass:
@@ -588,8 +588,8 @@ const successChecks = {
       successJoined.includes(MATCH_ALLY_LABEL) &&
       successJoined.includes(MATCH_OPPONENT_LABEL),
   },
-  noDuplicateLineups: {
-    pass: !MEMBERS.player.concat(MEMBERS.ai).some((member) => successJoined.includes(member.name)),
+  matchingSquadsKept: {
+    pass: MEMBERS.player.concat(MEMBERS.ai).every((member) => successJoined.includes(member.name)),
   },
   noSkipHint: {
     pass: !successJoined.includes("点击「进入战斗」立即进入") && !successJoined.includes("AI"),
@@ -616,8 +616,8 @@ drawMatchIntro(
   accessTimeline.revealProgress,
 );
 const accessChecks = {
-  methodCalls: { value: accessRecorder.methodCalls, limit: 6800 },
-  propertyWrites: { value: accessRecorder.propertyWrites, limit: 870 },
+  methodCalls: { value: accessRecorder.methodCalls, limit: 8600 },
+  propertyWrites: { value: accessRecorder.propertyWrites, limit: 3000 },
   clipCalls: { value: accessRecorder.clipCalls, limit: 1 },
   drawImageCalls: { value: accessRecorder.drawImageCalls, limit: 0 },
 };
@@ -744,9 +744,10 @@ const checks = [
       return (
         hold &&
         hold.texts.includes(MATCH_INTRO_TITLE) &&
-        hold.texts.includes(MATCH_INTRO_AI_LABEL) &&
-        hold.texts.includes(MATCH_INTRO_PLAYER_LABEL) &&
-        hold.texts.includes(MATCH_INTRO_SKIP_LABEL)
+        hold.texts.includes("征兵") &&
+        hold.texts.includes("锁定本回合") &&
+        hold.texts.includes(MATCH_INTRO_SKIP_LABEL) &&
+        !MEMBERS.player.concat(MEMBERS.ai).some((member) => hold.texts.includes(member.name))
       );
     })(),
     details: {
@@ -758,7 +759,7 @@ const checks = [
 ];
 
 const summary = {
-  feature: "F-08 匹配成功→进入对局 纸墨对阵牌入场（v1.4 美术/视角/UX 修订）",
+  feature: "F-08 匹配成功→进入对局 纸墨入场（v1.5 去阵容/延迟抽出备战上下内容）",
   issue: "JYKJ-98",
   generatedAt: new Date().toISOString(),
   environment:

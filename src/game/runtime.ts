@@ -539,6 +539,13 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     clearMatchSession();
     pendingMatchSeed = null;
     audioService.preloadSfx("battle_start");
+    const previewSession = createPrepSession({
+      config: getBarracksConfig(),
+      selectedGenerals,
+      round: 1,
+      now,
+    });
+    const introPrepScene = previewSession.getScene(now());
     matchPage = createMatchPage({
       app,
       tables,
@@ -546,6 +553,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       preferences: readUiPreferences(),
       now,
       playerGeneralIds: selectedGenerals,
+      introPrepScene,
       onPhaseChange(phaseEvent: MatchPhaseEvent) {
         log(
           `[CZDJS] match phase=${phaseEvent.phase} state=${phaseEvent.stateId} attempt=${phaseEvent.attempt}`,
@@ -705,7 +713,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] match session started id=${id} seed=${seed} player=${selectedGeneralIds.join(",")} ai=${event.aiGeneralIds.join(",")}`,
     );
-    showPrepForCurrentRound(true);
+    showPrepForCurrentRound(false, true);
   };
 
   const ensureAiTurnForRound = (): void => {
@@ -742,10 +750,11 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         if (!match) return 0;
         try {
           match.update(now());
+          return match.getState().remainingSeconds;
         } catch {
           // Keep last known countdown if the match clock rejects a stale tick.
+          return 0;
         }
-        return match.getState().remainingSeconds;
       },
       onPreferencesChange(nextPreferences) {
         audioService.setSettings({
@@ -998,7 +1007,8 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       selectedGeneralIds: selectedGeneralIds,
       mapCamera: lastBattleCamera,
       introHandoff,
-      introCamera: introHandoff && round === 1,
+      introCamera: (introHandoff && round === 1) || introHudShown,
+      skipDrawerAnimation: introHudShown,
       now,
       onAction: handlePrepAction,
       onCameraChange(camera) {
@@ -1014,7 +1024,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     log(
       `[CZDJS] route prep round=${round} gold=${match.getSideResourceState("player").gold}`,
     );
-    app.replacePage(prepPage, introHandoff ? "none" : undefined);
+    app.replacePage(
+      prepPage,
+      introHandoff || introHudShown ? "none" : undefined,
+    );
     if (
       techAutoOpenedRound !== round &&
       match.getSideState("player").techOffer !== null

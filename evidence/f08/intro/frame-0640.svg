@@ -612,40 +612,6 @@
 <rect x="12.00" y="830.00" width="726.00" height="64.00" fill="#8A7355" opacity="0.28"/>
 <rect x="12.00" y="240.00" width="64.00" height="590.00" fill="#8A7355" opacity="0.28"/>
 <rect x="674.00" y="240.00" width="64.00" height="590.00" fill="#8A7355" opacity="0.28"/>
-<rect x="28.00" y="99.00" width="702.00" height="120.00" fill="#182B31" opacity="0.22"/>
-<rect x="24.00" y="94.00" width="702.00" height="120.00" fill="#E9D8B4"/>
-<rect x="24.00" y="94.00" width="6.00" height="120.00" fill="#8A3B33"/>
-<rect x="24.00" y="94.00" width="702.00" height="120.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="44.00" y="106.00" fill="#182B31" font-weight="bold" font-size="24.00" font-family="serif" text-anchor="start" dominant-baseline="text-before-edge">对手</text>
-<circle cx="218.33" cy="152.00" r="24.00" fill="#DECBA4"/>
-<circle cx="218.33" cy="152.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="218.33" y="152.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">曹</text>
-<text x="218.33" y="180.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">曹操</text>
-<circle cx="415.00" cy="152.00" r="24.00" fill="#DECBA4"/>
-<circle cx="415.00" cy="152.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="415.00" y="152.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">诸</text>
-<text x="415.00" y="180.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">诸葛亮</text>
-<circle cx="611.67" cy="152.00" r="24.00" fill="#DECBA4"/>
-<circle cx="611.67" cy="152.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="611.67" y="152.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">吕</text>
-<text x="611.67" y="180.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">吕布</text>
-<rect x="28.00" y="1023.00" width="702.00" height="120.00" fill="#182B31" opacity="0.22"/>
-<rect x="24.00" y="1018.00" width="702.00" height="120.00" fill="#E9D8B4"/>
-<rect x="24.00" y="1018.00" width="6.00" height="120.00" fill="#2F6478"/>
-<rect x="24.00" y="1018.00" width="702.00" height="120.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="44.00" y="1030.00" fill="#182B31" font-weight="bold" font-size="24.00" font-family="serif" text-anchor="start" dominant-baseline="text-before-edge">我方</text>
-<circle cx="218.33" cy="1076.00" r="24.00" fill="#DECBA4"/>
-<circle cx="218.33" cy="1076.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="218.33" y="1076.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">关</text>
-<text x="218.33" y="1104.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">关羽</text>
-<circle cx="415.00" cy="1076.00" r="24.00" fill="#DECBA4"/>
-<circle cx="415.00" cy="1076.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="415.00" y="1076.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">张</text>
-<text x="415.00" y="1104.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">张飞</text>
-<circle cx="611.67" cy="1076.00" r="24.00" fill="#DECBA4"/>
-<circle cx="611.67" cy="1076.00" r="24.00" fill="none" stroke="#8A7355" stroke-width="2"/>
-<text x="611.67" y="1076.00" fill="#182B31" font-weight="bold" font-size="32.00" font-family="serif" text-anchor="middle" dominant-baseline="central">赵</text>
-<text x="611.67" y="1104.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-before-edge">赵云</text>
 <rect x="190.00" y="483.00" width="380.00" height="116.00" fill="#182B31" opacity="0.25"/>
 <rect x="185.00" y="477.00" width="380.00" height="116.00" fill="#8F463B"/>
 <rect x="185.00" y="477.00" width="380.00" height="116.00" fill="none" stroke="#8A3B33" stroke-width="2"/>
@@ -654,5 +620,5 @@
 <rect x="559.00" y="547.00" width="8.00" height="9.00" fill="#F3E4BD"/>
 <rect x="246.00" y="589.00" width="13.00" height="6.00" fill="#F3E4BD"/>
 <text x="375.00" y="535.00" fill="#F8EFD6" font-weight="bold" font-size="48.00" font-family="serif" text-anchor="middle" dominant-baseline="central">对局开始</text>
-<text x="375.00" y="1278.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-after-edge">点击跳过</text>
+<text x="375.00" y="878.00" fill="#4C4234" font-weight="normal" font-size="20.00" font-family="sans-serif" text-anchor="middle" dominant-baseline="text-after-edge">点击跳过</text>
 </svg>

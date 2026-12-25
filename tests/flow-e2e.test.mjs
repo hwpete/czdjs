@@ -392,6 +392,51 @@ async function playMatchToResult(ctx, options = {}) {
   return { rounds, techOpened };
 }
 
+test("E2E: open in-game settings during battle and return without error", async () => {
+  const ctx = createRuntime({ matchSeed: 20261220 });
+  await bootAndStartAiMatch(ctx);
+  await waitForMatchEntry(ctx);
+  playPrepRound(ctx, { skipTech: true });
+  await flush();
+  await advanceUntilPage(
+    ctx,
+    (page) => page === BATTLE_PAGE_ID || page === RESULT_PAGE_ID,
+    8000,
+  );
+  const battle = ctx.runtime.getPages().battle;
+  assert.ok(battle);
+  assert.equal(ctx.runtime.getState().app.currentPageId, BATTLE_PAGE_ID);
+  const layout = battle.getState().layout;
+  ctx.tapCenter(layout.settingsRect);
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, "SCR-10");
+  await ctx.frames(200, 100);
+  ctx.tapLogical(48, 132);
+  await flush();
+  assert.equal(ctx.runtime.getState().app.currentPageId, BATTLE_PAGE_ID);
+  await ctx.frames(300, 100);
+  assert.deepEqual(ctx.errors, []);
+  assert.equal(ctx.runtime.getState().app.errorActive, false);
+
+  // Also return after the battle has ended while settings stayed open.
+  const battle2 = ctx.runtime.getPages().battle;
+  assert.ok(battle2);
+  ctx.tapCenter(battle2.getState().layout.settingsRect);
+  await flush();
+  await ctx.frames(14000, 100);
+  assert.equal(ctx.runtime.getState().app.currentPageId, "SCR-10");
+  ctx.tapLogical(48, 132);
+  await flush();
+  await ctx.frames(500, 100);
+  assert.deepEqual(ctx.errors, []);
+  assert.equal(
+    ctx.runtime.getState().app.errorActive,
+    false,
+    `settings return caused app error: ${JSON.stringify(ctx.runtime.getState().app.lastError)}`,
+  );
+  ctx.runtime.dispose();
+});
+
 test("E2E: first boot empty storage -> home -> AI match -> full round set -> settled reward -> replay/home", async () => {
   const ctx = createRuntime({ matchSeed: 20261220 });
   await bootAndStartAiMatch(ctx);
