@@ -668,6 +668,131 @@ test("TC-ORD-02 visual gates stay empty; up to three units per side enter from t
   );
 });
 
+test("TC-POS-01 normal preposition anchors generals, fills valid formation slots and keeps deployment deterministic", () => {
+  const allyUnits = [
+    pending("ally-gong", "ally", "unit_gongbing", 4),
+    pending("ally-guan", "ally", "gen_guanyu", 1),
+    pending("ally-dun-b", "ally", "unit_daodun", 3),
+    pending("ally-dun-a", "ally", "unit_daodun", 2),
+  ];
+  const enemyUnits = [
+    pending("enemy-guan", "enemy", "gen_guanyu", 1),
+    pending("enemy-dun-a", "enemy", "unit_daodun", 2),
+    pending("enemy-dun-b", "enemy", "unit_daodun", 3),
+    pending("enemy-gong", "enemy", "unit_gongbing", 4),
+  ];
+  const first = makeEngine(allyUnits, enemyUnits, { prepositionNewUnits: true });
+  const second = makeEngine(allyUnits, enemyUnits, { prepositionNewUnits: true });
+  const cellOf = (engine, id) => {
+    const found = engine.getState().units.find((entry) => entry.id === id);
+    assert.equal(found.status, "on_field");
+    assert.ok(found.cell);
+    return found.cell;
+  };
+  const sameCell = (cell, expected) =>
+    cell.q === expected.q && cell.r === expected.r;
+
+  assert.ok(sameCell(cellOf(first, "ally-guan"), ax(9, 26)));
+  assert.ok(sameCell(cellOf(first, "ally-dun-a"), ax(8, 26)));
+  assert.ok(sameCell(cellOf(first, "ally-dun-b"), ax(10, 26)));
+  const allyGong = cellOf(first, "ally-gong");
+  const allyGongOffset = {
+    col: allyGong.q + Math.floor(allyGong.r / 2),
+    row: allyGong.r,
+  };
+  assert.ok(allyGongOffset.row >= 25 && allyGongOffset.row <= 27);
+  assert.equal(zhexiaMap.isEntryCell(allyGongOffset.col, allyGongOffset.row, "ally"), false);
+  assert.equal(zhexiaMap.isBlocked(allyGongOffset.col, allyGongOffset.row), false);
+
+  assert.ok(sameCell(cellOf(first, "enemy-guan"), ax(10, 3)));
+  assert.ok(sameCell(cellOf(first, "enemy-dun-a"), ax(11, 3)));
+  assert.ok(sameCell(cellOf(first, "enemy-dun-b"), ax(9, 3)));
+  const enemyGong = cellOf(first, "enemy-gong");
+  const enemyGongOffset = {
+    col: enemyGong.q + Math.floor(enemyGong.r / 2),
+    row: enemyGong.r,
+  };
+  assert.ok(enemyGongOffset.row >= 2 && enemyGongOffset.row <= 4);
+  assert.equal(zhexiaMap.isEntryCell(enemyGongOffset.col, enemyGongOffset.row, "enemy"), false);
+  assert.equal(zhexiaMap.isBlocked(enemyGongOffset.col, enemyGongOffset.row), false);
+
+  const cells = new Set();
+  for (const unitState of first.getState().units) {
+    const key = `${unitState.cell.q},${unitState.cell.r}`;
+    assert.equal(cells.has(key), false, `duplicate cell ${key}`);
+    cells.add(key);
+  }
+  for (const unitState of second.getState().units) {
+    const original = first.getState().units.find(
+      (entry) => entry.id === unitState.id,
+    );
+    assert.ok(sameCell(unitState.cell, original.cell));
+  }
+  assert.equal(
+    combatDigest(first.getState()),
+    combatDigest(second.getState()),
+  );
+  const firstTick = first.stepTick();
+  assert.equal(
+    firstTick.entries.some((entry) =>
+      allyUnits.some((unitInput) => unitInput.id === entry.unitId) ||
+      enemyUnits.some((unitInput) => unitInput.id === entry.unitId),
+    ),
+    false,
+  );
+});
+
+test("TC-POS-02 preposition fills remaining deployment cells then overflows to shared exits", () => {
+  const deployCells = zhexiaMap.deployPassableCells("ally");
+  const entryCells = [ax(8, 27), ax(9, 27), ax(10, 27)];
+  const isEntry = (cell) =>
+    entryCells.some((entry) => entry.q === cell.q && entry.r === cell.r);
+  const available = deployCells.filter((coord) => {
+    const coordAxial = ax(coord.col, coord.row);
+    return !isEntry(coordAxial);
+  });
+  const count = available.length + 5;
+  const allyUnits = Array.from({ length: count }, (_, index) =>
+    pending(`ally-overflow-${index + 1}`, "ally", "unit_daodun", index + 1),
+  );
+  const engine = makeEngine(allyUnits, [], { prepositionNewUnits: true });
+  const units = engine.getState().units;
+  const placed = units.filter((unitState) => unitState.status === "on_field");
+  const pendingUnits = units.filter(
+    (unitState) => unitState.status === "pending_entry",
+  );
+  assert.equal(placed.length, available.length);
+  assert.equal(pendingUnits.length, 5);
+  assert.deepEqual(
+    pendingUnits.map((unitState) => unitState.id),
+    allyUnits.slice(available.length).map((unitInput) => unitInput.id),
+  );
+  const placedKeys = new Set();
+  for (const unitState of placed) {
+    const offset = {
+      col: unitState.cell.q + Math.floor(unitState.cell.r / 2),
+      row: unitState.cell.r,
+    };
+    assert.ok(offset.row >= 25 && offset.row <= 27);
+    assert.equal(zhexiaMap.isEntryCell(offset.col, offset.row, "ally"), false);
+    assert.equal(zhexiaMap.isBlocked(offset.col, offset.row), false);
+    const key = `${unitState.cell.q},${unitState.cell.r}`;
+    assert.equal(placedKeys.has(key), false);
+    placedKeys.add(key);
+  }
+  const firstTick = engine.stepTick();
+  assert.deepEqual(
+    firstTick.entries.map((entry) => entry.unitId),
+    pendingUnits.slice(0, 3).map((unitState) => unitState.id),
+  );
+  assert.deepEqual(
+    firstTick.state.units
+      .filter((unitState) => unitState.status === "pending_entry")
+      .map((unitState) => unitState.id),
+    pendingUnits.slice(3).map((unitState) => unitState.id),
+  );
+});
+
 test("TC-CBT-01 130 tick cap settles tick 130 attacks before checking result", () => {
   // Guan Yu wall damage 15/tick on ticks 10,20,...,130 (13 hits = 195).
   const engine = makeEngine(
