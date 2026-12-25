@@ -334,7 +334,7 @@ async function evidencePageTransitions() {
   );
   check(
     "match intro and prep drawer durations extended",
-    MATCH_AUTO_ENTER_MS === 1760 && PREP_DRAWER_MS === 420,
+    MATCH_AUTO_ENTER_MS === 2560 && PREP_DRAWER_MS === 420,
     { matchAutoEnterMs: MATCH_AUTO_ENTER_MS, prepDrawerMs: PREP_DRAWER_MS },
   );
   return { pushFrames, popMarkers, fadeFrames };
@@ -643,7 +643,7 @@ function evidenceResult() {
     return recorder;
   };
   const frames = [];
-  for (const at of [1000, 1240, 1480]) {
+    for (const at of [1000, 1160, 1320]) {
     const recorder = renderAt(at);
     const translate = recorder.ops.find((op) => op.op === "translate");
     const text = recorder.ops.find((op) => op.op === "fillText");
@@ -654,7 +654,7 @@ function evidenceResult() {
     });
   }
   check(
-    "result page title/reward entrance rises 24px and fades over 480ms settle",
+      "result page title/reward entrance rises 24px and fades over the settle token",
     Math.abs(frames[0].translateY - 24) < 1e-6 &&
       Math.abs(frames[0].textAlpha - 0.25) < 1e-6 &&
       Math.abs(frames[1].translateY - 3) < 1e-6 &&

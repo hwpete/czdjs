@@ -1,7 +1,7 @@
 {
   "feature": "F-08 匹配成功→进入对局 纸墨入场（v1.5 去阵容/延迟抽出备战上下内容）",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-25T12:15:56.923Z",
+  "generatedAt": "2026-12-25T14:46:15.347Z",
   "environment": "node local stub SVG/ops Canvas + injected timeline (not device screenshots)",
   "layout": {
     "mapViewportRect": {
@@ -248,9 +248,9 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.0388890782407159,
-        "panX": 2.266969723113527,
-        "panY": -13.961179088417024
+        "zoom": 1.018176,
+        "panX": 1.059537627306666,
+        "panY": -6.525184
       },
       "texts": [
         "对局开始",
@@ -258,12 +258,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 6648,
+          "value": 6641,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 626,
+          "value": 623,
           "limit": 3000,
           "pass": true
         },
@@ -278,12 +278,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 34,
+          "value": 27,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 22,
+          "value": 19,
           "limit": 2500,
           "pass": true
         },
@@ -301,22 +301,73 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.1807390239508422,
-        "panX": 10.535860288215114,
-        "panY": -64.88530959835232
+        "zoom": 1.076874,
+        "panX": 4.481233250526665,
+        "panY": -27.59776600000001
       },
       "texts": [
+        "敌墙",
+        "5000",
+        "100%",
+        "己墙",
+        "5000",
+        "待入场 2",
+        "100%",
+        "‹",
+        "技",
+        "置",
+        "规",
+        "第 3/10 回合 · 备战",
+        "30s",
+        "禾",
+        "产粮中",
+        "苗",
+        "开垦中",
+        "＋",
+        "招农",
+        "＋",
+        "招农",
+        "金",
+        "24",
+        "粮",
+        "5/24",
+        "每回合 +1 粮",
+        "+1",
+        "单击出战/招农",
+        "长按换字 4 金",
+        "刀",
+        "枪",
+        "关",
+        "羽",
+        "缺羽 1/2",
+        "张",
+        "飞",
+        "缺飞 1/2",
+        "弓",
+        "农",
+        "空位",
+        "空位",
+        "征兵",
+        "4金币",
+        "锁定本回合",
+        "敌",
+        "1",
+        "‹",
+        "刀",
+        "我",
+        "0",
+        "›",
         "对局开始",
         "点击跳过"
       ],
       "checks": {
         "methodCalls": {
-          "value": 6645,
+          "value": 8329,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 626,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -331,12 +382,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 31,
+          "value": 1715,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 22,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -354,9 +405,9 @@
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 1.8389562710890597,
-        "panX": 48.90546527749507,
-        "panY": -301.1853013209725
+        "zoom": 1.4252500000000001,
+        "panX": 24.789193222499986,
+        "panY": -152.66475000000003
       },
       "texts": [
         "敌墙",
@@ -415,12 +466,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8330,
+          "value": 8329,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -435,12 +486,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1716,
+          "value": 1715,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 532,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -454,323 +505,13 @@
       "svg": "evidence/f08/intro/frame-1200.svg"
     },
     {
-      "elapsedMs": 1500,
-      "reducedMotion": false,
-      "revealProgress": 1,
-      "camera": {
-        "zoom": 2,
-        "panX": 58.29322333333329,
-        "panY": -359
-      },
-      "texts": [
-        "敌墙",
-        "5000",
-        "100%",
-        "己墙",
-        "5000",
-        "待入场 2",
-        "100%",
-        "‹",
-        "技",
-        "置",
-        "规",
-        "第 3/10 回合 · 备战",
-        "30s",
-        "禾",
-        "产粮中",
-        "苗",
-        "开垦中",
-        "＋",
-        "招农",
-        "＋",
-        "招农",
-        "金",
-        "24",
-        "粮",
-        "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
-        "刀",
-        "枪",
-        "关",
-        "羽",
-        "缺羽 1/2",
-        "张",
-        "飞",
-        "缺飞 1/2",
-        "弓",
-        "农",
-        "空位",
-        "空位",
-        "征兵",
-        "4金币",
-        "锁定本回合",
-        "敌",
-        "1",
-        "‹",
-        "刀",
-        "我",
-        "0",
-        "›",
-        "对局开始",
-        "点击跳过"
-      ],
-      "checks": {
-        "methodCalls": {
-          "value": 8330,
-          "limit": 8600,
-          "pass": true
-        },
-        "propertyWrites": {
-          "value": 1136,
-          "limit": 3000,
-          "pass": true
-        },
-        "clipCalls": {
-          "value": 1,
-          "limit": 1,
-          "pass": true
-        },
-        "drawImageCalls": {
-          "value": 0,
-          "limit": 0,
-          "pass": true
-        },
-        "nonMapCalls": {
-          "value": 1716,
-          "limit": 2000,
-          "pass": true
-        },
-        "nonMapProps": {
-          "value": 532,
-          "limit": 2500,
-          "pass": true
-        },
-        "mapMethodCalls": {
-          "value": 6614,
-          "limit": 6650,
-          "pass": true
-        }
-      },
-      "pass": true,
-      "svg": null
-    },
-    {
-      "elapsedMs": 1600,
-      "reducedMotion": false,
-      "revealProgress": 1,
-      "camera": {
-        "zoom": 2,
-        "panX": 58.29322333333329,
-        "panY": -359
-      },
-      "texts": [
-        "敌墙",
-        "5000",
-        "100%",
-        "己墙",
-        "5000",
-        "待入场 2",
-        "100%",
-        "‹",
-        "技",
-        "置",
-        "规",
-        "第 3/10 回合 · 备战",
-        "30s",
-        "禾",
-        "产粮中",
-        "苗",
-        "开垦中",
-        "＋",
-        "招农",
-        "＋",
-        "招农",
-        "金",
-        "24",
-        "粮",
-        "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
-        "刀",
-        "枪",
-        "关",
-        "羽",
-        "缺羽 1/2",
-        "张",
-        "飞",
-        "缺飞 1/2",
-        "弓",
-        "农",
-        "空位",
-        "空位",
-        "征兵",
-        "4金币",
-        "锁定本回合",
-        "敌",
-        "1",
-        "‹",
-        "刀",
-        "我",
-        "0",
-        "›",
-        "对局开始",
-        "点击跳过"
-      ],
-      "checks": {
-        "methodCalls": {
-          "value": 8330,
-          "limit": 8600,
-          "pass": true
-        },
-        "propertyWrites": {
-          "value": 1136,
-          "limit": 3000,
-          "pass": true
-        },
-        "clipCalls": {
-          "value": 1,
-          "limit": 1,
-          "pass": true
-        },
-        "drawImageCalls": {
-          "value": 0,
-          "limit": 0,
-          "pass": true
-        },
-        "nonMapCalls": {
-          "value": 1716,
-          "limit": 2000,
-          "pass": true
-        },
-        "nonMapProps": {
-          "value": 532,
-          "limit": 2500,
-          "pass": true
-        },
-        "mapMethodCalls": {
-          "value": 6614,
-          "limit": 6650,
-          "pass": true
-        }
-      },
-      "pass": true,
-      "svg": null
-    },
-    {
-      "elapsedMs": 1740,
-      "reducedMotion": false,
-      "revealProgress": 1,
-      "camera": {
-        "zoom": 2,
-        "panX": 58.29322333333329,
-        "panY": -359
-      },
-      "texts": [
-        "敌墙",
-        "5000",
-        "100%",
-        "己墙",
-        "5000",
-        "待入场 2",
-        "100%",
-        "‹",
-        "技",
-        "置",
-        "规",
-        "第 3/10 回合 · 备战",
-        "30s",
-        "禾",
-        "产粮中",
-        "苗",
-        "开垦中",
-        "＋",
-        "招农",
-        "＋",
-        "招农",
-        "金",
-        "24",
-        "粮",
-        "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
-        "刀",
-        "枪",
-        "关",
-        "羽",
-        "缺羽 1/2",
-        "张",
-        "飞",
-        "缺飞 1/2",
-        "弓",
-        "农",
-        "空位",
-        "空位",
-        "征兵",
-        "4金币",
-        "锁定本回合",
-        "敌",
-        "1",
-        "‹",
-        "刀",
-        "我",
-        "0",
-        "›"
-      ],
-      "checks": {
-        "methodCalls": {
-          "value": 8304,
-          "limit": 8600,
-          "pass": true
-        },
-        "propertyWrites": {
-          "value": 1117,
-          "limit": 3000,
-          "pass": true
-        },
-        "clipCalls": {
-          "value": 1,
-          "limit": 1,
-          "pass": true
-        },
-        "drawImageCalls": {
-          "value": 0,
-          "limit": 0,
-          "pass": true
-        },
-        "nonMapCalls": {
-          "value": 1690,
-          "limit": 2000,
-          "pass": true
-        },
-        "nonMapProps": {
-          "value": 513,
-          "limit": 2500,
-          "pass": true
-        },
-        "mapMethodCalls": {
-          "value": 6614,
-          "limit": 6650,
-          "pass": true
-        }
-      },
-      "pass": true,
-      "svg": null
-    },
-    {
       "elapsedMs": 1760,
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
-        "zoom": 2,
-        "panX": 58.29322333333329,
-        "panY": -359
+        "zoom": 1.820666,
+        "panX": 47.83926642007329,
+        "panY": -294.61909399999996
       },
       "texts": [
         "敌墙",
@@ -823,16 +564,18 @@
         "刀",
         "我",
         "0",
-        "›"
+        "›",
+        "对局开始",
+        "点击跳过"
       ],
       "checks": {
         "methodCalls": {
-          "value": 8304,
+          "value": 8329,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1117,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -847,12 +590,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1690,
+          "value": 1715,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 513,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -866,7 +609,215 @@
       "svg": "evidence/f08/intro/frame-1760.svg"
     },
     {
-      "elapsedMs": 1880,
+      "elapsedMs": 2300,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "敌墙",
+        "5000",
+        "100%",
+        "己墙",
+        "5000",
+        "待入场 2",
+        "100%",
+        "‹",
+        "技",
+        "置",
+        "规",
+        "第 3/10 回合 · 备战",
+        "30s",
+        "禾",
+        "产粮中",
+        "苗",
+        "开垦中",
+        "＋",
+        "招农",
+        "＋",
+        "招农",
+        "金",
+        "24",
+        "粮",
+        "5/24",
+        "每回合 +1 粮",
+        "+1",
+        "单击出战/招农",
+        "长按换字 4 金",
+        "刀",
+        "枪",
+        "关",
+        "羽",
+        "缺羽 1/2",
+        "张",
+        "飞",
+        "缺飞 1/2",
+        "弓",
+        "农",
+        "空位",
+        "空位",
+        "征兵",
+        "4金币",
+        "锁定本回合",
+        "敌",
+        "1",
+        "‹",
+        "刀",
+        "我",
+        "0",
+        "›",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 8323,
+          "limit": 8600,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 1133,
+          "limit": 3000,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 1709,
+          "limit": 2000,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 529,
+          "limit": 2500,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 2360,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "敌墙",
+        "5000",
+        "100%",
+        "己墙",
+        "5000",
+        "待入场 2",
+        "100%",
+        "‹",
+        "技",
+        "置",
+        "规",
+        "第 3/10 回合 · 备战",
+        "30s",
+        "禾",
+        "产粮中",
+        "苗",
+        "开垦中",
+        "＋",
+        "招农",
+        "＋",
+        "招农",
+        "金",
+        "24",
+        "粮",
+        "5/24",
+        "每回合 +1 粮",
+        "+1",
+        "单击出战/招农",
+        "长按换字 4 金",
+        "刀",
+        "枪",
+        "关",
+        "羽",
+        "缺羽 1/2",
+        "张",
+        "飞",
+        "缺飞 1/2",
+        "弓",
+        "农",
+        "空位",
+        "空位",
+        "征兵",
+        "4金币",
+        "锁定本回合",
+        "敌",
+        "1",
+        "‹",
+        "刀",
+        "我",
+        "0",
+        "›",
+        "对局开始",
+        "点击跳过"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 8323,
+          "limit": 8600,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 1133,
+          "limit": 3000,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 1709,
+          "limit": 2000,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 529,
+          "limit": 2500,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 2540,
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
@@ -968,7 +919,109 @@
       "svg": null
     },
     {
-      "elapsedMs": 2000,
+      "elapsedMs": 2560,
+      "reducedMotion": false,
+      "revealProgress": 1,
+      "camera": {
+        "zoom": 2,
+        "panX": 58.29322333333329,
+        "panY": -359
+      },
+      "texts": [
+        "敌墙",
+        "5000",
+        "100%",
+        "己墙",
+        "5000",
+        "待入场 2",
+        "100%",
+        "‹",
+        "技",
+        "置",
+        "规",
+        "第 3/10 回合 · 备战",
+        "30s",
+        "禾",
+        "产粮中",
+        "苗",
+        "开垦中",
+        "＋",
+        "招农",
+        "＋",
+        "招农",
+        "金",
+        "24",
+        "粮",
+        "5/24",
+        "每回合 +1 粮",
+        "+1",
+        "单击出战/招农",
+        "长按换字 4 金",
+        "刀",
+        "枪",
+        "关",
+        "羽",
+        "缺羽 1/2",
+        "张",
+        "飞",
+        "缺飞 1/2",
+        "弓",
+        "农",
+        "空位",
+        "空位",
+        "征兵",
+        "4金币",
+        "锁定本回合",
+        "敌",
+        "1",
+        "‹",
+        "刀",
+        "我",
+        "0",
+        "›"
+      ],
+      "checks": {
+        "methodCalls": {
+          "value": 8304,
+          "limit": 8600,
+          "pass": true
+        },
+        "propertyWrites": {
+          "value": 1117,
+          "limit": 3000,
+          "pass": true
+        },
+        "clipCalls": {
+          "value": 1,
+          "limit": 1,
+          "pass": true
+        },
+        "drawImageCalls": {
+          "value": 0,
+          "limit": 0,
+          "pass": true
+        },
+        "nonMapCalls": {
+          "value": 1690,
+          "limit": 2000,
+          "pass": true
+        },
+        "nonMapProps": {
+          "value": 513,
+          "limit": 2500,
+          "pass": true
+        },
+        "mapMethodCalls": {
+          "value": 6614,
+          "limit": 6650,
+          "pass": true
+        }
+      },
+      "pass": true,
+      "svg": null
+    },
+    {
+      "elapsedMs": 2800,
       "reducedMotion": false,
       "revealProgress": 1,
       "camera": {
@@ -1135,12 +1188,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8330,
+          "value": 8323,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -1155,12 +1208,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1716,
+          "value": 1709,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 532,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -1239,12 +1292,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8330,
+          "value": 8323,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -1259,12 +1312,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1716,
+          "value": 1709,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 532,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -1343,12 +1396,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8330,
+          "value": 8323,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -1363,12 +1416,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1716,
+          "value": 1709,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 532,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -1447,12 +1500,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8330,
+          "value": 8323,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -1467,12 +1520,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1716,
+          "value": 1709,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 532,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -1551,12 +1604,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8330,
+          "value": 8323,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -1571,12 +1624,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1716,
+          "value": 1709,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 532,
+          "value": 529,
           "limit": 2500,
           "pass": true
         },
@@ -1630,7 +1683,7 @@
       "details": {
         "screenMs": 1000,
         "screenReducedMs": 300,
-        "autoEnterMs": 2760,
+        "autoEnterMs": 3560,
         "reducedAutoEnterMs": 840
       }
     },
@@ -1669,7 +1722,7 @@
           "panX": 58.29322333333329,
           "panY": -359
         },
-        "pushEndMs": 1500
+        "pushEndMs": 2300
       }
     },
     {
@@ -1677,12 +1730,12 @@
       "pass": true,
       "details": {
         "methodCalls": {
-          "value": 8286,
+          "value": 8285,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1136,
+          "value": 1133,
           "limit": 3000,
           "pass": true
         },
@@ -1703,9 +1756,9 @@
       "pass": true,
       "details": {
         "camera": {
-          "zoom": 1.9798695338861325,
-          "panX": 57.11975357635351,
-          "panY": -351.77316266512156
+          "zoom": 1.92815625,
+          "panX": 54.10521956947912,
+          "panY": -333.20809375
         },
         "opponentAlpha": 0.125
       }
@@ -1719,7 +1772,7 @@
       "name": "timeline total durations",
       "pass": true,
       "details": {
-        "total": 2000,
+        "total": 2800,
         "reducedTotal": 600
       }
     },

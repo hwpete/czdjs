@@ -326,7 +326,7 @@ test("paper-ink intro layout derives from prep layout and capsule-aware safe are
   assert.ok(noCapsuleInsets.topStart >= 40);
 });
 
-test("timeline: 2000ms three-beat paper intro and 1760ms camera handoff", () => {
+test("timeline: 2800ms slow book-scroll intro and 2560ms camera handoff", () => {
   const layout = computeMatchIntroLayout(createTheme(), SAFE);
   const endCamera = computePrepEntryFocusCamera(layout.prepLayout);
   assert.equal(endCamera.zoom, BATTLE_ZOOM_DEFAULT);
@@ -374,7 +374,7 @@ test("timeline: 2000ms three-beat paper intro and 1760ms camera handoff", () => 
     ) < 1e-9,
   );
   const hold = resolveMatchIntroTimeline(layout, 1200, false);
-  assert.ok(Math.abs(hold.washAlpha - MATCH_INTRO_WASH_MAX_ALPHA) < 1e-9);
+  assert.equal(hold.washAlpha, 0, "no dark wash block over the map");
   assert.equal(hold.skipAlpha, 1);
   assert.equal(hold.handoff, false);
   const outStart = resolveMatchIntroTimeline(
@@ -384,7 +384,11 @@ test("timeline: 2000ms three-beat paper intro and 1760ms camera handoff", () => 
   );
   assert.equal(outStart.sealAlpha, 1);
   assert.equal(outStart.opponentAlpha, 1);
-  const outDone = resolveMatchIntroTimeline(layout, 1740, false);
+  const outDone = resolveMatchIntroTimeline(
+    layout,
+    MATCH_INTRO_OUT_START_MS + 180,
+    false,
+  );
   assert.equal(outDone.sealAlpha, 0);
   assert.equal(outDone.opponentAlpha, 0);
   assert.equal(outDone.playerAlpha, 0);
@@ -400,7 +404,7 @@ test("timeline: 2000ms three-beat paper intro and 1760ms camera handoff", () => 
     resolveMatchIntroTimeline(layout, MATCH_INTRO_AUTO_ENTER_MS, false).handoff,
     true,
   );
-  const atEnd = resolveMatchIntroTimeline(layout, 2000, false);
+  const atEnd = resolveMatchIntroTimeline(layout, MATCH_INTRO_TOTAL_MS, false);
   assert.deepEqual(atEnd.camera, endCamera);
   assert.equal(atEnd.opponentAlpha, 0);
   assert.equal(atEnd.handoff, true);
@@ -421,7 +425,7 @@ test("timeline: reduced_effects is 600ms static endpoint with no motion", () => 
   assert.equal(at160.sealScale, 1);
   assert.equal(at160.opponentOffsetY, 0);
   assert.equal(at160.playerOffsetY, 0);
-  assert.equal(at160.washAlpha, MATCH_INTRO_WASH_MAX_ALPHA);
+  assert.equal(at160.washAlpha, 0);
   const atHandoff = resolveMatchIntroTimeline(
     layout,
     MATCH_INTRO_REDUCED_DURATION_MS,
@@ -471,27 +475,17 @@ test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and s
     ),
     "paper base fills full logical height",
   );
-  const wash = recorder.ops.find(
+  const mapDarkBlock = recorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
       entry.fillStyle === "#8A7355" &&
       entry.globalAlpha > 0 &&
-      entry.globalAlpha <= MATCH_INTRO_WASH_MAX_ALPHA + 1e-9,
+      entry.args[0] === layout.mapViewportRect.x &&
+      entry.args[1] === layout.mapViewportRect.y &&
+      entry.args[2] === layout.mapViewportRect.width &&
+      entry.args[3] === layout.mapViewportRect.height,
   );
-  assert.ok(wash, "warm ink wash uses map viewport fillRect within alpha budget");
-  assert.deepEqual(wash.args, [
-    layout.mapViewportRect.x,
-    layout.mapViewportRect.y,
-    layout.mapViewportRect.width,
-    layout.mapViewportRect.height,
-  ]);
-  const edgeWash = recorder.ops.find(
-    (entry) =>
-      entry.op === "fillRect" &&
-      entry.fillStyle === "#8A7355" &&
-      entry.globalAlpha > MATCH_INTRO_WASH_MAX_ALPHA + 1e-9,
-  );
-  assert.ok(edgeWash, "vignette edge bands darken the map border");
+  assert.equal(mapDarkBlock, undefined, "no dark wash/vignette block over the map");
   const opaqueOverlay = recorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
@@ -635,14 +629,14 @@ test("render: intro HUD drawers stay delayed and any member count never shows li
     { id: "gen_huangzhong", name: "黄忠", glyph: "黄" },
     { id: "gen_weiyan", name: "魏延", glyph: "魏" },
   ];
-  assert.ok(640 < MATCH_INTRO_DOCKS_DELAY_MS, "640ms is before the delayed HUD pull-out");
+  const earlyMs = MATCH_INTRO_DOCKS_DELAY_MS - 100;
   const early = createRecorder();
   drawMatchIntro(
     early.context,
     theme,
     layout,
     { player: many, ai: MEMBERS.ai },
-    resolveMatchIntroTimeline(layout, 640, false),
+    resolveMatchIntroTimeline(layout, earlyMs, false),
     1,
   );
   assert.equal(early.texts().includes("征兵"), false, "drawers wait for the delayed pull-out");

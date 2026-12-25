@@ -460,8 +460,8 @@ test("matching uses AI instant timing and auto-enters battle after the success c
   assert.equal(state.aiGenerals.length, 3);
   assert.deepEqual(state.aiGeneralIds, state.aiGenerals.map((member) => member.id));
   assert.equal(state.autoEnterRemainingMs, MATCH_SUCCESS_AUTO_ENTER_MS);
-  assert.equal(state.autoEnterSeconds, 3);
-  assert.equal(state.autoEnterLabel, "3s");
+  assert.equal(state.autoEnterSeconds, 4);
+  assert.equal(state.autoEnterLabel, "4s");
   assert.equal(state.introElapsedMs, 0);
   assert.equal(state.autoEnterRemainingMs, MATCH_SUCCESS_SCREEN_MS + MATCH_AUTO_ENTER_MS);
   assert.equal(state.enterEmitted, false);
@@ -472,14 +472,14 @@ test("matching uses AI instant timing and auto-enters battle after the success c
   page.update?.(0, clock);
   state = page.getState();
   assert.equal(state.introElapsedMs, 0, "success screen holds before the paper intro starts");
-  assert.equal(state.autoEnterLabel, "2s");
+  assert.equal(state.autoEnterLabel, "3s");
 
   clock = 1000 + MATCH_AI_MATCH_DELAY_MS + 1000;
   page.update?.(0, clock);
   state = page.getState();
   assert.equal(state.introElapsedMs, 0);
-  assert.equal(state.autoEnterSeconds, 2);
-  assert.equal(state.autoEnterLabel, "2s");
+  assert.equal(state.autoEnterSeconds, 3);
+  assert.equal(state.autoEnterLabel, "3s");
   assert.equal(enterEvents.length, 0);
 
   clock = 1000 + MATCH_AI_MATCH_DELAY_MS + MATCH_SUCCESS_AUTO_ENTER_MS - 1;
@@ -1061,7 +1061,7 @@ test("background resume: long absence fast-forwards handoff, short absence repla
   assert.equal(longEnters[0].source, "auto");
   assert.equal(longEnters[0].auto, true);
   assert.equal(longSeals.length, 0, "fast-forward never plays seal sfx");
-  assert.equal(longPage.getState().introElapsedMs, 2000);
+  assert.equal(longPage.getState().introElapsedMs, 2800);
   longClock.value += 5000;
   longPage.update?.(0, longClock.value);
   assert.equal(longEnters.length, 1, "auto enter only once");

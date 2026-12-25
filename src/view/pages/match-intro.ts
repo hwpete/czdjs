@@ -18,16 +18,16 @@ import {
 } from "./prep.ts";
 import type { PrepLayout, PrepMapCamera, PrepSceneModel } from "./prep.ts";
 
-export const MATCH_INTRO_TOTAL_MS = 2000 as const;
+export const MATCH_INTRO_TOTAL_MS = 2800 as const;
 export const MATCH_INTRO_REDUCED_TOTAL_MS = 600 as const;
 export const MATCH_INTRO_HANDOFF_MS = 240 as const;
 export const MATCH_INTRO_REDUCED_HANDOFF_MS = 60 as const;
 export const MATCH_INTRO_REVEAL_MS = 200 as const;
 export const MATCH_INTRO_REDUCED_REVEAL_MS = 120 as const;
 export const MATCH_INTRO_REDUCED_ANIM_MS = 160 as const;
-export const MATCH_INTRO_PUSH_START_MS = 320 as const;
-export const MATCH_INTRO_PUSH_END_MS = 1500 as const;
-export const MATCH_INTRO_AUTO_ENTER_MS = 1760 as const;
+export const MATCH_INTRO_PUSH_START_MS = 300 as const;
+export const MATCH_INTRO_PUSH_END_MS = 2300 as const;
+export const MATCH_INTRO_AUTO_ENTER_MS = 2560 as const;
 export const MATCH_INTRO_OPPONENT_IN_MS = 200 as const;
 export const MATCH_INTRO_PLAYER_IN_MS = 280 as const;
 export const MATCH_INTRO_CARD_IN_MS = 260 as const;
@@ -36,18 +36,18 @@ export const MATCH_INTRO_SEAL_IN_MS = 420 as const;
 export const MATCH_INTRO_SEAL_ANIM_MS = 220 as const;
 export const MATCH_INTRO_SEAL_SFX_MS = 420 as const;
 export const MATCH_INTRO_REDUCED_SEAL_SFX_MS = 160 as const;
-export const MATCH_INTRO_OUT_START_MS = 1560 as const;
+export const MATCH_INTRO_OUT_START_MS = 2360 as const;
 export const MATCH_INTRO_SEAL_OUT_MS = 160 as const;
 export const MATCH_INTRO_CARD_OUT_MS = 180 as const;
 export const MATCH_INTRO_WASH_IN_START_MS = 200 as const;
 export const MATCH_INTRO_WASH_IN_MS = 300 as const;
-export const MATCH_INTRO_WASH_MAX_ALPHA = 0.16 as const;
+export const MATCH_INTRO_WASH_MAX_ALPHA = 0 as const;
 export const MATCH_INTRO_WASH_EDGE_RATIO = 1.75 as const;
 export const MATCH_INTRO_WASH_EDGE_MS = 64 as const;
 export const MATCH_INTRO_SKIP_OUT_MS = 160 as const;
 export const MATCH_INTRO_SKIP_OUT_REDUCED_MS = 80 as const;
-export const MATCH_INTRO_DOCKS_DELAY_MS = 760 as const;
-export const MATCH_INTRO_DOCKS_IN_MS = 420 as const;
+export const MATCH_INTRO_DOCKS_DELAY_MS = 560 as const;
+export const MATCH_INTRO_DOCKS_IN_MS = 1250 as const;
 export const MATCH_INTRO_RESUME_FAST_FORWARD_MS = 1500 as const;
 export const MATCH_INTRO_RESUME_FAST_FORWARD_REDUCED_MS = 300 as const;
 
@@ -507,36 +507,13 @@ export function drawMatchIntro(
   );
   context.restore();
 
-  if (timeline.washAlpha > 0) {
-    const wash = layout.washRect;
-    const edge = MATCH_INTRO_WASH_EDGE_MS;
-    context.save();
-    context.fillStyle = token(theme, "line/strong");
-    context.globalAlpha = baseAlpha * timeline.washAlpha;
-    context.fillRect(wash.x, wash.y, wash.width, wash.height);
-    context.globalAlpha =
-      baseAlpha * timeline.washAlpha * MATCH_INTRO_WASH_EDGE_RATIO;
-    context.fillRect(wash.x, wash.y, wash.width, edge);
-    context.fillRect(wash.x, wash.y + wash.height - edge, wash.width, edge);
-    context.fillRect(wash.x, wash.y + edge, edge, Math.max(0, wash.height - edge * 2));
-    context.fillRect(
-      wash.x + wash.width - edge,
-      wash.y + edge,
-      edge,
-      Math.max(0, wash.height - edge * 2),
-    );
-    context.restore();
-  }
-
   const dockProgress = timeline.reducedMotion
     ? 1
-    : easeOut(
-        clamp(
-          (timeline.elapsedMs - MATCH_INTRO_DOCKS_DELAY_MS) /
-            MATCH_INTRO_DOCKS_IN_MS,
-          0,
-          1,
-        ),
+    : clamp(
+        (timeline.elapsedMs - MATCH_INTRO_DOCKS_DELAY_MS) /
+          MATCH_INTRO_DOCKS_IN_MS,
+        0,
+        1,
       );
   if (dockProgress > 0) {
     context.save();

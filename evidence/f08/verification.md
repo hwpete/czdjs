@@ -341,3 +341,24 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机锁定态备战页观感（按钮置灰/操作区压暗、1s 后战斗入场）。
+
+## 十四、匹配入场慢速书卷感与去地图深色块（HuangWei 评论 `01a2ada7-b5be-7dc1-b3d8-b081e61871a7`）
+
+详见 `evidence/f08/match-flow-intro-slow-scroll-v0.6.md`。
+
+- `src/view/pages/match-intro.ts`：`MATCH_INTRO_TOTAL_MS` 2000→2800、`MATCH_INTRO_AUTO_ENTER_MS` 1760→2560、推镜 300→2300、`OUT_START` 1560→2360、`DOCKS_DELAY` 760→560、`DOCKS_IN` 420→1250；删除墨晕/边缘渐晕绘制，`MATCH_INTRO_WASH_MAX_ALPHA`→0。
+- `src/core/matchmaking/index.ts`：`MATCH_AUTO_ENTER_MS` 1760→2560（与入场交接同步；reduced 600/540 不变）。
+- 测试/证据：`tests/match-intro.test.mjs`、`tests/matchmaking.test.mjs`、`tests/motion.test.mjs`、`scripts/render-match-intro-evidence.mjs`、`scripts/render-f08-evidence.mjs` 同步并重生成 `evidence/f08/intro/*`。
+
+### v0.6 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `node ./scripts/render-match-intro-evidence.mjs` | 0 | 10/10 检查、16/16 帧预算通过 |
+| `node ./scripts/render-f08-evidence.mjs` | 0 | 15/15 通过 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,706,320 bytes, sha256 `fa49673a5d3db792b443502a811d36bb816ddae195ccb4ae3a3b883cd21b4b4d`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机 2800ms 入场书卷手感与去墨晕后的观感。
