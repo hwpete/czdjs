@@ -98,6 +98,7 @@ export interface CombatEngineOptions {
   readonly finalRound?: boolean;
   /** Isolated deterministic stream for straggler solo effects (Zhangfei knockback). */
   readonly effectSeed?: number;
+  readonly prepositionNewUnits?: boolean;
 }
 
 export type CombatReason =
@@ -498,6 +499,7 @@ export class CombatEngine {
   private readonly unitMoveOverrides: Map<string, AxialCoord>;
   private readonly guardGoals: Map<string, { readonly threatId: string; readonly goal: AxialCoord }>;
   private readonly guardLeaseUntil: Map<string, number>;
+  private readonly prepositionNewUnits: boolean;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -532,6 +534,7 @@ export class CombatEngine {
     this.unitMoveOverrides = new Map();
     this.guardGoals = new Map();
     this.guardLeaseUntil = new Map();
+    this.prepositionNewUnits = options.prepositionNewUnits === true;
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -572,6 +575,10 @@ export class CombatEngine {
       for (const input of setup.units) {
         this.registerUnit(input, this.techStates[side]);
       }
+    }
+
+    if (this.prepositionNewUnits) {
+      this.placePendingOnDeployment();
     }
 
     const movementInitial: {
@@ -629,6 +636,102 @@ export class CombatEngine {
       cells.push(freezeAxial(offsetToAxial(cell.col, cell.row)));
     }
     return Object.freeze(cells);
+  }
+
+  /**
+   * Deterministic deployment-zone pre-placement (normal matches only):
+   * generals anchor near deployment centre, their formation units take
+   * mirrored formation slots, remaining units fill free deployment cells
+   * centre-out by order_key. Anything that does not fit stays pending at
+   * the three shared exit cells.
+   */
+  private placePendingOnDeployment(): string[] {
+    const placed: string[] = [];
+    const occupied = new Set<string>();
+    for (const unit of this.units.values()) {
+      if (unit.status === "on_field" && unit.cell !== null) {
+        occupied.add(`${unit.cell.q},${unit.cell.r}`);
+      }
+    }
+    const ordered = this.sortedUnitsByOrderKey();
+    for (const side of SIDES) {
+      const idealOffset =
+        side === "ally" ? { col: 9, row: 26 } : { col: 10, row: 3 };
+      const ideal = offsetToAxial(idealOffset.col, idealOffset.row);
+      const deployCells = this.map
+        .deployPassableCells(side)
+        .filter((cell) => !this.map.isEntryCell(cell.col, cell.row, side))
+        .map((cell) => ({ col: cell.col, row: cell.row, coord: freezeAxial(offsetToAxial(cell.col, cell.row)) }));
+      const pending = ordered.filter(
+        (unit) =>
+          unit.side === side &&
+          (unit.status === "pending_entry" || unit.status === "awaiting_spawn") &&
+          unit.cell === null,
+      );
+      if (pending.length === 0) continue;
+      const remaining = new Map(pending.map((unit) => [unit.id, unit]));
+      const cellKeyOf = (coord: AxialCoord): string => `${coord.q},${coord.r}`;
+      const bestFree = (): { readonly coord: AxialCoord } | undefined => {
+        let best: { readonly col: number; readonly row: number; readonly coord: AxialCoord } | undefined;
+        let bestDistance = Number.POSITIVE_INFINITY;
+        for (const cell of deployCells) {
+          if (occupied.has(cellKeyOf(cell.coord))) continue;
+          const distance = hexDistance(cell.coord, ideal);
+          if (distance > bestDistance) continue;
+          if (distance === bestDistance && best !== undefined) {
+            if (cell.coord.r > best.coord.r) continue;
+            if (cell.coord.r === best.coord.r && cell.coord.q >= best.coord.q) continue;
+          }
+          best = cell;
+          bestDistance = distance;
+        }
+        return best;
+      };
+      const assign = (unit: RuntimeUnit, coord: AxialCoord): void => {
+        unit.status = "on_field";
+        unit.cell = freezeAxial(coord);
+        unit.nextCell = null;
+        unit.hexProgress = 0;
+        occupied.add(cellKeyOf(coord));
+        remaining.delete(unit.id);
+        placed.push(unit.id);
+      };
+      const generals: { readonly unit: RuntimeUnit; readonly cell: AxialCoord }[] = [];
+      for (const unit of pending.filter((entry) => entry.kind === "general")) {
+        const cell = bestFree();
+        if (cell === undefined) break;
+        assign(unit, cell.coord);
+        generals.push({ unit, cell: cell.coord });
+      }
+      for (const anchored of generals) {
+        const def = this.config.formationConfig.formationByGeneral(
+          anchored.unit.refId,
+        );
+        if (def === null) continue;
+        const slots = formationSlotCells(def, anchored.cell, side);
+        for (const slot of slots) {
+          if (slot.requiredUnitId === "@general") continue;
+          const offset = axialToOffset(slot.cell);
+          if (!this.map.isInGrid(offset.col, offset.row)) continue;
+          if (this.map.isBlocked(offset.col, offset.row)) continue;
+          if (isValidFormationSlotCell(this.map, slot.cell) !== null) continue;
+          const key = cellKeyOf(slot.cell);
+          if (occupied.has(key)) continue;
+          const match = [...remaining.values()].find(
+            (candidate) =>
+              candidate.kind === "unit" && candidate.refId === slot.requiredUnitId,
+          );
+          if (match === undefined) continue;
+          assign(match, slot.cell);
+        }
+      }
+      for (const unit of [...remaining.values()]) {
+        const cell = bestFree();
+        if (cell === undefined) break;
+        assign(unit, cell.coord);
+      }
+    }
+    return placed;
   }
 
   private registerUnit(input: CombatUnitInput, techState: SideTechState): void {
@@ -824,8 +927,15 @@ export class CombatEngine {
         input.side === "ally" ? this.techStates.ally : this.techStates.enemy;
       this.registerUnit(input, techState);
     }
-    const onField = inputs
-      .map((input) => this.units.get(input.id))
+    const placedIds = this.prepositionNewUnits
+      ? this.placePendingOnDeployment()
+      : [];
+    const movementIds = new Set<string>([
+      ...inputs.map((input) => input.id),
+      ...placedIds,
+    ]);
+    const onField = [...movementIds]
+      .map((id) => this.units.get(id))
       .filter((unit): unit is RuntimeUnit =>
         unit !== undefined && unit.status === "on_field" && unit.cell !== null,
       );

@@ -602,6 +602,7 @@ export function createMatch(options: CreateMatchOptions): MatchController {
 
   const combatEngine = new CombatEngine(combatConfig, {
     round: 1,
+    prepositionNewUnits: true,
     sides: {
       ally: {
         units: [],

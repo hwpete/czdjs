@@ -754,10 +754,13 @@ test("C-09 deployed units enter battle and battle outcome syncs back to side res
   const record = match.getBattleRecord(1);
   assert.ok(record);
   assert.ok(record.result.state.units.some((unit) => unit.id === entityId));
-  assert.ok(
-    record.ticks.some((tick) =>
-      tick.entries.some((entry) => entry.unitId === entityId),
-    ),
+  const firstTick = record.ticks[0];
+  const deployedUnit = firstTick.state.units.find((unit) => unit.id === entityId);
+  assert.equal(deployedUnit.status, "on_field");
+  assert.ok(deployedUnit.cell);
+  assert.equal(
+    firstTick.entries.some((entry) => entry.unitId === entityId),
+    false,
   );
   match.update(16000);
   assert.equal(match.getState().round, 2);
