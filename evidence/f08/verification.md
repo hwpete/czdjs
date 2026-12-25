@@ -300,3 +300,23 @@
 | `npm.cmd run package:check` | 0 | PASS（与构建一致） |
 
 未验证：真机设置返回复测（本地未能复现原报错栈，已加防御与回归）、匹配成功界面观感、入场抽屉与真实首轮备战逐帧一致、农田满行/粮产胶囊真机排版；第 2 项待评审。
+
+## 十二、锁定过渡方案 A（HuangWei 评论 `01a2ad84-5119-7771-9084-fd207b39a444`：`A`）
+
+详见 `evidence/f08/match-flow-lock-transition-v0.4.md`。
+
+- `src/view/pages/lock-reveal.ts`：modal 去掉中央「已锁定」朱印/状态 chip/遮罩，改为战场顶部小胶囊「第 N/10 回合 · 对手准备中」+ 4px 进度条；新增 `MATCH_LOCK_RETRACT_MS=240`，渲染时计算抽屉收回进度并传给背景回调 `background(frame, drawerProgress)`。
+- `src/view/pages/prep-actions.ts` / `prep.ts`：`PrepRenderOptions.drawerProgressOverride`，锁定等待期间备战上下抽屉 240ms 反向收回。
+- `src/core/battle/index.ts` / `src/view/pages/battle.ts` / `src/game/runtime.ts`：`BATTLE_ENTRY_MS=320` 战斗入场（地图 0.94→1 推镜 320ms、墨线扫过 200ms、HUD 240ms 淡入；无全屏深色遮罩；`reduced_effects` 直接终态）。
+- 测试：`lock-reveal`、`battle` 断言更新。
+
+### v0.4 验证（2026-12-25 本地 Windows / Node 24）
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `npm.cmd run typecheck` | 0 | 通过 |
+| `npm.cmd test` | 0 | tests 581 / pass 581 / fail 0 |
+| `npm.cmd run build:douyin` | 0 | PASS（72 files, 2,706,997 bytes, sha256 `57f2c5457c5e67abbbad6d742ed628bcf9f3f22bd097e6e655598048904546cd`） |
+| `npm.cmd run package:check` | 0 | PASS（与构建一致） |
+
+未验证：真机抽屉收回/顶部胶囊/战斗入场推镜+墨线+HUD 淡入观感。

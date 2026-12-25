@@ -2170,7 +2170,11 @@ export function createPrepActionsPage(
         logicalHeight: safeArea.logicalHeight,
       });
       const mapCamera = currentCamera(layout, now);
-      const drawerProgress = drawerProgressAt(now);
+      const drawerProgress =
+        typeof renderOptions.drawerProgressOverride === "number" &&
+        Number.isFinite(renderOptions.drawerProgressOverride)
+          ? Math.max(0, Math.min(1, renderOptions.drawerProgressOverride))
+          : drawerProgressAt(now);
       let handoffFade = 1;
       if (options.introHandoff === true) {
         if (handoffStartedAt === null) handoffStartedAt = now;

@@ -602,15 +602,11 @@ test("modal presentation keeps the previous background; wait popup renders only 
   const texts = recorder.ops
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
-  for (const expected of [
-    REVEAL_WAIT_TITLE,
-    REVEAL_WAIT_HINT,
-    REVEAL_WAIT_OP_LABEL,
-    REVEAL_PLAYER_LOCKED_LABEL,
-    REVEAL_AI_PREPARING_LABEL,
-  ]) {
-    assert.ok(texts.some((text) => text.includes(expected)), `missing modal wait text: ${expected}`);
-  }
+  assert.ok(
+    texts.some((text) => text.includes("第 1/10 回合") && text.includes("对手准备中")),
+    "modal lock wait shows only a compact top status capsule",
+  );
+  assert.equal(texts.some((text) => text.includes(REVEAL_WAIT_TITLE)), false);
   const joined = texts.join("\n");
   for (const removed of REMOVED_REVEAL_COPY) {
     assert.equal(joined.includes(removed), false, `must not render ${removed}`);
@@ -631,7 +627,7 @@ test("modal presentation keeps the previous background; wait popup renders only 
   assert.equal(pageMode.getState().presentation, "page");
 });
 
-test("modal lock_wait draws in-place seal/progress over prep background and never shows a result dialog", () => {
+test("modal lock_wait retracts prep drawers and shows only a top status capsule", () => {
   const match = makeMatch();
   let clock = 1000;
   assert.equal(match.lock("player", clock).ok, true);
@@ -670,9 +666,12 @@ test("modal lock_wait draws in-place seal/progress over prep background and neve
   const waitTexts = waitRecorder.ops
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
-  assert.ok(waitTexts.includes(REVEAL_WAIT_TITLE));
-  assert.ok(waitTexts.includes(REVEAL_WAIT_OP_LABEL));
-  assert.ok(waitTexts.includes(REVEAL_WAIT_HINT));
+  assert.ok(
+    waitTexts.some((text) => text.includes("对手准备中")),
+    "waiting state is a compact top capsule",
+  );
+  assert.equal(waitTexts.includes(REVEAL_WAIT_TITLE), false, "no 已锁定 card");
+  assert.equal(waitTexts.includes(REVEAL_WAIT_HINT), false);
   assert.equal(
     waitTexts.some((text) => text.includes("本轮结果") || text.includes("跳过展示")),
     false,
@@ -704,7 +703,11 @@ test("modal lock_wait draws in-place seal/progress over prep background and neve
   const afterTexts = afterRecorder.ops
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
-  assert.deepEqual(afterTexts, [], "modal must never draw a round-result dialog");
+  assert.equal(
+    afterTexts.some((text) => text.includes("对手准备中")),
+    false,
+    "modal capsule disappears once battle starts",
+  );
 });
 
 test("F-16 wait page static boundaries: no result panel copy, host API, network, save, payment or private enemy reads", async () => {

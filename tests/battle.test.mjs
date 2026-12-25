@@ -363,6 +363,12 @@ function createRecordingContext() {
     setTransform(...args) {
       push("setTransform", args);
     },
+    translate(...args) {
+      push("translate", args);
+    },
+    scale(...args) {
+      push("scale", args);
+    },
     save() {
       stack.push({ ...state });
       push("save", []);
@@ -1609,8 +1615,26 @@ test("battle B entry opening no longer draws a full-screen dark overlay and neve
   const atEnd = renderBattleFrame(theme, layout, view, { openingProgress: 1 });
   assert.deepEqual(atStart.texts, atEnd.texts, "opening adds no text");
   assert.deepEqual(halfway.texts, atEnd.texts, "opening adds no text");
-  assert.equal(atStart.ops.length, atEnd.ops.length, "no dark overlay covers the frame");
-  assert.equal(halfway.ops.length, atEnd.ops.length, "no dark overlay at 50%");
+  assert.ok(atStart.ops.length > atEnd.ops.length, "entry sweep/push ops present at start");
+  assert.ok(halfway.ops.length > atEnd.ops.length, "entry sweep/push ops present at 50%");
+  assert.ok(
+    atStart.ops.some((op) => op.op === "scale"),
+    "battle entry pushes the map scale from 0.94 to 1",
+  );
+  assert.equal(
+    atEnd.ops.some((op) => op.op === "scale"),
+    false,
+    "entry push finishes at full scale",
+  );
+  const opaqueDark = atStart.ops.find(
+    (op) =>
+      op.op === "fillRect" &&
+      op.fillStyle === "#182B31" &&
+      op.globalAlpha === 1 &&
+      op.args[2] >= 750 &&
+      op.args[3] >= 1334,
+  );
+  assert.equal(opaqueDark, undefined, "no opaque full-screen dark overlay");
 
   const reduced = createBattlePage({
     controller,

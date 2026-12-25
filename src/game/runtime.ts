@@ -31,6 +31,7 @@ import type {
   PlatformSystemInfo,
 } from "../platform/types.ts";
 import {
+  BATTLE_ENTRY_MS,
   BATTLE_OPENING_MS,
   BATTLE_PAGE_ID,
   DEX_PAGE_ID,
@@ -1055,10 +1056,11 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       autoLockAi: true,
       aiLockDelayMs: AI_LOCK_DELAY_AFTER_PLAYER_MS,
       presentation: "modal",
-      background(frame) {
+      background(frame, drawerProgress) {
         backgroundPrepPage?.render(frame, {
           suppressLockedCover: true,
           suppressRulesModal: true,
+          drawerProgressOverride: drawerProgress,
         });
       },
       onStateChange(event) {
@@ -1102,7 +1104,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       now,
       round,
       preferences: readUiPreferences(),
-      entryOpeningMs: 0,
+      entryOpeningMs: BATTLE_ENTRY_MS,
       initialCamera: lastBattleCamera,
       onCameraChange(camera) {
         lastBattleCamera = camera;
