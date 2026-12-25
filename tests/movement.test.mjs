@@ -1226,3 +1226,41 @@ test("F-12 opponent gate-front entry cells are usable wall attack goals", () => 
   const field = engine.getFlowField("ally");
   assert.equal(flowDistanceAt(field, entryGoal), 0);
 });
+
+test("F-13 congestion-aware flow penalizes friendly-occupied cells deterministically", () => {
+  const goal = ax(9, 2);
+  const base = buildFlowField(map, "ally", {
+    tick: 0,
+    passabilityVersion: 1,
+    goalVersion: 1,
+    goalOverride: [goal],
+  });
+  const congestedKeys = new Set();
+  for (let col = 5; col <= 14; col += 1) {
+    const cell = ax(col, 3);
+    congestedKeys.add(`${cell.q},${cell.r}`);
+  }
+  const congested = buildFlowField(map, "ally", {
+    tick: 0,
+    passabilityVersion: 1,
+    goalVersion: 1,
+    goalOverride: [goal],
+    congestionKeys: congestedKeys,
+  });
+  const probe = ax(9, 4);
+  const baseDistance = flowDistanceAt(base, probe);
+  const congestedDistance = flowDistanceAt(congested, probe);
+  assert.ok(baseDistance !== null && congestedDistance !== null);
+  assert.ok(
+    congestedDistance > baseDistance,
+    `occupied cell should raise path cost (${baseDistance} -> ${congestedDistance})`,
+  );
+  const again = buildFlowField(map, "ally", {
+    tick: 0,
+    passabilityVersion: 1,
+    goalVersion: 1,
+    goalOverride: [goal],
+    congestionKeys: congestedKeys,
+  });
+  assert.equal(flowDistanceAt(again, probe), congestedDistance);
+});

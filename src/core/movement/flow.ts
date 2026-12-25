@@ -7,7 +7,7 @@ import {
   type Side,
 } from "../hex/index.ts";
 import type { ZhexiaMap } from "../map/index.ts";
-import { cellKey, cloneAxial } from "./config.ts";
+import { cellKey, cloneAxial, compareCell } from "./config.ts";
 
 export interface FlowField {
   readonly side: Side;
@@ -24,6 +24,8 @@ export interface FlowBuildOptions {
   readonly goalVersion: number;
   readonly dynamicBlockedKeys?: ReadonlySet<string>;
   readonly goalOverride?: readonly AxialCoord[];
+  /** Friendly-occupied hex keys get a soft deterministic congestion penalty. */
+  readonly congestionKeys?: ReadonlySet<string>;
 }
 
 export function offsetCoordToAxial(col: number, row: number): AxialCoord {
@@ -120,6 +122,8 @@ function normaliseFlowGoals(
  * gates/walls/mountains, both inner entry cells, out-of-grid cells and
  * dynamic blockers are excluded from the graph.
  */
+export const FLOW_CONGESTION_PENALTY = 4 as const;
+
 export function buildFlowField(
   map: ZhexiaMap,
   side: Side,
@@ -147,25 +151,89 @@ export function buildFlowField(
   };
 
   const goalKeys = new Set(goals.map((goal) => cellKey(goal)));
+  const congestionKeys = options.congestionKeys ?? new Set<string>();
   const distance = new Map<string, number>();
-  const queue: AxialCoord[] = [];
+  const settled = new Set<string>();
+  // Deterministic binary heap ordered by (distance, axial cell) so weighted
+  // congestion costs never depend on insertion order.
+  interface HeapNode {
+    readonly key: string;
+    readonly coord: AxialCoord;
+    readonly distance: number;
+  }
+  const heap: HeapNode[] = [];
+  const less = (left: HeapNode, right: HeapNode): boolean => {
+    if (left.distance !== right.distance) return left.distance < right.distance;
+    return compareCell(left.coord, right.coord) < 0;
+  };
+  const heapPush = (node: HeapNode): void => {
+    heap.push(node);
+    let index = heap.length - 1;
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+      const parentNode = heap[parent];
+      const currentNode = heap[index];
+      if (!parentNode || !currentNode || !less(currentNode, parentNode)) break;
+      heap[index] = parentNode;
+      heap[parent] = currentNode;
+      index = parent;
+    }
+  };
+  const heapPop = (): HeapNode | undefined => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (top === undefined || last === undefined) return top;
+    if (heap.length === 0) return top;
+    heap[0] = last;
+    let index = 0;
+    const length = heap.length;
+    for (;;) {
+      const left = index * 2 + 1;
+      const right = left + 1;
+      let smallest = index;
+      if (left < length) {
+        const leftNode = heap[left];
+        const smallNode = heap[smallest];
+        if (leftNode && smallNode && less(leftNode, smallNode)) smallest = left;
+      }
+      if (right < length) {
+        const rightNode = heap[right];
+        const smallNode = heap[smallest];
+        if (rightNode && smallNode && less(rightNode, smallNode)) smallest = right;
+      }
+      if (smallest === index) break;
+      const a = heap[index];
+      const b = heap[smallest];
+      if (!a || !b) break;
+      heap[index] = b;
+      heap[smallest] = a;
+      index = smallest;
+    }
+    return top;
+  };
   for (const goal of goals) {
     const key = cellKey(goal);
     if (distance.has(key)) continue;
     distance.set(key, 0);
-    queue.push(goal);
+    heapPush({ key, coord: goal, distance: 0 });
   }
-  let head = 0;
-  while (head < queue.length) {
-    const current = queue[head];
-    head += 1;
-    const currentDistance = distance.get(cellKey(current)) as number;
-    for (const neighbor of axialNeighbors(current)) {
+  while (heap.length > 0) {
+    const current = heapPop();
+    if (current === undefined) break;
+    if (settled.has(current.key)) continue;
+    if (distance.get(current.key) !== current.distance) continue;
+    settled.add(current.key);
+    const stepCost =
+      1 + (congestionKeys.has(current.key) ? FLOW_CONGESTION_PENALTY : 0);
+    for (const neighbor of axialNeighbors(current.coord)) {
       if (!canTraverse(neighbor)) continue;
       const key = cellKey(neighbor);
-      if (distance.has(key)) continue;
-      distance.set(key, currentDistance + 1);
-      queue.push(neighbor);
+      if (settled.has(key)) continue;
+      const candidate = current.distance + stepCost;
+      const previous = distance.get(key);
+      if (previous !== undefined && candidate >= previous) continue;
+      distance.set(key, candidate);
+      heapPush({ key, coord: neighbor, distance: candidate });
     }
   }
 

@@ -780,9 +780,19 @@ export class MovementEngine {
         goals = field.goalCells;
         noBacktrack = this.config.noBacktrack;
       }
+      const blocked =
+        item.kind === "flow_fallback"
+          ? (() => {
+              const keys = new Set(this.dynamicBlockedKeys);
+              for (const [key, occupantId] of snapshot) {
+                if (occupantId !== unit.id) keys.add(key);
+              }
+              return keys;
+            })()
+          : this.dynamicBlockedKeys;
       const result = findAStarPath(this.map, unit.cell, goals, {
         side: unit.side,
-        dynamicBlockedKeys: this.dynamicBlockedKeys,
+        dynamicBlockedKeys: blocked,
         noBacktrack,
       });
       astarRuns += 1;
@@ -880,11 +890,21 @@ export class MovementEngine {
       const distances = new Map<string, number>();
       const queue: AxialCoord[] = [];
       for (const goal of field.goalCells) {
-        if (!validAnchor(goal)) continue;
-        const key = cellKey(goal);
-        if (distances.has(key)) continue;
-        distances.set(key, 0);
-        queue.push(freezeCoord(goal));
+        for (const offset of offsets) {
+          // A formation stops once any member (not only the leader) reaches a
+          // wall-front goal. Seed every valid leader anchor that places a
+          // member on a goal cell, so templates with a forward member (e.g.
+          // Bagua's front spear) can still approach and attack the wall.
+          const anchor = {
+            q: goal.q - offset.dq,
+            r: goal.r - offset.dr,
+          };
+          if (!validAnchor(anchor)) continue;
+          const key = cellKey(anchor);
+          if (distances.has(key)) continue;
+          distances.set(key, 0);
+          queue.push(freezeCoord(anchor));
+        }
       }
       let head = 0;
       while (head < queue.length) {
@@ -1522,12 +1542,17 @@ export class MovementEngine {
       tick < existing.builtTick ||
       tick - existing.builtTick >= this.config.flowRebuildTicks;
     if (!due && existing !== null) return existing;
+    const congestionKeys = new Set<string>();
+    for (const unit of this.units) {
+      if (unit.side === side) congestionKeys.add(cellKey(unit.cell));
+    }
     const field = buildFlowField(this.map, side, {
       tick,
       passabilityVersion: this.passabilityVersion,
       goalVersion: this.goalVersion,
       dynamicBlockedKeys: this.dynamicBlockedKeys,
       goalOverride: this.flowGoalsOverride[side],
+      congestionKeys,
     });
     this.flowFields[side] = field;
     this.flowBuildsTotal += 1;

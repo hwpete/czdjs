@@ -317,30 +317,50 @@ test("TC-TGT-03 ranged range_value is hex distance", () => {
   assert.equal(selectAttackTarget(attacker, [atSeven]), null);
 });
 
-test("TC-TGT-04 wall attack range 1; ranged does not shoot wall over units or from afar", () => {
-  // Archer at row 3 is not adjacent to enemy wall row 1 and has no target yet.
-  const farArcher = makeEngine(
+test("TC-TGT-04 ranged attacks wall from own range, prioritizes units, and stays put while bombarding", () => {
+  // Archer at row 8 is 7 hex from the enemy wall (range 6): no wall attack yet.
+  const outOfRange = makeEngine(
+    [unit("ally-archer", "ally", "unit_gongbing", 12, 8)],
+    [],
+  );
+  const outTicks = stepTicks(outOfRange, 5);
+  assert.equal(
+    outTicks.some((tick) =>
+      tick.attacks.some(
+        (attack) =>
+          attack.attackerId === "ally-archer" && attack.targetType === "wall",
+      ),
+    ),
+    false,
+    "ranged still cannot attack wall from outside its own range",
+  );
+
+  // Archer within own range (row 4) stops moving and bombards the wall from afar.
+  const rangedArcher = makeEngine(
     [unit("ally-archer", "ally", "unit_gongbing", 5, 4)],
     [],
   );
-  const farTicks = stepTicks(farArcher, 12);
-  assert.equal(
-    farTicks.every((tick) => tick.wallHits.length === 0),
-    true,
-    "ranged at distance >1 must not attack wall",
+  const rangedTicks = stepTicks(rangedArcher, 12);
+  const state = rangedTicks[11].state.units.find(
+    (entry) => entry.id === "ally-archer",
   );
-
-  // Archer at wall-front row 2 with no enemy attacks wall at 1 hex.
-  const wallArcher = makeEngine(
-    [unit("ally-archer", "ally", "unit_gongbing", 5, 2)],
-    [],
+  assert.ok(state && state.cell);
+  assert.equal(state.cell.q, offsetToAxial(5, 4).q);
+  assert.equal(state.cell.r, offsetToAxial(5, 4).r);
+  assert.ok(
+    rangedTicks.some((tick) =>
+      tick.attacks.some(
+        (attack) =>
+          attack.attackerId === "ally-archer" && attack.targetType === "wall",
+      ),
+    ),
+    "ranged attacks wall within own range without stepping adjacent",
   );
-  const wallTicks = stepTicks(wallArcher, 12);
-  assert.equal(wallTicks[11].wallHits.length, 1);
-  assert.equal(wallTicks[11].wallHits[0].side, "enemy");
-  assert.equal(wallTicks[11].attacks[0].targetType, "wall");
+  const wallHit = rangedTicks.flatMap((tick) => tick.wallHits)[0];
+  assert.ok(wallHit);
+  assert.equal(wallHit.side, "enemy");
 
-  // Archer adjacent to wall but with an enemy unit in range targets the unit.
+  // Archer with a targetable enemy in range prioritizes the unit over wall.
   const contested = makeEngine(
     [unit("ally-archer", "ally", "unit_gongbing", 5, 2)],
     [unit("enemy-blocker", "enemy", "unit_daodun", 6, 2)],
@@ -355,10 +375,6 @@ test("TC-TGT-04 wall attack range 1; ranged does not shoot wall over units or fr
       (attack) =>
         attack.targetType === "unit" && attack.targetId === "enemy-blocker",
     ),
-    true,
-  );
-  assert.equal(
-    contestedTicks.every((tick) => tick.wallHits.length === 0),
     true,
   );
 });
@@ -851,4 +867,44 @@ test("F-11 guarded rear units fan into free attack-range cells instead of stacki
   assert.notEqual(`${a.cell.q},${a.cell.r}`, `${b.cell.q},${b.cell.r}`);
   assert.notEqual(`${a.cell.q},${a.cell.r}`, "5,27");
   assert.notEqual(`${b.cell.q},${b.cell.r}`, "5,27");
+});
+
+test("F-13 guard recall is limited to own half and keeps a short release lease", () => {
+  // Ally unit already in enemy half must keep attacking enemy wall, not run back.
+  const attacker = makeEngine(
+    [unit("ally-forward", "ally", "unit_daodun", 5, 5, { confirmSeq: 1 })],
+    [unit("enemy-siege", "enemy", "unit_daodun", 5, 27, { confirmSeq: 1 })],
+    {
+      allySetup: { wallHp: 5000, wallHpMax: 5000 },
+      enemySetup: { wallHp: 5000, wallHpMax: 5000 },
+    },
+  );
+  const ticks = stepTicks(attacker, 12);
+  const forwardMoves = ticks.flatMap((tick) => tick.moves)
+    .filter((move) => move.unitId === "ally-forward");
+  assert.ok(forwardMoves.length > 0);
+  assert.equal(
+    forwardMoves.every((move) => move.to.r <= move.from.r),
+    true,
+    "forward unit in enemy half never recalls toward own wall",
+  );
+
+  // Own-half defender responds to the same wall threat by approaching it.
+  const defender = makeEngine(
+    [unit("ally-guard", "ally", "unit_daodun", 5, 20, { confirmSeq: 1 })],
+    [unit("enemy-siege", "enemy", "unit_daodun", 5, 27, { confirmSeq: 1 })],
+    {
+      allySetup: { wallHp: 5000, wallHpMax: 5000 },
+      enemySetup: { wallHp: 5000, wallHpMax: 5000 },
+    },
+  );
+  const guardTicks = stepTicks(defender, 12);
+  const guardMoves = guardTicks.flatMap((tick) => tick.moves)
+    .filter((move) => move.unitId === "ally-guard");
+  assert.ok(guardMoves.length > 0);
+  assert.equal(
+    guardMoves.some((move) => move.to.r > move.from.r),
+    true,
+    "own-half guard advances toward the wall attacker",
+  );
 });
