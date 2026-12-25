@@ -41,6 +41,9 @@ export const BATTLE_ZOOM_MIN = 0.4 as const;
 export const BATTLE_ZOOM_MAX = 3 as const;
 export const BATTLE_ZOOM_DEFAULT = 2 as const;
 export const BATTLE_OPENING_MS = 500 as const;
+export const BATTLE_ENTRY_MS = 320 as const;
+export const BATTLE_ENTRY_INK_MS = 200 as const;
+export const BATTLE_ENTRY_HUD_MS = 240 as const;
 export const FORMATION_JOIN_RADIUS_HEX = 3 as const;
 
 export const BATTLE_AUTO_HINT = "自动战斗中 · 不可操作";

@@ -1,4 +1,5 @@
 import type { AppShell } from "../../app/index.ts";
+import { easeOutCubic } from "../../app/motion.ts";
 import type { Page, RenderContext, TouchInput } from "../../app/types.ts";
 import type {
   PlatformCanvas2DContext,
@@ -50,6 +51,7 @@ export const REVEAL_FIELD_WIDTH = 726;
 export const REVEAL_STAGE_WIDTH = 720;
 export const REVEAL_STAGE_HEIGHT = 960;
 export const REVEAL_WAIT_OPS_HEIGHT = 72;
+export const MATCH_LOCK_RETRACT_MS = 240;
 export const REVEAL_BACK_LABEL_TEXT = REVEAL_BACK_LABEL;
 export const REVEAL_SETTINGS_LABEL_TEXT = REVEAL_SETTINGS_LABEL;
 export const REVEAL_DEFAULT_AI_LOCK_DELAY_MS = AI_LOCK_DELAY_AFTER_PLAYER_MS;
@@ -810,125 +812,65 @@ export function drawLockRevealModal(
   theme: UiTheme,
   layout: LockRevealLayout,
   view: LockRevealView,
-  background?: () => void,
+  background?: (drawerProgress?: number) => void,
   waitProgress = 0,
+  drawerProgress = 0,
 ): void {
   if (background) {
-    background();
+    background(drawerProgress);
   } else {
     context.save();
     context.fillStyle = token(theme, "bg/base");
     context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
     context.restore();
   }
+  if (view.stateId === null) {
+    return;
+  }
   const field = layout.fieldRect;
-  const sealWidth = Math.min(340, LOGICAL_WIDTH - 32);
-  const sealHeight = 104;
-  const sealX = (LOGICAL_WIDTH - sealWidth) / 2;
-  const sealY = field.y + Math.max(0, (field.height - sealHeight) / 2);
-  context.save();
-  context.globalAlpha = 0.22;
-  context.fillStyle = token(theme, "bg/overlay");
-  context.fillRect(sealX + 4, sealY + 5, sealWidth, sealHeight);
-  context.restore();
-  context.fillStyle = token(theme, "action/primary");
-  context.fillRect(sealX, sealY, sealWidth, sealHeight);
-  context.strokeStyle = token(theme, "enemy/red");
-  context.lineWidth = theme.stroke.l2;
-  context.strokeRect(sealX, sealY, sealWidth, sealHeight);
-  context.fillStyle = token(theme, "bg/base");
-  context.fillRect(sealX - 3, sealY + 30, 9, 7);
-  context.fillRect(sealX + sealWidth - 6, sealY + 62, 8, 9);
-  context.fillRect(sealX + 46, sealY + sealHeight - 4, 12, 6);
-  drawText(context, view.waitTitle, LOGICAL_WIDTH / 2, sealY + sealHeight / 2, {
-    size: 46,
-    color: token(theme, "text/on-primary"),
+  const progress = Math.max(0, Math.min(1, waitProgress));
+  const capsuleWidth = Math.min(460, field.width - 32);
+  const capsuleHeight = 56;
+  const capsuleX = (LOGICAL_WIDTH - capsuleWidth) / 2;
+  const capsuleY = field.y + 12;
+  fillRoundedRect(
+    context,
+    capsuleX,
+    capsuleY,
+    capsuleWidth,
+    capsuleHeight,
+    28,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    capsuleX,
+    capsuleY,
+    capsuleWidth,
+    capsuleHeight,
+    28,
+    token(theme, "line/strong"),
+    theme.stroke.l1,
+  );
+  const label = `第 ${view.round}/${view.roundsTotal} 回合 · 对手准备中`;
+  const labelSize = fitFontSize(label, theme.typography.body, capsuleWidth - 40, 14);
+  drawText(context, label, LOGICAL_WIDTH / 2, capsuleY + 24, {
+    size: labelSize,
+    color: token(theme, "text/primary"),
     weight: "bold",
     align: "center",
     baseline: "middle",
-    family: "serif",
   });
-
-  const progress = Math.max(0, Math.min(1, waitProgress));
-  const barWidth = 280;
-  const barHeight = 8;
-  const barX = (LOGICAL_WIDTH - barWidth) / 2;
-  const barY = sealY + sealHeight + 26;
+  const barX = capsuleX + 24;
+  const barY = capsuleY + 42;
+  const barWidth = capsuleWidth - 48;
+  const barHeight = 4;
   context.fillStyle = token(theme, "line/list");
   context.fillRect(barX, barY, barWidth, barHeight);
   if (progress > 0) {
     context.fillStyle = token(theme, "action/primary");
     context.fillRect(barX, barY, barWidth * progress, barHeight);
   }
-  drawText(context, view.waitOpLabel, LOGICAL_WIDTH / 2, barY + 34, {
-    size: theme.typography.body,
-    color: token(theme, "text/primary"),
-    weight: "bold",
-    align: "center",
-    baseline: "middle",
-  });
-
-  const chipHeight = 44;
-  const chipY = barY + 62;
-  const chipFont = theme.typography.caption;
-  const chipWidth = 180;
-  const gap = 10;
-  const leftX = (LOGICAL_WIDTH - chipWidth * 2 - gap) / 2;
-  const playerChip: Rect = Object.freeze({
-    x: leftX,
-    y: chipY,
-    width: chipWidth,
-    height: chipHeight,
-  });
-  const aiChip: Rect = Object.freeze({
-    x: leftX + chipWidth + gap,
-    y: chipY,
-    width: chipWidth,
-    height: chipHeight,
-  });
-  const playerSize = fitFontSize(view.playerStatusLabel, chipFont, chipWidth - 20, 14);
-  const aiSize = fitFontSize(view.aiStatusLabel, chipFont, chipWidth - 20, 14);
-  drawStatusChip(
-    context,
-    theme,
-    playerChip,
-    view.playerStatusLabel,
-    view.playerLocked,
-    playerSize,
-  );
-  drawStatusChip(
-    context,
-    theme,
-    aiChip,
-    view.aiStatusLabel,
-    view.aiLocked,
-    aiSize,
-  );
-  drawText(
-    context,
-    view.waitHint,
-    LOGICAL_WIDTH / 2,
-    chipY + chipHeight + 26,
-    {
-      size: layout.overlayHintSize,
-      color: token(theme, "text/secondary"),
-      align: "center",
-      baseline: "middle",
-    },
-  );
-  const ops = layout.opsRect;
-  drawText(
-    context,
-    view.waitOpLabel,
-    LOGICAL_WIDTH / 2,
-    ops.y + ops.height / 2,
-    {
-      size: view.stateId === null ? layout.overlayHintSize : theme.typography.body,
-      color: token(theme, "text/secondary"),
-      align: "center",
-      baseline: "middle",
-    },
-  );
 }
 
 export function drawLockReveal(
@@ -1029,7 +971,7 @@ export interface LockRevealPageOptions {
   readonly autoLockAi?: boolean;
   readonly aiLockDelayMs?: number;
   readonly presentation?: LockRevealPresentation;
-  readonly background?: (frame: RenderContext) => void;
+  readonly background?: (frame: RenderContext, drawerProgress?: number) => void;
   readonly onStateChange?: (event: LockRevealStateEvent) => void;
   readonly onBack?: (event: LockRevealBackEvent) => void;
   readonly onSettings?: (event: LockRevealSettingsEvent) => void;
@@ -1298,9 +1240,27 @@ export function createLockRevealPage(
                 0,
                 Math.min(1, (at - lockWaitStartedAt) / aiLockDelayMs),
               );
-        options.background?.(frame);
+        const retract =
+          lockWaitStartedAt === null || theme.preferences.reducedMotion
+            ? 1
+            : easeOutCubic(
+                Math.max(
+                  0,
+                  Math.min(1, (at - lockWaitStartedAt) / MATCH_LOCK_RETRACT_MS),
+                ),
+              );
+        const drawerProgress = 1 - retract;
+        options.background?.(frame, drawerProgress);
         if (modalView.stateId !== null) {
-          drawLockRevealModal(frame.context, theme, modalLayout, modalView, undefined, progress);
+          drawLockRevealModal(
+            frame.context,
+            theme,
+            modalLayout,
+            modalView,
+            undefined,
+            progress,
+            drawerProgress,
+          );
         }
         return;
       }

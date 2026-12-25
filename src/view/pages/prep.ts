@@ -3060,6 +3060,7 @@ export interface PrepRenderOptions {
   readonly suppressLockedCover?: boolean;
   readonly suppressRulesModal?: boolean;
   readonly handoffFade?: number;
+  readonly drawerProgressOverride?: number;
 }
 
 export function drawPrep(

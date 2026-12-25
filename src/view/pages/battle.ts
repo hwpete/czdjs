@@ -1,4 +1,5 @@
 import type { AppShell } from "../../app/index.ts";
+import { easeOutCubic } from "../../app/motion.ts";
 import type { Page, RenderContext, TouchInput } from "../../app/types.ts";
 import type {
   PlatformCanvas2DContext,
@@ -19,6 +20,9 @@ import { zhexiaMap } from "../../core/map/index.ts";
 import {
   BATTLE_ALLY_WALL_LABEL,
   BATTLE_AUTO_HINT,
+  BATTLE_ENTRY_HUD_MS,
+  BATTLE_ENTRY_INK_MS,
+  BATTLE_ENTRY_MS,
   BATTLE_BROADCAST_MAX,
   BATTLE_DETAIL_CLOSE_LABEL,
   BATTLE_DETAIL_TITLE,
@@ -2276,7 +2280,29 @@ export function drawBattle(
   context.fillRect(0, 0, LOGICAL_WIDTH, layout.logicalHeight);
   context.restore();
 
-  drawTopBar(context, theme, layout);
+  const opening = extras.openingProgress;
+  const animating =
+    typeof opening === "number" && Number.isFinite(opening) && opening < 1;
+  const openingClamped = animating ? clamp(opening, 0, 1) : 1;
+  const openingEased = animating ? easeOutCubic(openingClamped) : 1;
+  const hudAlpha = animating
+    ? clamp(
+        (openingClamped * BATTLE_ENTRY_MS) / BATTLE_ENTRY_HUD_MS,
+        0,
+        1,
+      )
+    : 1;
+  const field = layout.fieldRect;
+  const centerX = field.x + field.width / 2;
+  const centerY = field.y + field.height / 2;
+
+  context.save();
+  if (animating && typeof context.translate === "function" && typeof context.scale === "function") {
+    const pushScale = 0.94 + 0.06 * openingEased;
+    context.translate(centerX, centerY);
+    context.scale(pushScale, pushScale);
+    context.translate(-centerX, -centerY);
+  }
   drawBattlefieldBase(context, theme, layout);
 
   const clipped = beginBattlefieldClip(context, layout);
@@ -2358,7 +2384,36 @@ export function drawBattle(
     },
     layout.stageScale,
   );
+  context.restore();
 
+  if (animating) {
+    const inkT = clamp(
+      (openingClamped * BATTLE_ENTRY_MS) / BATTLE_ENTRY_INK_MS,
+      0,
+      1,
+    );
+    if (inkT < 1) {
+      context.save();
+      context.globalAlpha = context.globalAlpha * (1 - inkT) * 0.2;
+      context.fillStyle = token(theme, "bg/overlay");
+      context.fillRect(field.x, field.y, field.width, field.height * inkT);
+      context.globalAlpha = context.globalAlpha * 0.55;
+      context.fillStyle = token(theme, "action/primary");
+      context.fillRect(
+        field.x,
+        Math.max(field.y, field.y + field.height * inkT - 2),
+        field.width,
+        4,
+      );
+      context.restore();
+    }
+  }
+
+  context.save();
+  if (hudAlpha < 1) {
+    context.globalAlpha = context.globalAlpha * hudAlpha;
+  }
+  drawTopBar(context, theme, layout);
   if (detail !== null) {
     drawDetailCard(context, theme, layout, detail);
   }
@@ -2372,6 +2427,7 @@ export function drawBattle(
       extras.techOverlay.enemyItems,
     );
   }
+  context.restore();
 }
 
 export type BattleHitTarget =
