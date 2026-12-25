@@ -247,7 +247,7 @@ test("B-10 layout matches SCR-05 vertical budget and safe area", () => {
   assert.ok(Math.abs(layout.stageRect.width - 570) < 0.01);
   assert.ok(Math.abs(layout.stageRect.height - 760) < 0.01);
   assert.ok(Math.abs(layout.stageRect.x - 90) < 0.01);
-  assert.equal(layout.farmYieldText, "每回合 +1 粮");
+  assert.equal(layout.farmYieldText, "粮 +1/回合");
   assert.equal(layout.barracksOccupied, 6);
   assert.equal(layout.cardRects.length, PREP_BARRACKS_PAGE_SIZE);
   for (const rect of layout.cardRects) {
@@ -286,8 +286,8 @@ test("large text and high contrast layouts keep card height 120-132 and stay in 
     true,
   );
   const texts = renderPage(makePage({}, { preferences: { largeText: true, highContrast: true } }));
-  assert.ok(texts.textStrings().includes(PREP_HINT_LEFT));
-  assert.ok(texts.textStrings().includes(PREP_HINT_RIGHT));
+  assert.equal(texts.textStrings().includes(PREP_HINT_LEFT), false);
+  assert.equal(texts.textStrings().includes(PREP_HINT_RIGHT), false);
 });
 
 test("top bar draws round/phase/timer and places tech/settings left of capsule avoid", () => {
@@ -599,7 +599,7 @@ test("farm row four states, yield pill changes and has no '屯田 n/4' label", (
   assert.ok(texts.includes("产粮中"));
   assert.ok(texts.includes("开垦中"));
   assert.ok(texts.includes("招农"));
-  assert.ok(texts.includes("每回合 +1 粮"));
+  assert.ok(texts.includes("+1/回合"));
   assert.equal(texts.some((text) => /屯田\s*\d+\/\d+/.test(text)), false);
   assert.equal(texts.some((text) => text.includes("屯田")), false);
 
@@ -613,7 +613,7 @@ test("farm row four states, yield pill changes and has no '屯田 n/4' label", (
   });
   assert.equal(shortPage.getState().farmYieldCount, 2);
   const shortTexts = renderPage(shortPage).textStrings();
-  assert.ok(shortTexts.includes("每回合 +2 粮"));
+  assert.ok(shortTexts.includes("+2/回合"));
   assert.ok(shortTexts.includes("缺3金"));
   assert.ok(shortTexts.includes("产粮中"));
   assert.ok(shortTexts.includes("开垦中"));
@@ -621,7 +621,7 @@ test("farm row four states, yield pill changes and has no '屯田 n/4' label", (
   const emptyPage = makePage({
     farmSlots: [{ state: "empty" }, { state: "empty" }, { state: "empty" }, { state: "empty" }],
   });
-  assert.ok(renderPage(emptyPage).textStrings().includes("每回合 +0 粮"));
+  assert.ok(renderPage(emptyPage).textStrings().includes("+0/回合"));
 
   // 5 and 7 farm slots fit with every plot >= 88 design px wide.
   const farmRect = { x: 12, y: 0, width: 726, height: 100 };
@@ -644,7 +644,7 @@ test("farm row four states, yield pill changes and has no '屯田 n/4' label", (
     ],
   });
   assert.equal(fivePage.getState().layout.farmSlotRects.length, 5);
-  assert.ok(renderPage(fivePage).textStrings().includes("每回合 +2 粮"));
+  assert.ok(renderPage(fivePage).textStrings().includes("+2/回合"));
 });
 
 test("barracks 8 slots single row: no pager, 88px hit zones and no page flip", () => {
@@ -823,10 +823,9 @@ test("gold shortage state shows shortfall, disables recruit and keeps 0-cost dep
   const recorder = renderPage(page);
   const texts = recorder.textStrings();
   assert.ok(texts.includes("2"));
-  assert.ok(texts.includes("还差 2 金"));
+  assert.equal(texts.some((text) => text.includes("还差")), false, "no shortfall copy in prep UI");
   assert.ok(texts.includes(PREP_RECRUIT_LABEL));
-  assert.ok(texts.includes("4金币 · 还差 2 金"));
-  assert.ok(texts.includes("4金币 · 还差 2 金"));
+  assert.ok(texts.includes("4金币"));
   assert.ok(texts.includes("可出战"));
   assert.equal(texts.includes("金币不足，还差 2 金 · 可单击关羽出战"), false);
   const goldEntry = recorder
@@ -840,7 +839,7 @@ test("gold shortage state shows shortfall, disables recruit and keeps 0-cost dep
   assert.equal(recruitEntry.fillStyle, token(theme, "text/disabled"));
   const recruitHint = recorder
     .texts()
-    .find((entry) => entry.text === "4金币 · 还差 2 金");
+    .find((entry) => entry.text === "4金币");
   assert.equal(recruitHint.fillStyle, token(theme, "text/disabled"));
   // Tapping the recruit button still emits an action for B-11 to reject.
   const before = page.getState().actionCount;
@@ -918,7 +917,7 @@ test("all SCR-05 state frames render expected state copy", () => {
         { state: "producing", progress: 0.7 },
       ],
       notice: { tone: "failure", text: "屯田位已满，无法招农" },
-      expect: ["每回合 +3 粮"],
+      expect: ["+3/回合"],
     },
     {
       stateId: "SCR05-P07",
@@ -1032,7 +1031,7 @@ test("all SCR-05 state frames render expected state copy", () => {
     {
       stateId: "SCR05-F03",
       farmSlots: [{ state: "producing", progress: 1 }, { state: "producing", progress: 0.5 }, { state: "empty" }, { state: "empty" }],
-      expect: ["产粮中", "每回合 +2 粮"],
+      expect: ["产粮中", "+2/回合"],
     },
     {
       stateId: "SCR05-F04",

@@ -1,7 +1,7 @@
 {
   "feature": "F-08 匹配成功→进入对局 纸墨入场（v1.5 去阵容/延迟抽出备战上下内容）",
   "issue": "JYKJ-98",
-  "generatedAt": "2026-12-25T14:46:15.347Z",
+  "generatedAt": "2026-12-25T15:14:36.931Z",
   "environment": "node local stub SVG/ops Canvas + injected timeline (not device screenshots)",
   "layout": {
     "mapViewportRect": {
@@ -129,12 +129,12 @@
       "fillTextCalls": 0
     },
     "mid": {
-      "methodCalls": 8350,
+      "methodCalls": 8302,
       "translateCalls": 2
     },
     "done": {
-      "methodCalls": 8344,
-      "propertyWrites": 1128,
+      "methodCalls": 8296,
+      "propertyWrites": 1112,
       "clipCalls": 2
     }
   },
@@ -331,10 +331,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -362,12 +360,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8329,
+          "value": 8281,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -382,12 +380,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1715,
+          "value": 1667,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -435,10 +433,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -466,12 +462,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8329,
+          "value": 8281,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -486,12 +482,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1715,
+          "value": 1667,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -539,10 +535,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -570,12 +564,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8329,
+          "value": 8281,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -590,12 +584,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1715,
+          "value": 1667,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -643,10 +637,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -674,12 +666,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -694,12 +686,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -747,10 +739,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -778,12 +768,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -798,12 +788,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -851,10 +841,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -880,12 +868,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8304,
+          "value": 8256,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1117,
+          "value": 1101,
           "limit": 3000,
           "pass": true
         },
@@ -900,12 +888,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1690,
+          "value": 1642,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 513,
+          "value": 497,
           "limit": 2500,
           "pass": true
         },
@@ -953,10 +941,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -982,12 +968,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8304,
+          "value": 8256,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1117,
+          "value": 1101,
           "limit": 3000,
           "pass": true
         },
@@ -1002,12 +988,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1690,
+          "value": 1642,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 513,
+          "value": 497,
           "limit": 2500,
           "pass": true
         },
@@ -1055,10 +1041,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -1084,12 +1068,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8304,
+          "value": 8256,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1117,
+          "value": 1101,
           "limit": 3000,
           "pass": true
         },
@@ -1104,12 +1088,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1690,
+          "value": 1642,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 513,
+          "value": 497,
           "limit": 2500,
           "pass": true
         },
@@ -1157,10 +1141,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -1188,12 +1170,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -1208,12 +1190,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -1261,10 +1243,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -1292,12 +1272,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -1312,12 +1292,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -1365,10 +1345,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -1396,12 +1374,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -1416,12 +1394,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -1469,10 +1447,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -1500,12 +1476,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -1520,12 +1496,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -1573,10 +1549,8 @@
         "24",
         "粮",
         "5/24",
-        "每回合 +1 粮",
-        "+1",
-        "单击出战/招农",
-        "长按换字 4 金",
+        "+1/回合",
+        "粮",
         "刀",
         "枪",
         "关",
@@ -1604,12 +1578,12 @@
       ],
       "checks": {
         "methodCalls": {
-          "value": 8323,
+          "value": 8275,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -1624,12 +1598,12 @@
           "pass": true
         },
         "nonMapCalls": {
-          "value": 1709,
+          "value": 1661,
           "limit": 2000,
           "pass": true
         },
         "nonMapProps": {
-          "value": 529,
+          "value": 513,
           "limit": 2500,
           "pass": true
         },
@@ -1730,12 +1704,12 @@
       "pass": true,
       "details": {
         "methodCalls": {
-          "value": 8285,
+          "value": 8237,
           "limit": 8600,
           "pass": true
         },
         "propertyWrites": {
-          "value": 1133,
+          "value": 1117,
           "limit": 3000,
           "pass": true
         },
@@ -1796,7 +1770,7 @@
           "pass": true
         },
         "handoffTotalStageMethodCalls": {
-          "value": 8344,
+          "value": 8296,
           "limit": 8600,
           "pass": true
         },
@@ -1842,10 +1816,8 @@
           "24",
           "粮",
           "5/24",
-          "每回合 +1 粮",
-          "+1",
-          "单击出战/招农",
-          "长按换字 4 金",
+          "+1/回合",
+          "粮",
           "刀",
           "枪",
           "关",

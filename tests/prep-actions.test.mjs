@@ -285,7 +285,7 @@ test("TC-BAR-03 征兵扣 4 金抽 1 张入空槽；满员/缺金失败不扣金
   assert.equal(poorResult.code, "NOT_ENOUGH_GOLD");
   assert.equal(poorResult.goldAfter, 2);
   assert.equal(poorStream.calls, 0);
-  assert.equal(poorResult.notice.text, "金币不足，还差 2 金");
+  assert.equal(poorResult.notice.text, "金币不足");
   assert.equal(poorSession.getScene(0).stateId, "SCR05-P02");
   assert.equal(poorSession.getScene(0).goldShort, true);
 });
@@ -561,7 +561,7 @@ test("TC-BAR-07 单张置换固定 4 金可抽回同字；空槽不可置换；�
   const poorResult = poorSession.beginSwap(0, 0);
   assert.equal(poorResult.ok, false);
   assert.equal(poorResult.code, "NOT_ENOUGH_GOLD");
-  assert.equal(poorResult.notice.text, "金币不足，还差 1 金 · 无法换字");
+  assert.equal(poorResult.notice.text, "金币不足 · 无法换字");
   assert.equal(poorSession.getResourceState().gold, 3);
   assert.equal(poorSession.getResourceState().barracksSlots[0], "char_daodun");
 });

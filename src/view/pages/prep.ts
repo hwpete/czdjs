@@ -630,9 +630,14 @@ export function computePrepLayout(
     height: 44,
   });
 
-  const yieldTextSample = "每回合 +1 粮";
+  const yieldTextSample = "粮 +1/回合";
   const yieldFontSize = theme.typography.caption;
-  const yieldPillWidth = Math.ceil(estimateTextWidth(yieldTextSample, yieldFontSize)) + 20;
+  const yieldValueFontSize = theme.typography.body;
+  const yieldPillWidth = Math.ceil(
+    estimateTextWidth("粮", yieldFontSize) +
+      4 +
+      estimateTextWidth("+1/回合", yieldValueFontSize),
+  );
   const yieldPillHeight = 32;
   const farmYieldPillRect: Rect = Object.freeze({
     x: titleRect.x + titleRect.width - 8 - yieldPillWidth,
@@ -822,11 +827,16 @@ export function computePrepLayoutForScene(
   void measuredChipWidth;
 
   const farmYieldCount = computeFarmYieldCount(scene.farmSlots);
-  const farmYieldText = `每回合 +${farmYieldCount} 粮`;
-  const yieldFontSize = theme.typography.caption;
+  const farmYieldText = `粮 +${farmYieldCount}/回合`;
+  const yieldLabelSize = theme.typography.caption;
+  const yieldValueSize = theme.typography.body;
   const yieldPillWidth = Math.max(
     base.farmYieldPillRect.width,
-    Math.ceil(estimateTextWidth(farmYieldText, yieldFontSize)) + 20,
+    Math.ceil(
+      estimateTextWidth("粮", yieldLabelSize) +
+        4 +
+        estimateTextWidth(`+${farmYieldCount}/回合`, yieldValueSize),
+    ),
   );
   const farmYieldPillRect: Rect = Object.freeze({
     ...base.farmYieldPillRect,
@@ -1844,48 +1854,25 @@ function drawFarmYieldPill(
   theme: UiTheme,
   layout: PrepLayout,
 ): void {
-  // Yield pill sits in the ops title row, never inside the farmland row.
+  // Same label + bold value format as gold/food ("金 12  粮 0/24  粮 +1/回合").
   const pill = layout.farmYieldPillRect;
-  fillRoundedRect(
-    context,
-    pill.x,
-    pill.y,
-    pill.width,
-    pill.height,
-    pill.height / 2,
-    token(theme, "bg/raised"),
-  );
-  strokeRoundedRect(
-    context,
-    pill.x,
-    pill.y,
-    pill.width,
-    pill.height,
-    pill.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
-  const pillFont = theme.typography.caption;
-  const prefix = "每回合 ";
-  const valueText = `+${layout.farmYieldCount}`;
-  const suffix = " 粮";
-  const fullText = `${prefix}${valueText}${suffix}`;
-  const prefixWidth = estimateTextWidth(prefix, pillFont);
-  const totalWidth =
-    prefixWidth + estimateTextWidth(valueText, pillFont) + estimateTextWidth(suffix, pillFont);
-  const startX = pill.x + (pill.width - totalWidth) / 2;
+  const labelSize = theme.typography.caption;
+  const valueSize = theme.typography.body;
+  const valueText = `+${layout.farmYieldCount}/回合`;
+  const right = pill.x + pill.width;
   const centerY = pill.y + pill.height / 2;
-  drawText(context, fullText, startX, centerY, {
-    size: pillFont,
-    color: token(theme, "text/secondary"),
-    align: "left",
+  const valueWidth = estimateTextWidth(valueText, valueSize);
+  drawText(context, valueText, right, centerY, {
+    size: valueSize,
+    color: token(theme, "text/primary"),
+    weight: "bold",
+    align: "right",
     baseline: "middle",
   });
-  drawText(context, valueText, startX + prefixWidth, centerY, {
-    size: pillFont,
-    color: token(theme, "sem/success"),
-    weight: "bold",
-    align: "left",
+  drawText(context, "粮", right - valueWidth - 4, centerY, {
+    size: labelSize,
+    color: token(theme, "text/secondary"),
+    align: "right",
     baseline: "middle",
   });
 }
@@ -2564,7 +2551,6 @@ function drawOps(
   const locked = (scene.lockState ?? "none") !== "none";
   const recruitCost = scene.recruitCost ?? PREP_RECRUIT_COST_GOLD;
   const goldShort = scene.goldShort ?? scene.gold < recruitCost;
-  const goldShortfall = Math.max(0, recruitCost - scene.gold);
   const goldColor = goldShort
     ? token(theme, "sem/danger")
     : token(theme, "text/primary");
@@ -2572,7 +2558,7 @@ function drawOps(
     ? token(theme, "sem/danger")
     : token(theme, "text/primary");
 
-  // Title row: gold, food, shortfall.
+  // Title row: gold, food, per-round yield (same label + value format).
   const rowCenterY = layout.titleRect.y + 24;
   let cursor = layout.titleRect.x;
   const labelSize = theme.typography.caption;
@@ -2592,20 +2578,7 @@ function drawOps(
     align: "left",
     baseline: "middle",
   });
-  cursor += estimateTextWidth(String(scene.gold), valueSize) + 8;
-  if (goldShort) {
-    const shortText = `还差 ${goldShortfall} 金`;
-    drawText(context, shortText, cursor, rowCenterY, {
-      size: theme.typography.caption,
-      color: token(theme, "sem/danger"),
-      weight: "bold",
-      align: "left",
-      baseline: "middle",
-    });
-    cursor += estimateTextWidth(shortText, theme.typography.caption) + 12;
-  } else {
-    cursor += 12;
-  }
+  cursor += estimateTextWidth(String(scene.gold), valueSize) + 12;
 
   drawText(context, "粮", cursor, rowCenterY, {
     size: labelSize,
@@ -2624,20 +2597,6 @@ function drawOps(
   });
 
   drawFarmYieldPill(context, theme, layout);
-
-  // Persistent hint row (R15/R23 U55).
-  drawText(context, PREP_HINT_LEFT, layout.hintLeftX, layout.hintY, {
-    size: layout.hintFontSize,
-    color: token(theme, "text/secondary"),
-    align: "left",
-    baseline: "middle",
-  });
-  drawText(context, PREP_HINT_RIGHT, layout.hintRightX, layout.hintY, {
-    size: layout.hintFontSize,
-    color: token(theme, "text/secondary"),
-    align: "right",
-    baseline: "middle",
-  });
 
   // Barracks: single row of 8 cards, compacted left-to-right with no paging.
   const selectedSlot = scene.selectedSlot ?? null;
@@ -2660,14 +2619,11 @@ function drawOps(
   }
 
   // Action row: recruit (wood), lock (only solid primary).
-  const recruitHint = goldShort
-    ? `${PREP_RECRUIT_COST_HINT} · 还差 ${goldShortfall} 金`
-    : PREP_RECRUIT_COST_HINT;
   drawButton(context, theme, {
     id: "prep-recruit",
     rect: layout.recruitButton,
     label: PREP_RECRUIT_LABEL,
-    sublabel: recruitHint,
+    sublabel: PREP_RECRUIT_COST_HINT,
     variant: "secondary",
     state: locked || goldShort ? "disabled" : "normal",
   });
