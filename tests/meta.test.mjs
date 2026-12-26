@@ -139,10 +139,13 @@ test("C-10 config: 0-1 drop weights, 30% bonus, first win reward and 3/5 thresho
   );
   assert.equal(byId.frag_guanyu.dropWeight, 0);
   assert.equal(byId.frag_guanyu.unlockThreshold, 0);
-  assert.equal(byId.frag_zhangfei.dropWeight, 0.5);
-  assert.equal(byId.frag_zhangfei.unlockThreshold, 3);
-  assert.equal(byId.frag_zhugeliang.dropWeight, 0.3);
-  assert.equal(byId.frag_zhugeliang.unlockThreshold, 5);
+  assert.equal(byId.frag_zhangfei.dropWeight, 0);
+  assert.equal(byId.frag_zhangfei.unlockThreshold, 0);
+  assert.equal(byId.frag_zhugeliang.dropWeight, 0);
+  assert.equal(byId.frag_zhugeliang.unlockThreshold, 0);
+  assert.equal(catalog.targets.length, 45);
+  assert.equal(byId.frag_eq_hubao.dropWeight, 0.03);
+  assert.equal(byId.frag_eq_hubao.unlockThreshold, 2);
   assert.equal(byId.frag_eq_qinglongdao.dropWeight, 0.06);
   assert.equal(byId.frag_eq_qinglongdao.unlockThreshold, 2);
   assert.equal(byId.frag_eq_zhangba.dropWeight, 0.05);
@@ -278,19 +281,24 @@ test("TC-DROP-01 / §7 loss, draw, quit and teaching never drop or consume first
 
 test("TC-DROP-01 / §7 weights exclude unlocked targets and recompute pool after each fragment", () => {
   const save = makeSave();
-  save.unlocked.generals = ["gen_guanyu"];
-  save.unlocked.weapons = ["eq_qinglongdao", "eq_zhangbashemao"];
-  save.unlocked.armors = ["eq_xuantiejia", "eq_baguapao"];
-  save.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
+  save.unlocked.generals = catalog.targets
+    .filter((target) => target.targetType === "general")
+    .map((target) => target.targetId);
+  const allWeapons = catalog.targets
+    .filter((target) => target.targetType === "weapon")
+    .map((target) => target.targetId);
+  const allArmors = catalog.targets
+    .filter((target) => target.targetType === "armor")
+    .map((target) => target.targetId);
+  save.unlocked.weapons = allWeapons.filter((id) => id !== "eq_qinglongdao");
+  save.unlocked.armors = allArmors.filter((id) => id !== "eq_baguapao");
+  save.fragments = { frag_eq_qinglongdao: 1, frag_eq_bagua: 2 };
   const seed = findSeed(save, true);
   const result = previewMatchSettlement(catalog, save, {
     ...winInput({ matchId: "multi_unlock" }),
     matchSeed: seed,
   });
   assert.equal(result.effects.bonusRoll.success, true);
-
-  // base 片先解锁张飞(3/3)，池子重算后 bonus 片只能命中诸葛亮(5/5)，
-  // 首胜片此时池空静默跳过。
   assert.equal(result.effects.rewards[0].order, "base");
   assert.equal(result.effects.rewards[0].skipped, false);
   assert.equal(result.effects.rewards[0].unlocked, true);
@@ -309,51 +317,26 @@ test("TC-DROP-01 / §7 weights exclude unlocked targets and recompute pool after
   assert.equal(result.effects.firstWin.granted, false);
   assert.equal(result.effects.firstWin.skippedPoolEmpty, true);
   assert.equal(result.save.flags.first_win_rewarded, true);
-
-  assert.deepEqual(result.save.fragments, {
-    frag_zhangfei: 3,
-    frag_zhugeliang: 5,
-  });
-  assert.equal(result.save.unlocked.generals.length, 3);
-  assert.equal(result.save.unlocked.generals.includes("gen_guanyu"), true);
-  assert.equal(result.save.unlocked.generals.includes("gen_zhangfei"), true);
-  assert.equal(result.save.unlocked.generals.includes("gen_zhugeliang"), true);
+  assert.equal(result.save.unlocked.weapons.includes("eq_qinglongdao"), true);
+  assert.equal(result.save.unlocked.armors.includes("eq_baguapao"), true);
   assert.deepEqual(result.save.loadout.selected_generals, ["gen_guanyu"]);
   assert.deepEqual(result.save.loadout.equipment_by_general, {
     gen_guanyu: { weapon: null, armor: null },
   });
-
   assert.equal(result.effects.unlockQueue.length, 2);
   assert.deepEqual(
-    result.effects.unlockQueue.map((item) => item.threshold),
-    [3, 5],
+    result.effects.unlockQueue.map((item) => item.targetId).sort(),
+    ["eq_baguapao", "eq_qinglongdao"],
   );
-  assert.deepEqual(
-    result.effects.unlockQueue.map((item) => item.targetId),
-    ["gen_zhangfei", "gen_zhugeliang"],
-  );
-  for (const notice of result.effects.unlockQueue) {
-    assert.equal(notice.message.includes("可前往阵容调整"), true);
-  }
   assert.equal(result.effects.historyEntry.fragments.length, 2);
   assert.equal(result.effects.historyEntry.unlockedTargetIds.length, 2);
-  assert.equal(
-    result.effects.historyEntry.unlockedTargetIds.includes("gen_zhangfei"),
-    true,
-  );
-  assert.equal(
-    result.effects.historyEntry.unlockedTargetIds.includes("gen_zhugeliang"),
-    true,
-  );
-
   const progress = buildFragmentProgress(catalog, result.save);
-  const zhangfei = progress.find((item) => item.targetId === "gen_zhangfei");
-  const zhugeliang = progress.find((item) => item.targetId === "gen_zhugeliang");
-  assert.equal(zhangfei.state, "owned");
-  assert.equal(zhangfei.text, "3/3");
-  assert.equal(zhugeliang.state, "owned");
-  assert.equal(zhugeliang.text, "5/5");
+  const qinglong = progress.find((item) => item.targetId === "eq_qinglongdao");
+  const bagua = progress.find((item) => item.targetId === "eq_baguapao");
+  assert.equal(qinglong.state, "owned");
+  assert.equal(bagua.state, "owned");
 });
+
 
 test("TC-META-03 unlock queue: threshold order, acknowledge one by one or skip all, non-blocking", () => {
   const notices = [
@@ -407,9 +390,9 @@ test("TC-META-03 unlock queue: threshold order, acknowledge one by one or skip a
 
 test("§7 pool empty: first win is silently skipped and flag is consumed, no invalid fragment", () => {
   const save = makeSave();
-  save.unlocked.generals = ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"];
-  save.unlocked.weapons = ["eq_qinglongdao", "eq_zhangbashemao"];
-  save.unlocked.armors = ["eq_xuantiejia", "eq_baguapao"];
+  save.unlocked.generals = catalog.targets.filter((target) => target.targetType === "general").map((target) => target.targetId);
+  save.unlocked.weapons = catalog.targets.filter((target) => target.targetType === "weapon").map((target) => target.targetId);
+  save.unlocked.armors = catalog.targets.filter((target) => target.targetType === "armor").map((target) => target.targetId);
   const result = previewMatchSettlement(catalog, save, {
     ...winInput({ matchId: "all_unlocked" }),
   });
@@ -606,11 +589,12 @@ test("TC-SAVE-06 clear: requires explicit confirmation, rebuilds default, clears
   assert.equal(cleared.value.historyCleared, true);
   const save = cleared.value.save;
   assert.deepEqual(save.fragments, {});
-  assert.deepEqual(save.unlocked, {
-    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-    weapons: [],
-    armors: [],
-  });
+  assert.equal(save.unlocked.generals.length, 15);
+  assert.ok(save.unlocked.generals.includes("gen_guanyu"));
+  assert.ok(save.unlocked.generals.includes("gen_zhangfei"));
+  assert.ok(save.unlocked.generals.includes("gen_zhugeliang"));
+  assert.deepEqual(save.unlocked.weapons, []);
+  assert.deepEqual(save.unlocked.armors, []);
   assert.deepEqual(save.loadout.selected_generals, ["gen_guanyu"]);
   assert.deepEqual(save.loadout.equipment_by_general, {
     gen_guanyu: { weapon: null, armor: null },
@@ -626,11 +610,7 @@ test("TC-SAVE-06 clear: requires explicit confirmation, rebuilds default, clears
 
   const reloaded = makeStore(platform);
   assert.deepEqual(reloaded.store.getState().save.fragments, {});
-  assert.deepEqual(reloaded.store.getState().save.unlocked.generals, [
-    "gen_guanyu",
-    "gen_zhangfei",
-    "gen_zhugeliang",
-  ]);
+  assert.equal(reloaded.store.getState().save.unlocked.generals.length, 15);
   assert.deepEqual(reloaded.store.getState().save.teaching.completed_steps, []);
 });
 

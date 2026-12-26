@@ -615,11 +615,19 @@ export function createBarracksConfig(
         );
       }
     } else if (charType === "name") {
-      if (generalId === null || !generalIndex.has(generalId)) {
-        throw new BarracksConfigError(`characters.${id}.general_id is invalid`);
-      }
-      if (charSlot === null || charSlot < 1) {
-        throw new BarracksConfigError(`characters.${id}.char_slot is invalid`);
+      if (generalId === null) {
+        if (charSlot !== null) {
+          throw new BarracksConfigError(
+            `characters.${id}.char_slot must be null for shared name char`,
+          );
+        }
+      } else {
+        if (!generalIndex.has(generalId)) {
+          throw new BarracksConfigError(`characters.${id}.general_id is invalid`);
+        }
+        if (charSlot === null || charSlot < 1) {
+          throw new BarracksConfigError(`characters.${id}.char_slot is invalid`);
+        }
       }
       if (drawWeight !== charWeightName) {
         throw new BarracksConfigError(
@@ -666,12 +674,16 @@ export function createBarracksConfig(
       throw new BarracksConfigError(`${context}.general_id references missing general ${generalId}`);
     }
     const charDef = charIndex.get(charId);
-    if (!charDef || charDef.charType !== "name" || charDef.generalId !== generalId) {
+    if (
+      !charDef ||
+      charDef.charType !== "name" ||
+      (charDef.generalId !== null && charDef.generalId !== generalId)
+    ) {
       throw new BarracksConfigError(
         `${context}.char_id ${charId} is not a name char of ${generalId}`,
       );
     }
-    if (charDef.charSlot !== charSlot) {
+    if (charDef.generalId !== null && charDef.charSlot !== charSlot) {
       throw new BarracksConfigError(
         `${context}.char_slot ${charSlot} disagrees with ${charId}.char_slot`,
       );
@@ -902,11 +914,22 @@ export function effectiveDrawPool(
       if (!unit || !unit.enabled) continue;
     } else if (character.charType === "name") {
       const generalId = character.generalId;
-      if (generalId === null) continue;
-      if (!state.selectedGenerals.includes(generalId)) continue;
-      const general = config.general(generalId);
-      if (!general || !general.enabled) continue;
-      if (isGeneralPresent(state, generalId)) continue;
+      if (generalId !== null) {
+        if (!state.selectedGenerals.includes(generalId)) continue;
+        const general = config.general(generalId);
+        if (!general || !general.enabled) continue;
+        if (isGeneralPresent(state, generalId)) continue;
+      } else {
+        const needed = state.selectedGenerals.some((selectedId) => {
+          if (isGeneralPresent(state, selectedId)) return false;
+          const general = config.general(selectedId);
+          if (!general || !general.enabled) return false;
+          return config
+            .recipeFor(selectedId)
+            .some((entry) => entry.required && entry.charId === character.id);
+        });
+        if (!needed) continue;
+      }
     }
     entries.push(
       Object.freeze({
@@ -974,53 +997,67 @@ function maybeSynthesize(
   config: BarracksConfig,
   inputSlots: readonly (string | null)[],
   drawnChar: CharacterDef,
+  selectedGenerals: readonly string[],
 ): SynthesisAttempt {
   const keep = (): SynthesisAttempt => ({
     slots: inputSlots as (string | null)[],
     synthesis: null,
   });
-  if (drawnChar.charType !== "name" || drawnChar.generalId === null) {
+  if (drawnChar.charType !== "name") {
     return keep();
   }
-  const generalId = drawnChar.generalId;
-  if (isGeneralPresentInSlots(inputSlots, generalId)) {
-    return keep();
-  }
-  const recipe = config.recipeFor(generalId).filter((entry) => entry.required);
-  if (recipe.length === 0) return keep();
-  const used = new Set<number>();
-  const picked: { slotIndex: number; charId: string }[] = [];
-  for (const entry of recipe) {
-    let found = -1;
-    for (let index = 0; index < inputSlots.length; index += 1) {
-      if (used.has(index)) continue;
-      if (inputSlots[index] === entry.charId) {
-        found = index;
+  const candidates =
+    drawnChar.generalId !== null
+      ? [drawnChar.generalId]
+      : selectedGenerals.filter((generalId) =>
+          config
+            .recipeFor(generalId)
+            .some((entry) => entry.required && entry.charId === drawnChar.id),
+        );
+  for (const generalId of candidates) {
+    if (isGeneralPresentInSlots(inputSlots, generalId)) continue;
+    const recipe = config.recipeFor(generalId).filter((entry) => entry.required);
+    if (recipe.length === 0) continue;
+    const used = new Set<number>();
+    const picked: { slotIndex: number; charId: string }[] = [];
+    let complete = true;
+    for (const entry of recipe) {
+      let found = -1;
+      for (let index = 0; index < inputSlots.length; index += 1) {
+        if (used.has(index)) continue;
+        if (inputSlots[index] === entry.charId) {
+          found = index;
+          break;
+        }
+      }
+      if (found < 0) {
+        complete = false;
         break;
       }
+      used.add(found);
+      picked.push({ slotIndex: found, charId: entry.charId });
     }
-    if (found < 0) return keep();
-    used.add(found);
-    picked.push({ slotIndex: found, charId: entry.charId });
+    if (!complete) continue;
+    picked.sort((left, right) => left.slotIndex - right.slotIndex);
+    const targetSlot = picked[0].slotIndex;
+    const slots = [...inputSlots];
+    for (const item of picked) {
+      if (item.slotIndex !== targetSlot) slots[item.slotIndex] = null;
+    }
+    slots[targetSlot] = generalId;
+    const freedSlotIndices = picked
+      .slice(1)
+      .map((item) => item.slotIndex)
+      .sort((left, right) => left - right);
+    const synthesis: SynthesisInfo = Object.freeze({
+      generalId,
+      integratedSlotIndex: targetSlot,
+      consumedSlots: Object.freeze(picked.map((item) => Object.freeze({ ...item }))),
+      freedSlotIndices: Object.freeze(freedSlotIndices),
+    });
+    return { slots, synthesis };
   }
-  picked.sort((left, right) => left.slotIndex - right.slotIndex);
-  const targetSlot = picked[0].slotIndex;
-  const slots = [...inputSlots];
-  for (const item of picked) {
-    if (item.slotIndex !== targetSlot) slots[item.slotIndex] = null;
-  }
-  slots[targetSlot] = generalId;
-  const freedSlotIndices = picked
-    .slice(1)
-    .map((item) => item.slotIndex)
-    .sort((left, right) => left - right);
-  const synthesis: SynthesisInfo = Object.freeze({
-    generalId,
-    integratedSlotIndex: targetSlot,
-    consumedSlots: Object.freeze(picked.map((item) => Object.freeze({ ...item }))),
-    freedSlotIndices: Object.freeze(freedSlotIndices),
-  });
-  return { slots, synthesis };
+  return keep();
 }
 
 function placeCharAndSynthesize(
@@ -1028,6 +1065,7 @@ function placeCharAndSynthesize(
   inputSlots: readonly (string | null)[],
   slotIndex: number,
   charId: string,
+  selectedGenerals: readonly string[],
 ): SynthesisAttempt {
   const slots = [...inputSlots];
   slots[slotIndex] = charId;
@@ -1035,7 +1073,7 @@ function placeCharAndSynthesize(
   if (!character) {
     return { slots, synthesis: null };
   }
-  const result = maybeSynthesize(config, slots, character);
+  const result = maybeSynthesize(config, slots, character, selectedGenerals);
   return {
     slots: result.slots === slots ? slots : result.slots,
     synthesis: result.synthesis,
@@ -1126,6 +1164,7 @@ export function recruitDraw(
     state.barracksSlots,
     emptyIndex,
     character.id,
+    state.selectedGenerals,
   );
   const goldBefore = state.gold;
   const goldAfter = goldBefore - config.recruitDrawCostGold;
@@ -1135,7 +1174,8 @@ export function recruitDraw(
     slots,
     state.units,
     state.namePityCounters,
-    character.charType === "name" ? character.generalId : null,
+    placed.synthesis?.generalId ??
+      (character.charType === "name" ? character.generalId : null),
   );
   const nextState: SideResourceState = {
     ...state,
@@ -1192,6 +1232,7 @@ export function refreshSlot(
     state.barracksSlots,
     slotIndex,
     character.id,
+    state.selectedGenerals,
   );
   const goldBefore = state.gold;
   const goldAfter = goldBefore - config.refreshCostGold;
@@ -1505,19 +1546,28 @@ export function performSlotAction(
       return recruitFarmer(state, config, slotIndex, side);
     }
     const generalId = character.generalId;
-    if (generalId !== null) {
-      const recipe = config.recipeFor(generalId);
+    const candidateGenerals =
+      generalId !== null
+        ? [generalId]
+        : state.selectedGenerals.filter((selectedId) =>
+            config
+              .recipeFor(selectedId)
+              .some((entry) => entry.required && entry.charId === character.id),
+          );
+    if (candidateGenerals.length > 0) {
       const held = new Set<string>();
       for (const card of state.barracksSlots) {
         if (card !== null) held.add(card);
       }
+      const targetGeneralId = candidateGenerals[0];
+      const recipe = config.recipeFor(targetGeneralId);
       const missing = recipe
         .filter((entry) => entry.required && !held.has(entry.charId))
         .map((entry) => entry.charId);
       return fail(
         "NAME_INCOMPLETE",
         `name char ${character.id} is not integrated; missing ${missing.length} char(s)`,
-        { generalId, cardId, missingCharIds: missing },
+        { generalId: targetGeneralId, cardId, missingCharIds: missing },
       );
     }
     return fail("INVALID_SLOT_CONTENT", `invalid name char ${character.id}`);

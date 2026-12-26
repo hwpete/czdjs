@@ -263,9 +263,11 @@ test("SCR-06 opens with three cards, default badge and shared countdown (UI-AC-2
     assert.ok(texts.includes(card.effectText));
     assert.ok(texts.includes(card.targetText));
   }
-  const attackCard = info.cards.find((card) => card.effectType === "attack_pct");
+  const attackCard = info.cards.find(
+    (card) => card.effectType === "attack_pct" || card.effectType === "hp_pct",
+  );
   assert.ok(attackCard);
-  assert.match(attackCard.effectText, /^攻击 \+/);
+  assert.match(attackCard.effectText, /^(攻击|生命) \+/);
   const defaultCard = info.cards.find((card) => card.isDefault);
   assert.ok(defaultCard.effectText.length > 0);
   assert.ok(defaultCard.targetLabel.length > 0);
@@ -826,7 +828,7 @@ test("SCR-05i read-only list shows only confirmed techs with count and applied s
   assert.equal(info.items[0].name, "强弩");
   assert.equal(info.items[0].directionTierText, "军事 · T2");
   assert.equal(info.items[0].effectText, "攻击 +14%");
-  assert.equal(info.items[0].targetText, "适用对象：弓兵");
+  assert.equal(info.items[0].targetText, "适用对象：远程兵种");
   assert.equal(info.items[1].name, "加固");
   assert.equal(info.items[1].directionTierText, "城防 · T1");
   assert.equal(info.items[1].effectText, "城墙减伤 +8%");
@@ -838,7 +840,7 @@ test("SCR-05i read-only list shows only confirmed techs with count and applied s
     "强弩",
     "军事 · T2",
     "攻击 +14%",
-    "适用对象：弓兵",
+    "适用对象：远程兵种",
     "加固",
     "城防 · T1",
     "城墙减伤 +8%",

@@ -285,7 +285,7 @@ const DEFAULT_PREFERENCES_LIST = [
 test("profile view reads local save as single source with v0.2 captions and status", async () => {
   const tables = await loadTables();
   const catalog = createProfileCatalog(tables);
-  assert.deepEqual(catalog.totals, { generals: 3, weapons: 2, armors: 2 });
+  assert.deepEqual(catalog.totals, { generals: 15, weapons: 15, armors: 15 });
   const save = buildSave();
   const view = buildProfileView(save, { catalog });
 
@@ -302,7 +302,7 @@ test("profile view reads local save as single source with v0.2 captions and stat
   assert.equal(view.statsHelper, PROFILE_STATS_HELPER);
   assert.deepEqual(
     view.unlockProgress.map((item) => item.text),
-    ["武将 1/3", "武器 1/2", "盔甲 0/2"],
+    ["武将 1/15", "武器 1/15", "盔甲 0/15"],
   );
   assert.equal(view.levelText, "—");
   assert.equal(view.levelCaption, "等级 — · 本地资料");
@@ -576,9 +576,9 @@ test("default layout matches approved geometry at 750x1334 safe areas and all ta
   assert.equal(layout.statsHelperText, PROFILE_STATS_HELPER);
   assert.deepEqual(
     layout.progressRows.map((row) => row.valueText),
-    ["1/3", "1/2", "0/2"],
+    ["1/15", "1/15", "0/15"],
   );
-  assert.equal(layout.progressRows[0].fillRect.width, (620 * 1) / 3);
+  assert.equal(layout.progressRows[0].fillRect.width, (620 * 1) / 15);
   assert.equal(layout.progressRows[2].fillRect, null);
 
   // All interactive targets >= 88 and inside safe bounds.
@@ -762,11 +762,11 @@ test("renders scheme B content, status tones and all field states without 存档
     PROFILE_STATS_HELPER,
     "收集进度",
     "武将",
-    "1/3",
+    "1/15",
     "武器",
-    "1/2",
+    "1/15",
     "盔甲",
-    "0/2",
+    "0/15",
     PROFILE_AGREEMENT_TEXT,
     PROFILE_AGREEMENT_TRAILING,
     "等级 — · 本地资料",
@@ -829,7 +829,7 @@ test("renders scheme B content, status tones and all field states without 存档
   );
   assert.deepEqual(
     newRendered.layout.progressRows.map((row) => row.valueText),
-    ["3/3", "0/2", "0/2"],
+    ["15/15", "0/15", "0/15"],
   );
   assert.equal(newRendered.texts.some((text) => text.includes("去对战")), false);
   assert.equal(newRendered.texts.includes("0/0"), false);

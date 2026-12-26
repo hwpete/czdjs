@@ -1,64 +1,64 @@
 {
   "schemaVersion": 1,
   "status": "ready",
-  "configVersion": "2.0.3",
-  "contentDigest": "c3ccc7365a8f464bb7733f642d88a6cbb04a6f2c9a8dbebfa5587691b321f50c",
+  "configVersion": "2.1.0",
+  "contentDigest": "8e64e8f69f8de2488a6406a3bc02b99063e58044e77c171d299d209bc1329286",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "be0c4895550cb40a3e71e384e8024083db8a0eeb5f5baab5177f429313174c67",
+  "manifestSha256": "a66c03fb8b7aeff9ac7112d10c109471a4e47cb01ee7d4ae25b6d07a041d5264",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
-      "rows": 4,
-      "bytes": 1368,
-      "sha256": "0985a23036fb81dbe80c398735a41e4d8c2f72c1859eec94c2714165fe4b4c81"
+      "rows": 9,
+      "bytes": 3790,
+      "sha256": "d4de7b232e6b77750ffba6befdc2c951349bf18759cca4332a98e3eb6afe4da0"
     },
     "characters": {
       "path": "config/generated/tables/characters.json",
-      "rows": 12,
-      "bytes": 2926,
-      "sha256": "60ea3d103611270bc80e0897400f82e1f8b39b14a8bb93331e7af2ceeeb2926f"
+      "rows": 39,
+      "bytes": 9422,
+      "sha256": "18b2b3775bdcceb8c477d8ead6c04faaca077663be29d38a44522f7261d4384a"
     },
     "generals": {
       "path": "config/generated/tables/generals.json",
-      "rows": 3,
-      "bytes": 989,
-      "sha256": "abd284e2fe229f41376b88af568fa465d279299dd565ca96cadffea7c69b6df7"
+      "rows": 15,
+      "bytes": 5719,
+      "sha256": "f64014c8474dde06291a58ccfa12bf507358675dbb7a9c675a5cce6d7f03bd5f"
     },
     "name_recipes": {
       "path": "config/generated/tables/name_recipes.json",
-      "rows": 7,
-      "bytes": 785,
-      "sha256": "ce667e1df2233b6a02a7d16bbb7abaec00e238c0289cbe1d7584844a2bc6be8d"
+      "rows": 34,
+      "bytes": 3761,
+      "sha256": "3c051f37b1717453718c428decc6a8faa73260e06866087410cfc7b080831875"
     },
     "formations": {
       "path": "config/generated/tables/formations.json",
-      "rows": 3,
-      "bytes": 736,
-      "sha256": "aed11332db225529e6f95c613010227b552683070400139352765349d7325d12"
+      "rows": 15,
+      "bytes": 4623,
+      "sha256": "c50a97f0d1713a98f0ff1162f8f2bd5d70f095be3a605eef9055b07478e2e276"
     },
     "formation_slots": {
       "path": "config/generated/tables/formation_slots.json",
-      "rows": 13,
-      "bytes": 3115,
-      "sha256": "cbdbec8fcdb5195639195f85e3c9bbc8e4fbe0f65fc2fd2379b1c4166b178092"
+      "rows": 59,
+      "bytes": 13802,
+      "sha256": "24104efd7f8cbec915a084e775638fad3718909944c4e238f535a8675b8218df"
     },
     "equipment": {
       "path": "config/generated/tables/equipment.json",
-      "rows": 4,
-      "bytes": 1108,
-      "sha256": "0d51eb4361b687f2fad828c20a31b9ca7ceef5cd5df72cbc6c9f94258d157a07"
+      "rows": 30,
+      "bytes": 9914,
+      "sha256": "92baba27d584a529b3a6f1ae55870a42e18a506d9d8c9319880147f3b667e94b"
     },
     "techs": {
       "path": "config/generated/tables/techs.json",
-      "rows": 33,
-      "bytes": 9384,
-      "sha256": "5b42aa4a774877973436e12c2385ad71109d176f6211ce71e6cafe2a63c1f955"
+      "rows": 39,
+      "bytes": 11105,
+      "sha256": "bf26ec6403f24fe9a973c495d9edead70d908ddbbec2fffd6889227217a10a88"
     },
     "drops_unlocks": {
       "path": "config/generated/tables/drops_unlocks.json",
-      "rows": 7,
-      "bytes": 1582,
-      "sha256": "11f2f913d9b9cb01e1a7f8b4693f4e336697eae5971d2e54f15af9c2519fd854"
+      "rows": 45,
+      "bytes": 10033,
+      "sha256": "02aa20c7300585ef27e8b67779c8b464da7c72a2045b48c317e4df1f5006f1b1"
     },
     "economy_params": {
       "path": "config/generated/tables/economy_params.json",
@@ -68,9 +68,9 @@
     },
     "mode_params": {
       "path": "config/generated/tables/mode_params.json",
-      "rows": 60,
-      "bytes": 3721,
-      "sha256": "4359e5260dd421d9fa303d49a316238a98191b00ee01e412d491cedaebbdf8d7"
+      "rows": 64,
+      "bytes": 3942,
+      "sha256": "1cdec6136013cdd1779959e243f767505d2486a6781a38395111831cd222672e"
     },
     "hex_grid": {
       "path": "config/generated/tables/hex_grid.json",
@@ -101,12 +101,66 @@
       "rows": 13,
       "bytes": 904,
       "sha256": "9b174cfd17abe03a30dd54a9f5049258fa390a530c0dc5a3968e2d30388f5f01"
+    },
+    "unit_traits": {
+      "path": "config/generated/tables/unit_traits.json",
+      "rows": 9,
+      "bytes": 1374,
+      "sha256": "f109124a69608c99098312977ec22b002ce1e2fac0550244a1e7f72f23c92a6b"
+    },
+    "unit_progression": {
+      "path": "config/generated/tables/unit_progression.json",
+      "rows": 6,
+      "bytes": 539,
+      "sha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+    },
+    "general_progression": {
+      "path": "config/generated/tables/general_progression.json",
+      "rows": 6,
+      "bytes": 539,
+      "sha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+    },
+    "equipment_effects": {
+      "path": "config/generated/tables/equipment_effects.json",
+      "rows": 12,
+      "bytes": 2429,
+      "sha256": "69ce6b148a7bd4d37a425f0463e705dc5a451b6f1c6044beafacded61f3dc7e2"
+    },
+    "general_skills": {
+      "path": "config/generated/tables/general_skills.json",
+      "rows": 15,
+      "bytes": 3607,
+      "sha256": "6d828b6e4a6d4fdafcbf1ed3e3c3c259227976d6caddd1a5581876883681e1a6"
+    },
+    "general_skill_effects": {
+      "path": "config/generated/tables/general_skill_effects.json",
+      "rows": 11,
+      "bytes": 2278,
+      "sha256": "e904be01a1eb59dbcb24bcd347aec96ca157e29e4a66c70c775e6f62bab75544"
+    },
+    "battle_modifiers": {
+      "path": "config/generated/tables/battle_modifiers.json",
+      "rows": 39,
+      "bytes": 22935,
+      "sha256": "5e4d2ece6f847bfba381ed703063eac98a0cc0ede901a876677f471e850ef970"
+    },
+    "acceptance_metrics": {
+      "path": "config/generated/tables/acceptance_metrics.json",
+      "rows": 28,
+      "bytes": 15168,
+      "sha256": "4f8573ee44af3be53a449fb72be93bf9231b00465e840bd82bdceb837a4fb95e"
+    },
+    "ai_params": {
+      "path": "config/generated/tables/ai_params.json",
+      "rows": 35,
+      "bytes": 2737,
+      "sha256": "9fb578fc08b3cd7d20429f4d67f9478a9fd6069991aeef02efd27d1e0631c83f"
     }
   },
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
-    "bytes": 19157,
-    "sha256": "c60ce2bf50f66d7416f4735bbdbd11c2050a46a89441263499c424432331221d"
+    "bytes": 16754,
+    "sha256": "8e06909040fcf938ebdc598441a0dd5bf534d62ea0ebb356ecfaeb7c8515fd2f"
   },
   "resourcesManifest": "config/resources.json"
 }

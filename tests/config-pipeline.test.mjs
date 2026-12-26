@@ -49,11 +49,11 @@ test("real v2.0 baseline converts deterministically and separates pending values
   assert.equal(first.ok, true, first.violations?.map(formatViolation).join("\n"));
   assert.equal(second.ok, true);
 
-  assert.equal(first.schema.configVersion, "2.0.3");
+  assert.equal(first.schema.configVersion, "2.1.0");
   assert.equal(first.sourceSha, first.schema.source.sha256);
   assert.equal(first.contentDigest, second.contentDigest);
   assert.equal(first.runtime.manifestSha256, second.runtime.manifestSha256);
-  assert.equal(first.outputFiles.size, 35);
+  assert.equal(first.outputFiles.size, 53);
   for (const [relPath, bytes] of first.outputFiles.entries()) {
     assert.ok(
       second.outputFiles.get(relPath).equals(bytes),
@@ -61,20 +61,20 @@ test("real v2.0 baseline converts deterministically and separates pending values
     );
   }
 
-  assert.equal(Object.keys(first.runtimeTables).length, 16);
-  assert.equal(first.manifest.tables.units.runtimeRows, 4);
-  assert.equal(first.manifest.tables.units.provenance.provisional, 4);
-  assert.equal(first.manifest.tables.mode_params.runtimeRows, 60);
+  assert.equal(Object.keys(first.runtimeTables).length, 25);
+  assert.equal(first.manifest.tables.units.runtimeRows, 9);
+  assert.equal(first.manifest.tables.units.provenance.provisional, 1);
+  assert.equal(first.manifest.tables.mode_params.runtimeRows, 64);
   assert.equal(first.manifest.tables.economy_params.runtimeRows, 12);
   assert.equal(first.manifest.tables.barracks.runtimeRows, 16);
   assert.equal(first.manifest.tables.hex_grid.runtimeRows, 16);
-  assert.equal(first.manifest.deduplicatedKeys.length, 16);
+  assert.equal(first.manifest.deduplicatedKeys.length, 17);
 
   const unit = first.runtimeTables.units[0];
   assert.equal(unit.id, "unit_daodun");
   assert.equal(unit.attack_interval, 1000);
   assert.equal("source" in unit, false);
-  assert.deepEqual(unit.tags, ["front", "melee"]);
+  assert.deepEqual(unit.tags, ["front", "melee", "shield"]);
 
   const tech = first.runtimeTables.techs[0];
   assert.equal(tech.effect_value, 80);
@@ -108,25 +108,21 @@ test("real v2.0 baseline converts deterministically and separates pending values
   const pendingKeys = first.unconfirmed.pending.map(
     (entry) => `${entry.table}.${entry.key}`,
   );
-  assert.deepEqual(
-    pendingKeys.sort(),
-    [
-      "economy_params.key=farm_yield_per_tick",
-      "economy_params.key=farmer_cap",
-      "equipment.id=eq_xuantiejia",
-      "hex_grid.key=hex_origin_x",
-      "hex_grid.key=hex_origin_y",
-    ].sort(),
-  );
+  for (const key of [
+    "economy_params.key=farm_yield_per_tick",
+    "economy_params.key=farmer_cap",
+    "hex_grid.key=hex_origin_x",
+    "hex_grid.key=hex_origin_y",
+  ]) {
+    assert.ok(pendingKeys.includes(key), `pending ${key}`);
+  }
+  assert.ok(pendingKeys.some((key) => key.startsWith("ai_params.key=")));
   const pendingEconomy = first.unconfirmed.pending.find(
     (entry) => entry.key === "key=farm_yield_per_tick",
   );
   assert.equal(pendingEconomy.includedInRuntime, false);
   assert.equal(pendingEconomy.value, 8);
-  const pendingEquipment = first.unconfirmed.pending.find(
-    (entry) => entry.key === "id=eq_xuantiejia",
-  );
-  assert.equal(pendingEquipment.includedInRuntime, true);
+  assert.equal(pendingKeys.includes("equipment.id=eq_xuantiejia"), false);
   assert.ok(first.unconfirmed.provisional.length > 0);
 
   const allParamKeys = [];
@@ -138,6 +134,7 @@ test("real v2.0 baseline converts deterministically and separates pending values
     "pathfinding",
     "barracks",
     "map",
+    "ai_params",
   ]) {
     allParamKeys.push(...first.runtimeTables[tableName].map((row) => row.key));
   }
@@ -385,11 +382,10 @@ test("failed rebuild preserves the previous valid artifacts and version binding 
     );
     await writeFile(path.join(tempRoot, "sys_design", "fixture.xlsx"), validChanged);
     schema.source.sha256 = sha256(validChanged);
-    schema.tables.units.expectedSourceRows = 4;
     await writeFile(schemaPath, `${JSON.stringify(schema, null, 2)}\n`, "utf8");
     const versionsPath = path.join(tempRoot, "config", "versions.json");
     const versions = JSON.parse(await readFile(versionsPath, "utf8"));
-    versions.versions["2.0.3"] = "f".repeat(64);
+    versions.versions["2.1.0"] = "f".repeat(64);
     await writeFile(versionsPath, `${JSON.stringify(versions, null, 2)}\n`, "utf8");
     const reuse = await buildConfig({ root: tempRoot });
     assert.equal(reuse.ok, false);
@@ -431,7 +427,7 @@ test("check detects artifact drift and unbound config version", async () => {
 
     const versionsPath = path.join(tempRoot, "config", "versions.json");
     const versions = JSON.parse(await readFile(versionsPath, "utf8"));
-    delete versions.versions["2.0.3"];
+    delete versions.versions["2.1.0"];
     await writeFile(versionsPath, `${JSON.stringify(versions, null, 2)}\n`, "utf8");
     await writeFile(unitsPath, unitsText, "utf8");
     const unbound = await checkConfig({ root: tempRoot });

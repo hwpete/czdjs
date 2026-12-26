@@ -1,0 +1,74 @@
+[
+  {
+    "effect_type": "execute_bonus_pct",
+    "name": "斩杀",
+    "description": "目标当前 HP 比例 ≤ param% 时，单位伤害 +value%",
+    "param_meaning": "param=目标 HP 百分比阈值（35/40）"
+  },
+  {
+    "effect_type": "bonus_vs_tag_pct",
+    "name": "破阵/克制",
+    "description": "目标带 tag 标签时，单位伤害 +value%",
+    "param_meaning": "tag=目标标签（front/shield/cavalry/back/melee/ranged）"
+  },
+  {
+    "effect_type": "first_hit_bonus_pct",
+    "name": "先手",
+    "description": "每场战斗首次攻击伤害 +value%",
+    "param_meaning": "无"
+  },
+  {
+    "effect_type": "on_kill_heal_pct",
+    "name": "回气",
+    "description": "击杀敌方单位时回复自身最大生命 value%（向下取整至少 1）",
+    "param_meaning": "无"
+  },
+  {
+    "effect_type": "move_charge_bonus_pct",
+    "name": "突进",
+    "description": "自上回攻击后累计移动 ≥param 格，下一次攻击伤害 +value%（消耗清零）",
+    "param_meaning": "param=移动格数"
+  },
+  {
+    "effect_type": "on_kill_next_attack_pct",
+    "name": "追击",
+    "description": "击杀敌方单位后，下一次攻击伤害 +value%（消耗清零）",
+    "param_meaning": "无"
+  },
+  {
+    "effect_type": "bonus_at_min_range_pct",
+    "name": "远射",
+    "description": "与目标 hex 距离 ≥param 时伤害 +value%",
+    "param_meaning": "param=最小距离（hex）"
+  },
+  {
+    "effect_type": "wall_bonus_pct",
+    "name": "火攻",
+    "description": "对城墙伤害额外 +value%（乘在 wall_damage_pct 之后）",
+    "param_meaning": "无"
+  },
+  {
+    "effect_type": "last_stand_once",
+    "name": "不屈",
+    "description": "每场战斗每个实体首次受到致命单位伤害时保留 param 点 HP",
+    "param_meaning": "param=保留 HP（1）"
+  },
+  {
+    "effect_type": "reduce_from_tag_pct",
+    "name": "减伤",
+    "description": "受到 tag 标签来源的单位伤害 -value%",
+    "param_meaning": "tag=来源标签（melee/ranged/front/cavalry）"
+  },
+  {
+    "effect_type": "damage_cap_max_hp_pct",
+    "name": "铁壁",
+    "description": "单次受到的单位伤害 ≤ 自身最大生命 value%（向下取整至少 1）",
+    "param_meaning": "无"
+  },
+  {
+    "effect_type": "first_hit_reduce_pct",
+    "name": "首御",
+    "description": "每场战斗首次受到的单位伤害 -value%",
+    "param_meaning": "无"
+  }
+]

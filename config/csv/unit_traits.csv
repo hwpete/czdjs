@@ -1,0 +1,10 @@
+id,name,kind,tag,param_a,param_b,note,source
+trait_shield_ward,盾防,ranged_damage_reduce_pct,,20,0,受到 ranged 来源的单位伤害 -20%（仅单位对单位；不含城墙伤害/科技反伤）；结果至少 1,v2.1.0
+trait_shield_wall,盾墙,melee_damage_reduce_pct,,30,0,受到 melee 来源的单位伤害 -30%（仅单位对单位；不含城墙伤害/科技；与刀盾「盾防」远程 -20% 形成近/远分工）,v2.1.0
+trait_anti_cavalry,拒骑,bonus_vs_tag_pct,cavalry,30,0,对带 cavalry 标签的敌方单位伤害 +30%（轻骑兵/重骑兵）,v2.1.0
+trait_armor_pierce,破甲,defense_ignore_pct,,25,0,计算单位伤害时目标防御按 75% 计（defense×750/1000 向下取整）,v2.1.0
+trait_long_shot,远射,bonus_at_min_range_pct,,4,15,与目标 hex 距离 ≥4 时伤害 +15%,v2.1.0
+trait_precision,精准,consecutive_hit_pct,,8,2,连续攻击同一目标：第 2 次伤害 +8%、第 3 次及以后 +16%（最多 2 层）；切换目标/目标阵亡清零,v2.1.0
+trait_backline_charge,游骑突袭,backline_charge,back,3,30,敌方有存活 back 标签单位时优先以其为移动/攻击目标；累计移动 ≥3 hex 且未攻击进入蓄力；下次攻击对 back 目标 +30%，之后清零；目标不可达连续 5 tick 回落墙目标、每 5 tick 重试；遵守占位/避让/城门规则,v2.1.0
+trait_shock_charge,铁骑冲锋,shock_charge,front,2,20,累计移动 ≥2 hex 且未攻击进入蓄力；下次攻击对 front 标签目标 +20%，之后清零；默认目标优先级不变,v2.1.0
+trait_ram_armor,巨车,damage_cap_max_hp_pct,,15,0,单次受到的单位伤害不超过自身最大生命的 15%（按星级/科技后的最大生命计算，向下取整，至少 1）；不作用于城墙/科技,v2.1.0

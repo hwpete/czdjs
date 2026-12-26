@@ -116,6 +116,8 @@ const EFFECT_LABELS: Readonly<Record<string, string>> = Object.freeze({
   food_cap_add: "粮食上限",
   wall_damage_reduce: "城墙减伤",
   wall_shield_add: "城墙护盾",
+  wall_regen_per_round: "每轮修墙",
+  wall_damage_bonus_pct: "对墙增伤",
   gold_per_round_add: "每回合金币",
 });
 
@@ -256,7 +258,19 @@ function buildFormations(
       const required =
         slot.requiredUnitId === "@general"
           ? "武将"
-          : catalog.getUnitName(slot.requiredUnitId);
+          : slot.requiredUnitId !== null
+            ? catalog.getUnitName(slot.requiredUnitId)
+            : ({
+                front: "前排单位",
+                back: "后排单位",
+                melee: "近战单位",
+                ranged: "远程单位",
+                shield: "盾兵单位",
+                pierce: "穿刺单位",
+                flank: "侧翼单位",
+                cavalry: "骑兵单位",
+                siege: "攻城单位",
+              } as Record<string, string>)[slot.requiredTag ?? ""] ?? `标签:${slot.requiredTag ?? ""}`;
       const line =
         FORMATION_LINE_LABELS[slot.line] ?? slot.line;
       const bonus = BONUS_LABELS[slot.bonusType] ?? slot.bonusType;
@@ -285,8 +299,14 @@ function techTargetText(
   appliesTo: string | null,
   unitNames: ReadonlyMap<string, string>,
 ): string {
-  if (effectType === "attack_pct" || effectType === "hp_pct") {
+  if (effectType === "attack_pct" || effectType === "hp_pct" || effectType === "wall_damage_bonus_pct") {
     if (appliesTo === null) return "全阵";
+    if (appliesTo === "tag:all") return "全体己方兵种";
+    if (appliesTo.startsWith("tag:")) {
+      const tag = appliesTo.slice(4);
+      const labels: Record<string, string> = { ranged: "远程兵种", shield: "盾兵", pierce: "穿刺兵种", cavalry: "骑兵", siege: "攻城兵种" };
+      return labels[tag] ?? appliesTo;
+    }
     return unitNames.get(appliesTo) ?? appliesTo;
   }
   if (effectType === "farm_yield_add" || effectType === "farm_slot_add") {
@@ -294,7 +314,8 @@ function techTargetText(
   }
   if (
     effectType === "wall_damage_reduce" ||
-    effectType === "wall_shield_add"
+    effectType === "wall_shield_add" ||
+    effectType === "wall_regen_per_round"
   ) {
     return "己方城墙";
   }

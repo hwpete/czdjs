@@ -18,6 +18,8 @@ export type TechEffectType =
   | "food_cap_add"
   | "wall_damage_reduce"
   | "wall_shield_add"
+  | "wall_regen_per_round"
+  | "wall_damage_bonus_pct"
   | "gold_per_round_add";
 
 const DIRECTIONS: readonly TechDirection[] = [
@@ -35,6 +37,8 @@ const EFFECT_TYPES: readonly TechEffectType[] = [
   "food_cap_add",
   "wall_damage_reduce",
   "wall_shield_add",
+  "wall_regen_per_round",
+  "wall_damage_bonus_pct",
   "gold_per_round_add",
 ];
 
@@ -43,6 +47,7 @@ const COUNT_EFFECT_TYPES: readonly TechEffectType[] = [
   "farm_slot_add",
   "food_cap_add",
   "wall_shield_add",
+  "wall_regen_per_round",
   "gold_per_round_add",
 ];
 
@@ -265,9 +270,9 @@ export function createTechConfig(
     false,
   );
 
-  if (techRows.length !== 33) {
+  if (techRows.length !== 39) {
     throw new TechConfigError(
-      `techs must contain 33 rows (11 families x 3 tiers), got ${techRows.length}`,
+      `techs must contain 39 rows (13 families x 3 tiers), got ${techRows.length}`,
     );
   }
 
@@ -418,9 +423,9 @@ export function createTechConfig(
     rowIndex.set(id, def);
   }
 
-  if (familyTiers.size !== 11) {
+  if (familyTiers.size !== 13) {
     throw new TechConfigError(
-      `techs must define 11 base families, got ${familyTiers.size}`,
+      `techs must define 13 base families, got ${familyTiers.size}`,
     );
   }
 
@@ -491,7 +496,7 @@ export function createTechConfig(
   );
 
   return Object.freeze({
-    configVersion: options.configVersion ?? "2.0.1",
+    configVersion: options.configVersion ?? "2.1.0",
     intervalRounds,
     techRoundCount,
     optionsCount,
@@ -820,7 +825,8 @@ export function formatEffectValue(effectType: TechEffectType, fixedValue: number
   if (
     effectType === "attack_pct" ||
     effectType === "hp_pct" ||
-    effectType === "wall_damage_reduce"
+    effectType === "wall_damage_reduce" ||
+    effectType === "wall_damage_bonus_pct"
   ) {
     return `${formatAmount(fixedValue * 100)}%`;
   }
@@ -957,6 +963,8 @@ export interface TechDelta {
   readonly farmYieldAdd: number;
   readonly goldPerRoundAdd: number;
   readonly wallShieldAdd: number;
+  readonly wallRegenPerRound: number;
+  readonly wallDamageBonusPct: number;
 }
 
 export interface TechAppliedSuccess {
@@ -1048,6 +1056,12 @@ export function confirmTech(
         ? amountFromFixed(effectDelta)
         : 0,
     wallShieldAdd: shieldDelta,
+    wallRegenPerRound:
+      option.effectType === "wall_regen_per_round"
+        ? amountFromFixed(effectDelta)
+        : 0,
+    wallDamageBonusPct:
+      option.effectType === "wall_damage_bonus_pct" ? effectDelta : 0,
   });
 
   const selected: SelectedTech = Object.freeze({
@@ -1232,14 +1246,29 @@ export interface UnitTechModifiers {
   readonly hpPctFixed: number;
 }
 
+export function techAppliesToUnit(
+  appliesTo: string | null,
+  unitId: string,
+  unitTags: readonly string[] = [],
+): boolean {
+  if (appliesTo === null) return false;
+  if (appliesTo.startsWith("tag:")) {
+    const tag = appliesTo.slice(4);
+    if (tag === "all") return true;
+    return unitTags.includes(tag);
+  }
+  return appliesTo === unitId;
+}
+
 export function getUnitTechModifiers(
   state: SideTechState,
   unitId: string,
+  unitTags: readonly string[] = [],
 ): UnitTechModifiers {
   let attackPctFixed = 0;
   let hpPctFixed = 0;
   for (const tech of Object.values(state.selected)) {
-    if (tech.appliesTo !== unitId) continue;
+    if (!techAppliesToUnit(tech.appliesTo, unitId, unitTags)) continue;
     if (tech.effectType === "attack_pct") attackPctFixed += tech.effectValue;
     if (tech.effectType === "hp_pct") hpPctFixed += tech.effectValue;
   }
@@ -1347,6 +1376,29 @@ export function applyTechWallDamage(
     reduction: reduced.reduction,
     shieldRemaining: nextRemaining,
   };
+}
+
+export function computeWallRegenPerRound(state: SideTechState): number {
+  let total = 0;
+  for (const tech of Object.values(state.selected)) {
+    if (tech.effectType === "wall_regen_per_round") {
+      total += amountFromFixed(tech.effectValue);
+    }
+  }
+  return total;
+}
+
+export function computeWallDamageBonusPct(
+  state: SideTechState,
+  unitTags: readonly string[] = [],
+): number {
+  let total = 0;
+  for (const tech of Object.values(state.selected)) {
+    if (tech.effectType !== "wall_damage_bonus_pct") continue;
+    if (!techAppliesToUnit(tech.appliesTo, "", unitTags)) continue;
+    total += tech.effectValue;
+  }
+  return total;
 }
 
 export interface ReplayTechSnapshot {

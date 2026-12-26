@@ -1,0 +1,12 @@
+effect_type,name,description,param_meaning
+on_kill_heal_pct,击杀回气,击杀敌方单位时回复自身最大生命 value%（向下取整至少 1）,无
+knockback_chance_pct,击退,攻击时按概率 value 沿攻击方向击退目标 param 格；沿用既有确定性随机流（原张飞 15% 击退 1 格）,param=击退格数（1）
+engaged_ally_interval_reduce_pct,接敌减间隔,射程内每有 1 名友军接敌，自身攻击间隔 -value%，最多 param 层,param=最大层数（3）
+round_start_heal_pct,每轮回血,每轮战斗开始时回复自身最大生命 value%（向下取整至少 1）,无
+on_kill_next_attack_pct,追击,击杀后下一次攻击伤害 +value%（消耗后清零）,无
+execute_bonus_pct,斩杀,目标当前 HP 比例 ≤param% 时伤害 +value%,param=HP 阈值百分比
+bonus_vs_tag_pct,克制,对带 tag 标签目标伤害 +value%,tag=目标标签
+last_stand_once,不屈,每场战斗首次受到致命单位伤害时保留 param 点 HP（同一实体一次）,param=保留 HP（1）
+first_hit_reduce_pct,首御,每场战斗首次受到的单位伤害 -value%,无
+first_hit_bonus_pct,先手,每场战斗首次攻击伤害 +value%,无
+move_charge_bonus_pct,突进,自上回攻击后累计移动 ≥param 格，下一次攻击伤害 +value%（消耗后清零）,param=移动格数

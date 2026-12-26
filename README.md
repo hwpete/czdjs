@@ -27,7 +27,7 @@ npm.cmd run build:douyin
 npm.cmd run package:check
 ```
 
-- `config:build` 校验 v2.0 源 xlsx 摘要与 16 张表 schema，生成 `config/csv/`、`config/generated/` 与 `config/runtime.json`，按 `config/versions.json` 绑定 `config_version` 与内容摘要；任一校验失败不覆盖上一份有效产物。
+- `config:build` 校验 v2.0 源 xlsx 摘要与 25 张表 schema，生成 `config/csv/`、`config/generated/` 与 `config/runtime.json`，按 `config/versions.json` 绑定 `config_version` 与内容摘要；任一校验失败不覆盖上一份有效产物。
 - `config:check` 不写文件，重新执行同一校验并比对已生成产物字节与版本绑定。
 - `typecheck` 使用 TypeScript `5.9.3`、`strict: true`、`noEmit: true` 检查 `src/**/*.ts`。
 - `build:douyin` 使用 esbuild 将 `src/main.ts` 打成单入口 IIFE、目标 `es2017` 的 `dist/douyin/game.js`，复制平台配置、资源清单与经 `config/runtime.json` 校验摘要的配置 JSON。
@@ -74,7 +74,7 @@ npm.cmd run package:check
 - `scripts/sync-assets.mjs` 从 `E:\codexProject\zzdjs_design` 同步美术图集/地图层/地图 JSON/41 条运行音频到 `assets/`，校验来源摘要并生成 `config/resources.json`（schemaVersion 2，49 条资源）与 `src/assets/generated-manifest.ts`；`npm.cmd run assets:check` 只读复核与设计源一致。
 - `src/assets/` 提供资源清单自检与目录（图集/49 个精灵切片/地图数据/音频事件）、资源加载器（缺失/长度/摘要/加载失败报错）、音频服务（music/sfx 双总线、首手势 BGM 门禁、并发/去重/优先级、前后台暂停恢复、失败一次性静音提示）与振动服务（分级/关闭静音/失败静默降级）；接口与示例见 `src/assets/README.md`。
 - `src/platform/douyin/resources.ts` 与 `src/platform/local/resources.ts` 分别提供抖音图片宿主适配与本地替身；`tests/resources.test.mjs` 覆盖资源同步/校验/缺失失败、抖音失败路径、音频/振动降级与包体预算。
-- `package:check` 现在校验资源清单字节/SHA-256、白名单与分类预算（代码 1,500,000 / 配置 200,000 / 图片 1,500,000 / 音频 1,024,000 字节，代码预算经 HuangWei 批准由 800,000 调整为 1,500,000（见 `evidence/f01/verification.md`），其余为决策 A）及首包 4 MiB / 总包 20 MiB；验证记录见 `evidence/a02/verification.md`。抖音真机图片/音频/振动未验证，由 C-12/E-09 承接。
+- `package:check` 现在校验资源清单字节/SHA-256、白名单与分类预算（代码 1,500,000 / 配置 300,000 / 图片 1,500,000 / 音频 1,024,000 字节，代码预算经 HuangWei 批准由 800,000 调整为 1,500,000（见 `evidence/f01/verification.md`），其余为决策 A）及首包 4 MiB / 总包 20 MiB；验证记录见 `evidence/a02/verification.md`。抖音真机图片/音频/振动未验证，由 C-12/E-09 承接。
 
 ## B-07 未开放占位页（SCR-15/16/17）
 
@@ -137,7 +137,7 @@ npm.cmd run package:check
 - `src/core/home/` 提供主界面模型：SCR-01 9 条状态 ID 与基础态判定优先级（无合法阵容 M03 → 回流 M02 → 默认 M01）、会话模式记忆、无合法阵容提示（复用 `validateLoadout`/冻结配置）、天梯「未开放」语义、侧边栏复访占位（U50：仅占位、无奖励/任务）。F-14（方案 A）已移除强制教学状态 M10/M11，`teaching` 存档字段保留兼容旧档但不参与路由/解锁。`reference.ts` 从冻结配置生成资料/百科只读模型（兵种 / 阵法 / 科技，F-15 已去掉地图；UX-06 新增结构化 `stats`、去坐标 `slotLines`、`一阶/二阶/三阶` 阶名与按 Tab 空态文案 helper，不改配置数值/口径压缩），配置缺失时输出空态。
 - `src/view/pages/home.ts` 实现 SCR-01 / SCR-01b：顶栏 104（头像+个人信息、设置 88×88、胶囊避让 166×52）、品牌「字战三国」+ 规则线、模式区（人机默认/玩家虚线降饱和「未开放」）、天梯未开放、底部导航 110（阵容/对局/图鉴）、左列默认收起 72×88「› 展开」/展开 100 宽悬浮（‹ 收起 + 商城/月卡/活动「即将开放」+ 资料/百科）、侧边栏复访虚线占位；点击无合法阵容人机给「去配置阵容」原因条并跳 SCR-02，不直接开局；玩家/天梯只给原因条；系统返回复用 B-09 `quit-game` 确认；进入后前 5 秒无自动弹层/无自动音乐；接入 OVL-06、SCR-10、SCR-02、SCR-03、SCR-15/16/17、资料/百科。F-14 移除顶栏「教程」入口与 SCR-11/SCR-01c 路由。
 - `src/view/pages/reference.ts` 实现资料/百科只读页（UX-06 方案 A / v0.2）：标题「资料/百科」屏幕中心 x=375 居中、返回 88×88；兵种/阵法/科技三 Tab 带数量（`兵种 4 / 阵法 3 / 科技 11`，缺失为 0，88 热区）；兵种 4 张属性卡（4 列属性格）、阵法 3 张阵位卡（去 `(q,r)` 坐标、默认 2 列 / 大字 1 列、全部槽位完整换行）、科技按 军事→农业→城防→通用 分组、每族两行（族名+目标；`一阶…·二阶…·三阶…`，不重复族名/目标/`T1/T2/T3`）；默认内容高 700/0、671/0、1354/430，大字 1.25×+高对比阵法 1209/285、科技 2175/1251；仅内容视区（y 370–1294）起滑才滚动、点当前 Tab 回顶、滚动条 6px 内移到 x=734、无惯性；单 Tab 缺失显示 `未取到{兵种/阵法/科技}配置，可切换其他分类查看`，三类全缺保留全局原文案；纯只读冻结配置、不读存档/无地图/无弹窗/无新增美术或依赖；实现证据见 `evidence/ux06/impl-*` 与 `evidence/ux06/ux06-impl-render-summary.json`。
-- 数据与入口：`src/config/loaded-tables.ts` 通过 `validateLoadedConfig` 校验并打包 16 张冻结配置表供主界面/资料页使用；`src/main.ts` 在 B-01 加载完成后直接路由 `SCR-01` 主界面（F-14：不再进入 SCR-11 教程）。
+- 数据与入口：`src/config/loaded-tables.ts` 通过 `validateLoadedConfig` 校验并打包 25 张冻结配置表供主界面/资料页使用；`src/main.ts` 在 B-01 加载完成后直接路由 `SCR-01` 主界面（F-14：不再进入 SCR-11 教程）。
 - 本地验证：`node --test tests/home.test.mjs`、`npm.cmd test`、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin`、`package:check` 通过；F-14 首启截图证据见 `evidence/f14/verification.md` 与 `evidence/f14/ui/`。**抖音开发者工具/真机画面、真实平台安全区/胶囊、触控与匹配页/备战联调未验证**，由 B-08/E-09 承接。
 
 ## C-09 回合状态机（AI 本地版）
@@ -228,3 +228,19 @@ dist/meta/                    # 不进入游戏包
 - 先成阵再出城：主将与所需兵种满足阵法条件时，武将在城门前待出城/部署区等待，成阵后整体锁步出城；不满足条件的散兵按普通队列出城。成阵编队长时间被堵（6 tick blocked）会确定性自动散阵释放，避免永久 `blocked` 卡死。
 - 旧存档（`saveVersion` 不变）可正常加载；配置版本升级为 `2.0.3`，旧回放/旧配置摘要按既有版本规则校验。抖音真机与开发者工具表现未验证。
 
+
+
+---
+
+## D-06 与科技优化实现同步（v2.1.0，2026-12-27）
+
+- 数据源：`sys_design/字战三国_数据表_v2.0.xlsx` 已更新为 31 个工作表（25 张配置表 + 6 张说明/参考表），仓库副本与设计目录一致；`config/schema.json` 升级为 `configVersion=2.1.0`，`config:build` / `config:check` 通过，内容摘要见 `config/runtime.json`。
+- 数据口径：9 兵种（新增重盾兵/戟兵/弩兵/重骑兵/冲车，轻骑兵保留 `unit_qibing`）、9 条兵种特性、`unit_progression` 0–5★；15 武将（蜀/魏/吴各 5）、`general_progression` 0–5★、15 条固有技（`activation=always`，成阵/散兵均生效）；15 阵法 / 59 槽位（`required_tag` + 成阵光环 +10%，小阵槽位 30%、大阵 25%）；30 件装备全部改为 12 类机制被动（取消 attack_pct/hp_pct）；13 族 39 行科技（修补→`wall_regen_per_round` 80/150/260，扩军→`hp_pct` 5%/10%/16% `tag:all`，破城→`wall_damage_bonus_pct` 20%/35%/55% `tag:siege`）；共享姓氏字「曹/夏/侯/孙」`general_id=NULL` 由 `name_recipes` 多将引用；`drops_unlocks` 45 行（15 将初始解锁，30 装备碎片阈值 2/权重 0.03，旧 4 件保持原阈值/权重）。
+- 新增参考表：`battle_modifiers` 39 行（结算顺序/叠加/上限/取整/状态重置）、`ai_params` 37 项（运行时 35 项，2 项与 mode_params 去重）、`acceptance_metrics` 28 项；均进入配置生成物，可在 `config/generated/tables/` 追溯。
+- 战斗实现：单位伤害按 BM-S1–S5 顺序（基础伤害→攻击方加成加算一次取整→受击方减伤加算、总减伤上限 80%→单次上限取最严→至少 1→不屈/击杀触发）；攻墙按 BM-S6（`attack×coef`→`wall_damage_pct`→`wall_bonus_pct+wall_damage_bonus_pct` 合并乘区→加固减伤→先护盾后墙血）；修补在第 4–12 回合准备开始修复（最多 9 次）；首击/首御/不屈/精准/冲锋/游骑/追击/突进状态随实体持久化并进入 tick 摘要与回放；张飞击退使用确定性随机流。
+- 存档与结算：`save_version=2`，新增 `progression.unit_stars/general_stars/tokens`；旧 v1 存档经迁移补默认 0★/0 兵符；普通局兵符产出 胜 3/平 1/负 1/首胜 +2（每 matchId 幂等）；回放 openingSnapshot 记录装备与星级，重演摘要一致。
+- AI：接入 `ai_params`（信息边界、独立随机流、玩家锁定后 1s 锁定、决策顺序、科技权重与并列按 optionId 升序、首版不主动置换）；保留 F-21 规则（首局 AI 仅关羽、科技回合仅确认科技+锁定、12 回合/3 科技回合/4 门格/先成阵再出城）。
+- F-21 不回退：`rounds_total=12`、科技回合 3/6/9、每方 4 格城门、首局 AI 仅关羽、科技回合 AI 无备战动作、先成阵再出城与 6 tick 成形兜底均保持；既有回归测试全部通过。
+- 待确认：Q12（总减伤 80%/单次上限取最严/攻墙增伤合并乘区/不屈多来源取最高/追击不叠层）已按可调配置实现并登记；Q13（AI 权重/选将/验收门槛）按表建议初值接入，需 30 seeds 与试玩校准；Q14（12 回合经济总量口径，`gold_10_round_total=168` 为 10 回合历史值）未改口径。
+- 验证：`npm.cmd run config:build`、`config:check`、`typecheck`、`test`、`build:douyin`、`package:check` 通过；新增 `tests/d06-rules.test.mjs` 覆盖数据行数、兵种特性、星级、共享字、装备机制、固有技、科技新效果、修墙次数、存档迁移、兵符与回放确定性；30 seeds 验收采集见交付评论/证据目录。
+- 未验证：抖音开发者工具/真机画面与触控、真机性能、真人试玩手感、平台权限/键盘；UI 兵符/星级独立展示控件未新增（沿用现有数据驱动列表/详情，存档与结算数据已就绪）。

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "trait_shield_ward",
+    "name": "盾防",
+    "kind": "ranged_damage_reduce_pct",
+    "tag": null,
+    "param_a": 20,
+    "param_b": 0
+  },
+  {
+    "id": "trait_shield_wall",
+    "name": "盾墙",
+    "kind": "melee_damage_reduce_pct",
+    "tag": null,
+    "param_a": 30,
+    "param_b": 0
+  },
+  {
+    "id": "trait_anti_cavalry",
+    "name": "拒骑",
+    "kind": "bonus_vs_tag_pct",
+    "tag": "cavalry",
+    "param_a": 30,
+    "param_b": 0
+  },
+  {
+    "id": "trait_armor_pierce",
+    "name": "破甲",
+    "kind": "defense_ignore_pct",
+    "tag": null,
+    "param_a": 25,
+    "param_b": 0
+  },
+  {
+    "id": "trait_long_shot",
+    "name": "远射",
+    "kind": "bonus_at_min_range_pct",
+    "tag": null,
+    "param_a": 4,
+    "param_b": 15
+  },
+  {
+    "id": "trait_precision",
+    "name": "精准",
+    "kind": "consecutive_hit_pct",
+    "tag": null,
+    "param_a": 8,
+    "param_b": 2
+  },
+  {
+    "id": "trait_backline_charge",
+    "name": "游骑突袭",
+    "kind": "backline_charge",
+    "tag": "back",
+    "param_a": 3,
+    "param_b": 30
+  },
+  {
+    "id": "trait_shock_charge",
+    "name": "铁骑冲锋",
+    "kind": "shock_charge",
+    "tag": "front",
+    "param_a": 2,
+    "param_b": 20
+  },
+  {
+    "id": "trait_ram_armor",
+    "name": "巨车",
+    "kind": "damage_cap_max_hp_pct",
+    "tag": null,
+    "param_a": 15,
+    "param_b": 0
+  }
+]

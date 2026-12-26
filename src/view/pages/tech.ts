@@ -129,6 +129,8 @@ export const TECH_EFFECT_LABELS: Readonly<Record<TechEffectType, string>> =
     food_cap_add: "粮食上限",
     wall_damage_reduce: "城墙减伤",
     wall_shield_add: "城墙护盾",
+    wall_regen_per_round: "每轮修墙",
+    wall_damage_bonus_pct: "对墙增伤",
     gold_per_round_add: "每回合金币",
   });
 
@@ -204,8 +206,15 @@ export function resolveTechTargetLabel(
 ): string {
   switch (source.effectType) {
     case "attack_pct":
-    case "hp_pct": {
+    case "hp_pct":
+    case "wall_damage_bonus_pct": {
       if (source.appliesTo === null) return "己方全局";
+      if (source.appliesTo === "tag:all") return "全体己方兵种";
+      if (source.appliesTo.startsWith("tag:")) {
+        const tag = source.appliesTo.slice(4);
+        const labels: Record<string, string> = { ranged: "远程兵种", shield: "盾兵", pierce: "穿刺兵种", cavalry: "骑兵", siege: "攻城兵种" };
+        return labels[tag] ?? source.appliesTo;
+      }
       return (
         unitNames?.get(source.appliesTo) ??
         UNIT_NAME_FALLBACKS[source.appliesTo] ??
@@ -217,6 +226,7 @@ export function resolveTechTargetLabel(
       return "屯田位";
     case "wall_damage_reduce":
     case "wall_shield_add":
+    case "wall_regen_per_round":
       return "己方城墙";
     case "food_cap_add":
     case "gold_per_round_add":

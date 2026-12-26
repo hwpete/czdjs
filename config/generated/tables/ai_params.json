@@ -1,0 +1,142 @@
+[
+  {
+    "key": "ai_mode",
+    "value": "normal_single_tier"
+  },
+  {
+    "key": "ai_difficulty_bonus",
+    "value": "none"
+  },
+  {
+    "key": "ai_use_all_generals",
+    "value": 1
+  },
+  {
+    "key": "ai_use_all_techs",
+    "value": 1
+  },
+  {
+    "key": "ai_use_all_equipment",
+    "value": 1
+  },
+  {
+    "key": "ai_observation",
+    "value": "public_board+own_state"
+  },
+  {
+    "key": "ai_hidden_fields_forbidden",
+    "value": "opponent_barracks;opponent_resources;opponent_tech_offer;opponent_unconfirmed_orders"
+  },
+  {
+    "key": "ai_rng_stream",
+    "value": "ai"
+  },
+  {
+    "key": "ai_lock_delay_ms",
+    "value": 1000
+  },
+  {
+    "key": "ai_lock_trigger",
+    "value": "player_locked_plus_delay_or_timeout"
+  },
+  {
+    "key": "ai_timeout_behaviour",
+    "value": "commit_confirmed_plus_provisional_or_default_tech"
+  },
+  {
+    "key": "ai_decision_order",
+    "value": "summon_general>farm_farmer>fill_formation_or_deploy>tech>early_lock"
+  },
+  {
+    "key": "ai_early_lock_when_no_legal",
+    "value": 1
+  },
+  {
+    "key": "ai_general_selection_count",
+    "value": 3
+  },
+  {
+    "key": "ai_general_selection_rule",
+    "value": "random_unique_from_all"
+  },
+  {
+    "key": "ai_main_general_rule",
+    "value": "first_selected"
+  },
+  {
+    "key": "ai_farm_min_active_farmers",
+    "value": 1
+  },
+  {
+    "key": "ai_farm_target_farmers",
+    "value": 1
+  },
+  {
+    "key": "ai_keep_needed_name_chars",
+    "value": 1
+  },
+  {
+    "key": "ai_formation_target",
+    "value": "main_general_formation"
+  },
+  {
+    "key": "ai_formation_fill_priority",
+    "value": "required_tag_missing_first"
+  },
+  {
+    "key": "ai_deploy_policy",
+    "value": "deploy_available_this_round"
+  },
+  {
+    "key": "ai_deploy_fallback",
+    "value": "deploy_all_available_units"
+  },
+  {
+    "key": "ai_gold_reserve",
+    "value": 0
+  },
+  {
+    "key": "ai_recruit_until",
+    "value": "gold_lt_4_or_barracks_full"
+  },
+  {
+    "key": "ai_refresh_enabled",
+    "value": 0
+  },
+  {
+    "key": "ai_barracks_full_policy",
+    "value": "skip_recruit_then_other_actions"
+  },
+  {
+    "key": "ai_tech_priority_order",
+    "value": "main_unit_match>owned_family_upgrade>generic>other_non_generic"
+  },
+  {
+    "key": "ai_main_unit_definition",
+    "value": "most_deployed_tag_this_match"
+  },
+  {
+    "key": "ai_tech_weight_main_unit_tag",
+    "value": 3
+  },
+  {
+    "key": "ai_tech_weight_owned_family_upgrade",
+    "value": 2
+  },
+  {
+    "key": "ai_tech_weight_generic_fallback",
+    "value": 1
+  },
+  {
+    "key": "ai_tech_weight_other_non_generic",
+    "value": 0.25
+  },
+  {
+    "key": "ai_tech_option_tiebreak",
+    "value": "option_id_asc"
+  },
+  {
+    "key": "ai_tech_default_if_no_preference",
+    "value": "defaultOptionId"
+  }
+]

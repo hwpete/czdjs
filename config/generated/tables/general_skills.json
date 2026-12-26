@@ -1,0 +1,152 @@
+[
+  {
+    "general_id": "gen_guanyu",
+    "skill_id": "skill_guanyu",
+    "name": "武圣",
+    "effect_type": "on_kill_heal_pct",
+    "effect_value": 60,
+    "effect_tag": null,
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_zhangfei",
+    "skill_id": "skill_zhangfei",
+    "name": "燕人咆哮",
+    "effect_type": "knockback_chance_pct",
+    "effect_value": 150,
+    "effect_tag": null,
+    "effect_param": 1,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_zhugeliang",
+    "skill_id": "skill_zhugeliang",
+    "name": "观星",
+    "effect_type": "engaged_ally_interval_reduce_pct",
+    "effect_value": 50,
+    "effect_tag": null,
+    "effect_param": 3,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_liubei",
+    "skill_id": "skill_liubei",
+    "name": "仁德",
+    "effect_type": "round_start_heal_pct",
+    "effect_value": 50,
+    "effect_tag": null,
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_zhaoyun",
+    "skill_id": "skill_zhaoyun",
+    "name": "七进七出",
+    "effect_type": "on_kill_next_attack_pct",
+    "effect_value": 300,
+    "effect_tag": null,
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_caocao",
+    "skill_id": "skill_caocao",
+    "name": "奸雄",
+    "effect_type": "execute_bonus_pct",
+    "effect_value": 150,
+    "effect_tag": null,
+    "effect_param": 50,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_xiahouyuan",
+    "skill_id": "skill_xiahouyuan",
+    "name": "神速",
+    "effect_type": "bonus_vs_tag_pct",
+    "effect_value": 200,
+    "effect_tag": "back",
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_xiahoudun",
+    "skill_id": "skill_xiahoudun",
+    "name": "拔矢啖睛",
+    "effect_type": "last_stand_once",
+    "effect_value": 0,
+    "effect_tag": null,
+    "effect_param": 1,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_caoren",
+    "skill_id": "skill_caoren",
+    "name": "固守",
+    "effect_type": "first_hit_reduce_pct",
+    "effect_value": 250,
+    "effect_tag": null,
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_simayi",
+    "skill_id": "skill_simayi",
+    "name": "鹰视",
+    "effect_type": "execute_bonus_pct",
+    "effect_value": 150,
+    "effect_tag": null,
+    "effect_param": 40,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_sunquan",
+    "skill_id": "skill_sunquan",
+    "name": "制衡",
+    "effect_type": "first_hit_bonus_pct",
+    "effect_value": 250,
+    "effect_tag": null,
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_zhouyu",
+    "skill_id": "skill_zhouyu",
+    "name": "业火",
+    "effect_type": "bonus_vs_tag_pct",
+    "effect_value": 200,
+    "effect_tag": "shield",
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_lvmeng",
+    "skill_id": "skill_lvmeng",
+    "name": "渡江奇袭",
+    "effect_type": "bonus_vs_tag_pct",
+    "effect_value": 250,
+    "effect_tag": "back",
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_sunjian",
+    "skill_id": "skill_sunjian",
+    "name": "猛虎",
+    "effect_type": "bonus_vs_tag_pct",
+    "effect_value": 200,
+    "effect_tag": "front",
+    "effect_param": 0,
+    "activation": "always"
+  },
+  {
+    "general_id": "gen_sunce",
+    "skill_id": "skill_sunce",
+    "name": "小霸王",
+    "effect_type": "move_charge_bonus_pct",
+    "effect_value": 250,
+    "effect_tag": null,
+    "effect_param": 2,
+    "activation": "always"
+  }
+]

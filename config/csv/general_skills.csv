@@ -1,0 +1,16 @@
+general_id,skill_id,name,effect_type,effect_value,effect_tag,effect_param,activation,note,source
+gen_guanyu,skill_guanyu,武圣,on_kill_heal_pct,0.06,,0,always,击杀敌方单位时回复自身最大生命 6%（旧散兵个人效果升级为常驻：成阵/散兵均生效）,v2.1.0
+gen_zhangfei,skill_zhangfei,燕人咆哮,knockback_chance_pct,0.15,,1,always,攻击时 15% 概率沿攻击方向击退目标 1 格（受占位/边界/墙限制；沿用既有击退实现；成阵/散兵均生效）,v2.1.0
+gen_zhugeliang,skill_zhugeliang,观星,engaged_ally_interval_reduce_pct,0.05,,3,always,射程内每有 1 名友军接敌，自身攻击间隔 -5%，最多 3 层（-15%）（旧散兵个人效果升级为常驻）,v2.1.0
+gen_liubei,skill_liubei,仁德,round_start_heal_pct,0.05,,0,always,每轮战斗开始时回复自身最大生命 5%（向下取整至少 1；成阵/散兵均生效）,v2.1.0
+gen_zhaoyun,skill_zhaoyun,七进七出,on_kill_next_attack_pct,0.3,,0,always,击杀敌方单位后，下一次攻击伤害 +30%（消耗后清零）,v2.1.0
+gen_caocao,skill_caocao,奸雄,execute_bonus_pct,0.15,,50,always,对当前 HP ≤50% 的目标伤害 +15%,v2.1.0
+gen_xiahouyuan,skill_xiahouyuan,神速,bonus_vs_tag_pct,0.2,back,0,always,对带 back 标签（后排）目标伤害 +20%,v2.1.0
+gen_xiahoudun,skill_xiahoudun,拔矢啖睛,last_stand_once,0,,1,always,每场战斗首次受到致命单位伤害时保留 1HP（同一实体只触发一次）,v2.1.0
+gen_caoren,skill_caoren,固守,first_hit_reduce_pct,0.25,,0,always,每场战斗首次受到的单位伤害 -25%,v2.1.0
+gen_simayi,skill_simayi,鹰视,execute_bonus_pct,0.15,,40,always,对当前 HP ≤40% 的目标伤害 +15%,v2.1.0
+gen_sunquan,skill_sunquan,制衡,first_hit_bonus_pct,0.25,,0,always,每场战斗首次攻击伤害 +25%,v2.1.0
+gen_zhouyu,skill_zhouyu,业火,bonus_vs_tag_pct,0.2,shield,0,always,对带 shield 标签（盾兵）目标伤害 +20%,v2.1.0
+gen_lvmeng,skill_lvmeng,渡江奇袭,bonus_vs_tag_pct,0.25,back,0,always,对带 back 标签（后排）目标伤害 +25%,v2.1.0
+gen_sunjian,skill_sunjian,猛虎,bonus_vs_tag_pct,0.2,front,0,always,对带 front 标签（前排）目标伤害 +20%,v2.1.0
+gen_sunce,skill_sunce,小霸王,move_charge_bonus_pct,0.25,,2,always,自上回攻击后累计移动 ≥2 格，下一次攻击伤害 +25%（消耗后清零）,v2.1.0

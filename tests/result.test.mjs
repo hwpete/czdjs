@@ -492,9 +492,9 @@ test("B-15 loss/draw/abort show no unobtained fragments and do not touch progres
 test("B-15 pool exhausted: no fake fragment row, no unobtained progress", () => {
   const { platform, store } = makeStore();
   const updated = store.update((draft) => {
-    draft.unlocked.generals = ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"];
-    draft.unlocked.weapons = ["eq_qinglongdao", "eq_zhangbashemao"];
-    draft.unlocked.armors = ["eq_xuantiejia", "eq_baguapao"];
+    draft.unlocked.generals = catalog.targets.filter((t) => t.targetType === "general").map((t) => t.targetId);
+    draft.unlocked.weapons = catalog.targets.filter((t) => t.targetType === "weapon").map((t) => t.targetId);
+    draft.unlocked.armors = catalog.targets.filter((t) => t.targetType === "armor").map((t) => t.targetId);
   });
   assert.equal(updated.ok, true);
   const service = createMetaService({ store, platform, catalog });
@@ -570,14 +570,16 @@ test("B-15 repeated entry is idempotent by matchId and does not re-award", () =>
 test("TC-META-03 unlock queue: threshold order, acknowledge or skip, non-blocking return", () => {
   const { platform, store } = makeStore();
   const setup = store.update((draft) => {
-    draft.unlocked.generals = ["gen_guanyu"];
-    draft.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
+    draft.unlocked.generals = catalog.targets.filter((t) => t.targetType === "general").map((t) => t.targetId);
+    draft.unlocked.weapons = catalog.targets.filter((t) => t.targetType === "weapon" && t.targetId !== "eq_qinglongdao").map((t) => t.targetId);
+    draft.unlocked.armors = catalog.targets.filter((t) => t.targetType === "armor" && t.targetId !== "eq_baguapao").map((t) => t.targetId);
+    draft.fragments = { frag_eq_qinglongdao: 1, frag_eq_bagua: 2 };
   });
   assert.equal(setup.ok, true);
   const save = store.getState().save;
   const seed = findSeed(save, (effects) => {
     if (effects.unlockQueue.length < 2) return false;
-    return effects.unlockQueue.map((item) => item.targetId).includes("gen_zhugeliang");
+    return effects.unlockQueue.map((item) => item.targetId).includes("eq_baguapao");
   });
   const service = createMetaService({ store, platform, catalog });
   const page = createResultPage({
@@ -650,14 +652,16 @@ test("TC-META-03 unlock queue: threshold order, acknowledge or skip, non-blockin
 test("B-15 unlock dialog skip and dex path with precomputed settlement", () => {
   const { platform, store } = makeStore();
   const setup = store.update((draft) => {
-    draft.unlocked.generals = ["gen_guanyu"];
-    draft.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
+    draft.unlocked.generals = catalog.targets.filter((t) => t.targetType === "general").map((t) => t.targetId);
+    draft.unlocked.weapons = catalog.targets.filter((t) => t.targetType === "weapon" && t.targetId !== "eq_qinglongdao").map((t) => t.targetId);
+    draft.unlocked.armors = catalog.targets.filter((t) => t.targetType === "armor" && t.targetId !== "eq_baguapao").map((t) => t.targetId);
+    draft.fragments = { frag_eq_qinglongdao: 1, frag_eq_bagua: 2 };
   });
   assert.equal(setup.ok, true);
   const save = store.getState().save;
   const seed = findSeed(save, (effects) => {
     if (effects.unlockQueue.length < 2) return false;
-    return effects.unlockQueue.map((item) => item.targetId).includes("gen_zhugeliang");
+    return effects.unlockQueue.map((item) => item.targetId).includes("eq_baguapao");
   });
   const service = createMetaService({ store, platform, catalog });
   const settled = service.settleMatch({
@@ -713,8 +717,10 @@ test("B-15 layout matrix: all states within bounds across preferences and safe a
   ];
   const { platform, store } = makeStore();
   const setup = store.update((draft) => {
-    draft.unlocked.generals = ["gen_guanyu"];
-    draft.fragments = { frag_zhangfei: 2, frag_zhugeliang: 4 };
+    draft.unlocked.generals = catalog.targets.filter((t) => t.targetType === "general").map((t) => t.targetId);
+    draft.unlocked.weapons = catalog.targets.filter((t) => t.targetType === "weapon" && t.targetId !== "eq_qinglongdao").map((t) => t.targetId);
+    draft.unlocked.armors = catalog.targets.filter((t) => t.targetType === "armor" && t.targetId !== "eq_baguapao").map((t) => t.targetId);
+    draft.fragments = { frag_eq_qinglongdao: 1, frag_eq_bagua: 2 };
   });
   assert.equal(setup.ok, true);
   const service = createMetaService({ store, platform, catalog });

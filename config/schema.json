@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.3",
-  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。 v2.0.3（F-21）：总回合 12、科技回合数 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。",
+  "configVersion": "2.1.0",
+  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "304b9c94c3d72a381bb490cd4ffbf7a4d8e984d5ca036dd82c14b076570d35c6",
-    "expectedSheetCount": 22,
+    "sha256": "bc9d9d938b0135be1254de24e6286115e5b14182b2379303b62000ccbf1b6f1f",
+    "expectedSheetCount": 31,
     "tableSheets": [
       "units",
       "characters",
@@ -22,7 +22,16 @@
       "occupancy",
       "pathfinding",
       "barracks",
-      "map"
+      "map",
+      "unit_traits",
+      "unit_progression",
+      "general_progression",
+      "equipment_effects",
+      "general_skills",
+      "general_skill_effects",
+      "battle_modifiers",
+      "acceptance_metrics",
+      "ai_params"
     ],
     "ignoredSheets": [
       "修订记录",
@@ -65,7 +74,8 @@
     "refresh_cost_gold": "barracks",
     "unit_deploy_cost_gold": "barracks",
     "ai_difficulty_tiers": "mode_params",
-    "storage": "mode_params"
+    "storage": "mode_params",
+    "ai_cheat_hidden_info": "mode_params"
   },
   "tables": {
     "units": {
@@ -84,6 +94,8 @@
         "move_speed",
         "cost_gold",
         "food_slot",
+        "wall_damage_pct",
+        "trait_id",
         "tags",
         "enabled",
         "source"
@@ -101,12 +113,14 @@
         "move_speed",
         "cost_gold",
         "food_slot",
+        "wall_damage_pct",
+        "trait_id",
         "tags",
         "enabled"
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 4,
+      "expectedSourceRows": 9,
       "primaryKey": [
         "id"
       ],
@@ -200,6 +214,17 @@
         "source": {
           "type": "provenance",
           "required": true
+        },
+        "wall_damage_pct": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 10000
+        },
+        "trait_id": {
+          "type": "string",
+          "required": true,
+          "ref": "unit_traits.id"
         }
       }
     },
@@ -233,7 +258,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 12,
+      "expectedSourceRows": 39,
       "primaryKey": [
         "id"
       ],
@@ -309,6 +334,7 @@
       "columns": [
         "id",
         "name",
+        "faction",
         "formation_id",
         "hp",
         "attack",
@@ -319,12 +345,14 @@
         "move_speed",
         "food_slot",
         "unlock_fragment_id",
+        "skill_id",
         "enabled",
         "source"
       ],
       "runtimeFields": [
         "id",
         "name",
+        "faction",
         "formation_id",
         "hp",
         "attack",
@@ -335,11 +363,12 @@
         "move_speed",
         "food_slot",
         "unlock_fragment_id",
+        "skill_id",
         "enabled"
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 3,
+      "expectedSourceRows": 15,
       "primaryKey": [
         "id"
       ],
@@ -424,6 +453,20 @@
         "source": {
           "type": "provenance",
           "required": true
+        },
+        "faction": {
+          "type": "enum",
+          "required": true,
+          "values": [
+            "shu",
+            "wei",
+            "wu"
+          ]
+        },
+        "skill_id": {
+          "type": "string",
+          "required": true,
+          "ref": "general_skills.skill_id"
         }
       }
     },
@@ -445,7 +488,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 7,
+      "expectedSourceRows": 34,
       "primaryKey": [
         "general_id",
         "char_slot"
@@ -489,6 +532,8 @@
         "min_total",
         "max_total",
         "maintain_threshold",
+        "forming_bonus_type",
+        "forming_bonus_value",
         "bonus_scope",
         "enabled",
         "source"
@@ -501,12 +546,14 @@
         "min_total",
         "max_total",
         "maintain_threshold",
+        "forming_bonus_type",
+        "forming_bonus_value",
         "bonus_scope",
         "enabled"
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 3,
+      "expectedSourceRows": 15,
       "primaryKey": [
         "id"
       ],
@@ -567,6 +614,22 @@
         "source": {
           "type": "provenance",
           "required": true
+        },
+        "forming_bonus_type": {
+          "type": "enum",
+          "required": true,
+          "values": [
+            "hp",
+            "attack"
+          ]
+        },
+        "forming_bonus_value": {
+          "type": "fixed",
+          "required": true,
+          "scale": 1000,
+          "maxDecimals": 3,
+          "min": 0,
+          "max": 100
         }
       }
     },
@@ -598,7 +661,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 13,
+      "expectedSourceRows": 59,
       "primaryKey": [
         "formation_id",
         "slot_index"
@@ -629,14 +692,14 @@
           "type": "string",
           "required": false,
           "nullable": true,
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^(front|back|melee|pierce|shield|flank)$"
         },
         "line": {
           "type": "enum",
           "required": true,
           "values": [
             "front",
-            "mid",
             "back"
           ]
         },
@@ -683,6 +746,8 @@
         "slot",
         "effect_type",
         "effect_value",
+        "effect_tag",
+        "effect_param",
         "unlock_fragment_id",
         "allowed_general_id",
         "stack_rule",
@@ -695,6 +760,8 @@
         "slot",
         "effect_type",
         "effect_value",
+        "effect_tag",
+        "effect_param",
         "unlock_fragment_id",
         "allowed_general_id",
         "stack_rule",
@@ -702,7 +769,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 4,
+      "expectedSourceRows": 30,
       "primaryKey": [
         "id"
       ],
@@ -730,8 +797,18 @@
           "type": "enum",
           "required": true,
           "values": [
-            "attack_pct",
-            "hp_pct"
+            "execute_bonus_pct",
+            "bonus_vs_tag_pct",
+            "first_hit_bonus_pct",
+            "on_kill_heal_pct",
+            "move_charge_bonus_pct",
+            "on_kill_next_attack_pct",
+            "bonus_at_min_range_pct",
+            "wall_bonus_pct",
+            "last_stand_once",
+            "reduce_from_tag_pct",
+            "damage_cap_max_hp_pct",
+            "first_hit_reduce_pct"
           ]
         },
         "effect_value": {
@@ -766,6 +843,19 @@
         "source": {
           "type": "provenance",
           "required": true
+        },
+        "effect_tag": {
+          "type": "string",
+          "required": false,
+          "nullable": true,
+          "minLength": 1,
+          "pattern": "^(front|back|melee|ranged|shield|cavalry|pierce|flank|siege)$"
+        },
+        "effect_param": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1000
         }
       }
     },
@@ -801,7 +891,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 33,
+      "expectedSourceRows": 39,
       "primaryKey": [
         "id"
       ],
@@ -838,6 +928,8 @@
             "food_cap_add",
             "wall_damage_reduce",
             "wall_shield_add",
+            "wall_regen_per_round",
+            "wall_damage_bonus_pct",
             "gold_per_round_add"
           ]
         },
@@ -853,7 +945,7 @@
           "type": "string",
           "required": false,
           "nullable": true,
-          "ref": "units.id"
+          "pattern": "^(unit_[a-z0-9_]+|tag:[a-z_]+)$"
         },
         "is_generic": {
           "type": "boolean",
@@ -914,7 +1006,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "include",
-      "expectedSourceRows": 7,
+      "expectedSourceRows": 45,
       "primaryKey": [
         "fragment_id"
       ],
@@ -1096,7 +1188,7 @@
       ],
       "statusColumn": "status",
       "pendingPolicy": "exclude",
-      "expectedSourceRows": 70,
+      "expectedSourceRows": 74,
       "primaryKey": [
         "key"
       ],
@@ -1404,6 +1496,26 @@
           "type": "integer",
           "min": 1,
           "max": 100
+        },
+        "unit_token_win": {
+          "type": "integer",
+          "min": 0,
+          "max": 1000
+        },
+        "unit_token_draw": {
+          "type": "integer",
+          "min": 0,
+          "max": 1000
+        },
+        "unit_token_loss": {
+          "type": "integer",
+          "min": 0,
+          "max": 1000
+        },
+        "unit_token_first_win": {
+          "type": "integer",
+          "min": 0,
+          "max": 1000
         }
       }
     },
@@ -1851,6 +1963,753 @@
           "max": 100
         }
       }
+    },
+    "unit_traits": {
+      "sheet": "unit_traits",
+      "kind": "entities",
+      "columns": [
+        "id",
+        "name",
+        "kind",
+        "tag",
+        "param_a",
+        "param_b",
+        "note",
+        "source"
+      ],
+      "runtimeFields": [
+        "id",
+        "name",
+        "kind",
+        "tag",
+        "param_a",
+        "param_b"
+      ],
+      "statusColumn": "source",
+      "pendingPolicy": "include",
+      "expectedSourceRows": 9,
+      "primaryKey": [
+        "id"
+      ],
+      "globalId": true,
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "pattern": "^trait_[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        },
+        "kind": {
+          "type": "enum",
+          "required": true,
+          "values": [
+            "ranged_damage_reduce_pct",
+            "melee_damage_reduce_pct",
+            "bonus_vs_tag_pct",
+            "defense_ignore_pct",
+            "bonus_at_min_range_pct",
+            "consecutive_hit_pct",
+            "backline_charge",
+            "shock_charge",
+            "damage_cap_max_hp_pct"
+          ]
+        },
+        "tag": {
+          "type": "string",
+          "required": false,
+          "nullable": true,
+          "minLength": 1
+        },
+        "param_a": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1000
+        },
+        "param_b": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1000
+        },
+        "note": {
+          "type": "string",
+          "required": false
+        },
+        "source": {
+          "type": "provenance",
+          "required": true
+        }
+      }
+    },
+    "unit_progression": {
+      "sheet": "unit_progression",
+      "kind": "entities",
+      "columns": [
+        "star",
+        "hp_pct",
+        "attack_pct",
+        "upgrade_tokens",
+        "note",
+        "source"
+      ],
+      "runtimeFields": [
+        "star",
+        "hp_pct",
+        "attack_pct",
+        "upgrade_tokens"
+      ],
+      "statusColumn": "source",
+      "pendingPolicy": "include",
+      "expectedSourceRows": 6,
+      "primaryKey": [
+        "star"
+      ],
+      "globalId": false,
+      "fields": {
+        "star": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 5
+        },
+        "hp_pct": {
+          "type": "fixed",
+          "required": true,
+          "scale": 1000,
+          "maxDecimals": 3,
+          "min": 0,
+          "max": 10
+        },
+        "attack_pct": {
+          "type": "fixed",
+          "required": true,
+          "scale": 1000,
+          "maxDecimals": 3,
+          "min": 0,
+          "max": 10
+        },
+        "upgrade_tokens": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1000
+        },
+        "note": {
+          "type": "string",
+          "required": false
+        },
+        "source": {
+          "type": "provenance",
+          "required": true
+        }
+      }
+    },
+    "general_progression": {
+      "sheet": "general_progression",
+      "kind": "entities",
+      "columns": [
+        "star",
+        "hp_pct",
+        "attack_pct",
+        "upgrade_tokens",
+        "note",
+        "source"
+      ],
+      "runtimeFields": [
+        "star",
+        "hp_pct",
+        "attack_pct",
+        "upgrade_tokens"
+      ],
+      "statusColumn": "source",
+      "pendingPolicy": "include",
+      "expectedSourceRows": 6,
+      "primaryKey": [
+        "star"
+      ],
+      "globalId": false,
+      "fields": {
+        "star": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 5
+        },
+        "hp_pct": {
+          "type": "fixed",
+          "required": true,
+          "scale": 1000,
+          "maxDecimals": 3,
+          "min": 0,
+          "max": 10
+        },
+        "attack_pct": {
+          "type": "fixed",
+          "required": true,
+          "scale": 1000,
+          "maxDecimals": 3,
+          "min": 0,
+          "max": 10
+        },
+        "upgrade_tokens": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1000
+        },
+        "note": {
+          "type": "string",
+          "required": false
+        },
+        "source": {
+          "type": "provenance",
+          "required": true
+        }
+      }
+    },
+    "equipment_effects": {
+      "sheet": "equipment_effects",
+      "kind": "entities",
+      "columns": [
+        "effect_type",
+        "name",
+        "description",
+        "param_meaning"
+      ],
+      "runtimeFields": [
+        "effect_type",
+        "name",
+        "description",
+        "param_meaning"
+      ],
+      "statusColumn": null,
+      "pendingPolicy": "include",
+      "expectedSourceRows": 12,
+      "primaryKey": [
+        "effect_type"
+      ],
+      "globalId": false,
+      "fields": {
+        "effect_type": {
+          "type": "string",
+          "required": true,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        },
+        "param_meaning": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        }
+      }
+    },
+    "general_skills": {
+      "sheet": "general_skills",
+      "kind": "entities",
+      "columns": [
+        "general_id",
+        "skill_id",
+        "name",
+        "effect_type",
+        "effect_value",
+        "effect_tag",
+        "effect_param",
+        "activation",
+        "note",
+        "source"
+      ],
+      "runtimeFields": [
+        "general_id",
+        "skill_id",
+        "name",
+        "effect_type",
+        "effect_value",
+        "effect_tag",
+        "effect_param",
+        "activation"
+      ],
+      "statusColumn": "source",
+      "pendingPolicy": "include",
+      "expectedSourceRows": 15,
+      "primaryKey": [
+        "general_id"
+      ],
+      "globalId": false,
+      "fields": {
+        "general_id": {
+          "type": "string",
+          "required": true,
+          "ref": "generals.id"
+        },
+        "skill_id": {
+          "type": "string",
+          "required": true,
+          "pattern": "^skill_[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        },
+        "effect_type": {
+          "type": "enum",
+          "required": true,
+          "values": [
+            "on_kill_heal_pct",
+            "knockback_chance_pct",
+            "engaged_ally_interval_reduce_pct",
+            "round_start_heal_pct",
+            "on_kill_next_attack_pct",
+            "execute_bonus_pct",
+            "bonus_vs_tag_pct",
+            "last_stand_once",
+            "first_hit_reduce_pct",
+            "first_hit_bonus_pct",
+            "move_charge_bonus_pct"
+          ]
+        },
+        "effect_value": {
+          "type": "fixed",
+          "required": true,
+          "scale": 1000,
+          "maxDecimals": 3,
+          "min": 0,
+          "max": 100
+        },
+        "effect_tag": {
+          "type": "string",
+          "required": false,
+          "nullable": true,
+          "minLength": 1
+        },
+        "effect_param": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 1000
+        },
+        "activation": {
+          "type": "enum",
+          "required": true,
+          "values": [
+            "always"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "required": false
+        },
+        "source": {
+          "type": "provenance",
+          "required": true
+        }
+      }
+    },
+    "general_skill_effects": {
+      "sheet": "general_skill_effects",
+      "kind": "entities",
+      "columns": [
+        "effect_type",
+        "name",
+        "description",
+        "param_meaning"
+      ],
+      "runtimeFields": [
+        "effect_type",
+        "name",
+        "description",
+        "param_meaning"
+      ],
+      "statusColumn": null,
+      "pendingPolicy": "include",
+      "expectedSourceRows": 11,
+      "primaryKey": [
+        "effect_type"
+      ],
+      "globalId": false,
+      "fields": {
+        "effect_type": {
+          "type": "string",
+          "required": true,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        },
+        "param_meaning": {
+          "type": "string",
+          "required": true,
+          "minLength": 1
+        }
+      }
+    },
+    "battle_modifiers": {
+      "sheet": "battle_modifiers",
+      "kind": "entities",
+      "columns": [
+        "id",
+        "类别",
+        "effect_type",
+        "名称",
+        "来源",
+        "叠加规则",
+        "上限/钳制",
+        "触发/生效时点",
+        "取整",
+        "状态重置",
+        "状态",
+        "备注"
+      ],
+      "runtimeFields": [
+        "id",
+        "类别",
+        "effect_type",
+        "名称",
+        "来源",
+        "叠加规则",
+        "上限/钳制",
+        "触发/生效时点",
+        "取整",
+        "状态重置",
+        "状态",
+        "备注"
+      ],
+      "statusColumn": null,
+      "pendingPolicy": "include",
+      "expectedSourceRows": 39,
+      "primaryKey": [
+        "id"
+      ],
+      "globalId": false,
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "pattern": "^BM-[A-Z0-9]+$"
+        },
+        "类别": {
+          "type": "string",
+          "required": true
+        },
+        "effect_type": {
+          "type": "string",
+          "required": true
+        },
+        "名称": {
+          "type": "string",
+          "required": true
+        },
+        "来源": {
+          "type": "string",
+          "required": false
+        },
+        "叠加规则": {
+          "type": "string",
+          "required": false
+        },
+        "上限/钳制": {
+          "type": "string",
+          "required": false
+        },
+        "触发/生效时点": {
+          "type": "string",
+          "required": false
+        },
+        "取整": {
+          "type": "string",
+          "required": false
+        },
+        "状态重置": {
+          "type": "string",
+          "required": false
+        },
+        "状态": {
+          "type": "string",
+          "required": false
+        },
+        "备注": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "acceptance_metrics": {
+      "sheet": "acceptance_metrics",
+      "kind": "entities",
+      "columns": [
+        "id",
+        "类别",
+        "指标",
+        "口径/公式",
+        "已知设计基线/现状",
+        "实测值",
+        "验收目标（建议）",
+        "采集方式",
+        "状态/备注"
+      ],
+      "runtimeFields": [
+        "id",
+        "类别",
+        "指标",
+        "口径/公式",
+        "已知设计基线/现状",
+        "实测值",
+        "验收目标（建议）",
+        "采集方式",
+        "状态/备注"
+      ],
+      "statusColumn": null,
+      "pendingPolicy": "include",
+      "expectedSourceRows": 28,
+      "primaryKey": [
+        "id"
+      ],
+      "globalId": false,
+      "fields": {
+        "id": {
+          "type": "string",
+          "required": true,
+          "pattern": "^AC-[0-9]+$"
+        },
+        "类别": {
+          "type": "string",
+          "required": true
+        },
+        "指标": {
+          "type": "string",
+          "required": true
+        },
+        "口径/公式": {
+          "type": "string",
+          "required": false
+        },
+        "已知设计基线/现状": {
+          "type": "string",
+          "required": false
+        },
+        "实测值": {
+          "type": "string",
+          "required": false
+        },
+        "验收目标（建议）": {
+          "type": "string",
+          "required": false
+        },
+        "采集方式": {
+          "type": "string",
+          "required": false
+        },
+        "状态/备注": {
+          "type": "string",
+          "required": false
+        }
+      }
+    },
+    "ai_params": {
+      "sheet": "ai_params",
+      "kind": "params",
+      "columns": [
+        "key",
+        "value",
+        "unit",
+        "note",
+        "status"
+      ],
+      "keyField": "key",
+      "valueField": "value",
+      "statusColumn": "status",
+      "pendingPolicy": "include",
+      "expectedSourceRows": 37,
+      "params": {
+        "ai_mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_difficulty_bonus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_use_all_generals": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_use_all_techs": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_use_all_equipment": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_observation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_hidden_fields_forbidden": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_rng_stream": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_lock_delay_ms": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_lock_trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_timeout_behaviour": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_decision_order": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_early_lock_when_no_legal": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_general_selection_count": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_general_selection_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_main_general_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_farm_min_active_farmers": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_farm_target_farmers": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_keep_needed_name_chars": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_formation_target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_formation_fill_priority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_deploy_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_deploy_fallback": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_gold_reserve": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_recruit_until": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_refresh_enabled": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_barracks_full_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_tech_priority_order": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_main_unit_definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_tech_weight_main_unit_tag": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_tech_weight_owned_family_upgrade": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_tech_weight_generic_fallback": {
+          "type": "integer",
+          "min": -1000000,
+          "max": 1000000
+        },
+        "ai_tech_weight_other_non_generic": {
+          "type": "number",
+          "min": -1000000,
+          "max": 1000000,
+          "maxDecimals": 3
+        },
+        "ai_tech_option_tiebreak": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ai_tech_default_if_no_preference": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "runtimeFields": [
+        "key",
+        "value"
+      ],
+      "primaryKey": [
+        "key"
+      ],
+      "duplicateSourceKeys": [
+        "ai_difficulty_tiers",
+        "ai_cheat_hidden_info"
+      ]
     }
   },
   "checks": [

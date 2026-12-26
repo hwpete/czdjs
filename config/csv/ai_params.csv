@@ -1,0 +1,36 @@
+key,value,unit,note,status
+ai_mode,normal_single_tier,enum,首版仅普通单档AI；三档结构仅预留，均不得加资源、不得看对方私有状态,已确认
+ai_difficulty_bonus,none,enum,任何AI档位不得获得资源/信息/规则外的加成,已确认
+ai_use_all_generals,1,bool,AI 可使用全部 15 将池；不与玩家解锁状态联动；准备界面需明示,已确认
+ai_use_all_techs,1,bool,AI 可使用全部 13 族 / 39 行科技池；不与玩家解锁状态联动,已确认
+ai_use_all_equipment,1,bool,全内容夹具下AI可装备其对应全部可用装备（30件）；正常局按解锁状态，与玩家同规则,建议/待确认
+ai_observation,public_board+own_state,enum,AI 可见范围：公共战场 + 己方全部状态 + 当前自己的 offer,已确认
+ai_hidden_fields_forbidden,opponent_barracks;opponent_resources;opponent_tech_offer;opponent_unconfirmed_orders,string,禁止读取字段；验收需扫描实现与日志,已确认
+ai_rng_stream,ai,enum,使用 MatchRandomStreams 中 ai 独立随机流（tech/draw），不消耗玩家随机流,已确认
+ai_lock_delay_ms,1000,ms,玩家锁定满 1 秒后 AI 锁定；玩家锁定后可继续用满剩余时间或提前锁定,已确认
+ai_lock_trigger,player_locked_plus_delay_or_timeout,enum,AI 锁定条件：玩家已锁定+延迟，或自己备战截止/无合法操作提前锁定,已确认
+ai_timeout_behaviour,commit_confirmed_plus_provisional_or_default_tech,enum,AI 超时：提交已确认操作，暂选优先、无暂选取默认科技并锁定,已确认
+ai_decision_order,summon_general>farm_farmer>fill_formation_or_deploy>tech>early_lock,string,首版普通AI决策基线顺序；只调整权重不改顺序需评审,已确认（文字基线）
+ai_early_lock_when_no_legal,1,bool,无合法操作时提前锁定；提前锁定同事务确认科技（暂选/默认）,已确认
+ai_general_selection_count,3,count,AI 选将上限；不超过 max_selected_generals=3；首版建议从全15将随机不重复3名,建议/待确认
+ai_general_selection_rule,random_unique_from_all,enum,用 ai 随机流从全15将抽不重复3名；AI选将不读玩家选将结果,建议/待确认
+ai_main_general_rule,first_selected,enum,主将=AI选将序第1位；用于目标阵法/主力兵种判断,建议/待确认
+ai_farm_min_active_farmers,1,unit,空田位且可招农时，至少保证 1 个产粮位（文字基线）,已确认（基线口径）
+ai_farm_target_farmers,1,unit,首版建议目标维持 1–2 名产粮农夫；无空田/无农字则跳过,建议/待试玩
+ai_keep_needed_name_chars,1,bool,已选武将所需姓名字/共享字保留，不主动置换；优先召将,建议（沿用基线）
+ai_formation_target,main_general_formation,enum,优先补齐主将对应阵法缺口；缺 tag 按 formation_slots.required_tag 匹配,建议
+ai_formation_fill_priority,required_tag_missing_first,enum,先补阵法缺口 tag，再补现有兵种，再按本回合出战,建议（对应基线）
+ai_deploy_policy,deploy_available_this_round,enum,补齐或补充后本回合出战；不能成阵也按现有兵种出战,建议（对应基线）
+ai_deploy_fallback,deploy_all_available_units,enum,守阵失败/无法补齐时的兜底：可用兵种本回合出战,建议
+ai_gold_reserve,0,gold,剩余金币用于征兵/置换，不留作下轮（对应“剩余金币补齐”）,建议（对应基线）
+ai_recruit_until,gold_lt_4_or_barracks_full,enum,征兵至金币<4 或兵营满,建议
+ai_refresh_enabled,0,bool,首版AI不主动单张置换；兵营满即停止征兵,建议/待模拟
+ai_barracks_full_policy,skip_recruit_then_other_actions,enum,兵营满时跳过征兵；仍执行召将/招农/出战/科技；无合法操作提前锁定,建议
+ai_tech_priority_order,main_unit_match>owned_family_upgrade>generic>other_non_generic,string,科技选项偏好顺序；对应“优先提升当前主力兵种或已有科技族，否则选通用”,已确认（文字基线）
+ai_main_unit_definition,most_deployed_tag_this_match,enum,主力兵种标签=己方在场兵种按 tag 计数最多者（并列取 tag 字符序最小）,建议
+ai_tech_weight_main_unit_tag,3,weight,选项 applies_to 命中主力兵种 tag 的评分权重,建议/待试玩
+ai_tech_weight_owned_family_upgrade,2,weight,选项所属科技族已拥有且可升阶的评分权重,建议/待试玩
+ai_tech_weight_generic_fallback,1,weight,通用族选项保底评分权重（含 default 项）,建议/待试玩
+ai_tech_weight_other_non_generic,0.25,weight,未命中主力兵种且未拥有的非通用族（农业/城防）权重,建议/待试玩
+ai_tech_option_tiebreak,option_id_asc,string,AI 评分并列时按 optionId 升序，保证确定性,建议
+ai_tech_default_if_no_preference,defaultOptionId,enum,无偏好时直接取系统默认项（通用族）,已确认（沿用默认项规则）

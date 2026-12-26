@@ -36,7 +36,7 @@ const MAP_FILES = Object.freeze({
 
 const BUDGETS = Object.freeze({
   codeBytes: 1500000,
-  configBytes: 200000,
+  configBytes: 300000,
   imageBytes: 1500000,
   audioBytes: 1024000,
   fontBytes: 500000,

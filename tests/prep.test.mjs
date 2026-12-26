@@ -1136,13 +1136,13 @@ test("rules modal: config-driven probabilities, open/close, system back", () => 
   const tablesPromise = readTables();
   return tablesPromise.then((tables) => {
     const onlyGuanyu = buildPrepRulesModel(tables, ["gen_guanyu"]);
-    assert.equal(onlyGuanyu.totalWeight, 84);
+    assert.equal(onlyGuanyu.totalWeight, 164);
     assert.deepEqual(
       onlyGuanyu.groups.map((group) => [group.key, group.weight, group.percentText]),
       [
-        ["unit", 64, "76.19%"],
-        ["name", 16, "19.05%"],
-        ["farm", 4, "4.76%"],
+        ["unit", 144, "87.80%"],
+        ["name", 16, "9.76%"],
+        ["farm", 4, "2.44%"],
       ],
     );
     const threeGenerals = buildPrepRulesModel(tables, [
@@ -1150,10 +1150,10 @@ test("rules modal: config-driven probabilities, open/close, system back", () => 
       "gen_zhangfei",
       "gen_zhugeliang",
     ]);
-    assert.equal(threeGenerals.totalWeight, 124);
+    assert.equal(threeGenerals.totalWeight, 204);
     assert.deepEqual(
       threeGenerals.groups.map((group) => group.percentText),
-      ["51.61%", "45.16%", "3.23%"],
+      ["70.59%", "27.45%", "1.96%"],
     );
     assert.equal(threeGenerals.pityK, 6);
     assert.equal(threeGenerals.pityEnabled, true);
@@ -1187,9 +1187,9 @@ test("rules modal: config-driven probabilities, open/close, system back", () => 
     const texts = openRecorder.textStrings();
     assert.ok(texts.includes(PREP_RULES_TITLE));
     assert.ok(texts.includes("当前池概率速览"));
-    assert.ok(texts.includes("76.19%"));
-    assert.ok(texts.includes("19.05%"));
-    assert.ok(texts.includes("4.76%"));
+    assert.ok(texts.includes("87.80%"));
+    assert.ok(texts.includes("9.76%"));
+    assert.ok(texts.includes("2.44%"));
     assert.ok(texts.includes("关闭"));
     assert.ok(texts.some((text) => text.includes("K=6")));
     assert.ok(texts.some((text) => text.includes("不展示付费购买")));

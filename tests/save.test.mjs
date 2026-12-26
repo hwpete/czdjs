@@ -76,11 +76,12 @@ test("TC-SAVE-01 first launch creates default profile and persists it", () => {
   assert.equal(save.player_profile.avatar_id, "avatar_default");
   assert.equal(save.player_profile.created_at, "");
   assert.deepEqual(save.fragments, {});
-  assert.deepEqual(save.unlocked, {
-    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-    weapons: [],
-    armors: [],
-  });
+  assert.equal(save.unlocked.generals.length, 15);
+  assert.ok(save.unlocked.generals.includes("gen_guanyu"));
+  assert.ok(save.unlocked.generals.includes("gen_zhangfei"));
+  assert.ok(save.unlocked.generals.includes("gen_zhugeliang"));
+  assert.deepEqual(save.unlocked.weapons, []);
+  assert.deepEqual(save.unlocked.armors, []);
   assert.deepEqual(save.loadout, {
     selected_generals: ["gen_guanyu"],
     equipment_by_general: {
@@ -209,7 +210,7 @@ test("invalid mutations are rejected without writing", () => {
   assert.equal(badNickname.code, "invalid_mutation");
 
   const versionChange = store.update((draft) => {
-    draft.save_version = 2;
+    draft.save_version = 3;
   });
   assert.equal(versionChange.ok, false);
   assert.equal(versionChange.code, "invalid_mutation");
@@ -268,11 +269,7 @@ test("TC-SAVE-06 both slots corrupt requires confirmation and preserves raw data
   assert.equal(loaded.value.hasPersistedSave, false);
   assert.equal(loaded.value.notice, "本地进度读取失败，已使用安全默认进度");
   assert.equal(loaded.value.save.player_profile.avatar_id, "avatar_default");
-  assert.deepEqual(loaded.value.save.unlocked.generals, [
-    "gen_guanyu",
-    "gen_zhangfei",
-    "gen_zhugeliang",
-  ]);
+  assert.equal(loaded.value.save.unlocked.generals.length, 15);
   assert.equal(storageRaw(fake, "a"), "garbage-a");
   assert.equal(storageRaw(fake, "b"), "garbage-b");
   assert.equal(writeCount(fake), 0);
@@ -303,7 +300,7 @@ test("TC-SAVE-06 both slots corrupt requires confirmation and preserves raw data
   const reloaded = createSaveStore(fake, createOptions()).load();
   assert.equal(reloaded.ok, true);
   assert.equal(reloaded.value.status, "ready");
-  assert.equal(reloaded.value.save.save_version, 1);
+  assert.equal(reloaded.value.save.save_version, 2);
 });
 
 test("TC-SAVE-06 clear uses two-step confirmation and rebuilds default progress", () => {
@@ -336,11 +333,9 @@ test("TC-SAVE-06 clear uses two-step confirmation and rebuilds default progress"
   const clearedSave = cleared.value.save;
   assert.notEqual(clearedSave.player_profile.player_id, initialId);
   assert.deepEqual(clearedSave.fragments, {});
-  assert.deepEqual(clearedSave.unlocked, {
-    generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-    weapons: [],
-    armors: [],
-  });
+  assert.equal(clearedSave.unlocked.generals.length, 15);
+  assert.deepEqual(clearedSave.unlocked.weapons, []);
+  assert.deepEqual(clearedSave.unlocked.armors, []);
   assert.deepEqual(clearedSave.loadout, {
     selected_generals: ["gen_guanyu"],
     equipment_by_general: {
@@ -450,7 +445,7 @@ test("TC-SAVE-05 settlement is idempotent per match id and survives reload", () 
 
 test("future save_version is preserved and blocks writes until confirmation", () => {
   const futureData = createDefaultSave({ playerId: "local_future", random: sequenceRandom(7) });
-  futureData.save_version = 2;
+  futureData.save_version = 3;
   const futureRaw = buildRawEnvelope({
     configVersion: "9.0.0",
     generation: 7,
@@ -480,7 +475,7 @@ test("future save_version is preserved and blocks writes until confirmation", ()
 
   const recovered = store.recover(true);
   assert.equal(recovered.ok, true);
-  assert.equal(recovered.value.save.save_version, 1);
+  assert.equal(recovered.value.save.save_version, 2);
   assert.deepEqual(recovered.value.settledMatchIds, []);
   assert.equal(storageRaw(fake, "a") === futureRaw, false);
   assert.equal(inspectRawSave(storageRaw(fake, "a")).state, "valid");
@@ -517,7 +512,7 @@ test("older save_version migrates through pure migration functions and persists 
   assert.equal(loaded.value.status, "migrated");
   assert.equal(loaded.value.generation, 5);
   assert.equal(loaded.value.activeSlot, "b");
-  assert.equal(loaded.value.save.save_version, 1);
+  assert.equal(loaded.value.save.save_version, 2);
   assert.equal(loaded.value.save.meta.wins, 3);
   assert.deepEqual(loaded.value.save.teaching, {
     completed_steps: [1, 2],

@@ -95,6 +95,8 @@ export interface ReplayRecordOptions {
   readonly aiLineup?: CanonicalValue;
   readonly playerEquipment?: CanonicalValue;
   readonly aiEquipment?: CanonicalValue;
+  readonly playerStars?: CanonicalValue;
+  readonly aiStars?: CanonicalValue;
   readonly openingSnapshot?: OpeningSnapshot;
 }
 
@@ -144,11 +146,13 @@ function captureSide(
   side: MatchSide,
   lineup: CanonicalValue,
   equipment: CanonicalValue | undefined,
+  stars: CanonicalValue | undefined,
 ): SideOpeningSnapshot {
   const resource = match.getSideResourceState(side);
   return {
     lineup,
     equipment: equipment ?? [],
+    ...(stars !== undefined ? { stars } : {}),
     initialGold: resource.gold,
     initialFood: resource.foodCapacityCurrent,
     barracks: resource.barracksSlots.map((slot) => slot ?? null),
@@ -168,12 +172,14 @@ export function captureOpeningSnapshot(
     "player",
     lineupFromResource(match, "player", options.playerLineup),
     options.playerEquipment,
+    options.playerStars,
   );
   const ai = captureSide(
     match,
     "ai",
     lineupFromResource(match, "ai", options.aiLineup),
     options.aiEquipment,
+    options.aiStars,
   );
   return {
     mode: options.mode ?? defaultMode(tables),
@@ -243,6 +249,18 @@ export function createRecordedMatch(
       : {}),
     ...(options.aiSelectedGenerals !== undefined
       ? { aiSelectedGenerals: options.aiSelectedGenerals }
+      : {}),
+    ...(options.playerEquipment !== undefined
+      ? { playerEquipment: options.playerEquipment as never }
+      : {}),
+    ...(options.aiEquipment !== undefined
+      ? { aiEquipment: options.aiEquipment as never }
+      : {}),
+    ...(options.playerStars !== undefined
+      ? { playerUnitStars: (options.playerStars as Record<string, unknown>).unit as never, playerGeneralStars: (options.playerStars as Record<string, unknown>).general as never }
+      : {}),
+    ...(options.aiStars !== undefined
+      ? { aiUnitStars: (options.aiStars as Record<string, unknown>).unit as never, aiGeneralStars: (options.aiStars as Record<string, unknown>).general as never }
       : {}),
     ...(options.now !== undefined ? { now: options.now } : {}),
     ...(options.onEvent !== undefined ? { onEvent: options.onEvent } : {}),
@@ -444,6 +462,18 @@ function createReplayMatch(
 ): MatchController {
   const playerGenerals = extractGeneralIds(replay.openingSnapshot.player.lineup);
   const aiGenerals = extractGeneralIds(replay.openingSnapshot.ai.lineup);
+  const playerEquipment = isRecord(replay.openingSnapshot.player.equipment)
+    ? (replay.openingSnapshot.player.equipment as never)
+    : undefined;
+  const aiEquipment = isRecord(replay.openingSnapshot.ai.equipment)
+    ? (replay.openingSnapshot.ai.equipment as never)
+    : undefined;
+  const playerStars = isRecord(replay.openingSnapshot.player.stars)
+    ? replay.openingSnapshot.player.stars
+    : undefined;
+  const aiStars = isRecord(replay.openingSnapshot.ai.stars)
+    ? replay.openingSnapshot.ai.stars
+    : undefined;
   return createMatch({
     tables,
     matchSeed: replay.header.matchSeed,
@@ -451,6 +481,14 @@ function createReplayMatch(
       ? { playerSelectedGenerals: playerGenerals }
       : {}),
     ...(aiGenerals !== undefined ? { aiSelectedGenerals: aiGenerals } : {}),
+    ...(playerEquipment !== undefined ? { playerEquipment } : {}),
+    ...(aiEquipment !== undefined ? { aiEquipment } : {}),
+    ...(playerStars !== undefined
+      ? { playerUnitStars: (playerStars as Record<string, unknown>).unit as never, playerGeneralStars: (playerStars as Record<string, unknown>).general as never }
+      : {}),
+    ...(aiStars !== undefined
+      ? { aiUnitStars: (aiStars as Record<string, unknown>).unit as never, aiGeneralStars: (aiStars as Record<string, unknown>).general as never }
+      : {}),
     now: 0,
   });
 }

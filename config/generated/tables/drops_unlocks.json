@@ -13,8 +13,8 @@
     "fragment_id": "frag_zhangfei",
     "target_type": "general",
     "target_id": "gen_zhangfei",
-    "unlock_threshold": 3,
-    "drop_weight": 500,
+    "unlock_threshold": 0,
+    "drop_weight": 0,
     "only_on_win": true,
     "round_gate": 1,
     "enabled": true
@@ -23,8 +23,8 @@
     "fragment_id": "frag_zhugeliang",
     "target_type": "general",
     "target_id": "gen_zhugeliang",
-    "unlock_threshold": 5,
-    "drop_weight": 300,
+    "unlock_threshold": 0,
+    "drop_weight": 0,
     "only_on_win": true,
     "round_gate": 1,
     "enabled": true
@@ -65,6 +65,386 @@
     "target_id": "eq_baguapao",
     "unlock_threshold": 3,
     "drop_weight": 40,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_liubei",
+    "target_type": "general",
+    "target_id": "gen_liubei",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_zhaoyun",
+    "target_type": "general",
+    "target_id": "gen_zhaoyun",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_caocao",
+    "target_type": "general",
+    "target_id": "gen_caocao",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_xiahouyuan",
+    "target_type": "general",
+    "target_id": "gen_xiahouyuan",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_xiahoudun",
+    "target_type": "general",
+    "target_id": "gen_xiahoudun",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_caoren",
+    "target_type": "general",
+    "target_id": "gen_caoren",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_simayi",
+    "target_type": "general",
+    "target_id": "gen_simayi",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_sunquan",
+    "target_type": "general",
+    "target_id": "gen_sunquan",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_zhouyu",
+    "target_type": "general",
+    "target_id": "gen_zhouyu",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_lvmeng",
+    "target_type": "general",
+    "target_id": "gen_lvmeng",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_sunjian",
+    "target_type": "general",
+    "target_id": "gen_sunjian",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_sunce",
+    "target_type": "general",
+    "target_id": "gen_sunce",
+    "unlock_threshold": 0,
+    "drop_weight": 0,
+    "only_on_win": true,
+    "round_gate": 0,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_hubao",
+    "target_type": "armor",
+    "target_id": "eq_hubaojia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_yushan",
+    "target_type": "weapon",
+    "target_id": "eq_yushan",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_shuanggu",
+    "target_type": "weapon",
+    "target_id": "eq_shuanggu",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_rende",
+    "target_type": "armor",
+    "target_id": "eq_rende",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_longdanyin",
+    "target_type": "weapon",
+    "target_id": "eq_longdanyinqiang",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_liangyin",
+    "target_type": "armor",
+    "target_id": "eq_liangyinjia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_yitian",
+    "target_type": "weapon",
+    "target_id": "eq_yitian",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_weiwang",
+    "target_type": "armor",
+    "target_id": "eq_weiwang",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_luori",
+    "target_type": "weapon",
+    "target_id": "eq_luorigong",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_jifeng",
+    "target_type": "armor",
+    "target_id": "eq_jifengjia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_qilin",
+    "target_type": "weapon",
+    "target_id": "eq_qilindao",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_tiexue",
+    "target_type": "armor",
+    "target_id": "eq_tiexuejia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_fengzui",
+    "target_type": "weapon",
+    "target_id": "eq_fengzui",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_jinsuo",
+    "target_type": "armor",
+    "target_id": "eq_jinsuojia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_luanyu",
+    "target_type": "weapon",
+    "target_id": "eq_luanyushan",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_xuanming",
+    "target_type": "armor",
+    "target_id": "eq_xuanming",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_baihong",
+    "target_type": "weapon",
+    "target_id": "eq_baihong",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_jiangdong",
+    "target_type": "armor",
+    "target_id": "eq_jiangdongjia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_jiaowei",
+    "target_type": "weapon",
+    "target_id": "eq_jiaowei",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_chiyan",
+    "target_type": "armor",
+    "target_id": "eq_chiyan",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_duanjiang",
+    "target_type": "weapon",
+    "target_id": "eq_duanjiang",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_baiyi",
+    "target_type": "armor",
+    "target_id": "eq_baiyijia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_guding",
+    "target_type": "weapon",
+    "target_id": "eq_guding",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_menghu",
+    "target_type": "armor",
+    "target_id": "eq_menghujia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_bawang",
+    "target_type": "weapon",
+    "target_id": "eq_bawang",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
+    "only_on_win": true,
+    "round_gate": 1,
+    "enabled": true
+  },
+  {
+    "fragment_id": "frag_eq_bawangjia",
+    "target_type": "armor",
+    "target_id": "eq_bawangjia",
+    "unlock_threshold": 2,
+    "drop_weight": 30,
     "only_on_win": true,
     "round_gate": 1,
     "enabled": true

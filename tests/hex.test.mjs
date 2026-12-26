@@ -292,7 +292,14 @@ test("TC-FORM-09 center rotation and slot mirror use (-dq,-dr) only", async () =
       enemySlot.r - enemyGeneral.r,
     ]);
   }
-  assert.deepEqual(actualEnemyOffsets, expectedEnemyOffsets);
+  assert.deepEqual(
+    {
+      form_qinglong: actualEnemyOffsets.form_qinglong,
+      form_shemao: actualEnemyOffsets.form_shemao,
+      form_bagua: actualEnemyOffsets.form_bagua,
+    },
+    expectedEnemyOffsets,
+  );
 
   const qinglongGongbing = slots.find(
     (slot) => slot.formation_id === "form_qinglong" && slot.slot_index === 4,

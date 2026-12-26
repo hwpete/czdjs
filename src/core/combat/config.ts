@@ -42,6 +42,54 @@ export interface CombatUnitDef {
   readonly foodSlot: number;
   readonly formationId: string | null;
   readonly enabled: boolean;
+  readonly tags: readonly string[];
+  readonly wallDamagePct: number;
+  readonly traitId: string | null;
+  readonly faction: string | null;
+  readonly skillId: string | null;
+}
+
+export interface CombatTraitDef {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly tag: string | null;
+  readonly paramA: number;
+  readonly paramB: number;
+}
+
+export interface CombatEquipmentDef {
+  readonly id: string;
+  readonly name: string;
+  readonly slot: "weapon" | "armor";
+  readonly effectType: string;
+  readonly effectValue: number;
+  readonly effectTag: string | null;
+  readonly effectParam: number;
+  readonly allowedGeneralId: string;
+}
+
+export interface CombatGeneralSkillDef {
+  readonly generalId: string;
+  readonly skillId: string;
+  readonly name: string;
+  readonly effectType: string;
+  readonly effectValue: number;
+  readonly effectTag: string | null;
+  readonly effectParam: number;
+}
+
+export interface CombatProgressionStep {
+  readonly star: number;
+  readonly hpPct: number;
+  readonly attackPct: number;
+  readonly upgradeTokens: number;
+}
+
+export interface CombatModifierCaps {
+  readonly totalReduceCapFixed: number;
+  readonly killNextAttackStacks: boolean;
+  readonly lastStandMaxHp: boolean;
 }
 
 export interface CombatConfig {
@@ -66,9 +114,19 @@ export interface CombatConfig {
   readonly movementConfig: MovementConfig;
   readonly units: readonly CombatUnitDef[];
   readonly generals: readonly CombatUnitDef[];
+  readonly traits: ReadonlyMap<string, CombatTraitDef>;
+  readonly equipment: ReadonlyMap<string, CombatEquipmentDef>;
+  readonly generalSkills: ReadonlyMap<string, CombatGeneralSkillDef>;
+  readonly unitProgression: readonly CombatProgressionStep[];
+  readonly generalProgression: readonly CombatProgressionStep[];
+  readonly modifierCaps: CombatModifierCaps;
   unit(id: string): CombatUnitDef | null;
   general(id: string): CombatUnitDef | null;
   combatant(kind: "unit" | "general", refId: string): CombatUnitDef | null;
+  trait(id: string | null): CombatTraitDef | null;
+  equipmentById(id: string): CombatEquipmentDef | null;
+  generalSkill(generalId: string): CombatGeneralSkillDef | null;
+  progressionStep(kind: "unit" | "general", star: number): CombatProgressionStep | null;
 }
 
 type TableRows = Readonly<Record<string, readonly Record<string, unknown>[]>>;
@@ -272,6 +330,9 @@ function parseUnitRow(row: Record<string, unknown>, context: string): CombatUnit
   const foodSlot = expectPositiveInt(row, "food_slot", context);
   const enabled = expectBoolean(row, "enabled", context);
   const role = typeof row.role === "string" ? row.role : "general";
+  const tags = Array.isArray(row.tags) ? row.tags.map(String) : [];
+  const wallDamagePct = typeof row.wall_damage_pct === "number" ? row.wall_damage_pct : 100;
+  const traitId = typeof row.trait_id === "string" ? row.trait_id : null;
   return Object.freeze({
     id,
     kind: "unit",
@@ -287,6 +348,11 @@ function parseUnitRow(row: Record<string, unknown>, context: string): CombatUnit
     foodSlot,
     formationId: null,
     enabled,
+    tags: Object.freeze(tags),
+    wallDamagePct,
+    traitId,
+    faction: null,
+    skillId: null,
   });
 }
 
@@ -315,6 +381,8 @@ function parseGeneralRow(
   const foodSlot = expectPositiveInt(row, "food_slot", context);
   const enabled = expectBoolean(row, "enabled", context);
   const formationId = expectNullableString(row, "formation_id", context);
+  const faction = typeof row.faction === "string" ? row.faction : null;
+  const skillId = typeof row.skill_id === "string" ? row.skill_id : null;
   return Object.freeze({
     id,
     kind: "general",
@@ -330,6 +398,11 @@ function parseGeneralRow(
     foodSlot,
     formationId,
     enabled,
+    tags: Object.freeze([]),
+    wallDamagePct: 100,
+    traitId: null,
+    faction,
+    skillId,
   });
 }
 
@@ -510,6 +583,116 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
   const movementConfig = createMovementConfig(tables);
   const formationConfig = createFormationConfig(tables);
 
+  const traits = new Map<string, CombatTraitDef>();
+  if (Array.isArray(tables.unit_traits)) {
+    for (const row of tables.unit_traits) {
+      if (!isRecord(row)) continue;
+      const id = expectString(row, "id", "unit_traits");
+      traits.set(
+        id,
+        Object.freeze({
+          id,
+          name: expectString(row, "name", `unit_traits[${id}]`),
+          kind: expectString(row, "kind", `unit_traits[${id}]`),
+          tag: expectNullableString(row, "tag", `unit_traits[${id}]`),
+          paramA: expectInt(row, "param_a", `unit_traits[${id}]`),
+          paramB: expectInt(row, "param_b", `unit_traits[${id}]`),
+        }),
+      );
+    }
+  }
+
+  const equipment = new Map<string, CombatEquipmentDef>();
+  if (Array.isArray(tables.equipment)) {
+    for (const row of tables.equipment) {
+      if (!isRecord(row)) continue;
+      const id = expectString(row, "id", "equipment");
+      const slotValue = expectString(row, "slot", `equipment[${id}]`);
+      if (slotValue !== "weapon" && slotValue !== "armor") continue;
+      equipment.set(
+        id,
+        Object.freeze({
+          id,
+          name: expectString(row, "name", `equipment[${id}]`),
+          slot: slotValue,
+          effectType: expectString(row, "effect_type", `equipment[${id}]`),
+          effectValue: expectInt(row, "effect_value", `equipment[${id}]`),
+          effectTag: expectNullableString(row, "effect_tag", `equipment[${id}]`),
+          effectParam: expectInt(row, "effect_param", `equipment[${id}]`),
+          allowedGeneralId: expectString(row, "allowed_general_id", `equipment[${id}]`),
+        }),
+      );
+    }
+  }
+
+  const generalSkills = new Map<string, CombatGeneralSkillDef>();
+  if (Array.isArray(tables.general_skills)) {
+    for (const row of tables.general_skills) {
+      if (!isRecord(row)) continue;
+      const generalId = expectString(row, "general_id", "general_skills");
+      generalSkills.set(
+        generalId,
+        Object.freeze({
+          generalId,
+          skillId: expectString(row, "skill_id", `general_skills[${generalId}]`),
+          name: expectString(row, "name", `general_skills[${generalId}]`),
+          effectType: expectString(row, "effect_type", `general_skills[${generalId}]`),
+          effectValue: expectInt(row, "effect_value", `general_skills[${generalId}]`),
+          effectTag: expectNullableString(row, "effect_tag", `general_skills[${generalId}]`),
+          effectParam: expectInt(row, "effect_param", `general_skills[${generalId}]`),
+        }),
+      );
+    }
+  }
+
+  const readProgression = (name: string): readonly CombatProgressionStep[] => {
+    if (!Array.isArray(tables[name])) return Object.freeze([]);
+    const steps: CombatProgressionStep[] = [];
+    for (const row of tables[name]) {
+      if (!isRecord(row)) continue;
+      steps.push(
+        Object.freeze({
+          star: expectInt(row, "star", name),
+          hpPct: expectInt(row, "hp_pct", name),
+          attackPct: expectInt(row, "attack_pct", name),
+          upgradeTokens: expectInt(row, "upgrade_tokens", name),
+        }),
+      );
+    }
+    steps.sort((left, right) => left.star - right.star);
+    return Object.freeze(steps);
+  };
+  const unitProgression = readProgression("unit_progression");
+  const generalProgression = readProgression("general_progression");
+
+  let totalReduceCapFixed = 800;
+  let killNextAttackStacks = false;
+  let lastStandMaxHp = true;
+  if (Array.isArray(tables.battle_modifiers)) {
+    for (const row of tables.battle_modifiers) {
+      if (!isRecord(row)) continue;
+      const effectType = row.effect_type;
+      if (effectType === "unit_damage_step3_defender") {
+        const capText = String(row["上限/钳制"] ?? "");
+        const match = /(\d+)%/.exec(capText);
+        if (match) totalReduceCapFixed = Number(match[1]) * 10;
+      }
+      if (effectType === "on_kill_next_attack_pct") {
+        const note = String(row["备注"] ?? "");
+        if (note.includes("不叠层")) killNextAttackStacks = false;
+      }
+      if (effectType === "last_stand_once") {
+        const cap = String(row["上限/钳制"] ?? "");
+        if (cap.includes("最高")) lastStandMaxHp = true;
+      }
+    }
+  }
+  const modifierCaps: CombatModifierCaps = Object.freeze({
+    totalReduceCapFixed,
+    killNextAttackStacks,
+    lastStandMaxHp,
+  });
+
   return Object.freeze({
     tickMs,
     fixedScale,
@@ -532,6 +715,12 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
     movementConfig,
     units: Object.freeze(units),
     generals: Object.freeze(generals),
+    traits,
+    equipment,
+    generalSkills,
+    unitProgression,
+    generalProgression,
+    modifierCaps,
     unit(id: string): CombatUnitDef | null {
       return unitById.get(id) ?? null;
     },
@@ -540,6 +729,19 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
     },
     combatant(kind: "unit" | "general", refId: string): CombatUnitDef | null {
       return kind === "unit" ? unitById.get(refId) ?? null : generalById.get(refId) ?? null;
+    },
+    trait(id: string | null): CombatTraitDef | null {
+      return id === null ? null : traits.get(id) ?? null;
+    },
+    equipmentById(id: string): CombatEquipmentDef | null {
+      return equipment.get(id) ?? null;
+    },
+    generalSkill(generalId: string): CombatGeneralSkillDef | null {
+      return generalSkills.get(generalId) ?? null;
+    },
+    progressionStep(kind: "unit" | "general", star: number): CombatProgressionStep | null {
+      const list = kind === "unit" ? unitProgression : generalProgression;
+      return list.find((step) => step.star === star) ?? null;
     },
   });
 }

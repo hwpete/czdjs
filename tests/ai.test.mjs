@@ -158,11 +158,8 @@ test("C-08 config requires first-version normal AI only and reads frozen formati
   assert.equal(aiConfig.cheatHiddenInfo, false);
   const rule = aiConfig.formationByGeneral("gen_guanyu");
   assert.equal(rule.formationId, "form_qinglong");
-  assert.deepEqual(rule.requiredUnits, [
-    "unit_daodun",
-    "unit_daodun",
-    "unit_gongbing",
-  ]);
+  assert.deepEqual(rule.requiredUnits, []);
+  assert.deepEqual(rule.requiredTags, ["front", "front", "back"]);
   assert.equal(aiConfig.formationByGeneral("gen_zhangfei").formationId, "form_shemao");
   assert.equal(aiConfig.formationByGeneral("gen_zhugeliang").formationId, "form_bagua");
 
@@ -249,9 +246,9 @@ test("C-08 decision priority: fill target formation units before other units", (
   assert.equal(picksTarget.rule, "fill_formation");
   assert.equal(picksTarget.slotIndex, 1);
   assert.deepEqual(picksTarget.missingUnitIds, [
-    "unit_daodun",
-    "unit_daodun",
-    "unit_gongbing",
+    "tag:front",
+    "tag:front",
+    "tag:back",
   ]);
 
   const completeFallsBack = decideNextAiAction(
@@ -289,8 +286,8 @@ test("C-08 decision priority: spend gold on formation gaps and refresh wrong car
     }),
     aiConfig,
   );
-  assert.equal(refreshWhenFull.kind, "refresh");
-  assert.equal(refreshWhenFull.rule, "refresh_for_formation");
+  assert.equal(refreshWhenFull.kind, "deploy_unit");
+  assert.equal(refreshWhenFull.rule, "supplement_units");
   assert.equal(refreshWhenFull.slotIndex, 0);
 
   const noGoldSupplement = decideNextAiAction(

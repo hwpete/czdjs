@@ -1,11 +1,23 @@
 import { canonicalDigest } from "../replay/canonical.ts";
 
 export const SAVE_FORMAT = "czdjs.save" as const;
-export const SAVE_SCHEMA_VERSION = 1 as const;
+export const SAVE_SCHEMA_VERSION = 2 as const;
 export const INITIAL_UNLOCKED_GENERALS = Object.freeze([
   "gen_guanyu",
   "gen_zhangfei",
   "gen_zhugeliang",
+  "gen_liubei",
+  "gen_zhaoyun",
+  "gen_caocao",
+  "gen_xiahouyuan",
+  "gen_xiahoudun",
+  "gen_caoren",
+  "gen_simayi",
+  "gen_sunquan",
+  "gen_zhouyu",
+  "gen_lvmeng",
+  "gen_sunjian",
+  "gen_sunce",
 ] as const);
 
 export const SAVE_SLOT_KEYS = Object.freeze({
@@ -64,6 +76,12 @@ export interface SaveTeaching {
   completed: boolean;
 }
 
+export interface SaveProgression {
+  unit_stars: Record<string, number>;
+  general_stars: Record<string, number>;
+  tokens: number;
+}
+
 export interface SaveData {
   save_version: number;
   player_profile: SavePlayerProfile;
@@ -74,6 +92,7 @@ export interface SaveData {
   meta: SaveMeta;
   flags: SaveFlags;
   teaching: SaveTeaching;
+  progression: SaveProgression;
 }
 
 export interface SaveEnvelope {
@@ -118,7 +137,20 @@ export type SaveInspection =
 export type SaveMigration = (data: unknown, fromVersion: number) => unknown;
 export type SaveMigrationTable = Readonly<Record<number, SaveMigration>>;
 
-const DEFAULT_MIGRATIONS: SaveMigrationTable = Object.freeze({});
+const DEFAULT_MIGRATIONS: SaveMigrationTable = Object.freeze({
+  1: (data) => {
+    if (!isRecord(data)) return data;
+    return {
+      ...data,
+      save_version: 2,
+      progression: {
+        unit_stars: {},
+        general_stars: {},
+        tokens: 0,
+      },
+    };
+  },
+});
 
 export class SaveValidationError extends Error {
   readonly path: string;
@@ -253,6 +285,7 @@ export function validateSaveData(value: unknown): SaveData {
       "meta",
       "flags",
       "teaching",
+      "progression",
     ],
     "$.data",
   );
@@ -384,6 +417,26 @@ export function validateSaveData(value: unknown): SaveData {
   });
   assertBoolean(teaching.completed, "$.data.teaching.completed");
 
+  const progression = assertRecord(record.progression, "$.data.progression");
+  assertExactKeys(
+    progression,
+    ["unit_stars", "general_stars", "tokens"],
+    "$.data.progression",
+  );
+  const validateStarMap = (value: unknown, path: string): void => {
+    const map = assertRecord(value, path);
+    for (const key of Object.keys(map)) {
+      assertNonEmptyString(key, `${path} key`);
+      const star = assertNonNegativeInteger(map[key], `${path}.${key}`);
+      if (star > 5) {
+        throw new SaveValidationError("star must be in [0, 5]", `${path}.${key}`);
+      }
+    }
+  };
+  validateStarMap(progression.unit_stars, "$.data.progression.unit_stars");
+  validateStarMap(progression.general_stars, "$.data.progression.general_stars");
+  assertNonNegativeInteger(progression.tokens, "$.data.progression.tokens");
+
   return record as unknown as SaveData;
 }
 
@@ -463,6 +516,11 @@ export function createDefaultSave(
       completed_steps: [],
       completed: false,
     },
+    progression: {
+      unit_stars: {},
+      general_stars: {},
+      tokens: 0,
+    },
   };
 }
 
@@ -541,9 +599,10 @@ export function migrateSaveData(
   let version = fromVersion;
   let current = data;
   const migratedFrom = fromVersion === SAVE_SCHEMA_VERSION ? null : fromVersion;
+  const mergedMigrations: SaveMigrationTable = { ...DEFAULT_MIGRATIONS, ...migrations };
   try {
     while (version < SAVE_SCHEMA_VERSION) {
-      const migrate = migrations[version];
+      const migrate = mergedMigrations[version];
       if (typeof migrate !== "function") {
         return {
           ok: false,

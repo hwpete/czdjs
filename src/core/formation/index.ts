@@ -82,7 +82,7 @@ export function adviceForReason(reason: FormationFailureReason): string {
 
 export interface FormationSlotDef {
   readonly slotIndex: number;
-  readonly requiredUnitId: string;
+  readonly requiredUnitId: string | null;
   readonly requiredTag: string | null;
   readonly line: FormationLine;
   readonly offsetQ: number;
@@ -99,6 +99,8 @@ export interface FormationDef {
   readonly minTotal: number;
   readonly maxTotal: number;
   readonly maintainThreshold: number;
+  readonly formingBonusType: FormationBonusType;
+  readonly formingBonusValue: number;
   readonly bonusScope: string;
   readonly enabled: boolean;
   readonly slots: readonly FormationSlotDef[];
@@ -255,13 +257,23 @@ export function createFormationConfig(tables: TableRows): FormationConfig {
       throw new FormationError(`duplicate formation slot: ${key}`);
     }
     seenSlotKeys.add(key);
-    const requiredUnitId = expectString(row, "required_unit_id", context);
-    if (requiredUnitId !== "@general" && unitIds.size > 0 && !unitIds.has(requiredUnitId)) {
+    const requiredUnitId = expectNullableString(row, "required_unit_id", context);
+    if (
+      requiredUnitId !== null &&
+      requiredUnitId !== "@general" &&
+      unitIds.size > 0 &&
+      !unitIds.has(requiredUnitId)
+    ) {
       throw new FormationError(
         `${context}.required_unit_id references unknown unit: ${requiredUnitId}`,
       );
     }
     const requiredTag = expectNullableString(row, "required_tag", context);
+    if (requiredUnitId === null && requiredTag === null) {
+      throw new FormationError(
+        `${context} must declare required_unit_id or required_tag`,
+      );
+    }
     const lineValue = expectString(row, "line", context);
     if (lineValue !== "front" && lineValue !== "back") {
       throw new FormationError(`${context}.line must be front or back`);
@@ -334,6 +346,14 @@ export function createFormationConfig(tables: TableRows): FormationConfig {
     if (bonusScope !== "self_only") {
       throw new FormationError(`${context}.bonus_scope must be self_only`);
     }
+    const formingBonusTypeValue = expectString(row, "forming_bonus_type", context);
+    if (formingBonusTypeValue !== "hp" && formingBonusTypeValue !== "attack") {
+      throw new FormationError(`${context}.forming_bonus_type must be hp or attack`);
+    }
+    const formingBonusValue = expectInt(row, "forming_bonus_value", context);
+    if (formingBonusValue < 0) {
+      throw new FormationError(`${context}.forming_bonus_value must be >= 0`);
+    }
     const slots = (slotsByFormation.get(id) ?? [])
       .slice()
       .sort((left, right) => left.slotIndex - right.slotIndex);
@@ -374,6 +394,8 @@ export function createFormationConfig(tables: TableRows): FormationConfig {
         minTotal,
         maxTotal,
         maintainThreshold,
+        formingBonusType: formingBonusTypeValue,
+        formingBonusValue,
         bonusScope,
         enabled: expectBoolean(row, "enabled", context),
         slots: Object.freeze(slots),
@@ -422,7 +444,8 @@ export function createFormationConfig(tables: TableRows): FormationConfig {
 
 export interface FormationSlotCell {
   readonly slotIndex: number;
-  readonly requiredUnitId: string;
+  readonly requiredUnitId: string | null;
+  readonly requiredTag: string | null;
   readonly line: FormationLine;
   readonly bonusType: FormationBonusType;
   readonly bonusValue: number;
@@ -449,6 +472,7 @@ export function formationSlotCells(
       return Object.freeze({
         slotIndex: slot.slotIndex,
         requiredUnitId: slot.requiredUnitId,
+        requiredTag: slot.requiredTag,
         line: slot.line,
         bonusType: slot.bonusType,
         bonusValue: slot.bonusValue,
@@ -542,6 +566,7 @@ export interface FormationCandidateUnit {
   readonly engaged: boolean;
   /** On field, alive, not in another formation and not reserved by a placement. */
   readonly available: boolean;
+  readonly tags?: readonly string[];
 }
 
 export interface FormationGeneralInput {
@@ -554,7 +579,8 @@ export interface FormationGeneralInput {
 export interface FormationMemberAssignment {
   readonly unitId: string;
   readonly slotIndex: number;
-  readonly requiredUnitId: string;
+  readonly requiredUnitId: string | null;
+  readonly requiredTag: string | null;
   readonly line: FormationLine;
   readonly bonusType: FormationBonusType;
   readonly bonusValue: number;
@@ -580,6 +606,22 @@ export type FormationAttemptMatch =
 
 function sameGridCell(left: AxialCoord, right: AxialCoord): boolean {
   return left.q === right.q && left.r === right.r;
+}
+
+function slotKey(slot: FormationSlotDef): string {
+  if (slot.requiredUnitId !== null) return slot.requiredUnitId;
+  return `tag:${slot.requiredTag ?? ""}`;
+}
+
+function slotMatchesUnit(
+  slot: FormationSlotDef,
+  unit: FormationCandidateUnit,
+): boolean {
+  if (slot.requiredUnitId !== null) {
+    return unit.refId === slot.requiredUnitId;
+  }
+  if (slot.requiredTag === null) return false;
+  return (unit.tags ?? []).includes(slot.requiredTag);
 }
 
 /**
@@ -609,6 +651,7 @@ export function matchFormationAttempt(
           unitId: general.unitId,
           slotIndex: defSlot.slotIndex,
           requiredUnitId: defSlot.requiredUnitId,
+          requiredTag: defSlot.requiredTag,
           line: defSlot.line,
           bonusType: defSlot.bonusType,
           bonusValue: defSlot.bonusValue,
@@ -621,7 +664,7 @@ export function matchFormationAttempt(
     const candidates = usable.filter(
       (unit) =>
         !used.has(unit.unitId) &&
-        unit.refId === defSlot.requiredUnitId &&
+        slotMatchesUnit(defSlot, unit) &&
         hexDistance(unit.cell, general.cell) <= config.joinRadius,
     );
     if (candidates.length === 0) continue;
@@ -644,6 +687,7 @@ export function matchFormationAttempt(
         unitId: chosen.unitId,
         slotIndex: defSlot.slotIndex,
         requiredUnitId: defSlot.requiredUnitId,
+        requiredTag: defSlot.requiredTag,
         line: defSlot.line,
         bonusType: defSlot.bonusType,
         bonusValue: defSlot.bonusValue,
@@ -661,18 +705,24 @@ export function matchFormationAttempt(
 
   const needed = new Map<string, number>();
   const neededOrder: string[] = [];
+  const neededSlot = new Map<string, FormationSlotDef>();
   for (const slot of def.slots) {
     if (slot.requiredUnitId === "@general") continue;
-    if (!needed.has(slot.requiredUnitId)) neededOrder.push(slot.requiredUnitId);
-    needed.set(slot.requiredUnitId, (needed.get(slot.requiredUnitId) ?? 0) + 1);
+    const key = slotKey(slot);
+    if (!needed.has(key)) {
+      neededOrder.push(key);
+      neededSlot.set(key, slot);
+    }
+    needed.set(key, (needed.get(key) ?? 0) + 1);
   }
   const available = allies.filter((unit) => unit.available && unit.kind === "unit");
   const missing: MissingUnitSummary[] = [];
-  for (const unitId of neededOrder) {
-    const count = needed.get(unitId) ?? 0;
-    const total = available.filter((unit) => unit.refId === unitId).length;
+  for (const key of neededOrder) {
+    const count = needed.get(key) ?? 0;
+    const slot = neededSlot.get(key) as FormationSlotDef;
+    const total = available.filter((unit) => slotMatchesUnit(slot, unit)).length;
     if (total < count) {
-      missing.push(Object.freeze({ unitId, shortfall: count - total }));
+      missing.push(Object.freeze({ unitId: key, shortfall: count - total }));
     }
   }
   if (missing.length > 0) {
@@ -682,10 +732,11 @@ export function matchFormationAttempt(
       missing: Object.freeze(missing),
     });
   }
-  for (const unitId of neededOrder) {
-    const count = needed.get(unitId) ?? 0;
+  for (const key of neededOrder) {
+    const count = needed.get(key) ?? 0;
+    const slot = neededSlot.get(key) as FormationSlotDef;
     const unengaged = available.filter(
-      (unit) => unit.refId === unitId && !unit.engaged,
+      (unit) => slotMatchesUnit(slot, unit) && !unit.engaged,
     ).length;
     if (unengaged < count) {
       return Object.freeze({

@@ -188,27 +188,42 @@ export function buildBattleFormationDefs(
       sizeClassRaw === "small" || sizeClassRaw === "large"
         ? sizeClassRaw
         : null;
+    const tagLabels: Record<string, string> = {
+      front: "前排",
+      back: "后排",
+      melee: "近战",
+      ranged: "远程",
+      shield: "盾兵",
+      pierce: "穿刺",
+      flank: "侧翼",
+      cavalry: "骑兵",
+      siege: "攻城",
+    };
     const counts = new Map<string, { unitId: string; count: number }>();
     const ordered: string[] = [];
     for (const slot of slotRows) {
       if (slot.formation_id !== id) continue;
       const unitId = rowString(slot, "required_unit_id");
-      if (unitId === null) continue;
-      const existing = counts.get(unitId);
+      const tag = rowString(slot, "required_tag");
+      const key = unitId ?? (tag !== null ? `tag:${tag}` : null);
+      if (key === null) continue;
+      const existing = counts.get(key);
       if (existing) {
         existing.count += 1;
       } else {
-        counts.set(unitId, { unitId, count: 1 });
-        ordered.push(unitId);
+        counts.set(key, { unitId: key, count: 1 });
+        ordered.push(key);
       }
     }
-    const required = ordered.map((unitId) => ({
-      unitId,
+    const required = ordered.map((key) => ({
+      unitId: key,
       label:
-        unitId === "@general"
+        key === "@general"
           ? "武将"
-          : lookupBattleName(tables, "units", unitId),
-      count: counts.get(unitId)?.count ?? 1,
+          : key.startsWith("tag:")
+            ? tagLabels[key.slice(4)] ?? key.slice(4)
+            : lookupBattleName(tables, "units", key),
+      count: counts.get(key)?.count ?? 1,
     }));
     const def: FormationDefView = Object.freeze({
       id,
@@ -954,17 +969,32 @@ const TECH_UNIT_EFFECT_LABELS: Readonly<Record<string, string>> = Object.freeze(
   hp_pct: "生命",
 });
 
+function techMatchesUnit(
+  appliesTo: string | null,
+  refId: string,
+  unitTags: readonly string[],
+): boolean {
+  if (appliesTo === null) return false;
+  if (appliesTo.startsWith("tag:")) {
+    const tag = appliesTo.slice(4);
+    if (tag === "all") return true;
+    return unitTags.includes(tag);
+  }
+  return appliesTo === refId;
+}
+
 function buildUnitTechBonuses(
   side: CombatSide,
   refId: string,
   techSelections: readonly BattleAllyTechView[] | undefined,
+  unitTags: readonly string[] = [],
 ): readonly BattleTechBonusView[] {
   if (side !== "ally" || !Array.isArray(techSelections)) {
     return Object.freeze([]);
   }
   const bonuses: BattleTechBonusView[] = [];
   for (const tech of techSelections) {
-    if (tech.appliesTo !== refId) continue;
+    if (!techMatchesUnit(tech.appliesTo, refId, unitTags)) continue;
     if (tech.effectType !== "attack_pct" && tech.effectType !== "hp_pct") {
       continue;
     }
@@ -986,6 +1016,18 @@ function buildUnitTechBonuses(
       left.familyId < right.familyId ? -1 : left.familyId > right.familyId ? 1 : 0,
     ),
   );
+}
+
+function unitTagsFromTables(tables: BattleTableRows, refId: string): readonly string[] {
+  const rows = tables.units;
+  if (!Array.isArray(rows)) return [];
+  for (const row of rows) {
+    if (row && typeof row === "object" && (row as Record<string, unknown>).id === refId) {
+      const tags = (row as Record<string, unknown>).tags;
+      return Array.isArray(tags) ? tags.map(String) : [];
+    }
+  }
+  return [];
 }
 
 export function buildBattleUnitDetail(
@@ -1042,7 +1084,7 @@ export function buildBattleUnitDetail(
     failureReasonLabel: adviceEntry?.reasonLabel ?? null,
     advice: adviceEntry?.advice ?? null,
     joinRadiusHex: FORMATION_JOIN_RADIUS_HEX,
-    techBonuses: buildUnitTechBonuses(token.side, token.refId, techSelections),
+    techBonuses: buildUnitTechBonuses(token.side, token.refId, techSelections, unitTagsFromTables(tables, token.refId)),
     dead: token.dead,
   });
 }

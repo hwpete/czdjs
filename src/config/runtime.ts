@@ -226,6 +226,14 @@ const ENTITY_TABLES = [
   "equipment",
   "techs",
   "drops_unlocks",
+  "unit_traits",
+  "unit_progression",
+  "general_progression",
+  "equipment_effects",
+  "general_skills",
+  "general_skill_effects",
+  "battle_modifiers",
+  "acceptance_metrics",
 ] as const;
 
 const PARAM_TABLES = [
@@ -236,6 +244,7 @@ const PARAM_TABLES = [
   "pathfinding",
   "barracks",
   "map",
+  "ai_params",
 ] as const;
 
 export function validateLoadedConfig(input: {
@@ -379,7 +388,7 @@ export function validateLoadedConfig(input: {
 
   // Primary and composite key uniqueness.
   const globalIds = new Set<string>();
-  for (const tableName of ["units", "characters", "generals", "formations", "equipment", "techs"]) {
+  for (const tableName of ["units", "characters", "generals", "formations", "equipment", "techs", "unit_traits"]) {
     for (const row of tables[tableName]) {
       const id = row.id;
       if (typeof id !== "string" || id.length === 0) {
@@ -409,6 +418,13 @@ export function validateLoadedConfig(input: {
     ["name_recipes", ["general_id", "char_slot"]],
     ["formation_slots", ["formation_id", "slot_index"]],
     ["drops_unlocks", ["fragment_id"]],
+    ["unit_progression", ["star"]],
+    ["general_progression", ["star"]],
+    ["equipment_effects", ["effect_type"]],
+    ["general_skills", ["general_id"]],
+    ["general_skill_effects", ["effect_type"]],
+    ["battle_modifiers", ["id"]],
+    ["acceptance_metrics", ["id"]],
   ] as const) {
     const duplicate = checkUnique(tableName, keyFields);
     if (duplicate) return duplicate;
@@ -429,12 +445,15 @@ export function validateLoadedConfig(input: {
 
   // Reference existence and enabled dependency.
   const entityIndexes = new Map<string, Map<string, Record<string, unknown>>>();
-  for (const tableName of ["units", "characters", "generals", "formations", "equipment"]) {
+  for (const tableName of ["units", "characters", "generals", "formations", "equipment", "unit_traits"]) {
     entityIndexes.set(
       tableName,
       new Map(tables[tableName].map((row) => [String(row.id), row])),
     );
   }
+  const generalSkillsBySkillId = new Map(
+    tables.general_skills.map((row) => [String(row.skill_id), row]),
+  );
   const dropsIndex = new Map(
     tables.drops_unlocks.map((row) => [String(row.fragment_id), row]),
   );
@@ -481,6 +500,16 @@ export function validateLoadedConfig(input: {
     if (error) return error;
     error = checkRef("generals", row, "unlock_fragment_id", dropsIndex, "drops_unlocks.fragment_id");
     if (error) return error;
+    error = checkRef("generals", row, "skill_id", generalSkillsBySkillId, "general_skills.skill_id");
+    if (error) return error;
+  }
+  for (const row of tables.units) {
+    const error = checkRef("units", row, "trait_id", entityIndexes.get("unit_traits")!, "unit_traits.id");
+    if (error) return error;
+  }
+  for (const row of tables.general_skills) {
+    const error = checkRef("general_skills", row, "general_id", generals, "generals.id");
+    if (error) return error;
   }
   for (const row of tables.name_recipes) {
     let error = checkRef("name_recipes", row, "general_id", generals, "generals.id");
@@ -525,6 +554,15 @@ export function validateLoadedConfig(input: {
     if (error) return error;
   }
   for (const row of tables.techs) {
+    const appliesTo = row.applies_to;
+    if (appliesTo === null || appliesTo === undefined) continue;
+    const text = String(appliesTo);
+    if (text.startsWith("tag:")) {
+      if (!/^tag:[a-z_]+$/.test(text)) {
+        return fail("dangling_reference", `techs.applies_to=${text} is not a valid tag selector`);
+      }
+      continue;
+    }
     const error = checkRef("techs", row, "applies_to", units, "units.id");
     if (error) return error;
   }

@@ -17,6 +17,15 @@ import occupancy from "../../config/generated/tables/occupancy.json";
 import pathfinding from "../../config/generated/tables/pathfinding.json";
 import techs from "../../config/generated/tables/techs.json";
 import units from "../../config/generated/tables/units.json";
+import unitTraits from "../../config/generated/tables/unit_traits.json";
+import unitProgression from "../../config/generated/tables/unit_progression.json";
+import generalProgression from "../../config/generated/tables/general_progression.json";
+import equipmentEffects from "../../config/generated/tables/equipment_effects.json";
+import generalSkills from "../../config/generated/tables/general_skills.json";
+import generalSkillEffects from "../../config/generated/tables/general_skill_effects.json";
+import battleModifiers from "../../config/generated/tables/battle_modifiers.json";
+import acceptanceMetrics from "../../config/generated/tables/acceptance_metrics.json";
+import aiParams from "../../config/generated/tables/ai_params.json";
 import { validateLoadedConfig } from "./runtime.ts";
 
 export type RuntimeTables = Readonly<
@@ -57,6 +66,15 @@ export function loadValidatedTables(): LoadedTablesResult {
       pathfinding,
       barracks,
       map,
+      ai_params: aiParams,
+      acceptance_metrics: acceptanceMetrics,
+      battle_modifiers: battleModifiers,
+      general_skill_effects: generalSkillEffects,
+      general_skills: generalSkills,
+      equipment_effects: equipmentEffects,
+      general_progression: generalProgression,
+      unit_progression: unitProgression,
+      unit_traits: unitTraits,
     },
   });
   if (!result.ok) {

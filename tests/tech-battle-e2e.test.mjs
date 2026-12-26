@@ -149,7 +149,7 @@ function playMatchToRecord(seed, options = {}) {
 }
 
 test("E2E match round 3: player hp_pct tech applies immediately to battle units", () => {
-  const { match, record } = playMatchToRecord(3, {
+  const { match, record } = playMatchToRecord(7, {
     playerPick: "tech_m2_t1",
     recruitPlayer: true,
   });
@@ -160,7 +160,7 @@ test("E2E match round 3: player hp_pct tech applies immediately to battle units"
       (tech) =>
         tech.techId === "tech_m2_t1" &&
         tech.effectType === "hp_pct" &&
-        tech.appliesTo === "unit_daodun",
+        tech.appliesTo === "tag:shield",
     ),
     "battle record carries the confirmed player tech",
   );
@@ -196,7 +196,7 @@ test("E2E match round 3: shield tech commits once, shows quota in wall state and
     record,
     round3Confirm,
     round3ConfirmAgain,
-  } = playMatchToRecord(23, {
+  } = playMatchToRecord(2, {
     playerPick: "tech_d2_t1",
     confirmExplicit: true,
     confirmTwice: true,
@@ -304,7 +304,7 @@ test("E2E match round 3: gold_per_round_add tech applies to the next round incom
 });
 
 test("E2E AI tech: AI controller chooses hp_pct tech and it boosts AI battlefield units", () => {
-  const { ai, record } = playMatchToRecord(14, { ai: true });
+  const { ai, record } = playMatchToRecord(99, { ai: true });
   assert.ok(ai);
   assert.ok(record);
   const aiDecision = ai
@@ -661,7 +661,7 @@ function tapInput(x, y, type = "tap", timestamp = 0) {
 }
 
 test("battle page: tech chip opens read-only overlay with ally full list and enemy public names only", () => {
-  const { match, record } = playMatchToRecord(3, {
+  const { match, record } = playMatchToRecord(7, {
     playerPick: "tech_m2_t1",
     recruitPlayer: true,
   });
@@ -711,7 +711,7 @@ test("battle page: tech chip opens read-only overlay with ally full list and ene
     "己方 · 1 项",
     "铁壁",
     "生命 +12%",
-    "适用对象：刀盾兵",
+    "适用对象：盾兵",
     "敌方 ·",
     "仅显示已选名称",
     "只读查看 · 关闭返回战斗",
@@ -767,7 +767,7 @@ test("battle page: tech chip opens read-only overlay with ally full list and ene
 });
 
 test("battle page: wall band shows shield remaining/quota and unit detail lists ally tech source", () => {
-  const { record } = playMatchToRecord(23, {
+  const { record } = playMatchToRecord(2, {
     playerPick: "tech_d2_t1",
     confirmExplicit: true,
     recruitPlayer: true,
@@ -797,7 +797,7 @@ test("battle page: wall band shows shield remaining/quota and unit detail lists 
   );
   assert.ok(texts.some((text) => text.includes("已选科技 1")));
 
-  const hpRecord = playMatchToRecord(3, {
+  const hpRecord = playMatchToRecord(7, {
     playerPick: "tech_m2_t1",
     recruitPlayer: true,
   }).record;

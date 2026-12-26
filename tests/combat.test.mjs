@@ -50,6 +50,15 @@ const tableNames = [
   "techs",
   "formations",
   "formation_slots",
+  "unit_traits",
+  "unit_progression",
+  "general_progression",
+  "equipment",
+  "equipment_effects",
+  "general_skills",
+  "general_skill_effects",
+  "battle_modifiers",
+  "ai_params",
 ];
 const tables = {};
 for (const name of tableNames) {
@@ -184,8 +193,8 @@ test("config: validates combat baseline and disables barricade in first release"
   assert.equal(config.barricadeEnabled, false);
   assert.equal(config.farmerTargetable, false);
   assert.equal(config.terrainCoefficient, 1);
-  assert.equal(config.units.length, 4);
-  assert.equal(config.generals.length, 3);
+  assert.equal(config.units.length, 9);
+  assert.equal(config.generals.length, 15);
 
   const barricadeTables = {
     ...tables,

@@ -40,5 +40,167 @@
     "char_slot": 3,
     "char_id": "char_liang",
     "required": true
+  },
+  {
+    "general_id": "gen_liubei",
+    "char_slot": 1,
+    "char_id": "char_liu",
+    "required": true
+  },
+  {
+    "general_id": "gen_liubei",
+    "char_slot": 2,
+    "char_id": "char_bei",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhaoyun",
+    "char_slot": 1,
+    "char_id": "char_zhao",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhaoyun",
+    "char_slot": 2,
+    "char_id": "char_yun",
+    "required": true
+  },
+  {
+    "general_id": "gen_caocao",
+    "char_slot": 1,
+    "char_id": "char_cao",
+    "required": true
+  },
+  {
+    "general_id": "gen_caocao",
+    "char_slot": 2,
+    "char_id": "char_caocao",
+    "required": true
+  },
+  {
+    "general_id": "gen_caoren",
+    "char_slot": 1,
+    "char_id": "char_cao",
+    "required": true
+  },
+  {
+    "general_id": "gen_caoren",
+    "char_slot": 2,
+    "char_id": "char_ren",
+    "required": true
+  },
+  {
+    "general_id": "gen_xiahouyuan",
+    "char_slot": 1,
+    "char_id": "char_xia",
+    "required": true
+  },
+  {
+    "general_id": "gen_xiahouyuan",
+    "char_slot": 2,
+    "char_id": "char_hou",
+    "required": true
+  },
+  {
+    "general_id": "gen_xiahouyuan",
+    "char_slot": 3,
+    "char_id": "char_yuan",
+    "required": true
+  },
+  {
+    "general_id": "gen_xiahoudun",
+    "char_slot": 1,
+    "char_id": "char_xia",
+    "required": true
+  },
+  {
+    "general_id": "gen_xiahoudun",
+    "char_slot": 2,
+    "char_id": "char_hou",
+    "required": true
+  },
+  {
+    "general_id": "gen_xiahoudun",
+    "char_slot": 3,
+    "char_id": "char_dun",
+    "required": true
+  },
+  {
+    "general_id": "gen_simayi",
+    "char_slot": 1,
+    "char_id": "char_si",
+    "required": true
+  },
+  {
+    "general_id": "gen_simayi",
+    "char_slot": 2,
+    "char_id": "char_ma",
+    "required": true
+  },
+  {
+    "general_id": "gen_simayi",
+    "char_slot": 3,
+    "char_id": "char_yi",
+    "required": true
+  },
+  {
+    "general_id": "gen_sunquan",
+    "char_slot": 1,
+    "char_id": "char_sun",
+    "required": true
+  },
+  {
+    "general_id": "gen_sunquan",
+    "char_slot": 2,
+    "char_id": "char_quan",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhouyu",
+    "char_slot": 1,
+    "char_id": "char_zhou",
+    "required": true
+  },
+  {
+    "general_id": "gen_zhouyu",
+    "char_slot": 2,
+    "char_id": "char_yu_zhou",
+    "required": true
+  },
+  {
+    "general_id": "gen_lvmeng",
+    "char_slot": 1,
+    "char_id": "char_lv",
+    "required": true
+  },
+  {
+    "general_id": "gen_lvmeng",
+    "char_slot": 2,
+    "char_id": "char_meng",
+    "required": true
+  },
+  {
+    "general_id": "gen_sunjian",
+    "char_slot": 1,
+    "char_id": "char_sun",
+    "required": true
+  },
+  {
+    "general_id": "gen_sunjian",
+    "char_slot": 2,
+    "char_id": "char_jian",
+    "required": true
+  },
+  {
+    "general_id": "gen_sunce",
+    "char_slot": 1,
+    "char_id": "char_sun",
+    "required": true
+  },
+  {
+    "general_id": "gen_sunce",
+    "char_slot": 2,
+    "char_id": "char_ce",
+    "required": true
   }
 ]

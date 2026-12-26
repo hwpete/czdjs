@@ -16,6 +16,7 @@ import {
   commitTechOnLock,
   computeGoldBonusPerRound,
   computeWallDamageReduction,
+  computeWallRegenPerRound,
   confirmTech,
   confirmTechAndApplyResources,
   createTechConfig,
@@ -114,9 +115,9 @@ function confirmFamily(state, round, familyId) {
   return result;
 }
 
-test("config: baseline has 11 families / 33 enabled rows and fixed mode params", () => {
-  assert.equal(config.rows.length, 33);
-  assert.equal(config.families.length, 11);
+test("config: baseline has 13 families / 39 enabled rows and fixed mode params", () => {
+  assert.equal(config.rows.length, 39);
+  assert.equal(config.families.length, 13);
   assert.equal(config.intervalRounds, 3);
   assert.equal(config.optionsCount, 3);
   assert.equal(config.usesPrepDeadline, true);
@@ -137,7 +138,7 @@ test("config: baseline has 11 families / 33 enabled rows and fixed mode params",
     }
   }
   assert.deepEqual(counts, {
-    military: 3,
+    military: 5,
     agriculture: 3,
     defense: 3,
     generic: 2,
@@ -146,6 +147,8 @@ test("config: baseline has 11 families / 33 enabled rows and fixed mode params",
   assert.equal(config.family("tech_g3")?.name, "军费");
   assert.equal(config.family("tech_d2")?.tiers[0].effectValue, 500000);
   assert.equal(config.family("tech_m1")?.tiers[0].effectValue, 80);
+  assert.equal(config.family("tech_m5")?.tiers[0].effectValue, 200);
+  assert.equal(config.family("tech_d3")?.tiers[0].effectValue, 80000);
 });
 
 test("config: invalid technologies are rejected before runtime", () => {
@@ -417,19 +420,19 @@ test("lock and timeout atomically confirm provisional else default; empty pool s
 });
 
 test("preview shows current/new tier and replacement delta for upgrades", () => {
-  const t1 = confirmFamily(freshState(), 3, "tech_g1");
+  const t1 = confirmFamily(freshState(), 3, "tech_g3");
   assert.equal(t1.tech.tier, 1);
-  const t2Offer = withManualOffer(t1.state, 6, ["tech_g1"]);
-  const preview = previewTechChoice(config, t2Offer, "tech_g1_t2");
+  const t2Offer = withManualOffer(t1.state, 6, ["tech_g3"]);
+  const preview = previewTechChoice(config, t2Offer, "tech_g3_t2");
   assert.equal(preview.ok, true);
   assert.equal(preview.preview.beforeTier, 1);
   assert.equal(preview.preview.afterTier, 2);
   assert.equal(preview.preview.upgraded, true);
   assert.equal(preview.preview.replaced, true);
-  assert.equal(preview.preview.beforeDisplay, "4");
-  assert.equal(preview.preview.afterDisplay, "8");
-  assert.equal(preview.preview.deltaDisplay, "+4");
-  assert.equal(preview.preview.effectDelta, 4000);
+  assert.equal(preview.preview.beforeDisplay, "3");
+  assert.equal(preview.preview.afterDisplay, "6");
+  assert.equal(preview.preview.deltaDisplay, "+3");
+  assert.equal(preview.preview.effectDelta, 3000);
   assert.equal(formatEffectValue("attack_pct", 80), "8%");
   assert.equal(formatEffectValue("food_cap_add", 14000), "14");
 });
@@ -440,37 +443,37 @@ test("upgrade replaces old tier and applies only net delta to quota/resource eff
   });
   let tech = freshState();
 
-  const capT1 = confirmFamily(tech, 3, "tech_g1");
+  const capT1 = confirmFamily(tech, 3, "tech_a3");
   tech = capT1.state;
   assert.equal(capT1.tech.upgraded, false);
-  assert.equal(capT1.tech.foodCapAdd, 4);
-  assert.equal(tech.selected.tech_g1.effectValue, 4000);
+  assert.equal(capT1.tech.foodCapAdd, 6);
+  assert.equal(tech.selected.tech_a3.effectValue, 6000);
   resource = applyTechResourceEffects(resource, capT1.tech);
-  assert.equal(resource.foodCapacityCurrent, 28);
-  assert.equal(resource.foodCap, 64);
+  assert.equal(resource.foodCapacityCurrent, 30);
+  assert.equal(resource.foodCap, 66);
 
-  const capT2 = confirmFamily(tech, 6, "tech_g1");
+  const capT2 = confirmFamily(tech, 6, "tech_a3");
   tech = capT2.state;
   assert.equal(capT2.tech.upgraded, true);
   assert.equal(capT2.tech.replaced, true);
   assert.equal(capT2.tech.previousTier, 1);
   assert.equal(capT2.tech.tier, 2);
-  assert.equal(capT2.tech.previousEffectValue, 4000);
-  assert.equal(capT2.tech.effectValue, 8000);
-  assert.equal(capT2.tech.foodCapAdd, 4);
-  assert.equal(tech.selected.tech_g1.effectValue, 8000);
+  assert.equal(capT2.tech.previousEffectValue, 6000);
+  assert.equal(capT2.tech.effectValue, 12000);
+  assert.equal(capT2.tech.foodCapAdd, 6);
+  assert.equal(tech.selected.tech_a3.effectValue, 12000);
   resource = applyTechResourceEffects(resource, capT2.tech);
-  assert.equal(resource.foodCapacityCurrent, 32);
-  assert.equal(resource.foodCap, 68);
+  assert.equal(resource.foodCapacityCurrent, 36);
+  assert.equal(resource.foodCap, 72);
 
-  const capT3Result = confirmFamily(tech, 9, "tech_g1");
+  const capT3Result = confirmFamily(tech, 9, "tech_a3");
   tech = capT3Result.state;
   assert.equal(capT3Result.tech.tier, 3);
-  assert.equal(capT3Result.tech.foodCapAdd, 6);
+  assert.equal(capT3Result.tech.foodCapAdd, 8);
   resource = applyTechResourceEffects(resource, capT3Result.tech);
-  assert.equal(resource.foodCapacityCurrent, 38);
-  assert.equal(resource.foodCap, 74);
-  assert.equal(tech.selected.tech_g1.effectValue, 14000);
+  assert.equal(resource.foodCapacityCurrent, 44);
+  assert.equal(resource.foodCap, 80);
+  assert.equal(tech.selected.tech_a3.effectValue, 20000);
 });
 
 test("farm quota effects: 广屯 adds empty slots to max 7, 精耕 raises future yield only", () => {
@@ -533,12 +536,12 @@ test("military percents replace per family and aggregate per target", () => {
   let tech = freshState();
   const bowT1 = confirmFamily(tech, 3, "tech_m1");
   tech = bowT1.state;
-  assert.deepEqual(getUnitTechModifiers(tech, "unit_gongbing"), {
+  assert.deepEqual(getUnitTechModifiers(tech, "unit_gongbing", ["back", "ranged"]), {
     unitId: "unit_gongbing",
     attackPctFixed: 80,
     hpPctFixed: 0,
   });
-  assert.deepEqual(getUnitTechModifiers(tech, "unit_daodun"), {
+  assert.deepEqual(getUnitTechModifiers(tech, "unit_daodun", ["front", "melee", "shield"]), {
     unitId: "unit_daodun",
     attackPctFixed: 0,
     hpPctFixed: 0,
@@ -546,18 +549,18 @@ test("military percents replace per family and aggregate per target", () => {
 
   const bowT2 = confirmFamily(tech, 6, "tech_m1");
   tech = bowT2.state;
-  assert.equal(getUnitTechModifiers(tech, "unit_gongbing").attackPctFixed, 140);
+  assert.equal(getUnitTechModifiers(tech, "unit_gongbing", ["back", "ranged"]).attackPctFixed, 140);
   assert.equal(tech.selected.tech_m1.effectValue, 140);
 
   const wallT1 = confirmFamily(tech, 3, "tech_m2");
   tech = wallT1.state;
-  assert.deepEqual(getUnitTechModifiers(tech, "unit_daodun"), {
+  assert.deepEqual(getUnitTechModifiers(tech, "unit_daodun", ["front", "melee", "shield"]), {
     unitId: "unit_daodun",
     attackPctFixed: 0,
     hpPctFixed: 120,
   });
   const wallT2 = confirmFamily(tech, 6, "tech_m2");
-  assert.equal(getUnitTechModifiers(wallT2.state, "unit_daodun").hpPctFixed, 200);
+  assert.equal(getUnitTechModifiers(wallT2.state, "unit_daodun", ["front", "melee", "shield"]).hpPctFixed, 200);
 });
 
 test("gold_per_round_add applies from next round only and never touches tech gold cost", () => {
@@ -643,8 +646,9 @@ test("wall damage reduction: 加固 upgrade replaces, 修补 adds on same target
 
   const d3t1 = confirmFamily(tech, 3, "tech_d3");
   tech = d3t1.state;
-  assert.equal(computeWallDamageReduction(tech).fixedPoint, 240);
-  assert.equal(applyWallDamageReduction(tech, 500).damage, 380);
+  assert.equal(computeWallRegenPerRound(tech), 80);
+  assert.equal(computeWallDamageReduction(tech).fixedPoint, 140);
+  assert.equal(applyWallDamageReduction(tech, 500).damage, 430);
 
   const shieldState = {
     ...tech,
@@ -652,10 +656,10 @@ test("wall damage reduction: 加固 upgrade replaces, 修补 adds on same target
     wallShieldRemaining: 500,
   };
   const routed = applyTechWallDamage(shieldState, 500);
-  assert.equal(routed.reducedDamage, 380);
-  assert.equal(routed.absorbedByShield, 380);
+  assert.equal(routed.reducedDamage, 430);
+  assert.equal(routed.absorbedByShield, 430);
   assert.equal(routed.overflowDamage, 0);
-  assert.equal(routed.shieldRemaining, 120);
+  assert.equal(routed.shieldRemaining, 70);
 
   const abnormalState = {
     ...tech,
@@ -666,11 +670,10 @@ test("wall damage reduction: 加固 upgrade replaces, 修补 adds on same target
         tier: 3,
         effectValue: 1000,
       },
-      tech_d3: { ...tech.selected.tech_d3, tier: 3, effectValue: 260 },
     },
   };
   const summary = computeWallDamageReduction(abnormalState);
-  assert.equal(summary.fixedPoint, 1260);
+  assert.equal(summary.fixedPoint, 1000);
   assert.equal(summary.appliedFixedPoint, TECH_FIXED_SCALE);
   assert.equal(summary.abnormal, true);
   assert.equal(applyWallDamageReduction(abnormalState, 500).damage, 1);

@@ -12,9 +12,12 @@
     "move_speed": 40,
     "cost_gold": 0,
     "food_slot": 1,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_shield_ward",
     "tags": [
       "front",
-      "melee"
+      "melee",
+      "shield"
     ],
     "enabled": true
   },
@@ -31,9 +34,12 @@
     "move_speed": 45,
     "cost_gold": 0,
     "food_slot": 1,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_anti_cavalry",
     "tags": [
       "front",
-      "melee"
+      "melee",
+      "pierce"
     ],
     "enabled": true
   },
@@ -50,6 +56,8 @@
     "move_speed": 35,
     "cost_gold": 0,
     "food_slot": 1,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_long_shot",
     "tags": [
       "back",
       "ranged"
@@ -58,7 +66,7 @@
   },
   {
     "id": "unit_qibing",
-    "name": "骑兵",
+    "name": "轻骑兵",
     "role": "melee",
     "range_type": "melee",
     "range_value": 1,
@@ -69,9 +77,122 @@
     "move_speed": 70,
     "cost_gold": 0,
     "food_slot": 1,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_backline_charge",
     "tags": [
       "flank",
-      "melee"
+      "melee",
+      "cavalry"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_zhongdun",
+    "name": "重盾兵",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 170,
+    "attack": 6,
+    "defense": 55,
+    "attack_interval": 1300,
+    "move_speed": 30,
+    "cost_gold": 0,
+    "food_slot": 2,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_shield_wall",
+    "tags": [
+      "front",
+      "melee",
+      "shield"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_jibing",
+    "name": "戟兵",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 110,
+    "attack": 17,
+    "defense": 25,
+    "attack_interval": 1500,
+    "move_speed": 38,
+    "cost_gold": 0,
+    "food_slot": 1,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_armor_pierce",
+    "tags": [
+      "front",
+      "melee",
+      "pierce"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_nubing",
+    "name": "弩兵",
+    "role": "ranged",
+    "range_type": "ranged",
+    "range_value": 4,
+    "hp": 50,
+    "attack": 15,
+    "defense": 10,
+    "attack_interval": 1400,
+    "move_speed": 32,
+    "cost_gold": 0,
+    "food_slot": 1,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_precision",
+    "tags": [
+      "back",
+      "ranged"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_zhongqi",
+    "name": "重骑兵",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 130,
+    "attack": 18,
+    "defense": 30,
+    "attack_interval": 1400,
+    "move_speed": 50,
+    "cost_gold": 0,
+    "food_slot": 2,
+    "wall_damage_pct": 100,
+    "trait_id": "trait_shock_charge",
+    "tags": [
+      "front",
+      "flank",
+      "melee",
+      "cavalry"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "unit_chongche",
+    "name": "冲车",
+    "role": "melee",
+    "range_type": "melee",
+    "range_value": 1,
+    "hp": 160,
+    "attack": 8,
+    "defense": 35,
+    "attack_interval": 1600,
+    "move_speed": 30,
+    "cost_gold": 0,
+    "food_slot": 2,
+    "wall_damage_pct": 400,
+    "trait_id": "trait_ram_armor",
+    "tags": [
+      "front",
+      "melee",
+      "siege"
     ],
     "enabled": true
   }

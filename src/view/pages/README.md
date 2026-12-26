@@ -870,3 +870,19 @@ node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.
 - 备战页不再把新出战单位直接摆进部署区/城门口；新单位留在待出城队列，战斗中按 `order_key` 从每方 4 格城门依次出城（每门每 tick 至多 1 个）。符合阵法条件的编队在主将城门前 staging 位置成阵后整体出城。
 - 城门格由每方 2 格改为 4 格（全场 8 格），地图数据与渲染以 `map.gateCells(side)` / `map.entryCells(side)` 为准。
 
+
+
+---
+
+## D-06 与科技优化实现同步（v2.1.0，2026-12-27）
+
+- 数据源：`sys_design/字战三国_数据表_v2.0.xlsx` 已更新为 31 个工作表（25 张配置表 + 6 张说明/参考表），仓库副本与设计目录一致；`config/schema.json` 升级为 `configVersion=2.1.0`，`config:build` / `config:check` 通过，内容摘要见 `config/runtime.json`。
+- 数据口径：9 兵种（新增重盾兵/戟兵/弩兵/重骑兵/冲车，轻骑兵保留 `unit_qibing`）、9 条兵种特性、`unit_progression` 0–5★；15 武将（蜀/魏/吴各 5）、`general_progression` 0–5★、15 条固有技（`activation=always`，成阵/散兵均生效）；15 阵法 / 59 槽位（`required_tag` + 成阵光环 +10%，小阵槽位 30%、大阵 25%）；30 件装备全部改为 12 类机制被动（取消 attack_pct/hp_pct）；13 族 39 行科技（修补→`wall_regen_per_round` 80/150/260，扩军→`hp_pct` 5%/10%/16% `tag:all`，破城→`wall_damage_bonus_pct` 20%/35%/55% `tag:siege`）；共享姓氏字「曹/夏/侯/孙」`general_id=NULL` 由 `name_recipes` 多将引用；`drops_unlocks` 45 行（15 将初始解锁，30 装备碎片阈值 2/权重 0.03，旧 4 件保持原阈值/权重）。
+- 新增参考表：`battle_modifiers` 39 行（结算顺序/叠加/上限/取整/状态重置）、`ai_params` 37 项（运行时 35 项，2 项与 mode_params 去重）、`acceptance_metrics` 28 项；均进入配置生成物，可在 `config/generated/tables/` 追溯。
+- 战斗实现：单位伤害按 BM-S1–S5 顺序（基础伤害→攻击方加成加算一次取整→受击方减伤加算、总减伤上限 80%→单次上限取最严→至少 1→不屈/击杀触发）；攻墙按 BM-S6（`attack×coef`→`wall_damage_pct`→`wall_bonus_pct+wall_damage_bonus_pct` 合并乘区→加固减伤→先护盾后墙血）；修补在第 4–12 回合准备开始修复（最多 9 次）；首击/首御/不屈/精准/冲锋/游骑/追击/突进状态随实体持久化并进入 tick 摘要与回放；张飞击退使用确定性随机流。
+- 存档与结算：`save_version=2`，新增 `progression.unit_stars/general_stars/tokens`；旧 v1 存档经迁移补默认 0★/0 兵符；普通局兵符产出 胜 3/平 1/负 1/首胜 +2（每 matchId 幂等）；回放 openingSnapshot 记录装备与星级，重演摘要一致。
+- AI：接入 `ai_params`（信息边界、独立随机流、玩家锁定后 1s 锁定、决策顺序、科技权重与并列按 optionId 升序、首版不主动置换）；保留 F-21 规则（首局 AI 仅关羽、科技回合仅确认科技+锁定、12 回合/3 科技回合/4 门格/先成阵再出城）。
+- F-21 不回退：`rounds_total=12`、科技回合 3/6/9、每方 4 格城门、首局 AI 仅关羽、科技回合 AI 无备战动作、先成阵再出城与 6 tick 成形兜底均保持；既有回归测试全部通过。
+- 待确认：Q12（总减伤 80%/单次上限取最严/攻墙增伤合并乘区/不屈多来源取最高/追击不叠层）已按可调配置实现并登记；Q13（AI 权重/选将/验收门槛）按表建议初值接入，需 30 seeds 与试玩校准；Q14（12 回合经济总量口径，`gold_10_round_total=168` 为 10 回合历史值）未改口径。
+- 验证：`npm.cmd run config:build`、`config:check`、`typecheck`、`test`、`build:douyin`、`package:check` 通过；新增 `tests/d06-rules.test.mjs` 覆盖数据行数、兵种特性、星级、共享字、装备机制、固有技、科技新效果、修墙次数、存档迁移、兵符与回放确定性；30 seeds 验收采集见交付评论/证据目录。
+- 未验证：抖音开发者工具/真机画面与触控、真机性能、真人试玩手感、平台权限/键盘；UI 兵符/星级独立展示控件未新增（沿用现有数据驱动列表/详情，存档与结算数据已就绪）。

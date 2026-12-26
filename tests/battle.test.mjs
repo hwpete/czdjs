@@ -122,7 +122,7 @@ function buildFormationRecord(options = {}) {
       id: `u${slotCell.slotIndex}`,
       side: "ally",
       kind: "unit",
-      refId: slot.requiredUnitId,
+      refId: slot.requiredUnitId ?? (slot.requiredTag === "back" ? "unit_gongbing" : "unit_daodun"),
       confirmSeq: slotCell.slotIndex + 1,
       cell: slotCell.cell,
     };
@@ -654,8 +654,8 @@ test("SCR-08 view maps real C-05/C-06 records: tokens, walls, formation, injury 
   assert.equal(generalDetail.sideLabel, "己方");
   assert.equal(generalDetail.stateLabel, "成阵");
   assert.equal(generalDetail.formationName, "青龙偃月阵");
-  assert.ok(generalDetail.requiredLineupText.includes("刀盾兵×2"));
-  assert.ok(generalDetail.requiredLineupText.includes("弓兵×1"));
+  assert.ok(generalDetail.requiredLineupText.includes("前排×2"));
+  assert.ok(generalDetail.requiredLineupText.includes("后排×1"));
   assert.ok(generalDetail.requiredLineupText.includes("武将×1"));
   assert.equal(generalDetail.joinRadiusHex, 3);
   assert.equal(generalDetail.failureReasonLabel, null);
@@ -665,7 +665,7 @@ test("SCR-08 view maps real C-05/C-06 records: tokens, walls, formation, injury 
   assert.equal(unitDetail.isGeneral, false);
   assert.equal(unitDetail.requiredLineupText, null);
   assert.equal(unitDetail.injuryLabel, "中伤");
-  assert.equal(unitDetail.hpText, "55/138");
+  assert.equal(unitDetail.hpText, "55/168");
   assert.equal(unitDetail.stateLabel, "成阵");
 
   assert.equal(classifyInjury(100, 100), "none");
@@ -979,7 +979,7 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     "己方",
     "领阵",
     "编制",
-    "刀盾兵×2",
+    "前排×2",
     "缺员",
     "无",
     "建议",

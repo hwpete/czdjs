@@ -493,11 +493,24 @@ function success<T>(action: string, result: T): MatchActionOutcome<T> {
   return { ok: true, action, result };
 }
 
+export interface MatchEquipmentMap {
+  readonly [generalId: string]: {
+    readonly weapon?: string | null;
+    readonly armor?: string | null;
+  };
+}
+
 export interface CreateMatchOptions {
   readonly tables: TableRows;
   readonly matchSeed: number;
   readonly playerSelectedGenerals?: readonly string[];
   readonly aiSelectedGenerals?: readonly string[];
+  readonly playerEquipment?: MatchEquipmentMap;
+  readonly aiEquipment?: MatchEquipmentMap;
+  readonly playerUnitStars?: Readonly<Record<string, number>>;
+  readonly aiUnitStars?: Readonly<Record<string, number>>;
+  readonly playerGeneralStars?: Readonly<Record<string, number>>;
+  readonly aiGeneralStars?: Readonly<Record<string, number>>;
   readonly now?: number;
   readonly onEvent?: (event: MatchEvent) => void;
 }
@@ -1027,6 +1040,22 @@ export function createMatch(options: CreateMatchOptions): MatchController {
           const axial = offsetToAxial(entity.cell.col, entity.cell.row);
           cell = { q: axial.q, r: axial.r };
         }
+        const equipmentMap =
+          side === "player" ? options.playerEquipment : options.aiEquipment;
+        const unitStars =
+          side === "player" ? options.playerUnitStars : options.aiUnitStars;
+        const generalStars =
+          side === "player" ? options.playerGeneralStars : options.aiGeneralStars;
+        const equipmentIds: string[] = [];
+        if (entity.kind === "general" && equipmentMap) {
+          const equipped = equipmentMap[entity.refId];
+          if (equipped?.weapon) equipmentIds.push(equipped.weapon);
+          if (equipped?.armor) equipmentIds.push(equipped.armor);
+        }
+        const star =
+          entity.kind === "general"
+            ? generalStars?.[entity.refId] ?? 0
+            : unitStars?.[entity.refId] ?? 0;
         inputs.push({
           id: entity.id,
           side: combatSide,
@@ -1035,6 +1064,8 @@ export function createMatch(options: CreateMatchOptions): MatchController {
           confirmSeq: combatConfirmSeq[side],
           status: entity.status,
           ...(cell !== undefined ? { cell } : {}),
+          ...(equipmentIds.length > 0 ? { equipmentIds } : {}),
+          ...(star > 0 ? { star } : {}),
         });
         registeredCombatIds.add(entity.id);
       }

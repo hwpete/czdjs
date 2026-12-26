@@ -30,10 +30,18 @@ export type TableRows = Readonly<
   Record<string, readonly Record<string, unknown>[]>
 >;
 
+export interface AiFormationSlotRule {
+  readonly slotIndex: number;
+  readonly unitId: string | null;
+  readonly tag: string | null;
+}
+
 export interface AiFormationRule {
   readonly formationId: string;
   readonly generalId: string;
   readonly requiredUnits: readonly string[];
+  readonly requiredTags: readonly string[];
+  readonly requiredSlots: readonly AiFormationSlotRule[];
 }
 
 export interface AiConfig {
@@ -41,6 +49,8 @@ export interface AiConfig {
   readonly difficultyTier: 1;
   readonly cheatHiddenInfo: false;
   readonly barracks: BarracksConfig;
+  readonly unitTags: Readonly<Record<string, readonly string[]>>;
+  readonly aiParams: Readonly<Record<string, unknown>>;
   readonly formationsByGeneral: Readonly<Record<string, AiFormationRule>>;
   readonly formationByGeneral?: (generalId: string) => AiFormationRule | null;
 }
@@ -313,7 +323,7 @@ export function createAiConfig(tables: TableRows): AiConfig {
 
   const slotsByFormation = new Map<
     string,
-    { slotIndex: number; unitId: string }[]
+    { slotIndex: number; unitId: string | null; tag: string | null }[]
   >();
   for (let index = 0; index < slotRows.length; index += 1) {
     const row = slotRows[index];
@@ -325,15 +335,22 @@ export function createAiConfig(tables: TableRows): AiConfig {
       );
     }
     const slotIndex = expectInt(row, "slot_index", context);
-    const requiredUnitId = expectString(row, "required_unit_id", context);
+    const requiredUnitId =
+      typeof row.required_unit_id === "string" && row.required_unit_id.length > 0
+        ? row.required_unit_id
+        : null;
     if (requiredUnitId === "@general") continue;
-    if (!barracks.unit(requiredUnitId)) {
+    if (requiredUnitId !== null && !barracks.unit(requiredUnitId)) {
       throw new AiConfigError(
         `${context}.required_unit_id references unknown unit: ${requiredUnitId}`,
       );
     }
+    const requiredTag =
+      typeof row.required_tag === "string" && row.required_tag.length > 0
+        ? row.required_tag
+        : null;
     const list = slotsByFormation.get(formationId);
-    const entry = { slotIndex, unitId: requiredUnitId };
+    const entry = { slotIndex, unitId: requiredUnitId, tag: requiredTag };
     if (list) {
       list.push(entry);
     } else {
@@ -348,11 +365,23 @@ export function createAiConfig(tables: TableRows): AiConfig {
     const slots = [...(slotsByFormation.get(formationId) ?? [])].sort(
       (left, right) => left.slotIndex - right.slotIndex,
     );
-    const requiredUnits = Object.freeze(slots.map((slot) => slot.unitId));
+    const requiredUnits = Object.freeze(
+      slots.filter((slot) => slot.unitId !== null).map((slot) => slot.unitId as string),
+    );
+    const requiredTags = Object.freeze(
+      slots.filter((slot) => slot.tag !== null).map((slot) => slot.tag as string),
+    );
+    const requiredSlots = Object.freeze(
+      slots.map((slot) =>
+        Object.freeze({ slotIndex: slot.slotIndex, unitId: slot.unitId, tag: slot.tag }),
+      ),
+    );
     const rule: AiFormationRule = Object.freeze({
       formationId,
       generalId: info.generalId,
       requiredUnits,
+      requiredTags,
+      requiredSlots,
     });
     if (rules[info.generalId]) {
       throw new AiConfigError(
@@ -363,11 +392,33 @@ export function createAiConfig(tables: TableRows): AiConfig {
     byFormationId.set(formationId, rule);
   }
 
+  const unitTags: Record<string, readonly string[]> = {};
+  if (Array.isArray(tables.units)) {
+    for (const row of tables.units) {
+      if (!row || typeof row !== "object") continue;
+      const id = typeof row.id === "string" ? row.id : null;
+      if (!id) continue;
+      const tags = Array.isArray(row.tags) ? row.tags.map(String) : [];
+      unitTags[id] = Object.freeze(tags);
+    }
+  }
+  const aiParams: Record<string, unknown> = {};
+  if (Array.isArray(tables.ai_params)) {
+    for (const row of tables.ai_params) {
+      if (!row || typeof row !== "object") continue;
+      if (typeof row.key === "string" && row.key.length > 0) {
+        aiParams[row.key] = row.value;
+      }
+    }
+  }
+
   return Object.freeze({
     configVersion: barracks.configVersion,
     difficultyTier: 1 as const,
     cheatHiddenInfo: false as const,
     barracks,
+    unitTags: Object.freeze(unitTags),
+    aiParams: Object.freeze(aiParams),
     formationsByGeneral: Object.freeze(rules),
     formationByGeneral(generalId: string): AiFormationRule | null {
       return rules[generalId] ?? null;
@@ -531,20 +582,33 @@ function resolveTargetFormation(
 
 function computeMissingUnitIds(
   observation: AiObservation,
+  config: AiConfig,
   rule: AiFormationRule | null,
 ): readonly string[] {
   if (!rule) return [];
   const counts = new Map<string, number>();
+  const tagCounts = new Map<string, number>();
   for (const entity of observation.own.units) {
     if (entity.kind !== "unit") continue;
     counts.set(entity.refId, (counts.get(entity.refId) ?? 0) + 1);
+    for (const tag of config.unitTags[entity.refId] ?? []) {
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
   }
   const missing: string[] = [];
   const need = new Map<string, number>();
-  for (const unitId of rule.requiredUnits) {
-    need.set(unitId, (need.get(unitId) ?? 0) + 1);
-    const have = counts.get(unitId) ?? 0;
-    if (need.get(unitId)! > have) missing.push(unitId);
+  const slots = rule.requiredSlots ?? [];
+  for (const slot of slots) {
+    if (slot.unitId !== null) {
+      need.set(slot.unitId, (need.get(slot.unitId) ?? 0) + 1);
+      const have = counts.get(slot.unitId) ?? 0;
+      if (need.get(slot.unitId)! > have) missing.push(slot.unitId);
+    } else if (slot.tag !== null) {
+      const key = `tag:${slot.tag}`;
+      need.set(key, (need.get(key) ?? 0) + 1);
+      const have = tagCounts.get(slot.tag) ?? 0;
+      if (need.get(key)! > have) missing.push(key);
+    }
   }
   return missing;
 }
@@ -582,26 +646,42 @@ function computeMainUnitId(
 
 function chooseTechDecision(
   observation: AiObservation,
+  config: AiConfig,
   rule: AiFormationRule | null,
 ): AiDecision | null {
   const offer = observation.own.techOffer;
   if (!offer || offer.options.length === 0) return null;
   const mainUnitId = computeMainUnitId(observation, rule);
+  const mainUnitTags = mainUnitId === null ? [] : config.unitTags[mainUnitId] ?? [];
   const ownedFamilies = new Set(observation.own.techSelectedFamilyIds);
+  const weightMain = typeof config.aiParams.ai_tech_weight_main_unit_tag === "number" ? config.aiParams.ai_tech_weight_main_unit_tag : 3;
+  const weightOwned = typeof config.aiParams.ai_tech_weight_owned_family_upgrade === "number" ? config.aiParams.ai_tech_weight_owned_family_upgrade : 2;
+  const weightGeneric = typeof config.aiParams.ai_tech_weight_generic_fallback === "number" ? config.aiParams.ai_tech_weight_generic_fallback : 1;
+  const weightOther = typeof config.aiParams.ai_tech_weight_other_non_generic === "number" ? config.aiParams.ai_tech_weight_other_non_generic : 0.25;
   let best: TechOption | null = null;
   let bestScore = -1;
   let bestRule: AiDecisionRule = "tech_default";
-  for (const option of offer.options) {
-    let score = 0;
+  const sortedOptions = [...offer.options].sort((left, right) =>
+    left.optionId < right.optionId ? -1 : left.optionId > right.optionId ? 1 : 0,
+  );
+  for (const option of sortedOptions) {
+    let score = weightOther;
     let candidateRule: AiDecisionRule = "tech_default";
-    if (mainUnitId !== null && option.appliesTo === mainUnitId) {
-      score = 40;
+    const appliesTo = option.appliesTo;
+    const matchesMain =
+      mainUnitId !== null &&
+      (appliesTo === mainUnitId ||
+        (appliesTo !== null &&
+          appliesTo.startsWith("tag:") &&
+          (appliesTo === "tag:all" || mainUnitTags.includes(appliesTo.slice(4)))));
+    if (matchesMain) {
+      score = weightMain;
       candidateRule = "tech_main_unit";
     } else if (ownedFamilies.has(option.familyId)) {
-      score = 30;
+      score = weightOwned;
       candidateRule = "tech_owned_family";
     } else if (option.isGeneric) {
-      score = 10;
+      score = weightGeneric;
       candidateRule = "tech_generic";
     }
     if (score > bestScore) {
@@ -611,7 +691,7 @@ function chooseTechDecision(
     }
   }
   if (best === null) return null;
-  if (bestScore <= 0 && offer.defaultOptionId !== null) {
+  if (bestScore <= weightOther && offer.defaultOptionId !== null) {
     const fallback = offer.options.find(
       (option) => option.optionId === offer.defaultOptionId,
     );
@@ -716,6 +796,9 @@ function chooseRecruitFarmer(
     }
   }
   if (charSlotIndex < 0 || character === null) return null;
+  const targetFarmers = typeof config.aiParams.ai_farm_target_farmers === "number" ? config.aiParams.ai_farm_target_farmers : 1;
+  const activeFarmers = own.farmSlots.filter((slot) => slot.farmerId !== null).length;
+  if (activeFarmers >= targetFarmers) return null;
   const farmSlotIndex = own.farmSlots.findIndex(
     (slot) => slot.farmerId === null,
   );
@@ -751,11 +834,16 @@ function chooseDeployTargetUnit(
         !character ||
         !character.enabled ||
         character.charType !== "unit" ||
-        character.unitId !== unitId
+        character.unitId === null
       ) {
         continue;
       }
-      const unit = config.barracks.unit(unitId);
+      const unit = config.barracks.unit(character.unitId);
+      const matches =
+        unitId.startsWith("tag:")
+          ? (config.unitTags[character.unitId] ?? []).includes(unitId.slice(4))
+          : character.unitId === unitId;
+      if (!matches) continue;
       if (!unit || !unit.enabled) continue;
       if (own.gold < unitDeployCost(config, character, unit)) continue;
       if (ownFoodRemaining(observation) < unit.foodSlot) continue;
@@ -793,7 +881,9 @@ function chooseFormationRecruit(
       rationale: "剩余金币征兵补齐目标阵法缺的兵种",
     };
   }
+  const refreshEnabled = config.aiParams.ai_refresh_enabled !== 0 && config.aiParams.ai_refresh_enabled !== false;
   if (
+    refreshEnabled &&
     emptySlotIndex < 0 &&
     own.gold >= config.barracks.refreshCostGold
   ) {
@@ -884,7 +974,7 @@ export function decideNextAiAction(
       !own.techConfirmed &&
       own.techConfirmedOptionId === null
     ) {
-      const tech = chooseTechDecision(observation, target);
+      const tech = chooseTechDecision(observation, config, target);
       if (tech) return tech;
     }
     if (own.canLock) {
@@ -897,7 +987,7 @@ export function decideNextAiAction(
     return null;
   }
 
-  const missingUnitIds = computeMissingUnitIds(observation, target);
+  const missingUnitIds = computeMissingUnitIds(observation, config, target);
 
   const deployGeneral = chooseDeployGeneral(observation, config);
   if (deployGeneral) return deployGeneral;
@@ -936,7 +1026,7 @@ export function decideNextAiAction(
     !own.techConfirmed &&
     own.techConfirmedOptionId === null
   ) {
-    const tech = chooseTechDecision(observation, target);
+    const tech = chooseTechDecision(observation, config, target);
     if (tech) return tech;
   }
 

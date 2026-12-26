@@ -47,7 +47,7 @@ test("runtime loads validated JSON with traceable config_version, manifest and f
     assert.equal(manifest.tables[tableName].jsonSha256, ref.sha256);
     assert.equal(manifest.tables[tableName].runtimeRows, tables[tableName].length);
   }
-  assert.equal(new Set(manifest.files.map((entry) => entry.path)).size, 33);
+  assert.equal(new Set(manifest.files.map((entry) => entry.path)).size, 51);
 
   const result = validateLoadedConfig({
     runtime,
@@ -58,15 +58,15 @@ test("runtime loads validated JSON with traceable config_version, manifest and f
   });
   assert.equal(result.ok, true, result.ok ? "" : result.message);
   assert.equal(result.value.configVersion, runtime.configVersion);
-  assert.equal(runtime.configVersion, "2.0.3");
+  assert.equal(runtime.configVersion, "2.1.0");
   assert.equal(result.value.contentDigest, runtime.contentDigest);
-  assert.equal(result.value.tables.units.length, 4);
-  assert.equal(result.value.tables.techs.length, 33);
+  assert.equal(result.value.tables.units.length, 9);
+  assert.equal(result.value.tables.techs.length, 39);
   assert.equal(
     result.value.tables.units[0].attack_interval,
     1000,
   );
-  assert.deepEqual(result.value.tables.units[0].tags, ["front", "melee"]);
+  assert.deepEqual(result.value.tables.units[0].tags, ["front", "melee", "shield"]);
 });
 
 test("runtime rejects version, digest, table and reference tampering", async () => {

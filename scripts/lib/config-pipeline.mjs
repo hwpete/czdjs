@@ -58,13 +58,13 @@ function classifyStatus(status) {
   if (typeof status !== "string" || status.length === 0) {
     return null;
   }
-  if (status.startsWith("待确认")) {
+  if (status.startsWith("待确认") || status.startsWith("建议")) {
     return "pending";
   }
   if (status === "样机初值") {
     return "provisional";
   }
-  if (/^(v\d|已定)/.test(status)) {
+  if (/^(v\d|已定|已确认)/.test(status)) {
     return "confirmed";
   }
   return null;
@@ -784,7 +784,7 @@ function validateSchema(schema, schemaFile) {
         fail(`tables.${tableName}.runtimeFields contains unknown column ${field}`);
       }
     }
-    if (!table.columns.includes(table.statusColumn)) {
+    if (table.statusColumn !== null && !table.columns.includes(table.statusColumn)) {
       fail(`tables.${tableName}.statusColumn ${table.statusColumn} is not a column`);
     }
     if (table.kind === "entities") {
@@ -1068,7 +1068,7 @@ export async function runPipeline({
       if (table.kind === "entities") {
         const values = {};
         let rowOk = true;
-        let category = null;
+        let category = table.statusColumn === null ? "confirmed" : null;
         let statusRaw = null;
         for (const column of table.columns) {
           const spec = table.fields[column];
@@ -1080,7 +1080,7 @@ export async function runPipeline({
             column,
             key: rowKey,
           });
-          if (column === table.statusColumn) {
+          if (table.statusColumn !== null && column === table.statusColumn) {
             statusRaw = result.status ?? rawByColumn[column];
             category = result.category ?? null;
           }
@@ -1521,8 +1521,12 @@ export async function runPipeline({
       if (general_id !== null) fail("general_id", "char_type=unit requires general_id=null");
       if (char_slot !== null) fail("char_slot", "char_type=unit requires char_slot=null");
     } else if (char_type === "name") {
-      if (!general_id) fail("general_id", "char_type=name requires general_id");
-      if (char_slot === null) fail("char_slot", "char_type=name requires char_slot");
+      if (general_id === null && char_slot !== null) {
+        fail("char_slot", "shared name char (general_id=null) requires char_slot=null");
+      }
+      if (general_id !== null && char_slot === null) {
+        fail("char_slot", "exclusive name char requires char_slot");
+      }
       if (unit_id !== null) fail("unit_id", "char_type=name requires unit_id=null");
     } else if (char_type === "farm") {
       if (unit_id !== null) fail("unit_id", "char_type=farm requires unit_id=null");
@@ -1659,44 +1663,29 @@ export async function runPipeline({
     }
   }
 
-  // NAME_RECIPE_CONSISTENCY
+  // NAME_RECIPE_CONSISTENCY (supports shared surname chars with general_id=null)
   const recipeRows = rowsOf("name_recipes");
+  const allNameChars = rowsOf("characters").filter(
+    (row) => row.values.char_type === "name",
+  );
   for (const general of rowsOf("generals")) {
     const recipes = recipeRows
       .filter((row) => row.values.general_id === general.values.id)
       .sort((left, right) => left.values.char_slot - right.values.char_slot);
-    const nameChars = rowsOf("characters")
-      .filter(
-        (row) =>
-          row.values.char_type === "name" &&
-          row.values.general_id === general.values.id,
-      )
+    const exclusiveChars = allNameChars
+      .filter((row) => row.values.general_id === general.values.id)
       .sort((left, right) => left.values.char_slot - right.values.char_slot);
     const recipeSlots = recipes.map((row) => row.values.char_slot);
-    const charSlots = nameChars.map((row) => row.values.char_slot);
-    if (JSON.stringify(recipeSlots) !== JSON.stringify(charSlots)) {
-      pushViolation(
-        violation({
-          rule: "NAME_RECIPE_CONSISTENCY",
-          file: `${sourceFile}#name_recipes`,
-          table: "name_recipes",
-          row: null,
-          column: "char_slot",
-          key: `general_id=${general.values.id}`,
-          message: `recipe slots [${recipeSlots.join(", ")}] != name character slots [${charSlots.join(", ")}]`,
-        }),
-      );
-    }
     for (const recipe of recipes) {
-      const char = nameChars.find(
-        (row) => row.values.char_slot === recipe.values.char_slot,
+      const char = allNameChars.find(
+        (row) => row.values.id === recipe.values.char_id,
       );
-      if (
-        !char ||
-        char.values.id !== recipe.values.char_id ||
-        char.values.general_id !== recipe.values.general_id ||
-        char.values.char_slot !== recipe.values.char_slot
-      ) {
+      const shared = char !== undefined && char.values.general_id === null;
+      const exclusiveMatch =
+        char !== undefined &&
+        char.values.general_id === general.values.id &&
+        char.values.char_slot === recipe.values.char_slot;
+      if (!char || (!shared && !exclusiveMatch)) {
         pushViolation(
           violation({
             rule: "NAME_RECIPE_CONSISTENCY",
@@ -1706,6 +1695,22 @@ export async function runPipeline({
             column: "char_id",
             key: recipe.key,
             message: `char_id=${recipe.values.char_id} does not match name character for slot ${recipe.values.char_slot}`,
+          }),
+        );
+      }
+    }
+    for (const char of exclusiveChars) {
+      const used = recipes.some((recipe) => recipe.values.char_id === char.values.id);
+      if (!used) {
+        pushViolation(
+          violation({
+            rule: "NAME_RECIPE_CONSISTENCY",
+            file: `${sourceFile}#characters`,
+            table: "characters",
+            row: char.rowNumber,
+            column: "id",
+            key: char.key,
+            message: `exclusive name char ${char.values.id} is not referenced by any recipe of ${general.values.id}`,
           }),
         );
       }
@@ -1766,7 +1771,7 @@ export async function runPipeline({
       );
     }
   }
-  if (techFamilies.size !== 11) {
+  if (techFamilies.size !== 13) {
     pushViolation(
       violation({
         rule: "TECH_FAMILY_TIER_COMPLETENESS",
@@ -1775,7 +1780,7 @@ export async function runPipeline({
         row: null,
         column: "id",
         key: "families",
-        message: `expected 11 tech families, got ${techFamilies.size}`,
+        message: `expected 13 tech families, got ${techFamilies.size}`,
       }),
     );
   }

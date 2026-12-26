@@ -25,6 +25,7 @@ export interface ReplayHeader {
 export interface SideOpeningSnapshot {
   readonly lineup: CanonicalValue;
   readonly equipment: CanonicalValue;
+  readonly stars?: CanonicalValue;
   readonly initialGold: number;
   readonly initialFood: number;
   readonly barracks: readonly (string | null)[];
@@ -223,11 +224,15 @@ function readSideOpening(
   const record = readRecord(value, path);
   assertKnownKeys(
     record,
-    ["lineup", "equipment", "initialGold", "initialFood", "barracks"],
+    ["lineup", "equipment", "stars", "initialGold", "initialFood", "barracks"],
     path,
   );
   const lineup = readCanonical(record.lineup, `${path}.lineup`, true);
   const equipment = readCanonical(record.equipment, `${path}.equipment`, true);
+  const stars =
+    record.stars === undefined
+      ? undefined
+      : readCanonical(record.stars, `${path}.stars`, true);
   const initialGold = readNonNegativeInt(record, "initialGold", path);
   const initialFood = readNonNegativeInt(record, "initialFood", path);
   if (!Array.isArray(record.barracks)) {
@@ -259,6 +264,7 @@ function readSideOpening(
   return {
     lineup,
     equipment,
+    ...(stars !== undefined ? { stars } : {}),
     initialGold,
     initialFood,
     barracks,

@@ -18,6 +18,8 @@ import {
 import { canonicalDigest } from "../replay/index.ts";
 import {
   applyTechWallDamage,
+  computeWallDamageBonusPct,
+  computeWallRegenPerRound,
   createTechState,
   getUnitTechModifiers,
   type SideTechState,
@@ -45,7 +47,10 @@ import { Xorshift32Stream } from "../rng/index.ts";
 import {
   CombatError,
   type CombatConfig,
+  type CombatEquipmentDef,
+  type CombatGeneralSkillDef,
   type CombatSide,
+  type CombatTraitDef,
   type CombatUnitDef,
 } from "./config.ts";
 import {
@@ -78,6 +83,8 @@ export interface CombatUnitInput {
   readonly hpPctFixed?: number;
   readonly defenseFlat?: number;
   readonly attackIntervalPct?: number;
+  readonly equipmentIds?: readonly string[];
+  readonly star?: number;
 }
 
 export interface CombatSideSetup {
@@ -340,6 +347,21 @@ export interface CombatWallHit {
   readonly wallHpAfter: number;
 }
 
+export interface CombatWallRepair {
+  readonly side: CombatSide;
+  readonly amount: number;
+  readonly wallHpBefore: number;
+  readonly wallHpAfter: number;
+}
+
+export interface CombatRoundStartHeal {
+  readonly side: CombatSide;
+  readonly unitId: string;
+  readonly amount: number;
+  readonly hpBefore: number;
+  readonly hpAfter: number;
+}
+
 export interface CombatTickResult {
   readonly tick: number;
   readonly round: number;
@@ -398,6 +420,25 @@ interface RuntimeUnit {
   scatterLineActive: boolean;
   soloActive: boolean;
   soloIntervalStacks: number;
+  tags: readonly string[];
+  wallDamagePct: number;
+  trait: CombatTraitDef | null;
+  skill: CombatGeneralSkillDef | null;
+  equipment: readonly CombatEquipmentDef[];
+  star: number;
+  starHpPctFixed: number;
+  starAttackPctFixed: number;
+  firstAttackUsed: boolean;
+  firstHitReduceUsed: boolean;
+  lastStandUsed: boolean;
+  consecutiveTargetId: string | null;
+  consecutiveHits: number;
+  moveSinceAttack: number;
+  chargeReady: boolean;
+  killNextAttackBonusFixed: number;
+  engagedAllyStacks: number;
+  backlineUnreachableTicks: number;
+  backlineRetryTick: number;
   lastAttackTick: number | null;
   attackIntervalMs: number;
   intervalTicks: number;
@@ -512,6 +553,8 @@ export class CombatEngine {
   private finished: boolean;
   private outcome: { result: CombatResult; winner: CombatSide | null; reason: CombatReason } | null;
   private history: CombatTickResult[];
+  private pendingRepairs: CombatWallRepair[];
+  private pendingRoundStartHeals: CombatRoundStartHeal[];
 
   constructor(config: CombatConfig, options: CombatEngineOptions) {
     this.config = config;
@@ -559,6 +602,8 @@ export class CombatEngine {
     this.finished = false;
     this.outcome = null;
     this.history = [];
+    this.pendingRepairs = [];
+    this.pendingRoundStartHeals = [];
 
     for (const side of SIDES) {
       const setup = options.sides[side];
@@ -683,8 +728,24 @@ export class CombatEngine {
     if (attackIntervalPct <= 0) {
       throw new CombatError(`unit ${input.id} attackIntervalPct must be > 0`);
     }
-    const techMods = getUnitTechModifiers(techState, input.refId);
-    const maxHp = computeMaxHp(def, hpPctFixed + techMods.hpPctFixed);
+    const techMods = getUnitTechModifiers(techState, input.refId, def.tags);
+    const star = input.star ?? 0;
+    if (!Number.isSafeInteger(star) || star < 0 || star > 5) {
+      throw new CombatError(`unit ${input.id} star must be an integer in [0, 5]`);
+    }
+    const progression = this.config.progressionStep(input.kind, star);
+    const starHpPctFixed = progression?.hpPct ?? 0;
+    const starAttackPctFixed = progression?.attackPct ?? 0;
+    const trait = this.config.trait(def.traitId);
+    const skill = input.kind === "general" ? this.config.generalSkill(def.id) : null;
+    const equipment: CombatEquipmentDef[] = [];
+    for (const equipmentId of input.equipmentIds ?? []) {
+      const item = this.config.equipmentById(equipmentId);
+      if (!item) continue;
+      if (input.kind === "general" && item.allowedGeneralId !== def.id) continue;
+      equipment.push(item);
+    }
+    const maxHp = computeMaxHp(def, hpPctFixed + techMods.hpPctFixed + starHpPctFixed);
     const defense = Math.max(0, def.defense + defenseFlat);
     const defaultStatus: CombatUnitStatus =
       input.status ??
@@ -753,6 +814,25 @@ export class CombatEngine {
       scatterLineActive: false,
       soloActive: false,
       soloIntervalStacks: 0,
+      tags: def.tags,
+      wallDamagePct: def.wallDamagePct,
+      trait,
+      skill,
+      equipment: Object.freeze(equipment),
+      star,
+      starHpPctFixed,
+      starAttackPctFixed,
+      firstAttackUsed: false,
+      firstHitReduceUsed: false,
+      lastStandUsed: false,
+      consecutiveTargetId: null,
+      consecutiveHits: 0,
+      moveSinceAttack: 0,
+      chargeReady: false,
+      killNextAttackBonusFixed: 0,
+      engagedAllyStacks: 0,
+      backlineUnreachableTicks: 0,
+      backlineRetryTick: 0,
       lastAttackTick: null,
       attackIntervalMs: 0,
       intervalTicks: 1,
@@ -770,16 +850,22 @@ export class CombatEngine {
   }
 
   private refreshUnitStats(unit: RuntimeUnit): void {
-    const techMods = getUnitTechModifiers(this.techStates[unit.side], unit.refId);
+    const techMods = getUnitTechModifiers(
+      this.techStates[unit.side],
+      unit.refId,
+      unit.tags,
+    );
     const previousIntervalTicks = unit.intervalTicks;
     const hpPctFixed =
       unit.inputHpPctFixed +
       techMods.hpPctFixed +
-      unit.formationHpPctFixed;
+      unit.formationHpPctFixed +
+      unit.starHpPctFixed;
     const attackPctFixed =
       unit.inputAttackPctFixed +
       techMods.attackPctFixed +
-      unit.formationAttackPctFixed;
+      unit.formationAttackPctFixed +
+      unit.starAttackPctFixed;
     unit.maxHp = computeMaxHp(unit.baseDef, hpPctFixed);
     unit.attack = computeAttack(unit.baseDef, attackPctFixed);
     unit.defense = Math.max(0, unit.baseDef.defense + unit.defenseFlat);
@@ -793,7 +879,19 @@ export class CombatEngine {
     if (unit.scatterLineActive) {
       intervalMs = applyScatterLineInterval(intervalMs, this.config.formationConfig);
     }
-    if (unit.refId === "gen_zhugeliang" && unit.soloIntervalStacks > 0) {
+    if (unit.skill?.effectType === "engaged_ally_interval_reduce_pct" && unit.engagedAllyStacks > 0) {
+      const stacks = Math.min(unit.engagedAllyStacks, unit.skill.effectParam);
+      for (let index = 0; index < stacks; index += 1) {
+        intervalMs = Math.max(
+          500,
+          Math.floor((intervalMs * (1000 - unit.skill.effectValue)) / 1000),
+        );
+      }
+    } else if (
+      unit.skill === null &&
+      unit.refId === "gen_zhugeliang" &&
+      unit.soloIntervalStacks > 0
+    ) {
       intervalMs = applyZhugeliangInterval(
         intervalMs,
         unit.soloIntervalStacks,
@@ -917,13 +1015,69 @@ export class CombatEngine {
     this.targetLocks.clear();
     this.unitMoveOverrides.clear();
     this.guardGoals.clear();
+    this.pendingRepairs = [];
+    this.pendingRoundStartHeals = [];
     for (const unit of this.units.values()) {
+      unit.firstAttackUsed = false;
+      unit.firstHitReduceUsed = false;
+      unit.lastStandUsed = false;
+      unit.consecutiveTargetId = null;
+      unit.consecutiveHits = 0;
+      unit.moveSinceAttack = 0;
+      unit.chargeReady = false;
+      unit.killNextAttackBonusFixed = 0;
+      unit.engagedAllyStacks = 0;
+      unit.backlineUnreachableTicks = 0;
+      unit.backlineRetryTick = 0;
       if (unit.status === "on_field") {
         unit.lastAttackTick = 0;
         unit.nextAttackTick = unit.intervalTicks;
       } else {
         unit.lastAttackTick = null;
         unit.nextAttackTick = null;
+      }
+    }
+    if (this.round >= 4) {
+      for (const side of SIDES) {
+        const regen = computeWallRegenPerRound(this.techStates[side]);
+        if (regen <= 0) continue;
+        const wall = this.walls[side];
+        if (wall.wallHp <= 0) continue;
+        const before = wall.wallHp;
+        const after = Math.min(wall.wallHpMax, before + regen);
+        if (after > before) {
+          wall.wallHp = after;
+          this.pendingRepairs.push(
+            Object.freeze({
+              side,
+              amount: after - before,
+              wallHpBefore: before,
+              wallHpAfter: after,
+            }),
+          );
+        }
+      }
+    }
+    for (const unit of this.units.values()) {
+      if (unit.status !== "on_field" || unit.hp <= 0) continue;
+      if (unit.skill?.effectType !== "round_start_heal_pct") continue;
+      const amount = Math.max(
+        1,
+        Math.floor((unit.maxHp * unit.skill.effectValue) / 1000),
+      );
+      const before = unit.hp;
+      const after = Math.min(unit.maxHp, before + amount);
+      if (after > before) {
+        unit.hp = after;
+        this.pendingRoundStartHeals.push(
+          Object.freeze({
+            side: unit.side,
+            unitId: unit.id,
+            amount: after - before,
+            hpBefore: before,
+            hpAfter: after,
+          }),
+        );
       }
     }
   }
@@ -960,6 +1114,12 @@ export class CombatEngine {
     const entries: CombatEntryEvent[] = [];
     const generalSpawns: CombatGeneralSpawnEvent[] = [];
     const formationEvents: CombatFormationEvent[] = [];
+    const repairs = tick === 1 ? this.pendingRepairs : [];
+    const roundStartHeals = tick === 1 ? this.pendingRoundStartHeals : [];
+    if (tick === 1) {
+      this.pendingRepairs = [];
+      this.pendingRoundStartHeals = [];
+    }
 
     this.runEntryStep(tick, entries, generalSpawns);
 
@@ -967,6 +1127,49 @@ export class CombatEngine {
     this.prepareEngagement();
     this.applyFormationMovement();
 
+    for (const unit of this.units.values()) {
+      if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
+      if (unit.trait?.kind !== "backline_charge" || unit.trait.tag === null) continue;
+      if (this.unitInFormation(unit.id)) continue;
+      if (tick < unit.backlineRetryTick) continue;
+      let best: RuntimeUnit | null = null;
+      let bestDistance = Number.MAX_SAFE_INTEGER;
+      for (const other of this.units.values()) {
+        if (other.side === unit.side) continue;
+        if (other.status !== "on_field" || other.cell === null || other.hp <= 0) continue;
+        if (!other.tags.includes(unit.trait.tag)) continue;
+        const distance = hexDistance(unit.cell, other.cell);
+        if (
+          distance < bestDistance ||
+          (distance === bestDistance &&
+            best !== null &&
+            compareOrderKey(
+              { confirmSeq: other.confirmSeq, unitId: other.id },
+              { confirmSeq: best.confirmSeq, unitId: best.id },
+            ) < 0)
+        ) {
+          best = other;
+          bestDistance = distance;
+        }
+      }
+      if (best !== null && best.cell !== null) {
+        this.unitMoveOverrides.set(unit.id, freezeAxial(best.cell));
+        unit.backlineUnreachableTicks = 0;
+      } else {
+        this.unitMoveOverrides.delete(unit.id);
+        unit.backlineUnreachableTicks += 1;
+        if (unit.backlineUnreachableTicks >= 5) {
+          unit.backlineRetryTick = tick + 5;
+          unit.backlineUnreachableTicks = 0;
+        }
+      }
+    }
+    const cellsBeforeMove = new Map<string, AxialCoord>();
+    for (const unit of this.units.values()) {
+      if (unit.status === "on_field" && unit.cell !== null) {
+        cellsBeforeMove.set(unit.id, freezeAxial(unit.cell));
+      }
+    }
     let movementResult: {
       moves: readonly ReservationRecord[];
       waits: readonly WaitRecord[];
@@ -1003,6 +1206,27 @@ export class CombatEngine {
         unit.nextCell =
           moved.nextCell === null ? null : freezeAxial(moved.nextCell);
         unit.hexProgress = moved.hexProgress;
+      }
+    }
+    for (const unit of this.units.values()) {
+      if (unit.status !== "on_field" || unit.cell === null) continue;
+      const before = cellsBeforeMove.get(unit.id);
+      if (!before) continue;
+      const movedHexes = hexDistance(before, unit.cell);
+      if (movedHexes > 0) {
+        unit.moveSinceAttack += movedHexes;
+        if (
+          unit.trait?.kind === "shock_charge" &&
+          unit.moveSinceAttack >= unit.trait.paramA
+        ) {
+          unit.chargeReady = true;
+        }
+        if (
+          unit.trait?.kind === "backline_charge" &&
+          unit.moveSinceAttack >= unit.trait.paramA
+        ) {
+          unit.chargeReady = true;
+        }
       }
     }
     for (const move of movementResult.moves) {
@@ -1045,6 +1269,8 @@ export class CombatEngine {
       waits: movementResult.waits,
       formationEvents: Object.freeze(formationEvents),
       advice: Object.freeze(adviceEvents),
+      repairs: Object.freeze(repairs),
+      roundStartHeals: Object.freeze(roundStartHeals),
       finished: this.finished,
       result: this.outcome?.result ?? null,
       winner: this.outcome?.winner ?? null,
@@ -1141,9 +1367,27 @@ export class CombatEngine {
     unit: RuntimeUnit,
     candidates: readonly TargetCandidate[],
   ): TargetCandidate | null {
+    let pool: readonly TargetCandidate[] = candidates;
+    if (
+      unit.trait?.kind === "backline_charge" &&
+      unit.trait.tag !== null &&
+      unit.cell !== null
+    ) {
+      const preferred = candidates.filter((candidate) => {
+        if (candidate.side === unit.side) return false;
+        if (!isTargetableCandidate(candidate)) return false;
+        if (candidate.cell === null) return false;
+        if (hexDistance(unit.cell as AxialCoord, candidate.cell) > unit.rangeValue) {
+          return false;
+        }
+        const targetUnit = this.units.get(candidate.id);
+        return targetUnit !== undefined && targetUnit.tags.includes(unit.trait!.tag as string);
+      });
+      if (preferred.length > 0) pool = preferred;
+    }
     const lockedId = this.targetLocks.get(unit.id);
     if (lockedId !== undefined) {
-      const locked = candidates.find((candidate) => candidate.id === lockedId);
+      const locked = pool.find((candidate) => candidate.id === lockedId);
       if (
         locked !== undefined &&
         locked.side !== unit.side &&
@@ -1155,7 +1399,7 @@ export class CombatEngine {
       }
       this.targetLocks.delete(unit.id);
     }
-    const selected = selectAttackTarget(this.attackerView(unit), candidates);
+    const selected = selectAttackTarget(this.attackerView(unit), pool);
     if (selected !== null) {
       this.targetLocks.set(unit.id, selected.id);
     }
@@ -1475,14 +1719,19 @@ export class CombatEngine {
   ): boolean {
     const def = this.config.formationConfig.formationByGeneral(general.refId);
     if (!def || !def.enabled) return false;
-    const required = new Set<string>();
-    for (const slot of def.slots) {
-      if (slot.requiredUnitId !== "@general") required.add(slot.requiredUnitId);
-    }
-    if (required.size === 0) return false;
+    const requiredSlots = def.slots.filter(
+      (slot) => slot.requiredUnitId !== "@general",
+    );
+    if (requiredSlots.length === 0) return false;
+    const matchesRequired = (unit: RuntimeUnit): boolean =>
+      requiredSlots.some((slot) =>
+        slot.requiredUnitId !== null
+          ? unit.refId === slot.requiredUnitId
+          : slot.requiredTag !== null && unit.tags.includes(slot.requiredTag),
+      );
     for (const unit of this.units.values()) {
       if (unit.side !== general.side || unit.kind !== "unit") continue;
-      if (!required.has(unit.refId)) continue;
+      if (!matchesRequired(unit)) continue;
       if (this.unitInFormation(unit.id)) continue;
       if (unit.status === "pending_entry" || unit.status === "awaiting_spawn") {
         return true;
@@ -1964,7 +2213,11 @@ export class CombatEngine {
       if (unit.id === deadUnitId) continue;
       if (unit.side !== inst.side || unit.kind !== "unit") continue;
       if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
-      if (unit.refId !== slot.requiredUnitId) continue;
+      const matchesSlot =
+        slot.requiredUnitId !== null
+          ? unit.refId === slot.requiredUnitId
+          : slot.requiredTag !== null && unit.tags.includes(slot.requiredTag);
+      if (!matchesSlot) continue;
       if (this.unitInFormation(unit.id)) continue;
       if (engaged.get(unit.id) === true) continue;
       if (hexDistance(unit.cell, generalCell) > this.config.formationConfig.joinRadius) {
@@ -2203,6 +2456,7 @@ export class CombatEngine {
           confirmSeq: unit.confirmSeq,
           engaged: engaged.get(unit.id) === true,
           available: !this.unitInFormation(unit.id),
+          tags: unit.tags,
         });
       }
       const slotValidation = validateFormationSlots(this.map, def, generalCell, general.side);
@@ -2516,6 +2770,7 @@ export class CombatEngine {
           : inst.phase === "buffer"
             ? this.config.formationConfig.scatterBuffer.halfPct
             : 0;
+      const auraBonus = Math.floor((def.formingBonusValue * scalePct) / 100);
       for (const [unitId, member] of inst.members) {
         const unit = this.units.get(unitId);
         if (!unit) continue;
@@ -2526,6 +2781,13 @@ export class CombatEngine {
           unit.formationHpPctFixed += effectiveBonus;
         } else {
           unit.formationAttackPctFixed += effectiveBonus;
+        }
+        if (auraBonus > 0) {
+          if (def.formingBonusType === "hp") {
+            unit.formationHpPctFixed += auraBonus;
+          } else {
+            unit.formationAttackPctFixed += auraBonus;
+          }
         }
         unit.formationId = inst.formationId;
         unit.formationSlotIndex = member.slotIndex;
@@ -2579,6 +2841,7 @@ export class CombatEngine {
       if (unit.kind !== "general") {
         unit.soloActive = false;
         unit.soloIntervalStacks = 0;
+        unit.engagedAllyStacks = 0;
         continue;
       }
       const active =
@@ -2588,7 +2851,18 @@ export class CombatEngine {
         !this.unitInFormation(unit.id);
       unit.soloActive = active;
       let stacks = 0;
-      if (active && unit.refId === "gen_zhugeliang" && unit.cell !== null) {
+      const skillAlways =
+        unit.skill?.effectType === "engaged_ally_interval_reduce_pct";
+      const legacySolo =
+        unit.skill === null &&
+        active &&
+        unit.refId === "gen_zhugeliang";
+      if (
+        (skillAlways || legacySolo) &&
+        unit.status === "on_field" &&
+        unit.cell !== null &&
+        unit.hp > 0
+      ) {
         let count = 0;
         for (const ally of this.units.values()) {
           if (ally.id === unit.id) continue;
@@ -2598,9 +2872,13 @@ export class CombatEngine {
           if (hexDistance(unit.cell, ally.cell) > unit.rangeValue) continue;
           count += 1;
         }
-        stacks = Math.min(count, ZHUGELIANG_MAX_STACKS);
+        const maxStacks = skillAlways
+          ? unit.skill!.effectParam
+          : ZHUGELIANG_MAX_STACKS;
+        stacks = Math.min(count, maxStacks);
       }
       unit.soloIntervalStacks = stacks;
+      unit.engagedAllyStacks = stacks;
     }
   }
 
@@ -2652,6 +2930,198 @@ export class CombatEngine {
     return false;
   }
 
+  private effectiveTags(unit: RuntimeUnit): readonly string[] {
+    if (unit.tags.length > 0) return unit.tags;
+    if (unit.kind === "general") return [unit.rangeType];
+    return unit.tags;
+  }
+
+  private traitPercentFixed(value: number): number {
+    return value * 10;
+  }
+
+  private unitAttackBonusFixed(
+    attacker: RuntimeUnit,
+    target: RuntimeUnit,
+    distance: number,
+  ): number {
+    let bonus = 0;
+    const targetTags = this.effectiveTags(target);
+    const trait = attacker.trait;
+    if (trait) {
+      switch (trait.kind) {
+        case "bonus_vs_tag_pct":
+          if (trait.tag !== null && targetTags.includes(trait.tag)) {
+            bonus += this.traitPercentFixed(trait.paramA);
+          }
+          break;
+        case "bonus_at_min_range_pct":
+          if (distance >= trait.paramA) {
+            bonus += this.traitPercentFixed(trait.paramB);
+          }
+          break;
+        case "consecutive_hit_pct":
+          if (attacker.consecutiveTargetId === target.id) {
+            const layers = Math.min(attacker.consecutiveHits, trait.paramB);
+            bonus += layers * this.traitPercentFixed(trait.paramA);
+          }
+          break;
+        case "shock_charge":
+          if (attacker.chargeReady && trait.tag !== null && targetTags.includes(trait.tag)) {
+            bonus += this.traitPercentFixed(trait.paramB);
+          }
+          break;
+        case "backline_charge":
+          if (attacker.chargeReady && trait.tag !== null && targetTags.includes(trait.tag)) {
+            bonus += this.traitPercentFixed(trait.paramB);
+          }
+          break;
+        default:
+          break;
+      }
+    }
+    const sources: Array<{ effectType: string; effectValue: number; effectTag: string | null; effectParam: number }> = [
+      ...attacker.equipment,
+    ];
+    if (attacker.skill) sources.push(attacker.skill);
+    for (const source of sources) {
+      switch (source.effectType) {
+        case "execute_bonus_pct":
+          if (target.hp * 100 <= target.maxHp * source.effectParam) {
+            bonus += source.effectValue;
+          }
+          break;
+        case "bonus_vs_tag_pct":
+          if (source.effectTag !== null && targetTags.includes(source.effectTag)) {
+            bonus += source.effectValue;
+          }
+          break;
+        case "first_hit_bonus_pct":
+          if (!attacker.firstAttackUsed) bonus += source.effectValue;
+          break;
+        case "move_charge_bonus_pct":
+          if (attacker.moveSinceAttack >= source.effectParam) {
+            bonus += source.effectValue;
+          }
+          break;
+        case "bonus_at_min_range_pct":
+          if (distance >= source.effectParam) bonus += source.effectValue;
+          break;
+        default:
+          break;
+      }
+    }
+    bonus += attacker.killNextAttackBonusFixed;
+    return bonus;
+  }
+
+  private unitDamageReductionFixed(
+    attacker: RuntimeUnit,
+    target: RuntimeUnit,
+  ): number {
+    let reduce = 0;
+    const attackerTags = this.effectiveTags(attacker);
+    const trait = target.trait;
+    if (trait) {
+      if (
+        trait.kind === "ranged_damage_reduce_pct" &&
+        (attacker.rangeType === "ranged" || attackerTags.includes("ranged"))
+      ) {
+        reduce += this.traitPercentFixed(trait.paramA);
+      }
+      if (
+        trait.kind === "melee_damage_reduce_pct" &&
+        (attacker.rangeType === "melee" || attackerTags.includes("melee"))
+      ) {
+        reduce += this.traitPercentFixed(trait.paramA);
+      }
+    }
+    const sources: Array<{ effectType: string; effectValue: number; effectTag: string | null; effectParam: number }> = [
+      ...target.equipment,
+    ];
+    if (target.skill) sources.push(target.skill);
+    for (const source of sources) {
+      if (source.effectType === "reduce_from_tag_pct") {
+        if (source.effectTag !== null && attackerTags.includes(source.effectTag)) {
+          reduce += source.effectValue;
+        }
+      } else if (source.effectType === "first_hit_reduce_pct") {
+        if (!target.firstHitReduceUsed) reduce += source.effectValue;
+      }
+    }
+    return reduce;
+  }
+
+  private unitDamageCapFixed(target: RuntimeUnit): number | null {
+    let cap: number | null = null;
+    const trait = target.trait;
+    if (trait?.kind === "damage_cap_max_hp_pct") {
+      cap = this.traitPercentFixed(trait.paramA);
+    }
+    const sources: Array<{ effectType: string; effectValue: number }> = [
+      ...target.equipment,
+    ];
+    if (target.skill) sources.push(target.skill);
+    for (const source of sources) {
+      if (source.effectType === "damage_cap_max_hp_pct") {
+        cap = cap === null ? source.effectValue : Math.min(cap, source.effectValue);
+      }
+    }
+    return cap;
+  }
+
+  private computeUnitAttackDamage(
+    attacker: RuntimeUnit,
+    target: RuntimeUnit,
+    distance: number,
+  ): number {
+    let ignoreFixed = 0;
+    if (attacker.trait?.kind === "defense_ignore_pct") {
+      ignoreFixed += this.traitPercentFixed(attacker.trait.paramA);
+    }
+    const effectiveDefense = Math.max(
+      0,
+      Math.floor((target.defense * (1000 - Math.min(ignoreFixed, 1000))) / 1000),
+    );
+    const base = computeUnitDamage(attacker.attack, effectiveDefense);
+    const bonus = this.unitAttackBonusFixed(attacker, target, distance);
+    let damage = Math.max(1, Math.floor((base * (1000 + bonus)) / 1000));
+    const reduce = this.unitDamageReductionFixed(attacker, target);
+    const capReduce = this.config.modifierCaps.totalReduceCapFixed;
+    const appliedReduce = Math.min(reduce, capReduce);
+    damage = Math.max(
+      1,
+      Math.floor((damage * (1000 - appliedReduce)) / 1000),
+    );
+    const cap = this.unitDamageCapFixed(target);
+    if (cap !== null) {
+      const maxDamage = Math.max(1, Math.floor((target.maxHp * cap) / 1000));
+      damage = Math.min(damage, maxDamage);
+    }
+    return Math.max(1, damage);
+  }
+
+  private computeWallAttackDamage(unit: RuntimeUnit): number {
+    const base = computeWallBaseDamage(unit.attack, this.config.wallDamageCoefFixed);
+    const scaled = Math.max(
+      1,
+      Math.floor((base * unit.wallDamagePct) / 100),
+    );
+    let bonus = 0;
+    const sources: Array<{ effectType: string; effectValue: number }> = [
+      ...unit.equipment,
+    ];
+    if (unit.skill) sources.push(unit.skill);
+    for (const source of sources) {
+      if (source.effectType === "wall_bonus_pct") bonus += source.effectValue;
+    }
+    bonus += computeWallDamageBonusPct(
+      this.techStates[unit.side],
+      this.effectiveTags(unit),
+    );
+    return Math.max(1, Math.floor((scaled * (1000 + bonus)) / 1000));
+  }
+
   private buildAttackSnapshot(
     tick: number,
     yielded: ReadonlySet<string>,
@@ -2667,6 +3137,8 @@ export class CombatEngine {
         if (!isTargetableCandidate(target)) continue;
         const targetUnit = this.units.get(target.id);
         if (!targetUnit || targetUnit.hp <= 0) continue;
+        const distance = hexDistance(unit.cell, targetUnit.cell as AxialCoord);
+        const damage = this.computeUnitAttackDamage(unit, targetUnit, distance);
         attacks.push(
           Object.freeze({
             attackerId: unit.id,
@@ -2674,9 +3146,20 @@ export class CombatEngine {
             targetType: "unit" as const,
             targetId: targetUnit.id,
             targetSide: targetUnit.side,
-            damage: computeUnitDamage(unit.attack, targetUnit.defense),
+            damage,
           }),
         );
+        unit.firstAttackUsed = true;
+        if (unit.consecutiveTargetId === targetUnit.id) {
+          unit.consecutiveHits += 1;
+        } else {
+          unit.consecutiveTargetId = targetUnit.id;
+          unit.consecutiveHits = 1;
+        }
+        unit.moveSinceAttack = 0;
+        unit.chargeReady = false;
+        unit.killNextAttackBonusFixed = 0;
+        targetUnit.firstHitReduceUsed = true;
         unit.lastAttackTick = tick;
         unit.nextAttackTick = tick + unit.intervalTicks;
         continue;
@@ -2690,12 +3173,15 @@ export class CombatEngine {
             targetType: "wall" as const,
             targetId: null,
             targetSide: enemyWall,
-            damage: computeWallBaseDamage(
-              unit.attack,
-              this.config.wallDamageCoefFixed,
-            ),
+            damage: this.computeWallAttackDamage(unit),
           }),
         );
+        unit.firstAttackUsed = true;
+        unit.consecutiveTargetId = null;
+        unit.consecutiveHits = 0;
+        unit.moveSinceAttack = 0;
+        unit.chargeReady = false;
+        unit.killNextAttackBonusFixed = 0;
         unit.lastAttackTick = tick;
         unit.nextAttackTick = tick + unit.intervalTicks;
       }
@@ -2751,11 +3237,28 @@ export class CombatEngine {
         ),
       );
     for (const target of hitTargets) {
-      const damage = unitDamage.get(target.id) as number;
+      let damage = unitDamage.get(target.id) as number;
       const hpBefore = target.hp;
-      const hpAfter = Math.max(0, hpBefore - damage);
+      let hpAfter = Math.max(0, hpBefore - damage);
+      let killed = hpAfter === 0;
+      if (killed) {
+        let lastStandHp = 0;
+        const sources: Array<{ effectType: string; effectParam: number }> = [
+          ...target.equipment,
+        ];
+        if (target.skill) sources.push(target.skill);
+        for (const source of sources) {
+          if (source.effectType === "last_stand_once") {
+            lastStandHp = Math.max(lastStandHp, source.effectParam);
+          }
+        }
+        if (lastStandHp > 0 && !target.lastStandUsed) {
+          target.lastStandUsed = true;
+          hpAfter = Math.min(target.maxHp, Math.max(1, lastStandHp));
+          killed = false;
+        }
+      }
       target.hp = hpAfter;
-      const killed = hpAfter === 0;
       if (killed) {
         deadIds.push(target.id);
         let cumulative = 0;
@@ -2821,34 +3324,55 @@ export class CombatEngine {
       this.movement.removeUnits(deadSorted);
     }
 
-    // §10.3.2 Zhangfei straggler knockback: deterministic isolated stream.
+    // BM-20 knockback: Zhangfei skill (always active) or legacy straggler fallback.
     const formationConfig = this.config.formationConfig;
     for (const attack of attacks) {
       if (attack.targetType !== "unit" || attack.targetId === null) continue;
+      const attacker = this.units.get(attack.attackerId);
+      if (!attacker) continue;
+      let chancePct = 0;
+      let knockbackHex = 1;
+      if (attacker.skill?.effectType === "knockback_chance_pct") {
+        chancePct = Math.floor(attacker.skill.effectValue / 10);
+        knockbackHex = attacker.skill.effectParam;
+      } else if (
+        attacker.skill === null &&
+        attacker.refId === "gen_zhangfei" &&
+        attacker.soloActive
+      ) {
+        chancePct = formationConfig.generalSolo.zhangfeiKnockbackChancePct;
+        knockbackHex = formationConfig.generalSolo.zhangfeiKnockbackHex;
+      }
+      if (chancePct <= 0) continue;
       const info = attackerInfo.get(attack.attackerId);
-      if (!info || info.refId !== "gen_zhangfei" || !info.soloActive) continue;
+      if (!info) continue;
       const target = this.units.get(attack.targetId);
       if (!target || target.cell === null || target.hp <= 0) continue;
       if (this.isInFormedFormation(target.id)) continue;
       const roll = this.effectStream.nextUint32() % 100;
-      if (roll >= formationConfig.generalSolo.zhangfeiKnockbackChancePct) {
-        continue;
-      }
+      if (roll >= chancePct) continue;
       const occupied = new Set<string>();
       for (const other of this.units.values()) {
         if (other.id === target.id) continue;
         if (other.status !== "on_field" || other.cell === null || other.hp <= 0) continue;
         occupied.add(`${other.cell.q},${other.cell.r}`);
       }
-      const destination = resolveKnockbackTarget(
-        this.map,
-        info.cell,
-        target.cell,
-        occupied,
-      );
-      if (destination === null) continue;
+      let current = target.cell;
+      let moved = false;
+      for (let step = 0; step < Math.max(1, knockbackHex); step += 1) {
+        const destination = resolveKnockbackTarget(
+          this.map,
+          info.cell,
+          current,
+          occupied,
+        );
+        if (destination === null) break;
+        current = destination;
+        moved = true;
+      }
+      if (!moved) continue;
       const from = freezeAxial(target.cell);
-      target.cell = destination;
+      target.cell = current;
       target.hexProgress = 0;
       this.movement.removeUnits([target.id]);
       this.movement.addUnits([
@@ -2856,7 +3380,7 @@ export class CombatEngine {
           id: target.id,
           side: target.side,
           confirmSeq: target.confirmSeq,
-          cell: destination,
+          cell: current,
           hexProgress: 0,
           moveSpeedPxPerS: target.moveSpeed,
         },
@@ -2869,34 +3393,69 @@ export class CombatEngine {
           unitId: attack.attackerId,
           targetId: target.id,
           from,
-          to: freezeAxial(destination),
+          to: freezeAxial(current),
         }),
       );
     }
 
-    // §10.3.2 Guanyu straggler last-hit heal (assists do not count).
+    // BM-19 kill heal and BM-09 kill-next-attack.
     for (const [killedId, attackerId] of killCredit) {
-      const info = attackerInfo.get(attackerId);
-      if (!info || info.refId !== "gen_guanyu" || !info.soloActive) continue;
-      const guanyu = this.units.get(attackerId);
-      if (!guanyu || guanyu.hp <= 0) continue;
-      const amount = computeGuanyuHealAmount(guanyu.maxHp, formationConfig);
-      const hpBefore = guanyu.hp;
-      const hpAfter = Math.min(guanyu.maxHp, hpBefore + amount);
-      if (hpAfter === hpBefore) continue;
-      guanyu.hp = hpAfter;
-      events.push(
-        Object.freeze({
-          type: "solo_heal" as const,
-          tick,
-          side: guanyu.side,
-          unitId: guanyu.id,
-          targetId: killedId,
-          amount: hpAfter - hpBefore,
-          hpBefore,
-          hpAfter,
-        }),
-      );
+      const attacker = this.units.get(attackerId);
+      if (!attacker || attacker.hp <= 0) continue;
+      const sources: Array<{ effectType: string; effectValue: number }> = [
+        ...attacker.equipment,
+      ];
+      if (attacker.skill) sources.push(attacker.skill);
+      let healPctFixed = 0;
+      let nextAttackFixed = 0;
+      for (const source of sources) {
+        if (source.effectType === "on_kill_heal_pct") {
+          healPctFixed += source.effectValue;
+        }
+        if (source.effectType === "on_kill_next_attack_pct") {
+          nextAttackFixed += source.effectValue;
+        }
+      }
+      if (
+        attacker.skill === null &&
+        attacker.refId === "gen_guanyu" &&
+        attacker.soloActive
+      ) {
+        healPctFixed += formationConfig.generalSolo.guanyuHealPctFixed;
+      }
+      if (healPctFixed > 0) {
+        const amount = Math.max(
+          1,
+          Math.floor((attacker.maxHp * healPctFixed) / 1000),
+        );
+        const hpBefore = attacker.hp;
+        const hpAfter = Math.min(attacker.maxHp, hpBefore + amount);
+        if (hpAfter > hpBefore) {
+          attacker.hp = hpAfter;
+          events.push(
+            Object.freeze({
+              type: "solo_heal" as const,
+              tick,
+              side: attacker.side,
+              unitId: attacker.id,
+              targetId: killedId,
+              amount: hpAfter - hpBefore,
+              hpBefore,
+              hpAfter,
+            }),
+          );
+        }
+      }
+      if (nextAttackFixed > 0) {
+        if (this.config.modifierCaps.killNextAttackStacks) {
+          attacker.killNextAttackBonusFixed += nextAttackFixed;
+        } else {
+          attacker.killNextAttackBonusFixed = Math.max(
+            attacker.killNextAttackBonusFixed,
+            nextAttackFixed,
+          );
+        }
+      }
     }
 
     return {
@@ -2993,6 +3552,19 @@ export class CombatEngine {
         scatterLine: unit.scatterLineActive,
         soloActive: unit.soloActive,
         soloIntervalStacks: unit.soloIntervalStacks,
+        star: unit.star,
+        equipmentIds: Object.freeze(unit.equipment.map((item) => item.id)),
+        traitId: unit.trait?.id ?? null,
+        skillId: unit.skill?.skillId ?? null,
+        firstAttackUsed: unit.firstAttackUsed,
+        firstHitReduceUsed: unit.firstHitReduceUsed,
+        lastStandUsed: unit.lastStandUsed,
+        consecutiveHits: unit.consecutiveHits,
+        consecutiveTargetId: unit.consecutiveTargetId,
+        moveSinceAttack: unit.moveSinceAttack,
+        chargeReady: unit.chargeReady,
+        killNextAttackBonusFixed: unit.killNextAttackBonusFixed,
+        engagedAllyStacks: unit.engagedAllyStacks,
       }),
     );
     const farmers = this.farmers

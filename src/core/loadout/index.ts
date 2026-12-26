@@ -30,7 +30,7 @@ export type LoadoutFaction = string;
 
 export interface LoadoutFormationSlot {
   readonly slotIndex: number;
-  readonly requiredUnitId: string;
+  readonly requiredUnitId: string | null;
   readonly requiredTag: string | null;
   readonly line: string;
   readonly offsetQ: number;
@@ -47,6 +47,8 @@ export interface LoadoutFormation {
   readonly minTotal: number;
   readonly maxTotal: number;
   readonly maintainThreshold: number;
+  readonly formingBonusType: string;
+  readonly formingBonusValue: number;
   readonly bonusScope: string;
   readonly enabled: boolean;
   readonly slots: readonly LoadoutFormationSlot[];
@@ -83,6 +85,8 @@ export interface LoadoutEquipment {
   readonly slot: LoadoutEquipmentSlot;
   readonly effectType: string;
   readonly effectValue: number;
+  readonly effectTag: string | null;
+  readonly effectParam: number;
   readonly unlockFragmentId: string;
   readonly unlockThreshold: number;
   readonly allowedGeneralId: string;
@@ -207,7 +211,11 @@ export const LOADOUT_FACTION_FILTERS = Object.freeze([
   "群",
 ] as const);
 
-function factionForGeneral(generalId: string): string {
+function factionForGeneral(generalId: string, row?: Record<string, unknown>): string {
+  const raw = row && typeof row.faction === "string" ? row.faction : null;
+  if (raw === "shu") return "蜀";
+  if (raw === "wei") return "魏";
+  if (raw === "wu") return "吴";
   return GENERAL_FACTION_DISPLAY[generalId] ?? UNKNOWN_GENERAL_FACTION;
 }
 
@@ -251,6 +259,8 @@ function buildBonusText(
   slots: readonly LoadoutFormationSlot[],
   unitsById: ReadonlyMap<string, string>,
   generalName: string,
+  formingBonusType = "hp",
+  formingBonusValue = 0,
 ): string {
   const sorted = [...slots].sort((left, right) => left.slotIndex - right.slotIndex);
   const groups = new Map<
@@ -305,20 +315,17 @@ function buildBonusText(
       const label =
         slot.requiredUnitId === "@general"
           ? "武将"
-          : unitShortName(
-              unitsById.get(slot.requiredUnitId) ??
-                (slot.requiredUnitId === "@general"
-                  ? generalName
-                  : slot.requiredUnitId),
-            );
+          : slot.requiredUnitId !== null
+            ? unitShortName(unitsById.get(slot.requiredUnitId) ?? slot.requiredUnitId)
+            : tagLabel(slot.requiredTag);
       if (!typeLabels.includes(label)) {
         typeLabels.push(label);
       }
     }
     if (coversWholeLine && !hasGeneral && typeLabels.length === 1) {
-      phrases.push(
-        `${lineLabel(group.slots[0].line)}${typeLabels[0]}${stat} ${pct}`,
-      );
+      const lineText = lineLabel(group.slots[0].line);
+      const typeText = typeLabels[0] === lineText ? "" : typeLabels[0];
+      phrases.push(`${lineText}${typeText}${stat} ${pct}`);
       continue;
     }
     if (coversWholeLine && hasGeneral) {
@@ -335,14 +342,61 @@ function buildBonusText(
     }
     phrases.push(`${stat} ${pct}`);
   }
-  return phrases.join("；");
+  const aura =
+    formingBonusValue > 0
+      ? `；成阵光环：全体${statLabel(formingBonusType)} +${percentText(formingBonusValue)}`
+      : "";
+  return `${phrases.join("；")}${aura}`;
 }
 
-function effectText(effectType: string, effectValue: number): string {
-  const pct = `+${percentText(effectValue)}`;
-  if (effectType === "attack_pct") return `攻击 ${pct}`;
-  if (effectType === "hp_pct") return `生命上限 ${pct}`;
-  return `${effectType} ${pct}`;
+function tagLabel(tag: string | null): string {
+  if (tag === "front") return "前排";
+  if (tag === "back") return "后排";
+  if (tag === "melee") return "近战";
+  if (tag === "ranged") return "远程";
+  if (tag === "shield") return "盾兵";
+  if (tag === "cavalry") return "骑兵";
+  if (tag === "pierce") return "穿刺";
+  if (tag === "flank") return "侧翼";
+  if (tag === "siege") return "攻城";
+  return tag ?? "";
+}
+
+function effectText(
+  effectType: string,
+  effectValue: number,
+  effectTag: string | null = null,
+  effectParam = 0,
+): string {
+  const pct = percentText(effectValue);
+  switch (effectType) {
+    case "execute_bonus_pct":
+      return `斩杀：目标HP≤${effectParam}% 伤害 +${pct}`;
+    case "bonus_vs_tag_pct":
+      return `克制：对${tagLabel(effectTag)}伤害 +${pct}`;
+    case "first_hit_bonus_pct":
+      return `先手：首次攻击 +${pct}`;
+    case "on_kill_heal_pct":
+      return `回气：击杀回复 ${pct} 生命`;
+    case "move_charge_bonus_pct":
+      return `突进：移动≥${effectParam}格后下次攻击 +${pct}`;
+    case "on_kill_next_attack_pct":
+      return `追击：击杀后下次攻击 +${pct}`;
+    case "bonus_at_min_range_pct":
+      return `远射：距离≥${effectParam} 伤害 +${pct}`;
+    case "wall_bonus_pct":
+      return `火攻：对墙伤害 +${pct}`;
+    case "last_stand_once":
+      return `不屈：首次致命保留 ${effectParam} HP`;
+    case "reduce_from_tag_pct":
+      return `减伤：受${tagLabel(effectTag)}伤害 -${pct}`;
+    case "damage_cap_max_hp_pct":
+      return `铁壁：单次受伤≤${pct} 最大生命`;
+    case "first_hit_reduce_pct":
+      return `首御：首次受伤 -${pct}`;
+    default:
+      return `${effectType} ${pct}`;
+  }
 }
 
 export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
@@ -379,11 +433,7 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
     const formationId = requireString(row, "formation_id", "formation_slots");
     const slot: LoadoutFormationSlot = Object.freeze({
       slotIndex: requireNumber(row, "slot_index", `formation_slots[${formationId}]`),
-      requiredUnitId: requireString(
-        row,
-        "required_unit_id",
-        `formation_slots[${formationId}]`,
-      ),
+      requiredUnitId: optionalString(row, "required_unit_id"),
       requiredTag: optionalString(row, "required_tag"),
       line: requireString(row, "line", `formation_slots[${formationId}]`),
       offsetQ: requireNumber(row, "offset_q", `formation_slots[${formationId}]`),
@@ -412,22 +462,31 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
       minTotal: requireNumber(row, "min_total", `formations[${id}]`),
       maxTotal: requireNumber(row, "max_total", `formations[${id}]`),
       maintainThreshold: requireNumber(row, "maintain_threshold", `formations[${id}]`),
+      formingBonusType: typeof row.forming_bonus_type === "string" ? row.forming_bonus_type : "hp",
+      formingBonusValue: typeof row.forming_bonus_value === "number" ? row.forming_bonus_value : 0,
       bonusScope: requireString(row, "bonus_scope", `formations[${id}]`),
       enabled: requireBoolean(row, "enabled", `formations[${id}]`),
       slots,
-      bonusText: buildBonusText(slots, unitsById, generalName),
+      bonusText: buildBonusText(slots, unitsById, generalName, typeof row.forming_bonus_type === "string" ? row.forming_bonus_type : "hp", typeof row.forming_bonus_value === "number" ? row.forming_bonus_value : 0),
     });
     formationById.set(id, formation);
   }
 
+  const charGlyphById = new Map<string, string>();
+  for (const row of characterRows) {
+    const cid = requireString(row, "id", "characters");
+    charGlyphById.set(cid, requireString(row, "glyph", `characters[${cid}]`));
+  }
   const nameGlyphEntries = new Map<
     string,
     Array<{ readonly glyph: string; readonly slot: number }>
   >();
-  for (const row of characterRows) {
-    const generalId = optionalString(row, "general_id");
-    if (!generalId) continue;
-    const glyph = requireString(row, "glyph", `characters[${generalId}]`);
+  const recipeRows = Array.isArray(tables.name_recipes) ? tables.name_recipes : [];
+  for (const row of recipeRows) {
+    const generalId = requireString(row, "general_id", "name_recipes");
+    const charId = requireString(row, "char_id", `name_recipes[${generalId}]`);
+    const glyph = charGlyphById.get(charId);
+    if (!glyph) continue;
     const slot = typeof row.char_slot === "number" ? row.char_slot : 0;
     const list = nameGlyphEntries.get(generalId) ?? [];
     list.push({ glyph, slot });
@@ -458,7 +517,7 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
         id,
         name,
         glyph: Array.from(name)[0] ?? name,
-        faction: factionForGeneral(id),
+        faction: factionForGeneral(id, row),
         formationId,
         formationName: formation?.name ?? formationId,
         hp: requireNumber(row, "hp", `generals[${id}]`),
@@ -492,6 +551,8 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
     );
     const effectType = requireString(row, "effect_type", `equipment[${id}]`);
     const effectValue = requireNumber(row, "effect_value", `equipment[${id}]`);
+    const effectTag = optionalString(row, "effect_tag");
+    const effectParam = typeof row.effect_param === "number" ? row.effect_param : 0;
     equipment.push(
       Object.freeze({
         id,
@@ -499,6 +560,8 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
         slot: slotValue,
         effectType,
         effectValue,
+        effectTag,
+        effectParam,
         unlockFragmentId,
         unlockThreshold: thresholds.get(unlockFragmentId) ?? 0,
         allowedGeneralId: requireString(
@@ -508,7 +571,7 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
         ),
         stackRule: requireString(row, "stack_rule", `equipment[${id}]`),
         enabled: requireBoolean(row, "enabled", `equipment[${id}]`),
-        effectText: effectText(effectType, effectValue),
+        effectText: effectText(effectType, effectValue, effectTag, effectParam),
       }),
     );
   }
@@ -1277,7 +1340,7 @@ export function buildGeneralRows(
 
 export interface FormationSlotDisplay {
   readonly slotIndex: number;
-  readonly requiredUnitId: string;
+  readonly requiredUnitId: string | null;
   readonly requiredTag: string | null;
   readonly label: string;
   readonly isGeneral: boolean;
@@ -1323,7 +1386,9 @@ export function getFormationView(
         const isGeneral = slot.requiredUnitId === "@general";
         const label = isGeneral
           ? generalName
-          : unitShortName(catalog.getUnitName(slot.requiredUnitId));
+          : slot.requiredUnitId !== null
+            ? unitShortName(catalog.getUnitName(slot.requiredUnitId))
+            : tagLabel(slot.requiredTag);
         return Object.freeze({
           slotIndex: slot.slotIndex,
           requiredUnitId: slot.requiredUnitId,

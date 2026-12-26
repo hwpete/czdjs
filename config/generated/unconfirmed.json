@@ -1,26 +1,7 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.3",
+  "configVersion": "2.1.0",
   "pending": [
-    {
-      "table": "equipment",
-      "keyField": "id",
-      "key": "id=eq_xuantiejia",
-      "status": "待确认(P0-09)",
-      "category": "pending",
-      "includedInRuntime": true,
-      "value": {
-        "id": "eq_xuantiejia",
-        "name": "玄铁甲",
-        "slot": "armor",
-        "effect_type": "hp_pct",
-        "effect_value": 120,
-        "unlock_fragment_id": "frag_eq_xuantie",
-        "allowed_general_id": "gen_guanyu",
-        "stack_rule": "unique",
-        "enabled": true
-      }
-    },
     {
       "table": "economy_params",
       "keyField": "key",
@@ -56,63 +37,189 @@
       "category": "pending",
       "includedInRuntime": false,
       "value": 24
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_use_all_equipment",
+      "status": "建议/待确认",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 1
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_general_selection_count",
+      "status": "建议/待确认",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 3
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_general_selection_rule",
+      "status": "建议/待确认",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "random_unique_from_all"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_main_general_rule",
+      "status": "建议/待确认",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "first_selected"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_farm_target_farmers",
+      "status": "建议/待试玩",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 1
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_keep_needed_name_chars",
+      "status": "建议（沿用基线）",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 1
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_formation_target",
+      "status": "建议",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "main_general_formation"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_formation_fill_priority",
+      "status": "建议（对应基线）",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "required_tag_missing_first"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_deploy_policy",
+      "status": "建议（对应基线）",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "deploy_available_this_round"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_deploy_fallback",
+      "status": "建议",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "deploy_all_available_units"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_gold_reserve",
+      "status": "建议（对应基线）",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 0
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_recruit_until",
+      "status": "建议",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "gold_lt_4_or_barracks_full"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_refresh_enabled",
+      "status": "建议/待模拟",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 0
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_barracks_full_policy",
+      "status": "建议",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "skip_recruit_then_other_actions"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_main_unit_definition",
+      "status": "建议",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "most_deployed_tag_this_match"
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_tech_weight_main_unit_tag",
+      "status": "建议/待试玩",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 3
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_tech_weight_owned_family_upgrade",
+      "status": "建议/待试玩",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 2
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_tech_weight_generic_fallback",
+      "status": "建议/待试玩",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 1
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_tech_weight_other_non_generic",
+      "status": "建议/待试玩",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": 0.25
+    },
+    {
+      "table": "ai_params",
+      "keyField": "key",
+      "key": "key=ai_tech_option_tiebreak",
+      "status": "建议",
+      "category": "pending",
+      "includedInRuntime": true,
+      "value": "option_id_asc"
     }
   ],
   "provisional": [
-    {
-      "table": "units",
-      "keyField": "id",
-      "key": "id=unit_daodun",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "unit_daodun",
-        "name": "刀盾兵",
-        "role": "melee",
-        "range_type": "melee",
-        "range_value": 1,
-        "hp": 120,
-        "attack": 8,
-        "defense": 40,
-        "attack_interval": 1000,
-        "move_speed": 40,
-        "cost_gold": 0,
-        "food_slot": 1,
-        "tags": [
-          "front",
-          "melee"
-        ],
-        "enabled": true
-      }
-    },
-    {
-      "table": "units",
-      "keyField": "id",
-      "key": "id=unit_changqiang",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "unit_changqiang",
-        "name": "长枪兵",
-        "role": "melee",
-        "range_type": "melee",
-        "range_value": 1,
-        "hp": 90,
-        "attack": 12,
-        "defense": 20,
-        "attack_interval": 1000,
-        "move_speed": 45,
-        "cost_gold": 0,
-        "food_slot": 1,
-        "tags": [
-          "front",
-          "melee"
-        ],
-        "enabled": true
-      }
-    },
     {
       "table": "units",
       "keyField": "id",
@@ -133,36 +240,11 @@
         "move_speed": 35,
         "cost_gold": 0,
         "food_slot": 1,
+        "wall_damage_pct": 100,
+        "trait_id": "trait_long_shot",
         "tags": [
           "back",
           "ranged"
-        ],
-        "enabled": true
-      }
-    },
-    {
-      "table": "units",
-      "keyField": "id",
-      "key": "id=unit_qibing",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "unit_qibing",
-        "name": "骑兵",
-        "role": "melee",
-        "range_type": "melee",
-        "range_value": 1,
-        "hp": 80,
-        "attack": 14,
-        "defense": 15,
-        "attack_interval": 900,
-        "move_speed": 70,
-        "cost_gold": 0,
-        "food_slot": 1,
-        "tags": [
-          "flank",
-          "melee"
         ],
         "enabled": true
       }
@@ -408,75 +490,6 @@
       }
     },
     {
-      "table": "generals",
-      "keyField": "id",
-      "key": "id=gen_guanyu",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "gen_guanyu",
-        "name": "关羽",
-        "formation_id": "form_qinglong",
-        "hp": 260,
-        "attack": 30,
-        "defense": 45,
-        "range_type": "melee",
-        "range_value": 1,
-        "attack_interval": 1000,
-        "move_speed": 40,
-        "food_slot": 2,
-        "unlock_fragment_id": "frag_guanyu",
-        "enabled": true
-      }
-    },
-    {
-      "table": "generals",
-      "keyField": "id",
-      "key": "id=gen_zhangfei",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "gen_zhangfei",
-        "name": "张飞",
-        "formation_id": "form_shemao",
-        "hp": 300,
-        "attack": 26,
-        "defense": 50,
-        "range_type": "melee",
-        "range_value": 1,
-        "attack_interval": 1100,
-        "move_speed": 38,
-        "food_slot": 2,
-        "unlock_fragment_id": "frag_zhangfei",
-        "enabled": true
-      }
-    },
-    {
-      "table": "generals",
-      "keyField": "id",
-      "key": "id=gen_zhugeliang",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "gen_zhugeliang",
-        "name": "诸葛亮",
-        "formation_id": "form_bagua",
-        "hp": 200,
-        "attack": 22,
-        "defense": 25,
-        "range_type": "ranged",
-        "range_value": 5,
-        "attack_interval": 1200,
-        "move_speed": 35,
-        "food_slot": 2,
-        "unlock_fragment_id": "frag_zhugeliang",
-        "enabled": true
-      }
-    },
-    {
       "table": "name_recipes",
       "keyField": "general_id,char_slot",
       "key": "general_id=gen_guanyu,char_slot=1",
@@ -572,120 +585,6 @@
         "char_slot": 3,
         "char_id": "char_liang",
         "required": true
-      }
-    },
-    {
-      "table": "formations",
-      "keyField": "id",
-      "key": "id=form_qinglong",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "form_qinglong",
-        "name": "青龙偃月阵",
-        "general_id": "gen_guanyu",
-        "size_class": "small",
-        "min_total": 4,
-        "max_total": 4,
-        "maintain_threshold": 0,
-        "bonus_scope": "self_only",
-        "enabled": true
-      }
-    },
-    {
-      "table": "formations",
-      "keyField": "id",
-      "key": "id=form_shemao",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "form_shemao",
-        "name": "蛇矛突阵",
-        "general_id": "gen_zhangfei",
-        "size_class": "small",
-        "min_total": 3,
-        "max_total": 3,
-        "maintain_threshold": 0,
-        "bonus_scope": "self_only",
-        "enabled": true
-      }
-    },
-    {
-      "table": "formations",
-      "keyField": "id",
-      "key": "id=form_bagua",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "form_bagua",
-        "name": "八卦阵",
-        "general_id": "gen_zhugeliang",
-        "size_class": "large",
-        "min_total": 6,
-        "max_total": 6,
-        "maintain_threshold": 4,
-        "bonus_scope": "self_only",
-        "enabled": true
-      }
-    },
-    {
-      "table": "equipment",
-      "keyField": "id",
-      "key": "id=eq_qinglongdao",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "eq_qinglongdao",
-        "name": "青龙偃月刀",
-        "slot": "weapon",
-        "effect_type": "attack_pct",
-        "effect_value": 100,
-        "unlock_fragment_id": "frag_eq_qinglongdao",
-        "allowed_general_id": "gen_guanyu",
-        "stack_rule": "unique",
-        "enabled": true
-      }
-    },
-    {
-      "table": "equipment",
-      "keyField": "id",
-      "key": "id=eq_zhangbashemao",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "eq_zhangbashemao",
-        "name": "丈八蛇矛",
-        "slot": "weapon",
-        "effect_type": "attack_pct",
-        "effect_value": 120,
-        "unlock_fragment_id": "frag_eq_zhangba",
-        "allowed_general_id": "gen_zhangfei",
-        "stack_rule": "unique",
-        "enabled": true
-      }
-    },
-    {
-      "table": "equipment",
-      "keyField": "id",
-      "key": "id=eq_baguapao",
-      "status": "样机初值",
-      "category": "provisional",
-      "includedInRuntime": true,
-      "value": {
-        "id": "eq_baguapao",
-        "name": "八卦袍",
-        "slot": "armor",
-        "effect_type": "hp_pct",
-        "effect_value": 100,
-        "unlock_fragment_id": "frag_eq_bagua",
-        "allowed_general_id": "gen_zhugeliang",
-        "stack_rule": "unique",
-        "enabled": true
       }
     },
     {

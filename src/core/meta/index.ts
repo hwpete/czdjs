@@ -133,6 +133,10 @@ export interface MetaCatalog {
   readonly rawBonusChance: number;
   readonly bonusCount: number;
   readonly firstWinReward: number;
+  readonly unitTokenWin: number;
+  readonly unitTokenDraw: number;
+  readonly unitTokenLoss: number;
+  readonly unitTokenFirstWin: number;
   getTarget(fragmentId: string): MetaDropTarget | null;
 }
 
@@ -150,6 +154,20 @@ function requireRows(
     }
   }
   return rows;
+}
+
+function readModeParamInt(tables: MetaTableRows, key: string, fallback: number): number {
+  const rows = requireRows(tables, "mode_params");
+  for (const row of rows) {
+    if (row.key === key) {
+      const value = row.value;
+      if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
+        return value;
+      }
+      throw new MetaConfigError(`mode_params.${key} must be a non-negative integer`);
+    }
+  }
+  return fallback;
 }
 
 function readFirstWinReward(tables: MetaTableRows): number {
@@ -197,6 +215,10 @@ export function createMetaCatalog(tables: MetaTableRows): MetaCatalog {
   const loadout = createLoadoutCatalog(tables);
   const dropModel = createDropWeightModel(tables);
   const firstWinReward = readFirstWinReward(tables);
+  const unitTokenWin = readModeParamInt(tables, "unit_token_win", 3);
+  const unitTokenDraw = readModeParamInt(tables, "unit_token_draw", 1);
+  const unitTokenLoss = readModeParamInt(tables, "unit_token_loss", 1);
+  const unitTokenFirstWin = readModeParamInt(tables, "unit_token_first_win", 2);
   const generalNames = buildNameMap(requireRows(tables, "generals"), "generals");
   const equipmentNames = buildNameMap(requireRows(tables, "equipment"), "equipment");
 
@@ -238,6 +260,10 @@ export function createMetaCatalog(tables: MetaTableRows): MetaCatalog {
     rawBonusChance: dropModel.rawBonusChance,
     bonusCount: dropModel.bonusCount,
     firstWinReward,
+    unitTokenWin,
+    unitTokenDraw,
+    unitTokenLoss,
+    unitTokenFirstWin,
     getTarget(fragmentId: string): MetaDropTarget | null {
       for (const target of frozenTargets) {
         if (target.fragmentId === fragmentId) return target;
@@ -507,6 +533,7 @@ export interface MatchSettlementEffects {
   readonly poolExhausted: boolean;
   readonly bonusRoll: BonusRollSummary | null;
   readonly firstWin: FirstWinSummary;
+  readonly tokenAward: { readonly earned: number; readonly tokensAfter: number };
   readonly countsStats: boolean;
   readonly meta: { readonly matches_played: number; readonly wins: number };
   readonly historyEntry: MatchHistoryEntry | null;
@@ -667,6 +694,7 @@ export function applyMatchSettlementToDraft(
       poolExhausted: false,
       bonusRoll: null,
       firstWin: emptyFirstWin(),
+      tokenAward: Object.freeze({ earned: 0, tokensAfter: save.progression?.tokens ?? 0 }),
       countsStats: false,
       meta: Object.freeze({
         matches_played: save.meta.matches_played,
@@ -744,6 +772,7 @@ export function applyMatchSettlementToDraft(
 
   let bonusRoll: BonusRollSummary | null = null;
   let firstWin: FirstWinSummary = emptyFirstWin();
+  const firstWinFlagBefore = save.flags.first_win_rewarded;
 
   if (rewardsEligible) {
     for (let index = 0; index < META_BASE_DROP_COUNT; index += 1) {
@@ -865,6 +894,30 @@ export function applyMatchSettlementToDraft(
     });
   }
 
+  let tokenEarned = 0;
+  if (countsStats) {
+    if (input.outcome === "player_win") {
+      tokenEarned += catalog.unitTokenWin;
+      if (writesFirstWin && !firstWinFlagBefore) {
+        tokenEarned += catalog.unitTokenFirstWin;
+      }
+    } else if (input.outcome === "draw") {
+      tokenEarned += catalog.unitTokenDraw;
+    } else if (input.outcome === "ai_win") {
+      tokenEarned += catalog.unitTokenLoss;
+    }
+    if (tokenEarned > 0) {
+      if (!save.progression) {
+        save.progression = { unit_stars: {}, general_stars: {}, tokens: 0 };
+      }
+      save.progression.tokens += tokenEarned;
+    }
+  }
+  const tokenAward = Object.freeze({
+    earned: tokenEarned,
+    tokensAfter: save.progression?.tokens ?? 0,
+  });
+
   const effects: MatchSettlementEffects = Object.freeze({
     applied: true,
     skippedReason: null,
@@ -881,6 +934,7 @@ export function applyMatchSettlementToDraft(
     poolExhausted,
     bonusRoll,
     firstWin,
+    tokenAward,
     countsStats,
     meta: Object.freeze({
       matches_played: save.meta.matches_played,

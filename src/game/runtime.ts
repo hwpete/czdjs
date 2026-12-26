@@ -639,11 +639,18 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     selectedGeneralIds = Object.freeze([...event.playerGeneralIds]);
     let created: MatchController;
     try {
+      const saveSnapshot = saveStore.getState()?.save ?? null;
+      const playerEquipment = saveSnapshot?.loadout?.equipment_by_general ?? {};
+      const playerUnitStars = saveSnapshot?.progression?.unit_stars ?? {};
+      const playerGeneralStars = saveSnapshot?.progression?.general_stars ?? {};
       created = createMatch({
         tables,
         matchSeed: seed,
         playerSelectedGenerals: selectedGeneralIds,
         aiSelectedGenerals: event.aiGeneralIds,
+        playerEquipment,
+        playerUnitStars,
+        playerGeneralStars,
         onEvent(matchEvent) {
           if (matchEvent.type === "phase") {
             log(

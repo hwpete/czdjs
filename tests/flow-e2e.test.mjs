@@ -507,7 +507,8 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
     line.includes("match session started"),
   ).at(-1);
   assert.ok(secondStartLog);
-  assert.ok(secondStartLog.includes("ai=gen_guanyu,gen_zhangfei,gen_zhugeliang"));
+  const aiPart = secondStartLog.split("ai=")[1]?.split(" ")[0] ?? "";
+  assert.equal(aiPart.split(",").filter(Boolean).length, 3);
 
   // Exit the replay through SCR-13 and return home from the abort result.
   const replayPrep = ctx.runtime.getPages().prep;
@@ -751,11 +752,10 @@ test("E2E: legacy save with only Guanyu unlocked is granted Zhang Fei and Zhuge 
     await flush();
   }
   const save = ctx.runtime.saveStore.getState().save;
-  assert.deepEqual(save.unlocked.generals, [
-    "gen_guanyu",
-    "gen_zhangfei",
-    "gen_zhugeliang",
-  ]);
+  assert.equal(save.unlocked.generals.length, 15);
+  assert.ok(save.unlocked.generals.includes("gen_guanyu"));
+  assert.ok(save.unlocked.generals.includes("gen_zhangfei"));
+  assert.ok(save.unlocked.generals.includes("gen_zhugeliang"));
   assert.equal(save.loadout.selected_generals.includes("gen_zhangfei"), false);
   assert.deepEqual(ctx.errors, []);
 });

@@ -595,20 +595,20 @@ test("TC-BAR-14 抽字权重为逐字权重：兵种 16 / 姓名字 8 / 农 4，
   const pool = effectiveDrawPool(config, state);
   const byType = { unit: [], name: [], farm: [] };
   for (const entry of pool) byType[entry.charType].push(entry);
-  assert.equal(byType.unit.length, 4);
+  assert.equal(byType.unit.length, 9);
   assert.equal(byType.name.length, 4);
   assert.equal(byType.farm.length, 1);
   for (const entry of byType.unit) assert.equal(entry.weight, 16);
   for (const entry of byType.name) assert.equal(entry.weight, 8);
   for (const entry of byType.farm) assert.equal(entry.weight, 4);
   const totalWeight = pool.reduce((sum, entry) => sum + entry.weight, 0);
-  assert.equal(totalWeight, 4 * 16 + 4 * 8 + 4);
+  assert.equal(totalWeight, 9 * 16 + 4 * 8 + 4);
   assert.equal(
     effectiveDrawPool(config, createSideResourceState(config, { selectedGenerals: ["gen_guanyu"] })).reduce(
       (sum, entry) => sum + entry.weight,
       0,
     ),
-    4 * 16 + 2 * 8 + 4,
+    9 * 16 + 2 * 8 + 4,
   );
 });
 
@@ -874,8 +874,9 @@ test("TC-DROP-01 掉落单位：drop_weight 0–1、bonus 0.30、归一化相对
     model.entries.map((entry) => [entry.fragmentId, entry.dropWeight]),
   );
   assert.equal(weights.frag_guanyu, 0);
-  assert.equal(weights.frag_zhangfei, 0.5);
-  assert.equal(weights.frag_zhugeliang, 0.3);
+  assert.equal(weights.frag_zhangfei, 0);
+  assert.equal(weights.frag_zhugeliang, 0);
+  assert.equal(weights.frag_eq_hubao, 0.03);
   assert.equal(weights.frag_eq_qinglongdao, 0.06);
   assert.equal(weights.frag_eq_zhangba, 0.05);
   assert.equal(weights.frag_eq_xuantie, 0.05);
@@ -890,20 +891,19 @@ test("TC-DROP-01 掉落单位：drop_weight 0–1、bonus 0.30、归一化相对
     normalized.entries.map((entry) => [entry.fragmentId, entry.probability]),
   );
   const oldWeights = {
-    frag_zhangfei: 0.5,
-    frag_zhugeliang: 0.3,
     frag_eq_qinglongdao: 0.06,
     frag_eq_zhangba: 0.05,
     frag_eq_xuantie: 0.05,
     frag_eq_bagua: 0.04,
+    frag_eq_hubao: 0.03,
   };
-  const oldTotal = Object.values(oldWeights).reduce((sum, value) => sum + value, 0);
+  const oldTotal = 0.98;
   for (const [fragmentId, weight] of Object.entries(oldWeights)) {
     assert.ok(Math.abs(byId[fragmentId] - weight / oldTotal) < 1e-12, fragmentId);
   }
   assert.equal(Object.prototype.hasOwnProperty.call(byId, "frag_guanyu"), false);
-  assert.ok(Math.abs(byId.frag_zhangfei - 0.5) < 1e-12);
-  assert.ok(Math.abs(byId.frag_zhugeliang - 0.3) < 1e-12);
+  assert.equal(Object.prototype.hasOwnProperty.call(byId, "frag_zhangfei"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(byId, "frag_zhugeliang"), false);
   const roundZero = normalizeDropWeights(model, { round: 0 });
   assert.equal(roundZero.entries.length, 0);
 });

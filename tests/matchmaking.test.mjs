@@ -1214,10 +1214,10 @@ test("F-21 first AI match uses only gen_guanyu; second and legacy saves restore 
   const second = generateDefaultAiLineup({ ...base, playerMatchesPlayed: 1 });
   assert.equal(second.ok, true);
   assert.equal(second.members.length, 3);
-  assert.deepEqual(
-    [...second.members.map((member) => member.id)].sort(),
-    ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-  );
+  const secondIds = second.members.map((member) => member.id);
+  assert.equal(new Set(secondIds).size, 3);
+  const enabledIds = tables.generals.filter((row) => row.enabled !== false).map((row) => row.id);
+  assert.ok(secondIds.every((id) => enabledIds.includes(id)));
 
   const legacy = generateDefaultAiLineup(base);
   assert.equal(legacy.ok, true);

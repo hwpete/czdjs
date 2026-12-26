@@ -224,20 +224,21 @@ function centerOf(rect) {
 test("B-04 catalog reads frozen config: three formations, exact real bonuses and hex offsets", () => {
   assert.equal(catalog.maxSelectedGenerals, 3);
   assert.equal(catalog.formationJoinRadius, 3);
+  assert.equal(catalog.generals.length, 15);
   assert.deepEqual(
-    catalog.generals.map((general) => general.name),
+    catalog.generals.slice(0, 3).map((general) => general.name),
     ["关羽", "张飞", "诸葛亮"],
   );
   assert.deepEqual(
     catalog.generals.map((general) => general.faction),
-    ["蜀", "蜀", "蜀"],
+    ["蜀", "蜀", "蜀", "蜀", "蜀", "魏", "魏", "魏", "魏", "魏", "吴", "吴", "吴", "吴", "吴"],
   );
   const qinglong = getFormationView(catalog, "form_qinglong");
   const shemao = getFormationView(catalog, "form_shemao");
   const bagua = getFormationView(catalog, "form_bagua");
-  assert.equal(qinglong.bonusText, "前排生命上限 +15%；后排弓兵攻击 +15%");
-  assert.equal(shemao.bonusText, "本阵成员攻击 +20%");
-  assert.equal(bagua.bonusText, "刀盾生命上限 +15%；武将、长枪和弓兵攻击 +15%");
+  assert.equal(qinglong.bonusText, "前排生命上限 +30%；后排攻击 +30%；成阵光环：全体生命上限 +10%");
+  assert.equal(shemao.bonusText, "本阵成员攻击 +30%；成阵光环：全体攻击 +10%");
+  assert.equal(bagua.bonusText, "盾兵生命上限 +25%；武将、近战和后排攻击 +25%；成阵光环：全体生命上限 +10%");
   assert.equal(qinglong.allySlots.length, 4);
   assert.equal(shemao.allySlots.length, 3);
   assert.equal(bagua.allySlots.length, 6);
@@ -245,28 +246,28 @@ test("B-04 catalog reads frozen config: three formations, exact real bonuses and
     qinglong.allySlots.map((slot) => [slot.label, slot.offsetQ, slot.offsetR]),
     [
       ["关羽", 0, 0],
-      ["刀盾", -1, 0],
-      ["刀盾", 1, 0],
-      ["弓兵", 0, 1],
+      ["前排", -1, 0],
+      ["前排", 1, 0],
+      ["后排", 0, 1],
     ],
   );
   assert.deepEqual(
     shemao.allySlots.map((slot) => [slot.label, slot.offsetQ, slot.offsetR]),
     [
       ["张飞", 0, 0],
-      ["长枪", -1, 0],
-      ["长枪", 1, 0],
+      ["穿刺", -1, 0],
+      ["侧翼", 1, 0],
     ],
   );
   assert.deepEqual(
     bagua.allySlots.map((slot) => [slot.label, slot.offsetQ, slot.offsetR, slot.line]),
     [
       ["诸葛亮", 0, 0, "back"],
-      ["刀盾", -1, 0, "front"],
-      ["刀盾", 1, 0, "front"],
-      ["长枪", 0, -1, "front"],
-      ["弓兵", -1, 1, "back"],
-      ["弓兵", 1, 1, "back"],
+      ["盾兵", -1, 0, "front"],
+      ["盾兵", 1, 0, "front"],
+      ["近战", 0, -1, "front"],
+      ["后排", -1, 1, "back"],
+      ["后排", 1, 1, "back"],
     ],
   );
   for (const formation of [qinglong, shemao, bagua]) {
@@ -527,11 +528,11 @@ test("B-04 working actions enforce locked, cross-general, cross-slot and unique 
     zhangfeiDetail.weaponOptions.map((option) => option.name),
     ["留空", "丈八蛇矛"],
   );
-  assert.deepEqual(zhangfeiDetail.armorOptions.map((option) => option.name), ["留空"]);
+  assert.deepEqual(zhangfeiDetail.armorOptions.map((option) => option.name), ["留空", "虎豹铠"]);
   assert.deepEqual(gongyuDetail.nameGlyphs, ["关", "羽"]);
 
   const rows = buildGeneralRows(catalog, save, working, "全部");
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 15);
   const lockedRows = buildGeneralRows(
     catalog,
     saveLike(),
@@ -539,7 +540,7 @@ test("B-04 working actions enforce locked, cross-general, cross-slot and unique 
     "全部",
   );
   assert.equal(lockedRows[1].unlocked, false);
-  assert.equal(lockedRows[1].fragmentText, "0/3");
+  assert.equal(lockedRows[1].fragmentText, "0");
   assert.equal(lockedRows[1].fragmentProgress, 0);
   assert.equal(lockedRows[0].troops, 4);
 });
@@ -594,7 +595,7 @@ test("B-04 SCR-02 layout meets fixed slots, filter hit area, row and global nav 
         : chip.rect.x > layout.filterChips[index - 1].rect.x,
     ),
   );
-  assert.equal(layout.rows.length, 3);
+  assert.equal(layout.rows.length, 6);
   for (const rowLayout of layout.rows.slice(0, 1)) {
     assert.equal(rowLayout.leadingRect.width, 84);
     assert.equal(rowLayout.leadingRect.height, 84);
@@ -716,7 +717,7 @@ test("B-04 SCR-02 renders required labels and no forbidden placeholder or food/l
     "点击展开阵法 ⓘ",
     "未解锁",
     "碎片",
-    "0/5",
+    "0",
     "已选 1 名 · 可再上 2 名",
     "保存",
     "对局",
@@ -733,9 +734,9 @@ test("B-04 SCR-02 renders required labels and no forbidden placeholder or food/l
 test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close and clean legend", () => {
   const theme = createTheme();
   const expected = [
-    ["form_qinglong", "青龙偃月阵", "OVL07-F01", 4, "前排生命上限 +15%；后排弓兵攻击 +15%"],
-    ["form_shemao", "蛇矛突阵", "OVL07-F02", 3, "本阵成员攻击 +20%"],
-    ["form_bagua", "八卦阵", "OVL07-F03", 6, "刀盾生命上限 +15%；武将、长枪和弓兵攻击 +15%"],
+    ["form_qinglong", "青龙偃月阵", "OVL07-F01", 4, "前排生命上限 +30%；后排攻击 +30%；成阵光环：全体生命上限 +10%"],
+    ["form_shemao", "蛇矛突阵", "OVL07-F02", 3, "本阵成员攻击 +30%；成阵光环：全体攻击 +10%"],
+    ["form_bagua", "八卦阵", "OVL07-F03", 6, "盾兵生命上限 +25%；武将、近战和后排攻击 +25%；成阵光环：全体生命上限 +10%"],
   ];
   for (const [formationId, name, stateId, count, bonus] of expected) {
     const view = getFormationView(catalog, formationId);
@@ -845,13 +846,13 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   touch(page, "tap", centerOf(weiChip.rect).x, centerOf(weiChip.rect).y);
   state = page.getState();
   assert.equal(state.filter, "魏");
-  assert.deepEqual(state.rows, []);
+  assert.equal(state.rows.length, 5);
   layout = layoutFor(page);
-  assert.equal(layout.rows.length, 0);
+  assert.equal(layout.rows.length, 5);
   const allChip = layout.filterChips.find((chip) => chip.label === "全部");
   touch(page, "tap", centerOf(allChip.rect).x, centerOf(allChip.rect).y);
   state = page.getState();
-  assert.equal(state.rows.length, 3);
+  assert.equal(state.rows.length, 15);
 
   // Formation overlay OVL-07a opens from row formation area and closes without changing loadout.
   layout = layoutFor(page);
@@ -1623,7 +1624,7 @@ test("UX-01 v0.2 detail panel is bottom-anchored, height-limited, scrollable and
   const current = weaponSection.options.find((b) => b.option.id === "eq_qinglongdao");
   assert.equal(current.option.equippedHere, true);
   assert.equal(current.option.selectable, true);
-  assert.equal(detailOptionSublabel(current.option), "攻击 +10% · 当前");
+  assert.equal(detailOptionSublabel(current.option), "斩杀：目标HP≤35% 伤害 +25% · 当前");
   const largeTheme = createTheme({ largeText: true });
   const largeLayout = computeLoadoutDetailLayout(largeTheme, detail, {
     logicalHeight: 900,
@@ -1822,25 +1823,18 @@ test("UX-01 v0.2 filter empty states, view-all and config with no generals", () 
   touch(page, "tap", centerOf(wei.rect).x, centerOf(wei.rect).y);
   let state = page.getState();
   assert.equal(state.filter, "魏");
-  assert.equal(state.rows.length, 0);
+  assert.equal(state.rows.length, 5);
   assert.equal(state.dirty, false);
   layout = layoutFor(page);
-  assert.ok(layout.emptyState);
-  assert.equal(layout.emptyState.text, LOADOUT_EMPTY_FACTION);
-  assert.equal(layout.emptyState.buttonRect.width, 192);
-  assert.equal(layout.emptyState.buttonRect.height, 88);
-  assert.equal(
-    hitTestLoadout(layout, centerOf(layout.emptyState.buttonRect).x, centerOf(layout.emptyState.buttonRect).y).kind,
-    "empty-view-all",
-  );
+  assert.equal(layout.emptyState, null);
   const rec = renderPage(page);
   const texts = renderedTexts(rec.ops);
-  assert.ok(texts.includes(LOADOUT_EMPTY_FACTION));
-  assert.ok(texts.includes(LOADOUT_VIEW_ALL));
-  touch(page, "tap", centerOf(layout.emptyState.buttonRect).x, centerOf(layout.emptyState.buttonRect).y);
+  assert.ok(texts.some((text) => text.includes("曹操")));
+  const allChip = layout.filterChips.find((chip) => chip.label === "全部");
+  touch(page, "tap", centerOf(allChip.rect).x, centerOf(allChip.rect).y);
   state = page.getState();
   assert.equal(state.filter, "全部");
-  assert.equal(state.rows.length, 3);
+  assert.equal(state.rows.length, 15);
   assert.equal(state.dirty, false);
 
   const emptyTables = { ...tables, generals: [] };
