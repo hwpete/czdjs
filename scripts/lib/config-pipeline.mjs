@@ -1992,7 +1992,7 @@ export async function runPipeline({
       }),
     );
   }
-  if (hexPassable !== 440) {
+  if (hexPassable !== 448) {
     pushViolation(
       violation({
         rule: "HEX_GRID_CONSISTENCY",
@@ -2001,7 +2001,7 @@ export async function runPipeline({
         row: hexMap.get("hex_passable_cells")?.rowNumber ?? null,
         column: "value",
         key: "key=hex_passable_cells",
-        message: `hex_passable_cells must be 440, got ${hexPassable}`,
+        message: `hex_passable_cells must be 448, got ${hexPassable}`,
       }),
     );
   }

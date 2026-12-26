@@ -637,17 +637,23 @@ test("TC-BAR-15 槽位挤兑：未齐姓名占槽、无免费清槽、齐名自�
   assert.equal(state.barracksSlots.filter((slot) => slot !== null).length, 3);
 });
 
-test("TC-BAR-16 武将出生：部署区最前两行按 col 升序同列 row 升序取空格；无位等待下一 tick", () => {
+test("TC-BAR-16 武将不再走特殊出生行：与士兵共用 4 格城门队列；无空门位等待下一 tick", () => {
   const allyCells = generalSpawnCells("ally");
   const enemyCells = generalSpawnCells("enemy");
-  assert.deepEqual(allyCells[0], { col: 0, row: 25 });
-  assert.deepEqual(allyCells[1], { col: 0, row: 26 });
-  assert.deepEqual(allyCells[2], { col: 1, row: 25 });
-  assert.equal(allyCells.length, 40);
-  assert.deepEqual(enemyCells[0], { col: 0, row: 3 });
-  assert.deepEqual(enemyCells[1], { col: 0, row: 4 });
-  assert.deepEqual(enemyCells[2], { col: 1, row: 3 });
-  assert.equal(enemyCells.length, 40);
+  assert.deepEqual(allyCells, [
+    { col: 9, row: 28 },
+    { col: 8, row: 28 },
+    { col: 10, row: 28 },
+    { col: 7, row: 28 },
+  ]);
+  assert.equal(allyCells.length, 4);
+  assert.deepEqual(enemyCells, [
+    { col: 10, row: 1 },
+    { col: 11, row: 1 },
+    { col: 9, row: 1 },
+    { col: 12, row: 1 },
+  ]);
+  assert.equal(enemyCells.length, 4);
 
   let state = createSideResourceState(config, {
     selectedGenerals: ["gen_guanyu", "gen_zhangfei"],
@@ -671,34 +677,33 @@ test("TC-BAR-16 武将出生：部署区最前两行按 col 升序同列 row 升
   assert.deepEqual(spawned.placements[0], {
     entityId: deploy1.entity.id,
     generalId: "gen_guanyu",
-    col: 0,
-    row: 25,
+    col: 9,
+    row: 28,
   });
   assert.deepEqual(spawned.placements[1], {
     entityId: deploy2.entity.id,
     generalId: "gen_zhangfei",
-    col: 0,
-    row: 26,
+    col: 8,
+    row: 28,
   });
-  assert.equal(spawned.placements[0].col === 9 && spawned.placements[0].row === 27, false);
   const spawnedUnits = spawned.state.units.filter((unit) => unit.status === "on_field");
   assert.equal(spawnedUnits.length, 2);
-  assert.deepEqual(spawnedUnits[0].cell, { col: 0, row: 25 });
+  assert.deepEqual(spawnedUnits[0].cell, { col: 9, row: 28 });
 
   const fullWait = spawnPendingGenerals(deploy2.state, "ally", () => true);
   assert.equal(fullWait.placements.length, 0);
   assert.equal(fullWait.waiting, 2);
   assert.equal(fullWait.state.units.every((unit) => unit.status === "awaiting_spawn"), true);
-  const oneFree = spawnPendingGenerals(deploy2.state, "ally", new Set(["0,25"]));
+  const oneFree = spawnPendingGenerals(deploy2.state, "ally", new Set(["9,28"]));
   assert.deepEqual(oneFree.placements[0], {
     entityId: deploy1.entity.id,
     generalId: "gen_guanyu",
-    col: 0,
-    row: 26,
+    col: 8,
+    row: 28,
   });
   const enemy = spawnPendingGenerals(deploy2.state, "enemy", new Set());
-  assert.equal(enemy.placements[0].col, 0);
-  assert.equal(enemy.placements[0].row, 3);
+  assert.equal(enemy.placements[0].col, 10);
+  assert.equal(enemy.placements[0].row, 1);
 });
 
 test("TC-PITY-01 姓名软保底 K=6：第 7 次征兵直接触发、必出缺失高分字、不消耗常规抽样；多将按配置顺序", () => {

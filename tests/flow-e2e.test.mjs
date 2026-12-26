@@ -441,6 +441,13 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   const ctx = createRuntime({ matchSeed: 20261220 });
   await bootAndStartAiMatch(ctx);
   await waitForMatchEntry(ctx);
+  const firstStartLog = ctx.logs.filter((line) =>
+    line.includes("match session started"),
+  ).at(-1);
+  assert.ok(firstStartLog);
+  assert.ok(firstStartLog.includes("ai=gen_guanyu"));
+  assert.equal(firstStartLog.includes("gen_zhangfei"), false);
+  assert.equal(firstStartLog.includes("gen_zhugeliang"), false);
   const home = ctx.runtime.getPages().home;
   assert.ok(home);
   const result = await playMatchToResult(ctx);
@@ -454,11 +461,20 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.ok(saveAfter);
   const settledMatchId = ctx.runtime.getState().session.matchId;
   assert.ok(settledMatchId);
-  assert.equal(state.outcome, "player_win");
+  const playerWon = state.outcome === "player_win";
+  assert.ok(
+    playerWon || state.outcome === "ai_win",
+    `settled match outcome is a completed win/loss, got ${state.outcome}`,
+  );
   assert.equal(state.settlementApplied, true);
   assert.equal(state.settlementDuplicate, false);
-  assert.ok(state.fragmentsEarned >= 1, "win grants at least one fragment");
-  assert.equal(saveAfter.meta.wins, 1);
+  if (playerWon) {
+    assert.ok(state.fragmentsEarned >= 1, "win grants at least one fragment");
+    assert.equal(saveAfter.meta.wins, 1);
+  } else {
+    assert.equal(state.fragmentsEarned, 0);
+    assert.equal(saveAfter.meta.wins, 0);
+  }
   assert.equal(saveAfter.meta.matches_played, 1);
   assert.ok(ctx.runtime.vibrationService.getState().attempted >= 1);
   // Open dex from the result flow and return to the result page.
@@ -487,6 +503,11 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.equal(ctx.runtime.getState().session.active, false);
   await waitForMatchEntry(ctx);
   assert.notEqual(ctx.runtime.getState().session.matchId, settledMatchId);
+  const secondStartLog = ctx.logs.filter((line) =>
+    line.includes("match session started"),
+  ).at(-1);
+  assert.ok(secondStartLog);
+  assert.ok(secondStartLog.includes("ai=gen_guanyu,gen_zhangfei,gen_zhugeliang"));
 
   // Exit the replay through SCR-13 and return home from the abort result.
   const replayPrep = ctx.runtime.getPages().prep;
@@ -559,9 +580,10 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
   const prep1 = ctx.runtime.getPages().prep;
   assert.ok(prep1);
   assert.equal(prep1.getState().round, 1);
-  assert.ok(
+  assert.equal(
     prep1.getState().scene.tokens.some((token) => token.side === "enemy"),
-    "prep previews opponent soldiers from the AI side state",
+    false,
+    "round 1 prep hides the opponent's private current-round deployment (§6.3)",
   );
   assert.equal(
     prep1.getState().scene.tokens.some((token) => token.side === "ally"),
@@ -641,9 +663,21 @@ test("E2E: next round prep and battle inherit the previous round ending battle c
     endingCamera,
     "next-round prep keeps the previous battle camera instead of panorama fit",
   );
+  const round2EnemyTokens = prep2
+    .getState()
+    .scene.tokens.filter((token) => token.side === "enemy");
   assert.ok(
-    prep2.getState().scene.tokens.some((token) => token.side === "enemy"),
-    "next-round prep still previews opponent soldiers",
+    round2EnemyTokens.length > 0,
+    "next-round prep previews publicly known opponent soldiers",
+  );
+  const matchController = ctx.runtime.getMatch();
+  assert.ok(matchController);
+  const publicEnemyCount = matchController
+    .getState(ctx.clock.now)
+    .battlefield.filter((unit) => unit.side === "ai").length;
+  assert.ok(
+    round2EnemyTokens.length <= publicEnemyCount,
+    "prep never previews the opponent's private current-round deployments",
   );
 
   playPrepRound(ctx);

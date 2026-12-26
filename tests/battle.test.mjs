@@ -504,7 +504,7 @@ function createStubController(record) {
   const state = {
     phase: "battle",
     round: record.round,
-    roundsTotal: 10,
+    roundsTotal: 12,
     started: true,
     remainingMs: 0,
     walls: record.result.state.walls,
@@ -584,7 +584,7 @@ function createStubController(record) {
       return abortResult;
     },
     getConfig() {
-      return { roundsTotal: 10, tickMs: 100, maxTicks: 1300 };
+      return { roundsTotal: 12, tickMs: 100, maxTicks: 1300 };
     },
   };
 }
@@ -705,7 +705,7 @@ test("SCR08-B05 LOD switches 18->13 at 100 tokens and keeps all 100/120 tokens",
     theme,
     {
       stateId: BATTLE_STATE_IDS.lod,
-      chipText: "第 1/10 回合 · 战斗",
+      chipText: "第 1/12 回合 · 战斗",
       timerText: "0.0s",
       zoom: 1,
     },
@@ -750,7 +750,7 @@ test("battle layout fits 750x1334 for all preference/safe-area combos and keeps 
         theme,
         {
           stateId: BATTLE_STATE_IDS.battle,
-          chipText: "第 10/10 回合 · 战斗",
+          chipText: "第 10/12 回合 · 战斗",
           timerText: "12.5s",
           zoom: 1,
           detail,
@@ -888,7 +888,7 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     theme,
     {
       stateId: BATTLE_STATE_IDS.battle,
-      chipText: "第 1/10 回合 · 战斗",
+      chipText: "第 1/12 回合 · 战斗",
       timerText: "9.9s",
       zoom: 1,
     },
@@ -917,7 +917,7 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
   for (const expected of [
     "‹",
     "置",
-    "第 1/10 回合 · 战斗",
+    "第 1/12 回合 · 战斗",
     "9.9s",
     "敌墙",
     "己墙",
@@ -962,7 +962,7 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     theme,
     {
       stateId: BATTLE_STATE_IDS.battle,
-      chipText: "第 1/10 回合 · 战斗",
+      chipText: "第 1/12 回合 · 战斗",
       timerText: "9.9s",
       zoom: 1,
       detail,
@@ -997,7 +997,7 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     theme,
     {
       stateId: BATTLE_STATE_IDS.roundEnd,
-      chipText: "第 1/10 回合 · 战斗",
+      chipText: "第 1/12 回合 · 战斗",
       timerText: "0.0s",
       zoom: 1,
       roundEnd: true,
@@ -1312,7 +1312,7 @@ test("real C-09 match playback: ticks advance, round-end bar lasts 0.8s, finish 
   let state = page.getState();
   assert.equal(state.phase, "battle");
   assert.equal(state.round, 1);
-  assert.equal(state.roundsTotal, 10);
+  assert.equal(state.roundsTotal, 12);
   assert.equal(state.tick, 1);
   assert.equal(state.stateId, BATTLE_STATE_IDS.battle);
   assert.equal(state.roundEndActive, false);

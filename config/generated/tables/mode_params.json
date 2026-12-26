@@ -1,7 +1,7 @@
 [
   {
     "key": "rounds_total",
-    "value": 10
+    "value": 12
   },
   {
     "key": "prep_seconds",
@@ -81,7 +81,7 @@
   },
   {
     "key": "entry_column_rule",
-    "value": "gate_2cell_plus_inner"
+    "value": "gate_4cell_queue"
   },
   {
     "key": "gate_throughput_per_tick",
@@ -213,7 +213,7 @@
   },
   {
     "key": "general_spawn_rows",
-    "value": "ally 25-26; enemy 3-4"
+    "value": "via_gate_queue"
   },
   {
     "key": "name_pity_enabled",
@@ -229,10 +229,14 @@
   },
   {
     "key": "general_spawn_order",
-    "value": "col_asc"
+    "value": "order_key"
   },
   {
     "key": "general_spawn_wait_queue",
     "value": true
+  },
+  {
+    "key": "tech_round_count",
+    "value": 3
   }
 ]

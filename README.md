@@ -128,22 +128,22 @@ npm.cmd run package:check
 
 ## C-05 战斗模拟
 
-- `src/core/combat/` 提供冻结配置驱动的确定性战斗模拟：同 tick 快照事件序（入场→行军→接敌/攻击快照→汇总扣血→阵亡释放→攻墙→胜负检查）、`order_key=(confirm_seq,unit_id)` 跨方稳定排序、目标优先级 `nearest_front_low_hp`、六边射程/攻墙 1 hex/远程不越兵攻墙、整数伤害公式、城墙/护盾（复用 C-07 `applyTechWallDamage`）、每 tick 每方由唯一内入场格放行 1 单位与武将部署区生成、农夫不可选中/不占格、无拒马分支、130 tick 先结算再判定、双墙同破判平、末轮墙血比例交叉相乘判平；公共入口 `createCombatConfig` / `CombatEngine` / `simulateBattle` / `combatDigest`，接口与下游衔接见 `src/core/combat/README.md`。
+- `src/core/combat/` 提供冻结配置驱动的确定性战斗模拟：同 tick 快照事件序（入场→行军→接敌/攻击快照→汇总扣血→阵亡释放→攻墙→胜负检查）、`order_key=(confirm_seq,unit_id)` 跨方稳定排序、目标优先级 `nearest_front_low_hp`、六边射程/攻墙 1 hex/远程不越兵攻墙、整数伤害公式、城墙/护盾（复用 C-07 `applyTechWallDamage`）、每 tick 每方 4 格城门各放行至多 1 个单位、士兵与武将统一从城门队列出城（无预置部署区）、农夫不可选中/不占格、无拒马分支、130 tick 先结算再判定、双墙同破判平、末轮墙血比例交叉相乘判平；公共入口 `createCombatConfig` / `CombatEngine` / `simulateBattle` / `combatDigest`，接口与下游衔接见 `src/core/combat/README.md`。
 - C-03 复用：`MovementEngine` 新增 `removeUnits()` 供阵亡当 tick 释放占用；战斗内使用 `MovementEngine` 处理入场/行军/占位与 `yielded` 标记。C-06 阵法、C-08 AI、C-09 状态机与 C-11 回放整合尚未接入。
 - 验证：`node --test tests/combat.test.mjs` 15 项（覆盖 TC-CBT/TC-ORD/TC-SHLD/TC-TGT/TC-WIN）、`typecheck`、`npm.cmd test` 通过；证据见 `evidence/c05/verification.md`。抖音真机表现由 B-14/E-09 承接，未验证。
 
 ## B-02 首页/主界面（SCR-01）
 
-- `src/core/home/` 提供主界面模型：SCR-01 9 条状态 ID 与基础态判定优先级（无合法阵容 M03 → 回流 M02 → 默认 M01）、会话模式记忆、无合法阵容提示（复用 `validateLoadout`/冻结配置）、天梯「未开放」语义、侧边栏复访占位（U50：仅占位、无奖励/任务）。F-14（方案 A）已移除强制教学状态 M10/M11，`teaching` 存档字段保留兼容旧档但不参与路由/解锁。`reference.ts` 从冻结配置生成资料/百科只读模型（兵种 / 阵法 / 科技，F-15 已去掉地图），配置缺失时输出空态。
+- `src/core/home/` 提供主界面模型：SCR-01 9 条状态 ID 与基础态判定优先级（无合法阵容 M03 → 回流 M02 → 默认 M01）、会话模式记忆、无合法阵容提示（复用 `validateLoadout`/冻结配置）、天梯「未开放」语义、侧边栏复访占位（U50：仅占位、无奖励/任务）。F-14（方案 A）已移除强制教学状态 M10/M11，`teaching` 存档字段保留兼容旧档但不参与路由/解锁。`reference.ts` 从冻结配置生成资料/百科只读模型（兵种 / 阵法 / 科技，F-15 已去掉地图；UX-06 新增结构化 `stats`、去坐标 `slotLines`、`一阶/二阶/三阶` 阶名与按 Tab 空态文案 helper，不改配置数值/口径压缩），配置缺失时输出空态。
 - `src/view/pages/home.ts` 实现 SCR-01 / SCR-01b：顶栏 104（头像+个人信息、设置 88×88、胶囊避让 166×52）、品牌「字战三国」+ 规则线、模式区（人机默认/玩家虚线降饱和「未开放」）、天梯未开放、底部导航 110（阵容/对局/图鉴）、左列默认收起 72×88「› 展开」/展开 100 宽悬浮（‹ 收起 + 商城/月卡/活动「即将开放」+ 资料/百科）、侧边栏复访虚线占位；点击无合法阵容人机给「去配置阵容」原因条并跳 SCR-02，不直接开局；玩家/天梯只给原因条；系统返回复用 B-09 `quit-game` 确认；进入后前 5 秒无自动弹层/无自动音乐；接入 OVL-06、SCR-10、SCR-02、SCR-03、SCR-15/16/17、资料/百科。F-14 移除顶栏「教程」入口与 SCR-11/SCR-01c 路由。
-- `src/view/pages/reference.ts` 实现资料/百科只读页（F-15）：标题栏返回、兵种/阵法/科技三个 Tab（默认兵种，88 热区，切换重置滚动）、兵种数值/职责、三阵法六边槽位/编制/加成/适用武将、科技 11 族 33 行名称/效果/对象/等级、滚动可达全部内容、无地图内容、未取数空态「暂无资料数据」+ 返回；不改阵容/设置。
+- `src/view/pages/reference.ts` 实现资料/百科只读页（UX-06 方案 A / v0.2）：标题「资料/百科」屏幕中心 x=375 居中、返回 88×88；兵种/阵法/科技三 Tab 带数量（`兵种 4 / 阵法 3 / 科技 11`，缺失为 0，88 热区）；兵种 4 张属性卡（4 列属性格）、阵法 3 张阵位卡（去 `(q,r)` 坐标、默认 2 列 / 大字 1 列、全部槽位完整换行）、科技按 军事→农业→城防→通用 分组、每族两行（族名+目标；`一阶…·二阶…·三阶…`，不重复族名/目标/`T1/T2/T3`）；默认内容高 700/0、671/0、1354/430，大字 1.25×+高对比阵法 1209/285、科技 2175/1251；仅内容视区（y 370–1294）起滑才滚动、点当前 Tab 回顶、滚动条 6px 内移到 x=734、无惯性；单 Tab 缺失显示 `未取到{兵种/阵法/科技}配置，可切换其他分类查看`，三类全缺保留全局原文案；纯只读冻结配置、不读存档/无地图/无弹窗/无新增美术或依赖；实现证据见 `evidence/ux06/impl-*` 与 `evidence/ux06/ux06-impl-render-summary.json`。
 - 数据与入口：`src/config/loaded-tables.ts` 通过 `validateLoadedConfig` 校验并打包 16 张冻结配置表供主界面/资料页使用；`src/main.ts` 在 B-01 加载完成后直接路由 `SCR-01` 主界面（F-14：不再进入 SCR-11 教程）。
 - 本地验证：`node --test tests/home.test.mjs`、`npm.cmd test`、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin`、`package:check` 通过；F-14 首启截图证据见 `evidence/f14/verification.md` 与 `evidence/f14/ui/`。**抖音开发者工具/真机画面、真实平台安全区/胶囊、触控与匹配页/备战联调未验证**，由 B-08/E-09 承接。
 
 ## C-09 回合状态机（AI 本地版）
 
 - `src/core/match/index.ts` 提供冻结配置驱动的 AI 本地对局状态机：`MatchInit→RoundStart→Prep→LockWait→Battle→RoundCheck→Settle/Abort`、30s 备战（现行配置）/13s（130 tick）战斗；F-16 起双方锁定后直接进入战斗，不再等待 2s Reveal、第 3/6/9 轮双方独立科技流抽三选一、提前锁定与超时原子提交科技（暂选优先，否则默认项；已确认不重复应用）、兵营动作事务与订单记录、公开摘要/私有信息隔离、前后台不暂停倒计时与回到前台按原截止时刻补结算、杀进程作废不恢复、主动退出/异常无奖励不计战绩；接口与下游衔接见 `src/core/match/README.md`。
-- `tests/match.test.mjs`（16 项）覆盖 TC-TECH-01、状态转移/计时、原子提交、超时默认、AI 先锁/锁定等待、10 轮完整对局、退出/杀进程、前后台补结算、备战事务与 E-07 回放订单校验、可见性边界与固定种子确定性；验证记录见 `evidence/c09/verification.md`。
+- `tests/match.test.mjs`（16 项）覆盖 TC-TECH-01、状态转移/计时、原子提交、超时默认、AI 先锁/锁定等待、12 轮完整对局、退出/杀进程、前后台补结算、备战事务与 E-07 回放订单校验、可见性边界与固定种子确定性；验证记录见 `evidence/c09/verification.md`。
 - 已知边界：AI 决策（C-08）、UI 页面（B-08/B-13/B-14/B-15）、局外奖励/战绩持久化（C-10）、回放文件整合（C-11）与抖音真机表现（E-09）由后续子单承接；不含真人联网/断线恢复。
 
 ## B-08 对局匹配页（SCR-04a/04b，AI 即时匹配版）
@@ -164,7 +164,7 @@ npm.cmd run package:check
 
 - `src/core/ai/index.ts` 提供确定性、平台无关的首版普通 AI：`createAiConfig` 校验 `ai_difficulty_tiers=1`、`ai_cheat_hidden_info=false` 并读取冻结阵法缺兵种规则；`createAiObservation` 只复制公开快照与己方状态；纯决策 `decideNextAiAction` 按「能召将先召将（容量未满且姓名齐）→ 空田位可招农保底产粮位 → 补齐目标阵法缺兵种 / 剩余金币征兵 / 满营置换非目标兵种 → 否则现有兵种本回合出战 → 剩余金币继续征兵 → 科技主力兵种/已有科技族/通用/默认 → 无合法操作提前锁定」执行；执行器 `createAiController` 只通过 C-09 正式动作事务（`recruit/deploySlot/recruitFarmer/refreshSlot/confirmTech/lock`）操作己方，不调资源、不读对手金币/粮食/兵营/科技暂选/未锁定操作。
 - 决策记录 `getDecisionLog()` 带规则、理由、金币前后、成功/失败码；`getReplayDecisions()` 可 JSON 序列化并与 C-09 `MatchOrder` 逐条一致，同 `matchSeed` + 配置重放得到相同决策与订单。接口与边界见 `src/core/ai/README.md`。
-- 本地验证：`node --test tests/ai.test.mjs`（9 项）、`npm.cmd test`（406/406）、`typecheck`、`build:douyin`、`package:check` 通过；5 个固定种子完整对局均自然结算为 `ai_win`（`wall_broken`/`final_ratio`，第 10 轮），全部 AI 决策 `ok=true` 且与 AI 订单一一对应；证据见 `evidence/c08/verification.md`。抖音真机表现、主流程中驱动 AI（B-13 仍用占位锁定延迟）与 C-11 回放夹具整合未验证，由 T-01/E-09 承接。
+- 本地验证：`node --test tests/ai.test.mjs`（9 项）、`npm.cmd test`（406/406）、`typecheck`、`build:douyin`、`package:check` 通过；5 个固定种子完整对局均自然结算为 `ai_win`（`wall_broken`/`final_ratio`，第 12 轮），全部 AI 决策 `ok=true` 且与 AI 订单一一对应；证据见 `evidence/c08/verification.md`。抖音真机表现、主流程中驱动 AI（B-13 仍用占位锁定延迟）与 C-11 回放夹具整合未验证，由 T-01/E-09 承接。
 
 ## 产物边界
 
@@ -219,3 +219,12 @@ dist/meta/                    # 不进入游戏包
 - `src/core/result/index.ts` 提供 SCR-09 状态/文案常量（`SCR09-S01`–`S06`）与 `buildResultView`：由 C-09 `MatchResultLike` + C-10 `MetaSettlementResult` 生成胜/负/平/离局标题与判定原因（拆墙胜利/城墙被破/末轮比例胜/同破判平/主动离局）、双方城墙余量与关键成阵、奖励行（叠加碎片数、进度、可解锁/已解锁/距解锁还差 X 片）、首胜额外 +1、池空跳过、新解锁队列、失败原因摘要（只基于公开墙血与本局事件）、四级详细数据（伤害/承伤/成阵/拆墙贡献）与「奖励含随机加成」+ 完整说明；不展示概率/权重/具体加成数值。
 - `src/view/pages/result.ts` 实现 SCR-09：宣纸底 + 朱红大字结果、判定原因胶囊、城墙余量面板、获得碎片/结果说明面板、ⓘ 加成说明提示、默认收起的「查看详细数据 ›」、唯一主按钮「再来一局」(96) + 次按钮「返回主界面」(88)；`查看新解锁 ›` 打开新解锁弹窗（知道了/一键跳过/前往图鉴/关闭，逐条确认或跳过且不阻塞返回）；`createResultPage` 首次进入通过 C-10 `meta.settleMatch` 按 `matchId` 幂等发奖（重复进入返回 `duplicate=true` 不重复写盘），`onReplay` 沿用模式与已保存阵容、`onReturnHome`、`onOpenDex` 事件交宿主路由；`openResultPage(app, options)` 接入 AppShell。
 - 本地验证：`node --test tests/result.test.mjs`（12 项）、`typecheck`、`config:check`、`assets:check`、`test:map`、`build:douyin` 通过；`npm.cmd test` 445/446（唯一失败为 F-01 代码预算 1,117,484 > 800,000 B，属阶段 9 JYKJ-87 范围）；本地渲染证据见 `evidence/b15/verification.md` 与 `evidence/b15/ui/`（7 帧 SVG/PNG/JSON）。**未验证**：抖音开发者工具/真机画面、真实安全区/胶囊/字体/触控、`src/main.ts` 主流程接入与 B-08/B-10/B-11/B-13/B-14 端到端联调，由 E-09/T-01 承接。
+## F-21 对局规则与城门出兵修订（config_version 2.0.3）
+
+- 首局 AI 仅 `gen_guanyu`：新存档/清档后 `meta.matches_played === 0` 的首场人机局 AI 阵容仅关羽；第 2 局起恢复三将；判定以持久化存档为准。
+- AI 科技回合不出兵：科技回合（3/6/9）AI 只确认科技并锁定，不做征兵/招农/召将/置换/出战等备战动作；场上原有单位不变。
+- 总回合 12 回合、恰好 3 个科技回合（3/6/9，第 10–12 回合为普通回合）：`rounds_total=12`、`tech_round_count=3`；顶栏/备战/科技/战斗/结算/回放全部动态显示 `/12`。
+- 每方 4 格城门（全场 8 格，共 40 格墙/门）：`gate_4cell_queue`；4 格城门即可通行入场格，每门每 tick 至多放行 1 个单位，士兵与武将统一按 `order_key` 从城门队列出城，预备阶段留在待出城队列（不预置到部署区/战场）。
+- 先成阵再出城：主将与所需兵种满足阵法条件时，武将在城门前待出城/部署区等待，成阵后整体锁步出城；不满足条件的散兵按普通队列出城。成阵编队长时间被堵（6 tick blocked）会确定性自动散阵释放，避免永久 `blocked` 卡死。
+- 旧存档（`saveVersion` 不变）可正常加载；配置版本升级为 `2.0.3`，旧回放/旧配置摘要按既有版本规则校验。抖音真机与开发者工具表现未验证。
+

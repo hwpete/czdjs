@@ -781,7 +781,7 @@ test("battle page: wall band shows shield remaining/quota and unit detail lists 
     theme,
     {
       stateId: "SCR08-B01",
-      chipText: "第 3/10 回合 · 战斗",
+      chipText: "第 3/12 回合 · 战斗",
       timerText: "9.9s",
       zoom: 1,
       techCount: record.tech.player.length,

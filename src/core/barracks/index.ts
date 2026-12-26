@@ -3,6 +3,7 @@ import {
   type WeightedEntry,
   type Xorshift32Stream,
 } from "../rng/index.ts";
+import { zhexiaMap } from "../map/index.ts";
 
 export type BarracksSide = "ally" | "enemy";
 
@@ -1631,14 +1632,11 @@ function cellKey(col: number, row: number): string {
 export function generalSpawnCells(
   side: BarracksSide,
 ): readonly { readonly col: number; readonly row: number }[] {
-  const rows = side === "ally" ? [25, 26] : [3, 4];
-  const cells: { col: number; row: number }[] = [];
-  for (let col = 0; col < 20; col += 1) {
-    for (const row of rows) {
-      cells.push(Object.freeze({ col, row }));
-    }
-  }
-  return Object.freeze(cells);
+  return Object.freeze(
+    zhexiaMap.gateCells(side).map((cell) =>
+      Object.freeze({ col: cell.col, row: cell.row }),
+    ),
+  );
 }
 
 export function spawnPendingGenerals(

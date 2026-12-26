@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "fixtureId": "load_100_120_v1",
   "description": "T-00 固定 100 可见 token / 120 模拟单位 / 联压 / 10 局内存夹具；坐标取自折峡回阵 v0.1 战线可通行格，供 B-14/C-03/C-05/E-09 复用。",
-  "configVersion": "2.0.2",
-  "configDigest": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d",
+  "configVersion": "2.0.3",
+  "configDigest": "c3ccc7365a8f464bb7733f642d88a6cbb04a6f2c9a8dbebfa5587691b321f50c",
   "matchSeed": 20261218,
   "ticks": 130,
   "map": {
     "mapId": "zhexia_huizhen_v0.1",
     "cols": 20,
     "rows": 30,
-    "passableCells": 440,
+    "passableCells": 448,
     "lanePassableCells": 320,
     "mountainCells": 120,
     "wallOrGateCells": 40,
     "sourceFile": "map_design/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
-    "sha256": "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf"
+    "sha256": "e21ad7054f92133e001da7c2e16cec99038236ba2eb1a91c38f6f82204bde3f4"
   },
   "lod": {
     "defaultPx": 18,

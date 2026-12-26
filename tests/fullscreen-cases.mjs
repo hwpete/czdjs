@@ -285,7 +285,7 @@ test("major page layouts anchor to dynamic logicalHeight without clipping", () =
   // Lock/reveal ops anchored and field above
   const reveal = computeLockRevealLayout(
     theme,
-    { stateId: "SCR07-W01", chipText: "第 10/10 回合 · 等待" },
+    { stateId: "SCR07-W01", chipText: "第 10/12 回合 · 等待" },
     { safeTop: SAFE_TOP, safeBottom: SAFE_BOTTOM, logicalHeight: TALL_HEIGHT },
   );
   assert.equal(reveal.logicalHeight, TALL_HEIGHT);
@@ -295,7 +295,7 @@ test("major page layouts anchor to dynamic logicalHeight without clipping", () =
   // Battle ops anchored, field above and stage within field
   const battle = computeBattleLayout(
     theme,
-    { stateId: "SCR08-B01", chipText: "第 1/10 回合 · 战斗", timerText: "9.9s", zoom: 1 },
+    { stateId: "SCR08-B01", chipText: "第 1/12 回合 · 战斗", timerText: "9.9s", zoom: 1 },
     { safeTop: SAFE_TOP, safeBottom: SAFE_BOTTOM, logicalHeight: TALL_HEIGHT },
   );
   assert.equal(battle.logicalHeight, TALL_HEIGHT);
@@ -670,14 +670,14 @@ test("F-06 all page layouts stay between topStart and bottomSafe on measured 400
 
   const reveal = computeLockRevealLayout(
     theme,
-    { stateId: "SCR07-W01", chipText: "第 10/10 回合 · 等待" },
+    { stateId: "SCR07-W01", chipText: "第 10/12 回合 · 等待" },
     base,
   );
   assert.equal(reveal.opsRect.y + reveal.opsRect.height, BOTTOM);
 
   const battle = computeBattleLayout(
     theme,
-    { stateId: "SCR08-B01", chipText: "第 1/10 回合 · 战斗", timerText: "9.9s", zoom: 1 },
+    { stateId: "SCR08-B01", chipText: "第 1/12 回合 · 战斗", timerText: "9.9s", zoom: 1 },
     base,
   );
   assert.equal(battle.topBarRect.y, TOP);

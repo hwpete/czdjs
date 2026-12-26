@@ -408,7 +408,7 @@ export function computeReconnectLayout(
     },
   );
 
-  const topBarLabel = "第 5/10 回合";
+  const topBarLabel = "第 5/12 回合";
   const topBarLabelFontSize = theme.typography.caption;
   const topBarLabelWidth = Math.ceil(
     estimateTextWidth(topBarLabel, topBarLabelFontSize) + 32,

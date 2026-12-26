@@ -187,7 +187,7 @@ test("SCR-07 only resolves the wait state and never exposes a result summary vie
   assert.equal(waitView.screenId, REVEAL_SCREEN_ID);
   assert.equal(waitView.stateId, REVEAL_STATE_IDS.wait);
   assert.equal(waitView.phase, "lock_wait");
-  assert.equal(waitView.chipText, "第 1/10 回合 · 等待");
+  assert.equal(waitView.chipText, "第 1/12 回合 · 等待");
   assert.equal(waitView.timerText, "—");
   assert.equal(waitView.playerLocked, true);
   assert.equal(waitView.aiLocked, false);
@@ -248,7 +248,7 @@ test("SCR-07 layout keeps wait topbar, 720x960 stage, wall bands, overlay and op
     for (const insets of insetsMatrix) {
       const layout = computeLockRevealLayout(
         theme,
-        { stateId: REVEAL_STATE_IDS.wait, chipText: "第 10/10 回合 · 等待" },
+        { stateId: REVEAL_STATE_IDS.wait, chipText: "第 10/12 回合 · 等待" },
         insets,
       );
       assert.equal(layout.screenId, REVEAL_SCREEN_ID);
@@ -319,7 +319,7 @@ test("wait frame renders locked status, no result/skip, and only back/settings a
   for (const expected of [
     "‹",
     "置",
-    "第 1/10 回合 · 等待",
+    "第 1/12 回合 · 等待",
     "—",
     "敌墙",
     "己墙",
@@ -603,7 +603,7 @@ test("modal presentation keeps the previous background; wait popup renders only 
     .filter((entry) => entry.op === "fillText")
     .map((entry) => entry.text);
   assert.ok(
-    texts.some((text) => text.includes("第 1/10 回合") && text.includes("对手准备中")),
+    texts.some((text) => text.includes("第 1/12 回合") && text.includes("对手准备中")),
     "modal lock wait shows only a compact top status capsule",
   );
   assert.equal(texts.some((text) => text.includes(REVEAL_WAIT_TITLE)), false);

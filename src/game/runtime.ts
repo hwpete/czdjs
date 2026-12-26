@@ -554,6 +554,8 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       preferences: readUiPreferences(),
       now,
       playerGeneralIds: selectedGenerals,
+      playerMatchesPlayed:
+        saveStore.getState()?.save?.meta?.matches_played ?? 0,
       introPrepScene,
       onPhaseChange(phaseEvent: MatchPhaseEvent) {
         log(
@@ -963,13 +965,24 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     }
   };
 
-  const showPrepForCurrentRound = (introHandoff = false): void => {
+  const showPrepForCurrentRound = (
+    introHandoff = false,
+    introHudShown = false,
+  ): void => {
     if (!match) return;
     const snapshot = match.getState(now());
     if (snapshot.phase !== "prep") {
       routeToCurrentPhase(false);
       return;
     }
+    // §6.3: during prep the opponent's current-round deployment is private.
+    // Only units already present in the public battlefield snapshot (survivors
+    // and previously revealed pending units) may be previewed.
+    const publicEnemyUnitIds = new Set(
+      snapshot.battlefield
+        .filter((unit) => unit.side === "ai")
+        .map((unit) => unit.id),
+    );
     ensureAiTurnForRound();
     if (battlePage !== null) {
       const camera = battlePage.getState();
@@ -995,7 +1008,9 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       selectedGenerals: selectedGeneralIds,
       enemyTokens: buildEnemyPreviewTokens(
         getBarracksConfig(),
-        match.getSideResourceState("ai").units,
+        match
+          .getSideResourceState("ai")
+          .units.filter((unit) => publicEnemyUnitIds.has(unit.id)),
       ),
       now,
     });

@@ -17,7 +17,7 @@ const offer = drawn.offer; // 3 张选项：1 通用族 + 2 个不同非通用�
 ```
 
 - 配置校验：33 行 / 11 基础族 × tier 1–3；同簇名称、方向、`effect_type`、`applies_to`、`is_generic`、`default_weight` 一致；`is_generic === (direction === "generic")`；计数类效果为整数金额（定点 ×1000）；`tech_interval_rounds=3`、`tech_options_count=3`、`tech_uses_prep_deadline=true`、`tech_panel_blocks_prep=false`、`lock_requires_tech_confirmed=false`；至少 1 个通用族与 2 个非通用族才能发布。
-- 触发回合：`isTechRound(config, round)` = 3/6/9（10 轮制）；`techRoundNumbers(config)` 列出触发轮。
+- 触发回合：`isTechRound(config, round)` = 3/6/9（12 回合制，`tech_round_count=3`，仅 3/6/9）；`techRoundNumbers(config)` 列出触发轮。
 
 ## 抽牌与选择
 

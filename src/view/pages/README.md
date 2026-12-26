@@ -560,22 +560,26 @@ node scripts/render-b05-evidence.mjs   # 生成 evidence/b05/ui/*.svg、*.json �
 
 | 文件 | 职责 |
 |---|---|
-| `src/core/home/index.ts` | SCR-01 常量/状态 ID/文案、基础态判定 `resolveHomeBaseStateId`、`evaluateHomeLoadout`、原因条模型、天梯/侧边栏占位口径、5s 无弹窗窗口 |
-| `src/core/home/reference.ts` | 资料/百科只读模型（兵种/阵法/科技 + 空态；F-15 去掉地图） |
-| `src/view/pages/home.ts` | `computeHomeLayout`/`drawHome`/`hitTestHome`/`createHomePage`/`openHomePage`：SCR-01/01b/01c 布局、绘制、命中、状态切换与子页导航 |
-| `src/view/pages/reference.ts` | `computeReferenceLayout`/`drawReference`/`hitTestReference`/`createReferencePage`/`openReferencePage`：资料/百科只读页与空态 |
+| `src/core/home/index.ts` | SCR-01 常量/状态 ID/文案、状态行纯函数 `buildHomeStatusLine`（首访/回流/无合法阵容/配置缺失/玩家 3s）、基础态判定 `resolveHomeBaseStateId`、`evaluateHomeLoadout`、原因条静默日志模型、天梯/侧边栏占位口径、5s 无弹窗窗口 |
+| `src/core/home/reference.ts` | 资料/百科只读模型（兵种/阵法/科技 + 空态；F-15 去掉地图；UX-06 新增兵种结构化 `stats`、阵位展示串去坐标、科技 `一阶/二阶/三阶` 阶名、`referenceEmptyDescription` 按 Tab 空态与 `referenceTierLabel` helper） |
+| `src/view/pages/home.ts` | `computeHomeLayout`/`drawHome`/`hitTestHome`/`createHomePage`/`openHomePage`：SCR-01 v0.3 底锚定布局（品牌/状态行/模式组）、顶栏在抖音胶囊下方且设置贴右无胶囊占位、胶囊/安全区/左列/占位/底栏复用、3s 状态行、子页导航 |
+| `src/view/pages/reference.ts` | `computeReferenceLayout`/`drawReference`/`hitTestReference`/`createReferencePage`/`openReferencePage`：资料/百科只读页与空态；UX-06 方案 A：居中标题、带计数 Tab、兵种属性卡、阵位卡（去坐标，默认 2 列/大字 1 列）、科技方向分组两行、内容区起滑/当前 Tab 回顶/6px@734 滚动条、按 Tab 空态 |
 | `src/config/loaded-tables.ts` | 运行时校验并加载 16 张冻结配置表（`src/main.ts` 使用） |
-| `tests/home.test.mjs` | 14 项单测：状态/布局/安全区/大字/高对比/减少动效/命中/导航闭环/返回确认/空态/边界 |
+| `tests/home.test.mjs` | 19 项单测：状态/底锚定布局/宿主胶囊场景/安全区/大字/高对比/减少动效/命中/状态行 3s/配置缺失/底栏语义/导航闭环/返回确认/空态/边界 + UX-06 百科模型/几何/空态/交互用例 |
 
-## 口径与边界
+## 口径与边界（UX-03 方案 C v0.3）
 
 - 9 条状态：M01 默认、M02 回流、M03 无合法阵容、M04 天梯未开放、M05 选人机、M06 玩家禁用、M07 系统返回、M08 资料/百科、M09 左列展开/收起。F-14（方案 A）已移除强制教学状态 M10/M11、顶栏「教程」入口与 SCR-11/SCR-01c 路由；旧档 `teaching` 字段保留兼容但不参与路由/解锁。
-- 首版仅 AI 本地对局；玩家按钮保持 260×138 同尺寸，仅虚线降饱和+「未开放」，点击只给原因条；天梯只显示「天梯未开放」，不出现 0 分/假段位；商城/月卡/活动复用 B-07「即将开放」空态，不摆假商品/价格/入口；侧边栏复访仅占位（U50），无奖励/任务/红点、不接入平台。
-- 左列默认收起为 72×88「› 展开」把手（热区 88）；展开为 100 宽悬浮「‹ 收起」+ 商城/月卡/活动 + 独立分组资料/百科；品牌与模式组按 375 居中，不与左列重叠。
-- 无合法阵容：人机入口给「去配置阵容」原因条并跳 SCR-02，不直接开局；存档修复回流后恢复可开局；模式只在本会话记忆，不写存档。
+- **抖音胶囊位置（v0.3 修正）**：系统胶囊位于顶部安全区（y≈0–88，约 148.5×60 @x586.5），`safeTop = topStart = max(rawTop, capsule.bottom + 8)`；顶栏从胶囊下方开始，个人信息与设置都在胶囊下方；设置 88×88 贴右 16px（x646–734），**右侧无胶囊/避让占位、无占位文案/绘制**；`getCapsuleAwareContentRight` 仅作为异常壳胶囊与顶栏重叠时的回退。
+- **底锚定布局（750×1334，safeTop≈88/safeBottom32）**：品牌「字战三国」78 居中 top500 + 分线 280×1 @570；状态行居中 y806（一行固定槽）；「选择对战模式」y854；人机/玩家仍 260×138 等大（U42 不弱化）、x109–369/381–641、y892–1030；天梯说明行居中 y1066（非交互）；左列收起把手/展开 4 入口、侧边栏占位 354×60 @y1114、底栏 110 @y1192–1302 保持；屏高增大只增大顶栏与品牌之间留白。
+- **固定状态行（不弹窗/toast/不位移）**：`buildHomeStatusLine` 按优先级生成——玩家点击 3s warning「玩家对战未开放 · 首版仅支持 AI 本地对局」（`HOME_PLAYER_NOTICE_MS=3000`，到期/下一次操作/空白点击/`onResume`/`refresh`/返回清除）；配置缺失 danger「阵容数据未就绪 · 点按「人机」前往阵容」；无合法阵容 danger「阵容未就绪 · 点按「人机」前往阵容」；回流中性「已对局 N 局 · 胜 M」；首访中性「首次对局：点按「人机」开始」。顶部原因条布局/绘制/命中已移除；`notice` 仅作静默日志供运行时输出。
+- 首版仅 AI 本地对局；玩家保持 260×138 同尺寸、虚线降饱和+「未开放」；天梯只显示不可点说明行「天梯未开放 · 首版仅支持 AI 本地对局」，不出现 0 分/假段位/假按钮；商城/月卡/活动复用 B-07「即将开放」空态，不摆假商品/价格/入口；侧边栏复访仅占位（U50），无奖励/任务/红点、不接入平台。
+- 左列默认收起为 72×88「› 展开」把手（热区 88）；展开为 100 宽悬浮「‹ 收起」+ 商城/月卡/活动 + 独立分组资料/百科；展开/收起与模式按钮零重叠（x≤108 vs x≥109）。
+- 无合法阵容/配置缺失：状态行常驻 danger 提示；点人机跳 SCR-02，不直接开局、不弹窗；存档修复后 `refresh` 恢复可开局；模式只在本会话记忆，不写存档。
+- 底栏当前「对局」：在主页点击无动作（`lastAction="nav-battle-noop"`），开局只走「人机」按钮；从 SCR-02/03 点「对局」回主页（既有）。
 - 系统返回/根页返回复用 B-09 `quit-game` 退出确认（OVL-04），确认/取消单次结算；进入后前 5 秒不自动打开任何弹层/公告或自动播音乐。
-- 资料/百科只读（F-15）：兵种/阵法/科技三个 Tab（默认兵种、88 热区），兵种数值/职责、三阵法六边槽位/编制/加成/适用武将、科技 11 族 33 行名称/效果/对象/等级均来自冻结配置；已去掉地图内容与地图 Tab；未取数显示「暂无资料数据」+ 返回；不改阵容/设置。
-- 未接网络/服务端/微信/支付/广告/云存档；`home.ts`/`reference.ts` 不直接调用 `tt.*`/`wx.*`。
+- 资料/百科只读（UX-06 方案 A / v0.2）：兵种/阵法/科技三个 Tab 带数量（缺失为 0、88 热区、默认兵种、切换重置滚动、点当前 Tab 回顶）；标题屏幕中心 x=375；兵种 4 张属性卡、阵法 3 张阵位卡（去坐标、默认 2 列/大字 1 列）、科技按 军事→农业→城防→通用 分组每族两行（`一阶/二阶/三阶`，去重复族名/目标）；默认内容高 700/0、671/0、1354/430，大字+高对比阵法 1209/285、科技 2175/1251；仅内容视区（y 370–1294）起滑才滚动、滚动条 6px@x=734、无惯性/无新动效；单 Tab 缺失按 Tab 文案，三类全缺保留「未取到兵种 / 阵法 / 科技配置，请返回主界面重试」；纯只读、不改数值/配置/存档/路由，不读存档；不改阵容/设置。证据：`evidence/ux06/impl-*` 与 `ux06-impl-render-summary.json`（调研/批准基线见 `evidence/ux06/reference-ux-spec-v0.2-approved.md`、`wireframe-A-*`、`current-baseline-*`）。
+- 未接网络/服务端/微信/支付/广告/云存档；`home.ts`/`reference.ts` 不直接调用 `tt.*`/`wx.*`。证据：`evidence/ux03/`（8 场景实际渲染 SVG/PNG + `ux03-render-summary.json` + `verification.md`）；旧 `evidence/b02/ui/*` 为 R14 历史。
 
 ## 使用示例
 
@@ -860,3 +864,9 @@ node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.
 ```
 
 本地渲染证据与未验证项见 `evidence/ux04/verification.md`；真机胶囊/圆角/字体/触控手感/倒计时读数与 60fps 未验证，由真机自测/T-01 承接。
+## F-21 UI 口径
+
+- 对局回合上限统一来自配置 `rounds_total=12`：顶栏/备份/科技/战斗/匹配/断线/结算等显示「第 N/12 回合」，无「/10」残留；科技页仍只在第 3/6/9 回合开放三选一。
+- 备战页不再把新出战单位直接摆进部署区/城门口；新单位留在待出城队列，战斗中按 `order_key` 从每方 4 格城门依次出城（每门每 tick 至多 1 个）。符合阵法条件的编队在主将城门前 staging 位置成阵后整体出城。
+- 城门格由每方 2 格改为 4 格（全场 8 格），地图数据与渲染以 `map.gateCells(side)` / `map.entryCells(side)` 为准。
+

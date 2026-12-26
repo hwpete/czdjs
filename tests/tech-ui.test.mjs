@@ -251,7 +251,7 @@ test("SCR-06 opens with three cards, default badge and shared countdown (UI-AC-2
     "确认后立即锁定本回合，不可改选",
     "关闭不确认，倒计时继续 · 到点自动采用暂选/默认项",
     "详情 ›",
-    "第 3/10 回合 · 科技",
+    "第 3/12 回合 · 科技",
     "金 24 · 粮 5/24",
     "09s",
   ]) {

@@ -120,7 +120,7 @@ export function computeConfirmDemoLayout(
     title: CONFIRM_DEMO_TITLE,
   });
   const pillTop = titleBar.totalHeight + 24;
-  const roundPillLabel = "第 5/10 回合 · 备战";
+  const roundPillLabel = "第 5/12 回合 · 备战";
   const pillFontSize = theme.typography.caption;
   const roundPillWidth = Math.min(
     LOGICAL_WIDTH - PILL_INSET * 2 - 200,

@@ -10,7 +10,7 @@ import { createCombatConfig, CombatEngine, simulateBattle } from "./src/core/com
 const config = createCombatConfig(tables); // 需含 units/generals/mode_params/economy_params/map/occupancy/pathfinding/hex_grid
 const engine = new CombatEngine(config, {
   round: 1,
-  finalRound: false, // 第 10 轮传 true；不传时默认 round>=roundsTotal 才启用末轮比例判胜
+  finalRound: false, // 第 12 轮传 true；不传时默认 round>=roundsTotal 才启用末轮比例判胜
   sides: {
     ally: {
       units: [
@@ -35,7 +35,7 @@ const pending = engine.getState();     // 位置、HP、伤害结果、城墙/�
 ## 同 tick 事件序（开发规格 §4.1）
 
 1. **快照对齐**：以当前场上单位（含上轮保留）建立占位/目标快照。
-2. **入场**：每方唯一内入场格（己方 `(9,27)`、敌方 `(10,2)`），每 tick 每方最多放行 1 个 `pending_entry`，按 `order_key=(confirm_seq, unit_id)` 升序；内入场格被占则留队列等待、不计 `stuck_ticks`、跨轮保留。视觉门格 `(9,29)(10,28)/(10,0)(9,1)` 恒为 blocked，不承载单位。`awaiting_spawn` 武将不走队列，按 `generalSpawnCells`（己方 row25–26、敌方 row3–4，col 升序同列 row 升序）取首个空格，满则下一 tick 重试。
+2. **入场**：每方 4 格城门格（己方 `(9,28)(8,28)(10,28)(7,28)`、敌方 `(10,1)(11,1)(9,1)(12,1)`）同时是唯一入场队列出口，每格每 tick 至多放行 1 个单位，按 `order_key=(confirm_seq, unit_id)` 升序；城门格被占则留队列等待、不计 `stuck_ticks`、跨轮保留。士兵与武将均不预置到部署区/战场，也不走特殊出生行；`awaiting_spawn` 武将与 `pending_entry` 士兵共用同一城门队列。主将+所需兵种满足阵法时，主将在城门前 staging anchor 等待，成员出城后在部署区先成阵再整体出城推进；不满足条件的散兵按普通队列出城。成阵编队连续 6 tick 无移动且因`blocked`停滞时确定性散阵释放，避免永久卡死。
 3. **行军**：复用 `MovementEngine`；未接敌单位推进，已接敌单位以当前位置为 `localGoal` 原地续战；`yielded=true`（接敌线让位）本 tick 不攻击。
 4. **成阵判定**：由 C-06 承接，本模块不生成阵法加成。
 5. **接敌与攻击快照**：按 `order_key` 升序遍历可出手单位（`nextAttackTick <= tick`），用同一 tick 快照选目标并记录全部出手；本 tick 内已记录的攻击不会因随后阵亡取消。

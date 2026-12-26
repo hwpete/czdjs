@@ -27,7 +27,7 @@ const state = createSideResourceState(config, {
 | `deployGeneralFromSlot(state, config, slotIndex, side?)` | 已集成武将单击出战：0 金、占粮 2、`awaiting_spawn` |
 | `recruitFarmer(state, config, charSlot, side?, farmSlot?)` | 农字单击招农：0 金、占空田位、不占出战/不入目标池 |
 | `performSlotAction(state, config, slotIndex, side?)` | 按槽内容分派：兵种字出战 / 农字招农 / 已集成武将出战 / 未集成姓名只返回 `NAME_INCOMPLETE` + 缺字 |
-| `spawnPendingGenerals(state, side, occupied)` | 武将出生：己方 row 25–26 / 敌方 row 3–4，按 col 升序、同列 row 升序；无位继续等待 |
+| `spawnPendingGenerals(state, side, occupied)` | F-21：武将不再走特殊出生行；辅助函数与 `generalSpawnCells` 使用每方 4 格城门队列（`pending_entry`/`awaiting_spawn` 统一由 `CombatEngine` 城门队列出城），满则等待下一 tick |
 | `applyDeaths(state, entityIds)` | 阵亡移除单位并释放粮食占用，不回退容量；武将姓名重新入池 |
 | `advanceRound(state, config, options?)` | 进入下一轮：+28 金（可附加）、产粮位按 `farmYieldPerSlot` 加当前容量并夹到 `foodCap` |
 | `applyFoodCapAdd / applyFarmSlotAdd / applyFarmYieldAdd` | 科技即时效果：丰仓/扩军同加当前与上限；广屯追加空田位至上限 7；精耕提高每产位产量 |

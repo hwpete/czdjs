@@ -1197,3 +1197,54 @@ test("background resume: matching crossing into success applies the same thresho
   reduced.update?.(0, reducedClock.value);
   assert.equal(reducedEnters.length, 1, "reduced over 300ms fast-forwards");
 });
+
+
+test("F-21 first AI match uses only gen_guanyu; second and legacy saves restore the full lineup", () => {
+  const base = {
+    attempt: 1,
+    seed: 20261219,
+    tables,
+    maxSelected: 3,
+    playerGeneralIds: ["gen_guanyu"],
+  };
+  const first = generateDefaultAiLineup({ ...base, playerMatchesPlayed: 0 });
+  assert.equal(first.ok, true);
+  assert.deepEqual(first.members.map((member) => member.id), ["gen_guanyu"]);
+
+  const second = generateDefaultAiLineup({ ...base, playerMatchesPlayed: 1 });
+  assert.equal(second.ok, true);
+  assert.equal(second.members.length, 3);
+  assert.deepEqual(
+    [...second.members.map((member) => member.id)].sort(),
+    ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+  );
+
+  const legacy = generateDefaultAiLineup(base);
+  assert.equal(legacy.ok, true);
+  assert.equal(legacy.members.length, 3);
+  const beforeSettle = generateDefaultAiLineup({ ...base, playerMatchesPlayed: 5 });
+  assert.equal(beforeSettle.ok, true);
+  assert.equal(beforeSettle.members.length, 3);
+});
+
+test("F-21 match page forwards playerMatchesPlayed into the AI lineup generator", () => {
+  const seen = [];
+  let clock = 1000;
+  const page = createMatchPage({
+    tables,
+    playerGeneralIds: ["gen_guanyu"],
+    maxOpponentGenerals: 3,
+    playerMatchesPlayed: 0,
+    aiLineupGenerator: (context) => {
+      seen.push(context.playerMatchesPlayed);
+      return generateDefaultAiLineup(context);
+    },
+    now: () => clock,
+  });
+  page.onEnter?.();
+  clock = 1000 + MATCH_AI_MATCH_DELAY_MS;
+  page.update?.(0, clock);
+  assert.deepEqual(seen, [0]);
+  assert.deepEqual(page.getState().aiGeneralIds, ["gen_guanyu"]);
+});
+

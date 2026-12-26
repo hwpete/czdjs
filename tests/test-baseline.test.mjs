@@ -77,7 +77,7 @@ test("T-00 baseline scripts expose test entry points and reuse existing suites",
   }
 });
 
-test("seed registry and fixed fixtures stay bound to config 2.0.2", async () => {
+test("seed registry and fixed fixtures stay bound to current config", async () => {
   const runtime = await readJson("config/runtime.json");
   const registry = await readJson("fixtures/seed-registry.json");
   const vectors = await readJson("fixtures/rng/reference-vectors.json");
@@ -133,7 +133,7 @@ test("100/120 stress fixture is deterministic, unique and grounded in config/map
   assert.equal(stress.lod.bloodBarDefaultVisible, false);
   assert.equal(stress.map.cols, 20);
   assert.equal(stress.map.rows, 30);
-  assert.equal(stress.map.passableCells, 440);
+  assert.equal(stress.map.passableCells, 448);
   assert.equal(stress.map.lanePassableCells, 320);
   assert.equal(stress.map.mountainCells, 120);
   assert.equal(stress.map.wallOrGateCells, 40);

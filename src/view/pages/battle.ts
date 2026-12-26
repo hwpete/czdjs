@@ -345,7 +345,7 @@ export function computeBattleLayout(
   const panX = input.panX ?? 0;
   const panY = input.panY ?? 0;
   const roundEnd = input.roundEnd === true;
-  const chipText = input.chipText ?? "第 1/10 回合 · 战斗";
+  const chipText = input.chipText ?? "第 1/12 回合 · 战斗";
   const timerText = input.timerText ?? "0.0s";
   const detail = input.detail ?? null;
 
@@ -2678,7 +2678,7 @@ export function createBattlePage(options: BattlePageOptions): BattlePage {
   let record: BattleRecord | null = null;
   let lastView: BattleView | null = null;
   let lastStateId: string | null = null;
-  let lastChipText = "第 1/10 回合 · 战斗";
+  let lastChipText = "第 1/12 回合 · 战斗";
   let lastTimerText = "0.0s";
   let lastPhase = "battle";
   let lastRoundEndActive = false;

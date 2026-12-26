@@ -160,43 +160,41 @@ test("TC-MAP-03 first release disables terrain effects and barricades", () => {
   assert.equal(JSON.stringify(defaultMapData).toLowerCase().includes("barricade"), false);
 });
 
-test("TC-MAP-06 gates are visual/blocked and three shared entry cells exist per side", () => {
+test("TC-MAP-06 four passable gate cells per side are the shared exit queue", () => {
   const map = zhexiaMap;
   assert.deepEqual(
     map.gateCells("ally").map((c) => [c.col, c.row]),
     [
-      [9, 29],
+      [9, 28],
+      [8, 28],
       [10, 28],
+      [7, 28],
     ],
   );
   assert.deepEqual(
     map.gateCells("enemy").map((c) => [c.col, c.row]),
     [
+      [10, 1],
+      [11, 1],
       [9, 1],
-      [10, 0],
+      [12, 1],
     ],
   );
-  assert.deepEqual(map.entryCell("ally"), { col: 8, row: 27 });
-  assert.deepEqual(map.entryCell("enemy"), { col: 9, row: 2 });
-  assert.deepEqual(
-    map.entryCells("ally").map((c) => [c.col, c.row]),
-    [[8, 27], [9, 27], [10, 27]],
-  );
-  assert.deepEqual(
-    map.entryCells("enemy").map((c) => [c.col, c.row]),
-    [[9, 2], [10, 2], [11, 2]],
-  );
+  assert.deepEqual(map.entryCell("ally"), { col: 9, row: 28 });
+  assert.deepEqual(map.entryCell("enemy"), { col: 10, row: 1 });
+  assert.deepEqual(map.entryCells("ally"), map.gateCells("ally"));
+  assert.deepEqual(map.entryCells("enemy"), map.gateCells("enemy"));
 
-  assert.equal(map.cells.filter((cell) => cell.terrain === "gate").length, 4);
-  assert.equal(map.cells.filter((cell) => cell.terrain === "wall").length, 36);
-  assert.equal(map.cells.filter((cell) => cell.entrySide !== null).length, 6);
+  assert.equal(map.cells.filter((cell) => cell.terrain === "gate").length, 8);
+  assert.equal(map.cells.filter((cell) => cell.terrain === "wall").length, 32);
+  assert.equal(map.cells.filter((cell) => cell.entrySide !== null).length, 8);
 
   for (const side of ["ally", "enemy"]) {
     for (const gate of map.gateCells(side)) {
       assert.equal(map.isGateCell(gate.col, gate.row, side), true);
-      assert.equal(map.isBlocked(gate.col, gate.row), true);
-      assert.equal(map.isPassable(gate.col, gate.row), false);
-      assert.equal(map.isEntryCell(gate.col, gate.row), false);
+      assert.equal(map.isBlocked(gate.col, gate.row), false);
+      assert.equal(map.isPassable(gate.col, gate.row), true);
+      assert.equal(map.isEntryCell(gate.col, gate.row, side), true);
       assert.equal(map.cellAt(gate.col, gate.row).region.endsWith("_wall"), true);
     }
     const entry = map.entryCell(side);
@@ -207,7 +205,11 @@ test("TC-MAP-06 gates are visual/blocked and three shared entry cells exist per 
 
   for (const cell of map.cells) {
     if (cell.region === "ally_wall" || cell.region === "enemy_wall") {
-      assert.equal(cell.blocked, true, `wall row cell ${cell.col},${cell.row}`);
+      if (cell.terrain === "gate") {
+        assert.equal(cell.blocked, false);
+      } else {
+        assert.equal(cell.blocked, true, `wall row cell ${cell.col},${cell.row}`);
+      }
       if (cell.col >= 5 && cell.col <= 14) {
         assert.equal(map.isWallCell(cell.col, cell.row), true);
       } else {
@@ -234,23 +236,11 @@ test("TC-MAP-06 gates are visual/blocked and three shared entry cells exist per 
       .wallFrontCells.every((c) => c.col >= 5 && c.col <= 14),
     true,
   );
-  for (const entry of map.entryCells("enemy")) {
-    assert.equal(
-      map.wallFront("ally").flowGoalCells.some(
-        (c) => c.col === entry.col && c.row === entry.row,
-      ),
-      true,
-    );
-  }
   assert.equal(map.wallFront("enemy").wallFrontCells.length, 10);
   assert.equal(map.wallFront("enemy").flowGoalCells.length, 10);
-  for (const entry of map.entryCells("ally")) {
-    assert.equal(
-      map.wallFront("enemy").flowGoalCells.some(
-        (c) => c.col === entry.col && c.row === entry.row,
-      ),
-      true,
-    );
+  for (const goal of map.wallFront("ally").flowGoalCells) {
+    assert.equal(map.isEntryCell(goal.col, goal.row), false);
+    assert.equal(map.isGateCell(goal.col, goal.row), false);
   }
 });
 
@@ -282,7 +272,7 @@ test("TC-MAP-08 320 lane hexes support 100/120 units without blocking deploy/ent
   const lane = map.lanePassableCells();
   assert.equal(lane.length, 320);
   const passable = map.passableCells();
-  assert.equal(passable.length, 440);
+  assert.equal(passable.length, 448);
   assert.deepEqual(map.deployPassableCells("ally").length, 60);
   assert.deepEqual(map.deployPassableCells("enemy").length, 60);
   assert.deepEqual(map.deployPassableCells().length, 120);
@@ -317,29 +307,31 @@ test("TC-MAP-08 320 lane hexes support 100/120 units without blocking deploy/ent
       assert.equal(map.isBlocked(entry.col, entry.row), false);
     }
     const connectivity = map.connectivity();
-    assert.equal(connectivity.allyReachable, 440);
-    assert.equal(connectivity.enemyReachable, 440);
+    assert.equal(connectivity.allyReachable, 448);
+    assert.equal(connectivity.enemyReachable, 448);
     assert.equal(connectivity.allyToEnemyWallFront, 10);
     assert.equal(connectivity.enemyToAllyWallFront, 10);
   }
 });
 
-test("TC-MAP-09 counts: 600-40wall-120mountain=440 passable, lane 320, ratios", () => {
+test("TC-MAP-09 counts: 600-32wall-120mountain=448 passable (includes 8 gates), lane 320, ratios", () => {
   const map = zhexiaMap;
   const count = (terrain) =>
     map.cells.filter((cell) => cell.terrain === terrain).length;
   assert.equal(count("wall") + count("gate"), 40);
+  assert.equal(count("wall"), 32);
+  assert.equal(count("gate"), 8);
   assert.equal(count("mountain"), 120);
   assert.equal(count("plain"), 440);
-  assert.equal(map.passableCells().length, 440);
+  assert.equal(map.passableCells().length, 448);
   assert.equal(map.lanePassableCells().length, 320);
   assert.equal(map.deployPassableCells().length, 120);
-  assert.equal(map.cells.filter((cell) => cell.blocked).length, 160);
+  assert.equal(map.cells.filter((cell) => cell.blocked).length, 152);
   assert.equal(100 / 320, 0.3125);
   assert.equal(120 / 320, 0.375);
 });
 
-test("connectivity: all entries reach all 440 passable cells and all 10 enemy wall-front cells", () => {
+test("connectivity: all entries reach all 448 passable cells and all 10 enemy wall-front cells", () => {
   const map = zhexiaMap;
   const report = map.connectivity();
   assert.deepEqual(
@@ -354,8 +346,8 @@ test("connectivity: all entries reach all 440 passable cells and all 10 enemy wa
       enemyMonotoneToAllyWallFront: report.enemyMonotoneToAllyWallFront,
     },
     {
-      allyReachable: 440,
-      enemyReachable: 440,
+      allyReachable: 448,
+      enemyReachable: 448,
       allyToEnemyWallFront: 10,
       enemyToAllyWallFront: 10,
       allyWallFrontTotal: 10,
@@ -371,8 +363,8 @@ test("connectivity: all entries reach all 440 passable cells and all 10 enemy wa
   const enemySet = new Set(
     map.reachableFrom(map.entryCell("enemy")).map((c) => `${c.col},${c.row}`),
   );
-  assert.equal(allySet.size, 440);
-  assert.equal(enemySet.size, 440);
+  assert.equal(allySet.size, 448);
+  assert.equal(enemySet.size, 448);
   for (const key of allySet) assert.equal(enemySet.has(key), true);
 
   const sample = { col: 5, row: 15 };
@@ -392,7 +384,7 @@ test("connectivity: all entries reach all 440 passable cells and all 10 enemy wa
       queue.push([{ col: offset.col, row: offset.row }, dist + 1]);
     }
   }
-  assert.equal(distances.length, 440);
+  assert.equal(distances.length, 448);
 });
 
 test("parseMapData rejects malformed or tampered map data", () => {
@@ -435,7 +427,7 @@ test("parseMapData rejects malformed or tampered map data", () => {
 
   const blockedGate = clone();
   blockedGate.cells = blockedGate.cells.map((entry) =>
-    entry[0] === 9 && entry[1] === 29 ? [9, 29, "wall"] : entry,
+    entry[0] === 9 && entry[1] === 28 ? [9, 28, "wall"] : entry,
   );
   assert.equal(parseMapData(blockedGate).ok, false);
 

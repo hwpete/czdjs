@@ -1333,7 +1333,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
       round: matchSnapshot ? matchSnapshot.round : resourceState.round,
       roundsTotal: matchSnapshot
         ? matchSnapshot.roundsTotal
-        : options.roundsTotal ?? 10,
+        : options.roundsTotal ?? 12,
       phaseLabel: lockState === "timeout" ? "超时" : "备战",
       countdownSeconds: matchSnapshot
         ? matchSnapshot.remainingSeconds

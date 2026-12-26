@@ -877,6 +877,26 @@ export function decideNextAiAction(
 
   const target = resolveTargetFormation(observation, config);
   const targetFormationId = target ? target.formationId : null;
+
+  if (observation.public.techRound) {
+    if (
+      own.canUseTech &&
+      !own.techConfirmed &&
+      own.techConfirmedOptionId === null
+    ) {
+      const tech = chooseTechDecision(observation, target);
+      if (tech) return tech;
+    }
+    if (own.canLock) {
+      return {
+        kind: "lock",
+        rule: "no_legal_op_lock",
+        rationale: "科技回合不出兵且不做备战动作，确认科技后直接锁定",
+      };
+    }
+    return null;
+  }
+
   const missingUnitIds = computeMissingUnitIds(observation, target);
 
   const deployGeneral = chooseDeployGeneral(observation, config);

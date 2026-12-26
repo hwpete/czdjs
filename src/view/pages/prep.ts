@@ -68,7 +68,7 @@ export const PREP_ACTION_HEIGHT = 88;
 export const PREP_RULES_BUTTON_WIDTH = 88;
 export const PREP_RECRUIT_COST_GOLD = 4;
 export const PREP_SWAP_COST_GOLD = 4;
-export const PREP_DEFAULT_ROUNDS = 10;
+export const PREP_DEFAULT_ROUNDS = 12;
 export const PREP_DEFAULT_PREP_SECONDS = 30;
 export const PREP_URGENT_SECONDS = 5;
 export const PREP_MAX_FARM_SLOTS = 7;
@@ -1566,28 +1566,6 @@ function drawPrepBattlefieldOverlays(
     typeof clipContext.rect === "function" &&
     typeof clipContext.clip === "function";
 
-  // Wall bands overlay row 0-1 / 28-29 with HP value and ratio.
-  drawWallBand(
-    context,
-    theme,
-    layout.enemyWallBandRect,
-    "敌墙",
-    scene.enemyWall,
-    "enemy",
-    null,
-    scale,
-  );
-  drawWallBand(
-    context,
-    theme,
-    layout.allyWallBandRect,
-    "己墙",
-    scene.allyWall,
-    "ally",
-    scene.pendingEntry,
-    scale,
-  );
-
   // Tokens: 18 logical px diameter, scaled with the stage (U26) and camera.
   if (canClip) {
     context.save();
@@ -1684,6 +1662,28 @@ function drawPrepBattlefieldOverlays(
     context.restore();
   }
 
+  // Wall bands stay above map tokens so HP text is never covered by units
+  // near the wall (including tech-page backdrop reusing this renderer).
+  drawWallBand(
+    context,
+    theme,
+    layout.enemyWallBandRect,
+    "敌墙",
+    scene.enemyWall,
+    "enemy",
+    null,
+    scale,
+  );
+  drawWallBand(
+    context,
+    theme,
+    layout.allyWallBandRect,
+    "己墙",
+    scene.allyWall,
+    "ally",
+    scene.pendingEntry,
+    scale,
+  );
 }
 
 function drawPrepBattlefield(

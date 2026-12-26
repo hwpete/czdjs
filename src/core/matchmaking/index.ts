@@ -96,7 +96,11 @@ export interface MatchAiLineupContext {
   readonly tables: MatchmakingTableRows | null;
   readonly maxSelected: number;
   readonly playerGeneralIds: readonly string[];
+  /** Persistent save meta.matches_played; 0 = first ever AI match. */
+  readonly playerMatchesPlayed?: number;
 }
+
+export const FIRST_MATCH_AI_GENERAL_ID = "gen_guanyu" as const;
 
 export interface MatchAiLineupSuccess {
   readonly ok: true;
@@ -281,6 +285,19 @@ export function generateDefaultAiLineup(
     return Object.freeze({
       ok: false as const,
       reason: MATCH_AI_CONFIG_FAILURE_REASON,
+    });
+  }
+  if (context.playerMatchesPlayed === 0) {
+    const guanyu = pool.find((member) => member.id === FIRST_MATCH_AI_GENERAL_ID);
+    if (guanyu === undefined) {
+      return Object.freeze({
+        ok: false as const,
+        reason: MATCH_AI_CONFIG_FAILURE_REASON,
+      });
+    }
+    return Object.freeze({
+      ok: true as const,
+      members: Object.freeze([makeLineupMember(guanyu.id, guanyu.name)]),
     });
   }
   const stream = new Xorshift32Stream(

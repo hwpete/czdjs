@@ -54,12 +54,12 @@ const result = engine.commitTick();         // 落格/切换占用、清理预�
 ## 流场
 
 - 每阵营共享一张流场，按 `tick` 与版本缓存；默认每 `flow_rebuild_ticks=10` tick 重建；`invalidateFlowField()` 或 `dynamicBlockedCells` / `flowGoals` 变化时版本递增并立即重建。`getFlowField(side)` 返回同一缓存对象。
-- 目标：`defaultFlowGoalCells(map, side)` = 敌方墙前可攻击墙体的开放格（己方 row 2、敌方 row 27，共 19 格），排除门格、墙体、内入场格与出生格。
-- 流场图只包含 open 格：墙体、门格、岩岸、坐标外、双方内入场格、动态阻挡均不入图；`distance` 为多源 BFS 步数。内入场格上的单位可向外前向推进，但任何单位不能以入场格为中途落点。
+- 目标：`defaultFlowGoalCells(map, side)` = 敌方墙前可攻击墙体的开放格（己方 row 2、敌方 row 27，共 10 格），排除门格、墙体、内入场格与出生格。
+- 流场图只包含 open 格：墙体、岩岸、坐标外、双方城门/入场格、动态阻挡均不入图；`distance` 为多源 BFS 步数。城门/入场格上的单位可向外前向推进，但任何单位不能以入场格为中途落点。
 
 ## A* 后备
 
-- `findAStarPath(map, start, goals, { side, dynamicBlockedKeys?, noBacktrack? })`：多目标确定性 A*（`f → h → (q,r)` 破平），路径不含起点；内入场格只允许作为起点，不作为目标或中间格。
+- `findAStarPath(map, start, goals, { side, dynamicBlockedKeys?, noBacktrack? })`：多目标确定性 A*（`f → h → (q,r)` 破平），路径不含起点；城门/入场格只允许作为起点，不作为目标或中间格。
 - 触发：`localGoal`（阵位/局部目标）或 `stuck_ticks >= threshold` 的流场后备。每 tick 最多 `max_astar_per_tick=8` 条，候选按 `order_key` 排序并用游标轮转；未获预算的单位等待（`astar_queued`）。
 - 路径缓存：目标变化、通行图版本变化、卡住阈值后首步受阻、或超过 `pathRecalcTicks=20` 才重算；沿 A* 路径移动时裁剪已走首步。
 

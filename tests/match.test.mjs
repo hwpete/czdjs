@@ -20,6 +20,7 @@ import { createBarracksConfig } from "../src/core/barracks/index.ts";
 import { applyTechResourceEffects } from "../src/core/tech/index.ts";
 import { canonicalSerialize, validateReplay } from "../src/core/replay/index.ts";
 import { PRNG_VERSION } from "../src/core/rng/index.ts";
+import { zhexiaMap } from "../src/core/map/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -107,7 +108,7 @@ test("C-09 start enters round 1 prep with fixed economy and 30s deadline", () =>
   assert.equal(snap.phase, "prep");
   assert.equal(snap.started, true);
   assert.equal(snap.round, 1);
-  assert.equal(snap.roundsTotal, 10);
+  assert.equal(snap.roundsTotal, 12);
   assert.equal(snap.phaseEndsAt, 31000);
   assert.equal(snap.remainingMs, 30000);
   assert.equal(snap.remainingSeconds, 30);
@@ -452,7 +453,7 @@ test("C-09 no reveal wait, battle 13s/130 ticks, then next round starts with eco
   );
 });
 
-test("C-09 full AI-local match reaches settle after 10 rounds with no rewards for draw", () => {
+test("C-09 full AI-local match reaches settle after 12 rounds with no rewards for draw", () => {
   const { match } = makeMatch();
   match.start(0);
   let snap = match.getState();
@@ -461,7 +462,7 @@ test("C-09 full AI-local match reaches settle after 10 rounds with no rewards fo
     if (snap.phase === "settle") break;
   }
   assert.equal(snap.phase, "settle");
-  assert.equal(snap.round, 10);
+  assert.equal(snap.round, 12);
   assert.equal(snap.result.outcome, "draw");
   assert.equal(snap.result.reason, "ratio_draw");
   assert.equal(snap.result.winner, null);
@@ -470,9 +471,9 @@ test("C-09 full AI-local match reaches settle after 10 rounds with no rewards fo
   assert.equal(snap.result.writesFirstWin, false);
   assert.equal(snap.result.resumeOnNextLaunch, false);
   assert.equal(snap.result.aborted, false);
-  assert.equal(match.getBattleRecord().round, 10);
+  assert.equal(match.getBattleRecord().round, 12);
   const records = [];
-  for (let round = 1; round <= 10; round += 1) {
+  for (let round = 1; round <= 12; round += 1) {
     records.push(match.getBattleRecord(round));
   }
   assert.ok(records.every((record) => record && record.result.ticks === 130));
@@ -480,8 +481,13 @@ test("C-09 full AI-local match reaches settle after 10 rounds with no rewards fo
   assert.equal(techOrders.length, 6);
   assert.ok(techOrders.every((order) => order.timeoutLock === true));
   assert.ok(techOrders.every((order) => order.defaultChoice === true));
+  assert.deepEqual(
+    [...new Set(techOrders.map((order) => order.round))],
+    [3, 6, 9],
+  );
+  assert.equal(match.getBattleRecord(12).round, 12);
   const lockOrders = match.getOrders().filter((order) => order.action === "lock");
-  assert.equal(lockOrders.length, 20);
+  assert.equal(lockOrders.length, 24);
   const finalTime = match.getState().clockMs;
   assert.equal(match.recruit("player", finalTime + 1000).ok, false);
   assert.equal(match.getState(finalTime + 1001).phase, "settle");
@@ -758,9 +764,20 @@ test("C-09 deployed units enter battle and battle outcome syncs back to side res
   const deployedUnit = firstTick.state.units.find((unit) => unit.id === entityId);
   assert.equal(deployedUnit.status, "on_field");
   assert.ok(deployedUnit.cell);
+  const entryEvent = firstTick.entries.find((entry) => entry.unitId === entityId);
+  assert.ok(entryEvent, "new unit exits through a gate on the first battle tick");
+  const entryOffset = {
+    col: entryEvent.cell.q + Math.floor(entryEvent.cell.r / 2),
+    row: entryEvent.cell.r,
+  };
   assert.equal(
-    firstTick.entries.some((entry) => entry.unitId === entityId),
-    false,
+    zhexiaMap.isGateCell(entryOffset.col, entryOffset.row, "ally"),
+    true,
+  );
+  assert.deepEqual(deployedUnit.cell, entryEvent.cell);
+  assert.equal(
+    firstTick.entries.filter((entry) => entry.unitId === entityId).length,
+    1,
   );
   match.update(16000);
   assert.equal(match.getState().round, 2);

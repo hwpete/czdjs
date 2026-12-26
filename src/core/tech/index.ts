@@ -82,6 +82,7 @@ export interface TechFamilyDef {
 export interface TechConfig {
   readonly configVersion: string;
   readonly intervalRounds: number;
+  readonly techRoundCount: number;
   readonly optionsCount: number;
   readonly usesPrepDeadline: boolean;
   readonly panelBlocksPrep: boolean;
@@ -231,10 +232,16 @@ export function createTechConfig(
   const modeParams = paramMap(modeRows, "mode_params");
 
   const intervalRounds = expectParamInt(modeParams, "tech_interval_rounds");
+  const techRoundCount = expectParamInt(modeParams, "tech_round_count", 3);
   const optionsCount = expectParamInt(modeParams, "tech_options_count");
   if (intervalRounds !== 3) {
     throw new TechConfigError(
       `tech_interval_rounds must be 3 (got ${intervalRounds})`,
+    );
+  }
+  if (techRoundCount < 1) {
+    throw new TechConfigError(
+      `tech_round_count must be >= 1 (got ${techRoundCount})`,
     );
   }
   if (optionsCount !== 3) {
@@ -486,6 +493,7 @@ export function createTechConfig(
   return Object.freeze({
     configVersion: options.configVersion ?? "2.0.1",
     intervalRounds,
+    techRoundCount,
     optionsCount,
     usesPrepDeadline,
     panelBlocksPrep,
@@ -597,13 +605,20 @@ export function isTechRound(config: TechConfig, round: number): boolean {
   return (
     Number.isSafeInteger(round) &&
     round >= 1 &&
-    round % config.intervalRounds === 0
+    round % config.intervalRounds === 0 &&
+    round / config.intervalRounds <= config.techRoundCount
   );
 }
 
-export function techRoundNumbers(config: TechConfig, totalRounds = 10): readonly number[] {
+export function techRoundNumbers(config: TechConfig, totalRounds = 12): readonly number[] {
   const rounds: number[] = [];
-  for (let round = config.intervalRounds; round <= totalRounds; round += config.intervalRounds) {
+  const last =
+    config.intervalRounds * config.techRoundCount;
+  for (
+    let round = config.intervalRounds;
+    round <= totalRounds && round <= last;
+    round += config.intervalRounds
+  ) {
     rounds.push(round);
   }
   return Object.freeze(rounds);

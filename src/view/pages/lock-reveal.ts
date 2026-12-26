@@ -130,7 +130,7 @@ export function computeLockRevealLayout(
   const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
   const stateId = input.stateId ?? REVEAL_STATE_IDS.wait;
   const largeText = theme.preferences.largeText;
-  const chipText = input.chipText ?? "第 10/10 回合 · 等待";
+  const chipText = input.chipText ?? "第 12/12 回合 · 等待";
 
   const topBarRect: Rect = Object.freeze({
     x: 0,

@@ -603,72 +603,95 @@ test("TC-ORD-01 cross-side ordering uses (confirm_seq, unit_id), never side orde
   assert.equal(combatDigest(first.getState()), combatDigest(second.getState()));
 });
 
-test("TC-ORD-02 visual gates stay empty; up to three units per side enter from three shared entry cells per tick", () => {
+function gateAxials(side) {
+  return zhexiaMap.gateCells(side).map((gate) => ax(gate.col, gate.row));
+}
+
+function sameAxial(left, right) {
+  return left.q === right.q && left.r === right.r;
+}
+
+test("TC-ORD-02 each of the four gate cells per side releases at most one unit per tick; pending queue waits when gates are occupied", () => {
   const engine = makeEngine(
     [
       pending("ally-p1", "ally", "unit_daodun", 1),
       pending("ally-p2", "ally", "unit_daodun", 2),
       pending("ally-p3", "ally", "unit_daodun", 3),
+      pending("ally-p4", "ally", "unit_daodun", 4),
+      pending("ally-p5", "ally", "unit_daodun", 5),
     ],
     [
       pending("enemy-p1", "enemy", "unit_daodun", 1),
       pending("enemy-p2", "enemy", "unit_daodun", 2),
     ],
   );
+  // No preposition: all new units start off-map in the pending queue.
+  for (const unitState of engine.getState().units) {
+    assert.equal(unitState.status, "pending_entry");
+    assert.equal(unitState.cell, null);
+  }
   const ticks = stepTicks(engine, 40);
-  const allyEntriesAllowed = [ax(8, 27), ax(9, 27), ax(10, 27)];
-  const enemyEntriesAllowed = [ax(9, 2), ax(10, 2), ax(11, 2)];
-  for (let index = 0; index < ticks.length; index += 1) {
-    const allyEntries = ticks[index].entries.filter((e) => e.side === "ally");
-    const enemyEntries = ticks[index].entries.filter((e) => e.side === "enemy");
-    assert.ok(allyEntries.length <= 3, "at most three ally entries per tick");
-    assert.ok(enemyEntries.length <= 3, "at most three enemy entries per tick");
-    const allyKeys = new Set();
-    for (const entry of allyEntries) {
-      assert.ok(allyEntriesAllowed.some((cell) => cell.q === entry.cell.q && cell.r === entry.cell.r));
-      allyKeys.add(`${entry.cell.q},${entry.cell.r}`);
-    }
-    assert.equal(allyKeys.size, allyEntries.length);
-    for (const entry of enemyEntries) {
-      assert.ok(enemyEntriesAllowed.some((cell) => cell.q === entry.cell.q && cell.r === entry.cell.r));
+  const allyGates = gateAxials("ally");
+  const enemyGates = gateAxials("enemy");
+  assert.equal(allyGates.length, 4);
+  assert.equal(enemyGates.length, 4);
+  for (const tick of ticks) {
+    for (const [side, allowed] of [
+      ["ally", allyGates],
+      ["enemy", enemyGates],
+    ]) {
+      const spawned = [
+        ...tick.entries.filter((entry) => entry.side === side).map((entry) => entry.cell),
+        ...tick.generalSpawns.filter((entry) => entry.side === side).map((entry) => entry.cell),
+      ];
+      assert.ok(spawned.length <= 4, "at most four gate exits per side per tick");
+      const keys = new Set();
+      for (const cell of spawned) {
+        assert.ok(allowed.some((gate) => sameAxial(gate, cell)));
+        keys.add(`${cell.q},${cell.r}`);
+      }
+      assert.equal(keys.size, spawned.length, "one unit per gate cell per tick");
     }
   }
   const allyEntries = ticks.flatMap((tick) =>
-    tick.entries.filter((e) => e.side === "ally"),
+    tick.entries.filter((entry) => entry.side === "ally"),
   );
-  const enemyEntries = ticks.flatMap((tick) =>
-    tick.entries.filter((e) => e.side === "enemy"),
+  assert.deepEqual(
+    allyEntries.map((entry) => entry.unitId),
+    ["ally-p1", "ally-p2", "ally-p3", "ally-p4", "ally-p5"],
   );
-  assert.deepEqual(allyEntries.map((e) => e.unitId), [
-    "ally-p1",
-    "ally-p2",
-    "ally-p3",
-  ]);
-  assert.deepEqual(enemyEntries.map((e) => e.unitId), ["enemy-p1", "enemy-p2"]);
-  for (const unitState of engine.getState().units) {
-    const offset = { col: unitState.cell.q + Math.floor(unitState.cell.r / 2), row: unitState.cell.r };
-    assert.equal(zhexiaMap.isGateCell(offset.col, offset.row), false);
-  }
+  // First tick fills all four ally gates in order_key order.
+  const firstSpawn = ticks[0].entries.filter((entry) => entry.side === "ally");
+  assert.deepEqual(
+    firstSpawn.map((entry) => entry.unitId),
+    ["ally-p1", "ally-p2", "ally-p3", "ally-p4"],
+  );
+  assert.equal(
+    ticks[0].state.units.find((unitState) => unitState.id === "ally-p5").status,
+    "pending_entry",
+  );
 
-  // All three entry cells occupied blocks the queue for that tick.
+  // All four gate cells occupied blocks the queue for that tick.
+  const blockers = zhexiaMap
+    .gateCells("ally")
+    .map((gate, index) =>
+      unit(`ally-holder-${index}`, "ally", "unit_daodun", gate.col, gate.row, {
+        confirmSeq: index,
+      }),
+    );
   const blocked = makeEngine(
-    [
-      unit("ally-holder-a", "ally", "unit_daodun", 8, 27),
-      unit("ally-holder-b", "ally", "unit_daodun", 9, 27),
-      unit("ally-holder-c", "ally", "unit_daodun", 10, 27),
-      pending("ally-p1", "ally", "unit_daodun", 1),
-    ],
+    [...blockers, pending("ally-p1", "ally", "unit_daodun", 99)],
     [],
   );
   const firstTick = blocked.stepTick();
   assert.equal(firstTick.entries.length, 0);
   assert.equal(
-    firstTick.state.units.find((u) => u.id === "ally-p1").status,
+    firstTick.state.units.find((unitState) => unitState.id === "ally-p1").status,
     "pending_entry",
   );
 });
 
-test("TC-POS-01 normal preposition anchors generals, fills valid formation slots and keeps deployment deterministic", () => {
+test("TC-POS-01 no deployment pre-placement: all new units wait off-map then exit deterministically through the four gates", () => {
   const allyUnits = [
     pending("ally-gong", "ally", "unit_gongbing", 4),
     pending("ally-guan", "ally", "gen_guanyu", 1),
@@ -681,116 +704,75 @@ test("TC-POS-01 normal preposition anchors generals, fills valid formation slots
     pending("enemy-dun-b", "enemy", "unit_daodun", 3),
     pending("enemy-gong", "enemy", "unit_gongbing", 4),
   ];
-  const first = makeEngine(allyUnits, enemyUnits, { prepositionNewUnits: true });
-  const second = makeEngine(allyUnits, enemyUnits, { prepositionNewUnits: true });
-  const cellOf = (engine, id) => {
-    const found = engine.getState().units.find((entry) => entry.id === id);
-    assert.equal(found.status, "on_field");
-    assert.ok(found.cell);
-    return found.cell;
-  };
-  const sameCell = (cell, expected) =>
-    cell.q === expected.q && cell.r === expected.r;
-
-  assert.ok(sameCell(cellOf(first, "ally-guan"), ax(9, 26)));
-  assert.ok(sameCell(cellOf(first, "ally-dun-a"), ax(8, 26)));
-  assert.ok(sameCell(cellOf(first, "ally-dun-b"), ax(10, 26)));
-  const allyGong = cellOf(first, "ally-gong");
-  const allyGongOffset = {
-    col: allyGong.q + Math.floor(allyGong.r / 2),
-    row: allyGong.r,
-  };
-  assert.ok(allyGongOffset.row >= 25 && allyGongOffset.row <= 27);
-  assert.equal(zhexiaMap.isEntryCell(allyGongOffset.col, allyGongOffset.row, "ally"), false);
-  assert.equal(zhexiaMap.isBlocked(allyGongOffset.col, allyGongOffset.row), false);
-
-  assert.ok(sameCell(cellOf(first, "enemy-guan"), ax(10, 3)));
-  assert.ok(sameCell(cellOf(first, "enemy-dun-a"), ax(11, 3)));
-  assert.ok(sameCell(cellOf(first, "enemy-dun-b"), ax(9, 3)));
-  const enemyGong = cellOf(first, "enemy-gong");
-  const enemyGongOffset = {
-    col: enemyGong.q + Math.floor(enemyGong.r / 2),
-    row: enemyGong.r,
-  };
-  assert.ok(enemyGongOffset.row >= 2 && enemyGongOffset.row <= 4);
-  assert.equal(zhexiaMap.isEntryCell(enemyGongOffset.col, enemyGongOffset.row, "enemy"), false);
-  assert.equal(zhexiaMap.isBlocked(enemyGongOffset.col, enemyGongOffset.row), false);
-
-  const cells = new Set();
+  const first = makeEngine(allyUnits, enemyUnits);
+  const second = makeEngine(allyUnits, enemyUnits);
   for (const unitState of first.getState().units) {
-    const key = `${unitState.cell.q},${unitState.cell.r}`;
-    assert.equal(cells.has(key), false, `duplicate cell ${key}`);
-    cells.add(key);
+    assert.equal(unitState.status, "pending_entry");
+    assert.equal(unitState.cell, null);
   }
-  for (const unitState of second.getState().units) {
-    const original = first.getState().units.find(
-      (entry) => entry.id === unitState.id,
-    );
-    assert.ok(sameCell(unitState.cell, original.cell));
-  }
-  assert.equal(
-    combatDigest(first.getState()),
-    combatDigest(second.getState()),
-  );
   const firstTick = first.stepTick();
-  assert.equal(
-    firstTick.entries.some((entry) =>
-      allyUnits.some((unitInput) => unitInput.id === entry.unitId) ||
-      enemyUnits.some((unitInput) => unitInput.id === entry.unitId),
-    ),
-    false,
-  );
-});
-
-test("TC-POS-02 preposition fills remaining deployment cells then overflows to shared exits", () => {
-  const deployCells = zhexiaMap.deployPassableCells("ally");
-  const entryCells = [ax(8, 27), ax(9, 27), ax(10, 27)];
-  const isEntry = (cell) =>
-    entryCells.some((entry) => entry.q === cell.q && entry.r === cell.r);
-  const available = deployCells.filter((coord) => {
-    const coordAxial = ax(coord.col, coord.row);
-    return !isEntry(coordAxial);
-  });
-  const count = available.length + 5;
-  const allyUnits = Array.from({ length: count }, (_, index) =>
-    pending(`ally-overflow-${index + 1}`, "ally", "unit_daodun", index + 1),
-  );
-  const engine = makeEngine(allyUnits, [], { prepositionNewUnits: true });
-  const units = engine.getState().units;
-  const placed = units.filter((unitState) => unitState.status === "on_field");
-  const pendingUnits = units.filter(
-    (unitState) => unitState.status === "pending_entry",
-  );
-  assert.equal(placed.length, available.length);
-  assert.equal(pendingUnits.length, 5);
+  const secondTick = second.stepTick();
+  assert.equal(combatDigest(first.getState()), combatDigest(second.getState()));
   assert.deepEqual(
-    pendingUnits.map((unitState) => unitState.id),
-    allyUnits.slice(available.length).map((unitInput) => unitInput.id),
+    firstTick.entries.map((entry) => [entry.unitId, entry.cell]),
+    secondTick.entries.map((entry) => [entry.unitId, entry.cell]),
   );
-  const placedKeys = new Set();
-  for (const unitState of placed) {
+  const allyGates = gateAxials("ally");
+  const enemyGates = gateAxials("enemy");
+  for (const entry of firstTick.entries) {
+    const allowed = entry.side === "ally" ? allyGates : enemyGates;
+    assert.ok(allowed.some((gate) => sameAxial(gate, entry.cell)));
+  }
+  for (const spawn of firstTick.generalSpawns) {
+    const allowed = spawn.side === "ally" ? allyGates : enemyGates;
+    assert.ok(allowed.some((gate) => sameAxial(gate, spawn.cell)));
+  }
+  // Every unit spawned on tick 1 is on a gate cell, never in deploy/lane.
+  for (const unitState of firstTick.state.units.filter((entry) => entry.status === "on_field")) {
     const offset = {
       col: unitState.cell.q + Math.floor(unitState.cell.r / 2),
       row: unitState.cell.r,
     };
-    assert.ok(offset.row >= 25 && offset.row <= 27);
-    assert.equal(zhexiaMap.isEntryCell(offset.col, offset.row, "ally"), false);
-    assert.equal(zhexiaMap.isBlocked(offset.col, offset.row), false);
-    const key = `${unitState.cell.q},${unitState.cell.r}`;
-    assert.equal(placedKeys.has(key), false);
-    placedKeys.add(key);
+    assert.equal(zhexiaMap.isGateCell(offset.col, offset.row), true);
   }
+});
+
+test("TC-POS-02 overflow units stay queued off-map; four gates drain four units per tick by order_key", () => {
+  const allyUnits = Array.from({ length: 13 }, (_, index) =>
+    pending(`ally-overflow-${index + 1}`, "ally", "unit_daodun", index + 1),
+  );
+  const engine = makeEngine(allyUnits, []);
+  assert.equal(
+    engine.getState().units.filter((unitState) => unitState.status === "pending_entry").length,
+    13,
+  );
   const firstTick = engine.stepTick();
   assert.deepEqual(
     firstTick.entries.map((entry) => entry.unitId),
-    pendingUnits.slice(0, 3).map((unitState) => unitState.id),
+    ["ally-overflow-1", "ally-overflow-2", "ally-overflow-3", "ally-overflow-4"],
+  );
+  assert.equal(
+    firstTick.state.units.filter((unitState) => unitState.status === "pending_entry").length,
+    9,
   );
   assert.deepEqual(
     firstTick.state.units
       .filter((unitState) => unitState.status === "pending_entry")
       .map((unitState) => unitState.id),
-    pendingUnits.slice(3).map((unitState) => unitState.id),
+    allyUnits.slice(4).map((unitInput) => unitInput.id),
   );
+  // No unit overlaps; every spawned unit sits on a distinct gate cell.
+  const offsets = new Set();
+  for (const unitState of firstTick.state.units.filter((entry) => entry.status === "on_field")) {
+    const offset = {
+      col: unitState.cell.q + Math.floor(unitState.cell.r / 2),
+      row: unitState.cell.r,
+    };
+    assert.equal(zhexiaMap.isGateCell(offset.col, offset.row), true);
+    const key = `${offset.col},${offset.row}`;
+    assert.equal(offsets.has(key), false);
+    offsets.add(key);
+  }
 });
 
 test("TC-CBT-01 130 tick cap settles tick 130 attacks before checking result", () => {
@@ -902,30 +884,33 @@ test("damage helpers use integer formulas and combat results contain no floats",
   );
 });
 
-test("F-09 three shared exit cells: generals and soldiers enter through the same queue", () => {
+test("F-09 four gate cells: generals and soldiers enter through the same queue", () => {
   const engine = makeEngine(
     [
       pending("ally-g", "ally", "gen_guanyu", 1),
       pending("ally-u1", "ally", "unit_daodun", 2),
       pending("ally-u2", "ally", "unit_daodun", 3),
       pending("ally-u3", "ally", "unit_daodun", 4),
+      pending("ally-u4", "ally", "unit_daodun", 5),
     ],
     [],
   );
   const tick = engine.stepTick();
-  const allyEntryCells = new Set(["8,27", "9,27", "10,27"]);
+  const allyEntryCells = new Set(
+    zhexiaMap.gateCells("ally").map((gate) => `${gate.col},${gate.row}`),
+  );
   const spawnedCells = [
     ...tick.entries.filter((e) => e.side === "ally").map((e) => e.cell),
     ...tick.generalSpawns.filter((e) => e.side === "ally").map((e) => e.cell),
   ];
-  assert.equal(spawnedCells.length, 3, "three exits release three units per tick");
+  assert.equal(spawnedCells.length, 4, "four gate exits release four units per tick");
   for (const cell of spawnedCells) {
     const offset = { col: cell.q + Math.floor(cell.r / 2), row: cell.r };
     assert.equal(allyEntryCells.has(`${offset.col},${offset.row}`), true);
   }
   assert.equal(tick.generalSpawns.filter((e) => e.unitId === "ally-g").length, 1);
   assert.equal(
-    tick.state.units.find((u) => u.id === "ally-u3").status,
+    tick.state.units.find((u) => u.id === "ally-u4").status,
     "pending_entry",
   );
 });
@@ -1033,3 +1018,96 @@ test("F-13 guard recall is limited to own half and keeps a short release lease",
     "own-half guard advances toward the wall attacker",
   );
 });
+
+
+test("F-21 qualified general and required units form in the gate-front staging area before marching into the lane", () => {
+  const engine = makeEngine(
+    [
+      pending("ally-guan", "ally", "gen_guanyu", 1),
+      pending("ally-d1", "ally", "unit_daodun", 2),
+      pending("ally-d2", "ally", "unit_daodun", 3),
+      pending("ally-gong", "ally", "unit_gongbing", 4),
+    ],
+    [],
+  );
+  let formedTick = null;
+  let formedIds = null;
+  for (let tick = 1; tick <= 40; tick += 1) {
+    const result = engine.stepTick();
+    const formed = result.formationEvents.find(
+      (event) => event.type === "formed" && event.generalUnitId === "ally-guan",
+    );
+    if (formed) {
+      formedTick = tick;
+      formedIds = formed.memberUnitIds;
+      break;
+    }
+  }
+  assert.ok(formedTick !== null, "formation must complete before units march away");
+  const state = engine.getState();
+  for (const unitId of formedIds) {
+    const unit = state.units.find((entry) => entry.id === unitId);
+    assert.ok(unit && unit.cell !== null);
+    const offset = {
+      col: unit.cell.q + Math.floor(unit.cell.r / 2),
+      row: unit.cell.r,
+    };
+    assert.ok(
+      offset.row >= 25 && offset.row <= 27,
+      `${unitId} forms at the gate-front deploy area, got row ${offset.row}`,
+    );
+  }
+  // Every member still entered through a gate cell.
+  const history = engine.getHistory();
+  const entryCells = new Map();
+  for (const tick of history) {
+    for (const entry of [...tick.entries, ...tick.generalSpawns]) {
+      if (formedIds.includes(entry.unitId)) {
+        entryCells.set(entry.unitId, entry.cell);
+      }
+    }
+  }
+  assert.equal(entryCells.size, 4);
+  for (const cell of entryCells.values()) {
+    const offset = {
+      col: cell.q + Math.floor(cell.r / 2),
+      row: cell.r,
+    };
+    assert.equal(zhexiaMap.isGateCell(offset.col, offset.row, "ally"), true);
+  }
+  const formation = engine.getState().formations.find(
+    (item) => item.generalUnitId === "ally-guan",
+  );
+  assert.equal(formation.phase, "formed");
+  assert.equal(formation.members.length, 4);
+});
+
+test("F-21 non-qualified units exit gates as stragglers and still form only if battlefield conditions allow", () => {
+  const engine = makeEngine(
+    [
+      pending("ally-guan", "ally", "gen_guanyu", 1),
+      pending("ally-g1", "ally", "unit_gongbing", 2),
+      pending("ally-g2", "ally", "unit_gongbing", 3),
+      pending("ally-g3", "ally", "unit_gongbing", 4),
+    ],
+    [],
+  );
+  const ticks = stepTicks(engine, 60);
+  assert.equal(
+    ticks.flatMap((tick) => tick.formationEvents).filter((event) => event.type === "formed").length,
+    0,
+  );
+  const units = engine.getState().units;
+  assert.equal(units.every((unit) => unit.status === "on_field"), true);
+  assert.ok(
+    units.some((unit) => {
+      const offset = {
+        col: unit.cell.q + Math.floor(unit.cell.r / 2),
+        row: unit.cell.r,
+      };
+      return offset.row < 25;
+    }),
+    "stragglers advance into the lane without waiting for a formation",
+  );
+});
+

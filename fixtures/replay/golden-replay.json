@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "description": "E-07 fixed-seed replay fixture bound to config_version 2.0.2 (D-05 economy + 8-slot barracks update)",
+  "description": "E-07 fixed-seed replay fixture bound to config_version 2.0.3 (F-21: 12 rounds, 4 gates)",
   "replay": {
     "schemaVersion": 1,
     "header": {
       "matchSeed": 20261218,
-      "configVersion": "2.0.2",
-      "configDigest": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d",
+      "configVersion": "2.0.3",
+      "configDigest": "c3ccc7365a8f464bb7733f642d88a6cbb04a6f2c9a8dbebfa5587691b321f50c",
       "simVersion": "sim.v1",
       "prngVersion": "xorshift32.v1"
     },
     "openingSnapshot": {
       "mode": {
         "modeId": "ai_normal",
-        "roundsTotal": 10,
+        "roundsTotal": 12,
         "aiDifficultyTier": 1
       },
       "map": {
@@ -112,18 +112,18 @@
     ]
   },
   "expected": {
-    "inputDigest": "f50ddf9f474245144106806333f10e5e74f448f6d9b29cfbb10074d5ac1a3f05",
+    "inputDigest": "d31760bdd06ca330a0dc7988cd2c69774cf733c4e16190f5031c7ecc3d5dc238",
     "summary": {
       "schemaVersion": 1,
       "matchSeed": 20261218,
-      "configVersion": "2.0.2",
-      "configDigest": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d",
+      "configVersion": "2.0.3",
+      "configDigest": "c3ccc7365a8f464bb7733f642d88a6cbb04a6f2c9a8dbebfa5587691b321f50c",
       "simVersion": "sim.v1",
       "prngVersion": "xorshift32.v1",
       "orderCount": 4,
       "lastOrderRound": 1,
       "techSelections": [],
-      "inputDigest": "f50ddf9f474245144106806333f10e5e74f448f6d9b29cfbb10074d5ac1a3f05"
+      "inputDigest": "d31760bdd06ca330a0dc7988cd2c69774cf733c4e16190f5031c7ecc3d5dc238"
     }
   }
 }

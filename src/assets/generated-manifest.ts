@@ -51,8 +51,8 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
       "id": "map:zhexia",
       "kind": "map-data",
       "path": "assets/map/zhexia_huizhen_v0.1/zhexia_huizhen_v0.1.map.json",
-      "bytes": 9624,
-      "sha256": "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf"
+      "bytes": 10853,
+      "sha256": "e21ad7054f92133e001da7c2e16cec99038236ba2eb1a91c38f6f82204bde3f4"
     },
     {
       "id": "map:zhexia:manifest",
@@ -1598,8 +1598,8 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
     },
     "data": {
       "format": "zwsanguo.hexmap",
-      "version": "0.3",
-      "name": "折峡回阵 v0.1（收窄城墙·三出口）",
+      "version": "0.4",
+      "name": "折峡回阵 v0.1（收窄城墙·四门队列）",
       "map": {
         "cols": 20,
         "rows": 30,
@@ -1648,26 +1648,38 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
           ],
           "gates": [
             [
+              10,
+              1
+            ],
+            [
+              11,
+              1
+            ],
+            [
               9,
               1
             ],
             [
-              10,
-              0
+              12,
+              1
             ]
           ],
           "entries": [
             [
-              9,
-              2
-            ],
-            [
               10,
-              2
+              1
             ],
             [
               11,
-              2
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              12,
+              1
             ]
           ]
         },
@@ -1679,25 +1691,37 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
           "gates": [
             [
               9,
-              29
+              28
+            ],
+            [
+              8,
+              28
             ],
             [
               10,
+              28
+            ],
+            [
+              7,
               28
             ]
           ],
           "entries": [
             [
-              8,
-              27
+              9,
+              28
             ],
             [
-              9,
-              27
+              8,
+              28
             ],
             [
               10,
-              27
+              28
+            ],
+            [
+              7,
+              28
             ]
           ]
         }
@@ -1767,7 +1791,7 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           10,
           0,
-          "gate"
+          "wall"
         ],
         [
           11,
@@ -1867,17 +1891,17 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           10,
           1,
-          "wall"
+          "gate"
         ],
         [
           11,
           1,
-          "wall"
+          "gate"
         ],
         [
           12,
           1,
-          "wall"
+          "gate"
         ],
         [
           13,
@@ -2352,17 +2376,17 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           7,
           28,
-          "wall"
+          "gate"
         ],
         [
           8,
           28,
-          "wall"
+          "gate"
         ],
         [
           9,
           28,
-          "wall"
+          "gate"
         ],
         [
           10,
@@ -2462,7 +2486,7 @@ export const RUNTIME_RESOURCE_MANIFEST: RuntimeResourceManifest = {
         [
           9,
           29,
-          "gate"
+          "wall"
         ],
         [
           10,

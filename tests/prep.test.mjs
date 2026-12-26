@@ -332,7 +332,7 @@ test("top bar draws round/phase/timer and places tech/settings left of capsule a
   assert.ok(renderPage(page).textStrings().includes(PREP_RECRUIT_LABEL));
   assert.ok(renderPage(page).textStrings().includes("4金币"));
   const texts = renderPage(page).textStrings();
-  assert.ok(texts.includes("第 3/10 回合 · 备战"));
+  assert.ok(texts.includes("第 3/12 回合 · 备战"));
   assert.ok(texts.includes("30s"));
   assert.ok(texts.includes("‹"));
   assert.ok(texts.includes("技"));
@@ -1313,4 +1313,24 @@ test("F-11 prep barracks compacts non-empty cards in one row and maps clicks to 
   const afterCards = events.length;
   page.onInput(tapCenter(state.layout.cardRects[3], 40));
   assert.equal(events.length, afterCards);
+});
+
+test("P-04 wall bands paint above battlefield tokens so HP text is never covered", () => {
+  const page = makePage({
+    tokens: [
+      { col: 9, row: 2, glyph: "甲", side: "enemy", kind: "unit" },
+      { col: 9, row: 27, glyph: "乙", side: "ally", kind: "unit" },
+    ],
+  });
+  const recorder = renderPage(page);
+  const ops = recorder.ops;
+  const indexOfText = (text) =>
+    ops.findIndex((entry) => entry.op === "fillText" && entry.text === text);
+  const enemyToken = indexOfText("甲");
+  const enemyBand = indexOfText("敌墙");
+  const allyToken = indexOfText("乙");
+  const allyBand = indexOfText("己墙");
+  assert.ok(enemyToken >= 0 && enemyBand >= 0 && allyToken >= 0 && allyBand >= 0);
+  assert.ok(enemyBand > enemyToken, "enemy wall band is drawn after tokens");
+  assert.ok(allyBand > allyToken, "ally wall band is drawn after tokens");
 });

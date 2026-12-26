@@ -739,3 +739,15 @@ test("replay snapshot stores selected tech/shield and new match clears all tech"
   assert.equal(reset.wallShieldRemaining, 0);
   assert.equal(Object.keys(reset.selected).length, 0);
 });
+
+
+test("F-21 12-round match has exactly three tech rounds 3/6/9 and rounds 10-12 are normal", () => {
+  assert.deepEqual(techRoundNumbers(config, 12), [3, 6, 9]);
+  for (const round of [1, 2, 4, 5, 7, 8, 10, 11, 12]) {
+    assert.equal(isTechRound(config, round), false, `round ${round}`);
+  }
+  for (const round of [3, 6, 9]) {
+    assert.equal(isTechRound(config, round), true, `round ${round}`);
+  }
+});
+

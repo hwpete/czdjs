@@ -1,9 +1,9 @@
 key,value,unit,note,status
-rounds_total,10,round,总回合数,v1.3
+rounds_total,12,round,总回合数（12 回合，科技回合 3/6/9）,v1.3
 prep_seconds,30,second,备战限时（2026-12-22 调整为 30s）,v1.3
 battle_max_seconds,13,second,单轮战斗上限,v1.3
 reveal_seconds,2,second,公开展示时长,v1.3
-tech_interval_rounds,3,round,科技在第 3/6/9 回合,v1.3
+tech_interval_rounds,3,round,科技间隔回合（配合 tech_round_count 使用）,v1.3
 tech_options_count,3,count,每次科技选项数,v1.3
 tech_uses_prep_deadline,1,bool,科技与备战共用同一截止,v1.3
 tech_panel_blocks_prep,0,bool,科技面板默认不阻塞备战,v1.3
@@ -19,8 +19,8 @@ wall_damage_coef,0.5,ratio,城墙基础攻城系数,v1.3
 wall_attack_range,1,hex,攻墙邻接,v1.3
 distance_metric,hex_axial,enum,六边形轴向距离,v1.3
 target_priority,nearest_front_low_hp,enum,距离→靠前→低血→稳定序,v1.3
-entry_column_rule,gate_2cell_plus_inner,enum,"每方2视觉门格+1内入场格；仅内入场格出生/入场（己方9,27；敌方10,2）",v1.3
-gate_throughput_per_tick,1,unit,1（非人数上限）；2门格纯视觉，吞吐由唯一内入场格决定,v1.3
+entry_column_rule,gate_4cell_queue,enum,每方 4 格城门（全场 8 格）；城门格为入场队列出口，不设额外内入场格,v1.3
+gate_throughput_per_tick,1,unit,每城门格每 tick 最多通过 1 个单位（每方 4 格最多 4 个/tick）,v1.3
 hex_mirror_rule,"(19-col,29-row)/(5-q,29-r)/(-dq,-dr)",string,中心旋转镜像,v2.0
 tick_seconds,0.1,second,固定战斗 tick,v1.3
 fixed_point_scale,1000,scale,定点缩放,v1.3
@@ -52,9 +52,10 @@ outer_base_w,750,px,外层设计基准宽,v2.0
 outer_base_h,1334,px,外层设计基准高,v2.0
 grid_margin_x,46,px,720 视口内网格左右余量,v2.0
 outer_margin_x,15,px,750 外层左右边框,v2.0
-general_spawn_rows,ally 25-26; enemy 3-4,string,武将不走入场队列，生成于部署区最前两行合法空格,v2.0
+general_spawn_rows,via_gate_queue,string,武将不走特殊出生行，与士兵一起从城门队列按 order_key 出城,v2.0
 name_pity_enabled,1,bool,姓名字软保底首版启用,v2.0
 name_pity_k,6,count,每位已选武将连续未出姓名抽数阈值（初值待试玩）,v2.0
 name_pity_trigger,next_draw,enum,达 K 后下一次征兵抽字直接触发，强制本次为姓名字,v2.0
-general_spawn_order,col_asc,enum,武将出生合法空格按 col 升序、同列 row 升序取第一个,v2.0
-general_spawn_wait_queue,1,bool,两行满时进入武将等待队列，下一 tick 重试，不判失败,v2.0
+general_spawn_order,order_key,enum,武将/士兵统一按 order_key 确定性出城,v2.0
+general_spawn_wait_queue,1,bool,城门被占时留在队列下一 tick 重试，不判失败,v2.0
+tech_round_count,3,count,科技回合数量：前 3 个间隔回合（3/6/9）,v2.1

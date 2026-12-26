@@ -274,7 +274,7 @@ test("SCR-12 render shows required copy and only the state actions", () => {
     drawReconnectPage(context, theme, layout);
     const texts = renderedTexts(ops);
 
-    assert.ok(texts.includes("第 5/10 回合"));
+    assert.ok(texts.includes("第 5/12 回合"));
     for (const line of layout.titleLines) {
       assert.ok(texts.includes(line), `${stateId} title`);
     }

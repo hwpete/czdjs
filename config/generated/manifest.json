@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.0.2",
+  "configVersion": "2.0.3",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d",
+  "contentDigest": "c3ccc7365a8f464bb7733f642d88a6cbb04a6f2c9a8dbebfa5587691b321f50c",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "4eb688e65193f4a5073c2e9458aaaa5f57dfc83dab31d6fcbe85536eba4d3dfa",
+    "sha256": "304b9c94c3d72a381bb490cd4ffbf7a4d8e984d5ca036dd82c14b076570d35c6",
     "tableSheets": [
       "units",
       "characters",
@@ -35,7 +35,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "108452fc194e7eb23921fef38d2692fccc27534c6757e11afff76077f6844d12"
+    "sha256": "67ccb864073c2624fdea0eb98747950a9250ff600d8e9975776389bf001408ed"
   },
   "tables": {
     "units": {
@@ -232,8 +232,8 @@
       "kind": "params",
       "csv": "config/csv/mode_params.csv",
       "json": "config/generated/tables/mode_params.json",
-      "sourceRows": 69,
-      "runtimeRows": 59,
+      "sourceRows": 70,
+      "runtimeRows": 60,
       "excludedDuplicates": [
         "hex_orientation",
         "hex_layout",
@@ -248,14 +248,14 @@
       ],
       "excludedPending": [],
       "provenance": {
-        "confirmed": 59,
+        "confirmed": 60,
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 4324,
-      "csvSha256": "1c180736d97c116a874dac4489e08338a88ba4902a5b6e3f8ddb4981dafff87a",
-      "jsonBytes": 3676,
-      "jsonSha256": "dfcdd5a3bd271d6328bb34fff0591cc10b01ceaf87b6f8496c8ca8c5dc641dab"
+      "csvBytes": 4444,
+      "csvSha256": "8eb17d9fc0e6250685cce3adc4293f1bc80faef749c0ebe5c0be976acca1b505",
+      "jsonBytes": 3721,
+      "jsonSha256": "4359e5260dd421d9fa303d49a316238a98191b00ee01e412d491cedaebbdf8d7"
     },
     "hex_grid": {
       "kind": "params",
@@ -273,10 +273,10 @@
         "provisional": 0,
         "pending": 2
       },
-      "csvBytes": 1090,
-      "csvSha256": "a68b9e6acb0c1afc442c291c668e8f3600a7d4ac7f7b4c42ba6ad2ac29fbc760",
-      "jsonBytes": 916,
-      "jsonSha256": "558c3f9b3b96376204441ec48c00134dca4cf589f77af95fd6b36089071606f8"
+      "csvBytes": 1193,
+      "csvSha256": "59fdc52c4767db9fd9c54052c229a600e312098f159b84e27be8fb498e2dadad",
+      "jsonBytes": 920,
+      "jsonSha256": "26bac90ccdfd98ee98837f633a3c4050ceaf26c4497be9d17e09d8c94d833e1a"
     },
     "occupancy": {
       "kind": "params",
@@ -345,10 +345,10 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 1110,
-      "csvSha256": "18ae8463befacf1793f38bf3a511b1a1ea3e9825d2a498cd105337850d9904d3",
-      "jsonBytes": 920,
-      "jsonSha256": "76198af3a596e3fc3e35905e1a9bcedff8c27ff11553e642309d7b744da96f75"
+      "csvBytes": 1097,
+      "csvSha256": "23c45f410144b98efebe656f3dc2ef12d9f4a84cf437591e9d47198a5079f645",
+      "jsonBytes": 904,
+      "jsonSha256": "9b174cfd17abe03a30dd54a9f5049258fa390a530c0dc5a3968e2d30388f5f01"
     }
   },
   "deduplicatedKeys": [
@@ -484,7 +484,7 @@
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 19157,
-    "sha256": "29319761351d4ddbf0089ae3b10b3dc7d99ff2168bc40fca29c8e19e576536b1",
+    "sha256": "c60ce2bf50f66d7416f4735bbdbd11c2050a46a89441263499c424432331221d",
     "pendingCount": 5,
     "provisionalCount": 39
   },
@@ -531,18 +531,18 @@
     },
     {
       "path": "config/csv/hex_grid.csv",
-      "bytes": 1090,
-      "sha256": "a68b9e6acb0c1afc442c291c668e8f3600a7d4ac7f7b4c42ba6ad2ac29fbc760"
+      "bytes": 1193,
+      "sha256": "59fdc52c4767db9fd9c54052c229a600e312098f159b84e27be8fb498e2dadad"
     },
     {
       "path": "config/csv/map.csv",
-      "bytes": 1110,
-      "sha256": "18ae8463befacf1793f38bf3a511b1a1ea3e9825d2a498cd105337850d9904d3"
+      "bytes": 1097,
+      "sha256": "23c45f410144b98efebe656f3dc2ef12d9f4a84cf437591e9d47198a5079f645"
     },
     {
       "path": "config/csv/mode_params.csv",
-      "bytes": 4324,
-      "sha256": "1c180736d97c116a874dac4489e08338a88ba4902a5b6e3f8ddb4981dafff87a"
+      "bytes": 4444,
+      "sha256": "8eb17d9fc0e6250685cce3adc4293f1bc80faef749c0ebe5c0be976acca1b505"
     },
     {
       "path": "config/csv/name_recipes.csv",
@@ -611,18 +611,18 @@
     },
     {
       "path": "config/generated/tables/hex_grid.json",
-      "bytes": 916,
-      "sha256": "558c3f9b3b96376204441ec48c00134dca4cf589f77af95fd6b36089071606f8"
+      "bytes": 920,
+      "sha256": "26bac90ccdfd98ee98837f633a3c4050ceaf26c4497be9d17e09d8c94d833e1a"
     },
     {
       "path": "config/generated/tables/map.json",
-      "bytes": 920,
-      "sha256": "76198af3a596e3fc3e35905e1a9bcedff8c27ff11553e642309d7b744da96f75"
+      "bytes": 904,
+      "sha256": "9b174cfd17abe03a30dd54a9f5049258fa390a530c0dc5a3968e2d30388f5f01"
     },
     {
       "path": "config/generated/tables/mode_params.json",
-      "bytes": 3676,
-      "sha256": "dfcdd5a3bd271d6328bb34fff0591cc10b01ceaf87b6f8496c8ca8c5dc641dab"
+      "bytes": 3721,
+      "sha256": "4359e5260dd421d9fa303d49a316238a98191b00ee01e412d491cedaebbdf8d7"
     },
     {
       "path": "config/generated/tables/name_recipes.json",
@@ -652,7 +652,7 @@
     {
       "path": "config/generated/unconfirmed.json",
       "bytes": 19157,
-      "sha256": "29319761351d4ddbf0089ae3b10b3dc7d99ff2168bc40fca29c8e19e576536b1"
+      "sha256": "c60ce2bf50f66d7416f4735bbdbd11c2050a46a89441263499c424432331221d"
     }
   ]
 }

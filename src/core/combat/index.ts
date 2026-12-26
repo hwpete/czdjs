@@ -98,7 +98,6 @@ export interface CombatEngineOptions {
   readonly finalRound?: boolean;
   /** Isolated deterministic stream for straggler solo effects (Zhangfei knockback). */
   readonly effectSeed?: number;
-  readonly prepositionNewUnits?: boolean;
 }
 
 export type CombatReason =
@@ -224,7 +223,8 @@ export type CombatFormationEvent =
         | "leader_died"
         | "below_threshold"
         | "replacement_failed"
-        | "buffer_expired";
+        | "buffer_expired"
+        | "stalled";
     }
   | {
       readonly type: "scatter_line_enter" | "scatter_line_exit";
@@ -431,6 +431,7 @@ interface RuntimeFormation {
   replacement: RuntimeReplacement | null;
   bufferTicksRemaining: number;
   bufferStartedTick: number | null;
+  stalledTicks: number;
 }
 
 interface RuntimeWall {
@@ -499,7 +500,6 @@ export class CombatEngine {
   private readonly unitMoveOverrides: Map<string, AxialCoord>;
   private readonly guardGoals: Map<string, { readonly threatId: string; readonly goal: AxialCoord }>;
   private readonly guardLeaseUntil: Map<string, number>;
-  private readonly prepositionNewUnits: boolean;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -534,7 +534,6 @@ export class CombatEngine {
     this.unitMoveOverrides = new Map();
     this.guardGoals = new Map();
     this.guardLeaseUntil = new Map();
-    this.prepositionNewUnits = options.prepositionNewUnits === true;
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -575,10 +574,6 @@ export class CombatEngine {
       for (const input of setup.units) {
         this.registerUnit(input, this.techStates[side]);
       }
-    }
-
-    if (this.prepositionNewUnits) {
-      this.placePendingOnDeployment();
     }
 
     const movementInitial: {
@@ -636,102 +631,6 @@ export class CombatEngine {
       cells.push(freezeAxial(offsetToAxial(cell.col, cell.row)));
     }
     return Object.freeze(cells);
-  }
-
-  /**
-   * Deterministic deployment-zone pre-placement (normal matches only):
-   * generals anchor near deployment centre, their formation units take
-   * mirrored formation slots, remaining units fill free deployment cells
-   * centre-out by order_key. Anything that does not fit stays pending at
-   * the three shared exit cells.
-   */
-  private placePendingOnDeployment(): string[] {
-    const placed: string[] = [];
-    const occupied = new Set<string>();
-    for (const unit of this.units.values()) {
-      if (unit.status === "on_field" && unit.cell !== null) {
-        occupied.add(`${unit.cell.q},${unit.cell.r}`);
-      }
-    }
-    const ordered = this.sortedUnitsByOrderKey();
-    for (const side of SIDES) {
-      const idealOffset =
-        side === "ally" ? { col: 9, row: 26 } : { col: 10, row: 3 };
-      const ideal = offsetToAxial(idealOffset.col, idealOffset.row);
-      const deployCells = this.map
-        .deployPassableCells(side)
-        .filter((cell) => !this.map.isEntryCell(cell.col, cell.row, side))
-        .map((cell) => ({ col: cell.col, row: cell.row, coord: freezeAxial(offsetToAxial(cell.col, cell.row)) }));
-      const pending = ordered.filter(
-        (unit) =>
-          unit.side === side &&
-          (unit.status === "pending_entry" || unit.status === "awaiting_spawn") &&
-          unit.cell === null,
-      );
-      if (pending.length === 0) continue;
-      const remaining = new Map(pending.map((unit) => [unit.id, unit]));
-      const cellKeyOf = (coord: AxialCoord): string => `${coord.q},${coord.r}`;
-      const bestFree = (): { readonly coord: AxialCoord } | undefined => {
-        let best: { readonly col: number; readonly row: number; readonly coord: AxialCoord } | undefined;
-        let bestDistance = Number.POSITIVE_INFINITY;
-        for (const cell of deployCells) {
-          if (occupied.has(cellKeyOf(cell.coord))) continue;
-          const distance = hexDistance(cell.coord, ideal);
-          if (distance > bestDistance) continue;
-          if (distance === bestDistance && best !== undefined) {
-            if (cell.coord.r > best.coord.r) continue;
-            if (cell.coord.r === best.coord.r && cell.coord.q >= best.coord.q) continue;
-          }
-          best = cell;
-          bestDistance = distance;
-        }
-        return best;
-      };
-      const assign = (unit: RuntimeUnit, coord: AxialCoord): void => {
-        unit.status = "on_field";
-        unit.cell = freezeAxial(coord);
-        unit.nextCell = null;
-        unit.hexProgress = 0;
-        occupied.add(cellKeyOf(coord));
-        remaining.delete(unit.id);
-        placed.push(unit.id);
-      };
-      const generals: { readonly unit: RuntimeUnit; readonly cell: AxialCoord }[] = [];
-      for (const unit of pending.filter((entry) => entry.kind === "general")) {
-        const cell = bestFree();
-        if (cell === undefined) break;
-        assign(unit, cell.coord);
-        generals.push({ unit, cell: cell.coord });
-      }
-      for (const anchored of generals) {
-        const def = this.config.formationConfig.formationByGeneral(
-          anchored.unit.refId,
-        );
-        if (def === null) continue;
-        const slots = formationSlotCells(def, anchored.cell, side);
-        for (const slot of slots) {
-          if (slot.requiredUnitId === "@general") continue;
-          const offset = axialToOffset(slot.cell);
-          if (!this.map.isInGrid(offset.col, offset.row)) continue;
-          if (this.map.isBlocked(offset.col, offset.row)) continue;
-          if (isValidFormationSlotCell(this.map, slot.cell) !== null) continue;
-          const key = cellKeyOf(slot.cell);
-          if (occupied.has(key)) continue;
-          const match = [...remaining.values()].find(
-            (candidate) =>
-              candidate.kind === "unit" && candidate.refId === slot.requiredUnitId,
-          );
-          if (match === undefined) continue;
-          assign(match, slot.cell);
-        }
-      }
-      for (const unit of [...remaining.values()]) {
-        const cell = bestFree();
-        if (cell === undefined) break;
-        assign(unit, cell.coord);
-      }
-    }
-    return placed;
   }
 
   private registerUnit(input: CombatUnitInput, techState: SideTechState): void {
@@ -927,13 +826,7 @@ export class CombatEngine {
         input.side === "ally" ? this.techStates.ally : this.techStates.enemy;
       this.registerUnit(input, techState);
     }
-    const placedIds = this.prepositionNewUnits
-      ? this.placePendingOnDeployment()
-      : [];
-    const movementIds = new Set<string>([
-      ...inputs.map((input) => input.id),
-      ...placedIds,
-    ]);
+    const movementIds = new Set<string>(inputs.map((input) => input.id));
     const onField = [...movementIds]
       .map((id) => this.units.get(id))
       .filter((unit): unit is RuntimeUnit =>
@@ -1115,6 +1008,7 @@ export class CombatEngine {
     for (const move of movementResult.moves) {
       if (move.yielded) yielded.add(move.unitId);
     }
+    this.releaseStalledFormations(tick, movementResult, formationEvents);
 
     const engagedAfterMove = this.computeEngagedMap();
     this.runFormationPreAttack(tick, engagedAfterMove, formationEvents);
@@ -1490,6 +1384,21 @@ export class CombatEngine {
           localGoal = freezeAxial(guardGoal);
         } else if (this.isAdjacentToWall(unit, oppositeSide(unit.side))) {
           localGoal = freezeAxial(cell);
+        } else if (
+          unit.kind === "general" &&
+          !this.formations.has(unit.id) &&
+          !this.unitInFormation(unit.id)
+        ) {
+          const def = this.config.formationConfig.formationByGeneral(unit.refId);
+          const blockedUntil = this.formationRetryBlockedUntil.get(unit.id);
+          const retryBlocked =
+            blockedUntil !== undefined && this.roundTick + 1 < blockedUntil;
+          if (def && def.enabled && !retryBlocked) {
+            const anchor = this.stagingAnchorFor(unit, def);
+            if (anchor !== null && this.shouldHoldForPreExitFormation(unit, anchor)) {
+              localGoal = anchor;
+            }
+          }
         }
         engaged = false;
       }
@@ -1531,6 +1440,64 @@ export class CombatEngine {
       if (unit.cell.q === cell.q && unit.cell.r === cell.r) return unit.id;
     }
     return null;
+  }
+
+  private stagingAnchorFor(
+    general: RuntimeUnit,
+    def: FormationDef,
+  ): AxialCoord | null {
+    const side = general.side;
+    const idealOffset = side === "ally" ? { col: 9, row: 26 } : { col: 10, row: 3 };
+    const ideal = offsetToAxial(idealOffset.col, idealOffset.row);
+    const candidates = this.map
+      .deployPassableCells(side)
+      .filter((cell) => !this.map.isEntryCell(cell.col, cell.row, side))
+      .map((cell) => freezeAxial(offsetToAxial(cell.col, cell.row)))
+      .sort((left, right) => {
+        const leftDistance = hexDistance(left, ideal);
+        const rightDistance = hexDistance(right, ideal);
+        if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+        if (left.r !== right.r) return left.r - right.r;
+        return left.q - right.q;
+      });
+    for (const cell of candidates) {
+      if (!validateFormationSlots(this.map, def, cell, side).ok) continue;
+      const occupant = this.occupantAt(cell);
+      if (occupant !== null && occupant !== general.id) continue;
+      return cell;
+    }
+    return null;
+  }
+
+  private shouldHoldForPreExitFormation(
+    general: RuntimeUnit,
+    anchor: AxialCoord,
+  ): boolean {
+    const def = this.config.formationConfig.formationByGeneral(general.refId);
+    if (!def || !def.enabled) return false;
+    const required = new Set<string>();
+    for (const slot of def.slots) {
+      if (slot.requiredUnitId !== "@general") required.add(slot.requiredUnitId);
+    }
+    if (required.size === 0) return false;
+    for (const unit of this.units.values()) {
+      if (unit.side !== general.side || unit.kind !== "unit") continue;
+      if (!required.has(unit.refId)) continue;
+      if (this.unitInFormation(unit.id)) continue;
+      if (unit.status === "pending_entry" || unit.status === "awaiting_spawn") {
+        return true;
+      }
+      if (
+        unit.status === "on_field" &&
+        unit.cell !== null &&
+        unit.hp > 0 &&
+        hexDistance(unit.cell, anchor) <=
+          this.config.formationJoinRadius + 2
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private unitInFormation(unitId: string): boolean {
@@ -1872,6 +1839,44 @@ export class CombatEngine {
     }
   }
 
+  private releaseStalledFormations(
+    tick: number,
+    movementResult: {
+      readonly moves: readonly { readonly unitId: string }[];
+      readonly waits: readonly { readonly unitId: string; readonly reason: string }[];
+    },
+    events: CombatFormationEvent[],
+  ): void {
+    const movedIds = new Set(movementResult.moves.map((move) => move.unitId));
+    const blockedIds = new Set(
+      movementResult.waits
+        .filter((wait) => wait.reason === "blocked")
+        .map((wait) => wait.unitId),
+    );
+    for (const inst of this.sortedFormations()) {
+      if (inst.phase !== "formed" || inst.replacement !== null) continue;
+      let moved = false;
+      let blocked = false;
+      for (const unitId of inst.members.keys()) {
+        if (movedIds.has(unitId)) moved = true;
+        if (blockedIds.has(unitId)) blocked = true;
+      }
+      if (moved) {
+        inst.stalledTicks = 0;
+        continue;
+      }
+      if (!blocked) {
+        inst.stalledTicks = 0;
+        continue;
+      }
+      inst.stalledTicks += 1;
+      if (inst.stalledTicks >= 6) {
+        this.scatterInstance(inst, tick, "stalled", events);
+        this.formationRetryBlockedUntil.set(inst.generalUnitId, tick + 999);
+      }
+    }
+  }
+
   private scatterInstance(
     inst: RuntimeFormation,
     tick: number,
@@ -1879,7 +1884,8 @@ export class CombatEngine {
       | "leader_died"
       | "below_threshold"
       | "replacement_failed"
-      | "buffer_expired",
+      | "buffer_expired"
+      | "stalled",
     events: CombatFormationEvent[],
   ): void {
     this.formations.delete(inst.generalUnitId);
@@ -2251,6 +2257,7 @@ export class CombatEngine {
             replacement: null,
             bufferTicksRemaining: 0,
             bufferStartedTick: null,
+            stalledTicks: 0,
           },
           assignment.slotIndex,
           generalCell,
@@ -2295,6 +2302,7 @@ export class CombatEngine {
         replacement: null,
         bufferTicksRemaining: 0,
         bufferStartedTick: null,
+        stalledTicks: 0,
       };
       this.formations.set(general.id, inst);
       events.push(

@@ -16,6 +16,7 @@ import {
   computeScatterLineUnitIds,
   createFormationConfig,
   formationSlotCells,
+  isValidFormationSlotCell,
   matchFormationAttempt,
   resolveKnockbackTarget,
   validateFormationSlots,
@@ -1280,4 +1281,128 @@ test("F-10 formed Qinglong marches in strict lockstep and keeps slot offsets", (
     }
   }
   assert.ok(lockstepMoves > 0, "formation marched at least one hex together");
+});
+
+test("F-01 Bagua formation marches toward the wall and keeps its template", () => {
+  const engine = makeEngine(baguaAllies(ax(10, 15)));
+  engine.stepTick();
+  assert.equal(formationOf(engine, "ally-zhuge").phase, "formed");
+  const startRow = offsetOf(unitState(engine, "ally-zhuge").cell).row;
+  const memberOffsets = [
+    ["ally-d1", -1, 0],
+    ["ally-d2", 1, 0],
+    ["ally-cq", 0, -1],
+    ["ally-g1", -1, 1],
+    ["ally-g2", 1, 1],
+  ];
+  let movedTicks = 0;
+  let minRow = startRow;
+  for (let tick = 0; tick < 60; tick += 1) {
+    const result = engine.stepTick();
+    const state = engine.getState();
+    const zhuge = state.units.find((unit) => unit.id === "ally-zhuge");
+    assert.ok(zhuge && zhuge.cell !== null);
+    assert.equal(formationOf(engine, "ally-zhuge")?.phase, "formed");
+    for (const [id, dq, dr] of memberOffsets) {
+      const member = state.units.find((unit) => unit.id === id);
+      assert.ok(member, `${id} stays alive`);
+      assert.deepEqual(
+        member.cell,
+        atOffset(zhuge.cell, dq, dr),
+        `tick ${tick + 2}: ${id} keeps Bagua slot offset`,
+      );
+    }
+    if (result.moves.some((move) => move.unitId === "ally-zhuge")) {
+      movedTicks += 1;
+    }
+    minRow = Math.min(minRow, offsetOf(zhuge.cell).row);
+  }
+  assert.ok(movedTicks > 0, "Bagua leader must move instead of waiting blocked");
+  assert.ok(minRow < startRow, "Bagua formation advances toward the enemy wall");
+});
+
+test("F-02 general whose formation slots fall on gate cells is not pinned and keeps moving", () => {
+  const engine = makeEngine([
+    unitAtCell("ally-guan", "ally", "gen_guanyu", ax(9, 27), { confirmSeq: 1 }),
+    unitAtCell("ally-d1", "ally", "unit_daodun", ax(8, 27), { confirmSeq: 2 }),
+    unitAtCell("ally-d2", "ally", "unit_daodun", ax(10, 27), { confirmSeq: 3 }),
+    unitAtCell("ally-gong", "ally", "unit_gongbing", ax(9, 26), { confirmSeq: 4 }),
+  ]);
+  const ticks = stepN(engine, 30);
+  assert.ok(eventsOf(ticks, "placing_started").length <= 2);
+  const movedTicks = ticks.filter((tick) =>
+    tick.moves.some((move) => move.unitId === "ally-guan"),
+  ).length;
+  assert.ok(movedTicks > 0, "Guanyu moves as a straggler instead of being pinned");
+});
+
+test("F-03 gate/entry cells are never valid formation slots", () => {
+  for (const gate of zhexiaMap.gateCells("ally")) {
+    assert.equal(isValidFormationSlotCell(zhexiaMap, ax(gate.col, gate.row)), "gate");
+  }
+  for (const gate of zhexiaMap.gateCells("enemy")) {
+    assert.equal(isValidFormationSlotCell(zhexiaMap, ax(gate.col, gate.row)), "gate");
+  }
+  assert.equal(isValidFormationSlotCell(zhexiaMap, ax(9, 27)), null);
+  assert.equal(isValidFormationSlotCell(zhexiaMap, ax(10, 2)), null);
+  assert.equal(isValidFormationSlotCell(zhexiaMap, ax(9, 15)), null);
+  const validation = validateFormationSlots(
+    zhexiaMap,
+    fconfig.formation("form_bagua"),
+    ax(9, 27),
+    "ally",
+  );
+  assert.equal(validation.ok, false);
+  assert.ok(validation.invalid.some((slot) => slot.reason === "gate"));
+});
+
+test("F-04 formed formation members are protected from knockback drift", () => {
+  const successSeed = findSeed(null, (value) => value % 100 < 15);
+  const E = ax(10, 15);
+  const enemy = [
+    unitAtCell("enemy-guan", "enemy", "gen_guanyu", E, { confirmSeq: 1 }),
+    unitAtOffset("enemy-d1", "enemy", "unit_daodun", E, -1, 0, { confirmSeq: 2 }, "enemy"),
+    unitAtOffset("enemy-d2", "enemy", "unit_daodun", E, 1, 0, { confirmSeq: 3 }, "enemy"),
+    unitAtOffset("enemy-gong", "enemy", "unit_gongbing", E, 0, 1, { confirmSeq: 4 }, "enemy"),
+  ];
+  const engine = makeEngine([], enemy, { effectSeed: successSeed });
+  engine.stepTick();
+  assert.equal(formationOf(engine, "enemy-guan")?.phase, "formed");
+  const target = unitState(engine, "enemy-gong");
+  assert.ok(target && target.cell !== null);
+  const occupied = new Set(
+    engine.getState().units.map((unit) => `${unit.cell.q},${unit.cell.r}`),
+  );
+  let attackerCell = null;
+  for (const neighbor of axialNeighbors(target.cell)) {
+    const offset = axialToOffset(neighbor);
+    if (zhexiaMap.isBlocked(offset.col, offset.row)) continue;
+    if (occupied.has(`${neighbor.q},${neighbor.r}`)) continue;
+    attackerCell = neighbor;
+    break;
+  }
+  assert.ok(attackerCell, "must find a free cell adjacent to the formed target");
+  engine.startRound({ round: 2 });
+  engine.addUnits([
+    unitAtCell("ally-zhang", "ally", "gen_zhangfei", attackerCell, { confirmSeq: 1 }),
+  ]);
+  engine.startRound({ round: 2 });
+  const ticks = stepN(engine, 15);
+  assert.equal(eventsOf(ticks, "solo_knockback").length, 0);
+  assert.equal(formationOf(engine, "enemy-guan")?.phase, "formed");
+  assert.ok(
+    engine.getState().units.some((unit) => unit.id === "enemy-gong"),
+    "formed target survives the window",
+  );
+});
+
+test("F-05 knockback is invalid when the landing cell is a gate/entry cell", () => {
+  assert.equal(
+    resolveKnockbackTarget(zhexiaMap, ax(10, 26), ax(9, 27), new Set()),
+    null,
+  );
+  assert.equal(
+    resolveKnockbackTarget(zhexiaMap, ax(9, 3), ax(10, 2), new Set()),
+    null,
+  );
 });

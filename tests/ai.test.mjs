@@ -619,3 +619,62 @@ test("C-08 fixed seeds naturally finish with legal operations and replayable dec
     );
   }
 });
+
+
+test("F-21 AI tech round only confirms tech then locks: no recruit, deploy, refresh or farm actions", () => {
+  const offer = techOffer([techOption()]);
+  const slots = ["char_nong", "gen_guanyu", "char_daodun", "char_gongbing", ...Array(8).fill(null)];
+  const first = decideNextAiAction(
+    makeObservation({
+      public: { round: 3, techRound: true },
+      own: {
+        round: 3,
+        canUseTech: true,
+        techOffer: offer,
+        gold: 100,
+        barracksSlots: slots,
+      },
+    }),
+    aiConfig,
+  );
+  assert.ok(first);
+  assert.equal(first.kind, "tech_confirm");
+  assert.equal(first.optionId, "tech_m1_t1");
+
+  const afterTech = decideNextAiAction(
+    makeObservation({
+      public: { round: 3, techRound: true },
+      own: {
+        round: 3,
+        canUseTech: true,
+        techConfirmed: true,
+        techConfirmedOptionId: "tech_m1_t1",
+        techOffer: offer,
+        gold: 100,
+        barracksSlots: slots,
+      },
+    }),
+    aiConfig,
+  );
+  assert.ok(afterTech);
+  assert.equal(afterTech.kind, "lock");
+  assert.equal(afterTech.rule, "no_legal_op_lock");
+
+  const blocked = decideNextAiAction(
+    makeObservation({
+      public: { round: 3, techRound: true },
+      own: {
+        round: 3,
+        canUseTech: false,
+        canLock: false,
+        techConfirmed: true,
+        techConfirmedOptionId: "tech_m1_t1",
+        gold: 100,
+        barracksSlots: slots,
+      },
+    }),
+    aiConfig,
+  );
+  assert.equal(blocked, null);
+});
+

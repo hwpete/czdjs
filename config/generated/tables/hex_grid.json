@@ -41,7 +41,7 @@
   },
   {
     "key": "hex_gate_cells",
-    "value": "(9,29)(10,28)+内(9,27) / (10,0)(9,1)+内(10,2)"
+    "value": "(9,28)(8,28)(10,28)(7,28) / (10,1)(11,1)(9,1)(12,1)"
   },
   {
     "key": "hex_map_px_w",
@@ -57,7 +57,7 @@
   },
   {
     "key": "hex_passable_cells",
-    "value": 440
+    "value": 448
   },
   {
     "key": "hex_lane_passable",

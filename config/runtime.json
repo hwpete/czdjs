@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "status": "ready",
-  "configVersion": "2.0.2",
-  "contentDigest": "e1dc9fdf520a7dd8a8e4e88a6569769eedd0a3da3e036ff30555fb3f6c6b057d",
+  "configVersion": "2.0.3",
+  "contentDigest": "c3ccc7365a8f464bb7733f642d88a6cbb04a6f2c9a8dbebfa5587691b321f50c",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "33f7b54bd0ca50ac0f552e782cce5fde4297df235c11601749771092a3a21c91",
+  "manifestSha256": "be0c4895550cb40a3e71e384e8024083db8a0eeb5f5baab5177f429313174c67",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
@@ -68,15 +68,15 @@
     },
     "mode_params": {
       "path": "config/generated/tables/mode_params.json",
-      "rows": 59,
-      "bytes": 3676,
-      "sha256": "dfcdd5a3bd271d6328bb34fff0591cc10b01ceaf87b6f8496c8ca8c5dc641dab"
+      "rows": 60,
+      "bytes": 3721,
+      "sha256": "4359e5260dd421d9fa303d49a316238a98191b00ee01e412d491cedaebbdf8d7"
     },
     "hex_grid": {
       "path": "config/generated/tables/hex_grid.json",
       "rows": 16,
-      "bytes": 916,
-      "sha256": "558c3f9b3b96376204441ec48c00134dca4cf589f77af95fd6b36089071606f8"
+      "bytes": 920,
+      "sha256": "26bac90ccdfd98ee98837f633a3c4050ceaf26c4497be9d17e09d8c94d833e1a"
     },
     "occupancy": {
       "path": "config/generated/tables/occupancy.json",
@@ -99,14 +99,14 @@
     "map": {
       "path": "config/generated/tables/map.json",
       "rows": 13,
-      "bytes": 920,
-      "sha256": "76198af3a596e3fc3e35905e1a9bcedff8c27ff11553e642309d7b744da96f75"
+      "bytes": 904,
+      "sha256": "9b174cfd17abe03a30dd54a9f5049258fa390a530c0dc5a3968e2d30388f5f01"
     }
   },
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 19157,
-    "sha256": "29319761351d4ddbf0089ae3b10b3dc7d99ff2168bc40fca29c8e19e576536b1"
+    "sha256": "c60ce2bf50f66d7416f4735bbdbd11c2050a46a89441263499c424432331221d"
   },
   "resourcesManifest": "config/resources.json"
 }

@@ -59,7 +59,7 @@ export const MATCH_BATTLE_SECONDS = 13 as const;
 export const MATCH_BATTLE_MS = MATCH_BATTLE_SECONDS * 1000;
 export const MATCH_TICK_MS = 100 as const;
 export const MATCH_MAX_TICKS = 130 as const;
-export const MATCH_ROUNDS_TOTAL = 10 as const;
+export const MATCH_ROUNDS_TOTAL = 12 as const;
 export const MATCH_TECH_INTERVAL_ROUNDS = 3 as const;
 export const AI_LOCK_DELAY_AFTER_PLAYER_MS = 1000 as const;
 
@@ -602,7 +602,6 @@ export function createMatch(options: CreateMatchOptions): MatchController {
 
   const combatEngine = new CombatEngine(combatConfig, {
     round: 1,
-    prepositionNewUnits: true,
     sides: {
       ally: {
         units: [],

@@ -7,7 +7,7 @@
 ```ts
 import { createMatch, createMatchConfig } from "./src/core/match/index.ts";
 
-const config = createMatchConfig(tables); // 校验 15s / 2s / 13s / 130 tick / 10 轮 / 科技间隔 3
+const config = createMatchConfig(tables); // 校验 15s / 2s / 13s / 130 tick / 12 轮 / 科技回合数 3（3/6/9）
 const match = createMatch({
   tables,
   matchSeed: 20261219,
@@ -29,17 +29,17 @@ const playerView = match.getSideState("player");
 `match_init → round_start → prep → (lock_wait →) battle → round_check → (round_start | settle)`；`prep/lock_wait/battle/round_check/match_init` 可 `abort → settle`。`settle` 为终态。F-16 起不再进入 `reveal` 阶段（等待 0ms、不展示结果），`reveal` 仅保留在类型/事件兼容中。
 
 - `start(now)`：`match_init → round_start → prep`，首轮按 C-04 初始值发 24 金（`8+16`），兵营不补字，田位空；第 2 轮起调用 C-04 `advanceRound` 发 16 金 + C-07 军费加成并结算到期屯田产粮。
-- 科技轮（第 3/6/9 轮）在 `round_start` 为双方各自用独立 `player.tech` / `ai.tech` 流抽三选一；`prep` 内嵌科技面板，不额外计时。
+- 科技轮（第 3/6/9 轮，共 3 个科技回合）在 `round_start` 为双方各自用独立 `player.tech` / `ai.tech` 流抽三选一；`prep` 内嵌科技面板，不额外计时。
 - 玩家锁定后进入 `lock_wait`（`已锁定，等待对手`）；AI 锁定更早时全局仍保持 `prep`，玩家可用满剩余时间。AI 在 `lock_wait` 期间仍可继续备战与确认科技，玩家不可再操作。
 - AI 在玩家锁定（手动或超时）满 `AI_LOCK_DELAY_AFTER_PLAYER_MS=1000ms` 后才锁定；锁定后直接进入 `battle`（F-16：无 2s Reveal 等待、无结果面板）。`currentReveal` 摘要仍在进入战斗时记录在公开快照（`battle` 阶段可读），只含本轮新增部队/武将/已生效科技结果，不公开兵营/金币等私有状态。到达 `prep_seconds` 截止时先只结算玩家超时锁定并进入 `lock_wait`，AI 仍等待该 1 秒后锁定。
 - 双方锁定后直接进入 `battle`，在进入时以 `CombatEngine.runRound({ round, finalRound: round >= roundsTotal })` 模拟本轮并保存逐 tick 结果；`battle` 阶段持续 `ticks × 100ms`（满 130 tick = 13 秒，破墙/判平提前结束）。未入场单位与待入场队列由 `CombatEngine` 跨轮保留。战斗页入场淡入是纯 UI 过渡，不计入 13s/130 tick、不阻断输入。
-- `battle` 结束进入 `round_check`：`ongoing` 且未到第 10 轮则下一轮 `round_start → prep`；破墙/双墙同破/末轮比例结果进入 `settle`。
+- `battle` 结束进入 `round_check`：`ongoing` 且未到第 12 轮则下一轮 `round_start → prep`；破墙/双墙同破/末轮比例结果进入 `settle`。
 - 战斗结束后将阵亡单位从对应 `SideResourceState.units` 移除（C-04 `applyDeaths`，含武将保底计数重置），并把存活单位的 `status/cell` 从战场状态同步回资源状态；C-07 护盾剩余量同步回 `SideTechState`。
 
 ## 计时、超时与原子提交
 
 - `prep_seconds=30`（现行配置，原 15 秒由后续变更调整）：`update(now)` 在 `now >= deadline` 时以截止时刻先结算玩家超时锁定（进入 `lock_wait`，AI 尚未锁定），到点后玩家不再接受新操作；AI 在玩家锁定满 1 秒后锁定并直接进入 `battle`，因此超时路径下 AI 锁定可落在截止点之后。
-- 冻结配置：`reveal_seconds=2`（F-16 起仅作兼容配置值保留，状态机不等待）、`battle_max_seconds=13`（130 tick × 100ms）、`rounds_total=10`。`getConfig()` 暴露解析后的实际值，`createMatchConfig` 对偏离规格的配置直接抛 `MatchConfigError`。
+- 冻结配置：`reveal_seconds=2`（F-16 起仅作兼容配置值保留，状态机不等待）、`battle_max_seconds=13`（130 tick × 100ms）、`rounds_total=12`。`getConfig()` 暴露解析后的实际值，`createMatchConfig` 对偏离规格的配置直接抛 `MatchConfigError`。
 - 提前锁定 `lock(side, now)`、玩家超时锁定与 AI 延迟锁定走同一原子路径：先对未确认科技执行 `commitPendingTechAndApplyResources`（有暂选取暂选，无暂选取默认项；已确认则不重复应用），再写入已确认订单、锁定标记并进入 `lock_wait`/`battle`。科技与锁定在同一个同步方法内一起生效，不存在半提交状态。
 - 超时锁定订单 `timeoutLock=true`（玩家超时锁定，以及 AI 延迟锁定发生在 15 秒截止点之后时）；使用默认项时科技/锁定订单 `defaultChoice=true`，使用暂选时 `false`。`confirmTech(side, optionId?, now)` 立即应用并记录 `tech_confirm`，已确认后再次调用或锁定均不重复应用。
 - 关闭科技面板由 B-12/C-07 的 `panelClosed` 处理，不改变本模块的暂选/超时规则与计时。
@@ -75,7 +75,7 @@ const playerView = match.getSideState("player");
 
 ## 验证
 
-`node --test tests/match.test.mjs` 覆盖 TC-TECH-01、30s 备战/13s 战斗/130 tick、F-16 无 reveal 等待（AI 锁定 1s 后直接战斗且与显式锁定同刻订单/战斗摘要一致）、状态转移、提前锁定原子提交与资源效果、已确认科技不重复应用、暂选/默认超时、AI 先锁/玩家锁定等待、10 轮完整对局、主动退出与杀进程、前后台补结算、备战事务与订单回放校验、公开/私有可见性、固定种子确定性。
+`node --test tests/match.test.mjs` 覆盖 TC-TECH-01、30s 备战/13s 战斗/130 tick、F-16 无 reveal 等待（AI 锁定 1s 后直接战斗且与显式锁定同刻订单/战斗摘要一致）、状态转移、提前锁定原子提交与资源效果、已确认科技不重复应用、暂选/默认超时、AI 先锁/玩家锁定等待、12 轮完整对局、主动退出与杀进程、前后台补结算、备战事务与订单回放校验、公开/私有可见性、固定种子确定性。
 
 ## 已知边界
 

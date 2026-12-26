@@ -447,7 +447,7 @@ test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and s
     MATCH_INTRO_SKIP_LABEL,
     "征兵",
     "锁定本回合",
-    "第 3/10 回合 · 备战",
+    "第 3/12 回合 · 备战",
     "+1/回合",
   ]) {
     assert.ok(

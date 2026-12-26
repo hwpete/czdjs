@@ -1,0 +1,1027 @@
+{
+  "generatedAt": "2026-12-26T16:12:34.322Z",
+  "configVersion": "2.0.3",
+  "matches": 30,
+  "failures": 0,
+  "ok": true,
+  "results": [
+    {
+      "index": 0,
+      "seed": 6209,
+      "aiGenerals": [
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 1,
+      "seed": 181698,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 2,
+      "seed": 390067,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_zhangfei",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 3,
+      "seed": 548566,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 4,
+      "seed": 711389,
+      "aiGenerals": [
+        "gen_zhangfei",
+        "gen_zhugeliang",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 5,
+      "seed": 891162,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_zhangfei",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 6,
+      "seed": 1047545,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 7,
+      "seed": 1219674,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 8,
+      "seed": 1398653,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhugeliang",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 9,
+      "seed": 1568312,
+      "aiGenerals": [
+        "gen_zhangfei",
+        "gen_guanyu",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 10,
+      "seed": 1742101,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 11,
+      "seed": 1917490,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 12,
+      "seed": 2088869,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhugeliang",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 13,
+      "seed": 2263348,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_zhangfei",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 14,
+      "seed": 2441267,
+      "aiGenerals": [
+        "gen_zhangfei",
+        "gen_guanyu",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 15,
+      "seed": 2618006,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhugeliang",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 16,
+      "seed": 2796495,
+      "aiGenerals": [
+        "gen_zhangfei",
+        "gen_guanyu",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 17,
+      "seed": 2969384,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_zhangfei",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 18,
+      "seed": 3144713,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 19,
+      "seed": 3319522,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 20,
+      "seed": 3497831,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 21,
+      "seed": 3672480,
+      "aiGenerals": [
+        "gen_zhangfei",
+        "gen_zhugeliang",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 22,
+      "seed": 3849229,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 23,
+      "seed": 4027618,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_zhangfei",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 24,
+      "seed": 4201587,
+      "aiGenerals": [
+        "gen_zhugeliang",
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 25,
+      "seed": 4380016,
+      "aiGenerals": [
+        "gen_zhangfei",
+        "gen_zhugeliang",
+        "gen_guanyu"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 26,
+      "seed": 4551295,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhugeliang",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 27,
+      "seed": 4743364,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 28,
+      "seed": 4919823,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhugeliang",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    },
+    {
+      "index": 29,
+      "seed": 5116762,
+      "aiGenerals": [
+        "gen_guanyu",
+        "gen_zhugeliang",
+        "gen_zhangfei"
+      ],
+      "round": 12,
+      "outcome": "draw",
+      "reason": "ratio_draw",
+      "techRoundsSeen": [
+        3,
+        6,
+        9
+      ],
+      "techConfirmRounds": [
+        3,
+        6,
+        9
+      ],
+      "aiTechRoundActionViolation": null,
+      "checks": {
+        "firstMatchAiOnlyGuanyu": true,
+        "secondMatchAiThree": true,
+        "settled": true,
+        "noRoundBeyond12": true,
+        "techRoundsAre369": true,
+        "aiTechRoundNoPrepActions": true,
+        "techConfirmOnly369": true,
+        "lockOrdersMultipleOfTwo": true
+      },
+      "failed": []
+    }
+  ]
+}

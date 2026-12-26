@@ -9,11 +9,11 @@ hex_row_height_px,27,px,行距 1.5×18,v2.0
 hex_wall_rows,2,hex,上/下城墙各 2 行,v2.0
 hex_deploy_rows,3,hex,部署区各 3 行,v2.0
 hex_lane_rows,20,hex,战线 row 5–24,v2.0
-hex_gate_cells,"(9,29)(10,28)+内(9,27) / (10,0)(9,1)+内(10,2)",hex,2视觉门格+1内入场格；仅内入场格出生/入场,v2.0
+hex_gate_cells,"(9,28)(8,28)(10,28)(7,28) / (10,1)(11,1)(9,1)(12,1)",hex,每方 4 格城门（共 8 格）；门格位于城墙内侧行，作为入场队列起点，每门每 tick 至多 1 个单位,v2.0
 hex_map_px_w,628,px,偶数列满格逻辑宽；奇数行末格可右伸半格约16px，地图缩放处理，不参与坐标/射程,v2.0
 hex_map_px_h,819,px,网格高,v2.0
 hex_origin_x,21.5885,px,折峡地图编辑器 originX；运行时待对齐,待确认
 hex_origin_y,24,px,折峡地图编辑器 originY；运行时待对齐,待确认
 hex_non_hex_cells,0,hex,不裁掉逻辑格,v2.0
-hex_passable_cells,440,hex,600-80墙-80岩岸；战线320+部署120,v2.0
+hex_passable_cells,448,hex,600-120山-32墙=448（含 8 门格；战线 320+部署 120+门格 8）,v2.0
 hex_lane_passable,320,hex,战线400-80岩岸,v2.0

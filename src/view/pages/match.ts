@@ -261,6 +261,7 @@ export interface MatchPageOptions {
   readonly aiSeed?: number;
   readonly introPrepScene?: PrepSceneModel | null;
   readonly maxOpponentGenerals?: number;
+  readonly playerMatchesPlayed?: number;
   readonly preferences?: UiPreferences;
   readonly theme?: UiTheme;
   readonly systemInfo?: PlatformSystemInfo;
@@ -1612,6 +1613,9 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       tables: options.tables ?? null,
       maxSelected: maxOpponentGenerals,
       playerGeneralIds,
+      ...(options.playerMatchesPlayed !== undefined
+        ? { playerMatchesPlayed: options.playerMatchesPlayed }
+        : {}),
     });
     try {
       const raw = options.aiLineupGenerator

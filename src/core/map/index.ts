@@ -15,7 +15,7 @@ import {
 
 export const ZHEXIA_MAP_ID = "zhexia_huizhen_v0.1" as const;
 export const ZHEXIA_MAP_FROZEN_SHA256 =
-  "b6c38a6ad5f24f1054b0258971cd84a11e2d130936e4d2775fc98e11845755bf" as const;
+  "e21ad7054f92133e001da7c2e16cec99038236ba2eb1a91c38f6f82204bde3f4" as const;
 
 export type TerrainType = "plain" | "wall" | "gate" | "mountain";
 export type Region =
@@ -207,8 +207,8 @@ function buildLayouts(walls: Record<string, unknown>): Record<Side, SideLayout> 
     ) {
       throw new Error(`map walls.${side}.rows must be two row numbers`);
     }
-    if (!Array.isArray(gates) || gates.length !== 2 || !gates.every(isCoord)) {
-      throw new Error(`map walls.${side}.gates must be two coordinates`);
+    if (!Array.isArray(gates) || gates.length !== 4 || !gates.every(isCoord)) {
+      throw new Error(`map walls.${side}.gates must be four coordinates`);
     }
     if (
       !Array.isArray(rawEntries) ||
@@ -313,8 +313,7 @@ function createMapFromRaw(raw: RawMapData): ZhexiaMap {
     for (let col = 0; col < HEX_COLS; col += 1) {
       const key = CELL_BY_KEY(col, row);
       const terrain = terrainByKey.get(key) ?? "plain";
-      const blocked =
-        terrain === "wall" || terrain === "gate" || terrain === "mountain";
+      const blocked = terrain === "wall" || terrain === "mountain";
       const cell: MapCell = Object.freeze({
         col,
         row,
@@ -642,29 +641,32 @@ function validateZhexiaMap(map: ZhexiaMap, raw?: RawMapData): MapValidationRepor
   );
 
   const gateOk =
-    map.isGateCell(9, 29, "ally") &&
+    map.isGateCell(9, 28, "ally") &&
+    map.isGateCell(8, 28, "ally") &&
     map.isGateCell(10, 28, "ally") &&
-    map.isGateCell(10, 0, "enemy") &&
+    map.isGateCell(7, 28, "ally") &&
+    map.isGateCell(10, 1, "enemy") &&
+    map.isGateCell(11, 1, "enemy") &&
     map.isGateCell(9, 1, "enemy") &&
-    gate === 4 &&
-    map.gateCells("ally").every((c) => map.isBlocked(c.col, c.row)) &&
-    map.gateCells("enemy").every((c) => map.isBlocked(c.col, c.row)) &&
-    map.isEntryCell(8, 27, "ally") &&
-    map.isEntryCell(9, 27, "ally") &&
-    map.isEntryCell(10, 27, "ally") &&
-    map.isEntryCell(9, 2, "enemy") &&
-    map.isEntryCell(10, 2, "enemy") &&
-    map.isEntryCell(11, 2, "enemy") &&
-    map.passableCells().filter((c) => map.isEntryCell(c.col, c.row)).length === 6 &&
-    map.cells.filter((cell) => cell.entrySide !== null).length === 6 &&
-    !map.isBlocked(9, 27) &&
-    !map.isBlocked(10, 2) &&
+    map.isGateCell(12, 1, "enemy") &&
+    gate === 8 &&
+    map.gateCells("ally").length === 4 &&
+    map.gateCells("enemy").length === 4 &&
+    map.gateCells("ally").every((c) => !map.isBlocked(c.col, c.row)) &&
+    map.gateCells("enemy").every((c) => !map.isBlocked(c.col, c.row)) &&
+    map.gateCells("ally").every((c) => map.isEntryCell(c.col, c.row, "ally")) &&
+    map.gateCells("enemy").every((c) => map.isEntryCell(c.col, c.row, "enemy")) &&
+    map.passableCells().filter((c) => map.isEntryCell(c.col, c.row)).length === 8 &&
+    map.cells.filter((cell) => cell.entrySide !== null).length === 8 &&
+    !map.isBlocked(9, 28) &&
+    !map.isBlocked(10, 1) &&
     map.cells
       .filter((cell) => cell.region === "ally_wall" || cell.region === "enemy_wall")
+      .filter((cell) => cell.terrain === "wall")
       .every((cell) => cell.blocked) &&
-    wall === 36 &&
+    wall === 32 &&
     wall + gate === 40;
-  checks.push(check("MAP-06-gates", gateOk, "4 visual gate cells, 6 entry cells, 40 wall cells"));
+  checks.push(check("MAP-06-gates", gateOk, "8 passable gate/entry cells (4 per side), 32 blocked wall cells"));
 
   const oobChecks = [
     map.isInGrid(-1, 0) === false,
@@ -690,8 +692,8 @@ function validateZhexiaMap(map: ZhexiaMap, raw?: RawMapData): MapValidationRepor
 
   const connectivity = map.connectivity();
   const connectivityOk =
-    connectivity.allyReachable === 440 &&
-    connectivity.enemyReachable === 440 &&
+    connectivity.allyReachable === 448 &&
+    connectivity.enemyReachable === 448 &&
     connectivity.allyToEnemyWallFront === 10 &&
     connectivity.enemyToAllyWallFront === 10 &&
     connectivity.allyWallFrontTotal === 10 &&
@@ -702,26 +704,26 @@ function validateZhexiaMap(map: ZhexiaMap, raw?: RawMapData): MapValidationRepor
     check(
       "CONNECTIVITY",
       connectivityOk,
-      `ally ${connectivity.allyReachable}/440, enemy ${connectivity.enemyReachable}/440, wall front ally->enemy ${connectivity.allyToEnemyWallFront}/${connectivity.allyWallFrontTotal}, enemy->ally ${connectivity.enemyToAllyWallFront}/${connectivity.enemyWallFrontTotal}, monotone ${connectivity.allyMonotoneToEnemyWallFront}/10 & ${connectivity.enemyMonotoneToAllyWallFront}/10`,
+      `ally ${connectivity.allyReachable}/448, enemy ${connectivity.enemyReachable}/448, wall front ally->enemy ${connectivity.allyToEnemyWallFront}/${connectivity.allyWallFrontTotal}, enemy->ally ${connectivity.enemyToAllyWallFront}/${connectivity.enemyWallFrontTotal}, monotone ${connectivity.allyMonotoneToEnemyWallFront}/10 & ${connectivity.enemyMonotoneToAllyWallFront}/10`,
     ),
   );
 
   checks.push(
     check(
       "MAP-09-counts",
-      wall === 36 &&
-        gate === 4 &&
+      wall === 32 &&
+        gate === 8 &&
         mountain === 120 &&
         plain === 440 &&
-        blocked === 160 &&
-        passable === 440 &&
+        blocked === 152 &&
+        passable === 448 &&
         lanePassable === 320 &&
         deployPassable === 120 &&
         allyDeployPassable === 60 &&
         enemyDeployPassable === 60 &&
         Math.abs(100 / lanePassable - 0.3125) < 1e-12 &&
         Math.abs(120 / lanePassable - 0.375) < 1e-12,
-      `600-40wall-120mountain=440 passable, lane 320, deploy ${deployPassable} (60/side), 100/320=31.25%, 120/320=37.5%`,
+      `600-32wall-120mountain=448 passable (incl 8 gates), lane 320, deploy ${deployPassable} (60/side), 100/320=31.25%, 120/320=37.5%`,
     ),
   );
 
