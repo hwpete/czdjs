@@ -2380,7 +2380,13 @@ export function createDexPage(options: DexPageOptions): DexPage {
         gridDrag = null;
         if (configError === null) {
           const layout = computeLayout();
-          if (inside(layout.gridRect, input.x, input.y)) {
+          const inScrollArea =
+            layout.maxScroll > 0 &&
+            input.y >= layout.gridRect.y - 64 &&
+            input.y <= layout.gridRect.y + layout.gridRect.height &&
+            input.x >= 0 &&
+            input.x <= LOGICAL_WIDTH;
+          if (inScrollArea) {
             gridDrag = {
               pointerId: input.pointerId,
               startX: input.x,

@@ -214,6 +214,7 @@ function layoutFor(page) {
           ? "dirty"
           : "clean",
     saveErrorMessage: state.saveErrorMessage,
+    scrollOffset: state.scrollOffset,
   });
 }
 
@@ -2197,4 +2198,59 @@ test("UX-01 follow-up: tapping blank cancels the selected deployed slot and row 
   touch(page, "longPress", centerOf(guanyuRow.leadingRect).x, centerOf(guanyuRow.leadingRect).y);
   assert.equal(page.getState().modal.type, "detail");
   assert.equal(page.getState().selectedSlot, null);
+});
+
+
+test("B-04 阵容页列表可上下拖动滚动且不误触行点击", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+  });
+  const page = createLoadoutPage({ tables, saveStore: store });
+  page.onEnter();
+  const layout = layoutFor(page);
+  assert.ok(layout.maxScroll > 0, "15 generals must overflow the list");
+  const startX = layout.listRect.x + layout.listRect.width / 2;
+  const startY = layout.listRect.y + 120;
+  const beforeRows = page.getState().rows;
+  const beforeOffset = page.getState().scrollOffset;
+  page.onInput({
+    type: "start",
+    x: startX,
+    y: startY,
+    screenX: startX,
+    screenY: startY,
+    pointerId: 1,
+    timestamp: 0,
+    durationMs: 0,
+  });
+  page.onInput({
+    type: "move",
+    x: startX,
+    y: startY - 320,
+    screenX: startX,
+    screenY: startY - 320,
+    pointerId: 1,
+    timestamp: 100,
+    durationMs: 100,
+  });
+  page.onInput({
+    type: "end",
+    x: startX,
+    y: startY - 320,
+    screenX: startX,
+    screenY: startY - 320,
+    pointerId: 1,
+    timestamp: 200,
+    durationMs: 200,
+  });
+  const afterState = page.getState();
+  assert.ok(afterState.scrollOffset > beforeOffset, "drag up should increase scroll offset");
+  assert.equal(afterState.modal, null, "dragging must not open a detail modal");
+  const scrolledLayout = layoutFor(page);
+  assert.ok(scrolledLayout.rows.length > 0);
+  assert.notDeepEqual(
+    scrolledLayout.rows.map((row) => row.row.id),
+    layout.rows.map((row) => row.row.id),
+    "visible rows must change after scrolling",
+  );
 });

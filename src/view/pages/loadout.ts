@@ -296,6 +296,7 @@ export interface LoadoutLayoutInput {
   readonly issues: readonly LoadoutIssue[];
   readonly saveState?: LoadoutSaveStatusState;
   readonly saveErrorMessage?: string | null;
+  readonly scrollOffset?: number;
 }
 
 export interface LoadoutLayout {
@@ -314,6 +315,9 @@ export interface LoadoutLayout {
   readonly filterChips: readonly LoadoutFilterChipLayout[];
   readonly listRect: Rect;
   readonly rows: readonly LoadoutRowLayout[];
+  readonly maxScroll: number;
+  readonly scrollOffset: number;
+  readonly scrollIndicatorRect: Rect | null;
   readonly emptyState: LoadoutEmptyStateLayout | null;
   readonly slotHeight: number;
   readonly rowHeight: number;
@@ -556,16 +560,43 @@ export function computeLoadoutLayout(
       : input.slots[input.selectedSlot] ?? null;
   const rowLayouts: LoadoutRowLayout[] = [];
   const maxVisible = Math.max(0, Math.floor(listRect.height / rowHeight));
-  for (let index = 0; index < Math.min(input.rows.length, maxVisible); index += 1) {
+  const contentHeight = input.rows.length * rowHeight;
+  const maxScroll = Math.max(0, contentHeight - listRect.height);
+  const rawScroll = input.scrollOffset ?? 0;
+  const scrollOffset = Math.min(
+    maxScroll,
+    Math.max(0, Number.isFinite(rawScroll) ? rawScroll : 0),
+  );
+  const firstVisibleRow = Math.max(0, Math.floor(scrollOffset / rowHeight));
+  const rowOffset = scrollOffset - firstVisibleRow * rowHeight;
+  const visibleCount = Math.min(maxVisible, input.rows.length - firstVisibleRow);
+  for (let offset = 0; offset < visibleCount; offset += 1) {
+    const index = firstVisibleRow + offset;
     const rect: Rect = Object.freeze({
       x: contentX,
-      y: listRect.y + index * rowHeight,
+      y: listRect.y + offset * rowHeight - rowOffset,
       width: contentWidth,
       height: rowHeight,
     });
     rowLayouts.push(
       computeLoadoutRowLayout(theme, input.rows[index], rect, activeRowId),
     );
+  }
+  let scrollIndicatorRect: Rect | null = null;
+  if (maxScroll > 0 && listRect.height > 0) {
+    const thumbHeight = Math.max(
+      32,
+      (listRect.height * listRect.height) / Math.max(1, contentHeight),
+    );
+    const thumbY =
+      listRect.y +
+      (scrollOffset / maxScroll) * Math.max(0, listRect.height - thumbHeight);
+    scrollIndicatorRect = Object.freeze({
+      x: listRect.x + listRect.width - 4,
+      y: thumbY,
+      width: 4,
+      height: Math.min(listRect.height, thumbHeight),
+    });
   }
 
   let emptyState: LoadoutEmptyStateLayout | null = null;
@@ -637,6 +668,9 @@ export function computeLoadoutLayout(
     filterChips: Object.freeze(filterChips),
     listRect,
     rows: Object.freeze(rowLayouts),
+    maxScroll,
+    scrollOffset,
+    scrollIndicatorRect,
     emptyState,
     slotHeight,
     rowHeight,
@@ -1676,6 +1710,17 @@ export function drawLoadout(
   for (const rowLayout of layout.rows) {
     drawGeneralRow(context, theme, rowLayout);
   }
+  if (layout.scrollIndicatorRect) {
+    fillRoundedRect(
+      context,
+      layout.scrollIndicatorRect.x,
+      layout.scrollIndicatorRect.y,
+      layout.scrollIndicatorRect.width,
+      layout.scrollIndicatorRect.height,
+      layout.scrollIndicatorRect.width / 2,
+      token(theme, "line/strong"),
+    );
+  }
 
   if (layout.emptyState) {
     drawText(
@@ -2099,6 +2144,8 @@ export interface LoadoutPageState {
   readonly saveErrorMessage: string | null;
   readonly saveStatusText: string;
   readonly detailScrollOffset: number;
+  readonly scrollOffset: number;
+  readonly maxScroll: number;
   readonly savedCount: number;
   readonly dirty: boolean;
   readonly entered: boolean;
@@ -2207,6 +2254,15 @@ export function createLoadoutPage(
   let savedCount = 0;
   let entered = false;
   let detailScrollOffset = 0;
+  let listScrollOffset = 0;
+  let listDrag: {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startOffset: number;
+    moved: boolean;
+  } | null = null;
+  let suppressListTap = false;
   let detailDrag: {
     pointerId: number;
     startX: number;
@@ -2266,6 +2322,7 @@ export function createLoadoutPage(
       issues: currentValidation().issues,
       saveState,
       saveErrorMessage,
+      scrollOffset: listScrollOffset,
     });
   };
 
@@ -2324,6 +2381,8 @@ export function createLoadoutPage(
       saveErrorMessage,
       saveStatusText: saveStatus.text,
       detailScrollOffset,
+      scrollOffset: listScrollOffset,
+      maxScroll: computeLayout().maxScroll,
       savedCount,
       dirty,
       entered,
@@ -2347,6 +2406,8 @@ export function createLoadoutPage(
   };
 
   const openDetail = (generalId: string): void => {
+    listDrag = null;
+    suppressListTap = false;
     detailScrollOffset = 0;
     detailDrag = null;
     suppressNextTap = false;
@@ -2554,6 +2615,9 @@ export function createLoadoutPage(
     id: LOADOUT_PAGE_ID,
     onEnter() {
       entered = true;
+      listScrollOffset = 0;
+      listDrag = null;
+      suppressListTap = false;
       refreshFromStore();
     },
     onResume() {
@@ -2595,13 +2659,57 @@ export function createLoadoutPage(
       if (modal?.type === "detail") {
         return handleDetailInput(input);
       }
-      if (input.type !== "tap" && input.type !== "longPress") {
-        return false;
-      }
       if (modal?.type === "formation") {
         return handleFormationInput(input);
       }
       const layout = computeLayout();
+      if (input.type === "start") {
+        suppressListTap = false;
+        listDrag = null;
+        if (inside(layout.listRect, input.x, input.y) && layout.maxScroll > 0) {
+          listDrag = {
+            pointerId: input.pointerId,
+            startX: input.x,
+            startY: input.y,
+            startOffset: layout.scrollOffset,
+            moved: false,
+          };
+        }
+        return true;
+      }
+      if (input.type === "move") {
+        if (!listDrag || listDrag.pointerId !== input.pointerId) return true;
+        const dx = input.x - listDrag.startX;
+        const dy = input.y - listDrag.startY;
+        if (
+          !listDrag.moved &&
+          Math.abs(dy) > 8 &&
+          Math.abs(dy) >= Math.abs(dx)
+        ) {
+          listDrag.moved = true;
+        }
+        if (listDrag.moved) {
+          listScrollOffset = Math.min(
+            layout.maxScroll,
+            Math.max(0, listDrag.startOffset - dy),
+          );
+        }
+        return true;
+      }
+      if (input.type === "end" || input.type === "cancel") {
+        if (listDrag && listDrag.pointerId === input.pointerId) {
+          if (listDrag.moved) suppressListTap = true;
+          listDrag = null;
+        }
+        return true;
+      }
+      if (input.type !== "tap" && input.type !== "longPress") {
+        return false;
+      }
+      if (input.type === "tap" && suppressListTap) {
+        suppressListTap = false;
+        return true;
+      }
       const backHit = hitTestTitleBar(layout.titleBar, input.x, input.y);
       if (input.type === "tap" && backHit?.kind === "back") {
         return requestBack("title");
@@ -2638,10 +2746,14 @@ export function createLoadoutPage(
       for (const chip of layout.filterChips) {
         if (inside(chip.hitRect, input.x, input.y) && !inside(chip.rect, input.x, input.y)) {
           filter = chip.label;
+          listScrollOffset = 0;
+          listDrag = null;
           return true;
         }
         if (inside(chip.rect, input.x, input.y)) {
           filter = chip.label;
+          listScrollOffset = 0;
+          listDrag = null;
           return true;
         }
       }
@@ -2675,6 +2787,7 @@ export function createLoadoutPage(
         inside(layout.emptyState.buttonRect, input.x, input.y)
       ) {
         filter = "全部";
+        listScrollOffset = 0;
         return true;
       }
       if (inside(layout.saveButtonRect, input.x, input.y)) {

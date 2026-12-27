@@ -556,3 +556,53 @@ test("B-03 page unlock success and failure keep state and never auto-replace loa
   assert.deepEqual(saveOf(store).loadout.selected_generals, ["gen_guanyu"]);
   assert.deepEqual(saveOf(store).unlocked.weapons, []);
 });
+
+
+test("B-03 图鉴网格可上下拖动滚动并更新可见卡片", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+  });
+  const page = createDexPage({ tables, saveStore: store });
+  page.onEnter();
+  let layout = layoutFor(page);
+  assert.ok(layout.maxScroll > 0);
+  const beforeCells = layout.cells.map((cell) => cell.entry.id);
+  const x = layout.gridRect.x + layout.gridRect.width / 2;
+  const y = layout.gridRect.y + 160;
+  page.onInput({
+    type: "start",
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId: 1,
+    timestamp: 0,
+    durationMs: 0,
+  });
+  page.onInput({
+    type: "move",
+    x,
+    y: y - 320,
+    screenX: x,
+    screenY: y - 320,
+    pointerId: 1,
+    timestamp: 100,
+    durationMs: 100,
+  });
+  page.onInput({
+    type: "end",
+    x,
+    y: y - 320,
+    screenX: x,
+    screenY: y - 320,
+    pointerId: 1,
+    timestamp: 200,
+    durationMs: 200,
+  });
+  assert.ok(page.getState().scrollOffset > 0);
+  layout = layoutFor(page);
+  assert.notDeepEqual(
+    layout.cells.map((cell) => cell.entry.id),
+    beforeCells,
+  );
+});
