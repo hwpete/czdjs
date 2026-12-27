@@ -1707,8 +1707,27 @@ export function drawLoadout(
     drawPressTint(context, theme, chip.rect, theme.radius.pill);
   }
 
-  for (const rowLayout of layout.rows) {
-    drawGeneralRow(context, theme, rowLayout);
+  if (layout.rows.length > 0) {
+    const rectFn = context.rect;
+    const clipFn = context.clip;
+    const canClip =
+      typeof rectFn === "function" && typeof clipFn === "function";
+    context.save();
+    if (canClip) {
+      context.beginPath();
+      rectFn.call(
+        context,
+        layout.listRect.x,
+        layout.listRect.y,
+        layout.listRect.width,
+        layout.listRect.height,
+      );
+      clipFn.call(context);
+    }
+    for (const rowLayout of layout.rows) {
+      drawGeneralRow(context, theme, rowLayout);
+    }
+    context.restore();
   }
   if (layout.scrollIndicatorRect) {
     fillRoundedRect(
