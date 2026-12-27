@@ -24,6 +24,7 @@ import {
   selectSlot,
   setGeneralEquipment,
   toggleUnitPoolUnit,
+  unitDisplayTagLabels,
   unitPoolSummary,
   unitTagLabel,
   validateLoadout,
@@ -234,7 +235,7 @@ export function computeLoadoutRowLayout(
   });
   const factionWidth = Math.max(40, captionSize * 2);
   const factionRect: Rect = Object.freeze({
-    x: starRect.x + starRect.width + 8,
+    x: starRect.x + starRect.width + 16,
     y: nameY + (bodyLh - captionLh) / 2,
     width: factionWidth,
     height: captionLh,
@@ -807,10 +808,15 @@ export function computeLoadoutLayout(
     );
     const rowOffset =
       poolPanelScrollOffset - firstVisible * poolRowHeight;
-    const visibleCount = Math.min(
-      Math.max(0, Math.floor(poolPanelListRect.height / poolRowHeight)),
-      optionCount - firstVisible,
-    );
+    const visibleCount =
+      poolPanelListRect.height <= 0
+        ? 0
+        : Math.min(
+            Math.ceil(
+              (poolPanelListRect.height + rowOffset) / poolRowHeight,
+            ),
+            optionCount - firstVisible,
+          );
     for (let offset = 0; offset < visibleCount; offset += 1) {
       const index = firstVisible + offset;
       poolPanelRows.push(
@@ -849,7 +855,6 @@ export function computeLoadoutLayout(
       ? null
       : input.slots[input.selectedSlot] ?? null;
   const rowLayouts: LoadoutRowLayout[] = [];
-  const maxVisible = Math.max(0, Math.floor(listRect.height / rowHeight));
   const contentHeight = input.rows.length * rowHeight;
   const maxScroll = Math.max(0, contentHeight - listRect.height);
   const rawScroll = input.scrollOffset ?? 0;
@@ -859,7 +864,15 @@ export function computeLoadoutLayout(
   );
   const firstVisibleRow = Math.max(0, Math.floor(scrollOffset / rowHeight));
   const rowOffset = scrollOffset - firstVisibleRow * rowHeight;
-  const visibleCount = Math.min(maxVisible, input.rows.length - firstVisibleRow);
+  // Include the partially visible row at the bottom edge; otherwise the
+  // last full row count leaves a shifting blank strip while scrolling.
+  const visibleCount =
+    listRect.height <= 0
+      ? 0
+      : Math.min(
+          Math.ceil((listRect.height + rowOffset) / rowHeight),
+          input.rows.length - firstVisibleRow,
+        );
   for (let offset = 0; offset < visibleCount; offset += 1) {
     const index = firstVisibleRow + offset;
     const rect: Rect = Object.freeze({
@@ -1114,11 +1127,12 @@ export function computeLoadoutDetailLayout(
   const infoLineHeight = bodyLh;
   const infoLines: string[] = [];
   infoLines.push(
-    `阵营 ${detail.faction} · 攻 ${detail.general.attack} · 防 ${detail.general.defense} · 兵 ${detail.troops}`,
+    `阵营：${detail.faction} · 阵法人数：${detail.troops}`,
   );
   infoLines.push(
-    `生命 ${detail.general.hp} · 姓名配方 ${detail.nameGlyphs.join(" ")}`,
+    `生命 ${detail.general.hp} · 攻击 ${detail.general.attack} · 防御 ${detail.general.defense}`,
   );
+  infoLines.push(`姓名配方：${detail.nameGlyphs.join("")}`);
   if (!detail.unlocked) {
     infoLines.push(`未解锁 · 碎片 ${detail.fragmentText}`);
   }
@@ -1128,14 +1142,21 @@ export function computeLoadoutDetailLayout(
     ...wrapTextLines(`领阵阵法：${formationName}`, typo.body, innerWidth, 1),
   );
   if (detail.formation?.bonusText) {
-    formationLines.push(
-      ...wrapTextLines(
-        `加成：${detail.formation.bonusText}`,
-        typo.caption,
-        innerWidth,
-        2,
-      ),
-    );
+    const clauses = detail.formation.bonusText
+      .split("；")
+      .map((clause) => clause.trim())
+      .filter((clause) => clause.length > 0);
+    for (const clause of clauses) {
+      const prefix = clause.startsWith("成阵光环：") ? "" : "阵法加成：";
+      formationLines.push(
+        ...wrapTextLines(
+          `${prefix}${clause}`,
+          typo.caption,
+          innerWidth,
+          2,
+        ),
+      );
+    }
   }
 
   const optionWidth = (innerWidth - DETAIL_OPTION_GAP) / DETAIL_OPTION_COLS;
@@ -2226,10 +2247,9 @@ function drawUnitPoolPanel(
       align: "left",
       baseline: "top",
     });
+    const displayTags = unitDisplayTagLabels(option.tags);
     const tagText =
-      option.tags.length > 0
-        ? option.tags.map((tag) => unitTagLabel(tag)).join(" · ")
-        : "无 tag";
+      displayTags.length > 0 ? displayTags.join(" · ") : "无标签";
     drawText(context, tagText, nameX, contentTop + bodyLh + 4, {
       size: typo.caption,
       color: token(theme, "text/secondary"),
@@ -3712,10 +3732,12 @@ export function createLoadoutPage(
             return true;
           }
         }
-        for (const rowLayout of layout.rows) {
-          if (inside(rowLayout.rect, input.x, input.y)) {
-            openDetail(rowLayout.row.id);
-            return true;
+        if (inside(layout.listRect, input.x, input.y)) {
+          for (const rowLayout of layout.rows) {
+            if (inside(rowLayout.rect, input.x, input.y)) {
+              openDetail(rowLayout.row.id);
+              return true;
+            }
           }
         }
         return false;
@@ -3746,30 +3768,32 @@ export function createLoadoutPage(
           return true;
         }
       }
-      for (const rowLayout of layout.rows) {
-        if (!inside(rowLayout.rect, input.x, input.y)) continue;
-        if (
-          rowLayout.formationHitRect &&
-          inside(rowLayout.formationHitRect, input.x, input.y)
-        ) {
-          openFormation(rowLayout.row.formationId);
+      if (inside(layout.listRect, input.x, input.y)) {
+        for (const rowLayout of layout.rows) {
+          if (!inside(rowLayout.rect, input.x, input.y)) continue;
+          if (
+            rowLayout.formationHitRect &&
+            inside(rowLayout.formationHitRect, input.x, input.y)
+          ) {
+            openFormation(rowLayout.row.formationId);
+            return true;
+          }
+          if (!rowLayout.row.unlocked) {
+            openDetail(rowLayout.row.id);
+            return true;
+          }
+          if (!selectionActive) {
+            return true;
+          }
+          const result = assignGeneralToSelectedSlot(
+            catalog,
+            currentSave,
+            working,
+            rowLayout.row.id,
+          );
+          applyWorkingResult(result);
           return true;
         }
-        if (!rowLayout.row.unlocked) {
-          openDetail(rowLayout.row.id);
-          return true;
-        }
-        if (!selectionActive) {
-          return true;
-        }
-        const result = assignGeneralToSelectedSlot(
-          catalog,
-          currentSave,
-          working,
-          rowLayout.row.id,
-        );
-        applyWorkingResult(result);
-        return true;
       }
       if (
         layout.emptyState?.buttonRect &&
@@ -3928,19 +3952,21 @@ export function hitTestLoadout(
       return Object.freeze({ kind: "filter", value: chip.label });
     }
   }
-  for (const rowLayout of layout.rows) {
-    if (!inside(rowLayout.rect, x, y)) continue;
-    if (
-      rowLayout.formationHitRect &&
-      inside(rowLayout.formationHitRect, x, y)
-    ) {
-      return Object.freeze({
-        kind: "formation",
-        generalId: rowLayout.row.id,
-        formationId: rowLayout.row.formationId,
-      });
+  if (inside(layout.listRect, x, y)) {
+    for (const rowLayout of layout.rows) {
+      if (!inside(rowLayout.rect, x, y)) continue;
+      if (
+        rowLayout.formationHitRect &&
+        inside(rowLayout.formationHitRect, x, y)
+      ) {
+        return Object.freeze({
+          kind: "formation",
+          generalId: rowLayout.row.id,
+          formationId: rowLayout.row.formationId,
+        });
+      }
+      return Object.freeze({ kind: "row", generalId: rowLayout.row.id });
     }
-    return Object.freeze({ kind: "row", generalId: rowLayout.row.id });
   }
   if (
     layout.emptyState?.buttonRect &&

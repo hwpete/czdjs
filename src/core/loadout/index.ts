@@ -468,6 +468,17 @@ export function unitRoleLabel(role: string): string {
   return role;
 }
 
+export function unitDisplayTagLabels(
+  tags: readonly string[],
+): readonly string[] {
+  const labels: string[] = [];
+  if (tags.includes("front")) labels.push("前排");
+  else if (tags.includes("back")) labels.push("后排");
+  if (tags.includes("melee")) labels.push("近战");
+  else if (tags.includes("ranged")) labels.push("远程");
+  return Object.freeze(labels);
+}
+
 export function formatUnitTraitDescription(
   trait: Pick<LoadoutUnitTrait, "kind" | "tag" | "paramA" | "paramB">,
 ): string {

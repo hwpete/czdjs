@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "task": "G-03 / JYKJ-153",
-  "configVersion": "2.1.1",
+  "task": "G-03 / JYKJ-153 follow-up polish",
+  "configVersion": "2.1.2",
   "viewport": "750x1334",
   "safeArea": {
     "top": 174,
@@ -14,6 +14,11 @@
     "g03-dex-unit-success",
     "g03-dex-unit-max",
     "g03-dex-general-large-contrast",
+    "g03-followup-lineup-list",
+    "g03-followup-lineup-scroll",
+    "g03-followup-lineup-detail",
+    "g03-followup-dex-unit-detail",
+    "g03-followup-dex-general-detail",
     "g03-result-win-tokens",
     "g03-result-loss-tokens"
   ],
@@ -24,6 +29,11 @@
     "g03-dex-unit-success",
     "g03-dex-unit-max",
     "g03-dex-general-large-contrast",
+    "g03-followup-lineup-list",
+    "g03-followup-lineup-scroll",
+    "g03-followup-lineup-detail",
+    "g03-followup-dex-unit-detail",
+    "g03-followup-dex-general-detail",
     "g03-result-win-tokens",
     "g03-result-loss-tokens"
   ],
@@ -32,11 +42,16 @@
       "id": "g03-dex-unit-default",
       "title": "G-03 小兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
       "expectedTexts": [
-        "星级 4★ / 5★",
-        "当前加成：HP +16% · ATK +16%",
-        "下一星加成：HP +20% · ATK +20%",
+        "星级：4★ / 5★",
+        "当前加成：生命 +16% · 攻击 +16%",
+        "下一星加成：生命 +20% · 攻击 +20%",
         "升星消耗：60 兵符 · 当前余额 80",
         "升星 · 消耗 60 兵符"
+      ],
+      "forbiddenTexts": [
+        "点击升星后需二次确认",
+        "HP +",
+        "ATK +"
       ],
       "pageId": "SCR-03",
       "stateId": "SCR03-D04",
@@ -48,19 +63,25 @@
       "starUpgrade": null,
       "tokenAwardVisible": null,
       "geometry": {
+        "starBanner": "星级：4★ / 5★",
+        "tagChips": [
+          "前排",
+          "近战"
+        ],
         "upgradeBlockRect": {
           "x": 28,
-          "y": 781,
+          "y": 814,
           "width": 694,
-          "height": 338
+          "height": 293
         },
         "upgradeButtonRect": {
           "x": 42,
-          "y": 1019,
+          "y": 1007,
           "width": 666,
           "height": 88
         },
-        "detailScrollOffset": 0,
+        "upgradeMessageLines": [],
+        "detailScrollOffset": 178,
         "cardStar": 4
       }
     },
@@ -70,8 +91,13 @@
       "expectedTexts": [
         "确认升星 · 消耗 60 兵符",
         "取消",
+        "星级：4★ / 5★"
+      ],
+      "forbiddenTexts": [
+        "点击升星后需二次确认",
         "二次确认后扣除兵符",
-        "星级 4★ / 5★"
+        "HP +",
+        "ATK +"
       ],
       "pageId": "SCR-03",
       "stateId": "SCR03-D04",
@@ -86,31 +112,32 @@
         "mode": "confirm",
         "expectedStar": 4,
         "cost": 60,
-        "message": "二次确认后扣除兵符"
+        "message": ""
       },
       "tokenAwardVisible": null,
       "geometry": {
         "confirmRect": {
           "x": 42,
-          "y": 1019,
+          "y": 1007,
           "width": 476,
           "height": 88
         },
         "cancelRect": {
           "x": 528,
-          "y": 1019,
+          "y": 1007,
           "width": 180,
           "height": 88
         },
         "confirmHeight": 88,
         "cancelHeight": 88,
+        "upgradeMessageLines": [],
         "save": {
           "kind": "unit",
           "id": "unit_daodun",
           "mode": "confirm",
           "expectedStar": 4,
           "cost": 60,
-          "message": "二次确认后扣除兵符"
+          "message": ""
         }
       }
     },
@@ -118,10 +145,16 @@
       "id": "g03-dex-general-insufficient",
       "title": "G-03 武将详情兵符不足：内联差距提示，不进入确认、不改存档",
       "expectedTexts": [
-        "下一星加成：HP +12% · ATK +12%",
+        "当前加成：生命 +8% · 攻击 +8%",
+        "下一星加成：生命 +12% · 攻击 +12%",
         "升星消耗：20 兵符 · 当前余额 6",
-        "兵符不足，还差 14",
-        "升星 · 消耗 20 兵符"
+        "兵符不足，还差 14"
+      ],
+      "forbiddenTexts": [
+        "点击升星后需二次确认",
+        "升星 · 消耗 20 兵符",
+        "HP +",
+        "ATK +"
       ],
       "pageId": "SCR-03",
       "stateId": "SCR03-D01",
@@ -148,6 +181,10 @@
           "cost": null,
           "message": "兵符不足，还差 14"
         },
+        "upgradeButtonRect": null,
+        "upgradeMessageLines": [
+          "兵符不足，还差 14"
+        ],
         "tokens": 6,
         "star": 2
       }
@@ -157,10 +194,11 @@
       "title": "G-03 小兵升星成功：扣兵符、升星、卡片/详情同步刷新",
       "expectedTexts": [
         "升星成功：刀盾兵 5★",
-        "星级 5★ / 5★",
+        "星级：5★ / 5★",
         "下一星加成：已满星",
         "当前余额：20 兵符 · 已满星"
       ],
+      "forbiddenTexts": [],
       "pageId": "SCR-03",
       "stateId": "SCR03-D04",
       "modal": {
@@ -188,10 +226,15 @@
       "id": "g03-dex-unit-max",
       "title": "G-03 小兵已满星：只显示满星态，不提供升星按钮",
       "expectedTexts": [
-        "星级 5★ / 5★",
-        "当前加成：HP +20% · ATK +20%",
+        "星级：5★ / 5★",
+        "当前加成：生命 +20% · 攻击 +20%",
         "下一星加成：已满星",
         "当前余额：20 兵符 · 已满星"
+      ],
+      "forbiddenTexts": [
+        "点击升星后需二次确认",
+        "HP +",
+        "ATK +"
       ],
       "pageId": "SCR-03",
       "stateId": "SCR03-D04",
@@ -206,10 +249,11 @@
         "upgradeButtonRect": null,
         "upgradeBlockRect": {
           "x": 28,
-          "y": 924,
+          "y": 912,
           "width": 694,
           "height": 195
-        }
+        },
+        "upgradeMessageLines": []
       }
     },
     {
@@ -218,8 +262,14 @@
       "expectedTexts": [
         "确认升星 · 消耗 20 兵符",
         "取消",
-        "当前加成：HP +8% · ATK +8%",
-        "下一星加成：HP +12% · ATK +12%"
+        "当前加成：生命 +8% · 攻击 +8%",
+        "下一星加成：生命 +12% · 攻击 +12%"
+      ],
+      "forbiddenTexts": [
+        "点击升星后需二次确认",
+        "二次确认后扣除兵符",
+        "HP +",
+        "ATK +"
       ],
       "pageId": "SCR-03",
       "stateId": "SCR03-D01",
@@ -234,37 +284,220 @@
         "mode": "confirm",
         "expectedStar": 2,
         "cost": 20,
-        "message": "二次确认后扣除兵符"
+        "message": ""
       },
       "tokenAwardVisible": null,
       "geometry": {
         "upgradeBlockRect": {
           "x": 28,
-          "y": 657,
+          "y": 714,
           "width": 694,
-          "height": 442
+          "height": 377
         },
         "confirmRect": {
           "x": 42,
-          "y": 999,
+          "y": 991,
           "width": 476,
           "height": 88
         },
         "cancelRect": {
           "x": 528,
-          "y": 999,
+          "y": 991,
           "width": 180,
           "height": 88
         },
         "confirmHeight": 88,
         "cancelHeight": 88,
+        "upgradeMessageLines": [],
         "viewportRect": {
           "x": 0,
           "y": 491,
           "width": 750,
           "height": 695
         },
-        "scrollOffset": 208
+        "scrollOffset": 660
+      }
+    },
+    {
+      "id": "g03-followup-lineup-list",
+      "title": "跟进修复：阵容列表星级与阵营保持 16px 间距，底部不遮挡",
+      "expectedTexts": [
+        "阵容",
+        "关羽",
+        "3★",
+        "蜀",
+        "青龙偃月阵"
+      ],
+      "forbiddenTexts": [],
+      "pageId": "SCR-02",
+      "stateId": null,
+      "modal": null,
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "starFactionGap": 16,
+        "listRect": {
+          "x": 16,
+          "y": 696,
+          "width": 718,
+          "height": 382
+        },
+        "visibleRows": 4,
+        "lastRowBottom": 1144,
+        "belowListHit": null
+      }
+    },
+    {
+      "id": "g03-followup-lineup-scroll",
+      "title": "跟进修复：阵容滑动到底部时末行补齐视口，无空白闪带与越界命中",
+      "expectedTexts": [
+        "阵容",
+        "蜀"
+      ],
+      "forbiddenTexts": [],
+      "pageId": "SCR-02",
+      "stateId": null,
+      "modal": null,
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "scrollOffset": 210,
+        "maxScroll": 1298,
+        "listRect": {
+          "x": 16,
+          "y": 696,
+          "width": 718,
+          "height": 382
+        },
+        "visibleRows": 5,
+        "firstRowTop": 598,
+        "lastRowBottom": 1158
+      }
+    },
+    {
+      "id": "g03-followup-lineup-detail",
+      "title": "跟进修复：阵容武将详情信息分层为属性、配方、阵法与逐条加成",
+      "expectedTexts": [
+        "详情与装备 · 3★/5★",
+        "阵营：蜀 · 阵法人数：4",
+        "生命 260 · 攻击 30 · 防御 45",
+        "姓名配方：关羽",
+        "领阵阵法：青龙偃月阵",
+        "阵法加成：前排生命上限 +30%",
+        "阵法加成：后排攻击 +30%",
+        "成阵光环：全体生命上限 +10%"
+      ],
+      "forbiddenTexts": [],
+      "pageId": "SCR-02",
+      "stateId": null,
+      "modal": {
+        "type": "detail",
+        "generalId": "gen_guanyu"
+      },
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "modal": {
+          "type": "detail",
+          "generalId": "gen_guanyu"
+        },
+        "panelStateId": "SCR02-L01"
+      }
+    },
+    {
+      "id": "g03-followup-dex-unit-detail",
+      "title": "跟进修复：图鉴顺序为武将/士兵/装备，士兵详情卡片化且标签仅保留前后排与近战远程",
+      "expectedTexts": [
+        "武将 1/15",
+        "士兵 9",
+        "装备 0/30",
+        "星级：4★ / 5★",
+        "生命",
+        "攻击",
+        "防御",
+        "射程",
+        "攻速",
+        "移速",
+        "粮耗",
+        "攻墙系数",
+        "定位与标签",
+        "前排",
+        "近战",
+        "兵种特性",
+        "盾防",
+        "受到远程单位伤害 -20%"
+      ],
+      "forbiddenTexts": [
+        "HP +",
+        "ATK +",
+        "点击升星后需二次确认"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D04",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "tabs": [
+          "武将",
+          "士兵",
+          "装备"
+        ],
+        "starBanner": "星级：4★ / 5★",
+        "tagSectionTitle": "定位与标签",
+        "chips": [
+          "前排",
+          "近战"
+        ],
+        "metricCount": 8
+      }
+    },
+    {
+      "id": "g03-followup-dex-general-detail",
+      "title": "跟进修复：武将详情星级、属性、姓名阵营、阵法与装备分区展示",
+      "expectedTexts": [
+        "星级：3★ / 5★",
+        "生命",
+        "260",
+        "攻击",
+        "防御",
+        "兵力",
+        "姓名配方 · 阵营：蜀",
+        "领阵阵法",
+        "青龙偃月阵",
+        "前排生命上限 +30%；后排攻击 +30%",
+        "成阵光环：全体生命上限 +10%",
+        "武器",
+        "青龙偃月刀",
+        "玄铁甲",
+        "已拥有 · 已在阵容"
+      ],
+      "forbiddenTexts": [
+        "HP +",
+        "ATK +",
+        "点击升星后需二次确认"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D01",
+      "modal": {
+        "type": "detail",
+        "kind": "general",
+        "id": "gen_guanyu"
+      },
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "starBanner": "星级：3★ / 5★",
+        "tagSectionTitle": "姓名配方 · 阵营：蜀",
+        "calloutIds": [
+          "formation",
+          "weapon",
+          "armor"
+        ]
       }
     },
     {
@@ -275,6 +508,7 @@
         "兵符 +5",
         "当前余额 5"
       ],
+      "forbiddenTexts": [],
       "pageId": "SCR-09",
       "stateId": "SCR09-S01",
       "modal": null,
@@ -301,6 +535,7 @@
         "兵符 +1",
         "当前余额 1"
       ],
+      "forbiddenTexts": [],
       "pageId": "SCR-09",
       "stateId": "SCR09-S02",
       "modal": null,

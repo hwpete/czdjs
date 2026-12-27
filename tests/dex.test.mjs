@@ -318,8 +318,8 @@ test("B-03 catalog reads frozen config: three tabs, thresholds from drops_unlock
     view.tabs.map((tab) => [tab.id, tab.label, tab.count, tab.ownedCount]),
     [
       ["general", "武将", 15, 1],
+      ["units", "士兵", 9, 0],
       ["equipment", "装备", 30, 0],
-      ["units", "小兵", 9, 0],
     ],
   );
   assert.equal(view.entries.length, 15);
@@ -367,7 +367,7 @@ test("UI-01 小兵 Tab reads 9 units, stars and trait text from config/save", ()
   assert.equal(daodun.star, 4);
   assert.equal(daodun.maxStar, 5);
   assert.equal(daodun.starText, "4★");
-  assert.equal(daodun.subInfoText, "近战 · 前排 · 盾兵");
+  assert.equal(daodun.subInfoText, "前排 · 近战");
   assert.equal(daodun.summaryText, "生命120 · 攻8 · 防40");
   assert.equal(daodun.traitName, "盾防");
   assert.equal(daodun.traitDescription, "受到远程单位伤害 -20%");
@@ -378,19 +378,22 @@ test("UI-01 小兵 Tab reads 9 units, stars and trait text from config/save", ()
   assert.equal(daodunDetail.canUnlock, false);
   assert.equal(daodunDetail.canGoToLoadout, false);
   assert.equal(daodunDetail.fragmentSummary, null);
-  assert.ok(daodunDetail.lines.includes("星级 4★ / 5★"));
+  assert.ok(daodunDetail.lines.includes("星级：4★ / 5★"));
   assert.ok(daodunDetail.lines.includes("射程 1 · 攻速 1 秒/次"));
   assert.ok(daodunDetail.lines.includes("移速 40 · 粮耗 1 · 攻墙 100%"));
-  assert.ok(daodunDetail.lines.includes("定位 近战 · 标签 前排 / 近战 / 盾兵"));
-  assert.ok(daodunDetail.lines.includes("特性 盾防：受到远程单位伤害 -20%"));
+  assert.ok(daodunDetail.lines.includes("标签：前排 · 近战"));
+  assert.ok(daodunDetail.lines.includes("特性：盾防"));
+  assert.ok(daodunDetail.lines.includes("说明：受到远程单位伤害 -20%"));
 
   const chongcheDetail = getDexDetail(catalog, save, "unit", "unit_chongche");
-  assert.ok(chongcheDetail.lines.includes("星级 1★ / 5★"));
+  assert.ok(chongcheDetail.lines.includes("星级：1★ / 5★"));
   assert.ok(chongcheDetail.lines.includes("射程 1 · 攻速 1.6 秒/次"));
   assert.ok(chongcheDetail.lines.includes("移速 30 · 粮耗 2 · 攻墙 400%"));
+  assert.ok(chongcheDetail.lines.includes("标签：前排 · 近战"));
+  assert.ok(chongcheDetail.lines.includes("特性：巨车"));
   assert.ok(
     chongcheDetail.lines.includes(
-      "特性 巨车：单次受到伤害不超过最大生命的 15%",
+      "说明：单次受到伤害不超过最大生命的 15%",
     ),
   );
 
@@ -400,7 +403,7 @@ test("UI-01 小兵 Tab reads 9 units, stars and trait text from config/save", ()
   assert.equal(guanyu.starText, "3★");
   assert.ok(
     getDexDetail(catalog, save, "general", "gen_guanyu").lines.includes(
-      "星级 3★ / 5★",
+      "星级：3★ / 5★",
     ),
   );
 
@@ -468,7 +471,7 @@ test("UI-01 missing or empty unit config keeps a read-only empty state", () => {
   const emptyTexts = renderedTexts(emptyRender.ops);
   assert.ok(emptyTexts.includes(DEX_UNITS_EMPTY_TEXT));
   assert.ok(emptyTexts.includes("返回"));
-  assert.ok(emptyTexts.includes("小兵 0"));
+  assert.ok(emptyTexts.includes("士兵 0"));
 });
 
 test("B-03 three states, card/detail fragment text, overflow, badges and hints come from config/save", () => {
@@ -618,7 +621,7 @@ test("B-03 TC-META-02: 15 将均有专属武器与护甲，允许留空且不视
   assert.equal(zhugeliang.armorSlot.effectText, "减伤：受远程伤害 -20%");
 
   const zhangfeiDetail = getDexDetail(catalog, save, "general", "gen_zhangfei");
-  assert.ok(zhangfeiDetail.lines.includes("对应阵法 蛇矛突阵"));
+  assert.ok(zhangfeiDetail.lines.includes("对应阵法：蛇矛突阵"));
   assert.ok(zhangfeiDetail.lines.some((line) => line.includes("丈八蛇矛")));
   for (const line of zhangfeiDetail.lines) {
     assert.equal(/缺失|未配置|缺省/.test(line), false);
@@ -740,7 +743,7 @@ test("B-03 layout, render and hit testing cover the new 15/30 catalog", () => {
   assert.ok(texts.includes("收集 2/45"));
   assert.ok(texts.includes("武将 1/15"));
   assert.ok(texts.includes("装备 1/30"));
-  assert.ok(texts.includes("小兵 9"));
+  assert.ok(texts.includes("士兵 9"));
   assert.ok(texts.includes("2★"));
   assert.ok(texts.includes("关羽"));
   assert.ok(texts.includes("张飞"));
@@ -757,7 +760,7 @@ test("B-03 layout, render and hit testing cover the new 15/30 catalog", () => {
     false,
   );
 
-  tapRect(page, layout.tabs[1].rect);
+  tapRect(page, layout.tabs[2].rect);
   const equipLayout = layoutFor(page);
   assert.equal(page.getState().tab, "equipment");
   const equipDraw = createRecordingContext();
@@ -811,14 +814,14 @@ test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text",
   const texts = renderedTexts(render.ops);
   for (const expected of [
     "兵种 9",
-    "小兵 9",
+    "士兵 9",
     "刀盾兵",
     "4★",
     "长枪兵",
     "2★",
     DEX_UNITS_ACTION_LABEL,
     "生命120 · 攻8 · 防40",
-    "近战 · 前排 · 盾兵",
+    "前排 · 近战",
   ]) {
     assert.ok(texts.includes(expected), expected);
   }
@@ -846,7 +849,7 @@ test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text",
   drawDex(generalRender.context, createTheme(), layout);
   assert.ok(renderedTexts(generalRender.ops).includes("3★"));
 
-  tapRect(page, layout.tabs[2].rect);
+  tapRect(page, layout.tabs[1].rect);
   assert.equal(page.getState().tab, "units");
   layout = layoutFor(page);
   const beforeY = layout.cells.find(
@@ -932,7 +935,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
   assert.ok(unit);
   assert.equal(unit.kind, "unit");
   assert.equal(unitLayout.infoLines.length, 0);
-  assert.equal(unit.starBanner?.text, "星级 4★ / 5★");
+  assert.equal(unit.starBanner?.text, "星级：4★ / 5★");
   assert.deepEqual(
     unit.metrics.map((metric) => [metric.label, metric.value]),
     [
@@ -955,7 +958,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
   assert.equal(unit.tagSection?.title, "定位与标签");
   assert.deepEqual(
     unit.tagSection?.chips.map((chip) => chip.label),
-    ["近战", "前排", "盾兵"],
+    ["前排", "近战"],
   );
   assert.deepEqual(
     unit.callouts.map((callout) => callout.id),
@@ -971,7 +974,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
 
   const unitTexts = renderedTexts(renderPage(page).ops);
   for (const expected of [
-    "星级 4★ / 5★",
+    "星级：4★ / 5★",
     "生命",
     "120",
     "攻墙系数",
@@ -999,7 +1002,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
   assert.ok(general);
   assert.equal(general.kind, "general");
   assert.equal(generalLayout.infoLines.length, 0);
-  assert.equal(general.starBanner?.text, "星级 3★ / 5★");
+  assert.equal(general.starBanner?.text, "星级：3★ / 5★");
   assert.deepEqual(
     general.metrics.map((metric) => [metric.label, metric.value]),
     [
@@ -1009,7 +1012,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
       ["兵力", "4"],
     ],
   );
-  assert.equal(general.tagSection?.title, "姓名配方 · 阵营 蜀");
+  assert.equal(general.tagSection?.title, "姓名配方 · 阵营：蜀");
   assert.deepEqual(
     general.tagSection?.chips.map((chip) => chip.label),
     ["关", "羽"],
@@ -1041,10 +1044,10 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
 
   const generalTexts = renderedTexts(renderPage(page).ops);
   for (const expected of [
-    "星级 3★ / 5★",
+    "星级：3★ / 5★",
     "生命",
     "260",
-    "姓名配方 · 阵营 蜀",
+    "姓名配方 · 阵营：蜀",
     "领阵阵法",
     "青龙偃月阵",
     "前排生命上限 +30%；后排攻击 +30%",
@@ -1123,7 +1126,7 @@ test("UI-01 structured detail fits large text, high contrast and scrolls", () =>
 
   const largeTexts = renderedTexts(renderPage(page).ops);
   for (const expected of [
-    "星级 4★ / 5★",
+    "星级：4★ / 5★",
     "攻墙系数",
     "100%",
     "定位与标签",
@@ -1156,7 +1159,7 @@ test("B-03 page unlock success and failure keep state and never auto-replace loa
   const page = createDexPage({ tables, saveStore: store });
   page.onEnter();
   let layout = layoutFor(page);
-  tapRect(page, layout.tabs[1].rect);
+  tapRect(page, layout.tabs[2].rect);
   layout = layoutFor(page);
   const cell = layout.cells.find((entry) => entry.entry.id === "eq_qinglongdao");
   assert.ok(cell);
@@ -1296,14 +1299,19 @@ test("G-03 unit detail inline confirm/cancel/outside-cancel upgrades and refresh
 
   let found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
   assert.ok(found.rect.height >= 88);
+  assert.equal(found.layout.upgradeMessageLines.length, 0);
+  assert.equal(
+    found.layout.upgradeLines.some((line) => /HP|ATK|点击升星后需二次确认/.test(line)),
+    false,
+  );
   assert.ok(
     found.layout.upgradeLines.some((line) =>
-      line.includes("当前加成：HP +16% · ATK +16%"),
+      line.includes("当前加成：生命 +16% · 攻击 +16%"),
     ),
   );
   assert.ok(
     found.layout.upgradeLines.some((line) =>
-      line.includes("下一星加成：HP +20% · ATK +20%"),
+      line.includes("下一星加成：生命 +20% · 攻击 +20%"),
     ),
   );
   assert.ok(
@@ -1325,6 +1333,7 @@ test("G-03 unit detail inline confirm/cancel/outside-cancel upgrades and refresh
   assert.ok(detailLayout.upgradeCancelRect);
   assert.equal(detailLayout.upgradeConfirmRect.height, 88);
   assert.equal(detailLayout.upgradeCancelRect.height, 88);
+  assert.equal(detailLayout.upgradeMessageLines.length, 0);
   assert.ok(detailLayout.upgradeConfirmLabel?.includes("确认升星 · 消耗 60 兵符"));
 
   tapRect(page, detailLayout.upgradeCancelRect);
@@ -1395,6 +1404,13 @@ test("G-03 general upgrade inline insufficient and write-failure keep save uncha
   tapRect(page, found.rect);
   assert.equal(page.getState().starUpgrade?.mode, "insufficient");
   assert.ok(page.getState().starUpgrade?.message.includes("兵符不足，还差 14"));
+  const insufficientLayout = detailLayoutFor(page, store);
+  assert.equal(insufficientLayout.upgradeButtonRect, null);
+  assert.ok(
+    insufficientLayout.upgradeMessageLines.some((line) =>
+      line.includes("兵符不足，还差 14"),
+    ),
+  );
   assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 2);
   assert.equal(store.getState().save.progression.tokens, 6);
 
@@ -1500,6 +1516,11 @@ test("G-03 upgrade block stays disabled for invalid config and fits large text",
   );
   assert.ok(confirm.rect.height >= 88);
   assert.ok(confirm.layout.upgradeCancelRect?.height >= 88);
+  assert.equal(confirm.layout.upgradeMessageLines.length, 0);
+  assert.equal(
+    confirm.layout.upgradeLines.some((line) => /HP|ATK|点击升星后需二次确认/.test(line)),
+    false,
+  );
   assert.equal(page.getState().lastNotice, null);
   assert.equal(page.getState().feedback, null);
 });

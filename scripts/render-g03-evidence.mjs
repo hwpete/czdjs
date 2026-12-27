@@ -11,8 +11,11 @@ import { createMetaCatalog, createMetaService } from "../src/core/meta/index.ts"
 import {
   computeDexDetailLayout,
   computeDexLayout,
+  computeLoadoutLayout,
   createDexPage,
+  createLoadoutPage,
   createResultPage,
+  hitTestLoadout,
 } from "../src/view/pages/index.ts";
 import { computeViewport, LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 import { createTheme } from "../src/view/ui/index.ts";
@@ -255,7 +258,7 @@ const largeContrastTheme = createTheme({
 
 function createStore(overrides = {}) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.1.1" });
+  const store = createSaveStore(fake, { configVersion: "2.1.2" });
   const loaded = store.load();
   if (!loaded.ok) throw new Error(loaded.message);
   const updated = store.update((draft) => {
@@ -321,6 +324,69 @@ function dexLayout(page, theme) {
   });
 }
 
+function loadoutLayout(page, theme) {
+  const state = page.getState();
+  return computeLoadoutLayout(theme, {
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    logicalHeight: state.safeArea.logicalHeight,
+    slots: state.slots,
+    selectedSlot: state.selectedSlot,
+    filter: state.filter,
+    rows: state.rows,
+    issues: state.validation.issues,
+    saveState:
+      state.saveErrorMessage !== null
+        ? "error"
+        : state.dirty
+          ? "dirty"
+          : "clean",
+    saveErrorMessage: state.saveErrorMessage,
+    scrollOffset: state.scrollOffset,
+    unitPoolSummaryText: state.unitPoolSummaryText,
+    unitPoolCoverage: state.unitPoolCoverage,
+    unitPoolEditing: state.unitPoolEditing,
+    unitPoolDraftSummaryText: state.unitPoolDraftSummaryText,
+    unitPoolDraftMessage: state.unitPoolDraftMessage,
+    unitPoolDraftMessageTone: state.unitPoolDraftMessageTone,
+    unitPoolOptionCount: tables.units.length,
+    poolScrollOffset: state.poolScrollOffset,
+  });
+}
+
+function dragPage(page, startX, startY, endY) {
+  page.onInput({
+    type: "start",
+    x: startX,
+    y: startY,
+    screenX: startX * VIEWPORT.scale,
+    screenY: startY * VIEWPORT.scale,
+    pointerId: 3,
+    timestamp: 0,
+    durationMs: 0,
+  });
+  page.onInput({
+    type: "move",
+    x: startX,
+    y: endY,
+    screenX: startX * VIEWPORT.scale,
+    screenY: endY * VIEWPORT.scale,
+    pointerId: 3,
+    timestamp: 80,
+    durationMs: 80,
+  });
+  page.onInput({
+    type: "end",
+    x: startX,
+    y: endY,
+    screenX: startX * VIEWPORT.scale,
+    screenY: endY * VIEWPORT.scale,
+    pointerId: 3,
+    timestamp: 160,
+    durationMs: 160,
+  });
+}
+
 function detailLayout(page, store, theme) {
   const state = page.getState();
   const catalog = page.getCatalog();
@@ -343,16 +409,29 @@ function detailLayout(page, store, theme) {
   });
 }
 
-function ensureVisible(page, store, select, theme) {
+function ensureVisible(page, store, select, theme, align = "nearest") {
   let layout = detailLayout(page, store, theme);
   let target = select(layout);
   if (!target) throw new Error("detail control missing");
   const viewport = layout.viewportRect;
-  const point = center(target);
-  if (point.y < viewport.y || point.y > viewport.y + viewport.height) {
+  const edgePadding = 12;
+  let shift = 0;
+  if (align === "top") {
+    shift = target.y - (viewport.y + edgePadding);
+  } else if (target.y < viewport.y + edgePadding) {
+    shift = target.y - (viewport.y + edgePadding);
+  } else if (target.y + target.height > viewport.y + viewport.height - edgePadding) {
+    shift =
+      target.y + target.height - (viewport.y + viewport.height - edgePadding);
+  }
+  if (shift !== 0) {
+    const nextOffset = Math.min(
+      layout.maxScroll,
+      Math.max(0, layout.scrollOffset + shift),
+    );
+    const pointerDelta = -(nextOffset - layout.scrollOffset);
     const x = viewport.x + viewport.width / 2;
     const y = viewport.y + viewport.height / 2;
-    const delta = point.y - y;
     page.onInput({
       type: "start",
       x,
@@ -366,9 +445,9 @@ function ensureVisible(page, store, select, theme) {
     page.onInput({
       type: "move",
       x,
-      y: y - delta,
+      y: y + pointerDelta,
       screenX: x * VIEWPORT.scale,
-      screenY: (y - delta) * VIEWPORT.scale,
+      screenY: (y + pointerDelta) * VIEWPORT.scale,
       pointerId: 7,
       timestamp: 40,
       durationMs: 40,
@@ -376,9 +455,9 @@ function ensureVisible(page, store, select, theme) {
     page.onInput({
       type: "end",
       x,
-      y: y - delta,
+      y: y + pointerDelta,
       screenX: x * VIEWPORT.scale,
-      screenY: (y - delta) * VIEWPORT.scale,
+      screenY: (y + pointerDelta) * VIEWPORT.scale,
       pointerId: 7,
       timestamp: 80,
       durationMs: 80,
@@ -482,7 +561,13 @@ function winWallEnemy(outcome) {
 const scenarios = [];
 const svgFiles = [];
 
-async function recordScenario(id, title, expectedTexts, build) {
+async function recordScenario(
+  id,
+  title,
+  expectedTexts,
+  build,
+  forbiddenTexts = [],
+) {
   const result = await build();
   const svg = result.svg ?? renderPage(result.page);
   const texts = svg.texts();
@@ -492,6 +577,12 @@ async function recordScenario(id, title, expectedTexts, build) {
   if (missing.length > 0) {
     throw new Error(`${id} missing expected texts: ${missing.join(", ")}`);
   }
+  const forbiddenPresent = forbiddenTexts.filter((forbidden) =>
+    texts.some((text) => text.includes(forbidden)),
+  );
+  if (forbiddenPresent.length > 0) {
+    throw new Error(`${id} contains forbidden texts: ${forbiddenPresent.join(", ")}`);
+  }
   await writeFile(path.join(OUT_DIR, `${id}.svg`), svg.toSvg(), "utf8");
   svgFiles.push(id);
   const state = result.page.getState();
@@ -499,6 +590,7 @@ async function recordScenario(id, title, expectedTexts, build) {
     id,
     title,
     expectedTexts,
+    forbiddenTexts,
     pageId: state.pageId ?? null,
     stateId: state.stateId ?? null,
     modal: state.modal ?? null,
@@ -514,9 +606,9 @@ await recordScenario(
   "g03-dex-unit-default",
   "G-03 小兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
   [
-    "星级 4★ / 5★",
-    "当前加成：HP +16% · ATK +16%",
-    "下一星加成：HP +20% · ATK +20%",
+    "星级：4★ / 5★",
+    "当前加成：生命 +16% · 攻击 +16%",
+    "下一星加成：生命 +20% · 攻击 +20%",
     "升星消耗：60 兵符 · 当前余额 80",
     "升星 · 消耗 60 兵符",
   ],
@@ -527,12 +619,27 @@ await recordScenario(
       tokens: 80,
       unitStars: { unit_daodun: 4 },
     });
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      opened.theme,
+      "top",
+    );
     const layout = detailLayout(opened.page, opened.store, opened.theme);
+    const tagChips =
+      layout.structured?.tagSection?.chips.map((chip) => chip.label) ?? [];
+    if (tagChips.join("|") !== "前排|近战") {
+      throw new Error(`unexpected unit tags: ${tagChips.join("|")}`);
+    }
     return {
       page: opened.page,
       geometry: {
+        starBanner: layout.structured?.starBanner?.text ?? null,
+        tagChips,
         upgradeBlockRect: layout.upgradeBlockRect,
         upgradeButtonRect: layout.upgradeButtonRect,
+        upgradeMessageLines: layout.upgradeMessageLines,
         detailScrollOffset: opened.page.getState().detailScrollOffset,
         cardStar: opened.page.getState().view.entries.find(
           (entry) => entry.id === "unit_daodun",
@@ -540,6 +647,7 @@ await recordScenario(
       },
     };
   },
+  ["点击升星后需二次确认", "HP +", "ATK +"],
 );
 
 await recordScenario(
@@ -548,8 +656,7 @@ await recordScenario(
   [
     "确认升星 · 消耗 60 兵符",
     "取消",
-    "二次确认后扣除兵符",
-    "星级 4★ / 5★",
+    "星级：4★ / 5★",
   ],
   async () => {
     const opened = openDexDetail({
@@ -558,6 +665,13 @@ await recordScenario(
       tokens: 80,
       unitStars: { unit_daodun: 4 },
     });
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      opened.theme,
+      "top",
+    );
     const button = ensureVisible(
       opened.page,
       opened.store,
@@ -573,20 +687,22 @@ await recordScenario(
         cancelRect: layout.upgradeCancelRect,
         confirmHeight: layout.upgradeConfirmRect?.height ?? null,
         cancelHeight: layout.upgradeCancelRect?.height ?? null,
+        upgradeMessageLines: layout.upgradeMessageLines,
         save: opened.page.getState().starUpgrade,
       },
     };
   },
+  ["点击升星后需二次确认", "二次确认后扣除兵符", "HP +", "ATK +"],
 );
 
 await recordScenario(
   "g03-dex-general-insufficient",
   "G-03 武将详情兵符不足：内联差距提示，不进入确认、不改存档",
   [
-    "下一星加成：HP +12% · ATK +12%",
+    "当前加成：生命 +8% · 攻击 +8%",
+    "下一星加成：生命 +12% · 攻击 +12%",
     "升星消耗：20 兵符 · 当前余额 6",
     "兵符不足，还差 14",
-    "升星 · 消耗 20 兵符",
   ],
   async () => {
     const opened = openDexDetail({
@@ -602,15 +718,26 @@ await recordScenario(
       opened.theme,
     );
     tapRect(opened.page, button);
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      opened.theme,
+      "top",
+    );
+    const layout = detailLayout(opened.page, opened.store, opened.theme);
     return {
       page: opened.page,
       geometry: {
         starUpgrade: opened.page.getState().starUpgrade,
+        upgradeButtonRect: layout.upgradeButtonRect,
+        upgradeMessageLines: layout.upgradeMessageLines,
         tokens: opened.store.getState().save.progression.tokens,
         star: opened.store.getState().save.progression.general_stars.gen_guanyu,
       },
     };
   },
+  ["点击升星后需二次确认", "升星 · 消耗 20 兵符", "HP +", "ATK +"],
 );
 
 await recordScenario(
@@ -618,7 +745,7 @@ await recordScenario(
   "G-03 小兵升星成功：扣兵符、升星、卡片/详情同步刷新",
   [
     "升星成功：刀盾兵 5★",
-    "星级 5★ / 5★",
+    "星级：5★ / 5★",
     "下一星加成：已满星",
     "当前余额：20 兵符 · 已满星",
   ],
@@ -629,6 +756,13 @@ await recordScenario(
       tokens: 80,
       unitStars: { unit_daodun: 4 },
     });
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      opened.theme,
+      "top",
+    );
     const button = ensureVisible(
       opened.page,
       opened.store,
@@ -661,8 +795,8 @@ await recordScenario(
   "g03-dex-unit-max",
   "G-03 小兵已满星：只显示满星态，不提供升星按钮",
   [
-    "星级 5★ / 5★",
-    "当前加成：HP +20% · ATK +20%",
+    "星级：5★ / 5★",
+    "当前加成：生命 +20% · 攻击 +20%",
     "下一星加成：已满星",
     "当前余额：20 兵符 · 已满星",
   ],
@@ -673,15 +807,24 @@ await recordScenario(
       tokens: 20,
       unitStars: { unit_daodun: 5 },
     });
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      opened.theme,
+      "top",
+    );
     const layout = detailLayout(opened.page, opened.store, opened.theme);
     return {
       page: opened.page,
       geometry: {
         upgradeButtonRect: layout.upgradeButtonRect,
         upgradeBlockRect: layout.upgradeBlockRect,
+        upgradeMessageLines: layout.upgradeMessageLines,
       },
     };
   },
+  ["点击升星后需二次确认", "HP +", "ATK +"],
 );
 
 await recordScenario(
@@ -690,8 +833,8 @@ await recordScenario(
   [
     "确认升星 · 消耗 20 兵符",
     "取消",
-    "当前加成：HP +8% · ATK +8%",
-    "下一星加成：HP +12% · ATK +12%",
+    "当前加成：生命 +8% · 攻击 +8%",
+    "下一星加成：生命 +12% · 攻击 +12%",
   ],
   async () => {
     const preferences = {
@@ -706,6 +849,13 @@ await recordScenario(
       generalStars: { gen_guanyu: 2 },
       preferences,
     });
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      largeContrastTheme,
+      "top",
+    );
     const button = ensureVisible(
       opened.page,
       opened.store,
@@ -722,11 +872,239 @@ await recordScenario(
         cancelRect: layout.upgradeCancelRect,
         confirmHeight: layout.upgradeConfirmRect?.height ?? null,
         cancelHeight: layout.upgradeCancelRect?.height ?? null,
+        upgradeMessageLines: layout.upgradeMessageLines,
         viewportRect: layout.viewportRect,
         scrollOffset: layout.scrollOffset,
       },
     };
   },
+  ["点击升星后需二次确认", "二次确认后扣除兵符", "HP +", "ATK +"],
+);
+
+function createLineupScenario() {
+  const { store } = createStore({
+    generals: tables.generals.map((general) => general.id),
+    general_stars: { gen_guanyu: 3 },
+    tokens: 0,
+  });
+  const page = createLoadoutPage({
+    tables,
+    saveStore: store,
+    theme: defaultTheme,
+    systemInfo: SYSTEM_INFO,
+  });
+  page.onEnter();
+  renderPage(page);
+  return { page, store };
+}
+
+await recordScenario(
+  "g03-followup-lineup-list",
+  "跟进修复：阵容列表星级与阵营保持 16px 间距，底部不遮挡",
+  ["阵容", "关羽", "3★", "蜀", "青龙偃月阵"],
+  async () => {
+    const { page } = createLineupScenario();
+    const layout = loadoutLayout(page, defaultTheme);
+    const guanyu = layout.rows.find((row) => row.row.id === "gen_guanyu");
+    if (!guanyu) throw new Error("Guanyu row missing");
+    const starFactionGap =
+      guanyu.factionRect.x - (guanyu.starRect.x + guanyu.starRect.width);
+    if (starFactionGap < 16) {
+      throw new Error(`star/faction gap too small: ${starFactionGap}`);
+    }
+    const belowListHit = hitTestLoadout(
+      layout,
+      layout.listRect.x + layout.listRect.width / 2,
+      layout.listRect.y + layout.listRect.height + 4,
+    );
+    if (belowListHit?.kind === "row" || belowListHit?.kind === "formation") {
+      throw new Error("clipped row captured a tap below the list viewport");
+    }
+    return {
+      page,
+      geometry: {
+        starFactionGap,
+        listRect: layout.listRect,
+        visibleRows: layout.rows.length,
+        lastRowBottom:
+          layout.rows.at(-1).rect.y + layout.rows.at(-1).rect.height,
+        belowListHit,
+      },
+    };
+  },
+);
+
+await recordScenario(
+  "g03-followup-lineup-scroll",
+  "跟进修复：阵容滑动到底部时末行补齐视口，无空白闪带与越界命中",
+  ["阵容", "蜀"],
+  async () => {
+    const { page } = createLineupScenario();
+    const before = loadoutLayout(page, defaultTheme);
+    dragPage(
+      page,
+      before.listRect.x + before.listRect.width / 2,
+      before.listRect.y + before.listRect.height * 0.7,
+      before.listRect.y + before.listRect.height * 0.7 - 210,
+    );
+    const layout = loadoutLayout(page, defaultTheme);
+    const first = layout.rows[0];
+    const last = layout.rows.at(-1);
+    if (!first || !last) throw new Error("scrolled rows missing");
+    const bottom = layout.listRect.y + layout.listRect.height;
+    if (first.rect.y > layout.listRect.y + 0.001) {
+      throw new Error("top edge uncovered after scroll");
+    }
+    if (last.rect.y + last.rect.height < bottom - 0.001) {
+      throw new Error("bottom edge uncovered after scroll");
+    }
+    return {
+      page,
+      geometry: {
+        scrollOffset: layout.scrollOffset,
+        maxScroll: layout.maxScroll,
+        listRect: layout.listRect,
+        visibleRows: layout.rows.length,
+        firstRowTop: first.rect.y,
+        lastRowBottom: last.rect.y + last.rect.height,
+      },
+    };
+  },
+);
+
+await recordScenario(
+  "g03-followup-lineup-detail",
+  "跟进修复：阵容武将详情信息分层为属性、配方、阵法与逐条加成",
+  [
+    "详情与装备 · 3★/5★",
+    "阵营：蜀 · 阵法人数：4",
+    "生命 260 · 攻击 30 · 防御 45",
+    "姓名配方：关羽",
+    "领阵阵法：青龙偃月阵",
+    "阵法加成：前排生命上限 +30%",
+    "阵法加成：后排攻击 +30%",
+    "成阵光环：全体生命上限 +10%",
+  ],
+  async () => {
+    const { page } = createLineupScenario();
+    const layout = loadoutLayout(page, defaultTheme);
+    const guanyu = layout.rows.find((row) => row.row.id === "gen_guanyu");
+    if (!guanyu) throw new Error("Guanyu row missing");
+    const point = center(guanyu.leadingRect);
+    page.onInput({
+      type: "longPress",
+      x: point.x,
+      y: point.y,
+      screenX: point.x * VIEWPORT.scale,
+      screenY: point.y * VIEWPORT.scale,
+      pointerId: 1,
+      timestamp: 0,
+      durationMs: 450,
+    });
+    renderPage(page);
+    return {
+      page,
+      geometry: {
+        modal: page.getState().modal,
+        panelStateId: page.getState().modalStateId,
+      },
+    };
+  },
+);
+
+await recordScenario(
+  "g03-followup-dex-unit-detail",
+  "跟进修复：图鉴顺序为武将/士兵/装备，士兵详情卡片化且标签仅保留前后排与近战远程",
+  [
+    "武将 1/15",
+    "士兵 9",
+    "装备 0/30",
+    "星级：4★ / 5★",
+    "生命",
+    "攻击",
+    "防御",
+    "射程",
+    "攻速",
+    "移速",
+    "粮耗",
+    "攻墙系数",
+    "定位与标签",
+    "前排",
+    "近战",
+    "兵种特性",
+    "盾防",
+    "受到远程单位伤害 -20%",
+  ],
+  async () => {
+    const opened = openDexDetail({
+      tab: "units",
+      targetId: "unit_daodun",
+      tokens: 80,
+      unitStars: { unit_daodun: 4 },
+    });
+    const layout = detailLayout(opened.page, opened.store, opened.theme);
+    const structured = layout.structured;
+    const chips = structured?.tagSection?.chips.map((chip) => chip.label) ?? [];
+    if (chips.join("|") !== "前排|近战") {
+      throw new Error(`unit chip labels mismatch: ${chips.join("|")}`);
+    }
+    const tabs = dexLayout(opened.page, opened.theme).tabs.map((tab) => tab.label);
+    if (tabs.join("|") !== "武将|士兵|装备") {
+      throw new Error(`dex tab order mismatch: ${tabs.join("|")}`);
+    }
+    return {
+      page: opened.page,
+      geometry: {
+        tabs,
+        starBanner: structured?.starBanner?.text ?? null,
+        tagSectionTitle: structured?.tagSection?.title ?? null,
+        chips,
+        metricCount: structured?.metrics.length ?? 0,
+      },
+    };
+  },
+  ["HP +", "ATK +", "点击升星后需二次确认"],
+);
+
+await recordScenario(
+  "g03-followup-dex-general-detail",
+  "跟进修复：武将详情星级、属性、姓名阵营、阵法与装备分区展示",
+  [
+    "星级：3★ / 5★",
+    "生命",
+    "260",
+    "攻击",
+    "防御",
+    "兵力",
+    "姓名配方 · 阵营：蜀",
+    "领阵阵法",
+    "青龙偃月阵",
+    "前排生命上限 +30%；后排攻击 +30%",
+    "成阵光环：全体生命上限 +10%",
+    "武器",
+    "青龙偃月刀",
+    "玄铁甲",
+    "已拥有 · 已在阵容",
+  ],
+  async () => {
+    const opened = openDexDetail({
+      tab: "general",
+      targetId: "gen_guanyu",
+      tokens: 80,
+      generalStars: { gen_guanyu: 3 },
+    });
+    const layout = detailLayout(opened.page, opened.store, opened.theme);
+    const structured = layout.structured;
+    return {
+      page: opened.page,
+      geometry: {
+        starBanner: structured?.starBanner?.text ?? null,
+        tagSectionTitle: structured?.tagSection?.title ?? null,
+        calloutIds: structured?.callouts.map((callout) => callout.id) ?? [],
+      },
+    };
+  },
+  ["HP +", "ATK +", "点击升星后需二次确认"],
 );
 
 await recordScenario(
@@ -804,8 +1182,8 @@ await writeFile(
   `${JSON.stringify(
     {
       schemaVersion: 1,
-      task: "G-03 / JYKJ-153",
-      configVersion: "2.1.1",
+      task: "G-03 / JYKJ-153 follow-up polish",
+      configVersion: "2.1.2",
       viewport: `${LOGICAL_WIDTH}x${Math.round(VIEWPORT.logicalHeight)}`,
       safeArea: { top: 174, bottom: 32 },
       svg: svgFiles,

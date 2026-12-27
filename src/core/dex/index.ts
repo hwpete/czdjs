@@ -1,7 +1,7 @@
 import {
   createLoadoutCatalog,
+  unitDisplayTagLabels,
   unitRoleLabel,
-  unitTagLabel,
 } from "../loadout/index.ts";
 import type {
   LoadoutCatalog,
@@ -33,8 +33,8 @@ export type DexDisplayState = DexState | "catalog";
 
 export const DEX_TABS = Object.freeze([
   Object.freeze({ id: "general" as const, label: "武将" }),
+  Object.freeze({ id: "units" as const, label: "士兵" }),
   Object.freeze({ id: "equipment" as const, label: "装备" }),
-  Object.freeze({ id: "units" as const, label: "小兵" }),
 ]);
 export const DEX_DEFAULT_TAB: DexTab = "general";
 export const DEX_STATE_LABELS: Readonly<Record<DexState, string>> =
@@ -660,10 +660,8 @@ export function buildDexEntries(
     if (!trait) continue;
     const star = catalog.loadout.getUnitStar(unit.id, save);
     const roleLabel = unitRoleLabel(unit.role);
-    const tagLabels = Object.freeze(
-      [...new Set(unit.tags.map((tag) => unitTagLabel(tag)))],
-    );
-    const tagsText = [...new Set([roleLabel, ...tagLabels])].join(" · ");
+    const tagLabels = unitDisplayTagLabels(unit.tags);
+    const tagsText = tagLabels.join(" · ");
     entries.push(
       Object.freeze({
         kind: "unit",
@@ -781,7 +779,7 @@ export interface DexView {
 
 export function dexTabLabel(tab: DexTab): string {
   if (tab === "equipment") return "装备";
-  if (tab === "units") return "小兵";
+  if (tab === "units") return "士兵";
   return "武将";
 }
 
@@ -1106,11 +1104,16 @@ export interface DexDetail {
   readonly fragmentSummary: string | null;
 }
 
-function slotLine(slot: DexEquipmentSlotInfo): string {
+function pushEquipmentSlotDetail(
+  lines: string[],
+  slot: DexEquipmentSlotInfo,
+): void {
   if (slot.isEmpty) {
-    return `${slot.label} ${DEX_ALLOW_EMPTY_LABEL}`;
+    lines.push(`${slot.label}：${DEX_ALLOW_EMPTY_LABEL}`);
+    return;
   }
-  return `${slot.label} ${slot.equipmentName}（${slot.effectText}）`;
+  lines.push(`${slot.label}：${slot.equipmentName}`);
+  lines.push(`${slot.label}效果：${slot.effectText}`);
 }
 
 export function getDexDetail(
@@ -1126,7 +1129,7 @@ export function getDexDetail(
   let upgrade: StarUpgradeQuote | null = null;
   if (entry.kind === "unit") {
     const unit = entry.unit;
-    lines.push(`星级 ${entry.starText} / ${entry.maxStar}★`);
+    lines.push(`星级：${entry.starText} / ${entry.maxStar}★`);
     lines.push(`生命 ${unit.hp} · 攻击 ${unit.attack} · 防御 ${unit.defense}`);
     lines.push(
       `射程 ${unit.rangeValue} · 攻速 ${unitAttackIntervalText(unit.attackInterval)}`,
@@ -1135,9 +1138,10 @@ export function getDexDetail(
       `移速 ${unit.moveSpeed} · 粮耗 ${unit.foodSlot} · 攻墙 ${unit.wallDamagePct}%`,
     );
     lines.push(
-      `定位 ${entry.roleLabel} · 标签 ${entry.tagLabels.length > 0 ? entry.tagLabels.join(" / ") : "无"}`,
+      `标签：${entry.tagLabels.length > 0 ? entry.tagLabels.join(" · ") : "无"}`,
     );
-    lines.push(`特性 ${entry.traitName}：${entry.traitDescription}`);
+    lines.push(`特性：${entry.traitName}`);
+    lines.push(`说明：${entry.traitDescription}`);
     upgrade = buildStarUpgradeQuote(
       catalog.progression,
       "unit",
@@ -1146,14 +1150,14 @@ export function getDexDetail(
     );
     statusNote = "只读兵种资料";
   } else if (entry.kind === "general") {
-    lines.push(`星级 ${entry.starText} / ${entry.maxStar}★`);
+    lines.push(`星级：${entry.starText} / ${entry.maxStar}★`);
     if (entry.fragmentDetailText) {
-      lines.push(`碎片进度 ${entry.fragmentDetailText}`);
+      lines.push(`碎片进度：${entry.fragmentDetailText}`);
     }
-    lines.push(`姓名配方 ${entry.nameGlyphs.join(" ")}`);
-    lines.push(`对应阵法 ${entry.formationName}`);
-    lines.push(slotLine(entry.weaponSlot));
-    lines.push(slotLine(entry.armorSlot));
+    lines.push(`姓名配方：${entry.nameGlyphs.join("")}`);
+    lines.push(`对应阵法：${entry.formationName}`);
+    pushEquipmentSlotDetail(lines, entry.weaponSlot);
+    pushEquipmentSlotDetail(lines, entry.armorSlot);
     upgrade = buildStarUpgradeQuote(
       catalog.progression,
       "general",

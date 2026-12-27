@@ -23,6 +23,7 @@ import {
   selectSlot,
   setGeneralEquipment,
   toggleUnitPoolUnit,
+  unitDisplayTagLabels,
   unitPoolSummary,
   unitTagLabel,
   validateLoadout,
@@ -1860,9 +1861,10 @@ test("UX-01 v0.2 detail page: long-press entry, drag scroll, tap suppression, no
   assert.ok(detailLayout.maxScroll > 0);
   const dragX = 375;
   const dragStartY = detailLayout.viewportRect.y + 40;
+  const dragDistance = Math.min(detailLayout.maxScroll, 260);
   touch(page, "start", dragX, dragStartY);
-  touch(page, "move", dragX, dragStartY - 90);
-  touch(page, "end", dragX, dragStartY - 90);
+  touch(page, "move", dragX, dragStartY - dragDistance);
+  touch(page, "end", dragX, dragStartY - dragDistance);
   state = page.getState();
   assert.ok(state.detailScrollOffset > 0, "dragging up scrolls the content");
   const scrolledOffset = state.detailScrollOffset;
@@ -2816,4 +2818,81 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
     largeLayout.poolSaveButtonRect.x + largeLayout.poolSaveButtonRect.width <=
       largeLayout.poolPanelRect.x + largeLayout.poolPanelRect.width,
   );
+});
+
+test("G-03 follow-up lineup: readable detail copy, wider star/faction gap, continuous bottom coverage and clipped row hits", () => {
+  const allGenerals = tables.generals.map((row) => row.id);
+  const { store } = createStoreWithSave({
+    generals: allGenerals,
+    progression: { general_stars: { gen_guanyu: 0 } },
+  });
+  const page = createLoadoutPage({ tables, saveStore: store });
+  page.onEnter();
+  let layout = layoutFor(page);
+  assert.ok(layout.rows.length > 0);
+  for (const row of layout.rows) {
+    assert.ok(row.starRect.x >= row.nameRect.x);
+    assert.ok(
+      row.factionRect.x - (row.starRect.x + row.starRect.width) >= 16,
+      "star and faction keep a readable 16px gap",
+    );
+  }
+
+  const list = layout.listRect;
+  const startX = list.x + list.width / 2;
+  const startY = list.y + list.height * 0.65;
+  touch(page, "start", startX, startY);
+  touch(page, "move", startX, startY - 180);
+  touch(page, "end", startX, startY - 180);
+  layout = layoutFor(page);
+  assert.ok(layout.scrollOffset > 0);
+  const first = layout.rows[0];
+  const last = layout.rows[layout.rows.length - 1];
+  assert.ok(first.rect.y <= layout.listRect.y + 0.001);
+  assert.ok(
+    last.rect.y + last.rect.height >=
+      layout.listRect.y + layout.listRect.height - 0.001,
+    "partially visible row fills the bottom of the list while scrolling",
+  );
+  const belowList = hitTestLoadout(
+    layout,
+    layout.listRect.x + layout.listRect.width / 2,
+    layout.listRect.y + layout.listRect.height + 4,
+  );
+  assert.notEqual(belowList?.kind, "row");
+  assert.notEqual(belowList?.kind, "formation");
+
+  const detailPage = createLoadoutPage({ tables, saveStore: store });
+  detailPage.onEnter();
+  const detailGrid = layoutFor(detailPage);
+  const guanyuRow = detailGrid.rows.find((row) => row.row.id === "gen_guanyu");
+  assert.ok(guanyuRow);
+  touch(
+    detailPage,
+    "longPress",
+    centerOf(guanyuRow.leadingRect).x,
+    centerOf(guanyuRow.leadingRect).y,
+  );
+  assert.equal(detailPage.getState().modal.type, "detail");
+  const texts = renderedTexts(renderPage(detailPage).ops);
+  for (const expected of [
+    "阵营：蜀 · 阵法人数：4",
+    "生命 260 · 攻击 30 · 防御 45",
+    "姓名配方：关羽",
+    "领阵阵法：青龙偃月阵",
+    "阵法加成：前排生命上限 +30%",
+    "阵法加成：后排攻击 +30%",
+    "成阵光环：全体生命上限 +10%",
+  ]) {
+    assert.ok(texts.includes(expected), expected);
+  }
+
+  assert.deepEqual(unitDisplayTagLabels(["front", "melee", "shield"]), [
+    "前排",
+    "近战",
+  ]);
+  assert.deepEqual(unitDisplayTagLabels(["back", "ranged"]), ["后排", "远程"]);
+  assert.deepEqual(unitDisplayTagLabels(["flank", "melee", "cavalry"]), [
+    "近战",
+  ]);
 });

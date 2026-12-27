@@ -792,5 +792,14 @@ test("loadout page layout reactivates bottom anchoring on 400x890", async () => 
     issues: state.validation.issues,
   });
   assert.ok(layout.navRect.y + layout.navRect.height <= TALL_HEIGHT);
-  assert.ok(layout.rows.every((row) => row.rect.y + row.rect.height <= layout.listRect.y + layout.listRect.height + 1));
+  assert.ok(layout.rows.length > 0);
+  const listBottom = layout.listRect.y + layout.listRect.height;
+  const firstRow = layout.rows[0];
+  const lastRow = layout.rows[layout.rows.length - 1];
+  assert.ok(firstRow.rect.y >= layout.listRect.y - 1);
+  assert.ok(lastRow.rect.y < listBottom);
+  assert.ok(
+    lastRow.rect.y + lastRow.rect.height >= listBottom - 1,
+    "the partial bottom row covers the list viewport before clipping",
+  );
 });

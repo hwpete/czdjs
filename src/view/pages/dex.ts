@@ -1744,7 +1744,7 @@ function buildDexDetailStructure(
       Object.freeze({
         kind: "star",
         height: Math.max(68, DETAIL_CARD_PADDING_Y * 2 + h3Lh),
-        text: `星级 ${entry.starText} / ${entry.maxStar}★`,
+        text: `星级：${entry.starText} / ${entry.maxStar}★`,
       }),
     );
   }
@@ -1821,7 +1821,7 @@ function buildDexDetailStructure(
 
   const chipLabels =
     entry.kind === "unit"
-      ? [...new Set([entry.roleLabel, ...entry.tagLabels])]
+      ? [...entry.tagLabels]
       : entry.nameGlyphs.length > 0
         ? entry.nameGlyphs
         : Array.from(entry.name);
@@ -1834,7 +1834,7 @@ function buildDexDetailStructure(
         title:
           entry.kind === "unit"
             ? "定位与标签"
-            : `姓名配方 · 阵营 ${entry.faction}`,
+            : `姓名配方 · 阵营：${entry.faction}`,
         chipHeight: chipSection.chipHeight,
         chips: chipSection.chips,
       }),
@@ -2153,7 +2153,7 @@ export function computeDexDetailLayout(
   const upgradeRawLines: string[] = [];
   if (upgrade) {
     upgradeRawLines.push(
-      `当前加成：HP +${upgrade.currentHpPct}% · ATK +${upgrade.currentAttackPct}%`,
+      `当前加成：生命 +${upgrade.currentHpPct}% · 攻击 +${upgrade.currentAttackPct}%`,
     );
     if (upgrade.status === "max_star") {
       upgradeRawLines.push(`下一星加成：${DEX_STAR_UPGRADE_MAX_TEXT}`);
@@ -2165,7 +2165,7 @@ export function computeDexDetailLayout(
       upgrade.status === "insufficient_tokens"
     ) {
       upgradeRawLines.push(
-        `下一星加成：HP +${upgrade.nextHpPct ?? 0}% · ATK +${upgrade.nextAttackPct ?? 0}%`,
+        `下一星加成：生命 +${upgrade.nextHpPct ?? 0}% · 攻击 +${upgrade.nextAttackPct ?? 0}%`,
       );
       upgradeRawLines.push(
         `升星消耗：${upgrade.upgradeCost ?? 0} 兵符 · 当前余额 ${upgrade.tokens}`,
@@ -2187,34 +2187,22 @@ export function computeDexDetailLayout(
     upgrade !== null &&
     (upgrade.status === "ready" ||
       upgrade.status === "insufficient_tokens");
+  const upgradeActionVisible =
+    upgradeActionAvailable && upgradeState?.mode !== "insufficient";
   const upgradeMessageLines: string[] = [];
-  if (upgrade && upgradeState) {
+  if (upgrade && upgradeState && upgradeState.message.trim().length > 0) {
     upgradeMessageLines.push(
       ...wrapTextLines(upgradeState.message, bodySize, upgradeInnerWidth, 4),
     );
-  } else if (upgrade && upgradeActionAvailable) {
-    upgradeMessageLines.push(
-      ...wrapTextLines(
-        "点击升星后需二次确认",
-        bodySize,
-        upgradeInnerWidth,
-        1,
-      ),
-    );
   }
   const upgradeConfirming =
-    upgradeActionAvailable && upgradeState?.mode === "confirm";
+    upgradeActionVisible && upgradeState?.mode === "confirm";
   const upgradeBlockPadTop = 12;
   const upgradeBlockPadBottom = 12;
   const upgradeHeadingGap = 6;
-  // Keep the action row in the same position across the default/confirm
-  // inline states so tapping upgrade never moves the control out from under
-  // the pointer.
-  const upgradeMessageSlotLines = upgradeActionAvailable
-    ? Math.max(1, upgradeMessageLines.length)
-    : upgradeMessageLines.length;
+  const upgradeMessageSlotLines = upgradeMessageLines.length;
   const upgradeMessageGap = upgradeMessageSlotLines > 0 ? 6 : 0;
-  const upgradeButtonGap = upgradeActionAvailable ? 10 : 0;
+  const upgradeButtonGap = upgradeActionVisible ? 10 : 0;
   const upgradeBlockHeight = upgrade
     ? upgradeBlockPadTop +
       upgradeTitleLh +
@@ -2223,7 +2211,7 @@ export function computeDexDetailLayout(
       upgradeMessageGap +
       upgradeMessageSlotLines * bodyLh +
       upgradeButtonGap +
-      (upgradeActionAvailable ? DETAIL_BUTTON_HEIGHT : 0) +
+      (upgradeActionVisible ? DETAIL_BUTTON_HEIGHT : 0) +
       upgradeBlockPadBottom
     : 0;
   const contentPadTop = 8;
@@ -2314,7 +2302,7 @@ export function computeDexDetailLayout(
   let upgradeConfirmLabel: string | null = null;
   const upgradeCostForLabel =
     upgradeState?.cost ?? upgrade?.upgradeCost ?? 0;
-  if (upgrade && upgradeBlockRect && upgradeActionAvailable) {
+  if (upgrade && upgradeBlockRect && upgradeActionVisible) {
     const buttonX = upgradeBlockRect.x + 14;
     const buttonAreaWidth = upgradeBlockRect.width - 28;
     if (upgradeConfirming) {
@@ -3613,7 +3601,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
       mode: "confirm",
       expectedStar: upgrade.currentStar,
       cost: upgrade.upgradeCost,
-      message: "二次确认后扣除兵符",
+      message: "",
     });
   };
 
