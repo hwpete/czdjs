@@ -1349,7 +1349,7 @@
 <g clip-path="url(#g03-clip-2)"><text x="42" y="726" font-size="43" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#6B4E12" fill-opacity="1">星级成长</text></g>
 <g clip-path="url(#g03-clip-2)"><text x="42" y="804" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#0B1A1E" fill-opacity="1">当前加成：生命 +8% · 攻击 +8%</text></g>
 <g clip-path="url(#g03-clip-2)"><text x="42" y="863" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#0B1A1E" fill-opacity="1">下一星加成：生命 +12% · 攻击 +12%</text></g>
-<g clip-path="url(#g03-clip-2)"><text x="42" y="922" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F2618" fill-opacity="1">升星消耗：20 兵符 · 当前余额 50</text></g>
+<g clip-path="url(#g03-clip-2)"><text x="42" y="922" font-size="35" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F2618" fill-opacity="1">升星消耗：20 关羽碎片 · 当前余额 50</text></g>
 <g clip-path="url(#g03-clip-2)"><rect x="46" y="991" width="12" height="16" fill="#7A2E24" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-2)"><rect x="42" y="995" width="16" height="12" fill="#7A2E24" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-2)"><circle cx="46" cy="995" r="4" fill="#7A2E24" fill-opacity="1"/></g>
@@ -1375,7 +1375,7 @@
 <g clip-path="url(#g03-clip-2)"><path d="M 514 992.5 A 2.5 2.5 0 0 1 516.5 995" fill="none" stroke="#7A2E24" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-2)"><path d="M 516.5 1075 A 2.5 2.5 0 0 1 514 1077.5" fill="none" stroke="#7A2E24" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-2)"><path d="M 46 1077.5 A 2.5 2.5 0 0 1 43.5 1075" fill="none" stroke="#7A2E24" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
-<g clip-path="url(#g03-clip-2)"><text x="280" y="1035" font-size="35" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#FFF7E2" fill-opacity="1">确认升星 · 消耗 20 兵符</text></g>
+<g clip-path="url(#g03-clip-2)"><text x="280" y="1035" font-size="35" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#FFF7E2" fill-opacity="1">确认升星 · 消耗 20 关羽碎片</text></g>
 <g clip-path="url(#g03-clip-2)"><rect x="532" y="991" width="12" height="16" fill="#F0E2C2" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-2)"><rect x="528" y="995" width="16" height="12" fill="#F0E2C2" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-2)"><circle cx="532" cy="995" r="4" fill="#F0E2C2" fill-opacity="1"/></g>

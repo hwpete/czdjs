@@ -806,62 +806,94 @@ test("C-10 draft helper keeps loadout and unrelated progression untouched on rew
   );
 });
 
-test("G-03 star upgrade consumes approved tokens for unit and general and persists", () => {
+test("G-03 star upgrade consumes tokens for units and own fragments for generals and persists", () => {
   const { platform, store } = makeStore();
   const startingTokens = 300;
+  const startingFragments = 300;
   const seeded = store.update((draft) => {
     draft.progression.tokens = startingTokens;
     draft.progression.unit_stars = {};
     draft.progression.general_stars = {};
+    draft.fragments.frag_guanyu = startingFragments;
   });
   assert.equal(seeded.ok, true);
   const service = createMetaService({ store, platform, catalog });
   const costs = [4, 10, 20, 35, 60];
-
   let expectedTokens = startingTokens;
-  for (const [kind, targetId] of [
-    ["unit", "unit_daodun"],
-    ["general", "gen_guanyu"],
+  let expectedFragments = startingFragments;
+
+  for (const target of [
+    {
+      kind: "unit",
+      targetId: "unit_daodun",
+      currency: "tokens",
+      currencyLabel: "兵符",
+    },
+    {
+      kind: "general",
+      targetId: "gen_guanyu",
+      currency: "general_fragments",
+      currencyLabel: "关羽碎片",
+    },
   ]) {
     for (let star = 0; star < 5; star += 1) {
-      const quote = service.getStarUpgradeQuote(kind, targetId);
+      const quote = service.getStarUpgradeQuote(target.kind, target.targetId);
       assert.equal(quote.ok, true, quote.ok ? "" : quote.message);
       assert.equal(quote.value.status, "ready");
+      assert.equal(quote.value.currency, target.currency);
+      assert.equal(quote.value.currencyLabel, target.currencyLabel);
       assert.equal(quote.value.currentStar, star);
       assert.equal(quote.value.currentHpPct, star * 4);
       assert.equal(quote.value.currentAttackPct, star * 4);
       assert.equal(quote.value.nextHpPct, (star + 1) * 4);
       assert.equal(quote.value.nextAttackPct, (star + 1) * 4);
       assert.equal(quote.value.upgradeCost, costs[star]);
-      assert.equal(quote.value.tokens, expectedTokens);
+      assert.equal(
+        quote.value.balance,
+        target.kind === "unit" ? expectedTokens : expectedFragments,
+      );
 
-      const unconfirmed = service.upgradeStar(kind, targetId, star, false);
+      const unconfirmed = service.upgradeStar(target.kind, target.targetId, star, false);
       assert.equal(unconfirmed.ok, false);
       assert.equal(unconfirmed.code, "confirmation_required");
-      const stale = service.upgradeStar(kind, targetId, star + 1, true);
+      const stale = service.upgradeStar(target.kind, target.targetId, star + 1, true);
       assert.equal(stale.ok, false);
       assert.equal(stale.code, "stale_star");
       assert.equal(store.getState().save.progression.tokens, expectedTokens);
+      assert.equal(store.getState().save.fragments.frag_guanyu, expectedFragments);
 
-      const upgraded = service.upgradeStar(kind, targetId, star, true);
+      const balanceBefore =
+        target.kind === "unit" ? expectedTokens : expectedFragments;
+      const upgraded = service.upgradeStar(target.kind, target.targetId, star, true);
       assert.equal(upgraded.ok, true, upgraded.ok ? "" : upgraded.message);
       assert.equal(upgraded.value.starBefore, star);
       assert.equal(upgraded.value.starAfter, star + 1);
+      assert.equal(upgraded.value.currency, target.currency);
+      assert.equal(upgraded.value.currencyLabel, target.currencyLabel);
       assert.equal(upgraded.value.cost, costs[star]);
-      assert.equal(upgraded.value.tokensBefore, expectedTokens);
-      expectedTokens -= costs[star];
-      assert.equal(upgraded.value.tokensAfter, expectedTokens);
-      assert.equal(store.getState().save.progression.tokens, expectedTokens);
+      assert.equal(upgraded.value.balanceBefore, balanceBefore);
+      if (target.kind === "unit") {
+        expectedTokens -= costs[star];
+        assert.equal(upgraded.value.balanceAfter, expectedTokens);
+        assert.equal(store.getState().save.progression.tokens, expectedTokens);
+        assert.equal(store.getState().save.fragments.frag_guanyu, expectedFragments);
+      } else {
+        expectedFragments -= costs[star];
+        assert.equal(upgraded.value.balanceAfter, expectedFragments);
+        assert.equal(store.getState().save.fragments.frag_guanyu, expectedFragments);
+        assert.equal(store.getState().save.progression.tokens, expectedTokens);
+      }
     }
-    const maxQuote = service.getStarUpgradeQuote(kind, targetId);
+    const maxQuote = service.getStarUpgradeQuote(target.kind, target.targetId);
     assert.equal(maxQuote.ok, true);
     assert.equal(maxQuote.value.status, "max_star");
     assert.equal(maxQuote.value.canUpgrade, false);
     assert.equal(maxQuote.value.upgradeCost, null);
-    const rejected = service.upgradeStar(kind, targetId, 5, true);
+    const rejected = service.upgradeStar(target.kind, target.targetId, 5, true);
     assert.equal(rejected.ok, false);
     assert.equal(rejected.code, "max_star");
     assert.equal(store.getState().save.progression.tokens, expectedTokens);
+    assert.equal(store.getState().save.fragments.frag_guanyu, expectedFragments);
   }
 
   const reloaded = createSaveStore(platform, {
@@ -872,13 +904,15 @@ test("G-03 star upgrade consumes approved tokens for unit and general and persis
   assert.equal(loaded.ok, true);
   assert.equal(loaded.value.save.progression.unit_stars.unit_daodun, 5);
   assert.equal(loaded.value.save.progression.general_stars.gen_guanyu, 5);
-  assert.equal(loaded.value.save.progression.tokens, startingTokens - 258);
+  assert.equal(loaded.value.save.progression.tokens, startingTokens - 129);
+  assert.equal(loaded.value.save.fragments.frag_guanyu, startingFragments - 129);
 });
 
 test("G-03 star upgrade keeps save atomic on rejection and storage failure", () => {
   const { platform, store } = makeStore();
   store.update((draft) => {
     draft.progression.tokens = 3;
+    draft.fragments.frag_guanyu = 3;
   });
   const service = createMetaService({ store, platform, catalog });
   const beforeInsufficient = JSON.stringify(store.getState().save);
@@ -889,6 +923,22 @@ test("G-03 star upgrade keeps save atomic on rejection and storage failure", () 
   const insufficient = service.upgradeStar("unit", "unit_daodun", 0, true);
   assert.equal(insufficient.ok, false);
   assert.equal(insufficient.code, "insufficient_tokens");
+  assert.equal(JSON.stringify(store.getState().save), beforeInsufficient);
+
+  const generalQuote = service.getStarUpgradeQuote("general", "gen_guanyu");
+  assert.equal(generalQuote.ok, true);
+  assert.equal(generalQuote.value.status, "insufficient_fragments");
+  assert.equal(generalQuote.value.currencyLabel, "关羽碎片");
+  assert.equal(generalQuote.value.shortfall, 1);
+  const generalInsufficient = service.upgradeStar(
+    "general",
+    "gen_guanyu",
+    0,
+    true,
+  );
+  assert.equal(generalInsufficient.ok, false);
+  assert.equal(generalInsufficient.code, "insufficient_fragments");
+  assert.equal(generalInsufficient.message, "关羽碎片不足，还差 1");
   assert.equal(JSON.stringify(store.getState().save), beforeInsufficient);
 
   const missing = service.upgradeStar("unit", "unit_missing", 0, true);
@@ -934,5 +984,23 @@ test("G-03 star upgrade keeps save atomic on rejection and storage failure", () 
   assert.equal(duplicate.ok, false);
   assert.equal(duplicate.code, "stale_star");
   assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 1);
+  assert.equal(store.getState().save.progression.tokens, 6);
+
+  const fundedGeneral = store.update((draft) => {
+    draft.fragments.frag_guanyu = 10;
+  });
+  assert.equal(fundedGeneral.ok, true);
+  const beforeGeneralFailure = JSON.stringify(store.getState().save);
+  const generalGeneration = store.getState().generation;
+  platform.failNext("storage.setItem", "failed", "quota");
+  const generalWriteFailed = service.upgradeStar("general", "gen_guanyu", 0, true);
+  assert.equal(generalWriteFailed.ok, false);
+  assert.equal(generalWriteFailed.code, "storage_failed");
+  assert.equal(store.getState().generation, generalGeneration);
+  assert.equal(JSON.stringify(store.getState().save), beforeGeneralFailure);
+  const generalRetry = service.upgradeStar("general", "gen_guanyu", 0, true);
+  assert.equal(generalRetry.ok, true, generalRetry.ok ? "" : generalRetry.message);
+  assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 1);
+  assert.equal(store.getState().save.fragments.frag_guanyu, 6);
   assert.equal(store.getState().save.progression.tokens, 6);
 });

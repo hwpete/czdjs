@@ -147,6 +147,14 @@ const DETAIL_METRIC_PADDING_Y = 8;
 const DETAIL_CARD_CONTENT_X = 14;
 const DETAIL_CHIP_GAP = 8;
 
+function isInsufficientStarStatus(
+  status: StarUpgradeQuote["status"],
+): boolean {
+  return (
+    status === "insufficient_tokens" || status === "insufficient_fragments"
+  );
+}
+
 function inside(rect: Rect, x: number, y: number): boolean {
   return (
     x >= rect.x &&
@@ -2150,6 +2158,7 @@ export function computeDexDetailLayout(
   const upgradeTitleSize = typo.h3;
   const upgradeTitleLh = lineHeightFor(theme, upgradeTitleSize);
   const upgradeInnerWidth = Math.max(80, innerWidth - 28);
+  const upgradeCurrencyLabel = upgrade?.currencyLabel ?? "兵符";
   const upgradeRawLines: string[] = [];
   if (upgrade) {
     upgradeRawLines.push(
@@ -2158,24 +2167,24 @@ export function computeDexDetailLayout(
     if (upgrade.status === "max_star") {
       upgradeRawLines.push(`下一星加成：${DEX_STAR_UPGRADE_MAX_TEXT}`);
       upgradeRawLines.push(
-        `当前余额：${upgrade.tokens} 兵符 · ${DEX_STAR_UPGRADE_MAX_TEXT}`,
+        `当前余额：${upgrade.balance} ${upgradeCurrencyLabel} · ${DEX_STAR_UPGRADE_MAX_TEXT}`,
       );
     } else if (
       upgrade.status === "ready" ||
-      upgrade.status === "insufficient_tokens"
+      isInsufficientStarStatus(upgrade.status)
     ) {
       upgradeRawLines.push(
         `下一星加成：生命 +${upgrade.nextHpPct ?? 0}% · 攻击 +${upgrade.nextAttackPct ?? 0}%`,
       );
       upgradeRawLines.push(
-        `升星消耗：${upgrade.upgradeCost ?? 0} 兵符 · 当前余额 ${upgrade.tokens}`,
+        `升星消耗：${upgrade.upgradeCost ?? 0} ${upgradeCurrencyLabel} · 当前余额 ${upgrade.balance}`,
       );
     } else {
       upgradeRawLines.push(
         `下一星加成：${DEX_STAR_UPGRADE_CONFIG_TEXT}`,
       );
       upgradeRawLines.push(
-        `当前余额：${upgrade.tokens} 兵符 · ${DEX_STAR_UPGRADE_CONFIG_TEXT}`,
+        `当前余额：${upgrade.balance} ${upgradeCurrencyLabel} · ${DEX_STAR_UPGRADE_CONFIG_TEXT}`,
       );
     }
   }
@@ -2185,8 +2194,7 @@ export function computeDexDetailLayout(
   }
   const upgradeActionAvailable =
     upgrade !== null &&
-    (upgrade.status === "ready" ||
-      upgrade.status === "insufficient_tokens");
+    (upgrade.status === "ready" || isInsufficientStarStatus(upgrade.status));
   const upgradeActionVisible =
     upgradeActionAvailable && upgradeState?.mode !== "insufficient";
   const upgradeMessageLines: string[] = [];
@@ -2320,7 +2328,7 @@ export function computeDexDetailLayout(
         width: cancelWidth,
         height: DETAIL_BUTTON_HEIGHT,
       });
-      upgradeConfirmLabel = `确认升星 · 消耗 ${upgradeCostForLabel} 兵符`;
+      upgradeConfirmLabel = `确认升星 · 消耗 ${upgradeCostForLabel} ${upgradeCurrencyLabel}`;
     } else {
       upgradeButtonRect = Object.freeze({
         x: buttonX,
@@ -2328,7 +2336,7 @@ export function computeDexDetailLayout(
         width: buttonAreaWidth,
         height: DETAIL_BUTTON_HEIGHT,
       });
-      upgradeButtonLabel = `升星 · 消耗 ${upgradeCostForLabel} 兵符`;
+      upgradeButtonLabel = `升星 · 消耗 ${upgradeCostForLabel} ${upgradeCurrencyLabel}`;
     }
   }
   const statusFlowTop =
@@ -3546,9 +3554,12 @@ export function createDexPage(options: DexPageOptions): DexPage {
   };
 
   const upgradeFailureMessage = (failure: StarUpgradeFailure): string => {
-    if (failure.code === "insufficient_tokens") {
-      return failure.quote?.status === "insufficient_tokens"
-        ? `兵符不足，还差 ${failure.quote.shortfall}`
+    if (
+      failure.code === "insufficient_tokens" ||
+      failure.code === "insufficient_fragments"
+    ) {
+      return failure.quote && isInsufficientStarStatus(failure.quote.status)
+        ? `${failure.quote.currencyLabel}不足，还差 ${failure.quote.shortfall}`
         : failure.message;
     }
     if (
@@ -3586,11 +3597,11 @@ export function createDexPage(options: DexPageOptions): DexPage {
       );
       return;
     }
-    if (upgrade.status === "insufficient_tokens") {
+    if (isInsufficientStarStatus(upgrade.status)) {
       upgradeFailureState(
         upgrade.kind,
         detail.entry.id,
-        `兵符不足，还差 ${upgrade.shortfall}`,
+        `${upgrade.currencyLabel}不足，还差 ${upgrade.shortfall}`,
         "insufficient",
       );
       return;
@@ -3635,11 +3646,11 @@ export function createDexPage(options: DexPageOptions): DexPage {
       upgradeFailureState(kind, id, "星级已变化，请重新确认");
       return;
     }
-    if (upgrade.status === "insufficient_tokens") {
+    if (isInsufficientStarStatus(upgrade.status)) {
       upgradeFailureState(
         kind,
         id,
-        `兵符不足，还差 ${upgrade.shortfall}`,
+        `${upgrade.currencyLabel}不足，还差 ${upgrade.shortfall}`,
         "insufficient",
       );
       return;
@@ -3668,7 +3679,10 @@ export function createDexPage(options: DexPageOptions): DexPage {
           kind,
           id,
           upgradeFailureMessage(failure),
-          failure.code === "insufficient_tokens" ? "insufficient" : "failure",
+          failure.code === "insufficient_tokens" ||
+          failure.code === "insufficient_fragments"
+            ? "insufficient"
+            : "failure",
         );
       } else {
         upgradeFailureState(

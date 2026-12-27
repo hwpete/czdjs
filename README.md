@@ -248,14 +248,14 @@ dist/meta/                    # 不进入游戏包
 
 ---
 
-## G-03 兵符升星与每★+4%成长（v2.1.1，2026-12-27）
+## G-03 兵符/武将碎片升星与每★+4%成长（v2.1.1，2026-12-27）
 
 - 配置修正：`sys_design/字战三国_数据表_v2.0.xlsx` 的 `unit_progression` / `general_progression` 改为整数百分点 `hp_pct/attack_pct = 0/4/8/12/16/20`，`upgrade_tokens` 保持 `4/10/20/35/60/0`；`config/schema.json` 升级为 `configVersion=2.1.1` 并通过 `config:build` / `config:check` 生成 CSV、运行时表、manifest、versions 与 runtime 摘要。
 - 战斗生效：`progressionStep` 读取 0–5★ 百分点，战斗定点换算后 HP/ATK 每★ +4%（×1.00/1.04/1.08/1.12/1.16/1.20，沿用 floor 取整）；5★ 封顶，AI 默认 0★；`createRecordedMatch` 将玩家/兵种星级深拷贝写入 `openingSnapshot.player.stars`，重演按记录星级一致运行。
-- 升星核心：新增 `src/core/progression/index.ts`；`MetaCatalog.progression` 校验 0–5★ 完整性，`MetaService.getStarUpgradeQuote` / `upgradeStar` 按 `upgrade_tokens` 扣兵符并写 `progression.general_stars` / `unit_stars`。`expectedStar` 防止连点重复扣费；缺兵符、5★、配置未就绪失败、非法星级/目标、写档失败均不改存档；复用现有 `saveStore.update` A/B 槽，不新增存档字段。
-- 图鉴入口：SCR-03 武将/士兵详情新增「星级成长」块（Tab 顺序：武将 / 士兵 / 装备），展示当前加成、下一星加成/已满星、本次消耗与当前余额；内联二次确认态含「确认升星 · 消耗 N 兵符」「取消」，点其他区域/关闭/切换取消；兵符不足显示「兵符不足，还差 N」；配置未就绪或满星不提供操作；成功/失败均内联反馈，不弹窗、不自绘键盘、不新增 toast；卡片与详情星级同步刷新。按钮热区 88px，适配大字、高对比与减少动效。
+- 升星核心：新增 `src/core/progression/index.ts`；`MetaCatalog.progression` 校验 0–5★ 完整性，`MetaService.getStarUpgradeQuote` / `upgradeStar` 按 `upgrade_tokens` 扣兵符（兵种）或对应武将碎片（武将，如关羽扣 `save.fragments.frag_guanyu`）并写 `progression.general_stars` / `unit_stars`。`expectedStar` 防止连点重复扣费；余额不足、5★、配置未就绪失败、非法星级/目标、写档失败均不改存档；复用现有 `saveStore.update` A/B 槽，不新增存档字段。
+- 图鉴入口：SCR-03 武将/士兵详情新增「星级成长」块（Tab 顺序：武将 / 士兵 / 装备），展示当前加成、下一星加成/已满星、本次消耗与当前余额（兵种为兵符，武将为对应武将碎片）；内联二次确认态含「确认升星 · 消耗 N 兵符/武将碎片」「取消」，点其他区域/关闭/切换取消；余额不足显示「兵符不足，还差 N」或「关羽碎片不足，还差 N」；配置未就绪或满星不提供操作；成功/失败均内联反馈，不弹窗、不自绘键盘、不新增 toast；卡片与详情星级同步刷新。按钮热区 88px，适配大字、高对比与减少动效。
 - 兵符展示：SCR-09 结算页对普通对局且 `settlement.applied && !duplicate` 的已应用结算显示 `兵符 +N` 与 `当前余额 M`（来自 `settlement.tokenAward.earned/tokensAfter`，含首胜 +2；胜/负/平均适用）；教学、离局、结算失败、重复结算不显示数值。图鉴详情显示余额。
-- 证据：`evidence/g03/`（8 组 SVG+PNG、`g03-render-summary.json`、`verification.md`）覆盖默认/确认/兵符不足/成功/满星/大字高对比与结算胜/负兵符展示；真机与抖音开发者工具未验证。
+- 证据：`evidence/g03/`（现 15 组 SVG+PNG、`g03-render-summary.json`、`verification.md`）覆盖默认/确认/余额不足/成功/满星/大字高对比、阵容详情/兵种面板、图鉴详情与结算胜/负兵符展示；真机与抖音开发者工具未验证。
 
 ## G-02 兵种池固定 6（v2.1.3，2026-12-27）
 
@@ -278,5 +278,12 @@ dist/meta/                    # 不进入游戏包
 - 阵容页滑动：主列表与兵种池列表按 `ceil((viewportHeight + rowOffset) / rowHeight)` 渲染完整及部分可见末行，修复上下滑动时列表下沿出现周期性空白/闪带；行命中限制在 `listRect` 内，底栏/缺口区不会再被裁剪行截获。
 - 阵容页间距与详情：列表行星级与阵营标签间距由 8px 增至 16px；长按详情将阵营/阵法人数、生命/攻击/防御、姓名配方拆行，并将阵法加成按分号拆成逐条「阵法加成：…」与「成阵光环：…」。
 - 图鉴结构：Tab 顺序调整为「武将 / 士兵 / 装备」，原「小兵」标题统一改为「士兵」；详情沿用结构化卡片格式，星级横幅与姓名配方/阵营标题使用冒号，士兵标签仅保留前排/后排与近战/远程，移除盾兵/骑兵/穿刺/攻城/侧翼等机制标签；兵种池选择行的标签同步该口径。
-- 星级成长文案：默认态不再显示「点击升星后需二次确认」；确认态由「确认升星 · 消耗 N 兵符」+「取消」直接表达，不再额外显示确认说明。加成文案改中文「当前加成：生命 +N% · 攻击 +N%」「下一星加成：生命 +N% · 攻击 +N%」；兵符不足点击后内联「兵符不足，还差 N」并隐藏无效升星按钮。
-- 验证与证据：更新 `tests/loadout.test.mjs`、`tests/dex.test.mjs`、`tests/flow-e2e.test.mjs`；本地证据 `evidence/g03/` 扩展为 13 组 SVG/PNG（新增阵容列表/滑动/详情、图鉴士兵详情、图鉴武将详情，并重出升星与结算场景），详见 `evidence/g03/verification.md`。
+- 星级成长文案：默认态不再显示「点击升星后需二次确认」；确认态由「确认升星 · 消耗 N 兵符/对应武将碎片」+「取消」直接表达，不再额外显示确认说明。加成文案改中文「当前加成：生命 +N% · 攻击 +N%」「下一星加成：生命 +N% · 攻击 +N%」；余额不足点击后内联「兵符不足，还差 N」或「关羽碎片不足，还差 N」，并隐藏无效升星按钮。
+- 验证与证据：更新 `tests/loadout.test.mjs`、`tests/dex.test.mjs`、`tests/flow-e2e.test.mjs`；本地证据 `evidence/g03/` 扩展至 15 组 SVG/PNG（新增阵容列表/滑动/详情、图鉴士兵/武将详情、兵种面板覆盖与武将碎片升星，并重出升星与结算场景），详见 `evidence/g03/verification.md`。
+
+## G-03 第二轮跟进（兵种面板覆盖、详情对齐图鉴与武将碎片升星，2026-12-27）
+
+- 兵种选择面板：打开 `unitPoolEditing` 时面板向下延伸并覆盖阵容页原「保存」按钮与底栏状态/缺项横幅，底栏点击不再落到下层保存；仅保留面板内「取消」「保存兵种池」两个 88px 操作，底部全局导航仍可见。`evidence/g02/` 7 组 SVG/PNG 同步重出。
+- 阵容武将详情：属性改为与图鉴一致的「生命 / 攻击 / 防御 / 兵力」四格卡片；`姓名配方 · 阵营：X` 下方保留字牌；`领阵阵法` 改为金边阵法卡，阵法加成按分号合并/换行并与图鉴一致；装备选项区不变。
+- 武将升星消耗：兵种继续消耗 `progression.tokens`（兵符）；武将改扣 `save.fragments[general.unlock_fragment_id]`（如关羽消耗 `frag_guanyu`，界面显示「关羽碎片」），不扣兵符。两轨仍按 `upgrade_tokens = 4/10/20/35/60` 逐级扣减、5★ 封顶；余额不足、非法星级、配置缺失与写档失败均不改存档；不新增存档字段。现有 `drops_unlocks` 武将碎片权重保持原配置，本轮不擅自调整产出。
+- 验证与证据：`npm.cmd run typecheck`、`npm.cmd test`（615/615）、`config:check`、`build:douyin`、`package:check`；`evidence/g03/` 扩展为 15 组 SVG/PNG（新增 `g03-followup2-lineup-pool-sheet`、`g03-followup2-dex-general-fragments` 等），详见 `evidence/g03/verification.md`；真机/抖音开发者工具未验证。

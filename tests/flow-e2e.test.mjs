@@ -565,14 +565,15 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.equal(saveAfter.meta.matches_played, 1);
   assert.ok(ctx.runtime.vibrationService.getState().attempted >= 1);
 
-  // Open dex from the result flow, upgrade a general through the inline
-  // confirm state, then return to the result page.
+  // Open dex from the result flow, upgrade a general with its own fragments
+  // through the inline confirm state, then return to the result page.
   const topup = ctx.runtime.saveStore.update((draft) => {
-    if (draft.progression.tokens < 20) draft.progression.tokens = 20;
+    draft.fragments.frag_guanyu = Math.max(draft.fragments.frag_guanyu ?? 0, 4);
   });
   assert.equal(topup.ok, true);
   const upgradeBefore = ctx.runtime.saveStore.getState().save;
   const tokensBeforeUpgrade = upgradeBefore.progression.tokens;
+  const fragmentsBeforeUpgrade = upgradeBefore.fragments.frag_guanyu ?? 0;
   const starBeforeUpgrade = upgradeBefore.progression.general_stars.gen_guanyu ?? 0;
   resultPage.openDex();
   await flush();
@@ -600,6 +601,10 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
     ctx.runtime.saveStore.getState().save.progression.tokens,
     tokensBeforeUpgrade,
   );
+  assert.equal(
+    ctx.runtime.saveStore.getState().save.fragments.frag_guanyu,
+    fragmentsBeforeUpgrade,
+  );
   const confirmButton = ensureDexDetailControl(
     dexPage,
     ctx.runtime.saveStore.getState().save,
@@ -615,7 +620,8 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
     upgradedSave.progression.general_stars.gen_guanyu,
     starBeforeUpgrade + 1,
   );
-  assert.equal(upgradedSave.progression.tokens, tokensBeforeUpgrade - 4);
+  assert.equal(upgradedSave.progression.tokens, tokensBeforeUpgrade);
+  assert.equal(upgradedSave.fragments.frag_guanyu, fragmentsBeforeUpgrade - 4);
   dexGrid = dexGridLayout(dexPage, dexTheme);
   generalCard = dexGrid.cells.find((cell) => cell.entry.id === "gen_guanyu");
   assert.equal(generalCard?.entry.star, starBeforeUpgrade + 1);

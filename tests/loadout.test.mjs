@@ -46,6 +46,7 @@ import {
   LOADOUT_EQUIPMENT_NONE,
   LOADOUT_FILTERS,
   LOADOUT_PAGE_ID,
+  LOADOUT_SAVE_LABEL,
   LOADOUT_SAVE_STATUS_CLEAN,
   LOADOUT_SAVE_STATUS_DIRTY,
   LOADOUT_SAVE_STATUS_ERROR_PREFIX,
@@ -1773,7 +1774,30 @@ test("UX-01 v0.2 detail panel is bottom-anchored, height-limited, scrollable and
   const lockedDetail = getGeneralDetail(catalog, lockedSave, working, "gen_zhugeliang");
   const lockedLayout = computeLoadoutDetailLayout(theme, lockedDetail, options);
   assert.equal(lockedLayout.removeButtonRect, null);
-  assert.ok(lockedLayout.infoLines.some((line) => line.includes("未解锁")));
+  assert.ok(lockedLayout.lockedNote?.includes("未解锁"));
+  const metricLabels = layout.metricTiles.map((metric) => metric.label);
+  assert.deepEqual(metricLabels, ["生命", "攻击", "防御", "兵力"]);
+  assert.deepEqual(
+    layout.metricTiles.map((metric) => metric.value),
+    ["260", "30", "45", "4"],
+  );
+  assert.equal(layout.nameRecipeLabel, "姓名配方 · 阵营：蜀");
+  assert.deepEqual(
+    layout.nameRecipeChips.map((chip) => chip.label),
+    ["关", "羽"],
+  );
+  assert.equal(layout.formationCardLabel, "领阵阵法");
+  assert.equal(layout.formationCardTitle, "青龙偃月阵");
+  assert.ok(
+    layout.formationCardBodyLines.some((line) =>
+      line.includes("前排生命上限 +30%；后排攻击 +30%"),
+    ),
+  );
+  assert.ok(
+    layout.formationCardBodyLines.some((line) =>
+      line.includes("成阵光环：全体生命上限 +10%"),
+    ),
+  );
   const weaponSection = layout.equipmentSections.find((s) => s.slot === "weapon");
   const current = weaponSection.options.find((b) => b.option.id === "eq_qinglongdao");
   assert.equal(current.option.equippedHere, true);
@@ -1860,7 +1884,7 @@ test("UX-01 v0.2 detail page: long-press entry, drag scroll, tap suppression, no
   assert.ok(detailLayout.maxScroll > 0);
   const dragX = 375;
   const dragStartY = detailLayout.viewportRect.y + 40;
-  const dragDistance = Math.min(detailLayout.maxScroll, 260);
+  const dragDistance = Math.min(detailLayout.maxScroll, 320);
   touch(page, "start", dragX, dragStartY);
   touch(page, "move", dragX, dragStartY - dragDistance);
   touch(page, "end", dragX, dragStartY - dragDistance);
@@ -2723,6 +2747,25 @@ test("G-02 SCR-02 page: six glyph tiles, inline fill, and fixed-six selector wit
   assert.equal(layout.poolSaveButtonRect.height, 88);
   assert.ok(layout.poolPanelRows.length > 0);
   assert.ok(layout.poolPanelRows.every((row) => row.rect.height >= 88));
+  assert.equal(
+    layout.poolPanelRect.y + layout.poolPanelRect.height,
+    layout.navRect.y,
+    "unit-pool panel covers the lineup bottom bar",
+  );
+  assert.ok(
+    layout.poolPanelRect.y <= layout.saveButtonRect.y &&
+      layout.poolPanelRect.y + layout.poolPanelRect.height >=
+        layout.saveButtonRect.y + layout.saveButtonRect.height,
+    "unit-pool panel covers the lineup save button",
+  );
+  assert.notEqual(
+    hitTestLoadout(
+      layout,
+      centerOf(layout.saveButtonRect).x,
+      centerOf(layout.saveButtonRect).y,
+    )?.kind,
+    "save",
+  );
   const selectorTexts = renderedTexts(renderPage(page).ops);
   for (const expected of [
     LOADOUT_UNIT_POOL_CANCEL_LABEL,
@@ -2733,6 +2776,11 @@ test("G-02 SCR-02 page: six glyph tiles, inline fill, and fixed-six selector wit
   ]) {
     assert.ok(selectorTexts.some((text) => text.includes(expected)), expected);
   }
+  assert.equal(
+    selectorTexts.some((text) => text === LOADOUT_SAVE_LABEL),
+    false,
+    "underlying lineup save button is not rendered while selecting units",
+  );
   for (const forbidden of ["草稿", "恢复全部", "勾选", "覆盖", "阵法缺"]) {
     assert.equal(
       selectorTexts.some((text) => text.includes(forbidden)),
@@ -2945,14 +2993,57 @@ test("G-03 follow-up lineup: readable detail copy, wider star/faction gap, conti
     centerOf(guanyuRow.leadingRect).y,
   );
   assert.equal(detailPage.getState().modal.type, "detail");
+  const detail = getGeneralDetail(
+    catalog,
+    store.getState().save,
+    { slots: [], equipmentByGeneral: {}, selectedSlot: null },
+    "gen_guanyu",
+  );
+  assert.ok(detail);
+  const detailLayout = computeLoadoutDetailLayout(createTheme(), detail, {
+    logicalHeight: LOGICAL_HEIGHT,
+  });
+  assert.deepEqual(
+    detailLayout.metricTiles.map((metric) => [metric.label, metric.value]),
+    [
+      ["生命", "260"],
+      ["攻击", "30"],
+      ["防御", "45"],
+      ["兵力", "4"],
+    ],
+  );
+  assert.equal(detailLayout.nameRecipeLabel, "姓名配方 · 阵营：蜀");
+  assert.deepEqual(
+    detailLayout.nameRecipeChips.map((chip) => chip.label),
+    ["关", "羽"],
+  );
+  assert.equal(detailLayout.formationCardTitle, "青龙偃月阵");
+  assert.ok(
+    detailLayout.formationCardBodyLines.some((line) =>
+      line.includes("前排生命上限 +30%；后排攻击 +30%"),
+    ),
+  );
+  assert.ok(
+    detailLayout.formationCardBodyLines.some((line) =>
+      line.includes("成阵光环：全体生命上限 +10%"),
+    ),
+  );
   const texts = renderedTexts(renderPage(detailPage).ops);
   for (const expected of [
-    "阵营：蜀 · 阵法人数：4",
-    "生命 260 · 攻击 30 · 防御 45",
-    "姓名配方：关羽",
-    "领阵阵法：青龙偃月阵",
-    "阵法加成：前排生命上限 +30%",
-    "阵法加成：后排攻击 +30%",
+    "生命",
+    "260",
+    "攻击",
+    "30",
+    "防御",
+    "45",
+    "兵力",
+    "4",
+    "姓名配方 · 阵营：蜀",
+    "关",
+    "羽",
+    "领阵阵法",
+    "青龙偃月阵",
+    "前排生命上限 +30%；后排攻击 +30%",
     "成阵光环：全体生命上限 +10%",
   ]) {
     assert.ok(texts.includes(expected), expected);

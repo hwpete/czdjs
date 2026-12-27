@@ -1145,6 +1145,7 @@ export function getDexDetail(
     upgrade = buildStarUpgradeQuote(
       catalog.progression,
       "unit",
+      entry.id,
       save.progression?.unit_stars?.[entry.id] ?? 0,
       save.progression?.tokens ?? 0,
     );
@@ -1161,8 +1162,9 @@ export function getDexDetail(
     upgrade = buildStarUpgradeQuote(
       catalog.progression,
       "general",
+      entry.id,
       save.progression?.general_stars?.[entry.id] ?? 0,
-      save.progression?.tokens ?? 0,
+      save.fragments?.[entry.fragmentId] ?? 0,
     );
     if (entry.state === "owned") {
       statusNote = entry.inLoadout

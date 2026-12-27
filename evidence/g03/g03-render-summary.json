@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "task": "G-03 / JYKJ-153 follow-up polish",
-  "configVersion": "2.1.2",
+  "configVersion": "2.1.3",
   "viewport": "750x1334",
   "safeArea": {
     "top": 174,
@@ -16,9 +16,11 @@
     "g03-dex-general-large-contrast",
     "g03-followup-lineup-list",
     "g03-followup-lineup-scroll",
+    "g03-followup2-lineup-pool-sheet",
     "g03-followup-lineup-detail",
     "g03-followup-dex-unit-detail",
     "g03-followup-dex-general-detail",
+    "g03-followup2-dex-general-fragments",
     "g03-result-win-tokens",
     "g03-result-loss-tokens"
   ],
@@ -31,16 +33,18 @@
     "g03-dex-general-large-contrast",
     "g03-followup-lineup-list",
     "g03-followup-lineup-scroll",
+    "g03-followup2-lineup-pool-sheet",
     "g03-followup-lineup-detail",
     "g03-followup-dex-unit-detail",
     "g03-followup-dex-general-detail",
+    "g03-followup2-dex-general-fragments",
     "g03-result-win-tokens",
     "g03-result-loss-tokens"
   ],
   "scenarios": [
     {
       "id": "g03-dex-unit-default",
-      "title": "G-03 小兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
+      "title": "G-03 士兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
       "expectedTexts": [
         "星级：4★ / 5★",
         "当前加成：生命 +16% · 攻击 +16%",
@@ -87,7 +91,7 @@
     },
     {
       "id": "g03-dex-unit-confirm",
-      "title": "G-03 小兵详情确认态：同区域内联二次确认与取消",
+      "title": "G-03 士兵详情确认态：同区域内联二次确认与取消",
       "expectedTexts": [
         "确认升星 · 消耗 60 兵符",
         "取消",
@@ -143,12 +147,12 @@
     },
     {
       "id": "g03-dex-general-insufficient",
-      "title": "G-03 武将详情兵符不足：内联差距提示，不进入确认、不改存档",
+      "title": "G-03 武将详情关羽碎片不足：内联差距提示，不进入确认、不改存档",
       "expectedTexts": [
         "当前加成：生命 +8% · 攻击 +8%",
         "下一星加成：生命 +12% · 攻击 +12%",
-        "升星消耗：20 兵符 · 当前余额 6",
-        "兵符不足，还差 14"
+        "升星消耗：20 关羽碎片 · 当前余额 6",
+        "关羽碎片不足，还差 14"
       ],
       "forbiddenTexts": [
         "点击升星后需二次确认",
@@ -169,7 +173,7 @@
         "mode": "insufficient",
         "expectedStar": null,
         "cost": null,
-        "message": "兵符不足，还差 14"
+        "message": "关羽碎片不足，还差 14"
       },
       "tokenAwardVisible": null,
       "geometry": {
@@ -179,19 +183,20 @@
           "mode": "insufficient",
           "expectedStar": null,
           "cost": null,
-          "message": "兵符不足，还差 14"
+          "message": "关羽碎片不足，还差 14"
         },
         "upgradeButtonRect": null,
         "upgradeMessageLines": [
-          "兵符不足，还差 14"
+          "关羽碎片不足，还差 14"
         ],
-        "tokens": 6,
+        "tokens": 0,
+        "fragments": 6,
         "star": 2
       }
     },
     {
       "id": "g03-dex-unit-success",
-      "title": "G-03 小兵升星成功：扣兵符、升星、卡片/详情同步刷新",
+      "title": "G-03 士兵升星成功：扣兵符、升星、卡片/详情同步刷新",
       "expectedTexts": [
         "升星成功：刀盾兵 5★",
         "星级：5★ / 5★",
@@ -224,7 +229,7 @@
     },
     {
       "id": "g03-dex-unit-max",
-      "title": "G-03 小兵已满星：只显示满星态，不提供升星按钮",
+      "title": "G-03 士兵已满星：只显示满星态，不提供升星按钮",
       "expectedTexts": [
         "星级：5★ / 5★",
         "当前加成：生命 +20% · 攻击 +20%",
@@ -258,9 +263,9 @@
     },
     {
       "id": "g03-dex-general-large-contrast",
-      "title": "G-03 大字高对比确认态：升级块清晰分组、按钮 88px 热区",
+      "title": "G-03 大字高对比确认态：武将使用关羽碎片，升级块清晰分组、按钮 88px 热区",
       "expectedTexts": [
-        "确认升星 · 消耗 20 兵符",
+        "确认升星 · 消耗 20 关羽碎片",
         "取消",
         "当前加成：生命 +8% · 攻击 +8%",
         "下一星加成：生命 +12% · 攻击 +12%"
@@ -338,12 +343,12 @@
         "starFactionGap": 16,
         "listRect": {
           "x": 16,
-          "y": 696,
+          "y": 736,
           "width": 718,
-          "height": 382
+          "height": 342
         },
         "visibleRows": 4,
-        "lastRowBottom": 1144,
+        "lastRowBottom": 1184,
         "belowListHit": null
       }
     },
@@ -362,29 +367,73 @@
       "tokenAwardVisible": null,
       "geometry": {
         "scrollOffset": 210,
-        "maxScroll": 1298,
+        "maxScroll": 1338,
         "listRect": {
           "x": 16,
-          "y": 696,
+          "y": 736,
           "width": 718,
-          "height": 382
+          "height": 342
         },
-        "visibleRows": 5,
-        "firstRowTop": 598,
-        "lastRowBottom": 1158
+        "visibleRows": 4,
+        "firstRowTop": 638,
+        "lastRowBottom": 1086
+      }
+    },
+    {
+      "id": "g03-followup2-lineup-pool-sheet",
+      "title": "第二轮修复：兵种面板覆盖阵容保存按钮，仅保留面板内取消/保存兵种池",
+      "expectedTexts": [
+        "选择兵种",
+        "取消",
+        "保存兵种池",
+        "6/6"
+      ],
+      "forbiddenTexts": [
+        "草稿",
+        "恢复全部"
+      ],
+      "pageId": "SCR-02",
+      "stateId": null,
+      "modal": null,
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "panelRect": {
+          "x": 16,
+          "y": 499,
+          "width": 718,
+          "height": 693
+        },
+        "saveButtonRect": {
+          "x": 498,
+          "y": 1095,
+          "width": 236,
+          "height": 88
+        },
+        "navTop": 1192,
+        "exactSaveCount": 0,
+        "poolEditing": true
       }
     },
     {
       "id": "g03-followup-lineup-detail",
-      "title": "跟进修复：阵容武将详情信息分层为属性、配方、阵法与逐条加成",
+      "title": "第二轮修复：阵容武将详情参考图鉴，属性卡片、姓名配方、阵法卡片分层展示",
       "expectedTexts": [
         "详情与装备 · 3★/5★",
-        "阵营：蜀 · 阵法人数：4",
-        "生命 260 · 攻击 30 · 防御 45",
-        "姓名配方：关羽",
-        "领阵阵法：青龙偃月阵",
-        "阵法加成：前排生命上限 +30%",
-        "阵法加成：后排攻击 +30%",
+        "生命",
+        "260",
+        "攻击",
+        "30",
+        "防御",
+        "45",
+        "兵力",
+        "4",
+        "姓名配方 · 阵营：蜀",
+        "关",
+        "羽",
+        "领阵阵法",
+        "青龙偃月阵",
+        "前排生命上限 +30%；后排攻击 +30%",
         "成阵光环：全体生命上限 +10%"
       ],
       "forbiddenTexts": [],
@@ -458,7 +507,7 @@
     },
     {
       "id": "g03-followup-dex-general-detail",
-      "title": "跟进修复：武将详情星级、属性、姓名阵营、阵法与装备分区展示",
+      "title": "第二轮修复：武将详情展示关羽碎片消耗与余额，不再使用兵符",
       "expectedTexts": [
         "星级：3★ / 5★",
         "生命",
@@ -474,12 +523,15 @@
         "武器",
         "青龙偃月刀",
         "玄铁甲",
-        "已拥有 · 已在阵容"
+        "已拥有 · 已在阵容",
+        "升星消耗：35 关羽碎片 · 当前余额 80",
+        "升星 · 消耗 35 关羽碎片"
       ],
       "forbiddenTexts": [
         "HP +",
         "ATK +",
-        "点击升星后需二次确认"
+        "点击升星后需二次确认",
+        "兵符"
       ],
       "pageId": "SCR-03",
       "stateId": "SCR03-D01",
@@ -498,6 +550,49 @@
           "weapon",
           "armor"
         ]
+      }
+    },
+    {
+      "id": "g03-followup2-dex-general-fragments",
+      "title": "第二轮修复：武将默认升星态使用关羽碎片，显示消耗、余额与操作",
+      "expectedTexts": [
+        "星级：3★ / 5★",
+        "当前加成：生命 +12% · 攻击 +12%",
+        "下一星加成：生命 +16% · 攻击 +16%",
+        "升星消耗：35 关羽碎片 · 当前余额 80",
+        "升星 · 消耗 35 关羽碎片"
+      ],
+      "forbiddenTexts": [
+        "兵符",
+        "点击升星后需二次确认",
+        "HP +",
+        "ATK +"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D01",
+      "modal": {
+        "type": "detail",
+        "kind": "general",
+        "id": "gen_guanyu"
+      },
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "upgradeBlockRect": {
+          "x": 28,
+          "y": 814,
+          "width": 694,
+          "height": 293
+        },
+        "upgradeButtonRect": {
+          "x": 42,
+          "y": 1007,
+          "width": 666,
+          "height": 88
+        },
+        "currency": "general_fragments",
+        "currencyLabel": "关羽碎片",
+        "balance": 80
       }
     },
     {

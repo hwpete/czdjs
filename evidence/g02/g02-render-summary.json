@@ -106,7 +106,7 @@
         "2★",
         "6/6"
       ],
-      "renderedTextCount": 49
+      "renderedTextCount": 50
     },
     "g02-03-unit-pool-invalid-save": {
       "title": "兵种池固定 6：取消一个后内联拒绝保存并保留旧六兵种",
@@ -140,7 +140,7 @@
         "兵种池必须选择 6 个兵种（当前 5）",
         "5/6"
       ],
-      "renderedTextCount": 44
+      "renderedTextCount": 50
     },
     "g02-04-loadout-filled": {
       "title": "按当前阵法补齐到固定 6 并保持未自动保存",
@@ -239,7 +239,7 @@
         "保存兵种池",
         "5★"
       ],
-      "renderedTextCount": 42
+      "renderedTextCount": 44
     },
     "g02-06-match-matching": {
       "title": "匹配界面显示我方六个兵种单字块，对手兵种待定",

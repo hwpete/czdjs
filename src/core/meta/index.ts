@@ -17,6 +17,7 @@ import {
   applyStarUpgradeToDraft,
   buildStarUpgradeQuote,
   createProgressionCatalog,
+  starUpgradeStatusText,
 } from "../progression/index.ts";
 import type {
   ProgressionCatalog,
@@ -97,6 +98,7 @@ export type MetaFailureCode =
   | "invalid_star"
   | "max_star"
   | "insufficient_tokens"
+  | "insufficient_fragments"
   | "stale_star"
   | SaveFailure["code"];
 
@@ -1325,6 +1327,16 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
     return stars?.[id] ?? 0;
   };
 
+  const starBalanceFor = (
+    save: SaveData,
+    kind: StarKind,
+    id: string,
+  ): number => {
+    if (kind === "unit") return save.progression?.tokens ?? 0;
+    const general = catalog.loadout.getGeneral(id);
+    return general ? save.fragments[general.unlockFragmentId] ?? 0 : 0;
+  };
+
   const duplicateResult = (
     input: MatchSettlementInput,
     save: SaveData,
@@ -1510,8 +1522,9 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
         buildStarUpgradeQuote(
           catalog.progression,
           kind,
+          id,
           rawStarFor(state.save, kind, id),
-          state.save.progression?.tokens ?? 0,
+          starBalanceFor(state.save, kind, id),
         ),
       );
     },
@@ -1533,8 +1546,9 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
       const quote = buildStarUpgradeQuote(
         catalog.progression,
         kind,
+        id,
         currentStar,
-        state.save.progression?.tokens ?? 0,
+        starBalanceFor(state.save, kind, id),
       );
       if (quote.status === "config_not_ready") {
         return metaFail("config_not_ready", "配置未就绪");
@@ -1548,11 +1562,11 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
       if (quote.status === "max_star") {
         return metaFail("max_star", "已满星");
       }
-      if (quote.status === "insufficient_tokens") {
-        return metaFail(
-          "insufficient_tokens",
-          `兵符不足，还差 ${quote.shortfall}`,
-        );
+      if (
+        quote.status === "insufficient_tokens" ||
+        quote.status === "insufficient_fragments"
+      ) {
+        return metaFail(quote.status, starUpgradeStatusText(quote));
       }
       let rejected: StarUpgradeFailure | null = null;
       let applied: StarUpgradeApplied | null = null;

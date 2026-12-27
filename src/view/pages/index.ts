@@ -172,8 +172,10 @@ export {
 } from "./loadout.ts";
 export type {
   LoadoutBackSource,
+  LoadoutDetailChipLayout,
   LoadoutDetailHit,
   LoadoutDetailLayout,
+  LoadoutDetailMetricLayout,
   LoadoutDetailLayoutOptions,
   LoadoutDetailOptionButton,
   LoadoutEmptyStateLayout,

@@ -9,6 +9,7 @@ import { createSaveStore } from "../src/core/save/index.ts";
 import { getDexDetail } from "../src/core/dex/index.ts";
 import { createMetaCatalog, createMetaService } from "../src/core/meta/index.ts";
 import {
+  LOADOUT_SAVE_LABEL,
   computeDexDetailLayout,
   computeDexLayout,
   computeLoadoutLayout,
@@ -258,7 +259,7 @@ const largeContrastTheme = createTheme({
 
 function createStore(overrides = {}) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.1.2" });
+  const store = createSaveStore(fake, { configVersion: "2.1.3" });
   const loaded = store.load();
   if (!loaded.ok) throw new Error(loaded.message);
   const updated = store.update((draft) => {
@@ -484,6 +485,7 @@ function openDexDetail({
   tab,
   targetId,
   tokens,
+  fragments = {},
   unitStars = {},
   generalStars = {},
   preferences,
@@ -491,6 +493,7 @@ function openDexDetail({
   const theme = createTheme(preferences ?? {});
   const { store } = createStore({
     tokens,
+    fragments,
     unit_stars: unitStars,
     general_stars: generalStars,
     generals: ["gen_guanyu"],
@@ -604,7 +607,7 @@ await mkdir(OUT_DIR, { recursive: true });
 
 await recordScenario(
   "g03-dex-unit-default",
-  "G-03 小兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
+  "G-03 士兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
   [
     "星级：4★ / 5★",
     "当前加成：生命 +16% · 攻击 +16%",
@@ -652,7 +655,7 @@ await recordScenario(
 
 await recordScenario(
   "g03-dex-unit-confirm",
-  "G-03 小兵详情确认态：同区域内联二次确认与取消",
+  "G-03 士兵详情确认态：同区域内联二次确认与取消",
   [
     "确认升星 · 消耗 60 兵符",
     "取消",
@@ -697,18 +700,19 @@ await recordScenario(
 
 await recordScenario(
   "g03-dex-general-insufficient",
-  "G-03 武将详情兵符不足：内联差距提示，不进入确认、不改存档",
+  "G-03 武将详情关羽碎片不足：内联差距提示，不进入确认、不改存档",
   [
     "当前加成：生命 +8% · 攻击 +8%",
     "下一星加成：生命 +12% · 攻击 +12%",
-    "升星消耗：20 兵符 · 当前余额 6",
-    "兵符不足，还差 14",
+    "升星消耗：20 关羽碎片 · 当前余额 6",
+    "关羽碎片不足，还差 14",
   ],
   async () => {
     const opened = openDexDetail({
       tab: "general",
       targetId: "gen_guanyu",
-      tokens: 6,
+      tokens: 0,
+      fragments: { frag_guanyu: 6 },
       generalStars: { gen_guanyu: 2 },
     });
     const button = ensureVisible(
@@ -733,6 +737,7 @@ await recordScenario(
         upgradeButtonRect: layout.upgradeButtonRect,
         upgradeMessageLines: layout.upgradeMessageLines,
         tokens: opened.store.getState().save.progression.tokens,
+        fragments: opened.store.getState().save.fragments.frag_guanyu,
         star: opened.store.getState().save.progression.general_stars.gen_guanyu,
       },
     };
@@ -742,7 +747,7 @@ await recordScenario(
 
 await recordScenario(
   "g03-dex-unit-success",
-  "G-03 小兵升星成功：扣兵符、升星、卡片/详情同步刷新",
+  "G-03 士兵升星成功：扣兵符、升星、卡片/详情同步刷新",
   [
     "升星成功：刀盾兵 5★",
     "星级：5★ / 5★",
@@ -793,7 +798,7 @@ await recordScenario(
 
 await recordScenario(
   "g03-dex-unit-max",
-  "G-03 小兵已满星：只显示满星态，不提供升星按钮",
+  "G-03 士兵已满星：只显示满星态，不提供升星按钮",
   [
     "星级：5★ / 5★",
     "当前加成：生命 +20% · 攻击 +20%",
@@ -829,9 +834,9 @@ await recordScenario(
 
 await recordScenario(
   "g03-dex-general-large-contrast",
-  "G-03 大字高对比确认态：升级块清晰分组、按钮 88px 热区",
+  "G-03 大字高对比确认态：武将使用关羽碎片，升级块清晰分组、按钮 88px 热区",
   [
-    "确认升星 · 消耗 20 兵符",
+    "确认升星 · 消耗 20 关羽碎片",
     "取消",
     "当前加成：生命 +8% · 攻击 +8%",
     "下一星加成：生命 +12% · 攻击 +12%",
@@ -845,7 +850,8 @@ await recordScenario(
     const opened = openDexDetail({
       tab: "general",
       targetId: "gen_guanyu",
-      tokens: 50,
+      tokens: 0,
+      fragments: { frag_guanyu: 50 },
       generalStars: { gen_guanyu: 2 },
       preferences,
     });
@@ -973,16 +979,67 @@ await recordScenario(
 );
 
 await recordScenario(
+  "g03-followup2-lineup-pool-sheet",
+  "第二轮修复：兵种面板覆盖阵容保存按钮，仅保留面板内取消/保存兵种池",
+  [
+    "选择兵种",
+    "取消",
+    "保存兵种池",
+    "6/6",
+  ],
+  async () => {
+    const { page } = createLineupScenario();
+    const mainLayout = loadoutLayout(page, defaultTheme);
+    tapRect(page, mainLayout.poolSelectRect);
+    renderPage(page);
+    const layout = loadoutLayout(page, defaultTheme);
+    if (!layout.poolPanelRect || !layout.poolPanelListRect) {
+      throw new Error("unit pool panel missing while editing");
+    }
+    if (
+      layout.poolPanelRect.y + layout.poolPanelRect.height <
+      layout.saveButtonRect.y + layout.saveButtonRect.height
+    ) {
+      throw new Error("unit pool panel does not cover the lineup save button");
+    }
+    const texts = renderPage(page).texts();
+    const exactSaveCount = texts.filter((text) => text === LOADOUT_SAVE_LABEL).length;
+    if (exactSaveCount !== 0) {
+      throw new Error(`underlying lineup save button still rendered: ${exactSaveCount}`);
+    }
+    return {
+      page,
+      geometry: {
+        panelRect: layout.poolPanelRect,
+        saveButtonRect: layout.saveButtonRect,
+        navTop: layout.navRect.y,
+        exactSaveCount,
+        poolEditing: page.getState().unitPoolEditing,
+      },
+    };
+  },
+  ["草稿", "恢复全部"],
+);
+
+await recordScenario(
   "g03-followup-lineup-detail",
-  "跟进修复：阵容武将详情信息分层为属性、配方、阵法与逐条加成",
+  "第二轮修复：阵容武将详情参考图鉴，属性卡片、姓名配方、阵法卡片分层展示",
   [
     "详情与装备 · 3★/5★",
-    "阵营：蜀 · 阵法人数：4",
-    "生命 260 · 攻击 30 · 防御 45",
-    "姓名配方：关羽",
-    "领阵阵法：青龙偃月阵",
-    "阵法加成：前排生命上限 +30%",
-    "阵法加成：后排攻击 +30%",
+    "生命",
+    "260",
+    "攻击",
+    "30",
+    "防御",
+    "45",
+    "兵力",
+    "4",
+    "姓名配方 · 阵营：蜀",
+    "关",
+    "羽",
+    "领阵阵法",
+    "青龙偃月阵",
+    "前排生命上限 +30%；后排攻击 +30%",
     "成阵光环：全体生命上限 +10%",
   ],
   async () => {
@@ -1068,7 +1125,7 @@ await recordScenario(
 
 await recordScenario(
   "g03-followup-dex-general-detail",
-  "跟进修复：武将详情星级、属性、姓名阵营、阵法与装备分区展示",
+  "第二轮修复：武将详情展示关羽碎片消耗与余额，不再使用兵符",
   [
     "星级：3★ / 5★",
     "生命",
@@ -1085,12 +1142,15 @@ await recordScenario(
     "青龙偃月刀",
     "玄铁甲",
     "已拥有 · 已在阵容",
+    "升星消耗：35 关羽碎片 · 当前余额 80",
+    "升星 · 消耗 35 关羽碎片",
   ],
   async () => {
     const opened = openDexDetail({
       tab: "general",
       targetId: "gen_guanyu",
-      tokens: 80,
+      tokens: 0,
+      fragments: { frag_guanyu: 80 },
       generalStars: { gen_guanyu: 3 },
     });
     const layout = detailLayout(opened.page, opened.store, opened.theme);
@@ -1104,7 +1164,47 @@ await recordScenario(
       },
     };
   },
-  ["HP +", "ATK +", "点击升星后需二次确认"],
+  ["HP +", "ATK +", "点击升星后需二次确认", "兵符"],
+);
+
+await recordScenario(
+  "g03-followup2-dex-general-fragments",
+  "第二轮修复：武将默认升星态使用关羽碎片，显示消耗、余额与操作",
+  [
+    "星级：3★ / 5★",
+    "当前加成：生命 +12% · 攻击 +12%",
+    "下一星加成：生命 +16% · 攻击 +16%",
+    "升星消耗：35 关羽碎片 · 当前余额 80",
+    "升星 · 消耗 35 关羽碎片",
+  ],
+  async () => {
+    const opened = openDexDetail({
+      tab: "general",
+      targetId: "gen_guanyu",
+      tokens: 0,
+      fragments: { frag_guanyu: 80 },
+      generalStars: { gen_guanyu: 3 },
+    });
+    ensureVisible(
+      opened.page,
+      opened.store,
+      (layout) => layout.upgradeBlockRect,
+      opened.theme,
+      "top",
+    );
+    const layout = detailLayout(opened.page, opened.store, opened.theme);
+    return {
+      page: opened.page,
+      geometry: {
+        upgradeBlockRect: layout.upgradeBlockRect,
+        upgradeButtonRect: layout.upgradeButtonRect,
+        currency: layout.upgrade?.currency ?? null,
+        currencyLabel: layout.upgrade?.currencyLabel ?? null,
+        balance: layout.upgrade?.balance ?? null,
+      },
+    };
+  },
+  ["兵符", "点击升星后需二次确认", "HP +", "ATK +"],
 );
 
 await recordScenario(
@@ -1183,7 +1283,7 @@ await writeFile(
     {
       schemaVersion: 1,
       task: "G-03 / JYKJ-153 follow-up polish",
-      configVersion: "2.1.2",
+      configVersion: "2.1.3",
       viewport: `${LOGICAL_WIDTH}x${Math.round(VIEWPORT.logicalHeight)}`,
       safeArea: { top: 174, bottom: 32 },
       svg: svgFiles,

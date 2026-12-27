@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -1227,8 +1227,9 @@ test("B-03 图鉴网格可上下拖动滚动并更新可见卡片", () => {
   );
 });
 
-test("G-03 dex detail exposes current/next bonus, cost, balance and max/config guards", () => {
+test("G-03 dex detail exposes current/next bonus, currency balance and max/config guards", () => {
   const ready = saveLike({
+    fragments: { frag_guanyu: 80 },
     progression: {
       tokens: 80,
       general_stars: { gen_guanyu: 1 },
@@ -1238,6 +1239,9 @@ test("G-03 dex detail exposes current/next bonus, cost, balance and max/config g
   const generalDetail = getDexDetail(catalog, ready, "general", "gen_guanyu");
   assert.ok(generalDetail?.upgrade);
   assert.equal(generalDetail.upgrade.status, "ready");
+  assert.equal(generalDetail.upgrade.currency, "general_fragments");
+  assert.equal(generalDetail.upgrade.currencyLabel, "关羽碎片");
+  assert.equal(generalDetail.upgrade.fragmentId, "frag_guanyu");
   assert.equal(generalDetail.upgrade.currentStar, 1);
   assert.equal(generalDetail.upgrade.maxStar, 5);
   assert.equal(generalDetail.upgrade.currentHpPct, 4);
@@ -1245,29 +1249,39 @@ test("G-03 dex detail exposes current/next bonus, cost, balance and max/config g
   assert.equal(generalDetail.upgrade.nextHpPct, 8);
   assert.equal(generalDetail.upgrade.nextAttackPct, 8);
   assert.equal(generalDetail.upgrade.upgradeCost, 10);
-  assert.equal(generalDetail.upgrade.tokens, 80);
+  assert.equal(generalDetail.upgrade.balance, 80);
   assert.equal(generalDetail.upgrade.canUpgrade, true);
 
   const unitDetail = getDexDetail(catalog, ready, "unit", "unit_daodun");
   assert.ok(unitDetail?.upgrade);
   assert.equal(unitDetail.upgrade.status, "ready");
+  assert.equal(unitDetail.upgrade.currency, "tokens");
+  assert.equal(unitDetail.upgrade.currencyLabel, "兵符");
+  assert.equal(unitDetail.upgrade.balance, 80);
   assert.equal(unitDetail.upgrade.currentHpPct, 16);
   assert.equal(unitDetail.upgrade.nextHpPct, 20);
   assert.equal(unitDetail.upgrade.upgradeCost, 60);
 
   const maxed = getDexDetail(
     catalog,
-    saveLike({ progression: { tokens: 200, general_stars: { gen_guanyu: 5 } } }),
+    saveLike({
+      fragments: { frag_guanyu: 200 },
+      progression: { tokens: 200, general_stars: { gen_guanyu: 5 } },
+    }),
     "general",
     "gen_guanyu",
   );
   assert.equal(maxed?.upgrade?.status, "max_star");
+  assert.equal(maxed?.upgrade?.balance, 200);
   assert.equal(maxed?.upgrade?.upgradeCost, null);
   assert.equal(maxed?.upgrade?.nextHpPct, null);
 
   const invalid = getDexDetail(
     catalog,
-    saveLike({ progression: { tokens: 20, general_stars: { gen_guanyu: 99 } } }),
+    saveLike({
+      fragments: { frag_guanyu: 20 },
+      progression: { tokens: 20, general_stars: { gen_guanyu: 99 } },
+    }),
     "general",
     "gen_guanyu",
   );
@@ -1279,7 +1293,7 @@ test("G-03 dex detail exposes current/next bonus, cost, balance and max/config g
   });
   const broken = getDexDetail(
     brokenCatalog,
-    saveLike({ progression: { tokens: 20 } }),
+    saveLike({ fragments: { frag_guanyu: 20 }, progression: { tokens: 20 } }),
     "general",
     "gen_guanyu",
   );
@@ -1378,9 +1392,10 @@ test("G-03 unit detail inline confirm/cancel/outside-cancel upgrades and refresh
   );
 });
 
-test("G-03 general upgrade inline insufficient and write-failure keep save unchanged", () => {
-  const { platform, store } = createStoreWithSave({
+test("G-03 general fragments upgrade; insufficient and write failure keep save unchanged", () => {
+  const { store } = createStoreWithSave({
     generals: ["gen_guanyu"],
+    fragments: { frag_guanyu: 20 },
     progression: { tokens: 20, general_stars: { gen_guanyu: 0 } },
   });
   const page = createDexPage({ tables, saveStore: store });
@@ -1390,32 +1405,42 @@ test("G-03 general upgrade inline insufficient and write-failure keep save uncha
   assert.ok(card);
   tapRect(page, card.rect);
   let found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  assert.equal(found.layout.upgrade?.currencyLabel, "关羽碎片");
+  assert.ok(
+    found.layout.upgradeLines.some((line) =>
+      line.includes("升星消耗：4 关羽碎片 · 当前余额 20"),
+    ),
+  );
   tapRect(page, found.rect);
   let confirm = ensureDetailRectVisible(page, store, (layout) => layout.upgradeConfirmRect);
+  assert.ok(confirm.layout.upgradeConfirmLabel?.includes("确认升星 · 消耗 4 关羽碎片"));
   tapRect(page, confirm.rect);
   assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 1);
-  assert.equal(store.getState().save.progression.tokens, 16);
+  assert.equal(store.getState().save.fragments.frag_guanyu, 16);
+  assert.equal(store.getState().save.progression.tokens, 20);
 
   found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
   tapRect(page, found.rect);
   confirm = ensureDetailRectVisible(page, store, (layout) => layout.upgradeConfirmRect);
   tapRect(page, confirm.rect);
   assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 2);
-  assert.equal(store.getState().save.progression.tokens, 6);
+  assert.equal(store.getState().save.fragments.frag_guanyu, 6);
+  assert.equal(store.getState().save.progression.tokens, 20);
 
   found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
   tapRect(page, found.rect);
   assert.equal(page.getState().starUpgrade?.mode, "insufficient");
-  assert.ok(page.getState().starUpgrade?.message.includes("兵符不足，还差 14"));
+  assert.ok(page.getState().starUpgrade?.message.includes("关羽碎片不足，还差 14"));
   const insufficientLayout = detailLayoutFor(page, store);
   assert.equal(insufficientLayout.upgradeButtonRect, null);
   assert.ok(
     insufficientLayout.upgradeMessageLines.some((line) =>
-      line.includes("兵符不足，还差 14"),
+      line.includes("关羽碎片不足，还差 14"),
     ),
   );
   assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 2);
-  assert.equal(store.getState().save.progression.tokens, 6);
+  assert.equal(store.getState().save.fragments.frag_guanyu, 6);
+  assert.equal(store.getState().save.progression.tokens, 20);
 
   const failure = createStoreWithSave({
     generals: ["gen_guanyu"],

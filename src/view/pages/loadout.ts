@@ -755,7 +755,7 @@ export function computeLoadoutLayout(
       x: contentX,
       y: poolBlockRect.y,
       width: contentWidth,
-      height: Math.max(0, listBottom - poolBlockRect.y),
+      height: Math.max(0, navRect.y - poolBlockRect.y),
     });
     poolPanelHeaderX = poolPanelRect.x + 12;
     poolPanelHeaderY = poolPanelRect.y + 12 + bodyLh / 2;
@@ -1058,6 +1058,17 @@ export interface LoadoutDetailLayoutOptions {
   readonly scrollOffset?: number;
 }
 
+export interface LoadoutDetailMetricLayout {
+  readonly label: string;
+  readonly value: string;
+  readonly rect: Rect;
+}
+
+export interface LoadoutDetailChipLayout {
+  readonly label: string;
+  readonly rect: Rect;
+}
+
 export interface LoadoutDetailLayout {
   readonly detail: GeneralDetailView;
   readonly stateId: string;
@@ -1080,12 +1091,25 @@ export interface LoadoutDetailLayout {
   readonly closeHitRect: Rect;
   readonly closeVisualRect: Rect;
   readonly infoTop: number;
-  readonly infoFontSize: number;
-  readonly infoLineHeight: number;
-  readonly infoLines: readonly string[];
-  readonly formationTop: number;
-  readonly formationLines: readonly string[];
-  readonly formationLineHeight: number;
+  readonly metricTiles: readonly LoadoutDetailMetricLayout[];
+  readonly nameRecipeLabel: string;
+  readonly nameRecipeX: number;
+  readonly nameRecipeY: number;
+  readonly nameRecipeChips: readonly LoadoutDetailChipLayout[];
+  readonly lockedNote: string | null;
+  readonly lockedNoteX: number;
+  readonly lockedNoteY: number;
+  readonly formationCardRect: Rect;
+  readonly formationCardLabel: string;
+  readonly formationCardLabelX: number;
+  readonly formationCardLabelY: number;
+  readonly formationCardTitle: string;
+  readonly formationCardTitleX: number;
+  readonly formationCardTitleY: number;
+  readonly formationCardBodyLines: readonly string[];
+  readonly formationCardBodyX: number;
+  readonly formationCardBodyTop: number;
+  readonly formationCardBodyLineHeight: number;
   readonly equipmentSections: readonly {
     readonly slot: LoadoutEquipmentSlot;
     readonly label: string;
@@ -1103,6 +1127,11 @@ const DETAIL_BUTTON_HEIGHT = 88;
 const DETAIL_BUTTON_WIDTH = 180;
 const PANEL_CLOSE_HIT = 88;
 const PANEL_CLOSE_VISUAL = 56;
+const DETAIL_METRIC_COLUMNS = 4;
+const DETAIL_GRID_GAP = 10;
+const DETAIL_CARD_PADDING_Y = 10;
+const DETAIL_CARD_CONTENT_X = 14;
+const DETAIL_CHIP_GAP = 8;
 
 export function detailOptionSublabel(option: LoadoutEquipmentOption): string {
   if (option.selectable) {
@@ -1113,6 +1142,41 @@ export function detailOptionSublabel(option: LoadoutEquipmentOption): string {
     return `已被${option.equippedByOtherName}装备`;
   }
   return option.reason ?? "不可用";
+}
+
+function wrapFormationBodyLines(
+  text: string,
+  fontSize: number,
+  maxWidth: number,
+): readonly string[] {
+  const clauses = text
+    .split("；")
+    .map((clause) => clause.trim())
+    .filter((clause) => clause.length > 0);
+  if (clauses.length <= 1) {
+    return wrapTextLines(text, fontSize, maxWidth, 6);
+  }
+  const lines: string[] = [];
+  let current = "";
+  for (const clause of clauses) {
+    if (estimateTextWidth(clause, fontSize) > maxWidth) {
+      if (current) {
+        lines.push(current);
+        current = "";
+      }
+      lines.push(...wrapTextLines(clause, fontSize, maxWidth, 4));
+      continue;
+    }
+    const candidate = current ? `${current}；${clause}` : clause;
+    if (estimateTextWidth(candidate, fontSize) <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = clause;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
 }
 
 export function computeLoadoutDetailLayout(
@@ -1130,48 +1194,120 @@ export function computeLoadoutDetailLayout(
   const typo = theme.typography;
   const bodyLh = lineHeightFor(theme, typo.body);
   const captionLh = lineHeightFor(theme, typo.caption);
+  const h3Lh = lineHeightFor(theme, typo.h3);
   const titleLh = lineHeightFor(theme, typo.h2);
   const paddingX = PANEL_BASE_PADDING;
   const innerWidth = LOGICAL_WIDTH - paddingX * 2;
   const headerPadTop = 16;
   const headerHeight = headerPadTop + titleLh + 2 + captionLh + 12;
   const footerHeight = 12 + DETAIL_BUTTON_HEIGHT + safeBottom + 16;
+  const contentPadTop = 12;
+  const contentPadBottom = 16;
+  let relY = contentPadTop;
 
-  const infoFontSize = typo.body;
-  const infoLineHeight = bodyLh;
-  const infoLines: string[] = [];
-  infoLines.push(
-    `阵营：${detail.faction} · 阵法人数：${detail.troops}`,
+  const metricSpecs: Array<{ label: string; value: string }> = [
+    { label: "生命", value: String(detail.general.hp) },
+    { label: "攻击", value: String(detail.general.attack) },
+    { label: "防御", value: String(detail.general.defense) },
+    { label: "兵力", value: String(detail.troops) },
+  ];
+  const metricWidth =
+    (innerWidth - DETAIL_GRID_GAP * (metricSpecs.length - 1)) /
+    metricSpecs.length;
+  const metricHeight = Math.max(
+    76,
+    DETAIL_CARD_PADDING_Y +
+      captionLh +
+      2 +
+      bodyLh +
+      DETAIL_CARD_PADDING_Y,
   );
-  infoLines.push(
-    `生命 ${detail.general.hp} · 攻击 ${detail.general.attack} · 防御 ${detail.general.defense}`,
-  );
-  infoLines.push(`姓名配方：${detail.nameGlyphs.join("")}`);
-  if (!detail.unlocked) {
-    infoLines.push(`未解锁 · 碎片 ${detail.fragmentText}`);
-  }
-  const formationName = detail.formation?.name ?? detail.general.formationName;
-  const formationLines: string[] = [];
-  formationLines.push(
-    ...wrapTextLines(`领阵阵法：${formationName}`, typo.body, innerWidth, 1),
-  );
-  if (detail.formation?.bonusText) {
-    const clauses = detail.formation.bonusText
-      .split("；")
-      .map((clause) => clause.trim())
-      .filter((clause) => clause.length > 0);
-    for (const clause of clauses) {
-      const prefix = clause.startsWith("成阵光环：") ? "" : "阵法加成：";
-      formationLines.push(
-        ...wrapTextLines(
-          `${prefix}${clause}`,
-          typo.caption,
-          innerWidth,
-          2,
-        ),
+  const metricRelTop = relY;
+  const metricTilesRelative = metricSpecs.map((spec, index) => ({
+    label: spec.label,
+    value: spec.value,
+    relRect: Object.freeze({
+      x: paddingX + index * (metricWidth + DETAIL_GRID_GAP),
+      y: metricRelTop,
+      width: metricWidth,
+      height: metricHeight,
+    }),
+  }));
+  relY += metricHeight + 12;
+
+  const nameRecipeLabel = `姓名配方 · 阵营：${detail.faction}`;
+  const nameRecipeRelTop = relY;
+  const chipHeight = captionLh + 10;
+  const chipLabels =
+    detail.nameGlyphs.length > 0
+      ? detail.nameGlyphs
+      : Array.from(detail.general.name);
+  const chipRelRects: Array<{ label: string; relRect: Rect }> = [];
+  {
+    let cursor = 0;
+    let row = 0;
+    for (const label of chipLabels) {
+      const width = Math.min(
+        innerWidth,
+        estimateTextWidth(label, typo.caption) + 24,
       );
+      if (cursor > 0 && cursor + width > innerWidth) {
+        row += 1;
+        cursor = 0;
+      }
+      chipRelRects.push({
+        label,
+        relRect: Object.freeze({
+          x: paddingX + cursor,
+          y:
+            nameRecipeRelTop +
+            captionLh +
+            6 +
+            row * (chipHeight + DETAIL_CHIP_GAP),
+          width,
+          height: chipHeight,
+        }),
+      });
+      cursor += width + DETAIL_CHIP_GAP;
     }
+    const rows = Math.max(1, row + 1);
+    relY +=
+      captionLh +
+      6 +
+      rows * chipHeight +
+      Math.max(0, rows - 1) * DETAIL_CHIP_GAP +
+      10;
   }
+
+  let lockedNote: string | null = null;
+  let lockedNoteRelTop: number | null = null;
+  if (!detail.unlocked) {
+    lockedNote = `未解锁 · 碎片 ${detail.fragmentText}`;
+    lockedNoteRelTop = relY;
+    relY += captionLh + 10;
+  }
+
+  const formationName = detail.formation?.name ?? detail.general.formationName;
+  const formationBody = detail.formation?.bonusText ?? "";
+  const formationBodyWidth = Math.max(
+    80,
+    innerWidth - DETAIL_CARD_CONTENT_X * 2 - 12,
+  );
+  const formationBodyLines = Object.freeze(
+    wrapFormationBodyLines(formationBody, typo.body, formationBodyWidth),
+  );
+  const formationCardHeight = Math.max(
+    88,
+    DETAIL_CARD_PADDING_Y * 2 +
+      captionLh +
+      4 +
+      h3Lh +
+      (formationBodyLines.length > 0
+        ? 6 + formationBodyLines.length * bodyLh
+        : 0),
+  );
+  const formationCardRelTop = relY;
+  relY += formationCardHeight + 16;
 
   const optionWidth = (innerWidth - DETAIL_OPTION_GAP) / DETAIL_OPTION_COLS;
   const allOptions: LoadoutEquipmentOption[] = [
@@ -1192,21 +1328,6 @@ export function computeLoadoutDetailLayout(
     96,
     12 + bodyLh + maxSublabelLines * captionLh + 12,
   );
-
-  const contentPadTop = 12;
-  const contentPadBottom = 16;
-  let relY = contentPadTop;
-  const infoRelTop = relY;
-  relY += infoLines.length * infoLineHeight + 12;
-  const formationRelTop = relY;
-  const firstFormationCount = Math.min(
-    formationLines.length,
-    wrapTextLines(`领阵阵法：${formationName}`, typo.body, innerWidth, 1).length,
-  );
-  relY +=
-    firstFormationCount * bodyLh +
-    Math.max(0, formationLines.length - firstFormationCount) * captionLh +
-    16;
 
   const sectionInputs: Array<{
     slot: LoadoutEquipmentSlot;
@@ -1349,6 +1470,30 @@ export function computeLoadoutDetailLayout(
     }),
   );
 
+  const metricTiles = metricTilesRelative.map((metric) =>
+    Object.freeze({
+      label: metric.label,
+      value: metric.value,
+      rect: Object.freeze({
+        x: metric.relRect.x,
+        y: contentAbsTop + metric.relRect.y,
+        width: metric.relRect.width,
+        height: metric.relRect.height,
+      }),
+    }),
+  );
+  const nameRecipeChips = chipRelRects.map((chip) =>
+    Object.freeze({
+      label: chip.label,
+      rect: Object.freeze({
+        x: chip.relRect.x,
+        y: contentAbsTop + chip.relRect.y,
+        width: chip.relRect.width,
+        height: chip.relRect.height,
+      }),
+    }),
+  );
+
   return Object.freeze({
     detail,
     stateId: detail.selected ? "SCR02-L06" : detail.unlocked ? "SCR02-L01" : "SCR02-L04",
@@ -1370,13 +1515,45 @@ export function computeLoadoutDetailLayout(
     subtitleFontSize: typo.caption,
     closeHitRect,
     closeVisualRect,
-    infoTop: contentAbsTop + infoRelTop,
-    infoFontSize,
-    infoLineHeight,
-    infoLines: Object.freeze(infoLines),
-    formationTop: contentAbsTop + formationRelTop,
-    formationLines: Object.freeze(formationLines),
-    formationLineHeight: captionLh,
+    infoTop: contentAbsTop + metricRelTop,
+    metricTiles: Object.freeze(metricTiles),
+    nameRecipeLabel,
+    nameRecipeX: paddingX,
+    nameRecipeY: contentAbsTop + nameRecipeRelTop,
+    nameRecipeChips: Object.freeze(nameRecipeChips),
+    lockedNote,
+    lockedNoteX: paddingX,
+    lockedNoteY:
+      lockedNoteRelTop === null ? 0 : contentAbsTop + lockedNoteRelTop,
+    formationCardRect: Object.freeze({
+      x: paddingX,
+      y: contentAbsTop + formationCardRelTop,
+      width: innerWidth,
+      height: formationCardHeight,
+    }),
+    formationCardLabel: "领阵阵法",
+    formationCardLabelX: paddingX + DETAIL_CARD_CONTENT_X,
+    formationCardLabelY:
+      contentAbsTop + formationCardRelTop + DETAIL_CARD_PADDING_Y,
+    formationCardTitle: formationName,
+    formationCardTitleX: paddingX + DETAIL_CARD_CONTENT_X,
+    formationCardTitleY:
+      contentAbsTop +
+      formationCardRelTop +
+      DETAIL_CARD_PADDING_Y +
+      captionLh +
+      4,
+    formationCardBodyLines: formationBodyLines,
+    formationCardBodyX: paddingX + DETAIL_CARD_CONTENT_X,
+    formationCardBodyTop:
+      contentAbsTop +
+      formationCardRelTop +
+      DETAIL_CARD_PADDING_Y +
+      captionLh +
+      4 +
+      h3Lh +
+      (formationBodyLines.length > 0 ? 6 : 0),
+    formationCardBodyLineHeight: bodyLh,
     equipmentSections: Object.freeze(equipmentSections),
     removeButtonRect,
     closeButtonRect,
@@ -2564,48 +2741,92 @@ export function drawLoadout(
 
   context.save();
   context.fillStyle = token(theme, "line/list");
-  context.fillRect(0, layout.bottomBarRect.y, LOGICAL_WIDTH, 1);
+  if (!model.poolEditing) {
+    context.fillRect(0, layout.bottomBarRect.y, LOGICAL_WIDTH, 1);
+  }
   context.fillRect(0, layout.navRect.y, LOGICAL_WIDTH, 1);
   context.restore();
 
-  drawText(
-    context,
-    layout.statusText,
-    layout.statusX,
-    layout.statusY,
-    {
-      size: typo.body,
-      color: token(theme, "text/secondary"),
-      weight: "bold",
-      align: "left",
-      baseline: "middle",
-    },
-  );
-  const saveStatusColor =
-    layout.saveStatusTone === "success"
-      ? token(theme, "sem/success")
-      : token(theme, "sem/danger");
-  layout.saveStatusLines.forEach((line, index) => {
+  if (!model.poolEditing) {
     drawText(
       context,
-      line,
-      layout.saveStatusX,
-      layout.saveStatusY + index * layout.saveStatusLineHeight,
+      layout.statusText,
+      layout.statusX,
+      layout.statusY,
       {
-        size: typo.caption,
-        color: saveStatusColor,
+        size: typo.body,
+        color: token(theme, "text/secondary"),
         weight: "bold",
         align: "left",
-        baseline: "top",
+        baseline: "middle",
       },
     );
-  });
-  drawButton(context, theme, {
-    id: "loadout-save",
-    rect: layout.saveButtonRect,
-    label: LOADOUT_SAVE_LABEL,
-    variant: "primary",
-  });
+    const saveStatusColor =
+      layout.saveStatusTone === "success"
+        ? token(theme, "sem/success")
+        : token(theme, "sem/danger");
+    layout.saveStatusLines.forEach((line, index) => {
+      drawText(
+        context,
+        line,
+        layout.saveStatusX,
+        layout.saveStatusY + index * layout.saveStatusLineHeight,
+        {
+          size: typo.caption,
+          color: saveStatusColor,
+          weight: "bold",
+          align: "left",
+          baseline: "top",
+        },
+      );
+    });
+    drawButton(context, theme, {
+      id: "loadout-save",
+      rect: layout.saveButtonRect,
+      label: LOADOUT_SAVE_LABEL,
+      variant: "primary",
+    });
+
+    if (layout.bannerRect && layout.bannerButtonRect) {
+      const banner = layout.bannerRect;
+      fillRoundedRect(
+        context,
+        banner.x,
+        banner.y,
+        banner.width,
+        banner.height,
+        theme.radius.panel,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        banner.x,
+        banner.y,
+        banner.width,
+        banner.height,
+        theme.radius.panel,
+        token(theme, "sem/warning"),
+        theme.stroke.l2,
+      );
+      const lineHeight = layout.bannerLineHeight || captionLh;
+      const lineTop =
+        banner.y + (banner.height - layout.bannerLines.length * lineHeight) / 2;
+      layout.bannerLines.forEach((line, index) => {
+        drawText(context, line, banner.x + 20, lineTop + index * lineHeight, {
+          size: typo.caption,
+          color: token(theme, "text/secondary"),
+          align: "left",
+          baseline: "top",
+        });
+      });
+      drawButton(context, theme, {
+        id: "loadout-reset-default",
+        rect: layout.bannerButtonRect,
+        label: LOADOUT_RESET_LABEL,
+        variant: "secondary",
+      });
+    }
+  }
 
   for (const item of layout.navItems) {
     drawButton(context, theme, {
@@ -2613,46 +2834,6 @@ export function drawLoadout(
       rect: item.rect,
       label: item.label,
       variant: item.id === "lineup" ? "primary" : "secondary",
-    });
-  }
-
-  if (layout.bannerRect && layout.bannerButtonRect) {
-    const banner = layout.bannerRect;
-    fillRoundedRect(
-      context,
-      banner.x,
-      banner.y,
-      banner.width,
-      banner.height,
-      theme.radius.panel,
-      token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      banner.x,
-      banner.y,
-      banner.width,
-      banner.height,
-      theme.radius.panel,
-      token(theme, "sem/warning"),
-      theme.stroke.l2,
-    );
-    const lineHeight = layout.bannerLineHeight || captionLh;
-    const lineTop =
-      banner.y + (banner.height - layout.bannerLines.length * lineHeight) / 2;
-    layout.bannerLines.forEach((line, index) => {
-      drawText(context, line, banner.x + 20, lineTop + index * lineHeight, {
-        size: typo.caption,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "top",
-      });
-    });
-    drawButton(context, theme, {
-      id: "loadout-reset-default",
-      rect: layout.bannerButtonRect,
-      label: LOADOUT_RESET_LABEL,
-      variant: "secondary",
     });
   }
   void bodyLh;
@@ -2794,33 +2975,183 @@ function drawDetailModal(
     rectFn.call(context, viewport.x, viewport.y, viewport.width, viewport.height);
     clipFn.call(context);
   }
-  layout.infoLines.forEach((line, index) => {
+  for (const metric of layout.metricTiles) {
+    fillRoundedRect(
+      context,
+      metric.rect.x,
+      metric.rect.y,
+      metric.rect.width,
+      metric.rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      metric.rect.x,
+      metric.rect.y,
+      metric.rect.width,
+      metric.rect.height,
+      theme.radius.panel,
+      token(theme, "line/list"),
+      theme.stroke.l1,
+    );
+    drawText(
+      context,
+      metric.label,
+      metric.rect.x + 12,
+      metric.rect.y + DETAIL_CARD_PADDING_Y,
+      {
+        size: typo.caption,
+        color: token(theme, "text/secondary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+    drawText(
+      context,
+      metric.value,
+      metric.rect.x + 12,
+      metric.rect.y + DETAIL_CARD_PADDING_Y + captionLh + 2,
+      {
+        size: typo.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  }
+  drawText(
+    context,
+    layout.nameRecipeLabel,
+    layout.nameRecipeX,
+    layout.nameRecipeY,
+    {
+      size: typo.caption,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    },
+  );
+  for (const chip of layout.nameRecipeChips) {
+    fillRoundedRect(
+      context,
+      chip.rect.x,
+      chip.rect.y,
+      chip.rect.width,
+      chip.rect.height,
+      theme.radius.pill,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      chip.rect.x,
+      chip.rect.y,
+      chip.rect.width,
+      chip.rect.height,
+      theme.radius.pill,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+    drawText(
+      context,
+      chip.label,
+      chip.rect.x + chip.rect.width / 2,
+      chip.rect.y + chip.rect.height / 2,
+      {
+        size: typo.caption,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
+  if (layout.lockedNote) {
+    drawText(
+      context,
+      layout.lockedNote,
+      layout.lockedNoteX,
+      layout.lockedNoteY,
+      {
+        size: typo.caption,
+        color: token(theme, "sem/warning"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  }
+  const formationCard = layout.formationCardRect;
+  fillRoundedRect(
+    context,
+    formationCard.x,
+    formationCard.y,
+    formationCard.width,
+    formationCard.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    formationCard.x,
+    formationCard.y,
+    formationCard.width,
+    formationCard.height,
+    theme.radius.panel,
+    token(theme, "decor/gold"),
+    theme.stroke.l2,
+  );
+  fillRoundedRect(
+    context,
+    formationCard.x + 8,
+    formationCard.y + 12,
+    5,
+    formationCard.height - 24,
+    2.5,
+    token(theme, "decor/gold"),
+  );
+  drawText(
+    context,
+    layout.formationCardLabel,
+    layout.formationCardLabelX,
+    layout.formationCardLabelY,
+    {
+      size: typo.caption,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    },
+  );
+  drawText(
+    context,
+    layout.formationCardTitle,
+    layout.formationCardTitleX,
+    layout.formationCardTitleY,
+    {
+      size: typo.h3,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    },
+  );
+  layout.formationCardBodyLines.forEach((line, index) => {
     drawText(
       context,
       line,
-      layout.titleX,
-      layout.infoTop + index * layout.infoLineHeight,
+      layout.formationCardBodyX,
+      layout.formationCardBodyTop + index * layout.formationCardBodyLineHeight,
       {
-        size: layout.infoFontSize,
+        size: typo.body,
         color: token(theme, "text/primary"),
         align: "left",
         baseline: "top",
       },
     );
-  });
-  let formationY = layout.formationTop;
-  layout.formationLines.forEach((line, index) => {
-    const lineSize = index === 0 ? typo.body : typo.caption;
-    drawText(context, line, layout.titleX, formationY, {
-      size: lineSize,
-      color:
-        index === 0
-          ? token(theme, "text/primary")
-          : token(theme, "text/secondary"),
-      align: "left",
-      baseline: "top",
-    });
-    formationY += index === 0 ? bodyLh : layout.formationLineHeight || captionLh;
   });
   for (const section of layout.equipmentSections) {
     drawText(
@@ -3604,10 +3935,6 @@ export function createLoadoutPage(
       layout.poolSaveButtonRect &&
       inside(layout.poolSaveButtonRect, input.x, input.y)
     ) {
-      commitPoolDraft();
-      return true;
-    }
-    if (inside(layout.saveButtonRect, input.x, input.y)) {
       commitPoolDraft();
       return true;
     }
