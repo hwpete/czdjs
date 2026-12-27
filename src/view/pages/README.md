@@ -930,3 +930,8 @@ node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.
 - SCR-02 武将详情：属性改为与图鉴一致的四格「生命 / 攻击 / 防御 / 兵力」卡片；`姓名配方 · 阵营：X` + 字牌；`领阵阵法` 金边卡片及分号换行口径与图鉴一致；装备区保持原交互。
 - SCR-03 武将升星：消费币种改为 `save.fragments[general.unlock_fragment_id]`（如关羽 → `frag_guanyu`），显示「关羽碎片」并保持兵种兵符口径；消耗值仍为 4/10/20/35/60，余额不足、5★、非法星级/目标与写档失败均原子失败。
 - 验证：`tests/loadout.test.mjs` 增加兵种面板覆盖原保存按钮、详情滤镜式卡片结构断言；`tests/dex.test.mjs` 覆盖关羽碎片确认/不足/余额与写档失败；`tests/meta.test.mjs` 覆盖兵种扣兵符、武将扣对应碎片且互不影响；证据 `evidence/g03/` 15 组 PNG/SVG、`evidence/g02/` 7 组重出。
+
+### G-03 第三轮微调（阵容列表生命值）
+
+- SCR-02 阵容列表：已解锁武将属性行在「攻/防/兵」前新增「生命」属性（读取 `LoadoutGeneralRow.hp`，例如关羽显示 `生命 260 攻 30 防 45 兵 4`）；属性项间距由 22px 收紧至 12px，常规与大字/高对比主题下均保持在右侧阵法块之前。
+- 验证：`tests/loadout.test.mjs` 断言列表渲染包含 `生命 ` 与 `260`，并按 `estimateTextWidth` 校验常规/大字主题下四项属性不侵入阵法块；G-03/G-02 阵容截图同步重出。

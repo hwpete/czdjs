@@ -20,8 +20,8 @@
 | `npm.cmd run config:check` | `config:check PASS (config_version 2.1.3, 53 artifacts, content sha256 119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a)` |
 | `npm.cmd run typecheck` | exit 0（无错误输出） |
 | `npm.cmd test` | 615 tests / 615 pass / 0 fail |
-| `npm.cmd run build:douyin` | PASS；81 files / 3,038,741 bytes；package sha256 `7067a19b1f1e2bdd0b045f1f88d9812db0b8cfe55944b541c7fcfbb46a0f689b` |
-| `npm.cmd run package:check` | PASS；同一产物 81 files / 3,038,741 bytes |
+| `npm.cmd run build:douyin` | PASS；81 files / 3,038,836 bytes；package sha256 `e7a57010bb3fce6c82ca18046f31179a9f64939a31f3a4658be71898dd80b886` |
+| `npm.cmd run package:check` | PASS；同一产物 81 files / 3,038,836 bytes |
 | `node scripts/render-g03-evidence.mjs` | 通过；15 SVG + 15 PNG（750×1334）及 `g03-render-summary.json` |
 | `node scripts/render-g02-evidence.mjs` | 通过；7 SVG + 7 PNG；兵种面板场景同步重出 |
 
@@ -36,6 +36,7 @@
 - **结算页**：`tests/result.test.mjs` 覆盖普通胜/负/平显示 `tokenAward`，教学/离局/未应用/重复结算不显示兵符数值。
 - **第一轮跟进**：`tests/loadout.test.mjs` 覆盖阵容列表星级与阵营 16px 间距、上下滑动末行补齐视口、裁剪行不截获底栏点击、兵种池标签过滤；`tests/dex.test.mjs` 覆盖 Tab 顺序「武将/士兵/装备」、士兵标签仅「前排/后排 + 近战/远程」、详情卡片结构、中文加成文案且默认/确认态不显示「点击升星后需二次确认」；`tests/fullscreen-cases.mjs` 更新为部分末行覆盖视口而不产生底边空白；`tests/flow-e2e.test.mjs` 覆盖结算→图鉴升星→重复结算→下一局使用新星级的完整链路。
 - **第二轮跟进**：`tests/loadout.test.mjs` 断言兵种面板覆盖阵容原保存按钮、渲染文本不再出现独立「保存」按钮且命中不落到下层；断言阵容武将详情改为「生命/攻击/防御/兵力」四格卡片、`姓名配方 · 阵营` 字牌与「领阵阵法」金边卡片；`tests/meta.test.mjs` / `tests/dex.test.mjs` 覆盖武将使用武将碎片升星且不扣兵符、碎片不足提示与写档失败回滚。
+- **第三轮微调**：`tests/loadout.test.mjs` 断言阵容列表已解锁武将属性行渲染 `生命 260 / 攻 30 / 防 45 / 兵 4`，并用 `estimateTextWidth` 校验常规与大字/高对比主题下四项属性均停在右侧阵法块之前；G-03/G-02 阵容截图重出。
 
 ## 本地渲染证据（`evidence/g03/`）
 
@@ -47,7 +48,7 @@
 | `g03-dex-unit-success.svg/.png` | 士兵 4→5★：扣 60 兵符、余额 20、卡片/详情同步、满星无升星按钮 |
 | `g03-dex-unit-max.svg/.png` | 5★ 满星：当前加成、已满星与兵符余额，无升星按钮 |
 | `g03-dex-general-large-contrast.svg/.png` | 大字 + 高对比 + 减少动效：关羽碎片确认态，确认/取消 88px 热区 |
-| `g03-followup-lineup-list.svg/.png` | 阵容列表：星级与阵营间距 16px，行/阵法/底栏无重叠 |
+| `g03-followup-lineup-list.svg/.png` | 阵容列表：属性行显示 `生命 260 攻 30 防 45 兵 4`，星级与阵营间距 16px，行/阵法/底栏无重叠 |
 | `g03-followup-lineup-scroll.svg/.png` | 阵容滑动：部分可见末行补齐列表下沿，无空白闪带 |
 | `g03-followup2-lineup-pool-sheet.svg/.png` | 兵种面板编辑态：覆盖阵容原「保存」按钮，仅保留「取消 / 保存兵种池」 |
 | `g03-followup-lineup-detail.svg/.png` | 阵容武将详情：四格属性卡、姓名配方 · 阵营字牌、金色领阵阵法卡，格式对齐图鉴 |
@@ -57,7 +58,7 @@
 | `g03-result-win-tokens.svg/.png` | 普通胜利：兵符 +5、当前余额 5 |
 | `g03-result-loss-tokens.svg/.png` | 普通失败：无碎片奖励，但兵符 +1、当前余额 1 |
 
-`g03-render-summary.json` 记录每个场景的期望/禁止文本、页面/弹层/升星状态与几何（按钮矩形、列表覆盖、Tab 顺序、标签 chip 等）；`evidence/g02/` 同步重出 7 组兵种池场景。
+`g03-render-summary.json` 记录每个场景的期望/禁止文本、页面/弹层/升星状态与几何（按钮矩形、列表覆盖、Tab 顺序、标签 chip 等）；`evidence/g02/` 同步重出 7 组兵种池/阵容场景（含新增生命值）。
 
 ## 未验证项与边界
 

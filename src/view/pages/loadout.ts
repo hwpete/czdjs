@@ -123,6 +123,7 @@ const PAGE_PADDING = 16;
 const SLOT_GAP = 12;
 const SLOT_BASE_HEIGHT = 130;
 const ROW_BASE_HEIGHT = 112;
+const ROW_ATTR_GAP = 12;
 const FILTER_BASE_HEIGHT = 56;
 const FILTER_HIT_BASE_HEIGHT = 88;
 const NAV_HEIGHT = 110;
@@ -1878,7 +1879,7 @@ function drawAttr(
     align: "left",
     baseline: "middle",
   });
-  return x + labelWidth + estimateTextWidth(value, size) + 22;
+  return x + labelWidth + estimateTextWidth(value, size) + ROW_ATTR_GAP;
 }
 
 function drawGeneralRow(
@@ -2049,6 +2050,7 @@ function drawGeneralRow(
   if (row.unlocked) {
     let cursor = rowLayout.attrsRect.x;
     const cy = rowLayout.attrsRect.y + rowLayout.attrsRect.height / 2;
+    cursor = drawAttr(context, theme, "生命", String(row.hp), cursor, cy);
     cursor = drawAttr(context, theme, "攻", String(row.attack), cursor, cy);
     cursor = drawAttr(context, theme, "防", String(row.defense), cursor, cy);
     drawAttr(context, theme, "兵", String(row.troops), cursor, cy);

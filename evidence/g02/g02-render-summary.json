@@ -80,9 +80,17 @@
         "弓",
         "盾",
         "弩",
-        "车"
+        "车",
+        "生命 ",
+        "260",
+        "攻 ",
+        "30",
+        "防 ",
+        "45",
+        "兵 ",
+        "4"
       ],
-      "renderedTextCount": 80
+      "renderedTextCount": 86
     },
     "g02-02-unit-pool-panel": {
       "title": "阵容页精简兵种选择面板（星级/tag/选中态/取消/保存，无说明与恢复全部）",
@@ -199,7 +207,7 @@
         "阵法覆盖：2 阵均满足",
         "选择兵种"
       ],
-      "renderedTextCount": 80
+      "renderedTextCount": 86
     },
     "g02-05-unit-pool-large-contrast": {
       "title": "大字/高对比/减少动效兵种选择面板（胶囊与底部安全区）",

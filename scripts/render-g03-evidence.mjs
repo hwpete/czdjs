@@ -906,8 +906,8 @@ function createLineupScenario() {
 
 await recordScenario(
   "g03-followup-lineup-list",
-  "跟进修复：阵容列表星级与阵营保持 16px 间距，底部不遮挡",
-  ["阵容", "关羽", "3★", "蜀", "青龙偃月阵"],
+  "第三轮微调：阵容列表武将属性补充生命值，并保持与星级/阵营及阵法块间距",
+  ["阵容", "关羽", "3★", "蜀", "青龙偃月阵", "生命 ", "260", "攻 ", "30", "防 ", "45", "兵 ", "4"],
   async () => {
     const { page } = createLineupScenario();
     const layout = loadoutLayout(page, defaultTheme);

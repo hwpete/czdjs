@@ -287,3 +287,8 @@ dist/meta/                    # 不进入游戏包
 - 阵容武将详情：属性改为与图鉴一致的「生命 / 攻击 / 防御 / 兵力」四格卡片；`姓名配方 · 阵营：X` 下方保留字牌；`领阵阵法` 改为金边阵法卡，阵法加成按分号合并/换行并与图鉴一致；装备选项区不变。
 - 武将升星消耗：兵种继续消耗 `progression.tokens`（兵符）；武将改扣 `save.fragments[general.unlock_fragment_id]`（如关羽消耗 `frag_guanyu`，界面显示「关羽碎片」），不扣兵符。两轨仍按 `upgrade_tokens = 4/10/20/35/60` 逐级扣减、5★ 封顶；余额不足、非法星级、配置缺失与写档失败均不改存档；不新增存档字段。现有 `drops_unlocks` 武将碎片权重保持原配置，本轮不擅自调整产出。
 - 验证与证据：`npm.cmd run typecheck`、`npm.cmd test`（615/615）、`config:check`、`build:douyin`、`package:check`；`evidence/g03/` 扩展为 15 组 SVG/PNG（新增 `g03-followup2-lineup-pool-sheet`、`g03-followup2-dex-general-fragments` 等），详见 `evidence/g03/verification.md`；真机/抖音开发者工具未验证。
+
+## G-03 第三轮微调（阵容列表生命值，2026-12-27）
+
+- 阵容列表：已解锁武将属性行新增「生命」属性，读取 `LoadoutGeneralRow.hp`，展示为 `生命 260 攻 30 防 45 兵 4`；属性间距由 22px 收紧至 12px，常规与大字/高对比主题下都不侵占右侧阵法卡。
+- 验证与证据：`tests/loadout.test.mjs` 断言列表文本包含生命值，并按当前字体度量校验常规/大字主题下属性不越过阵法块；重出 `evidence/g03/g03-followup-lineup-list.*` 与 `evidence/g02/` 阵容截图。

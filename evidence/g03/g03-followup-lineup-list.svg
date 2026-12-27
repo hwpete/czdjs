@@ -360,12 +360,14 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 279.06 786 A 3.5 3.5 0 0 1 275.56 789.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><path d="M 239.56 789.5 A 3.5 3.5 0 0 1 236.06 786" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="257.56" y="774.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">蜀</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="132" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="160.6" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">30</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="207.24" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="235.84" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">45</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="282.48" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="311.08" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">4</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="132" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="182.6" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">260</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="231.56" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="260.16" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">30</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="296.8" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="325.4" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">45</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="362.04" y="813.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="390.64" y="813.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">4</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="506" y="748" width="208" height="88" fill="#F8EFD6" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><rect x="502" y="752" width="216" height="80" fill="#F8EFD6" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="506" cy="752" r="4" fill="#F8EFD6" fill-opacity="1"/></g>
@@ -404,12 +406,14 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 279.06 898 A 3.5 3.5 0 0 1 275.56 901.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><path d="M 239.56 901.5 A 3.5 3.5 0 0 1 236.06 898" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="257.56" y="886.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">蜀</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="132" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="160.6" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">26</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="207.24" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="235.84" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">50</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="282.48" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="311.08" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">3</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="132" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="182.6" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">300</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="231.56" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="260.16" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">26</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="296.8" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="325.4" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">50</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="362.04" y="925.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="390.64" y="925.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">3</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="506" y="860" width="208" height="88" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><rect x="502" y="864" width="216" height="80" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="506" cy="864" r="4" fill="#DECBA4" fill-opacity="1"/></g>
@@ -448,12 +452,14 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 307.06 1010 A 3.5 3.5 0 0 1 303.56 1013.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><path d="M 267.56 1013.5 A 3.5 3.5 0 0 1 264.06 1010" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="285.56" y="998.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">蜀</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="132" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="160.6" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">22</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="207.24" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="235.84" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">25</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="282.48" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="311.08" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">6</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="132" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="182.6" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">200</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="231.56" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="260.16" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">22</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="296.8" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="325.4" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">25</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="362.04" y="1037.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="390.64" y="1037.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">6</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="506" y="972" width="208" height="88" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><rect x="502" y="976" width="216" height="80" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="506" cy="976" r="4" fill="#DECBA4" fill-opacity="1"/></g>
@@ -492,12 +498,14 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 279.06 1122 A 3.5 3.5 0 0 1 275.56 1125.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><path d="M 239.56 1125.5 A 3.5 3.5 0 0 1 236.06 1122" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="257.56" y="1110.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">蜀</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="132" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="160.6" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">24</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="207.24" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="235.84" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">35</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="282.48" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
-<g clip-path="url(#g03-clip-1)"><text x="311.08" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">4</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="132" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="182.6" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">240</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="231.56" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">攻 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="260.16" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">24</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="296.8" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">防 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="325.4" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">35</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="362.04" y="1149.5" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">兵 </text></g>
+<g clip-path="url(#g03-clip-1)"><text x="390.64" y="1149.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">4</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="506" y="1084" width="208" height="88" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><rect x="502" y="1088" width="216" height="80" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="506" cy="1088" r="4" fill="#DECBA4" fill-opacity="1"/></g>

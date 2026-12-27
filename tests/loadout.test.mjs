@@ -71,7 +71,7 @@ import {
   openLoadoutPage,
   resolveSaveStatus,
 } from "../src/view/pages/index.ts";
-import { createTheme } from "../src/view/ui/index.ts";
+import { createTheme, estimateTextWidth } from "../src/view/ui/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 import { createApp } from "../src/app/index.ts";
 
@@ -957,6 +957,9 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   const initialTexts = renderedTexts(renderPage(page).ops);
   assert.ok(initialTexts.includes("3★"));
   assert.ok(initialTexts.includes("2★"));
+  for (const expected of ["生命 ", "260", "攻 ", "30", "防 ", "45", "兵 ", "4"]) {
+    assert.ok(initialTexts.includes(expected), `lineup row attrs include ${expected}`);
+  }
 
   // Fill empty slot 1 with 张飞.
   let layout = layoutFor(page);
@@ -1000,6 +1003,30 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   // Formation overlay OVL-07a opens from row formation area and closes without changing loadout.
   layout = layoutFor(page);
   const guanyuRowLayout = layout.rows.find((row) => row.row.id === "gen_guanyu");
+  assert.ok(guanyuRowLayout.formationBlockRect);
+  for (const [themeLabel, theme] of [
+    ["default", createTheme()],
+    ["large-high-contrast", createTheme({ largeText: true, highContrast: true })],
+  ]) {
+    const size = theme.typography.caption;
+    const attrs = [
+      ["生命 ", "260"],
+      ["攻 ", "30"],
+      ["防 ", "45"],
+      ["兵 ", "4"],
+    ];
+    let attrEnd = guanyuRowLayout.attrsRect.x;
+    for (const [label, value] of attrs) {
+      attrEnd +=
+        estimateTextWidth(label, size) +
+        estimateTextWidth(value, size) +
+        12;
+    }
+    assert.ok(
+      attrEnd - 12 <= guanyuRowLayout.formationBlockRect.x - 8,
+      `lineup attrs stay before the formation block (${themeLabel})`,
+    );
+  }
   touch(page, "tap", centerOf(guanyuRowLayout.formationHitRect).x, centerOf(guanyuRowLayout.formationHitRect).y);
   state = page.getState();
   assert.equal(state.modal.type, "formation");
