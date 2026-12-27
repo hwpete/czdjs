@@ -907,3 +907,170 @@ test("TC-DROP-01 掉落单位：drop_weight 0–1、bonus 0.30、归一化相对
   const roundZero = normalizeDropWeights(model, { round: 0 });
   assert.equal(roundZero.entries.length, 0);
 });
+
+
+test("G-02 自然归一化：有效兵种池只过滤未选兵种字，权重仍 16/8/4且全部9与基线逐字节等价", () => {
+  assert.equal(config.unitPoolMin, 3);
+  assert.equal(config.unitPoolMax, 6);
+  const enabledUnitIds = tables.units
+    .filter((row) => row.enabled === true)
+    .map((row) => row.id);
+  for (const [count, expectedPct] of [
+    [3, 14.81],
+    [4, 12.90],
+    [5, 11.43],
+    [6, 10.26],
+  ]) {
+    const unitPool = enabledUnitIds.slice(0, count);
+    const state = createSideResourceState(config, {
+      selectedGenerals: ALL_GENERALS,
+      unitPool,
+    });
+    const pool = effectiveDrawPool(config, state);
+    const units = pool.filter((entry) => entry.charType === "unit");
+    const names = pool.filter((entry) => entry.charType === "name");
+    const farms = pool.filter((entry) => entry.charType === "farm");
+    assert.equal(units.length, count);
+    assert.equal(names.length, 7);
+    assert.equal(farms.length, 1);
+    assert.ok(units.every((entry) => entry.weight === 16));
+    assert.ok(names.every((entry) => entry.weight === 8));
+    assert.ok(farms.every((entry) => entry.weight === 4));
+    const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
+    assert.equal(total, count * 16 + 7 * 8 + 4);
+    const singleUnitPct = Math.round((16 / total) * 10000) / 100;
+    assert.equal(singleUnitPct, expectedPct);
+  }
+  const oneGeneral = createSideResourceState(config, {
+    selectedGenerals: ["gen_guanyu"],
+    unitPool: enabledUnitIds.slice(0, 4),
+  });
+  const onePool = effectiveDrawPool(config, oneGeneral);
+  const oneTotal = onePool.reduce((sum, entry) => sum + entry.weight, 0);
+  assert.equal(oneTotal, 4 * 16 + 2 * 8 + 4);
+  assert.equal(Math.round((16 / oneTotal) * 10000) / 100, 19.05);
+
+  const baselineState = createSideResourceState(config, {
+    selectedGenerals: ALL_GENERALS,
+  });
+  const explicitAllState = createSideResourceState(config, {
+    selectedGenerals: ALL_GENERALS,
+    unitPool: enabledUnitIds,
+  });
+  assert.deepEqual(
+    effectiveDrawPool(config, explicitAllState),
+    effectiveDrawPool(config, baselineState),
+  );
+  const initialSlots = Object.freeze(["char_nong", null, null, null, null, null, null, null]);
+  let baseline = Object.freeze({
+    ...baselineState,
+    gold: 2000 * config.refreshCostGold,
+    barracksSlots: initialSlots,
+  });
+  let explicitAll = Object.freeze({
+    ...explicitAllState,
+    gold: 2000 * config.refreshCostGold,
+    barracksSlots: initialSlots,
+  });
+  const baselineStream = new MatchRandomStreams(20261227).draw("player");
+  const explicitStream = new MatchRandomStreams(20261227).draw("player");
+  for (let index = 0; index < 2000; index += 1) {
+    const left = refreshSlot(baseline, config, baselineStream, 0);
+    const right = refreshSlot(explicitAll, config, explicitStream, 0);
+    assert.equal(left.ok, true);
+    assert.equal(right.ok, true);
+    assert.equal(left.entry.charId, right.entry.charId);
+    baseline = left.state;
+    explicitAll = right.state;
+  }
+});
+
+test("G-02 未选兵种字在征兵/置换/保底池外，固定种子 10 万次抽样偏差 <= 0.3 个百分点", () => {
+  const allUnitIds = tables.units
+    .filter((row) => row.enabled === true)
+    .map((row) => row.id);
+  const unitPool = allUnitIds.slice(0, 4);
+  const target = "unit_daodun";
+  const iterations = 100000;
+  let state = createSideResourceState(config, {
+    selectedGenerals: ALL_GENERALS,
+    unitPool,
+    gold: iterations * config.refreshCostGold,
+  });
+  state = Object.freeze({
+    ...state,
+    barracksSlots: Object.freeze(["char_nong", null, null, null, null, null, null, null]),
+  });
+  const stream = new MatchRandomStreams(20261227).draw("player");
+  let targetHits = 0;
+  let outsideUnitChars = 0;
+  for (let index = 0; index < iterations; index += 1) {
+    const result = refreshSlot(state, config, stream, 0);
+    assert.equal(result.ok, true);
+    const character = config.character(result.entry.charId);
+    assert.ok(character);
+    if (character.charType === "unit") {
+      if (!unitPool.includes(character.unitId)) outsideUnitChars += 1;
+      if (character.unitId === target) targetHits += 1;
+    }
+    state = result.state;
+  }
+  assert.equal(outsideUnitChars, 0);
+  const observedPct = (targetHits / iterations) * 100;
+  const theoryPct = (16 / (4 * 16 + 7 * 8 + 4)) * 100;
+  assert.ok(
+    Math.abs(observedPct - theoryPct) <= 0.3,
+    `observed ${observedPct.toFixed(3)}% vs theory ${theoryPct.toFixed(3)}%`,
+  );
+
+  const pityBase = createSideResourceState(config, {
+    selectedGenerals: ALL_GENERALS,
+    unitPool,
+  });
+  const pityState = Object.freeze({
+    ...pityBase,
+    namePityCounters: Object.freeze({ ...pityBase.namePityCounters, gen_guanyu: config.namePityK }),
+  });
+  const pity = computePityTrigger(config, pityState);
+  assert.ok(pity);
+  const pityChar = config.character(pity.charId);
+  assert.equal(pityChar?.charType, "name");
+  const pityResult = recruitDraw(
+    pityState,
+    config,
+    new MatchRandomStreams(7).draw("player"),
+  );
+  assert.equal(pityResult.ok, true);
+  assert.equal(pityResult.pity?.charId, pity.charId);
+});
+
+test("G-02 兵种池运行态拒绝重复/未知/禁用 id 且无空池路径", () => {
+  assert.throws(
+    () => createSideResourceState(config, {
+      selectedGenerals: ["gen_guanyu"],
+      unitPool: ["unit_daodun", "unit_daodun"],
+    }),
+    BarracksConfigError,
+  );
+  assert.throws(
+    () => createSideResourceState(config, {
+      selectedGenerals: ["gen_guanyu"],
+      unitPool: ["unit_daodun", "unit_gongbing", "unit_missing"],
+    }),
+    BarracksConfigError,
+  );
+  const disabledTables = {
+    ...tables,
+    units: tables.units.map((row) =>
+      row.id === "unit_chongche" ? { ...row, enabled: false } : row,
+    ),
+  };
+  const disabledConfig = createBarracksConfig(disabledTables);
+  assert.throws(
+    () => createSideResourceState(disabledConfig, {
+      selectedGenerals: ["gen_guanyu"],
+      unitPool: ["unit_daodun", "unit_gongbing", "unit_chongche"],
+    }),
+    BarracksConfigError,
+  );
+});

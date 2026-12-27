@@ -88,6 +88,7 @@ function createStoreWithSave(overrides = {}) {
         equipment_by_general: JSON.parse(
           JSON.stringify(overrides.loadout.equipment_by_general),
         ),
+        unit_pool: [...(overrides.loadout.unit_pool ?? [])],
       };
     }
     draft.progression.unit_stars = {

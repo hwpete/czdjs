@@ -160,6 +160,7 @@ loadoutStore.update((draft) => {
   draft.loadout = {
     selected_generals: ["gen_guanyu"],
     equipment_by_general: { gen_guanyu: { weapon: null, armor: null } },
+    unit_pool: [],
   };
 });
 const loadoutCatalog = createLoadoutCatalog(tables);

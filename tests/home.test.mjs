@@ -96,7 +96,9 @@ function createStore(overrides = {}) {
     const updated = store.update((draft) => {
       for (const [key, value] of entries) {
         if (key === "loadout") {
-          draft.loadout = JSON.parse(JSON.stringify(value));
+          const nextLoadout = JSON.parse(JSON.stringify(value));
+          if (!Array.isArray(nextLoadout.unit_pool)) nextLoadout.unit_pool = [];
+          draft.loadout = nextLoadout;
         } else if (key === "unlocked") {
           draft.unlocked = JSON.parse(JSON.stringify(value));
         } else if (key === "teachingCompleted") {

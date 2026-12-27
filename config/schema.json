@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.1",
-  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。v2.1.1（G-03）：unit_progression/general_progression 的 hp_pct/attack_pct 改为整数百分点（0/4/8/12/16/20），每★ +4%，升星消耗 4/10/20/35/60。",
+  "configVersion": "2.1.2",
+  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。v2.1.1（G-03）：unit_progression/general_progression 的 hp_pct/attack_pct 改为整数百分点（0/4/8/12/16/20），每★ +4%，升星消耗 4/10/20/35/60。v2.1.2（G-02）：新增兵种池 unit_pool_min=3/unit_pool_max=6（未配置/全部 9 保持现行为）与自然归一化参数口径。",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "776f8c12b98230427cd449a2090f30ff922642318b9a23342bdc078095354b8a",
+    "sha256": "d8456343605f82d61f2ec11d929e845bfb6c2c01f01a31fe7d481488a2ab3442",
     "expectedSheetCount": 31,
     "tableSheets": [
       "units",
@@ -1782,7 +1782,7 @@
       ],
       "statusColumn": "source",
       "pendingPolicy": "exclude",
-      "expectedSourceRows": 16,
+      "expectedSourceRows": 18,
       "primaryKey": [
         "key"
       ],
@@ -1874,6 +1874,18 @@
           "min": 0,
           "max": 100,
           "mustEqual": 8
+        },
+        "unit_pool_min": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "mustEqual": 3
+        },
+        "unit_pool_max": {
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "mustEqual": 6
         }
       }
     },

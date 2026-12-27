@@ -15,3 +15,5 @@ refresh_trigger,card_button,enum,单张置换由卡面按钮触发，长按不�
 slot_soft_pity,0,bool,槽位/单位无软保底；姓名字软保底见 mode_params.name_pity_*,v2.0
 card_weight_semantics,per_char,enum,逐字权重：每兵种16/姓名8/农4；不是先类后字,v2.0
 barracks_area_slots,8,slot,兵营区单行 8 格（一页 8 格）；不能扩到第 9 格（D-05）,v2.0.2
+unit_pool_min,3,count,兵种池非空时最少选择 3 个已启用兵种；未配置/全部 9 不受此限,v2.1.2
+unit_pool_max,6,count,兵种池显式配置时最多选择 6 个已启用兵种；恢复全部可回到 9 种,v2.1.2

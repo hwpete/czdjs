@@ -95,6 +95,7 @@ function playMatchToRecord(seed, options = {}) {
     matchSeed: seed,
     playerSelectedGenerals: ["gen_guanyu"],
     aiSelectedGenerals: ["gen_guanyu"],
+    ...(options.aiUnitPool ? { aiUnitPool: options.aiUnitPool } : {}),
   });
   const ai = options.ai
     ? createAiController(createMatchPort(match), { tables, side: "ai" })
@@ -304,7 +305,10 @@ test("E2E match round 3: gold_per_round_add tech applies to the next round incom
 });
 
 test("E2E AI tech: AI controller chooses hp_pct tech and it boosts AI battlefield units", () => {
-  const { ai, record } = playMatchToRecord(99, { ai: true });
+  const { ai, record } = playMatchToRecord(99, {
+    ai: true,
+    aiUnitPool: ["unit_daodun"],
+  });
   assert.ok(ai);
   assert.ok(record);
   const aiDecision = ai

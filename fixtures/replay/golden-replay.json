@@ -5,8 +5,8 @@
     "schemaVersion": 1,
     "header": {
       "matchSeed": 20261218,
-      "configVersion": "2.1.1",
-      "configDigest": "5bdc14d3d2bc111f808ef2986cea6b0c9a8ecc827b7dc2fb46db57dc6fe89881",
+      "configVersion": "2.1.2",
+      "configDigest": "0cb63b612527c6ffd5872eae47a8a87ae4d4cef8c728eb57615633305565ad54",
       "simVersion": "sim.v1",
       "prngVersion": "xorshift32.v1"
     },
@@ -112,18 +112,18 @@
     ]
   },
   "expected": {
-    "inputDigest": "ab528bec7b6499a6e4c7be0d0c0a2ae00de12da4d9f6d52a2e6424aca675232d",
+    "inputDigest": "4a646b203fee73b84108ba1bd18480e36fd49ab0bad24c154eeb9ed4fabade03",
     "summary": {
       "schemaVersion": 1,
       "matchSeed": 20261218,
-      "configVersion": "2.1.1",
-      "configDigest": "5bdc14d3d2bc111f808ef2986cea6b0c9a8ecc827b7dc2fb46db57dc6fe89881",
+      "configVersion": "2.1.2",
+      "configDigest": "0cb63b612527c6ffd5872eae47a8a87ae4d4cef8c728eb57615633305565ad54",
       "simVersion": "sim.v1",
       "prngVersion": "xorshift32.v1",
       "orderCount": 4,
       "lastOrderRound": 1,
       "techSelections": [],
-      "inputDigest": "ab528bec7b6499a6e4c7be0d0c0a2ae00de12da4d9f6d52a2e6424aca675232d"
+      "inputDigest": "4a646b203fee73b84108ba1bd18480e36fd49ab0bad24c154eeb9ed4fabade03"
     }
   }
 }

@@ -12,6 +12,7 @@ export interface LoadoutEquipmentState {
 export interface LoadoutState {
   selected_generals: string[];
   equipment_by_general: Record<string, LoadoutEquipmentState>;
+  unit_pool: string[];
 }
 
 export interface LoadoutUnlockedLike {
@@ -141,6 +142,8 @@ export class LoadoutConfigError extends Error {
 export interface LoadoutCatalog {
   readonly maxSelectedGenerals: number;
   readonly formationJoinRadius: number;
+  readonly unitPoolMin: number;
+  readonly unitPoolMax: number;
   readonly generals: readonly LoadoutGeneral[];
   readonly equipment: readonly LoadoutEquipment[];
   readonly formations: readonly LoadoutFormation[];
@@ -224,6 +227,25 @@ function requireBoolean(
     throw new LoadoutConfigError(`${context}.${field} must be a boolean`);
   }
   return value;
+}
+
+function tableParamInt(
+  tables: LoadoutTableRows,
+  tableName: string,
+  key: string,
+  fallback: number,
+): number {
+  const rows = tables[tableName];
+  if (!Array.isArray(rows)) return fallback;
+  for (const row of rows) {
+    if (row.key === key && typeof row.value === "number") {
+      if (!Number.isSafeInteger(row.value)) {
+        throw new LoadoutConfigError(`${tableName}.${key} must be an integer`);
+      }
+      return row.value;
+    }
+  }
+  return fallback;
 }
 
 function paramNumber(
@@ -780,12 +802,26 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
   const generalById = new Map(generals.map((general) => [general.id, general]));
   const equipmentById = new Map(equipment.map((item) => [item.id, item]));
   const unitById = new Map(units.map((unit) => [unit.id, unit]));
+  const unitPoolMin = tableParamInt(tables, "barracks", "unit_pool_min", 3);
+  const unitPoolMax = tableParamInt(tables, "barracks", "unit_pool_max", 6);
+  const enabledUnitCount = units.filter((unit) => unit.enabled).length;
+  if (
+    unitPoolMin < 1 ||
+    unitPoolMax < unitPoolMin ||
+    (enabledUnitCount > 0 && unitPoolMax > enabledUnitCount)
+  ) {
+    throw new LoadoutConfigError(
+      `barracks.unit_pool_min/max must satisfy 1 <= min <= max <= ${enabledUnitCount}`,
+    );
+  }
   return Object.freeze({
     maxSelectedGenerals: Math.max(
       1,
       Math.floor(paramNumber(tables, "max_selected_generals", 3)),
     ),
     formationJoinRadius: paramNumber(tables, "formation_join_radius", 3),
+    unitPoolMin,
+    unitPoolMax,
     generals: Object.freeze(generals),
     equipment: Object.freeze(equipment),
     formations: Object.freeze([...formationById.values()]),
@@ -834,14 +870,20 @@ export type LoadoutIssueCode =
   | "equipment_slot_mismatch"
   | "equipment_wrong_general"
   | "equipment_locked"
-  | "equipment_duplicate";
+  | "equipment_duplicate"
+  | "unit_pool_too_few"
+  | "unit_pool_too_many"
+  | "unit_pool_duplicate"
+  | "unit_not_found"
+  | "unit_disabled";
 
 export interface LoadoutIssue {
   readonly code: LoadoutIssueCode;
   readonly message: string;
   readonly generalId?: string;
+  readonly unitId?: string;
   readonly equipmentId?: string;
-  readonly slot?: LoadoutEquipmentSlot | "selected_generals";
+  readonly slot?: LoadoutEquipmentSlot | "selected_generals" | "unit_pool";
 }
 
 export interface LoadoutValidation {
@@ -965,11 +1007,90 @@ function validateEquipmentEntry(
   }
 }
 
+export function effectiveUnitPoolIds(
+  catalog: LoadoutCatalog,
+  unitPool: readonly string[] = [],
+): readonly string[] {
+  if (unitPool.length === 0) {
+    return Object.freeze(
+      catalog.units.filter((unit) => unit.enabled).map((unit) => unit.id),
+    );
+  }
+  const selected = new Set(unitPool);
+  return Object.freeze(
+    catalog.units
+      .filter((unit) => unit.enabled && selected.has(unit.id))
+      .map((unit) => unit.id),
+  );
+}
+
+export function unitPoolSummary(
+  catalog: LoadoutCatalog,
+  unitPool: readonly string[] = [],
+): string {
+  if (unitPool.length === 0) {
+    return `全部 ${catalog.units.filter((unit) => unit.enabled).length}`;
+  }
+  return `${unitPool.length}/${catalog.unitPoolMax}`;
+}
+
+export function validateUnitPool(
+  catalog: LoadoutCatalog,
+  unitPool: readonly string[],
+): readonly LoadoutIssue[] {
+  const issues: LoadoutIssue[] = [];
+  if (unitPool.length === 0) return Object.freeze(issues);
+  if (unitPool.length < catalog.unitPoolMin) {
+    issues.push({
+      code: "unit_pool_too_few",
+      message: `兵种池至少选择 ${catalog.unitPoolMin} 个兵种（当前 ${unitPool.length}）`,
+      slot: "unit_pool",
+    });
+  }
+  if (unitPool.length > catalog.unitPoolMax) {
+    issues.push({
+      code: "unit_pool_too_many",
+      message: `兵种池最多选择 ${catalog.unitPoolMax} 个兵种（当前 ${unitPool.length}）`,
+      slot: "unit_pool",
+    });
+  }
+  const seen = new Set<string>();
+  for (const unitId of unitPool) {
+    if (seen.has(unitId)) {
+      issues.push({
+        code: "unit_pool_duplicate",
+        message: `兵种重复：${catalog.getUnitName(unitId)}`,
+        unitId,
+        slot: "unit_pool",
+      });
+      continue;
+    }
+    seen.add(unitId);
+    const unit = catalog.getUnit(unitId);
+    if (!unit) {
+      issues.push({
+        code: "unit_not_found",
+        message: `兵种不存在：${unitId}`,
+        unitId,
+        slot: "unit_pool",
+      });
+    } else if (!unit.enabled) {
+      issues.push({
+        code: "unit_disabled",
+        message: `兵种不可用：${unit.name}`,
+        unitId,
+        slot: "unit_pool",
+      });
+    }
+  }
+  return Object.freeze(issues);
+}
+
 export function validateLoadout(
   catalog: LoadoutCatalog,
   save: LoadoutSaveLike,
   loadout: Pick<LoadoutState, "selected_generals"> &
-    Partial<Pick<LoadoutState, "equipment_by_general">>,
+    Partial<Pick<LoadoutState, "equipment_by_general" | "unit_pool">>,
 ): LoadoutValidation {
   const issues: LoadoutIssue[] = [];
   const selected = loadout.selected_generals ?? [];
@@ -1030,6 +1151,8 @@ export function validateLoadout(
       });
     }
   }
+
+  issues.push(...validateUnitPool(catalog, loadout.unit_pool ?? []));
 
   const usedEquipment = new Map<string, string>();
   const equipmentMap = loadout.equipment_by_general ?? {};
@@ -1104,6 +1227,7 @@ export interface WorkingLoadout {
   readonly slots: readonly (string | null)[];
   readonly equipmentByGeneral: Readonly<Record<string, LoadoutEquipmentState>>;
   readonly selectedSlot: number;
+  readonly unitPool: readonly string[];
 }
 
 export function cloneEquipmentMap(
@@ -1124,11 +1248,12 @@ export function createDefaultLoadout(catalog: LoadoutCatalog, unlocked?: Loadout
   );
   const first = candidates[0] ?? null;
   if (!first) {
-    return { selected_generals: [], equipment_by_general: {} };
+    return { selected_generals: [], equipment_by_general: {}, unit_pool: [] };
   }
   return {
     selected_generals: [first.id],
     equipment_by_general: { [first.id]: { weapon: null, armor: null } },
+    unit_pool: [],
   };
 }
 
@@ -1148,16 +1273,23 @@ export function createWorkingLoadout(
       equipment[generalId] = { weapon: null, armor: null };
     }
   }
+  const unitPool = Array.isArray(sourceLoadout.unit_pool)
+    ? sourceLoadout.unit_pool.filter(
+        (unitId): unitId is string => typeof unitId === "string",
+      )
+    : [];
   return Object.freeze({
     slots: Object.freeze(slots),
     equipmentByGeneral: Object.freeze(equipment),
     selectedSlot: 0,
+    unitPool: Object.freeze(unitPool),
   });
 }
 
 export function buildLoadoutState(
   catalog: LoadoutCatalog,
-  working: Pick<WorkingLoadout, "slots" | "equipmentByGeneral">,
+  working: Pick<WorkingLoadout, "slots" | "equipmentByGeneral"> &
+    Partial<Pick<WorkingLoadout, "unitPool">>,
 ): LoadoutState {
   const selectedGenerals: string[] = [];
   for (const generalId of working.slots) {
@@ -1180,6 +1312,7 @@ export function buildLoadoutState(
   return {
     selected_generals: selectedGenerals.slice(0, catalog.maxSelectedGenerals),
     equipment_by_general: equipmentByGeneral,
+    unit_pool: [...(working.unitPool ?? [])],
   };
 }
 
@@ -1218,7 +1351,11 @@ export type LoadoutActionCode =
   | "equipment_slot_mismatch"
   | "equipment_wrong_general"
   | "equipment_locked"
-  | "equipment_duplicate";
+  | "equipment_duplicate"
+  | "unit_not_found"
+  | "unit_disabled"
+  | "unit_pool_limit"
+  | "unit_pool_last";
 
 export type LoadoutActionResult<T> =
   | { readonly ok: true; readonly value: T; readonly message: string }
@@ -1255,6 +1392,7 @@ function workingWithSlots(
     slots: Object.freeze([...slots]),
     equipmentByGeneral: Object.freeze(cloneEquipmentMap(equipment)),
     selectedSlot: working.selectedSlot,
+    unitPool: working.unitPool ?? Object.freeze([]),
   });
 }
 
@@ -1329,6 +1467,7 @@ export function removeGeneralFromWorking(
       slots: Object.freeze(slots),
       equipmentByGeneral: Object.freeze(equipment),
       selectedSlot: index,
+      unitPool: working.unitPool ?? Object.freeze([]),
     }),
     message: `${general?.name ?? generalId}已下阵`,
   });
@@ -1358,6 +1497,7 @@ export function setGeneralEquipment(
         slots: working.slots,
         equipmentByGeneral: Object.freeze(equipment),
         selectedSlot: working.selectedSlot,
+        unitPool: working.unitPool ?? Object.freeze([]),
       }),
       message: "已留空",
     });
@@ -1412,9 +1552,260 @@ export function setGeneralEquipment(
       slots: working.slots,
       equipmentByGeneral: Object.freeze(equipment),
       selectedSlot: working.selectedSlot,
+      unitPool: working.unitPool ?? Object.freeze([]),
     }),
     message: `${item.name}已装备`,
   });
+}
+
+function workingWithUnitPool(
+  working: WorkingLoadout,
+  unitPool: readonly string[],
+): WorkingLoadout {
+  return Object.freeze({
+    slots: working.slots,
+    equipmentByGeneral: working.equipmentByGeneral,
+    selectedSlot: working.selectedSlot,
+    unitPool: Object.freeze([...unitPool]),
+  });
+}
+
+export function toggleUnitPoolUnit(
+  catalog: LoadoutCatalog,
+  working: WorkingLoadout,
+  unitId: string,
+): LoadoutActionResult<WorkingLoadout> {
+  const unit = catalog.getUnit(unitId);
+  if (!unit) {
+    return fail("unit_not_found", `兵种不存在：${unitId}`);
+  }
+  if (!unit.enabled) {
+    return fail("unit_disabled", `兵种不可用：${unit.name}`);
+  }
+  const enabledIds = catalog.units
+    .filter((entry) => entry.enabled)
+    .map((entry) => entry.id);
+  const explicit = [...(working.unitPool ?? [])];
+  if (explicit.length === 0) {
+    const next = enabledIds.filter((id) => id !== unitId);
+    return Object.freeze({
+      ok: true,
+      value: workingWithUnitPool(working, next),
+      message: `已取消${unit.name}`,
+    });
+  }
+  const existingIndex = explicit.indexOf(unitId);
+  if (existingIndex >= 0) {
+    if (explicit.length <= 1) {
+      return fail(
+        "unit_pool_last",
+        "至少保留 1 个兵种（可点「恢复全部」）",
+      );
+    }
+    explicit.splice(existingIndex, 1);
+    return Object.freeze({
+      ok: true,
+      value: workingWithUnitPool(working, explicit),
+      message: `已取消${unit.name}`,
+    });
+  }
+  if (explicit.length > catalog.unitPoolMax) {
+    explicit.push(unitId);
+    if (explicit.length >= enabledIds.length) {
+      return Object.freeze({
+        ok: true,
+        value: workingWithUnitPool(working, []),
+        message: "已恢复全部兵种",
+      });
+    }
+    return Object.freeze({
+      ok: true,
+      value: workingWithUnitPool(working, Object.freeze(explicit)),
+      message: `已选择${unit.name}`,
+    });
+  }
+  if (explicit.length >= catalog.unitPoolMax) {
+    return fail(
+      "unit_pool_limit",
+      `最多选择 ${catalog.unitPoolMax} 个兵种`,
+    );
+  }
+  explicit.push(unitId);
+  const configOrdered = enabledIds.filter((id) => explicit.includes(id));
+  return Object.freeze({
+    ok: true,
+    value: workingWithUnitPool(working, configOrdered),
+    message: `已选择${unit.name}`,
+  });
+}
+
+export function restoreAllUnitPool(
+  working: WorkingLoadout,
+): LoadoutActionResult<WorkingLoadout> {
+  return Object.freeze({
+    ok: true,
+    value: workingWithUnitPool(working, []),
+    message: "已恢复全部兵种",
+  });
+}
+
+export interface LoadoutUnitPoolOption {
+  readonly id: string;
+  readonly name: string;
+  readonly glyph: string;
+  readonly star: number;
+  readonly maxStar: number;
+  readonly starText: string;
+  readonly tags: readonly string[];
+  readonly selected: boolean;
+  readonly enabled: boolean;
+}
+
+export function buildUnitPoolOptions(
+  catalog: LoadoutCatalog,
+  save: LoadoutSaveLike,
+  unitPool: readonly string[] = [],
+): readonly LoadoutUnitPoolOption[] {
+  const selectedIds = new Set(unitPool);
+  return Object.freeze(
+    catalog.units.map((unit) => {
+      const star = catalog.getUnitStar(unit.id, save);
+      return Object.freeze({
+        id: unit.id,
+        name: unit.name,
+        glyph: Array.from(unit.name)[0] ?? unit.name,
+        star: star.star,
+        maxStar: star.maxStar,
+        starText: star.text,
+        tags: unit.tags,
+        selected: unit.enabled && (unitPool.length === 0 || selectedIds.has(unit.id)),
+        enabled: unit.enabled,
+      });
+    }),
+  );
+}
+
+export interface LoadoutFormationCoverage {
+  readonly generalId: string;
+  readonly generalName: string;
+  readonly formationId: string;
+  readonly formationName: string;
+  readonly requiredTags: readonly string[];
+  readonly missingTags: readonly string[];
+  readonly covered: boolean;
+}
+
+export function getLoadoutFormationCoverage(
+  catalog: LoadoutCatalog,
+  selectedGenerals: readonly (string | null)[],
+  unitPool: readonly string[] = [],
+): readonly LoadoutFormationCoverage[] {
+  const effectiveIds = new Set(effectiveUnitPoolIds(catalog, unitPool));
+  const pooledTags = catalog.units
+    .filter((unit) => unit.enabled && effectiveIds.has(unit.id))
+    .map((unit) => unit.tags);
+  const seenGenerals = new Set<string>();
+  const coverage: LoadoutFormationCoverage[] = [];
+  for (const generalId of selectedGenerals) {
+    if (!generalId || seenGenerals.has(generalId)) continue;
+    seenGenerals.add(generalId);
+    const general = catalog.getGeneral(generalId);
+    const formation = general ? catalog.getFormation(general.formationId) : null;
+    if (!general || !formation) continue;
+    const requiredTags: string[] = [];
+    for (const slot of formation.slots) {
+      if (slot.requiredUnitId === "@general" || !slot.requiredTag) continue;
+      if (!requiredTags.includes(slot.requiredTag)) {
+        requiredTags.push(slot.requiredTag);
+      }
+    }
+    const missingTags = requiredTags.filter(
+      (tag) => !pooledTags.some((tags) => tags.includes(tag)),
+    );
+    coverage.push(
+      Object.freeze({
+        generalId,
+        generalName: general.name,
+        formationId: formation.id,
+        formationName: formation.name,
+        requiredTags: Object.freeze(requiredTags),
+        missingTags: Object.freeze(missingTags),
+        covered: missingTags.length === 0,
+      }),
+    );
+  }
+  return Object.freeze(coverage);
+}
+
+function missingTagsFromCoverage(
+  coverage: readonly LoadoutFormationCoverage[],
+): Set<string> {
+  const result = new Set<string>();
+  for (const entry of coverage) {
+    for (const tag of entry.missingTags) result.add(tag);
+  }
+  return result;
+}
+
+export function fillUnitPoolFromFormations(
+  catalog: LoadoutCatalog,
+  working: WorkingLoadout,
+): LoadoutActionResult<WorkingLoadout> {
+  const current = [...(working.unitPool ?? [])];
+  const initialCoverage = getLoadoutFormationCoverage(
+    catalog,
+    working.slots,
+    current,
+  );
+  const initialMissing = missingTagsFromCoverage(initialCoverage);
+  if (initialMissing.size === 0) {
+    return Object.freeze({
+      ok: true,
+      value: working,
+      message: "当前已选武将的阵法 tag 已覆盖",
+    });
+  }
+  const pool = current.length === 0
+    ? catalog.units.filter((unit) => unit.enabled).map((unit) => unit.id)
+    : current;
+  if (pool.length >= catalog.unitPoolMax) {
+    return Object.freeze({
+      ok: true,
+      value: working,
+      message: `兵种池已达上限 ${catalog.unitPoolMax}，仍缺${Array.from(initialMissing).map((tag) => unitTagLabel(tag)).join("、")}`,
+    });
+  }
+  const added: string[] = [];
+  for (const unit of catalog.units) {
+    if (!unit.enabled || pool.includes(unit.id)) continue;
+    const coverage = getLoadoutFormationCoverage(catalog, working.slots, pool);
+    const missing = missingTagsFromCoverage(coverage);
+    if (missing.size === 0) break;
+    if (pool.length >= catalog.unitPoolMax) break;
+    if (!unit.tags.some((tag) => missing.has(tag))) continue;
+    pool.push(unit.id);
+    added.push(unit.id);
+  }
+  if (added.length === 0) {
+    return Object.freeze({
+      ok: true,
+      value: working,
+      message: `当前兵种池仍缺${Array.from(initialMissing).map((tag) => unitTagLabel(tag)).join("、")}`,
+    });
+  }
+  const orderedPool = catalog.units
+    .filter((unit) => unit.enabled && pool.includes(unit.id))
+    .map((unit) => unit.id);
+  const next = workingWithUnitPool(working, orderedPool);
+  const remaining = missingTagsFromCoverage(
+    getLoadoutFormationCoverage(catalog, working.slots, orderedPool),
+  );
+  const addedNames = added.map((id) => catalog.getUnitName(id)).join("、");
+  const message =
+    remaining.size > 0
+      ? `已按当前阵法补齐：${addedNames}；仍缺${Array.from(remaining).map((tag) => unitTagLabel(tag)).join("、")}`
+      : `已按当前阵法补齐：${addedNames}`;
+  return Object.freeze({ ok: true, value: next, message });
 }
 
 export interface LoadoutEquipmentOption {

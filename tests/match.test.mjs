@@ -902,3 +902,102 @@ test("C-09 same seed and orders produce identical orders, battle digests and res
   assert.equal(left.state.phase, right.state.phase);
   assert.equal(left.state.round, right.state.round);
 });
+
+
+test("G-02 AI unit pool is the config-ordered tag union of selected generals' formations", () => {
+  const playerPool = [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_qibing",
+  ];
+  const expected = new Map([
+    ["gen_zhangfei", ["unit_changqiang", "unit_qibing", "unit_jibing", "unit_zhongqi"]],
+    ["gen_sunjian", ["unit_daodun", "unit_changqiang", "unit_zhongdun", "unit_jibing", "unit_zhongqi", "unit_chongche"]],
+    ["gen_guanyu", ["unit_daodun", "unit_changqiang", "unit_gongbing", "unit_zhongdun", "unit_jibing", "unit_nubing", "unit_zhongqi", "unit_chongche"]],
+    ["gen_zhugeliang", tables.units.filter((row) => row.enabled === true).map((row) => row.id)],
+    ["gen_caoren", ["unit_daodun", "unit_changqiang", "unit_qibing", "unit_zhongdun", "unit_jibing", "unit_zhongqi", "unit_chongche"]],
+  ]);
+  for (const [generalId, pool] of expected) {
+    const { match } = makeMatch({
+      matchSeed: 11,
+      playerSelectedGenerals: ["gen_guanyu"],
+      aiSelectedGenerals: [generalId],
+      playerUnitPool: playerPool,
+    });
+    assert.deepEqual(match.getSideResourceState("player").unitPool, playerPool);
+    assert.deepEqual(match.getSideResourceState("ai").unitPool, pool, generalId);
+  }
+  const { match: defaultAi } = makeMatch({ matchSeed: 12 });
+  assert.equal(defaultAi.getSideResourceState("ai").selectedGenerals[0], "gen_guanyu");
+  assert.equal(defaultAi.getSideResourceState("ai").unitPool.length, 8);
+  const { match: legacyExplicitAll } = makeMatch({
+    matchSeed: 13,
+    aiSelectedGenerals: ["gen_zhangfei"],
+    aiUnitPool: [],
+  });
+  assert.deepEqual(legacyExplicitAll.getSideResourceState("ai").unitPool, []);
+  assert.throws(
+    () => makeMatch({
+      matchSeed: 14,
+      playerSelectedGenerals: ["gen_guanyu"],
+      playerUnitPool: ["unit_daodun", "unit_gongbing"],
+    }),
+    MatchConfigError,
+  );
+  assert.throws(
+    () => makeMatch({
+      matchSeed: 15,
+      playerSelectedGenerals: ["gen_guanyu"],
+      playerUnitPool: ["unit_daodun", "unit_gongbing", "unit_unknown"],
+    }),
+  );
+});
+
+test("G-02 player and AI recruit/refresh paths stay inside each side's effective unit pool", () => {
+  const playerPool = [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_qibing",
+  ];
+  const { match } = makeMatch({
+    matchSeed: 20261227,
+    playerSelectedGenerals: ["gen_guanyu", "gen_zhangfei"],
+    aiSelectedGenerals: ["gen_zhangfei"],
+    playerUnitPool: playerPool,
+  });
+  match.start(0);
+  let time = 100;
+  const at = () => {
+    time += 10;
+    return time;
+  };
+  for (const side of ["player", "ai"]) {
+    const allowed = new Set(match.getSideResourceState(side).unitPool);
+    assert.equal(allowed.size, 4);
+    let unitCharsSeen = 0;
+    const inspect = (charId) => {
+      const character = characterById.get(charId);
+      assert.ok(character);
+      if (character.char_type !== "unit") return;
+      unitCharsSeen += 1;
+      assert.ok(
+        allowed.has(character.unit_id),
+        `${side} drew excluded unit char ${charId} -> ${character.unit_id}`,
+      );
+    };
+    const first = match.recruit(side, at());
+    assert.equal(first.ok, true);
+    inspect(first.result.entry.charId);
+    const refreshed = match.refreshSlot(side, 0, at());
+    assert.equal(refreshed.ok, true);
+    inspect(refreshed.result.entry.charId);
+    for (let index = 0; index < 4; index += 1) {
+      const drawn = match.recruit(side, at());
+      assert.equal(drawn.ok, true);
+      inspect(drawn.result.entry.charId);
+    }
+    assert.ok(unitCharsSeen > 0, `${side} should draw at least one unit char`);
+  }
+});

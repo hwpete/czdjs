@@ -149,10 +149,14 @@ function captureSide(
   stars: CanonicalValue | undefined,
 ): SideOpeningSnapshot {
   const resource = match.getSideResourceState(side);
+  const unitPool = resource.unitPool ?? [];
   return {
     lineup,
     equipment: equipment ?? [],
     ...(stars !== undefined ? { stars } : {}),
+    ...(unitPool.length > 0
+      ? { unit_pool: Object.freeze([...unitPool]) }
+      : {}),
     initialGold: resource.gold,
     initialFood: resource.foodCapacityCurrent,
     barracks: resource.barracksSlots.map((slot) => slot ?? null),
@@ -301,6 +305,12 @@ export function createRecordedMatch(
       : {}),
     ...(options.aiSelectedGenerals !== undefined
       ? { aiSelectedGenerals: options.aiSelectedGenerals }
+      : {}),
+    ...(options.playerUnitPool !== undefined
+      ? { playerUnitPool: options.playerUnitPool }
+      : {}),
+    ...(options.aiUnitPool !== undefined
+      ? { aiUnitPool: options.aiUnitPool }
       : {}),
     ...(options.playerEquipment !== undefined
       ? { playerEquipment: options.playerEquipment as never }
@@ -538,9 +548,17 @@ function createReplayMatch(
   const aiStars = isRecord(replay.openingSnapshot.ai.stars)
     ? replay.openingSnapshot.ai.stars
     : undefined;
+  const playerUnitPool = Array.isArray(replay.openingSnapshot.player.unit_pool)
+    ? (replay.openingSnapshot.player.unit_pool as readonly string[])
+    : [];
+  const aiUnitPool = Array.isArray(replay.openingSnapshot.ai.unit_pool)
+    ? (replay.openingSnapshot.ai.unit_pool as readonly string[])
+    : [];
   return createMatch({
     tables,
     matchSeed: replay.header.matchSeed,
+    playerUnitPool,
+    aiUnitPool,
     ...(playerGenerals !== undefined
       ? { playerSelectedGenerals: playerGenerals }
       : {}),

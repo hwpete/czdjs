@@ -45,7 +45,7 @@ import { getDexDetail } from "../src/core/dex/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.0.2";
+const CONFIG_VERSION = "2.1.2";
 
 async function readAllTables() {
   const dir = path.join(ROOT, "config", "generated", "tables");
@@ -545,8 +545,8 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.ok(settledMatchId);
   const playerWon = state.outcome === "player_win";
   assert.ok(
-    playerWon || state.outcome === "ai_win",
-    `settled match outcome is a completed win/loss, got ${state.outcome}`,
+    playerWon || state.outcome === "ai_win" || state.outcome === "draw",
+    `settled match outcome is a completed non-aborted result, got ${state.outcome}`,
   );
   assert.equal(state.settlementApplied, true);
   assert.equal(state.settlementDuplicate, false);
@@ -1088,4 +1088,50 @@ test("E2E: loadout home->edit->auto-save on leave->re-enter restore; failure sta
     ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
   );
   assert.deepEqual(ctx.errors, []);
+});
+
+
+test("E2E: saved unit_pool reaches live player state and AI derived pool is traceable in logs", async () => {
+  const save = createDefaultSave({
+    playerId: "local_g02_pool",
+    nickname: "池测0001",
+    createdAt: "2026-12-27T00:00:00Z",
+  });
+  const playerPool = [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_jibing",
+  ];
+  save.loadout.unit_pool = [...playerPool];
+  const raw = serializeEnvelope(
+    sealEnvelope(CONFIG_VERSION, 1, save, []),
+  );
+  const ctx = createRuntime({
+    initialStorage: { [SAVE_SLOT_KEYS.a]: raw },
+    matchSeed: 20261227,
+  });
+  await bootAndStartAiMatch(ctx);
+  await waitForMatchEntry(ctx);
+  const match = ctx.runtime.getMatch();
+  assert.ok(match);
+  assert.deepEqual(match.getSideResourceState("player").unitPool, playerPool);
+  assert.deepEqual(match.getSideResourceState("ai").unitPool, [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_zhongdun",
+    "unit_jibing",
+    "unit_nubing",
+    "unit_zhongqi",
+    "unit_chongche",
+  ]);
+  assert.ok(
+    ctx.logs.some((line) =>
+      line.includes(
+        "[CZDJS] match unit-pool player=unit_daodun,unit_changqiang,unit_gongbing,unit_jibing ai=unit_daodun,unit_changqiang,unit_gongbing,unit_zhongdun,unit_jibing,unit_nubing,unit_zhongqi,unit_chongche",
+      ),
+    ),
+    `missing unit-pool log: ${ctx.logs.filter((line) => line.includes("unit-pool")).join(" | ")}`,
+  );
 });

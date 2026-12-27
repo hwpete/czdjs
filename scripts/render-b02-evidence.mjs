@@ -231,6 +231,7 @@ const save = createDefaultSave({ nickname: "主公1234", playerId: "local_eviden
 save.loadout = {
   selected_generals: ["gen_zhangfei"],
   equipment_by_general: { gen_zhangfei: { weapon: null, armor: null } },
+  unit_pool: [],
 };
 const invalidSummary = evaluateHomeLoadout(catalog, save);
 const invalidNotice = buildInvalidLoadoutNotice(invalidSummary);

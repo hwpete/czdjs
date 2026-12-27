@@ -301,6 +301,7 @@ function prepareStore(scenario) {
         equipment_by_general: JSON.parse(
           JSON.stringify(scenario.loadout.equipment_by_general),
         ),
+        unit_pool: [],
       };
     }
   });

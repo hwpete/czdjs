@@ -505,6 +505,8 @@ export interface CreateMatchOptions {
   readonly matchSeed: number;
   readonly playerSelectedGenerals?: readonly string[];
   readonly aiSelectedGenerals?: readonly string[];
+  readonly playerUnitPool?: readonly string[];
+  readonly aiUnitPool?: readonly string[];
   readonly playerEquipment?: MatchEquipmentMap;
   readonly aiEquipment?: MatchEquipmentMap;
   readonly playerUnitStars?: Readonly<Record<string, number>>;
@@ -595,15 +597,48 @@ export function createMatch(options: CreateMatchOptions): MatchController {
   const aiGenerals = options.aiSelectedGenerals
     ? [...options.aiSelectedGenerals]
     : defaultGenerals;
+  const playerUnitPool = [...(options.playerUnitPool ?? [])];
+  if (
+    playerUnitPool.length > 0 &&
+    (playerUnitPool.length < barracksConfig.unitPoolMin ||
+      playerUnitPool.length > barracksConfig.unitPoolMax)
+  ) {
+    throw new MatchConfigError(
+      `playerUnitPool must be empty or contain ${barracksConfig.unitPoolMin}-${barracksConfig.unitPoolMax} units`,
+    );
+  }
+  const aiRequiredTags = new Set<string>();
+  for (const generalId of aiGenerals) {
+    const formation = combatConfig.formationConfig.formationByGeneral(generalId);
+    if (!formation) continue;
+    for (const slot of formation.slots) {
+      if (slot.requiredUnitId === "@general" || slot.requiredTag === null) continue;
+      aiRequiredTags.add(slot.requiredTag);
+    }
+  }
+  const derivedAiUnitPool =
+    aiRequiredTags.size === 0
+      ? []
+      : combatConfig.units
+          .filter(
+            (unit) =>
+              unit.enabled && unit.tags.some((tag) => aiRequiredTags.has(tag)),
+          )
+          .map((unit) => unit.id);
+  const aiUnitPool = options.aiUnitPool
+    ? [...options.aiUnitPool]
+    : derivedAiUnitPool;
 
   const resourceStates: Record<MatchSide, SideResourceState> = {
     player: createSideResourceState(barracksConfig, {
       selectedGenerals: playerGenerals,
+      unitPool: playerUnitPool,
       round: 1,
       phase: "match_init",
     }),
     ai: createSideResourceState(barracksConfig, {
       selectedGenerals: aiGenerals,
+      unitPool: aiUnitPool,
       round: 1,
       phase: "match_init",
     }),

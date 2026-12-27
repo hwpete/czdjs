@@ -9,17 +9,25 @@ import {
   assignGeneralToSelectedSlot,
   buildGeneralRows,
   buildLoadoutState,
+  buildUnitPoolOptions,
   createDefaultLoadout,
   createLoadoutCatalog,
   createWorkingLoadout,
+  fillUnitPoolFromFormations,
   getEquipmentOptions,
   getFormationView,
   getGeneralDetail,
+  getLoadoutFormationCoverage,
   loadoutStateToWorking,
   removeGeneralFromWorking,
+  restoreAllUnitPool,
   selectSlot,
   setGeneralEquipment,
+  toggleUnitPoolUnit,
+  unitPoolSummary,
+  unitTagLabel,
   validateLoadout,
+  validateUnitPool,
 } from "../../core/loadout/index.ts";
 import type {
   GeneralDetailView,
@@ -27,11 +35,13 @@ import type {
   LoadoutCatalog,
   LoadoutEquipmentOption,
   LoadoutEquipmentSlot,
+  LoadoutFormationCoverage,
   LoadoutGeneralRow,
   LoadoutIssue,
   LoadoutSaveLike,
   LoadoutState,
   LoadoutTableRows,
+  LoadoutUnitPoolOption,
   LoadoutValidation,
   WorkingLoadout,
 } from "../../core/loadout/index.ts";
@@ -91,9 +101,22 @@ export const LOADOUT_EMPTY_ALL = "暂无可上阵武将";
 export const LOADOUT_VIEW_ALL = "查看全部";
 export const LOADOUT_EQUIPMENT_NONE = "装备 未装备";
 export const LOADOUT_DETAIL_SUBTITLE = "详情与装备";
+export const LOADOUT_UNIT_POOL_HEADING = "兵种池";
+export const LOADOUT_UNIT_POOL_SELECT_HINT = "点按选择兵种";
+export const LOADOUT_UNIT_POOL_SELECT_LABEL = "选择兵种";
+export const LOADOUT_UNIT_POOL_FILL_LABEL = "按当前阵法补齐";
+export const LOADOUT_UNIT_POOL_RESTORE_LABEL = "恢复全部";
+export const LOADOUT_UNIT_POOL_CANCEL_LABEL = "取消";
+export const LOADOUT_UNIT_POOL_SAVE_LABEL = "保存兵种池";
+export const LOADOUT_UNIT_POOL_PANEL_TITLE = "选择兵种";
+export const LOADOUT_UNIT_POOL_PANEL_HINT = "勾选 3–6 个已启用兵种；恢复全部回到 9 种";
+export const LOADOUT_UNIT_POOL_EMPTY_COVERAGE = "阵法覆盖：未选将";
 const EMPTY_VIEW_ALL_WIDTH = 192;
 const EMPTY_VIEW_ALL_HEIGHT = 88;
 const SAVE_STATUS_FAILURE_MAX_LINES = 2;
+const UNIT_POOL_TOP_BASE_HEIGHT = 104;
+const UNIT_POOL_ACTION_WIDTH = 232;
+const UNIT_POOL_ACTION_HEIGHT = 88;
 
 const PAGE_PADDING = 16;
 const SLOT_GAP = 12;
@@ -293,6 +316,16 @@ export interface LoadoutEmptyStateLayout {
   readonly buttonRect: Rect | null;
 }
 
+export interface LoadoutPoolCoverageLine {
+  readonly text: string;
+  readonly tone: "secondary" | "danger";
+}
+
+export interface LoadoutPoolRowLayout {
+  readonly index: number;
+  readonly rect: Rect;
+}
+
 export interface LoadoutLayoutInput {
   readonly safeTop?: number;
   readonly safeBottom?: number;
@@ -306,6 +339,14 @@ export interface LoadoutLayoutInput {
   readonly saveState?: LoadoutSaveStatusState;
   readonly saveErrorMessage?: string | null;
   readonly scrollOffset?: number;
+  readonly unitPoolSummaryText?: string;
+  readonly unitPoolCoverage?: readonly LoadoutFormationCoverage[];
+  readonly unitPoolEditing?: boolean;
+  readonly unitPoolDraftSummaryText?: string;
+  readonly unitPoolDraftMessage?: string | null;
+  readonly unitPoolDraftMessageTone?: "secondary" | "danger";
+  readonly unitPoolOptionCount?: number;
+  readonly poolScrollOffset?: number;
 }
 
 export interface LoadoutLayout {
@@ -321,6 +362,41 @@ export interface LoadoutLayout {
   readonly slotHintY: number;
   readonly slotRects: readonly Rect[];
   readonly slotBadges: readonly (Rect | null)[];
+  readonly poolBlockRect: Rect;
+  readonly poolSelectRect: Rect;
+  readonly poolActionRect: Rect;
+  readonly poolHeadingX: number;
+  readonly poolHeadingY: number;
+  readonly poolSummaryText: string;
+  readonly poolSummaryX: number;
+  readonly poolSummaryY: number;
+  readonly poolSelectHintX: number;
+  readonly poolSelectHintY: number;
+  readonly poolCoverageX: number;
+  readonly poolCoverageY: number;
+  readonly poolCoverageLineHeight: number;
+  readonly poolCoverageLines: readonly LoadoutPoolCoverageLine[];
+  readonly poolHasMissing: boolean;
+  readonly poolActionLabel: string;
+  readonly poolPanelRect: Rect | null;
+  readonly poolPanelListRect: Rect | null;
+  readonly poolPanelRows: readonly LoadoutPoolRowLayout[];
+  readonly poolRestoreButtonRect: Rect | null;
+  readonly poolCancelButtonRect: Rect | null;
+  readonly poolSaveButtonRect: Rect | null;
+  readonly poolPanelHeaderX: number;
+  readonly poolPanelHeaderY: number;
+  readonly poolPanelDraftSummaryX: number;
+  readonly poolPanelDraftSummaryY: number;
+  readonly poolPanelMessageLines: readonly string[];
+  readonly poolPanelMessageTone: "secondary" | "danger";
+  readonly poolPanelMessageX: number;
+  readonly poolPanelMessageY: number;
+  readonly poolPanelMessageLineHeight: number;
+  readonly poolPanelScrollIndicatorRect: Rect | null;
+  readonly poolPanelMaxScroll: number;
+  readonly poolPanelScrollOffset: number;
+  readonly poolRowHeight: number;
   readonly filterChips: readonly LoadoutFilterChipLayout[];
   readonly listRect: Rect;
   readonly rows: readonly LoadoutRowLayout[];
@@ -462,7 +538,79 @@ export function computeLoadoutLayout(
     height: headingRowHeight + slotHeight,
   });
 
-  const filterTop = slotRectsTop + slotHeight + 14;
+  const coverageInput = input.unitPoolCoverage ?? [];
+  const poolHasMissing = coverageInput.some(
+    (entry) => entry.missingTags.length > 0,
+  );
+  const missingTagSet = new Set<string>();
+  for (const entry of coverageInput) {
+    for (const tag of entry.missingTags) missingTagSet.add(tag);
+  }
+  const coverageSummary =
+    coverageInput.length === 0
+      ? LOADOUT_UNIT_POOL_EMPTY_COVERAGE
+      : poolHasMissing
+        ? `阵法缺：${Array.from(missingTagSet).map((tag) => unitTagLabel(tag)).join("、")}`
+        : `阵法覆盖：${coverageInput.length} 阵均满足`;
+  const poolCoverageLines: readonly LoadoutPoolCoverageLine[] = Object.freeze(
+    wrapTextLines(
+      coverageSummary,
+      typo.caption,
+      Math.max(40, contentWidth - 32),
+      2,
+    ).map((text) =>
+      Object.freeze({
+        text,
+        tone: poolHasMissing
+          ? ("danger" as const)
+          : ("secondary" as const),
+      }),
+    ),
+  );
+  const poolTopHeight = Math.max(
+    UNIT_POOL_TOP_BASE_HEIGHT,
+    12 + bodyLh + 4 + captionLh + 12,
+  );
+  const poolBlockHeight =
+    poolTopHeight + Math.max(0, poolCoverageLines.length - 1) * captionLh;
+  const poolBlockRect: Rect = Object.freeze({
+    x: contentX,
+    y: slotRectsTop + slotHeight + 14,
+    width: contentWidth,
+    height: poolBlockHeight,
+  });
+  const poolActionRect: Rect = Object.freeze({
+    x: poolBlockRect.x + poolBlockRect.width - 12 - UNIT_POOL_ACTION_WIDTH,
+    y: poolBlockRect.y + (poolTopHeight - UNIT_POOL_ACTION_HEIGHT) / 2,
+    width: UNIT_POOL_ACTION_WIDTH,
+    height: UNIT_POOL_ACTION_HEIGHT,
+  });
+  const poolSelectRect: Rect = Object.freeze({
+    x: poolBlockRect.x,
+    y: poolBlockRect.y,
+    width: Math.max(0, poolActionRect.x - poolBlockRect.x - 8),
+    height: poolBlockRect.height,
+  });
+  const poolHeadingX = poolBlockRect.x + 16;
+  const poolHeadingY = poolBlockRect.y + 12 + bodyLh / 2;
+  const poolSummaryText = input.unitPoolSummaryText ?? "全部 9";
+  const poolSummaryX =
+    poolHeadingX +
+    estimateTextWidth(LOADOUT_UNIT_POOL_HEADING, typo.body) +
+    12;
+  const poolSummaryY = poolHeadingY;
+  const poolSelectHintX =
+    poolSummaryX +
+    estimateTextWidth(poolSummaryText, typo.caption) +
+    10;
+  const poolSelectHintY = poolHeadingY;
+  const poolCoverageX = poolBlockRect.x + 16;
+  const poolCoverageY = poolBlockRect.y + 12 + bodyLh + 4;
+  const poolActionLabel = poolHasMissing
+    ? LOADOUT_UNIT_POOL_FILL_LABEL
+    : LOADOUT_UNIT_POOL_SELECT_LABEL;
+
+  const filterTop = poolBlockRect.y + poolBlockRect.height + 14;
   const filterChips: LoadoutFilterChipLayout[] = [];
   const chipGap = 10;
   const chipWidth =
@@ -562,6 +710,139 @@ export function computeLoadoutLayout(
     width: contentWidth,
     height: Math.max(0, listBottom - listTop),
   });
+
+  let poolPanelRect: Rect | null = null;
+  let poolPanelListRect: Rect | null = null;
+  let poolRestoreButtonRect: Rect | null = null;
+  let poolCancelButtonRect: Rect | null = null;
+  let poolSaveButtonRect: Rect | null = null;
+  let poolPanelMessageLines: readonly string[] = Object.freeze([]);
+  const poolPanelMessageTone = input.unitPoolDraftMessageTone ?? "secondary";
+  let poolPanelMessageY = listBottom;
+  let poolPanelScrollIndicatorRect: Rect | null = null;
+  let poolPanelMaxScroll = 0;
+  let poolPanelScrollOffset = 0;
+  const poolRowHeight = Math.max(
+    88,
+    12 + bodyLh + 4 + captionLh + 12,
+  );
+  const poolPanelRows: LoadoutPoolRowLayout[] = [];
+  let poolPanelHeaderX = contentX + 12;
+  let poolPanelHeaderY = filterTop;
+  let poolPanelDraftSummaryX = contentX + contentWidth - 12;
+  let poolPanelDraftSummaryY = filterTop;
+  if (input.unitPoolEditing === true) {
+    poolPanelRect = Object.freeze({
+      x: contentX,
+      y: poolBlockRect.y,
+      width: contentWidth,
+      height: Math.max(0, listBottom - poolBlockRect.y),
+    });
+    poolPanelHeaderX = poolPanelRect.x + 12;
+    poolPanelHeaderY = poolPanelRect.y + 12 + bodyLh / 2;
+    poolPanelDraftSummaryX =
+      poolPanelRect.x + poolPanelRect.width - 12;
+    poolPanelDraftSummaryY = poolPanelHeaderY;
+    const message = input.unitPoolDraftMessage ?? "";
+    poolPanelMessageLines = Object.freeze(
+      message.length > 0
+        ? wrapTextLines(
+            message,
+            typo.caption,
+            Math.max(40, poolPanelRect.width - 24),
+            3,
+          )
+        : [],
+    );
+    poolPanelMessageY = poolPanelRect.y + 12 + bodyLh + 4;
+    const actionsY = poolPanelRect.y + poolPanelRect.height - 12 - 88;
+    const actionGap = 12;
+    const actionWidth =
+      (poolPanelRect.width - 24 - actionGap * 2) / 3;
+    poolRestoreButtonRect = Object.freeze({
+      x: poolPanelRect.x + 12,
+      y: actionsY,
+      width: actionWidth,
+      height: 88,
+    });
+    poolCancelButtonRect = Object.freeze({
+      x: poolRestoreButtonRect.x + actionWidth + actionGap,
+      y: actionsY,
+      width: actionWidth,
+      height: 88,
+    });
+    poolSaveButtonRect = Object.freeze({
+      x: poolCancelButtonRect.x + actionWidth + actionGap,
+      y: actionsY,
+      width: actionWidth,
+      height: 88,
+    });
+    const messageHeight = poolPanelMessageLines.length * captionLh;
+    const listTopForPanel =
+      poolPanelMessageY + messageHeight + 8;
+    const listBottomForPanel = actionsY - 8;
+    poolPanelListRect = Object.freeze({
+      x: poolPanelRect.x + 12,
+      y: listTopForPanel,
+      width: poolPanelRect.width - 24,
+      height: Math.max(0, listBottomForPanel - listTopForPanel),
+    });
+    const optionCount = Math.max(
+      0,
+      Math.floor(input.unitPoolOptionCount ?? 9),
+    );
+    const contentHeight = optionCount * poolRowHeight;
+    poolPanelMaxScroll = Math.max(
+      0,
+      contentHeight - poolPanelListRect.height,
+    );
+    const rawPoolScroll = input.poolScrollOffset ?? 0;
+    poolPanelScrollOffset = Math.min(
+      poolPanelMaxScroll,
+      Math.max(0, Number.isFinite(rawPoolScroll) ? rawPoolScroll : 0),
+    );
+    const firstVisible = Math.max(
+      0,
+      Math.floor(poolPanelScrollOffset / poolRowHeight),
+    );
+    const rowOffset =
+      poolPanelScrollOffset - firstVisible * poolRowHeight;
+    const visibleCount = Math.min(
+      Math.max(0, Math.floor(poolPanelListRect.height / poolRowHeight)),
+      optionCount - firstVisible,
+    );
+    for (let offset = 0; offset < visibleCount; offset += 1) {
+      const index = firstVisible + offset;
+      poolPanelRows.push(
+        Object.freeze({
+          index,
+          rect: Object.freeze({
+            x: poolPanelListRect.x,
+            y: poolPanelListRect.y + offset * poolRowHeight - rowOffset,
+            width: poolPanelListRect.width,
+            height: Math.max(88, poolRowHeight - 8),
+          }),
+        }),
+      );
+    }
+    if (poolPanelMaxScroll > 0 && poolPanelListRect.height > 0) {
+      const thumbHeight = Math.max(
+        32,
+        (poolPanelListRect.height * poolPanelListRect.height) /
+          Math.max(1, contentHeight),
+      );
+      const thumbY =
+        poolPanelListRect.y +
+        (poolPanelScrollOffset / poolPanelMaxScroll) *
+          Math.max(0, poolPanelListRect.height - thumbHeight);
+      poolPanelScrollIndicatorRect = Object.freeze({
+        x: poolPanelListRect.x + poolPanelListRect.width - 4,
+        y: thumbY,
+        width: 4,
+        height: Math.min(poolPanelListRect.height, thumbHeight),
+      });
+    }
+  }
 
   const activeRowId =
     input.selectedSlot === null
@@ -674,6 +955,41 @@ export function computeLoadoutLayout(
     slotHintY,
     slotRects: Object.freeze(slotRects),
     slotBadges: Object.freeze(slotBadges),
+    poolBlockRect,
+    poolSelectRect,
+    poolActionRect,
+    poolHeadingX,
+    poolHeadingY,
+    poolSummaryText,
+    poolSummaryX,
+    poolSummaryY,
+    poolSelectHintX,
+    poolSelectHintY,
+    poolCoverageX,
+    poolCoverageY,
+    poolCoverageLineHeight: captionLh,
+    poolCoverageLines: Object.freeze(poolCoverageLines),
+    poolHasMissing,
+    poolActionLabel,
+    poolPanelRect,
+    poolPanelListRect,
+    poolPanelRows: Object.freeze(poolPanelRows),
+    poolRestoreButtonRect,
+    poolCancelButtonRect,
+    poolSaveButtonRect,
+    poolPanelHeaderX,
+    poolPanelHeaderY,
+    poolPanelDraftSummaryX,
+    poolPanelDraftSummaryY,
+    poolPanelMessageLines,
+    poolPanelMessageTone,
+    poolPanelMessageX: contentX + 12,
+    poolPanelMessageY,
+    poolPanelMessageLineHeight: captionLh,
+    poolPanelScrollIndicatorRect,
+    poolPanelMaxScroll,
+    poolPanelScrollOffset,
+    poolRowHeight,
     filterChips: Object.freeze(filterChips),
     listRect,
     rows: Object.freeze(rowLayouts),
@@ -1639,6 +1955,339 @@ export interface LoadoutRenderModel {
   readonly validation: LoadoutValidation;
   readonly byId: ReadonlyMap<string, LoadoutGeneralRow>;
   readonly fullRows: readonly LoadoutGeneralRow[];
+  readonly unitPoolOptions?: readonly LoadoutUnitPoolOption[];
+  readonly poolEditing?: boolean;
+  readonly poolDraftSummaryText?: string;
+}
+
+function drawUnitPoolBlock(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: LoadoutLayout,
+): void {
+  const rect = layout.poolBlockRect;
+  fillRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.panel,
+    token(theme, "line/strong"),
+    theme.stroke.l1,
+  );
+  drawText(
+    context,
+    LOADOUT_UNIT_POOL_HEADING,
+    layout.poolHeadingX,
+    layout.poolHeadingY,
+    {
+      size: theme.typography.body,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  drawText(
+    context,
+    layout.poolSummaryText,
+    layout.poolSummaryX,
+    layout.poolSummaryY,
+    {
+      size: theme.typography.caption,
+      color: token(theme, "action/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  drawText(
+    context,
+    LOADOUT_UNIT_POOL_SELECT_HINT,
+    layout.poolSelectHintX,
+    layout.poolSelectHintY,
+    {
+      size: theme.typography.caption,
+      color: token(theme, "text/secondary"),
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  drawButton(context, theme, {
+    id: "loadout-unit-pool-action",
+    rect: layout.poolActionRect,
+    label: layout.poolActionLabel,
+    variant: layout.poolHasMissing ? "secondary" : "primary",
+  });
+  for (let index = 0; index < layout.poolCoverageLines.length; index += 1) {
+    const line = layout.poolCoverageLines[index];
+    drawText(
+      context,
+      line.text,
+      layout.poolCoverageX,
+      layout.poolCoverageY + index * layout.poolCoverageLineHeight,
+      {
+        size: theme.typography.caption,
+        color:
+          line.tone === "danger"
+            ? token(theme, "sem/danger")
+            : token(theme, "text/secondary"),
+        weight: line.tone === "danger" ? "bold" : "normal",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  }
+  drawPressTint(context, theme, layout.poolSelectRect, theme.radius.panel);
+}
+
+function drawUnitPoolPanel(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: LoadoutLayout,
+  model: LoadoutRenderModel,
+): void {
+  const panel = layout.poolPanelRect;
+  const listRect = layout.poolPanelListRect;
+  if (!panel || !listRect) return;
+  const typo = theme.typography;
+  fillRoundedRect(
+    context,
+    panel.x,
+    panel.y,
+    panel.width,
+    panel.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    panel.x,
+    panel.y,
+    panel.width,
+    panel.height,
+    theme.radius.panel,
+    token(theme, "line/strong"),
+    theme.stroke.l2,
+  );
+  drawText(
+    context,
+    LOADOUT_UNIT_POOL_PANEL_TITLE,
+    layout.poolPanelHeaderX,
+    layout.poolPanelHeaderY,
+    {
+      size: typo.body,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  drawText(
+    context,
+    model.poolDraftSummaryText ?? "",
+    layout.poolPanelDraftSummaryX,
+    layout.poolPanelDraftSummaryY,
+    {
+      size: typo.caption,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "right",
+      baseline: "middle",
+    },
+  );
+  for (let index = 0; index < layout.poolPanelMessageLines.length; index += 1) {
+    drawText(
+      context,
+      layout.poolPanelMessageLines[index],
+      layout.poolPanelMessageX,
+      layout.poolPanelMessageY + index * layout.poolPanelMessageLineHeight,
+      {
+        size: typo.caption,
+        color:
+          layout.poolPanelMessageTone === "danger"
+            ? token(theme, "sem/danger")
+            : token(theme, "text/secondary"),
+        weight: layout.poolPanelMessageTone === "danger" ? "bold" : "normal",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  }
+  const options = model.unitPoolOptions ?? [];
+  const rowClip = context.rect;
+  const clip = context.clip;
+  const canClip = typeof rowClip === "function" && typeof clip === "function";
+  context.save();
+  if (canClip) {
+    context.beginPath();
+    rowClip.call(context, listRect.x, listRect.y, listRect.width, listRect.height);
+    clip.call(context);
+  }
+  for (const row of layout.poolPanelRows) {
+    const option = options[row.index];
+    if (!option) continue;
+    const rect = row.rect;
+    const selected = option.selected;
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, selected ? "bg/selected" : "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      selected
+        ? token(theme, "action/primary")
+        : token(theme, "line/strong"),
+      selected ? theme.stroke.selected : theme.stroke.l1,
+    );
+    const checkSize = 48;
+    const checkRect: Rect = Object.freeze({
+      x: rect.x + 16,
+      y: rect.y + (rect.height - checkSize) / 2,
+      width: checkSize,
+      height: checkSize,
+    });
+    if (selected) {
+      fillRoundedRect(
+        context,
+        checkRect.x,
+        checkRect.y,
+        checkRect.width,
+        checkRect.height,
+        theme.radius.button,
+        token(theme, "action/primary"),
+      );
+      drawText(
+        context,
+        "✓",
+        checkRect.x + checkRect.width / 2,
+        checkRect.y + checkRect.height / 2,
+        {
+          size: typo.body,
+          color: token(theme, "text/on-primary"),
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+        },
+      );
+    } else {
+      strokeRoundedRect(
+        context,
+        checkRect.x,
+        checkRect.y,
+        checkRect.width,
+        checkRect.height,
+        theme.radius.button,
+        token(theme, "line/strong"),
+        theme.stroke.l2,
+      );
+    }
+    const bodyLh = lineHeightFor(theme, typo.body);
+    const captionLh = lineHeightFor(theme, typo.caption);
+    const contentTop =
+      rect.y + (rect.height - bodyLh - 4 - captionLh) / 2;
+    const nameX = checkRect.x + checkRect.width + 16;
+    drawText(context, option.name, nameX, contentTop, {
+      size: typo.body,
+      color: token(
+        theme,
+        option.enabled ? "text/primary" : "text/disabled",
+      ),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    });
+    const starX =
+      nameX + estimateTextWidth(option.name, typo.body) + 10;
+    drawText(context, option.starText, starX, contentTop, {
+      size: typo.caption,
+      color: token(theme, "action/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    });
+    const tagText =
+      option.tags.length > 0
+        ? option.tags.map((tag) => unitTagLabel(tag)).join(" · ")
+        : "无 tag";
+    drawText(context, tagText, nameX, contentTop + bodyLh + 4, {
+      size: typo.caption,
+      color: token(theme, "text/secondary"),
+      align: "left",
+      baseline: "top",
+    });
+    drawText(
+      context,
+      selected ? "已选" : "未选",
+      rect.x + rect.width - 16,
+      rect.y + rect.height / 2,
+      {
+        size: typo.caption,
+        color: selected
+          ? token(theme, "action/primary")
+          : token(theme, "text/secondary"),
+        weight: selected ? "bold" : "normal",
+        align: "right",
+        baseline: "middle",
+      },
+    );
+  }
+  context.restore();
+  if (layout.poolPanelScrollIndicatorRect) {
+    fillRoundedRect(
+      context,
+      layout.poolPanelScrollIndicatorRect.x,
+      layout.poolPanelScrollIndicatorRect.y,
+      layout.poolPanelScrollIndicatorRect.width,
+      layout.poolPanelScrollIndicatorRect.height,
+      layout.poolPanelScrollIndicatorRect.width / 2,
+      token(theme, "line/strong"),
+    );
+  }
+  if (layout.poolRestoreButtonRect) {
+    drawButton(context, theme, {
+      id: "loadout-unit-pool-restore",
+      rect: layout.poolRestoreButtonRect,
+      label: LOADOUT_UNIT_POOL_RESTORE_LABEL,
+      variant: "secondary",
+    });
+  }
+  if (layout.poolCancelButtonRect) {
+    drawButton(context, theme, {
+      id: "loadout-unit-pool-cancel",
+      rect: layout.poolCancelButtonRect,
+      label: LOADOUT_UNIT_POOL_CANCEL_LABEL,
+      variant: "secondary",
+    });
+  }
+  if (layout.poolSaveButtonRect) {
+    drawButton(context, theme, {
+      id: "loadout-unit-pool-save",
+      rect: layout.poolSaveButtonRect,
+      label: LOADOUT_UNIT_POOL_SAVE_LABEL,
+      variant: "primary",
+    });
+  }
 }
 
 export function drawLoadout(
@@ -1715,6 +2364,7 @@ export function drawLoadout(
     );
     drawPressTint(context, theme, layout.slotRects[index], theme.radius.panel);
   }
+  drawUnitPoolBlock(context, theme, layout);
 
   for (const chip of layout.filterChips) {
     const labelWidth = estimateTextWidth(chip.label, typo.body);
@@ -1833,6 +2483,9 @@ export function drawLoadout(
         variant: "secondary",
       });
     }
+  }
+  if (model.poolEditing) {
+    drawUnitPoolPanel(context, theme, layout, model);
   }
 
   context.save();
@@ -2239,6 +2892,16 @@ export interface LoadoutPageState {
   readonly dirty: boolean;
   readonly entered: boolean;
   readonly safeArea: SafeAreaInsets;
+  readonly unitPool: readonly string[];
+  readonly unitPoolSummaryText: string;
+  readonly unitPoolCoverage: readonly LoadoutFormationCoverage[];
+  readonly unitPoolEditing: boolean;
+  readonly unitPoolDraft: readonly string[];
+  readonly unitPoolDraftError: string | null;
+  readonly unitPoolDraftSummaryText: string;
+  readonly unitPoolDraftMessage: string;
+  readonly unitPoolDraftMessageTone: "secondary" | "danger";
+  readonly poolScrollOffset: number;
 }
 
 export interface LoadoutPageOptions {
@@ -2288,6 +2951,7 @@ function cloneLoadout(loadout: LoadoutState): LoadoutState {
   return {
     selected_generals: [...loadout.selected_generals],
     equipment_by_general: equipmentByGeneral,
+    unit_pool: [...(loadout.unit_pool ?? [])],
   };
 }
 
@@ -2300,6 +2964,7 @@ function loadoutSignature(loadout: LoadoutState): string {
         const entry = loadout.equipment_by_general[generalId];
         return [generalId, entry?.weapon ?? null, entry?.armor ?? null];
       }),
+    unit_pool: [...(loadout.unit_pool ?? [])],
   });
 }
 
@@ -2361,6 +3026,18 @@ export function createLoadoutPage(
   } | null = null;
   let suppressNextTap = false;
   let selectionActive = true;
+  let poolEditing = false;
+  let poolDraft: readonly string[] = Object.freeze([]);
+  let poolDraftError: string | null = null;
+  let poolScrollOffset = 0;
+  let poolDrag: {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startOffset: number;
+    moved: boolean;
+  } | null = null;
+  let suppressPoolTap = false;
   const selectedSlotIndex = (): number | null =>
     selectionActive ? working.selectedSlot : null;
   let safeArea: SafeAreaInsets = Object.freeze({
@@ -2390,6 +3067,46 @@ export function createLoadoutPage(
     const current = buildLoadoutState(catalog, working);
     return loadoutSignature(current) !== loadoutSignature(lastSavedLoadout);
   };
+  const currentUnitPool = (): readonly string[] =>
+    working.unitPool ?? Object.freeze([]);
+  const currentUnitPoolCoverage = (): readonly LoadoutFormationCoverage[] =>
+    getLoadoutFormationCoverage(catalog, working.slots, currentUnitPool());
+  const unitPoolHint = (): string => {
+    const enabledCount = catalog.units.filter((unit) => unit.enabled).length;
+    const guidance = `勾选 ${catalog.unitPoolMin}–${catalog.unitPoolMax} 个已启用兵种；恢复全部回到 ${enabledCount} 种`;
+    const details = currentUnitPoolCoverage().map((entry) => {
+      const required = entry.requiredTags
+        .map((tag) => unitTagLabel(tag))
+        .join("、");
+      if (entry.missingTags.length > 0) {
+        return `${entry.generalName}·${entry.formationName}：缺 ${entry.missingTags.map((tag) => unitTagLabel(tag)).join("、")}`;
+      }
+      return required.length > 0
+        ? `${entry.generalName}·${entry.formationName}：覆盖 ${required}`
+        : `${entry.generalName}·${entry.formationName}：无 tag 要求`;
+    });
+    return details.length > 0
+      ? `${details.join("；")}；${guidance}`
+      : guidance;
+  };
+  const openPoolEditor = (): void => {
+    poolDraft = Object.freeze([...currentUnitPool()]);
+    poolDraftError = null;
+    poolScrollOffset = 0;
+    poolDrag = null;
+    suppressPoolTap = false;
+    poolEditing = true;
+    listDrag = null;
+    suppressListTap = false;
+  };
+  const closePoolEditor = (): void => {
+    poolEditing = false;
+    poolDraft = Object.freeze([]);
+    poolDraftError = null;
+    poolScrollOffset = 0;
+    poolDrag = null;
+    suppressPoolTap = false;
+  };
 
   const computeLayout = (): LoadoutLayout => {
     const dirtyNow = isDirtyInternal();
@@ -2412,6 +3129,14 @@ export function createLoadoutPage(
       saveState,
       saveErrorMessage,
       scrollOffset: listScrollOffset,
+      unitPoolSummaryText: unitPoolSummary(catalog, currentUnitPool()),
+      unitPoolCoverage: currentUnitPoolCoverage(),
+      unitPoolEditing: poolEditing,
+      unitPoolDraftSummaryText: `草稿：${unitPoolSummary(catalog, poolDraft)}`,
+      unitPoolDraftMessage: poolDraftError ?? unitPoolHint(),
+      unitPoolDraftMessageTone: poolDraftError !== null ? "danger" : "secondary",
+      unitPoolOptionCount: catalog.units.length,
+      poolScrollOffset,
     });
   };
 
@@ -2476,6 +3201,16 @@ export function createLoadoutPage(
       dirty,
       entered,
       safeArea,
+      unitPool: Object.freeze([...currentUnitPool()]),
+      unitPoolSummaryText: unitPoolSummary(catalog, currentUnitPool()),
+      unitPoolCoverage: currentUnitPoolCoverage(),
+      unitPoolEditing: poolEditing,
+      unitPoolDraft: Object.freeze([...poolDraft]),
+      unitPoolDraftError: poolDraftError,
+      unitPoolDraftSummaryText: `草稿：${unitPoolSummary(catalog, poolDraft)}`,
+      unitPoolDraftMessage: poolDraftError ?? unitPoolHint(),
+      unitPoolDraftMessageTone: poolDraftError !== null ? "danger" : "secondary",
+      poolScrollOffset,
     });
   };
 
@@ -2546,6 +3281,32 @@ export function createLoadoutPage(
 
   const saveCurrent = (): boolean => persistCurrent(true);
 
+  const commitPoolDraft = (): boolean => {
+    const issues = validateUnitPool(catalog, poolDraft);
+    if (issues.length > 0) {
+      poolDraftError = issues[0].message;
+      return false;
+    }
+    const previous = [...currentUnitPool()];
+    working = Object.freeze({
+      ...working,
+      unitPool: Object.freeze([...poolDraft]),
+    });
+    if (!persistCurrent(false)) {
+      working = Object.freeze({
+        ...working,
+        unitPool: Object.freeze(previous),
+      });
+      poolEditing = true;
+      poolDrag = null;
+      poolDraftError = `保存失败：${saveErrorMessage ?? "未知错误"}`;
+      return false;
+    }
+    closePoolEditor();
+    notify("success", "兵种池已保存");
+    return true;
+  };
+
   const attemptLeave = (leave: () => void): boolean => {
     if (modal !== null) {
       closeModal();
@@ -2575,6 +3336,10 @@ export function createLoadoutPage(
   const requestBack = (source: LoadoutBackSource): boolean => {
     if (modal !== null) {
       closeModal();
+      return true;
+    }
+    if (poolEditing) {
+      closePoolEditor();
       return true;
     }
     let left = false;
@@ -2700,6 +3465,108 @@ export function createLoadoutPage(
     return true;
   };
 
+  const handlePoolInput = (input: TouchInput): boolean => {
+    const layout = computeLayout();
+    const listRect = layout.poolPanelListRect;
+    if (input.type === "start") {
+      suppressPoolTap = false;
+      poolDrag = null;
+      if (
+        listRect &&
+        inside(listRect, input.x, input.y) &&
+        layout.poolPanelMaxScroll > 0
+      ) {
+        poolDrag = {
+          pointerId: input.pointerId,
+          startX: input.x,
+          startY: input.y,
+          startOffset: layout.poolPanelScrollOffset,
+          moved: false,
+        };
+      }
+      return true;
+    }
+    if (input.type === "move") {
+      if (!poolDrag || poolDrag.pointerId !== input.pointerId) return true;
+      const dx = input.x - poolDrag.startX;
+      const dy = input.y - poolDrag.startY;
+      if (
+        !poolDrag.moved &&
+        Math.abs(dy) > 8 &&
+        Math.abs(dy) >= Math.abs(dx)
+      ) {
+        poolDrag.moved = true;
+      }
+      if (poolDrag.moved) {
+        poolScrollOffset = Math.min(
+          layout.poolPanelMaxScroll,
+          Math.max(0, poolDrag.startOffset - dy),
+        );
+      }
+      return true;
+    }
+    if (input.type === "end" || input.type === "cancel") {
+      if (poolDrag && poolDrag.pointerId === input.pointerId) {
+        if (poolDrag.moved) suppressPoolTap = true;
+        poolDrag = null;
+      }
+      return true;
+    }
+    if (input.type !== "tap") return true;
+    if (suppressPoolTap) {
+      suppressPoolTap = false;
+      return true;
+    }
+    if (listRect && inside(listRect, input.x, input.y)) {
+      for (const row of layout.poolPanelRows) {
+        if (!inside(row.rect, input.x, input.y)) continue;
+        const unit = catalog.units[row.index];
+        if (!unit) return true;
+        const draftWorking: WorkingLoadout = Object.freeze({
+          ...working,
+          unitPool: poolDraft,
+        });
+        const result = toggleUnitPoolUnit(catalog, draftWorking, unit.id);
+        if (result.ok) {
+          poolDraft = Object.freeze([...result.value.unitPool]);
+          poolDraftError = null;
+        } else {
+          poolDraftError = result.message;
+        }
+        return true;
+      }
+      return true;
+    }
+    if (
+      layout.poolRestoreButtonRect &&
+      inside(layout.poolRestoreButtonRect, input.x, input.y)
+    ) {
+      poolDraft = Object.freeze([]);
+      poolDraftError = null;
+      poolScrollOffset = 0;
+      return true;
+    }
+    if (
+      layout.poolCancelButtonRect &&
+      inside(layout.poolCancelButtonRect, input.x, input.y)
+    ) {
+      closePoolEditor();
+      return true;
+    }
+    if (
+      layout.poolSaveButtonRect &&
+      inside(layout.poolSaveButtonRect, input.x, input.y)
+    ) {
+      commitPoolDraft();
+      return true;
+    }
+    if (inside(layout.saveButtonRect, input.x, input.y)) {
+      commitPoolDraft();
+      return true;
+    }
+    return true;
+  };
+
   const page: LoadoutPage = {
     id: LOADOUT_PAGE_ID,
     onEnter() {
@@ -2707,6 +3574,7 @@ export function createLoadoutPage(
       listScrollOffset = 0;
       listDrag = null;
       suppressListTap = false;
+      closePoolEditor();
       refreshFromStore();
     },
     onResume() {
@@ -2725,6 +3593,13 @@ export function createLoadoutPage(
         validation: currentValidation(),
         byId: new Map(all.map((row) => [row.id, row])),
         fullRows: all,
+        unitPoolOptions: buildUnitPoolOptions(
+          catalog,
+          currentSave,
+          poolEditing ? poolDraft : currentUnitPool(),
+        ),
+        poolEditing,
+        poolDraftSummaryText: `草稿：${unitPoolSummary(catalog, poolDraft)}`,
       });
       drawLoadout(frame.context, theme, layout, model);
       if (modal?.type === "formation") {
@@ -2750,6 +3625,9 @@ export function createLoadoutPage(
       }
       if (modal?.type === "formation") {
         return handleFormationInput(input);
+      }
+      if (poolEditing) {
+        return handlePoolInput(input);
       }
       const layout = computeLayout();
       if (input.type === "start") {
@@ -2802,6 +3680,28 @@ export function createLoadoutPage(
       const backHit = hitTestTitleBar(layout.titleBar, input.x, input.y);
       if (input.type === "tap" && backHit?.kind === "back") {
         return requestBack("title");
+      }
+      if (
+        input.type === "tap" &&
+        layout.poolActionRect &&
+        inside(layout.poolActionRect, input.x, input.y)
+      ) {
+        if (layout.poolHasMissing) {
+          const result = fillUnitPoolFromFormations(catalog, working);
+          if (applyWorkingResult(result, { silentSuccess: true })) {
+            notify("info", result.message);
+          }
+        } else {
+          openPoolEditor();
+        }
+        return true;
+      }
+      if (
+        input.type === "tap" &&
+        inside(layout.poolSelectRect, input.x, input.y)
+      ) {
+        openPoolEditor();
+        return true;
       }
       if (input.type === "longPress") {
         for (let index = 0; index < layout.slotRects.length; index += 1) {
@@ -2961,6 +3861,12 @@ export function openLoadoutPage(
 export type LoadoutPageHit =
   | { readonly kind: "back" }
   | { readonly kind: "slot"; readonly index: number }
+  | { readonly kind: "pool-select" }
+  | { readonly kind: "pool-action" }
+  | { readonly kind: "pool-option"; readonly index: number }
+  | { readonly kind: "pool-restore" }
+  | { readonly kind: "pool-cancel" }
+  | { readonly kind: "pool-save" }
   | { readonly kind: "filter"; readonly value: string }
   | { readonly kind: "row"; readonly generalId: string }
   | { readonly kind: "formation"; readonly generalId: string; readonly formationId: string }
@@ -2978,10 +3884,44 @@ export function hitTestLoadout(
   if (titleHit?.kind === "back") {
     return Object.freeze({ kind: "back" });
   }
+  if (layout.poolPanelRect && inside(layout.poolPanelRect, x, y)) {
+    if (
+      layout.poolRestoreButtonRect &&
+      inside(layout.poolRestoreButtonRect, x, y)
+    ) {
+      return Object.freeze({ kind: "pool-restore" });
+    }
+    if (
+      layout.poolCancelButtonRect &&
+      inside(layout.poolCancelButtonRect, x, y)
+    ) {
+      return Object.freeze({ kind: "pool-cancel" });
+    }
+    if (
+      layout.poolSaveButtonRect &&
+      inside(layout.poolSaveButtonRect, x, y)
+    ) {
+      return Object.freeze({ kind: "pool-save" });
+    }
+    if (layout.poolPanelListRect && inside(layout.poolPanelListRect, x, y)) {
+      for (const row of layout.poolPanelRows) {
+        if (inside(row.rect, x, y)) {
+          return Object.freeze({ kind: "pool-option", index: row.index });
+        }
+      }
+    }
+    return null;
+  }
   for (let index = 0; index < layout.slotRects.length; index += 1) {
     if (inside(layout.slotRects[index], x, y)) {
       return Object.freeze({ kind: "slot", index });
     }
+  }
+  if (inside(layout.poolActionRect, x, y)) {
+    return Object.freeze({ kind: "pool-action" });
+  }
+  if (inside(layout.poolSelectRect, x, y)) {
+    return Object.freeze({ kind: "pool-select" });
   }
   for (const chip of layout.filterChips) {
     if (inside(chip.hitRect, x, y)) {

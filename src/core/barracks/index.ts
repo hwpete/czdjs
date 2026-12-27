@@ -72,6 +72,8 @@ export interface BarracksConfig {
   readonly generalCapacity: number;
   readonly namePityEnabled: boolean;
   readonly namePityK: number;
+  readonly unitPoolMin: number;
+  readonly unitPoolMax: number;
   readonly charWeightUnit: number;
   readonly charWeightName: number;
   readonly charWeightFarm: number;
@@ -104,6 +106,7 @@ export interface DeployedEntity {
 
 export interface SideResourceState {
   readonly selectedGenerals: readonly string[];
+  readonly unitPool: readonly string[];
   readonly round: number;
   readonly phase: GamePhase;
   readonly gold: number;
@@ -562,6 +565,19 @@ export function createBarracksConfig(
     unitIndex.set(id, def);
   }
 
+  const unitPoolMin = expectParamInt(barracksParams, "unit_pool_min", 3);
+  const unitPoolMax = expectParamInt(barracksParams, "unit_pool_max", 6);
+  const enabledUnitCount = units.filter((unit) => unit.enabled).length;
+  if (
+    unitPoolMin < 1 ||
+    unitPoolMax < unitPoolMin ||
+    unitPoolMax > enabledUnitCount
+  ) {
+    throw new BarracksConfigError(
+      `unit_pool_min/unit_pool_max must satisfy 1 <= min <= max <= ${enabledUnitCount}`,
+    );
+  }
+
   const generals: GeneralDef[] = [];
   const generalIndex = new Map<string, GeneralDef>();
   for (let index = 0; index < generalRows.length; index += 1) {
@@ -747,6 +763,8 @@ export function createBarracksConfig(
     generalCapacity,
     namePityEnabled,
     namePityK,
+    unitPoolMin,
+    unitPoolMax,
     charWeightUnit,
     charWeightName,
     charWeightFarm,
@@ -772,6 +790,7 @@ export function createBarracksConfig(
 
 export interface CreateSideStateOptions {
   readonly selectedGenerals?: readonly string[];
+  readonly unitPool?: readonly string[];
   readonly gold?: number;
   readonly round?: number;
   readonly phase?: GamePhase;
@@ -793,6 +812,18 @@ export function createSideResourceState(
       throw new BarracksConfigError(`unknown selected general: ${generalId}`);
     }
   }
+  const unitPool = [...(options.unitPool ?? [])];
+  const seenUnits = new Set<string>();
+  for (const unitId of unitPool) {
+    if (seenUnits.has(unitId)) {
+      throw new BarracksConfigError(`duplicate unit pool id: ${unitId}`);
+    }
+    seenUnits.add(unitId);
+    const unit = config.unit(unitId);
+    if (!unit || !unit.enabled) {
+      throw new BarracksConfigError(`invalid unit pool id: ${unitId}`);
+    }
+  }
   const counters: Record<string, number> = {};
   for (const generalId of selected) {
     counters[generalId] = 0;
@@ -811,6 +842,7 @@ export function createSideResourceState(
   }
   return {
     selectedGenerals: Object.freeze(selected),
+    unitPool: Object.freeze(unitPool),
     round: options.round ?? 1,
     phase: options.phase ?? "prep",
     gold,
@@ -910,8 +942,12 @@ export function effectiveDrawPool(
   for (const character of config.characters) {
     if (!character.enabled) continue;
     if (character.charType === "unit") {
-      const unit = character.unitId ? config.unit(character.unitId) : null;
+      const unitId = character.unitId;
+      const unit = unitId ? config.unit(unitId) : null;
       if (!unit || !unit.enabled) continue;
+      if (state.unitPool.length > 0 && !state.unitPool.includes(unitId as string)) {
+        continue;
+      }
     } else if (character.charType === "name") {
       const generalId = character.generalId;
       if (generalId !== null) {

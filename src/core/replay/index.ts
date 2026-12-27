@@ -26,6 +26,7 @@ export interface SideOpeningSnapshot {
   readonly lineup: CanonicalValue;
   readonly equipment: CanonicalValue;
   readonly stars?: CanonicalValue;
+  readonly unit_pool?: CanonicalValue;
   readonly initialGold: number;
   readonly initialFood: number;
   readonly barracks: readonly (string | null)[];
@@ -217,6 +218,39 @@ function readCanonical(
   return value as CanonicalValue;
 }
 
+function readOptionalUnitPool(
+  record: Record<string, unknown>,
+  path: string,
+): readonly string[] | undefined {
+  if (record.unit_pool === undefined) return undefined;
+  const value = readCanonical(record.unit_pool, `${path}.unit_pool`, true);
+  if (!Array.isArray(value)) {
+    shapeFail("invalid_shape", `${path}.unit_pool`, "must be an array");
+  }
+  const pool: string[] = [];
+  const seen = new Set<string>();
+  for (let index = 0; index < value.length; index += 1) {
+    const unitId = value[index];
+    if (typeof unitId !== "string" || unitId.length === 0) {
+      shapeFail(
+        "invalid_shape",
+        `${path}.unit_pool[${index}]`,
+        "must be a non-empty string",
+      );
+    }
+    if (seen.has(unitId)) {
+      shapeFail(
+        "invalid_shape",
+        `${path}.unit_pool[${index}]`,
+        "unit ids must be distinct",
+      );
+    }
+    seen.add(unitId);
+    pool.push(unitId);
+  }
+  return Object.freeze(pool);
+}
+
 function readSideOpening(
   value: unknown,
   path: string,
@@ -224,7 +258,15 @@ function readSideOpening(
   const record = readRecord(value, path);
   assertKnownKeys(
     record,
-    ["lineup", "equipment", "stars", "initialGold", "initialFood", "barracks"],
+    [
+      "lineup",
+      "equipment",
+      "stars",
+      "unit_pool",
+      "initialGold",
+      "initialFood",
+      "barracks",
+    ],
     path,
   );
   const lineup = readCanonical(record.lineup, `${path}.lineup`, true);
@@ -233,6 +275,7 @@ function readSideOpening(
     record.stars === undefined
       ? undefined
       : readCanonical(record.stars, `${path}.stars`, true);
+  const unitPool = readOptionalUnitPool(record, path);
   const initialGold = readNonNegativeInt(record, "initialGold", path);
   const initialFood = readNonNegativeInt(record, "initialFood", path);
   if (!Array.isArray(record.barracks)) {
@@ -265,6 +308,7 @@ function readSideOpening(
     lineup,
     equipment,
     ...(stars !== undefined ? { stars } : {}),
+    ...(unitPool !== undefined ? { unit_pool: unitPool } : {}),
     initialGold,
     initialFood,
     barracks,

@@ -64,7 +64,7 @@ function deterministicRandom(seed = 1) {
   };
 }
 
-function recordPlayedMatch(seed = 20261220) {
+function recordPlayedMatch(seed = 20261220, overrides = {}) {
   const recorded = createRecordedMatch({
     tables,
     matchSeed: seed,
@@ -72,6 +72,7 @@ function recordPlayedMatch(seed = 20261220) {
     configDigest: environment.configDigest,
     playerSelectedGenerals: ["gen_guanyu"],
     aiSelectedGenerals: ["gen_guanyu"],
+    ...overrides,
   });
   recorded.start(0);
   let time = 0;
@@ -165,6 +166,17 @@ test("C-11 replay structure packs seed, config version, opening snapshot and ord
   assert.equal(typeof replay.openingSnapshot.mode, "object");
   assert.equal(replay.openingSnapshot.player.barracks.length, 8);
   assert.equal(replay.openingSnapshot.ai.barracks.length, 8);
+  assert.equal(replay.openingSnapshot.player.unit_pool, undefined);
+  assert.deepEqual(replay.openingSnapshot.ai.unit_pool, [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_zhongdun",
+    "unit_jibing",
+    "unit_nubing",
+    "unit_zhongqi",
+    "unit_chongche",
+  ]);
   assert.ok(replay.orders.length > 0);
   for (let index = 1; index < replay.orders.length; index += 1) {
     assert.ok(replay.orders[index].seq > replay.orders[index - 1].seq);
@@ -455,4 +467,45 @@ test("TC-SAVE-06 clear after replay settlement requires confirmation and rebuild
   assert.equal(loaded.value.save.meta.matches_played, 0);
   assert.deepEqual(loaded.value.save.fragments, {});
   assert.deepEqual(loaded.value.settledMatchIds, []);
+});
+
+
+test("G-02 replay captures configured/derived unit pools and legacy missing pools replay as all 9", () => {
+  const playerPool = [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_qibing",
+  ];
+  const configured = recordPlayedMatch(20261221, {
+    playerSelectedGenerals: ["gen_guanyu", "gen_zhangfei"],
+    aiSelectedGenerals: ["gen_zhangfei"],
+    playerUnitPool: playerPool,
+  });
+  assert.deepEqual(configured.replay.openingSnapshot.player.unit_pool, playerPool);
+  assert.deepEqual(configured.replay.openingSnapshot.ai.unit_pool, [
+    "unit_changqiang",
+    "unit_qibing",
+    "unit_jibing",
+    "unit_zhongqi",
+  ]);
+  const first = runReplay(configured.replay, { tables, environment });
+  const second = runReplay(configured.replay, { tables, environment });
+  assert.equal(first.ok, true, first.ok ? "" : first.message);
+  assert.equal(second.ok, true, second.ok ? "" : second.message);
+  if (first.ok && second.ok) {
+    assert.equal(first.value.inputDigest, second.value.inputDigest);
+    assert.equal(first.value.resultDigest, second.value.resultDigest);
+    assert.equal(first.value.finalDigest, second.value.finalDigest);
+    assert.equal(first.value.orders.length, configured.replay.orders.length);
+  }
+
+  const legacy = recordPlayedMatch(20261222, {
+    aiSelectedGenerals: ["gen_guanyu"],
+    aiUnitPool: [],
+  });
+  assert.equal(legacy.replay.openingSnapshot.player.unit_pool, undefined);
+  assert.equal(legacy.replay.openingSnapshot.ai.unit_pool, undefined);
+  const legacyRun = runReplay(legacy.replay, { tables, environment });
+  assert.equal(legacyRun.ok, true, legacyRun.ok ? "" : legacyRun.message);
 });

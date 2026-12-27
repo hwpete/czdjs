@@ -1,7 +1,27 @@
+import barracksRows from "../../../config/generated/tables/barracks.json" with { type: "json" };
+import unitRows from "../../../config/generated/tables/units.json" with { type: "json" };
 import { canonicalDigest } from "../replay/canonical.ts";
 
 export const SAVE_FORMAT = "czdjs.save" as const;
-export const SAVE_SCHEMA_VERSION = 2 as const;
+export const SAVE_SCHEMA_VERSION = 3 as const;
+
+const GENERATED_BARRACKS = barracksRows as readonly Record<string, unknown>[];
+const GENERATED_UNITS = unitRows as readonly Record<string, unknown>[];
+
+function generatedIntParam(key: string, fallback: number): number {
+  const row = GENERATED_BARRACKS.find((entry) => entry.key === key);
+  return typeof row?.value === "number" && Number.isSafeInteger(row.value)
+    ? row.value
+    : fallback;
+}
+
+export const SAVE_UNIT_POOL_MIN = generatedIntParam("unit_pool_min", 3);
+export const SAVE_UNIT_POOL_MAX = generatedIntParam("unit_pool_max", 6);
+export const SAVE_ENABLED_UNIT_IDS = Object.freeze(
+  GENERATED_UNITS.filter((row) => row.enabled === true)
+    .map((row) => row.id)
+    .filter((id): id is string => typeof id === "string" && id.length > 0),
+);
 export const INITIAL_UNLOCKED_GENERALS = Object.freeze([
   "gen_guanyu",
   "gen_zhangfei",
@@ -48,6 +68,7 @@ export interface SaveUnlocked {
 export interface SaveLoadout {
   selected_generals: string[];
   equipment_by_general: Record<string, SaveEquipment>;
+  unit_pool: string[];
 }
 
 export interface SaveSettings {
@@ -148,6 +169,16 @@ const DEFAULT_MIGRATIONS: SaveMigrationTable = Object.freeze({
         general_stars: {},
         tokens: 0,
       },
+    };
+  },
+  2: (data) => {
+    if (!isRecord(data)) return data;
+    return {
+      ...data,
+      save_version: 3,
+      loadout: isRecord(data.loadout)
+        ? { ...data.loadout, unit_pool: [] }
+        : data.loadout,
     };
   },
 });
@@ -339,13 +370,41 @@ export function validateSaveData(value: unknown): SaveData {
   const loadout = assertRecord(record.loadout, "$.data.loadout");
   assertExactKeys(
     loadout,
-    ["selected_generals", "equipment_by_general"],
+    ["selected_generals", "equipment_by_general", "unit_pool"],
     "$.data.loadout",
   );
   assertDistinctStrings(
     loadout.selected_generals,
     "$.data.loadout.selected_generals",
   );
+  if (!Array.isArray(loadout.unit_pool)) {
+    throw new SaveValidationError(
+      "must be an array",
+      "$.data.loadout.unit_pool",
+    );
+  }
+  const unitPool = assertDistinctStrings(
+    loadout.unit_pool,
+    "$.data.loadout.unit_pool",
+  );
+  if (
+    unitPool.length > 0 &&
+    (unitPool.length < SAVE_UNIT_POOL_MIN || unitPool.length > SAVE_UNIT_POOL_MAX)
+  ) {
+    throw new SaveValidationError(
+      `non-empty unit_pool must contain ${SAVE_UNIT_POOL_MIN}-${SAVE_UNIT_POOL_MAX} unit ids`,
+      "$.data.loadout.unit_pool",
+    );
+  }
+  const knownUnits = new Set(SAVE_ENABLED_UNIT_IDS);
+  for (let index = 0; index < unitPool.length; index += 1) {
+    if (!knownUnits.has(unitPool[index])) {
+      throw new SaveValidationError(
+        `unknown or disabled unit id: ${unitPool[index]}`,
+        `$.data.loadout.unit_pool[${index}]`,
+      );
+    }
+  }
   const equipmentRecord = assertRecord(
     loadout.equipment_by_general,
     "$.data.loadout.equipment_by_general",
@@ -493,6 +552,7 @@ export function createDefaultSave(
       equipment_by_general: {
         gen_guanyu: { weapon: null, armor: null },
       },
+      unit_pool: [],
     },
     settings: {
       music: true,

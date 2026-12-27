@@ -644,6 +644,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     try {
       const saveSnapshot = saveStore.getState()?.save ?? null;
       const playerEquipment = saveSnapshot?.loadout?.equipment_by_general ?? {};
+      const playerUnitPool = saveSnapshot?.loadout?.unit_pool ?? [];
       const playerUnitStars = saveSnapshot?.progression?.unit_stars ?? {};
       const playerGeneralStars = saveSnapshot?.progression?.general_stars ?? {};
       created = createMatch({
@@ -651,6 +652,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         matchSeed: seed,
         playerSelectedGenerals: selectedGeneralIds,
         aiSelectedGenerals: event.aiGeneralIds,
+        playerUnitPool,
         playerEquipment,
         playerUnitStars,
         playerGeneralStars,
@@ -689,6 +691,11 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
           }
         },
       });
+      const playerPool = created.getSideResourceState("player").unitPool;
+      const aiPool = created.getSideResourceState("ai").unitPool;
+      log(
+        `[CZDJS] match unit-pool player=${playerPool.length > 0 ? playerPool.join(",") : "all9"} ai=${aiPool.length > 0 ? aiPool.join(",") : "all9"}`,
+      );
     } catch (error) {
       logError(
         `[CZDJS] match creation failed: ${

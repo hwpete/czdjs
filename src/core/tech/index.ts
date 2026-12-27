@@ -496,7 +496,7 @@ export function createTechConfig(
   );
 
   return Object.freeze({
-    configVersion: options.configVersion ?? "2.1.1",
+    configVersion: options.configVersion ?? "2.1.2",
     intervalRounds,
     techRoundCount,
     optionsCount,

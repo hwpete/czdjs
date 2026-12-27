@@ -1621,6 +1621,7 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
           equipment_by_general: JSON.parse(
             JSON.stringify(nextLoadout.equipment_by_general),
           ) as LoadoutState["equipment_by_general"],
+          unit_pool: [...nextLoadout.unit_pool],
         };
       });
       if (!updated.ok) {
@@ -1633,6 +1634,7 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
         {
           selected_generals: saved.loadout.selected_generals,
           equipment_by_general: saved.loadout.equipment_by_general,
+          unit_pool: saved.loadout.unit_pool,
         },
       );
       return metaOk(
@@ -1642,6 +1644,7 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
             equipment_by_general: JSON.parse(
               JSON.stringify(saved.loadout.equipment_by_general),
             ) as LoadoutState["equipment_by_general"],
+            unit_pool: [...saved.loadout.unit_pool],
           }),
           validation,
           save: saved,
@@ -1656,6 +1659,7 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
         equipment_by_general: JSON.parse(
           JSON.stringify(save.loadout.equipment_by_general),
         ) as LoadoutState["equipment_by_general"],
+        unit_pool: [...save.loadout.unit_pool],
       };
     },
     createWorkingFromPreset(): WorkingLoadout | null {

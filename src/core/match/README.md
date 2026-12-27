@@ -13,6 +13,8 @@ const match = createMatch({
   matchSeed: 20261219,
   playerSelectedGenerals: ["gen_guanyu"], // 省略时双方默认取配置首个启用武将
   aiSelectedGenerals: ["gen_guanyu"],
+  playerUnitPool: [], // 空=全部 9；非空为玩家已保存的 3–6 个兵种
+  // aiUnitPool 省略时由 AI 已选武将阵法的 required_tag 推导；显式 [] 用于旧行为/旧回放全 9
   onEvent: (event) => {}, // 可选：phase/round_start/order/lock/reveal/battle/settled/aborted/app_hide/app_show
 });
 
@@ -22,7 +24,7 @@ const publicSnap = match.getState();
 const playerView = match.getSideState("player");
 ```
 
-`start(now)` / `update(now)` / 所有动作的 `now` 为同一对局时间轴上的毫秒值；禁止时间倒退。`now` 只由调用方传入，模块内不读取墙钟、`Date.now` 或宿主随机。
+`start(now)` / `update(now)` / 所有动作的 `now` 为同一对局时间轴上的毫秒值；禁止时间倒退。`now` 只由调用方传入，模块内不读取墙钟、`Date.now` 或宿主随机。双方抽字均使用各自 `SideResourceState.unitPool`：玩家空池=全部 9；AI 未显式传入时按所选武将阵法 `required_tag` 并集在 `units` 配置顺序中推导，不受玩家 3–6 限制；`aiUnitPool=[]` 强制全 9 以兼容旧回放。
 
 ## 顶层状态机
 

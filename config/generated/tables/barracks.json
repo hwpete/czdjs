@@ -62,5 +62,13 @@
   {
     "key": "barracks_area_slots",
     "value": 8
+  },
+  {
+    "key": "unit_pool_min",
+    "value": 3
+  },
+  {
+    "key": "unit_pool_max",
+    "value": 6
   }
 ]

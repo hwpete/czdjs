@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "task": "G-02 / JYKJ-152",
+  "configVersion": "2.1.2",
+  "contentDigest": "0cb63b612527c6ffd5872eae47a8a87ae4d4cef8c728eb57615633305565ad54",
+  "viewport": "750x1334",
+  "safeArea": {
+    "top": 174,
+    "bottom": 32
+  },
+  "svg": [
+    "g02-01-loadout-missing-tags",
+    "g02-02-unit-pool-panel",
+    "g02-03-unit-pool-invalid-save",
+    "g02-04-loadout-filled",
+    "g02-05-unit-pool-large-contrast"
+  ],
+  "png": [
+    "g02-01-loadout-missing-tags",
+    "g02-02-unit-pool-panel",
+    "g02-03-unit-pool-invalid-save",
+    "g02-04-loadout-filled",
+    "g02-05-unit-pool-large-contrast"
+  ],
+  "scenarios": {
+    "g02-01-loadout-missing-tags": {
+      "title": "阵容页兵种池摘要 + 当前阵法缺失 tag 内联提示",
+      "state": {
+        "unitPool": [
+          "unit_daodun",
+          "unit_changqiang",
+          "unit_jibing"
+        ],
+        "summary": "3/6",
+        "coverage": [
+          {
+            "generalId": "gen_guanyu",
+            "generalName": "关羽",
+            "formationId": "form_qinglong",
+            "formationName": "青龙偃月阵",
+            "requiredTags": [
+              "front",
+              "back"
+            ],
+            "missingTags": [
+              "back"
+            ],
+            "covered": false
+          },
+          {
+            "generalId": "gen_zhangfei",
+            "generalName": "张飞",
+            "formationId": "form_shemao",
+            "formationName": "蛇矛突阵",
+            "requiredTags": [
+              "pierce",
+              "flank"
+            ],
+            "missingTags": [
+              "flank"
+            ],
+            "covered": false
+          }
+        ],
+        "poolEditing": false,
+        "dirty": false
+      },
+      "checkedTexts": [
+        "兵种池",
+        "3/6",
+        "按当前阵法补齐",
+        "阵法缺：后排、侧翼"
+      ],
+      "renderedTextCount": 67
+    },
+    "g02-02-unit-pool-panel": {
+      "title": "阵容页内联兵种池选择面板（星级/tag/选中态/恢复全部/取消/保存）",
+      "state": {
+        "unitPoolDraft": [
+          "unit_daodun",
+          "unit_changqiang",
+          "unit_jibing"
+        ],
+        "unitPoolEditing": true,
+        "draftSummary": "草稿：3/6",
+        "draftMessage": "关羽·青龙偃月阵：缺 后排；张飞·蛇矛突阵：缺 侧翼；勾选 3–6 个已启用兵种；恢复全部回到 9 种"
+      },
+      "checkedTexts": [
+        "恢复全部",
+        "取消",
+        "保存兵种池",
+        "4★",
+        "2★",
+        "草稿：3/6"
+      ],
+      "renderedTextCount": 88
+    },
+    "g02-03-unit-pool-invalid-save": {
+      "title": "兵种池少于 3 个时内联拒绝保存并保留旧值",
+      "state": {
+        "unitPool": [
+          "unit_daodun",
+          "unit_changqiang",
+          "unit_jibing"
+        ],
+        "unitPoolDraft": [
+          "unit_changqiang",
+          "unit_jibing"
+        ],
+        "error": "兵种池至少选择 3 个兵种（当前 2）",
+        "savedPool": [
+          "unit_daodun",
+          "unit_changqiang",
+          "unit_jibing"
+        ]
+      },
+      "checkedTexts": [
+        "至少选择 3 个兵种",
+        "草稿：2/6"
+      ],
+      "renderedTextCount": 86
+    },
+    "g02-04-loadout-filled": {
+      "title": "按当前阵法一键补齐后软提示消失（只增不减、未自动保存）",
+      "state": {
+        "unitPool": [
+          "unit_daodun",
+          "unit_changqiang",
+          "unit_gongbing",
+          "unit_qibing",
+          "unit_jibing"
+        ],
+        "summary": "5/6",
+        "coverage": [
+          {
+            "generalId": "gen_guanyu",
+            "generalName": "关羽",
+            "formationId": "form_qinglong",
+            "formationName": "青龙偃月阵",
+            "requiredTags": [
+              "front",
+              "back"
+            ],
+            "missingTags": [],
+            "covered": true
+          },
+          {
+            "generalId": "gen_zhangfei",
+            "generalName": "张飞",
+            "formationId": "form_shemao",
+            "formationName": "蛇矛突阵",
+            "requiredTags": [
+              "pierce",
+              "flank"
+            ],
+            "missingTags": [],
+            "covered": true
+          }
+        ],
+        "dirty": true,
+        "savedPool": [
+          "unit_daodun",
+          "unit_changqiang",
+          "unit_jibing"
+        ],
+        "lastNotice": {
+          "tone": "info",
+          "message": "已按当前阵法补齐：弓兵、轻骑兵"
+        }
+      },
+      "checkedTexts": [
+        "5/6",
+        "阵法覆盖：2 阵均满足",
+        "选择兵种"
+      ],
+      "renderedTextCount": 67
+    },
+    "g02-05-unit-pool-large-contrast": {
+      "title": "大字/高对比/减少动效内联选择面板（胶囊与底部安全区）",
+      "state": {
+        "unitPoolDraft": [
+          "unit_daodun",
+          "unit_gongbing",
+          "unit_qibing",
+          "unit_jibing"
+        ],
+        "poolEditing": true,
+        "safeArea": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0,
+          "contentWidth": 750,
+          "contentHeight": 1334,
+          "logicalHeight": 1334,
+          "topStart": 174,
+          "bottomSafe": 32,
+          "capsule": {
+            "x": 576,
+            "y": 114,
+            "width": 166,
+            "height": 52,
+            "right": 742,
+            "bottom": 166
+          }
+        },
+        "optionCount": 9
+      },
+      "checkedTexts": [
+        "草稿：4/6",
+        "保存兵种池",
+        "5★"
+      ],
+      "renderedTextCount": 58
+    }
+  }
+}
