@@ -6,6 +6,8 @@
   "slots": 82,
   "small": 6,
   "large": 9,
+  "allAnchoredBottom": true,
+  "allCellsInsideHexArea": true,
   "allWithinCanvas": true,
   "allCellsWithinCard": true,
   "goldenReplayInputDigest": "862cdaf07cb9eecca845bf2db2f3bddba10435de3e283c6601574a3d3f61961f",
@@ -22,13 +24,19 @@
       "slots": 4,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 216,
+        "y": 820,
+        "width": 318,
+        "height": 295
+      },
       "cells": 4,
-      "maxCellRight": 481,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -42,13 +50,19 @@
       "slots": 4,
       "cardRect": {
         "x": 50,
-        "y": 284,
+        "y": 519,
         "width": 650,
         "height": 767
       },
+      "hexAreaRect": {
+        "x": 269,
+        "y": 643,
+        "width": 212,
+        "height": 472
+      },
       "cells": 4,
-      "maxCellRight": 428,
-      "maxCellBottom": 644,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -62,13 +76,19 @@
       "slots": 7,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 216,
+        "y": 820,
+        "width": 318,
+        "height": 295
+      },
       "cells": 7,
-      "maxCellRight": 481,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -82,13 +102,19 @@
       "slots": 7,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 216,
+        "y": 820,
+        "width": 318,
+        "height": 295
+      },
       "cells": 7,
-      "maxCellRight": 481,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -102,13 +128,19 @@
       "slots": 3,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 269,
+        "y": 820,
+        "width": 212,
+        "height": 295
+      },
       "cells": 3,
-      "maxCellRight": 428,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -122,13 +154,19 @@
       "slots": 7,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 163,
+        "y": 820,
+        "width": 424,
+        "height": 295
+      },
       "cells": 7,
-      "maxCellRight": 534,
-      "maxCellBottom": 643.5,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -142,13 +180,19 @@
       "slots": 8,
       "cardRect": {
         "x": 50,
-        "y": 284,
+        "y": 519,
         "width": 650,
         "height": 767
       },
+      "hexAreaRect": {
+        "x": 163,
+        "y": 643,
+        "width": 424,
+        "height": 472
+      },
       "cells": 8,
-      "maxCellRight": 534,
-      "maxCellBottom": 732.5,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -162,13 +206,19 @@
       "slots": 4,
       "cardRect": {
         "x": 50,
-        "y": 284,
+        "y": 519,
         "width": 650,
         "height": 767
       },
+      "hexAreaRect": {
+        "x": 269,
+        "y": 643,
+        "width": 212,
+        "height": 472
+      },
       "cells": 4,
-      "maxCellRight": 428,
-      "maxCellBottom": 821,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -182,13 +232,19 @@
       "slots": 7,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 216,
+        "y": 820,
+        "width": 318,
+        "height": 295
+      },
       "cells": 7,
-      "maxCellRight": 481,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -202,13 +258,19 @@
       "slots": 6,
       "cardRect": {
         "x": 50,
-        "y": 284,
+        "y": 519,
         "width": 650,
         "height": 767
       },
+      "hexAreaRect": {
+        "x": 216,
+        "y": 643,
+        "width": 318,
+        "height": 472
+      },
       "cells": 6,
-      "maxCellRight": 481,
-      "maxCellBottom": 644,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -222,13 +284,19 @@
       "slots": 7,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 163,
+        "y": 820,
+        "width": 424,
+        "height": 295
+      },
       "cells": 7,
-      "maxCellRight": 481,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -242,13 +310,19 @@
       "slots": 7,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 216,
+        "y": 820,
+        "width": 318,
+        "height": 295
+      },
       "cells": 7,
-      "maxCellRight": 481,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -262,13 +336,19 @@
       "slots": 5,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 269,
+        "y": 820,
+        "width": 212,
+        "height": 295
+      },
       "cells": 5,
-      "maxCellRight": 428,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -282,13 +362,19 @@
       "slots": 3,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 269,
+        "y": 820,
+        "width": 212,
+        "height": 295
+      },
       "cells": 3,
-      "maxCellRight": 428,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     },
@@ -302,13 +388,19 @@
       "slots": 3,
       "cardRect": {
         "x": 50,
-        "y": 372,
+        "y": 696,
         "width": 650,
         "height": 590
       },
+      "hexAreaRect": {
+        "x": 269,
+        "y": 820,
+        "width": 212,
+        "height": 295
+      },
       "cells": 3,
-      "maxCellRight": 428,
-      "maxCellBottom": 732,
+      "anchoredBottom": true,
+      "cellsInsideHexArea": true,
       "withinCanvas": true,
       "withinCard": true
     }

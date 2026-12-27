@@ -898,10 +898,16 @@ test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close a
     assert.equal(layout.noteLines, undefined);
     assert.equal(layout.cells[0].isGeneral, true);
     assert.equal(layout.cells[0].centerX, layout.cells[0].centerX);
-    assert.ok(layout.cardRect.y >= 0);
-    assert.ok(layout.cardRect.y + layout.cardRect.height <= LOGICAL_HEIGHT);
+    assert.equal(layout.cardRect.y + layout.cardRect.height, LOGICAL_HEIGHT - 48);
+    assert.ok(layout.cardRect.y + layout.cardRect.height / 2 > LOGICAL_HEIGHT / 2);
     assert.ok(layout.cardRect.x >= 0);
     assert.ok(layout.cardRect.x + layout.cardRect.width <= LOGICAL_WIDTH);
+    for (const cell of layout.cells) {
+      assert.ok(cell.rect.x >= layout.hexAreaRect.x);
+      assert.ok(cell.rect.x + cell.rect.width <= layout.hexAreaRect.x + layout.hexAreaRect.width);
+      assert.ok(cell.rect.y >= layout.hexAreaRect.y);
+      assert.ok(cell.rect.y + cell.rect.height <= layout.hexAreaRect.y + layout.hexAreaRect.height);
+    }
     const { context, ops } = createRecordingContext();
     drawFormationModal(context, theme, layout);
     const texts = renderedTexts(ops);
@@ -938,16 +944,24 @@ test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close a
   // 8-slot Jifeng layout stays inside the logical canvas and card.
   const jifengLayout = computeFormationModalLayout(theme, getFormationView(catalog, "form_jifeng"));
   assert.equal(jifengLayout.cells.length, 8);
+  assert.equal(jifengLayout.cardRect.y + jifengLayout.cardRect.height, LOGICAL_HEIGHT - 48);
   assert.ok(jifengLayout.cardRect.y >= 0);
-  assert.ok(jifengLayout.cardRect.y + jifengLayout.cardRect.height <= LOGICAL_HEIGHT);
   assert.ok(jifengLayout.cardRect.x >= 0);
   assert.ok(jifengLayout.cardRect.x + jifengLayout.cardRect.width <= LOGICAL_WIDTH);
   for (const cell of jifengLayout.cells) {
-    assert.ok(cell.rect.x >= jifengLayout.cardRect.x);
-    assert.ok(cell.rect.x + cell.rect.width <= jifengLayout.cardRect.x + jifengLayout.cardRect.width);
-    assert.ok(cell.rect.y >= jifengLayout.cardRect.y);
+    assert.ok(cell.rect.x >= jifengLayout.hexAreaRect.x);
+    assert.ok(cell.rect.x + cell.rect.width <= jifengLayout.hexAreaRect.x + jifengLayout.hexAreaRect.width);
+    assert.ok(cell.rect.y >= jifengLayout.hexAreaRect.y);
+    assert.ok(cell.rect.y + cell.rect.height <= jifengLayout.hexAreaRect.y + jifengLayout.hexAreaRect.height);
     assert.ok(cell.rect.y + cell.rect.height <= jifengLayout.bonusTop);
   }
+  // 8-slot sheet still fits on a 400x890 device with safe bottom inset.
+  const shortLayout = computeFormationModalLayout(theme, getFormationView(catalog, "form_jifeng"), {
+    logicalHeight: 890,
+    bottomInset: 48,
+  });
+  assert.ok(shortLayout.cardRect.y >= 48);
+  assert.equal(shortLayout.cardRect.y + shortLayout.cardRect.height, 890 - 48);
   assert.notEqual(shemaoLayout.cells[0].centerY, qinglongLayout.cells[0].centerY + 9999);
   assert.notEqual(shemaoLayout.hexAreaRect.height, qinglongLayout.hexAreaRect.height);
 });

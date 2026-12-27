@@ -82,9 +82,12 @@ export interface FormationModalLayout {
   readonly joinRadius: number;
 }
 
+export const FORMATION_MODAL_BOTTOM_INSET = 48;
+
 export interface FormationModalLayoutOptions {
   readonly width?: number;
   readonly logicalHeight?: number;
+  readonly bottomInset?: number;
 }
 
 export function computeFormationModalLayout(
@@ -94,6 +97,7 @@ export function computeFormationModalLayout(
 ): FormationModalLayout {
   const width = Math.min(options.width ?? 650, LOGICAL_WIDTH - 32);
   const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
+  const bottomInset = options.bottomInset ?? FORMATION_MODAL_BOTTOM_INSET;
   const innerWidth = width - MODAL_PADDING * 2;
 
   const relative = view.allySlots.map((slot) => ({
@@ -138,7 +142,7 @@ export function computeFormationModalLayout(
     legendLineHeight +
     MODAL_PADDING;
   const cardX = (LOGICAL_WIDTH - width) / 2;
-  const cardY = Math.max(48, Math.round((logicalHeight - cardHeight) / 2));
+  const cardY = Math.max(48, Math.round(logicalHeight - cardHeight - bottomInset));
   const cardRect: Rect = Object.freeze({
     x: cardX,
     y: cardY,
@@ -165,8 +169,13 @@ export function computeFormationModalLayout(
     width: hexContentWidth,
     height: hexContentHeight,
   });
-  const originX = cardX + (width - hexContentWidth) / 2 - minX;
-  const originY = hexTop - minY;
+  const originX =
+    cardX +
+    (width - hexContentWidth) / 2 +
+    FORMATION_CELL_WIDTH / 2 -
+    minX;
+  const originY =
+    hexTop + FORMATION_CELL_HEIGHT / 2 - minY;
   const cells: FormationHexCell[] = relative.map((item) => {
     const centerX = originX + item.x;
     const centerY = originY + item.y;

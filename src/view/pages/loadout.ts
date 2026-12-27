@@ -3763,6 +3763,7 @@ export function createLoadoutPage(
     }
     const layout = computeFormationModalLayout(theme, view, {
       logicalHeight: safeArea.logicalHeight,
+      bottomInset: safeArea.bottomSafe + 16,
     });
     const hit = hitTestFormationModal(layout, input.x, input.y);
     if (hit === "close" || hit === "dismiss") {
@@ -3986,6 +3987,7 @@ export function createLoadoutPage(
         if (view) {
           const formationLayout = computeFormationModalLayout(theme, view, {
             logicalHeight: safeArea.logicalHeight,
+            bottomInset: safeArea.bottomSafe + 16,
           });
           drawFormationModal(frame.context, theme, formationLayout);
         }
