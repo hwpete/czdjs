@@ -910,6 +910,8 @@ test("G-02 AI unit pool is the config-ordered tag union of selected generals' fo
     "unit_changqiang",
     "unit_gongbing",
     "unit_qibing",
+    "unit_zhongdun",
+    "unit_jibing",
   ];
   const expected = new Map([
     ["gen_zhangfei", ["unit_changqiang", "unit_qibing", "unit_jibing", "unit_zhongqi"]],
@@ -960,6 +962,8 @@ test("G-02 player and AI recruit/refresh paths stay inside each side's effective
     "unit_changqiang",
     "unit_gongbing",
     "unit_qibing",
+    "unit_zhongdun",
+    "unit_jibing",
   ];
   const { match } = makeMatch({
     matchSeed: 20261227,
@@ -975,7 +979,7 @@ test("G-02 player and AI recruit/refresh paths stay inside each side's effective
   };
   for (const side of ["player", "ai"]) {
     const allowed = new Set(match.getSideResourceState(side).unitPool);
-    assert.equal(allowed.size, 4);
+    assert.equal(allowed.size, side === "player" ? 6 : 4);
     let unitCharsSeen = 0;
     const inspect = (charId) => {
       const character = characterById.get(charId);

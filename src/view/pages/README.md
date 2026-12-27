@@ -900,18 +900,19 @@ node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.
 - SCR-09 结算页：普通对局且结算已应用、非重复、无错误时，在奖励区显示「兵符 +N」与「当前余额 M」；教学局、离局、未应用、结算失败、重复结算不显示兵符数值。数值仅取 `settlement.tokenAward`。
 - 本地渲染证据：`evidence/g03/` 13 组 SVG/PNG（默认、确认、兵符不足、成功、满星、大字高对比、阵容列表/滑动/详情、图鉴士兵详情、图鉴武将详情、结算胜利/失败）与摘要；真机触控、字体度量、胶囊/圆角避让及性能待真机验收。
 
-## G-02 兵种池 B-lite（v2.1.2，2026-12-27）
+## G-02 兵种池固定 6（v2.1.3，2026-12-27）
 
-- 配置：`sys_design/字战三国_数据表_v2.0.xlsx` 的 `barracks` 表新增 `unit_pool_min=3`、`unit_pool_max=6`；`config/schema.json` 升级为 `configVersion=2.1.2`，`config:build` / `config:check` 生成并绑定内容摘要 `0cb63b612527c6ffd5872eae47a8a87ae4d4cef8c728eb57615633305565ad54`（53 个配置产物）。
-- 自然归一化：`BarracksConfig` 新增 `unitPoolMin/unitPoolMax`，`SideResourceState.unitPool=[]` 表示全部 9 兵种；非空时 `effectiveDrawPool` 仅过滤 `characters.unit_id` 不在池内的兵种字，逐字权重保持 `16/8/4`，由现有加权抽样按剩余总权重自然归一化；姓名过滤、K=6 软保底、4 金征兵/置换、农字与槽位规则不变。
-- 概率口径（3 将共 7 个姓名字 + 1 农字）：K=3/4/5/6 的单兵种字理论概率为 `14.81% / 12.90% / 11.43% / 10.26%`；默认 1 将（2 姓名）K=4 为 `19.05%`。固定种子 10 万次置换抽样偏差 ≤0.3 个百分点；未配置/显式全部 9 与旧有效池逐项等价。
-- AI：`createMatch` 按 AI 所选武将的 `formations -> formation_slots.required_tag` 并集，在 `units` 配置顺序中取 `tags` 命中任一所需 tag 的启用兵种作为 AI 池；AI 不受玩家 3–6 限制（青龙/魏武=8、蛇矛/龙胆=4、猛虎=6、八卦=9、金锁=7，首局仅关羽=8），首局仅关羽、0★、AI 决策顺序与科技回合规则不变；运行时日志输出 `match unit-pool player=... ai=...` 便于追溯。
-- 阵容页：`SCR-02` 增量增加「兵种池」摘要块（`全部 9` / `3/6`…`6/6`，缺失时内联「阵法缺：…」）和内联选择面板（9 个兵种名称、0–5★、tag、选中态、恢复全部/取消/保存兵种池）；不弹窗，不新增美术/字体/依赖，按钮与选项热区均 ≥88px，支持大字/高对比/减少动效/胶囊与底部安全区。
-- 软约束：按当前出战武将展示每个阵法所需 tag 的覆盖状态；「按当前阵法补齐」按配置顺序只增不减，达到池上限 6 后停止并继续内联提示仍缺 tag；覆盖提示与补齐结果均不阻止保存。
-- 存档：`save_version` 由 2 升至 3，`DEFAULT_MIGRATIONS` 增加 2→3（补 `loadout.unit_pool=[]`，v1 经 1→2→3 迁移）；`loadout` 严格键校验加入 `unit_pool`，非空须 3–6 个互不重复的已启用兵种 id；默认档与清档均为 `[]`。
-- 回放：`openingSnapshot.player/ai` 可选记录 `unit_pool`（空/缺省=全部 9，未配置时不写字段，保持旧摘要不变）；旧回放缺少该字段时按全部 9 重演；新回放按所记录池重演并与游戏运行一致。`config_version/config_digest` 参与现有回放兼容校验，本单配置升级至 2.1.2 后跨版本回放仍按既有严格规则拒绝，需由各自的冻结配置重演。
-- 本地验证：`npm.cmd run config:build`、`config:check`、`typecheck`、`npm.cmd test`（613/613）、`build:douyin`、`package:check` 通过；新增/更新 barracks/loadout/save/match/ai/replay/flow-e2e/tech-battle-e2e 等测试。
-- 渲染与平衡证据：`evidence/g02/` 含 5 组 SVG+PNG 与 `g02-render-summary.json`（缺失提示、内联面板、非法保存、补齐后、大字高对比）；`g02-balance-30.json` 为 30 seeds 采样：基线玩家胜率 46.67%、目标兵种部署 129 份；K=4 启用池 50.00% / 223 份；K=3 43.33% / 290 份；K=5 40.00% / 197 份；所有场景池外兵种字抽中 0 次、30/30 局正常结算。目标兵种出场提升符合设计，胜率样本波动需后续真人试玩与更大样本观察，不作为统计显著性结论。
+- 配置：`sys_design/字战三国_数据表_v2.0.xlsx` 的 `barracks` 表改为 `unit_pool_min=6`、`unit_pool_max=6`；`config/schema.json` 升级为 `configVersion=2.1.3`，`config:build` / `config:check` 生成并绑定内容摘要 `119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a`（53 个配置产物）。
+- 固定池：玩家存档与阵容页均固定选择 6 个互不重复的已启用兵种，按配置顺序保存；取消一个后可换入一个，满 6 时继续选择会被拒绝；`SideResourceState.unitPool=[]` 仅保留为旧回放/全 9 兼容路径。未选兵种字继续从征兵、置换与姓名保底有效池过滤，逐字权重保持 `16/8/4`。
+- 概率口径（3 将共 7 个姓名字 + 1 农字）：固定 K=6 时单兵种字理论概率为 `10.26%`；默认 1 将（2 姓名）K=6 时为 `13.79%`。固定种子 10 万次置换抽样偏差 ≤0.3 个百分点；显式全 9 与旧有效池逐项等价。
+- AI：`createMatch` 按 AI 所选武将的 `formations -> formation_slots.required_tag` 并集，在 `units` 配置顺序中取 `tags` 命中任一所需 tag 的启用兵种作为 AI 池；AI 推导池不受玩家固定 6 限制（青龙/魏武=8、蛇矛/龙胆=4、猛虎=6、八卦=9、金锁=7，首局仅关羽=8），首局仅关羽、0★、AI 决策顺序与科技回合规则不变；运行时日志输出 `match unit-pool player=... ai=...` 便于追溯。
+- 阵容页：`SCR-02`「兵种池」块固定显示 6 个单字兵种格（`6/6`，缺失时内联「阵法缺：…」）；选择面板保留兵种名称、0–5★、精简定位 tag、选中态与「取消 / 保存兵种池」两个 88px 操作，不显示说明段落、「草稿」前缀与「恢复全部」。默认态不渲染说明/提示，仅真实校验错误内联；面板打开时不再重绘底层列表，修复上下滑动闪屏。
+- 软约束：按当前出战武将展示每个阵法所需 tag 的覆盖状态；「按当前阵法补齐」先补足到固定 6，满 6 仍缺 tag 时按确定规则替换最不关键的低星兵种；覆盖提示与补齐结果均不阻止保存。
+- 匹配页：`SCR-04` 双方阵容卡新增「兵种」行。玩家显示已保存的 6 个单字兵种；对手匹配中显示「待定」，匹配成功后显示 AI 由阵法 tag 推导出的单字兵种池；成功/失败/取消态沿用该显示。
+- 存档：`save_version` 升至 4，新增 3→4 迁移（保留合法旧选择并按配置顺序补足 6 个）；`loadout.unit_pool` 必须恰为 6 个互不重复的已启用兵种 id；默认档与清档均写入配置前 6 个启用兵种。v1 经 1→2→3→4 迁移。
+- 回放：`openingSnapshot.player/ai` 可选记录 `unit_pool`（缺省保持旧回放全 9 语义）；配置 2.1.3 下 golden replay、seed registry 与 stress fixture 已重绑新内容摘要并重算输入摘要；跨版本回放仍按既有严格规则拒绝，需由各自的冻结配置重演。
+- 本地验证：`npm.cmd run config:build`、`config:check`、`typecheck`、`npm.cmd test`（615/615）、`build:douyin`、`package:check` 通过；更新 barracks/loadout/save/match/matchmaking/replay/flow-e2e/dex 等测试。
+- 渲染与平衡证据：`evidence/g02/` 含 7 组 SVG+PNG 与 `g02-render-summary.json`（固定 6 单字块、精简选择面板、非法 5 个保存、按阵法补齐、大字高对比、匹配中、匹配成功）；`g02-balance-30.json` 对比旧全 9 基线与玩家固定 6/AI 推导池（平均 8.83 兵种）：两者玩家胜率均为 46.67%、AI 胜率 50.00%、平局 3.33%，目标兵种部署由 129 次升至 168 次；所有场景池外兵种字抽中 0 次且 30/30 局正常结算。
 - 未验证：抖音开发者工具/真机触控、字体度量、胶囊/安全区实际观感、真人手感与 30 seeds 之外的长期平衡；以上均为 `未验证`，不据此宣称上线体验已通过。
 
 

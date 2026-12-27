@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import {
+  SAVE_DEFAULT_UNIT_POOL,
   SAVE_FORMAT,
   SAVE_SCHEMA_VERSION,
   SAVE_SLOT_KEYS,
@@ -91,7 +92,7 @@ test("TC-SAVE-01 first launch creates default profile and persists it", () => {
     equipment_by_general: {
       gen_guanyu: { weapon: null, armor: null },
     },
-    unit_pool: [],
+    unit_pool: [...SAVE_DEFAULT_UNIT_POOL],
   });
   assert.deepEqual(save.settings, {
     music: true,
@@ -346,7 +347,7 @@ test("TC-SAVE-06 clear uses two-step confirmation and rebuilds default progress"
     equipment_by_general: {
       gen_guanyu: { weapon: null, armor: null },
     },
-    unit_pool: [],
+    unit_pool: [...SAVE_DEFAULT_UNIT_POOL],
   });
   assert.deepEqual(clearedSave.meta, { matches_played: 0, wins: 0 });
   assert.deepEqual(clearedSave.flags, { first_win_rewarded: false });
@@ -520,7 +521,7 @@ test("older save_version migrates through pure migration functions and persists 
   assert.equal(loaded.value.activeSlot, "b");
   assert.equal(loaded.value.save.save_version, SAVE_SCHEMA_VERSION);
   assert.equal(loaded.value.save.meta.wins, 3);
-  assert.deepEqual(loaded.value.save.loadout.unit_pool, []);
+  assert.deepEqual(loaded.value.save.loadout.unit_pool, SAVE_DEFAULT_UNIT_POOL);
   assert.deepEqual(loaded.value.save.teaching, {
     completed_steps: [1, 2],
     completed: false,
@@ -702,7 +703,7 @@ test("G-03 save validation caps stars at 5, requires non-negative integer tokens
 });
 
 
-test("G-02 save v2 migrates to v3 with unit_pool=[] and keeps v1/v2 defaults", () => {
+test("G-02 save v2 migrates to v4 with the canonical six-unit pool and keeps earlier defaults", () => {
   const legacy = createDefaultSave({
     playerId: "local_v2_pool",
     nickname: "旧池0001",
@@ -720,7 +721,7 @@ test("G-02 save v2 migrates to v3 with unit_pool=[] and keeps v1/v2 defaults", (
   assert.equal(inspected.state, "valid");
   assert.equal(inspected.migratedFrom, 2);
   assert.equal(inspected.envelope.data.save_version, SAVE_SCHEMA_VERSION);
-  assert.deepEqual(inspected.envelope.data.loadout.unit_pool, []);
+  assert.deepEqual(inspected.envelope.data.loadout.unit_pool, SAVE_DEFAULT_UNIT_POOL);
   assert.equal(inspected.envelope.data.meta.wins, 2);
 
   const fake = createLocalPlatform({
@@ -730,7 +731,7 @@ test("G-02 save v2 migrates to v3 with unit_pool=[] and keeps v1/v2 defaults", (
   const loaded = store.load();
   assert.equal(loaded.ok, true);
   assert.equal(loaded.value.status, "migrated");
-  assert.equal(loaded.value.save.loadout.unit_pool.length, 0);
+  assert.equal(loaded.value.save.loadout.unit_pool.length, 6);
   const migrated = inspectRawSave(storageRaw(fake, "b"));
   assert.equal(migrated.state, "valid");
   assert.equal(migrated.envelope.data.save_version, SAVE_SCHEMA_VERSION);
@@ -738,29 +739,24 @@ test("G-02 save v2 migrates to v3 with unit_pool=[] and keeps v1/v2 defaults", (
 });
 
 test("G-02 new save validates unit_pool bounds, duplicates, enabled ids and persists round trips", () => {
-  assert.equal(SAVE_UNIT_POOL_MIN, 3);
+  assert.equal(SAVE_UNIT_POOL_MIN, 6);
   assert.equal(SAVE_UNIT_POOL_MAX, 6);
   const base = createDefaultSave({
     playerId: "local_pool_bounds",
     nickname: "池子0001",
     random: sequenceRandom(83),
   });
-  const validThree = SAVE_ENABLED_UNIT_IDS.slice(0, 3);
-  base.loadout.unit_pool = [...validThree];
+  const validSix = SAVE_ENABLED_UNIT_IDS.slice(0, 6);
+  base.loadout.unit_pool = [...validSix];
   assert.doesNotThrow(() => validateSaveData(base));
 
-  const validSix = SAVE_ENABLED_UNIT_IDS.slice(0, 6);
-  const six = cloneSaveData(base);
-  six.loadout.unit_pool = [...validSix];
-  assert.doesNotThrow(() => validateSaveData(six));
-
   const invalidPools = [
-    SAVE_ENABLED_UNIT_IDS.slice(0, 2),
+    SAVE_ENABLED_UNIT_IDS.slice(0, 5),
     SAVE_ENABLED_UNIT_IDS.slice(0, 7),
-    [validThree[0], validThree[1], validThree[0]],
-    [validThree[0], validThree[1], "unit_unknown"],
+    [validSix[0], validSix[1], validSix[0], validSix[3], validSix[4], validSix[5]],
+    [validSix[0], validSix[1], "unit_unknown", validSix[3], validSix[4], validSix[5]],
     "unit_daodun",
-    [validThree[0], validThree[1], 123],
+    [validSix[0], validSix[1], 123, validSix[3], validSix[4], validSix[5]],
   ];
   for (const pool of invalidPools) {
     const candidate = cloneSaveData(base);
@@ -772,12 +768,19 @@ test("G-02 new save validates unit_pool bounds, duplicates, enabled ids and pers
   const store = createSaveStore(fake, createOptions());
   assert.equal(store.load().ok, true);
   const updated = store.update((draft) => {
-    draft.loadout.unit_pool = ["unit_daodun", "unit_changqiang", "unit_gongbing", "unit_jibing"];
+    draft.loadout.unit_pool = [
+      "unit_daodun",
+      "unit_changqiang",
+      "unit_gongbing",
+      "unit_qibing",
+      "unit_zhongdun",
+      "unit_jibing",
+    ];
   });
   assert.equal(updated.ok, true);
   const beforeInvalid = JSON.stringify(store.getState().save);
   const invalid = store.update((draft) => {
-    draft.loadout.unit_pool = ["unit_daodun", "unit_gongbing"];
+    draft.loadout.unit_pool = ["unit_daodun", "unit_changqiang", "unit_gongbing", "unit_qibing", "unit_jibing"];
   });
   assert.equal(invalid.ok, false);
   assert.equal(invalid.code, "invalid_mutation");
@@ -789,9 +792,11 @@ test("G-02 new save validates unit_pool bounds, duplicates, enabled ids and pers
     "unit_daodun",
     "unit_changqiang",
     "unit_gongbing",
+    "unit_qibing",
+    "unit_zhongdun",
     "unit_jibing",
   ]);
   const cleared = store.clear(true);
   assert.equal(cleared.ok, true);
-  assert.deepEqual(cleared.value.save.loadout.unit_pool, []);
+  assert.deepEqual(cleared.value.save.loadout.unit_pool, SAVE_DEFAULT_UNIT_POOL);
 });

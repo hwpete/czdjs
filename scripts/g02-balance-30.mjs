@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMatch } from "../src/core/match/index.ts";
+import { SAVE_DEFAULT_UNIT_POOL } from "../src/core/save/index.ts";
 import { createAiController } from "../src/core/ai/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -165,38 +166,19 @@ function runMatch(seed, scenario) {
   };
 }
 
-const sharedPool = [
-  "unit_daodun",
-  "unit_changqiang",
-  "unit_gongbing",
-  "unit_jibing",
-  "unit_qibing",
-  "unit_zhongdun",
-];
+const sharedPool = [...SAVE_DEFAULT_UNIT_POOL];
 const scenarios = [
   {
     id: "baseline_all9_ai_all9",
-    label: "旧行为基线：玩家全9、AI全9",
+    label: "旧行为基线：玩家空池=全 9、AI 显式全 9",
     playerPool: [],
     aiPool: [],
     targetUnit: "unit_daodun",
   },
   {
-    id: "enabled_k3",
-    label: "启用池 K=3 + AI阵法tag推导池",
-    playerPool: sharedPool.slice(0, 3),
-    targetUnit: "unit_daodun",
-  },
-  {
-    id: "enabled_k4",
-    label: "启用池 K=4 + AI阵法tag推导池",
-    playerPool: sharedPool.slice(0, 4),
-    targetUnit: "unit_daodun",
-  },
-  {
-    id: "enabled_k5",
-    label: "启用池 K=5 + AI阵法tag推导池",
-    playerPool: sharedPool.slice(0, 5),
+    id: "fixed6_player_derived_ai",
+    label: "新规则：玩家固定 6 兵种 + AI 阵法 tag 推导池",
+    playerPool: sharedPool,
     targetUnit: "unit_daodun",
   },
 ];

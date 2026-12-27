@@ -3,7 +3,7 @@ import unitRows from "../../../config/generated/tables/units.json" with { type: 
 import { canonicalDigest } from "../replay/canonical.ts";
 
 export const SAVE_FORMAT = "czdjs.save" as const;
-export const SAVE_SCHEMA_VERSION = 3 as const;
+export const SAVE_SCHEMA_VERSION = 4 as const;
 
 const GENERATED_BARRACKS = barracksRows as readonly Record<string, unknown>[];
 const GENERATED_UNITS = unitRows as readonly Record<string, unknown>[];
@@ -15,12 +15,15 @@ function generatedIntParam(key: string, fallback: number): number {
     : fallback;
 }
 
-export const SAVE_UNIT_POOL_MIN = generatedIntParam("unit_pool_min", 3);
+export const SAVE_UNIT_POOL_MIN = generatedIntParam("unit_pool_min", 6);
 export const SAVE_UNIT_POOL_MAX = generatedIntParam("unit_pool_max", 6);
 export const SAVE_ENABLED_UNIT_IDS = Object.freeze(
   GENERATED_UNITS.filter((row) => row.enabled === true)
     .map((row) => row.id)
     .filter((id): id is string => typeof id === "string" && id.length > 0),
+);
+export const SAVE_DEFAULT_UNIT_POOL = Object.freeze(
+  SAVE_ENABLED_UNIT_IDS.slice(0, SAVE_UNIT_POOL_MIN),
 );
 export const INITIAL_UNLOCKED_GENERALS = Object.freeze([
   "gen_guanyu",
@@ -158,6 +161,27 @@ export type SaveInspection =
 export type SaveMigration = (data: unknown, fromVersion: number) => unknown;
 export type SaveMigrationTable = Readonly<Record<number, SaveMigration>>;
 
+function normalizeUnitPoolForV4(value: unknown): string[] {
+  const chosen: string[] = [];
+  if (Array.isArray(value)) {
+    for (const raw of value) {
+      if (
+        typeof raw === "string" &&
+        SAVE_ENABLED_UNIT_IDS.includes(raw) &&
+        !chosen.includes(raw)
+      ) {
+        chosen.push(raw);
+      }
+    }
+  }
+  const ordered = SAVE_ENABLED_UNIT_IDS.filter((id) => chosen.includes(id));
+  for (const id of SAVE_ENABLED_UNIT_IDS) {
+    if (ordered.length >= SAVE_UNIT_POOL_MIN) break;
+    if (!ordered.includes(id)) ordered.push(id);
+  }
+  return ordered.slice(0, SAVE_UNIT_POOL_MAX);
+}
+
 const DEFAULT_MIGRATIONS: SaveMigrationTable = Object.freeze({
   1: (data) => {
     if (!isRecord(data)) return data;
@@ -178,6 +202,19 @@ const DEFAULT_MIGRATIONS: SaveMigrationTable = Object.freeze({
       save_version: 3,
       loadout: isRecord(data.loadout)
         ? { ...data.loadout, unit_pool: [] }
+        : data.loadout,
+    };
+  },
+  3: (data) => {
+    if (!isRecord(data)) return data;
+    return {
+      ...data,
+      save_version: 4,
+      loadout: isRecord(data.loadout)
+        ? {
+            ...data.loadout,
+            unit_pool: normalizeUnitPoolForV4(data.loadout.unit_pool),
+          }
         : data.loadout,
     };
   },
@@ -387,12 +424,11 @@ export function validateSaveData(value: unknown): SaveData {
     loadout.unit_pool,
     "$.data.loadout.unit_pool",
   );
-  if (
-    unitPool.length > 0 &&
-    (unitPool.length < SAVE_UNIT_POOL_MIN || unitPool.length > SAVE_UNIT_POOL_MAX)
-  ) {
+  if (unitPool.length < SAVE_UNIT_POOL_MIN || unitPool.length > SAVE_UNIT_POOL_MAX) {
     throw new SaveValidationError(
-      `non-empty unit_pool must contain ${SAVE_UNIT_POOL_MIN}-${SAVE_UNIT_POOL_MAX} unit ids`,
+      SAVE_UNIT_POOL_MIN === SAVE_UNIT_POOL_MAX
+        ? `unit_pool must contain exactly ${SAVE_UNIT_POOL_MIN} unit ids`
+        : `unit_pool must contain ${SAVE_UNIT_POOL_MIN}-${SAVE_UNIT_POOL_MAX} unit ids`,
       "$.data.loadout.unit_pool",
     );
   }
@@ -552,7 +588,7 @@ export function createDefaultSave(
       equipment_by_general: {
         gen_guanyu: { weapon: null, armor: null },
       },
-      unit_pool: [],
+      unit_pool: [...SAVE_DEFAULT_UNIT_POOL],
     },
     settings: {
       music: true,

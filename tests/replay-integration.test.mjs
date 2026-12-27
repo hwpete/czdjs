@@ -476,6 +476,8 @@ test("G-02 replay captures configured/derived unit pools and legacy missing pool
     "unit_changqiang",
     "unit_gongbing",
     "unit_qibing",
+    "unit_zhongdun",
+    "unit_jibing",
   ];
   const configured = recordPlayedMatch(20261221, {
     playerSelectedGenerals: ["gen_guanyu", "gen_zhangfei"],

@@ -52,13 +52,17 @@ import {
   MATCH_SUCCESS_TITLE,
   MATCH_TITLE,
   MATCH_TOPBAR_HEIGHT,
+  MATCH_UNIT_POOL_LABEL,
+  MATCH_UNIT_POOL_PENDING,
   MATCH_VS_LABEL,
   generateDefaultAiLineup,
   normalizeAiLineupResult,
   normalizeLineupMembers,
   normalizeMatchDelayMs,
   resolveAiSeed,
+  resolveFormationUnitPoolMembers,
   resolveLineupMembers,
+  resolveUnitPoolMembers,
   resolveMatchFrameId,
   resolveMatchmakingStateId,
 } from "../../core/matchmaking/index.ts";
@@ -144,6 +148,13 @@ export interface MatchSquadLayout {
   readonly headingX: number;
   readonly statRightX: number;
   readonly statFontSize: number;
+  readonly unitRowRect: Rect;
+  readonly unitLabelX: number;
+  readonly unitLabelCenterY: number;
+  readonly unitTilesX: number;
+  readonly unitTilesWidth: number;
+  readonly unitTileSize: number;
+  readonly unitTileGap: number;
   readonly rowY: number;
   readonly rowHeight: number;
   readonly slots: readonly MatchSquadSlotLayout[];
@@ -189,7 +200,9 @@ export interface MatchViewModel {
   readonly cancelConfirmOpen?: boolean;
   readonly opponentReady: boolean;
   readonly playerGenerals: readonly MatchLineupMember[];
+  readonly playerUnitPool?: readonly MatchLineupMember[];
   readonly aiGenerals: readonly MatchLineupMember[] | null;
+  readonly aiUnitPool?: readonly MatchLineupMember[] | null;
   readonly failureReason: string | null;
   readonly autoEnterLabel: string;
   readonly autoEnterSeconds: number;
@@ -257,6 +270,7 @@ export interface MatchPageOptions {
   readonly tables?: MatchmakingTableRows | null;
   readonly playerGenerals?: readonly MatchLineupMember[];
   readonly playerGeneralIds?: readonly string[];
+  readonly playerUnitPoolIds?: readonly string[];
   readonly aiLineupGenerator?: MatchAiLineupGenerator;
   readonly aiSeed?: number;
   readonly introPrepScene?: PrepSceneModel | null;
@@ -282,7 +296,9 @@ export interface MatchPageState {
   readonly phase: MatchmakingPhase;
   readonly opponentReady: boolean;
   readonly playerGenerals: readonly MatchLineupMember[];
+  readonly playerUnitPool: readonly MatchLineupMember[];
   readonly aiGenerals: readonly MatchLineupMember[] | null;
+  readonly aiUnitPool: readonly MatchLineupMember[] | null;
   readonly playerGeneralIds: readonly string[];
   readonly aiGeneralIds: readonly string[];
   readonly failureReason: string | null;
@@ -345,6 +361,24 @@ function rect(x: number, y: number, width: number, height: number): Rect {
   return Object.freeze({ x, y, width, height });
 }
 
+function matchUnitRowMetrics(theme: UiTheme): {
+  readonly gapAbove: number;
+  readonly rowHeight: number;
+  readonly tileSize: number;
+  readonly tileGap: number;
+} {
+  const tileSize = Math.max(
+    34,
+    Math.round(theme.typography.caption + 12),
+  );
+  return Object.freeze({
+    gapAbove: 6,
+    rowHeight: Math.max(40, tileSize + 6),
+    tileSize,
+    tileGap: 6,
+  });
+}
+
 function buildSquadLayout(
   theme: UiTheme,
   squadRect: Rect,
@@ -367,11 +401,16 @@ function buildSquadLayout(
   const count = Math.max(1, slotCount);
   const slotWidth =
     (innerWidth - MATCH_SLOT_GAP * (count - 1)) / count;
-  const rowY =
-    squadRect.y +
-    MATCH_SQUAD_PADDING +
-    headerHeight +
-    MATCH_SQUAD_GAP;
+  const unitMetrics = matchUnitRowMetrics(theme);
+  const unitRowY =
+    squadRect.y + MATCH_SQUAD_PADDING + headerHeight + unitMetrics.gapAbove;
+  const unitRowRect = rect(innerX, unitRowY, innerWidth, unitMetrics.rowHeight);
+  const unitLabelWidth = estimateTextWidth(
+    MATCH_UNIT_POOL_LABEL,
+    theme.typography.caption,
+  );
+  const unitTilesX = innerX + unitLabelWidth + 12;
+  const rowY = unitRowY + unitMetrics.rowHeight + MATCH_SQUAD_GAP;
   const slots: MatchSquadSlotLayout[] = [];
   for (let index = 0; index < count; index += 1) {
     const slotRect = rect(
@@ -407,6 +446,13 @@ function buildSquadLayout(
     headingX: innerX,
     statRightX: innerX + innerWidth,
     statFontSize: theme.typography.caption,
+    unitRowRect,
+    unitLabelX: innerX,
+    unitLabelCenterY: unitRowRect.y + unitRowRect.height / 2,
+    unitTilesX,
+    unitTilesWidth: Math.max(0, innerX + innerWidth - unitTilesX),
+    unitTileSize: unitMetrics.tileSize,
+    unitTileGap: unitMetrics.tileGap,
     rowY,
     rowHeight,
     slots: Object.freeze(slots),
@@ -426,9 +472,12 @@ function squadHeightFor(theme: UiTheme): number {
     MATCH_SQUAD_ROW_HEIGHT,
     MATCH_AVATAR_SIZE + MATCH_SLOT_PADDING * 2,
   );
+  const unitMetrics = matchUnitRowMetrics(theme);
   return (
     MATCH_SQUAD_PADDING * 2 +
     headerHeight +
+    unitMetrics.gapAbove +
+    unitMetrics.rowHeight +
     MATCH_SQUAD_GAP +
     rowHeight
   );
@@ -705,6 +754,8 @@ function drawSquad(
     readonly isOpponent: boolean;
     readonly pending: boolean;
     readonly members: readonly MatchLineupMember[];
+    readonly unitPool?: readonly MatchLineupMember[] | null;
+    readonly unitPending?: boolean;
   },
 ): void {
   const foe = options.isOpponent;
@@ -747,6 +798,93 @@ function drawSquad(
     align: "right",
     baseline: "middle",
   });
+  drawText(
+    context,
+    MATCH_UNIT_POOL_LABEL,
+    squad.unitLabelX,
+    squad.unitLabelCenterY,
+    {
+      size: theme.typography.caption,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  if (options.unitPending) {
+    drawText(
+      context,
+      MATCH_UNIT_POOL_PENDING,
+      squad.unitTilesX,
+      squad.unitLabelCenterY,
+      {
+        size: theme.typography.caption,
+        color: token(theme, "text/disabled"),
+        align: "left",
+        baseline: "middle",
+      },
+    );
+  } else {
+    const unitPool = options.unitPool ?? [];
+    const maxTiles = Math.max(
+      1,
+      Math.floor(
+        (squad.unitTilesWidth + squad.unitTileGap) /
+          (squad.unitTileSize + squad.unitTileGap),
+      ),
+    );
+    for (
+      let index = 0;
+      index < unitPool.length && index < maxTiles;
+      index += 1
+    ) {
+      const member = unitPool[index];
+      const tileRect = rect(
+        squad.unitTilesX +
+          index * (squad.unitTileSize + squad.unitTileGap),
+        squad.unitRowRect.y +
+          (squad.unitRowRect.height - squad.unitTileSize) / 2,
+        squad.unitTileSize,
+        squad.unitTileSize,
+      );
+      fillRoundedRect(
+        context,
+        tileRect.x,
+        tileRect.y,
+        tileRect.width,
+        tileRect.height,
+        4,
+        token(theme, "bg/raised2"),
+      );
+      strokeRoundedRect(
+        context,
+        tileRect.x,
+        tileRect.y,
+        tileRect.width,
+        tileRect.height,
+        4,
+        token(theme, foe ? "enemy/red" : "action/primary"),
+        theme.stroke.l1,
+      );
+      drawText(
+        context,
+        member.glyph,
+        tileRect.x + tileRect.width / 2,
+        tileRect.y + tileRect.height / 2,
+        {
+          size: Math.max(
+            22,
+            Math.min(theme.typography.caption, tileRect.height - 8),
+          ),
+          color: token(theme, foe ? "enemy/red" : "action/primary"),
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+          family: "serif",
+        },
+      );
+    }
+  }
   for (const slot of squad.slots) {
     if (options.pending) {
       drawSlot(context, theme, slot, null, true);
@@ -1229,6 +1367,8 @@ function drawMatchingSquadsAndAction(
     isOpponent: true,
     pending: true,
     members: [],
+    unitPool: [],
+    unitPending: true,
   });
   drawMatchingMiddle(context, theme, layout, model);
   drawSquad(context, theme, layout.player, {
@@ -1238,6 +1378,8 @@ function drawMatchingSquadsAndAction(
     isOpponent: false,
     pending: false,
     members: playerMembers,
+    unitPool: normalizeLineupMembers(model.playerUnitPool ?? []),
+    unitPending: false,
   });
   drawButton(context, theme, {
     id: "match-cancel",
@@ -1274,6 +1416,8 @@ function drawSuccessContent(
     isOpponent: true,
     pending: false,
     members: opponentMembers,
+    unitPool: normalizeLineupMembers(model.aiUnitPool ?? []),
+    unitPending: false,
   });
   drawSuccessMiddle(context, theme, layout, model);
   drawSquad(context, theme, layout.player, {
@@ -1283,6 +1427,8 @@ function drawSuccessContent(
     isOpponent: false,
     pending: false,
     members: normalizeLineupMembers(model.playerGenerals),
+    unitPool: normalizeLineupMembers(model.playerUnitPool ?? []),
+    unitPending: false,
   });
   drawButton(context, theme, {
     id: "match-enter-battle",
@@ -1375,6 +1521,8 @@ export function drawMatch(
     isOpponent: true,
     pending: true,
     members: [],
+    unitPool: [],
+    unitPending: true,
   });
   drawFailedMiddle(context, theme, layout, model);
   drawSquad(context, theme, layout.player, {
@@ -1384,6 +1532,8 @@ export function drawMatch(
     isOpponent: false,
     pending: false,
     members: playerMembers,
+    unitPool: normalizeLineupMembers(model.playerUnitPool ?? []),
+    unitPending: false,
   });
 }
 
@@ -1465,6 +1615,11 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   const playerGeneralIds = Object.freeze(
     playerGenerals.map((member) => member.id),
   );
+  const playerUnitPool = resolveUnitPoolMembers(
+    options.tables,
+    options.playerUnitPoolIds,
+    6,
+  );
 
   let entered = false;
   let startedAt: number | null = null;
@@ -1473,6 +1628,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
   let lastNow = now();
   let phase: MatchmakingPhase = "matching";
   let aiGenerals: readonly MatchLineupMember[] | null = null;
+  let aiUnitPool: readonly MatchLineupMember[] | null = null;
   let failureReason: string | null = null;
   let attempt = 0;
   let cancelConfirmOpen = false;
@@ -1566,7 +1722,9 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
       cancelConfirmOpen,
       opponentReady: phase === "success",
       playerGenerals,
+      playerUnitPool,
       aiGenerals,
+      aiUnitPool,
       failureReason,
       autoEnterLabel: `${seconds}s`,
       autoEnterSeconds: seconds,
@@ -1634,6 +1792,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
     attempt += 1;
     phase = "matching";
     aiGenerals = null;
+    aiUnitPool = null;
     failureReason = null;
     canceled = false;
     enterEmitted = false;
@@ -1729,6 +1888,10 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         if (result.ok) {
           phase = "success";
           aiGenerals = result.members;
+          aiUnitPool = resolveFormationUnitPoolMembers(
+            options.tables,
+            result.members.map((member) => member.id),
+          );
           failureReason = null;
           readyAt = startedAt + matchDelayMs;
           autoEnterDeadline = readyAt + successDurationMs;
@@ -1741,6 +1904,7 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         } else {
           phase = "failed";
           aiGenerals = null;
+          aiUnitPool = null;
           failureReason = result.reason;
           readyAt = null;
           autoEnterDeadline = null;
@@ -2011,7 +2175,9 @@ export function createMatchPage(options: MatchPageOptions = {}): MatchPage {
         phase,
         opponentReady: phase === "success",
         playerGenerals,
+        playerUnitPool,
         aiGenerals,
+        aiUnitPool,
         playerGeneralIds,
         aiGeneralIds: Object.freeze(ready.map((member) => member.id)),
         failureReason,

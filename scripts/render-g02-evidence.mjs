@@ -5,16 +5,22 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
-import { createSaveStore } from "../src/core/save/index.ts";
+import { MATCH_OPPONENT_PENDING_STAT } from "../src/core/matchmaking/index.ts";
+import {
+  SAVE_DEFAULT_UNIT_POOL,
+  createSaveStore,
+} from "../src/core/save/index.ts";
 import {
   LOADOUT_UNIT_POOL_CANCEL_LABEL,
   LOADOUT_UNIT_POOL_FILL_LABEL,
   LOADOUT_UNIT_POOL_HEADING,
-  LOADOUT_UNIT_POOL_RESTORE_LABEL,
   LOADOUT_UNIT_POOL_SAVE_LABEL,
+  MATCH_SUCCESS_TITLE,
+  MATCH_UNIT_POOL_LABEL,
+  MATCH_UNIT_POOL_PENDING,
   computeLoadoutLayout,
   createLoadoutPage,
-  hitTestLoadout,
+  createMatchPage,
 } from "../src/view/pages/index.ts";
 import { computeViewport, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 import { createTheme } from "../src/view/ui/index.ts";
@@ -341,7 +347,7 @@ function createStore(overrides = {}) {
           gen_zhugeliang: { weapon: null, armor: null },
         }),
       ),
-      unit_pool: [...(overrides.unit_pool ?? [])],
+      unit_pool: [...(overrides.unit_pool ?? SAVE_DEFAULT_UNIT_POOL)],
     };
     draft.progression.unit_stars = { ...(overrides.unit_stars ?? {}) };
   });
@@ -373,10 +379,26 @@ const scenarios = {};
 const svgFiles = [];
 const renderedSvgs = new Map();
 
-function recordScenario(id, title, page, expectedTexts, stateSelect) {
+function assertForbiddenTexts(texts, forbidden, scenario) {
+  for (const needle of forbidden) {
+    if (texts.some((text) => text.includes(needle))) {
+      throw new Error(`${scenario}: forbidden rendered text ${needle}`);
+    }
+  }
+}
+
+function recordScenario(
+  id,
+  title,
+  page,
+  expectedTexts,
+  stateSelect,
+  forbiddenTexts = [],
+) {
   const svg = renderPage(page);
   const texts = svg.texts();
   assertTexts(texts, expectedTexts, id);
+  assertForbiddenTexts(texts, forbiddenTexts, id);
   const state = page.getState();
   scenarios[id] = {
     title,
@@ -389,9 +411,25 @@ function recordScenario(id, title, page, expectedTexts, stateSelect) {
   return { svg, texts, state };
 }
 
-const initialPool = ["unit_daodun", "unit_changqiang", "unit_jibing"];
+const initialPool = [
+  "unit_daodun",
+  "unit_changqiang",
+  "unit_gongbing",
+  "unit_zhongdun",
+  "unit_nubing",
+  "unit_chongche",
+];
+const glyphFor = new Map(
+  tables.characters
+    .filter((row) => row.char_type === "unit")
+    .map((row) => [row.unit_id, row.glyph]),
+);
+const initialGlyphs = initialPool.map((id) => glyphFor.get(id));
+if (initialGlyphs.some((glyph) => typeof glyph !== "string")) {
+  throw new Error("G-02 unit glyphs must resolve from characters");
+}
 
-// 1. Main loadout block: explicit 3/6 pool with inline missing tags.
+// 1. Main loadout block: fixed six selected glyph tiles plus inline missing tag.
 const mainStore = createStore({
   unit_pool: initialPool,
   unit_stars: { unit_daodun: 4, unit_changqiang: 2, unit_jibing: 1 },
@@ -399,9 +437,15 @@ const mainStore = createStore({
 const mainPage = createPage({ store: mainStore, theme: defaultTheme });
 recordScenario(
   "g02-01-loadout-missing-tags",
-  "阵容页兵种池摘要 + 当前阵法缺失 tag 内联提示",
+  "阵容页固定 6 个兵种：单字兵种块 + 当前阵法缺失 tag 内联提示",
   mainPage,
-  [LOADOUT_UNIT_POOL_HEADING, "3/6", LOADOUT_UNIT_POOL_FILL_LABEL, "阵法缺：后排、侧翼"],
+  [
+    LOADOUT_UNIT_POOL_HEADING,
+    "6/6",
+    LOADOUT_UNIT_POOL_FILL_LABEL,
+    "阵法缺：侧翼",
+    ...initialGlyphs,
+  ],
   (state) => ({
     unitPool: state.unitPool,
     summary: state.unitPoolSummaryText,
@@ -411,20 +455,19 @@ recordScenario(
   }),
 );
 
-// 2. Inline selector panel with unit stars, tags, selected states, and draft actions.
+// 2. Inline selector panel: no draft prefix, no guidance paragraph, no restore-all.
 const mainLayout = layoutFor(mainPage, defaultTheme);
 tap(mainPage, mainLayout.poolSelectRect);
 recordScenario(
   "g02-02-unit-pool-panel",
-  "阵容页内联兵种池选择面板（星级/tag/选中态/恢复全部/取消/保存）",
+  "阵容页精简兵种选择面板（星级/tag/选中态/取消/保存，无说明与恢复全部）",
   mainPage,
   [
-    LOADOUT_UNIT_POOL_RESTORE_LABEL,
     LOADOUT_UNIT_POOL_CANCEL_LABEL,
     LOADOUT_UNIT_POOL_SAVE_LABEL,
     "4★",
     "2★",
-    "草稿：3/6",
+    "6/6",
   ],
   (state) => ({
     unitPoolDraft: state.unitPoolDraft,
@@ -432,27 +475,29 @@ recordScenario(
     draftSummary: state.unitPoolDraftSummaryText,
     draftMessage: state.unitPoolDraftMessage,
   }),
+  ["草稿", "恢复全部", "勾选", "覆盖", "阵法缺"],
 );
 
-// 3. Invalid draft (2 units) is rejected inline and leaves saved data unchanged.
+// 3. Five-unit draft is rejected inline and leaves the saved six-unit pool intact.
 const panelLayout = layoutFor(mainPage, defaultTheme);
 const firstRow = panelLayout.poolPanelRows.find((row) => row.index === 0);
 tap(mainPage, firstRow.rect);
 tap(mainPage, panelLayout.poolSaveButtonRect);
 recordScenario(
   "g02-03-unit-pool-invalid-save",
-  "兵种池少于 3 个时内联拒绝保存并保留旧值",
+  "兵种池固定 6：取消一个后内联拒绝保存并保留旧六兵种",
   mainPage,
-  ["至少选择 3 个兵种", "草稿：2/6"],
+  ["兵种池必须选择 6 个兵种（当前 5）", "5/6"],
   (state) => ({
     unitPool: state.unitPool,
     unitPoolDraft: state.unitPoolDraft,
     error: state.unitPoolDraftError,
     savedPool: mainStore.getState().save.loadout.unit_pool,
   }),
+  ["草稿", "至少选择 3"],
 );
 
-// 4. One-click soft fill: adds config-ordered units, does not remove existing selections.
+// 4. One-click formation fill deterministically swaps to cover the missing tag.
 const fillStore = createStore({
   unit_pool: initialPool,
   unit_stars: { unit_daodun: 4, unit_changqiang: 2, unit_jibing: 1 },
@@ -462,9 +507,9 @@ const fillLayout = layoutFor(fillPage, defaultTheme);
 tap(fillPage, fillLayout.poolActionRect);
 recordScenario(
   "g02-04-loadout-filled",
-  "按当前阵法一键补齐后软提示消失（只增不减、未自动保存）",
+  "按当前阵法补齐到固定 6 并保持未自动保存",
   fillPage,
-  ["5/6", "阵法覆盖：2 阵均满足", "选择兵种"],
+  ["6/6", "阵法覆盖：2 阵均满足", "选择兵种"],
   (state) => ({
     unitPool: state.unitPool,
     summary: state.unitPoolSummaryText,
@@ -478,12 +523,7 @@ recordScenario(
 // 5. Large text / high contrast / reduced motion panel geometry.
 const largeStore = createStore({
   selected_generals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-  unit_pool: [
-    "unit_daodun",
-    "unit_gongbing",
-    "unit_qibing",
-    "unit_jibing",
-  ],
+  unit_pool: [...SAVE_DEFAULT_UNIT_POOL],
   unit_stars: { unit_daodun: 5, unit_gongbing: 3, unit_qibing: 1 },
 });
 const largePage = createPage({ store: largeStore, theme: largeTheme });
@@ -491,15 +531,64 @@ const largeLayout = layoutFor(largePage, largeTheme);
 tap(largePage, largeLayout.poolSelectRect);
 recordScenario(
   "g02-05-unit-pool-large-contrast",
-  "大字/高对比/减少动效内联选择面板（胶囊与底部安全区）",
+  "大字/高对比/减少动效兵种选择面板（胶囊与底部安全区）",
   largePage,
-  ["草稿：4/6", LOADOUT_UNIT_POOL_SAVE_LABEL, "5★"],
+  ["6/6", LOADOUT_UNIT_POOL_SAVE_LABEL, "5★"],
   (state) => ({
     unitPoolDraft: state.unitPoolDraft,
     poolEditing: state.unitPoolEditing,
     safeArea: state.safeArea,
     optionCount: largePage.getCatalog().units.length,
   }),
+  ["草稿", "恢复全部", "勾选", "覆盖"],
+);
+
+// 6. Matchmaking page shows the player's selected six glyphs and opponent pending.
+let matchClock = 0;
+const matchPage = createMatchPage({
+  tables,
+  theme: defaultTheme,
+  systemInfo: SYSTEM_INFO,
+  now: () => matchClock,
+  matchDelayMs: 800,
+  aiSeed: 20261218,
+  playerGeneralIds: ["gen_guanyu", "gen_zhangfei"],
+  playerUnitPoolIds: initialPool,
+});
+matchPage.onEnter();
+recordScenario(
+  "g02-06-match-matching",
+  "匹配界面显示我方六个兵种单字块，对手兵种待定",
+  matchPage,
+  [MATCH_UNIT_POOL_LABEL, MATCH_UNIT_POOL_PENDING, MATCH_OPPONENT_PENDING_STAT, ...initialGlyphs],
+  (state) => ({
+    phase: state.phase,
+    playerUnitPool: state.playerUnitPool,
+    aiUnitPool: state.aiUnitPool,
+    layout: {
+      opponent: state.layout.opponent,
+      player: state.layout.player,
+    },
+  }),
+  ["恢复全部", "草稿"],
+);
+
+// 7. Successful match resolves and displays the AI formation-derived unit pool.
+matchClock = 900;
+matchPage.update?.(0, matchClock);
+const readyState = matchPage.getState();
+const aiPoolGlyphs = (readyState.aiUnitPool ?? []).map((member) => member.glyph);
+recordScenario(
+  "g02-07-match-success",
+  "匹配成功后双方均显示兵种单字块（AI 依据阵法 required_tag 推导）",
+  matchPage,
+  [MATCH_UNIT_POOL_LABEL, MATCH_SUCCESS_TITLE, ...initialGlyphs, ...aiPoolGlyphs],
+  (state) => ({
+    phase: state.phase,
+    playerUnitPool: state.playerUnitPool,
+    aiUnitPool: state.aiUnitPool,
+  }),
+  [MATCH_UNIT_POOL_PENDING, "恢复全部", "草稿"],
 );
 
 for (const id of svgFiles) {

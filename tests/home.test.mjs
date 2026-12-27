@@ -20,7 +20,12 @@ import {
   buildReferenceModel,
   resolveHomeBaseStateId,
 } from "../src/core/home/index.ts";
-import { createDefaultSave, createSaveStore, SAVE_SLOT_KEYS } from "../src/core/save/index.ts";
+import {
+  SAVE_DEFAULT_UNIT_POOL,
+  createDefaultSave,
+  createSaveStore,
+  SAVE_SLOT_KEYS,
+} from "../src/core/save/index.ts";
 import { getConfirmScene, computeConfirmLayout } from "../src/view/pages/confirm.ts";
 import {
   HOME_NAV_HEIGHT,
@@ -97,7 +102,9 @@ function createStore(overrides = {}) {
       for (const [key, value] of entries) {
         if (key === "loadout") {
           const nextLoadout = JSON.parse(JSON.stringify(value));
-          if (!Array.isArray(nextLoadout.unit_pool)) nextLoadout.unit_pool = [];
+          if (!Array.isArray(nextLoadout.unit_pool)) {
+            nextLoadout.unit_pool = [...SAVE_DEFAULT_UNIT_POOL];
+          }
           draft.loadout = nextLoadout;
         } else if (key === "unlocked") {
           draft.unlocked = JSON.parse(JSON.stringify(value));

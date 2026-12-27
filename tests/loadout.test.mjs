@@ -19,7 +19,6 @@ import {
   getGeneralDetail,
   getLoadoutFormationCoverage,
   removeGeneralFromWorking,
-  restoreAllUnitPool,
   selectSlot,
   setGeneralEquipment,
   toggleUnitPoolUnit,
@@ -31,6 +30,7 @@ import {
 } from "../src/core/loadout/index.ts";
 import { mirrorSlotOffset } from "../src/core/hex/index.ts";
 import {
+  SAVE_DEFAULT_UNIT_POOL,
   createDefaultSave,
   createSaveStore,
 } from "../src/core/save/index.ts";
@@ -53,7 +53,6 @@ import {
   LOADOUT_UNIT_POOL_CANCEL_LABEL,
   LOADOUT_UNIT_POOL_FILL_LABEL,
   LOADOUT_UNIT_POOL_HEADING,
-  LOADOUT_UNIT_POOL_RESTORE_LABEL,
   LOADOUT_UNIT_POOL_SAVE_LABEL,
   LOADOUT_UNIT_POOL_SELECT_LABEL,
   LOADOUT_VIEW_ALL,
@@ -133,7 +132,7 @@ function createStoreWithSave(overrides) {
           equipment_by_general: JSON.parse(
             JSON.stringify(overrides.loadout.equipment_by_general),
           ),
-          unit_pool: [...(overrides.loadout.unit_pool ?? [])],
+          unit_pool: [...(overrides.loadout.unit_pool ?? SAVE_DEFAULT_UNIT_POOL)],
         };
       }
       draft.progression.unit_stars = {
@@ -2411,8 +2410,8 @@ test("B-04 阵容页列表可上下拖动滚动且不误触行点击", () => {
 });
 
 
-test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and deterministic fill", () => {
-  assert.equal(catalog.unitPoolMin, 3);
+test("G-02 unit pool core: fixed six, config order, soft formation coverage and deterministic fill", () => {
+  assert.equal(catalog.unitPoolMin, 6);
   assert.equal(catalog.unitPoolMax, 6);
   const enabledUnitIds = catalog.units
     .filter((unit) => unit.enabled)
@@ -2424,21 +2423,24 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
     },
   });
   const initial = createWorkingLoadout(catalog, save);
-  assert.deepEqual(initial.unitPool, []);
-  assert.deepEqual(effectiveUnitPoolIds(catalog, initial.unitPool), enabledUnitIds);
-  assert.equal(unitPoolSummary(catalog, initial.unitPool), "全部 9");
+  assert.deepEqual(initial.unitPool, enabledUnitIds.slice(0, 6));
+  assert.deepEqual(effectiveUnitPoolIds(catalog, initial.unitPool), initial.unitPool);
+  assert.deepEqual(effectiveUnitPoolIds(catalog, []), initial.unitPool);
+  assert.equal(unitPoolSummary(catalog, initial.unitPool), "6/6");
 
-  const validFour = [
+  const validSix = [
     "unit_daodun",
     "unit_changqiang",
     "unit_gongbing",
+    "unit_qibing",
     "unit_jibing",
+    "unit_nubing",
   ];
-  assert.equal(unitPoolSummary(catalog, validFour), "4/6");
-  assert.deepEqual(validateUnitPool(catalog, validFour), []);
-  assert.equal(validateUnitPool(catalog, []).length, 0);
+  assert.equal(unitPoolSummary(catalog, validSix), "6/6");
+  assert.deepEqual(validateUnitPool(catalog, validSix), []);
+  assert.equal(validateUnitPool(catalog, [])[0].code, "unit_pool_too_few");
   assert.equal(
-    validateUnitPool(catalog, ["unit_daodun", "unit_changqiang"])[0].code,
+    validateUnitPool(catalog, validSix.slice(0, 5))[0].code,
     "unit_pool_too_few",
   );
   assert.equal(
@@ -2450,13 +2452,19 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
       "unit_daodun",
       "unit_daodun",
       "unit_gongbing",
+      "unit_qibing",
+      "unit_jibing",
+      "unit_nubing",
     ]).some((issue) => issue.code === "unit_pool_duplicate"),
   );
   assert.ok(
     validateUnitPool(catalog, [
       "unit_daodun",
-      "unit_gongbing",
+      "unit_changqiang",
       "unit_unknown",
+      "unit_qibing",
+      "unit_jibing",
+      "unit_nubing",
     ]).some((issue) => issue.code === "unit_not_found"),
   );
   const disabledTables = {
@@ -2469,7 +2477,10 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
   assert.ok(
     validateUnitPool(disabledCatalog, [
       "unit_daodun",
+      "unit_changqiang",
       "unit_gongbing",
+      "unit_qibing",
+      "unit_jibing",
       "unit_chongche",
     ]).some((issue) => issue.code === "unit_disabled"),
   );
@@ -2477,7 +2488,7 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
   const invalidLoadout = validateLoadout(catalog, save, {
     selected_generals: ["gen_guanyu"],
     equipment_by_general: { gen_guanyu: { weapon: null, armor: null } },
-    unit_pool: ["unit_daodun", "unit_gongbing"],
+    unit_pool: validSix.slice(0, 5),
   });
   assert.equal(invalidLoadout.ok, false);
   assert.ok(
@@ -2492,25 +2503,25 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
         gen_guanyu: { weapon: null, armor: null },
         gen_zhangfei: { weapon: null, armor: null },
       },
-      unit_pool: validFour,
+      unit_pool: validSix,
     },
   });
-  assert.deepEqual(explicit.unitPool, validFour);
-  let added = toggleUnitPoolUnit(catalog, explicit, "unit_zhongdun");
-  assert.equal(added.ok, true);
-  assert.deepEqual(added.value.unitPool, [
-    "unit_daodun",
-    "unit_changqiang",
-    "unit_gongbing",
-    "unit_zhongdun",
-    "unit_jibing",
-  ]);
-  added = toggleUnitPoolUnit(catalog, added.value, "unit_nubing");
-  assert.equal(added.ok, true);
-  assert.equal(added.value.unitPool.length, 6);
-  const overLimit = toggleUnitPoolUnit(catalog, added.value, "unit_chongche");
+  const overLimit = toggleUnitPoolUnit(catalog, explicit, "unit_zhongdun");
   assert.equal(overLimit.ok, false);
   assert.equal(overLimit.code, "unit_pool_limit");
+  const removed = toggleUnitPoolUnit(catalog, explicit, "unit_daodun");
+  assert.equal(removed.ok, true);
+  assert.equal(removed.value.unitPool.length, 5);
+  const replaced = toggleUnitPoolUnit(catalog, removed.value, "unit_zhongdun");
+  assert.equal(replaced.ok, true);
+  assert.deepEqual(replaced.value.unitPool, [
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_qibing",
+    "unit_zhongdun",
+    "unit_jibing",
+    "unit_nubing",
+  ]);
   const oneLeft = Object.freeze({
     ...explicit,
     unitPool: Object.freeze(["unit_daodun"]),
@@ -2518,19 +2529,20 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
   const lastRemoved = toggleUnitPoolUnit(catalog, oneLeft, "unit_daodun");
   assert.equal(lastRemoved.ok, false);
   assert.equal(lastRemoved.code, "unit_pool_last");
-  const restored = restoreAllUnitPool(added.value);
-  assert.equal(restored.ok, true);
-  assert.deepEqual(restored.value.unitPool, []);
 
-  const allOptions = buildUnitPoolOptions(catalog, save, []);
-  assert.equal(allOptions.length, 9);
-  assert.ok(allOptions.every((option) => option.selected));
-  const daodunOption = allOptions.find((option) => option.id === "unit_daodun");
-  assert.equal(daodunOption.starText, "4★");
-  assert.equal(daodunOption.selected, true);
-  const explicitOptions = buildUnitPoolOptions(catalog, save, validFour);
+  const defaultOptions = buildUnitPoolOptions(catalog, save, []);
+  assert.equal(defaultOptions.length, 9);
   assert.equal(
-    explicitOptions.find((option) => option.id === "unit_nubing").selected,
+    defaultOptions.filter((option) => option.selected).length,
+    6,
+  );
+  const daodunOption = defaultOptions.find((option) => option.id === "unit_daodun");
+  assert.equal(daodunOption.starText, "4★");
+  assert.equal(daodunOption.glyph, "刀");
+  assert.equal(daodunOption.selected, true);
+  const explicitOptions = buildUnitPoolOptions(catalog, save, validSix);
+  assert.equal(
+    explicitOptions.find((option) => option.id === "unit_zhongdun").selected,
     false,
   );
 
@@ -2546,38 +2558,41 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
   assert.equal(unitTagLabel("back"), "后排");
   assert.equal(unitTagLabel("flank"), "侧翼");
 
-  const capped = {
-    slots: ["gen_zhangfei", null, null],
+  const needsFlank = {
+    slots: ["gen_guanyu", "gen_zhangfei", null],
     equipmentByGeneral: {
+      gen_guanyu: { weapon: null, armor: null },
       gen_zhangfei: { weapon: null, armor: null },
     },
     selectedSlot: 0,
     unitPool: [
       "unit_daodun",
+      "unit_changqiang",
       "unit_gongbing",
       "unit_zhongdun",
       "unit_nubing",
       "unit_chongche",
     ],
   };
-  const filled = fillUnitPoolFromFormations(catalog, capped);
+  const filled = fillUnitPoolFromFormations(catalog, needsFlank);
   assert.equal(filled.ok, true);
   assert.deepEqual(filled.value.unitPool, [
     "unit_daodun",
     "unit_changqiang",
     "unit_gongbing",
+    "unit_qibing",
     "unit_zhongdun",
     "unit_nubing",
-    "unit_chongche",
   ]);
-  assert.match(filled.message, /仍缺侧翼/);
+  assert.match(filled.message, /移除冲车/);
+  assert.match(filled.message, /加入轻骑兵/);
   const afterFillCoverage = getLoadoutFormationCoverage(
     catalog,
     filled.value.slots,
     filled.value.unitPool,
   );
-  assert.deepEqual(afterFillCoverage[0].missingTags, ["flank"]);
-  assert.equal(capped.unitPool.length, 5, "failed/incomplete fill never mutates input");
+  assert.ok(afterFillCoverage.every((entry) => entry.covered));
+  assert.equal(needsFlank.unitPool.length, 6, "fill never mutates its input");
   assert.equal(
     validateLoadout(catalog, save, buildLoadoutState(catalog, filled.value)).ok,
     true,
@@ -2585,11 +2600,18 @@ test("G-02 unit pool core: 3-6 bounds, config order, soft formation coverage and
   );
   const noOp = fillUnitPoolFromFormations(catalog, initial);
   assert.equal(noOp.ok, true);
-  assert.equal(noOp.value, initial, "full cohort remains untouched");
+  assert.equal(noOp.value, initial, "full covering cohort remains untouched");
 });
 
-test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/save and touch geometry", () => {
-  const initialPool = ["unit_daodun", "unit_changqiang", "unit_jibing"];
+test("G-02 SCR-02 page: six glyph tiles, inline fill, and fixed-six selector without guidance/restore", () => {
+  const initialPool = [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_zhongdun",
+    "unit_nubing",
+    "unit_chongche",
+  ];
   const { store } = createStoreWithSave({
     generals: ["gen_guanyu", "gen_zhangfei"],
     loadout: {
@@ -2608,15 +2630,21 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
   page.onEnter();
   let state = page.getState();
   assert.deepEqual(state.unitPool, initialPool);
-  assert.equal(state.unitPoolSummaryText, "3/6");
+  assert.equal(state.unitPoolSummaryText, "6/6");
   assert.equal(state.unitPoolCoverage.length, 2);
-  assert.deepEqual(state.unitPoolCoverage[0].missingTags, ["back"]);
+  assert.deepEqual(state.unitPoolCoverage[0].missingTags, []);
   assert.deepEqual(state.unitPoolCoverage[1].missingTags, ["flank"]);
 
   let layout = layoutFor(page);
-  assert.equal(layout.poolBlockRect.height, 104);
+  assert.equal(layout.poolGlyphRects.length, 6);
+  assert.ok(layout.poolBlockRect.height > 104);
   assert.equal(layout.poolActionRect.height, 88);
   assert.ok(layout.poolSelectRect.height >= 88);
+  for (const glyphRect of layout.poolGlyphRects) {
+    assert.ok(glyphRect.x >= layout.poolBlockRect.x);
+    assert.ok(glyphRect.x + glyphRect.width <= layout.poolActionRect.x - 8);
+    assert.ok(glyphRect.y + glyphRect.height <= layout.poolCoverageY);
+  }
   assert.equal(
     hitTestLoadout(layout, centerOf(layout.poolActionRect).x, centerOf(layout.poolActionRect).y).kind,
     "pool-action",
@@ -2625,12 +2653,28 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
     hitTestLoadout(layout, centerOf(layout.poolSelectRect).x, centerOf(layout.poolSelectRect).y).kind,
     "pool-select",
   );
-  let texts = renderedTexts(renderPage(page).ops);
+  const initialOps = renderPage(page).ops.filter((op) => op.op === "fillText");
+  const selectedGlyphs = buildUnitPoolOptions(catalog, store.getState().save, initialPool)
+    .filter((option) => option.selected)
+    .map((option) => option.glyph);
+  assert.equal(selectedGlyphs.length, 6);
+  layout.poolGlyphRects.forEach((glyphRect, index) => {
+    assert.ok(
+      initialOps.some(
+        (op) =>
+          op.text === selectedGlyphs[index] &&
+          Math.abs(op.args[1] - (glyphRect.x + glyphRect.width / 2)) < 0.01 &&
+          Math.abs(op.args[2] - (glyphRect.y + glyphRect.height / 2)) < 0.01,
+      ),
+      `glyph tile ${index} must render ${selectedGlyphs[index]}`,
+    );
+  });
+  let texts = renderedTexts(initialOps);
   for (const expected of [
     LOADOUT_UNIT_POOL_HEADING,
-    "3/6",
+    "6/6",
     LOADOUT_UNIT_POOL_FILL_LABEL,
-    "阵法缺：后排、侧翼",
+    "阵法缺：侧翼",
   ]) {
     assert.ok(texts.some((text) => text.includes(expected)), expected);
   }
@@ -2647,7 +2691,8 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
     "unit_changqiang",
     "unit_gongbing",
     "unit_qibing",
-    "unit_jibing",
+    "unit_zhongdun",
+    "unit_nubing",
   ]);
   assert.equal(state.dirty, true);
   assert.deepEqual(store.getState().save.loadout.unit_pool, initialPool);
@@ -2669,26 +2714,40 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
   state = page.getState();
   assert.equal(state.unitPoolEditing, true);
   assert.deepEqual(state.unitPoolDraft, state.unitPool);
+  assert.equal(state.unitPoolDraftSummaryText, "6/6");
+  assert.equal(state.unitPoolDraftMessage, "");
   layout = layoutFor(page);
   assert.ok(layout.poolPanelRect);
-  assert.equal(layout.poolRestoreButtonRect.height, 88);
+  assert.equal("poolRestoreButtonRect" in layout, false);
   assert.equal(layout.poolCancelButtonRect.height, 88);
   assert.equal(layout.poolSaveButtonRect.height, 88);
   assert.ok(layout.poolPanelRows.length > 0);
   assert.ok(layout.poolPanelRows.every((row) => row.rect.height >= 88));
-  texts = renderedTexts(renderPage(page).ops);
+  const selectorTexts = renderedTexts(renderPage(page).ops);
   for (const expected of [
-    LOADOUT_UNIT_POOL_RESTORE_LABEL,
     LOADOUT_UNIT_POOL_CANCEL_LABEL,
     LOADOUT_UNIT_POOL_SAVE_LABEL,
     "4★",
     "2★",
-    "草稿：5/6",
+    "6/6",
   ]) {
-    assert.ok(texts.some((text) => text.includes(expected)), expected);
+    assert.ok(selectorTexts.some((text) => text.includes(expected)), expected);
+  }
+  for (const forbidden of ["草稿", "恢复全部", "勾选", "覆盖", "阵法缺"]) {
+    assert.equal(
+      selectorTexts.some((text) => text.includes(forbidden)),
+      false,
+      `selector must not render guidance: ${forbidden}`,
+    );
   }
 
-  // Cancel discards panel edits and returns to the already-applied in-memory pool.
+  // Deselect a unit, then cancel; the already-applied six-unit working pool stays.
+  const firstRow = layout.poolPanelRows.find((row) => row.index === 0);
+  assert.ok(firstRow);
+  touch(page, "tap", centerOf(firstRow.rect).x, centerOf(firstRow.rect).y);
+  state = page.getState();
+  assert.equal(state.unitPoolDraft.length, 5);
+  layout = layoutFor(page);
   touch(
     page,
     "tap",
@@ -2697,9 +2756,9 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
   );
   state = page.getState();
   assert.equal(state.unitPoolEditing, false);
-  assert.equal(state.unitPool.length, 5);
+  assert.equal(state.unitPool.length, 6);
 
-  // Reopen and save the valid pool; the persisted value updates atomically.
+  // Reopen and save the valid six-unit pool; persistence updates atomically.
   layout = layoutFor(page);
   touch(page, "tap", centerOf(layout.poolSelectRect).x, centerOf(layout.poolSelectRect).y);
   layout = layoutFor(page);
@@ -2709,39 +2768,39 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
   assert.deepEqual(store.getState().save.loadout.unit_pool, state.unitPool);
   assert.equal(state.savedCount, 1);
 
-  // Build an invalid 2-unit draft; save is rejected and every old value stays intact.
+  // A five-unit draft cannot save; repair it to six and persist.
   layout = layoutFor(page);
   touch(page, "tap", centerOf(layout.poolSelectRect).x, centerOf(layout.poolSelectRect).y);
   layout = layoutFor(page);
-  for (const index of [0, 1, 2]) {
-    const row = layout.poolPanelRows.find((entry) => entry.index === index);
-    assert.ok(row);
-    touch(page, "tap", centerOf(row.rect).x, centerOf(row.rect).y);
-  }
+  const selectedRow = layout.poolPanelRows.find((row) =>
+    state.unitPool.includes(catalog.units[row.index].id),
+  );
+  assert.ok(selectedRow);
+  touch(page, "tap", centerOf(selectedRow.rect).x, centerOf(selectedRow.rect).y);
   state = page.getState();
-  assert.equal(state.unitPoolDraft.length, 2);
+  assert.equal(state.unitPoolDraft.length, 5);
   const savedBeforeInvalid = JSON.stringify(store.getState().save);
   touch(page, "tap", centerOf(layout.poolSaveButtonRect).x, centerOf(layout.poolSaveButtonRect).y);
   state = page.getState();
   assert.equal(state.unitPoolEditing, true);
-  assert.match(state.unitPoolDraftError, /至少选择 3 个兵种/);
-  assert.equal(state.unitPool.length, 5);
+  assert.match(state.unitPoolDraftError, /兵种池必须选择 6 个兵种（当前 5）/);
+  assert.equal(state.unitPool.length, 6);
   assert.equal(JSON.stringify(store.getState().save), savedBeforeInvalid);
-
-  // Restore all is draft-only until save, then persists [] (= all 9).
-  touch(page, "tap", centerOf(layout.poolRestoreButtonRect).x, centerOf(layout.poolRestoreButtonRect).y);
+  layout = layoutFor(page);
+  const repairRow = layout.poolPanelRows.find((row) => row.index === selectedRow.index);
+  assert.ok(repairRow);
+  touch(page, "tap", centerOf(repairRow.rect).x, centerOf(repairRow.rect).y);
   state = page.getState();
-  assert.equal(state.unitPoolEditing, true);
-  assert.deepEqual(state.unitPoolDraft, []);
+  assert.equal(state.unitPoolDraft.length, 6);
   assert.equal(state.unitPoolDraftError, null);
+  layout = layoutFor(page);
   touch(page, "tap", centerOf(layout.poolSaveButtonRect).x, centerOf(layout.poolSaveButtonRect).y);
   state = page.getState();
   assert.equal(state.unitPoolEditing, false);
-  assert.deepEqual(state.unitPool, []);
-  assert.deepEqual(store.getState().save.loadout.unit_pool, []);
+  assert.deepEqual(store.getState().save.loadout.unit_pool, state.unitPool);
   assert.equal(state.savedCount, 2);
 
-  // The panel list scrolls by drag without toggling a unit.
+  // Dragging the selector list scrolls without toggling or flickering into the base list.
   layout = layoutFor(page);
   touch(page, "tap", centerOf(layout.poolSelectRect).x, centerOf(layout.poolSelectRect).y);
   layout = layoutFor(page);
@@ -2749,6 +2808,8 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
   const list = layout.poolPanelListRect;
   const startX = centerOf(list).x;
   const startY = list.y + Math.min(160, list.height / 2);
+  state = page.getState();
+  const draftBeforeDrag = state.unitPoolDraft;
   page.onInput({
     type: "start",
     x: startX,
@@ -2781,8 +2842,14 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
   });
   state = page.getState();
   assert.ok(state.poolScrollOffset > 0);
-  assert.deepEqual(state.unitPoolDraft, []);
+  assert.deepEqual(state.unitPoolDraft, draftBeforeDrag);
   assert.equal(state.unitPoolEditing, true);
+  const draggedTexts = renderedTexts(renderPage(page).ops);
+  assert.equal(
+    draggedTexts.some((text) => text === LOADOUT_UNIT_POOL_HEADING),
+    false,
+    "selector overlay replaces the base pool block/list instead of drawing beneath it",
+  );
 
   // Large-text/high-contrast/reduced-motion geometry remains ordered with 88px actions.
   const largeTheme = createTheme({
@@ -2799,18 +2866,22 @@ test("G-02 SCR-02 page: unit-pool summary, inline fill, panel restore/cancel/sav
     filter: "全部",
     rows: state.rows,
     issues: state.validation.issues,
-    unitPoolSummaryText: "3/6",
+    unitPoolSummaryText: "6/6",
     unitPoolCoverage: state.unitPoolCoverage,
     unitPoolEditing: true,
-    unitPoolDraftSummaryText: "草稿：3/6",
-    unitPoolDraftMessage: "绘画检查：缺失信息提示应自动换行而不与按钮重叠",
+    unitPoolDraftSummaryText: "5/6",
+    unitPoolDraftMessage: "兵种池必须选择 6 个兵种（当前 5），请先取消一个再选择另一个以完成替换",
+    unitPoolDraftMessageTone: "danger",
     unitPoolOptionCount: 9,
     poolScrollOffset: 0,
   });
   assert.equal(largeLayout.poolPanelRect.y, largeLayout.poolBlockRect.y);
+  assert.equal(largeLayout.poolGlyphRects.length, 6);
   assert.ok(largeLayout.poolPanelListRect.height >= 88);
-  assert.ok(largeLayout.poolPanelListRect.y + largeLayout.poolPanelListRect.height <= largeLayout.poolRestoreButtonRect.y);
-  assert.equal(largeLayout.poolRestoreButtonRect.height, 88);
+  assert.ok(
+    largeLayout.poolPanelListRect.y + largeLayout.poolPanelListRect.height <=
+      largeLayout.poolCancelButtonRect.y,
+  );
   assert.equal(largeLayout.poolCancelButtonRect.height, 88);
   assert.equal(largeLayout.poolSaveButtonRect.height, 88);
   assert.ok(largeLayout.poolRowHeight >= 88);

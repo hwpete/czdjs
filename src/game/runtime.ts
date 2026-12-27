@@ -557,6 +557,8 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       preferences: readUiPreferences(),
       now,
       playerGeneralIds: selectedGenerals,
+      playerUnitPoolIds:
+        saveStore.getState()?.save?.loadout?.unit_pool ?? [],
       playerMatchesPlayed:
         saveStore.getState()?.save?.meta?.matches_played ?? 0,
       introPrepScene,

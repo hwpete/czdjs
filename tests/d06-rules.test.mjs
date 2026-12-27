@@ -527,7 +527,7 @@ test("D-06 save migration adds progression defaults and tokens settle per match"
   const inspected = inspectRawSave(raw);
   assert.equal(inspected.state, "valid");
   assert.equal(inspected.migratedFrom, 1);
-  assert.equal(inspected.envelope.data.save_version, 3);
+  assert.equal(inspected.envelope.data.save_version, 4);
   assert.deepEqual(inspected.envelope.data.progression, {
     unit_stars: {},
     general_stars: {},
@@ -563,7 +563,7 @@ test("D-06 save migration adds progression defaults and tokens settle per match"
 });
 
 test("D-06 replay determinism with equipment and stars", () => {
-  const env = createReplayEnvironment("2.1.2", "0".repeat(64));
+  const env = createReplayEnvironment("2.1.3", "0".repeat(64));
   const recorded = createRecordedMatch({
     tables,
     matchSeed: 20261226,

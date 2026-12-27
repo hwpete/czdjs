@@ -26,6 +26,7 @@ import {
   type CombatUnitInput,
 } from "../combat/index.ts";
 import { axialToOffset, offsetToAxial } from "../hex/index.ts";
+import { deriveFormationUnitPoolIds } from "../matchmaking/index.ts";
 import type { CanonicalValue } from "../replay/index.ts";
 import { MatchRandomStreams, type RngSide } from "../rng/index.ts";
 import {
@@ -604,30 +605,14 @@ export function createMatch(options: CreateMatchOptions): MatchController {
       playerUnitPool.length > barracksConfig.unitPoolMax)
   ) {
     throw new MatchConfigError(
-      `playerUnitPool must be empty or contain ${barracksConfig.unitPoolMin}-${barracksConfig.unitPoolMax} units`,
+      barracksConfig.unitPoolMin === barracksConfig.unitPoolMax
+        ? `playerUnitPool must be empty or contain exactly ${barracksConfig.unitPoolMin} units`
+        : `playerUnitPool must be empty or contain ${barracksConfig.unitPoolMin}-${barracksConfig.unitPoolMax} units`,
     );
   }
-  const aiRequiredTags = new Set<string>();
-  for (const generalId of aiGenerals) {
-    const formation = combatConfig.formationConfig.formationByGeneral(generalId);
-    if (!formation) continue;
-    for (const slot of formation.slots) {
-      if (slot.requiredUnitId === "@general" || slot.requiredTag === null) continue;
-      aiRequiredTags.add(slot.requiredTag);
-    }
-  }
-  const derivedAiUnitPool =
-    aiRequiredTags.size === 0
-      ? []
-      : combatConfig.units
-          .filter(
-            (unit) =>
-              unit.enabled && unit.tags.some((tag) => aiRequiredTags.has(tag)),
-          )
-          .map((unit) => unit.id);
   const aiUnitPool = options.aiUnitPool
     ? [...options.aiUnitPool]
-    : derivedAiUnitPool;
+    : [...deriveFormationUnitPoolIds(options.tables, aiGenerals)];
 
   const resourceStates: Record<MatchSide, SideResourceState> = {
     player: createSideResourceState(barracksConfig, {

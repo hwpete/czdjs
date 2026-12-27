@@ -67,6 +67,8 @@ export const MATCH_OPPONENT_PENDING_AVATAR = "?";
 export const MATCH_OPPONENT_PENDING_NAME = "待定";
 export const MATCH_EMPTY_SLOT_AVATAR = "—";
 export const MATCH_EMPTY_SLOT_NAME = "空位";
+export const MATCH_UNIT_POOL_LABEL = "兵种";
+export const MATCH_UNIT_POOL_PENDING = "待定";
 export const MATCH_RING_CORE_LABEL = "匹配";
 export const MATCH_MATCHING_TEXT = "正在匹配对手…";
 export const MATCH_MATCHING_HINT = "AI 对手组建中，请稍候";
@@ -262,6 +264,121 @@ export function normalizeLineupMembers(
     );
   }
   return Object.freeze(result);
+}
+
+export const MATCH_UNIT_POOL_FALLBACK_COUNT = 6 as const;
+
+export function readUnitMembers(
+  tables: MatchmakingTableRows | null | undefined,
+): readonly MatchLineupMember[] {
+  const glyphByUnit = new Map<string, string>();
+  for (const row of rowsOf(tables, "characters")) {
+    if (row.char_type !== "unit") continue;
+    const unitId = asNonEmptyString(row.unit_id);
+    const glyph = asNonEmptyString(row.glyph);
+    if (unitId !== null && glyph !== null && !glyphByUnit.has(unitId)) {
+      glyphByUnit.set(unitId, Array.from(glyph)[0] ?? glyph);
+    }
+  }
+  const members: MatchLineupMember[] = [];
+  const seen = new Set<string>();
+  for (const row of rowsOf(tables, "units")) {
+    if (row.enabled === false) continue;
+    const id = asNonEmptyString(row.id);
+    if (id === null || seen.has(id)) continue;
+    const name = asNonEmptyString(row.name) ?? id;
+    seen.add(id);
+    members.push(
+      Object.freeze({
+        id,
+        name,
+        glyph: glyphByUnit.get(id) ?? firstGlyph(name),
+      }),
+    );
+  }
+  return Object.freeze(members);
+}
+
+export function resolveUnitPoolMembers(
+  tables: MatchmakingTableRows | null | undefined,
+  ids: readonly string[] | null | undefined,
+  fallbackCount: number = MATCH_UNIT_POOL_FALLBACK_COUNT,
+): readonly MatchLineupMember[] {
+  const all = readUnitMembers(tables);
+  const byId = new Map(all.map((member) => [member.id, member]));
+  const selected: MatchLineupMember[] = [];
+  const seen = new Set<string>();
+  for (const raw of ids ?? []) {
+    const id = asNonEmptyString(raw);
+    if (id === null || seen.has(id)) continue;
+    const member = byId.get(id);
+    if (!member) continue;
+    seen.add(id);
+    selected.push(member);
+  }
+  if (selected.length === 0) {
+    const count = Math.max(0, Math.floor(fallbackCount));
+    return Object.freeze(all.slice(0, Math.min(count, all.length)));
+  }
+  return Object.freeze(selected);
+}
+
+export function deriveFormationUnitPoolIds(
+  tables: MatchmakingTableRows | null | undefined,
+  generalIds: readonly string[],
+): readonly string[] {
+  const formationByGeneral = new Map<string, string>();
+  for (const row of rowsOf(tables, "formations")) {
+    if (row.enabled === false) continue;
+    const formationId = asNonEmptyString(row.id);
+    const generalId = asNonEmptyString(row.general_id);
+    if (formationId !== null && generalId !== null) {
+      formationByGeneral.set(generalId, formationId);
+    }
+  }
+  const tagsByFormation = new Map<string, string[]>();
+  for (const row of rowsOf(tables, "formation_slots")) {
+    const formationId = asNonEmptyString(row.formation_id);
+    if (formationId === null) continue;
+    const requiredUnitId = asNonEmptyString(row.required_unit_id);
+    if (requiredUnitId === "@general") continue;
+    const tag = asNonEmptyString(row.required_tag);
+    if (tag === null) continue;
+    const tags = tagsByFormation.get(formationId) ?? [];
+    if (!tags.includes(tag)) tags.push(tag);
+    tagsByFormation.set(formationId, tags);
+  }
+  const requiredTags = new Set<string>();
+  for (const generalId of generalIds) {
+    const formationId = formationByGeneral.get(generalId);
+    if (!formationId) continue;
+    for (const tag of tagsByFormation.get(formationId) ?? []) {
+      requiredTags.add(tag);
+    }
+  }
+  if (requiredTags.size === 0) return Object.freeze([]);
+  const ids: string[] = [];
+  for (const row of rowsOf(tables, "units")) {
+    if (row.enabled === false) continue;
+    const id = asNonEmptyString(row.id);
+    if (id === null) continue;
+    const tags = Array.isArray(row.tags)
+      ? row.tags
+          .map(asNonEmptyString)
+          .filter((tag): tag is string => tag !== null)
+      : [];
+    if (tags.some((tag) => requiredTags.has(tag))) ids.push(id);
+  }
+  return Object.freeze(ids);
+}
+
+export function resolveFormationUnitPoolMembers(
+  tables: MatchmakingTableRows | null | undefined,
+  generalIds: readonly string[],
+): readonly MatchLineupMember[] {
+  const ids = deriveFormationUnitPoolIds(tables, generalIds);
+  if (ids.length === 0) return readUnitMembers(tables);
+  return resolveUnitPoolMembers(tables, ids, 0);
 }
 
 export function resolveAiSeed(value: unknown): number {

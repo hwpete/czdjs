@@ -34,6 +34,8 @@ import {
   MATCH_SUCCESS_SCREEN_REDUCED_MS,
   MATCH_TITLE,
   MATCH_TOPBAR_HEIGHT,
+  MATCH_UNIT_POOL_LABEL,
+  MATCH_UNIT_POOL_PENDING,
   MATCH_SLOT_COUNT,
   computeMatchLayout,
   createMatchPage,
@@ -80,6 +82,10 @@ async function readTable(name) {
 async function loadTables() {
   const names = [
     "generals",
+    "units",
+    "characters",
+    "formations",
+    "formation_slots",
   ];
   const entries = await Promise.all(
     names.map(async (name) => [name, await readTable(name)]),
@@ -240,6 +246,11 @@ test("match layout follows SCR-04a/04b mirror structure, safe areas and touch ta
       );
       assert.ok(layout.player.rect.y + layout.player.rect.height <= layout.actionRect.y - 10);
       for (const squad of [layout.opponent, layout.player]) {
+        assert.ok(squad.unitRowRect.height >= 40);
+        assert.ok(squad.unitRowRect.y >= squad.rect.y);
+        assert.ok(squad.unitRowRect.y + squad.unitRowRect.height <= squad.rowY);
+        assert.ok(squad.unitTileSize >= 34);
+        assert.ok(squad.unitTilesWidth >= squad.unitTileSize * 6);
         for (const slot of squad.slots) {
           assert.ok(slot.rect.width >= 180);
           assert.equal(slot.avatarRect.width, 56);
@@ -418,6 +429,107 @@ test("match page renders matching and success frames with mirror squads and no e
   const enterHit = hitTestMatch(layout, "success", 375, layout.actionRect.y + 44);
   assert.deepEqual(enterHit, { kind: "enter-battle" });
   assert.equal(hitTestMatch(layout, "success", 375, layout.middleRect.y + 20), null);
+});
+
+test("match page displays the player's fixed six unit glyphs and the AI derived pool", () => {
+  const playerUnitPoolIds = [
+    "unit_daodun",
+    "unit_changqiang",
+    "unit_gongbing",
+    "unit_qibing",
+    "unit_zhongdun",
+    "unit_jibing",
+  ];
+  let clock = 1000;
+  const page = createMatchPage({
+    tables,
+    playerGeneralIds: PLAYER_IDS,
+    playerUnitPoolIds,
+    aiSeed: 20261219,
+    now: () => clock,
+    matchDelayMs: 800,
+  });
+  page.onEnter?.();
+  let state = page.getState();
+  assert.deepEqual(
+    state.playerUnitPool.map((member) => member.id),
+    playerUnitPoolIds,
+  );
+  assert.equal(state.aiUnitPool, null);
+
+  const theme = createTheme();
+  const layout = computeMatchLayout(theme, { safeTop: 0, safeBottom: 0 });
+  const matching = renderMatch(theme, layout, {
+    phase: "matching",
+    opponentReady: false,
+    playerGenerals: state.playerGenerals,
+    playerUnitPool: state.playerUnitPool,
+    aiGenerals: null,
+    aiUnitPool: null,
+    failureReason: null,
+    autoEnterLabel: "2s",
+    autoEnterSeconds: 2,
+  });
+  assert.equal(
+    matching.texts.filter((text) => text === MATCH_UNIT_POOL_LABEL).length,
+    2,
+    "both squads include a unit-pool row",
+  );
+  const pendingUnitTexts = matching.ops.filter(
+    (entry) =>
+      entry.op === "fillText" &&
+      entry.text === MATCH_UNIT_POOL_PENDING &&
+      Math.abs(entry.args[1] - layout.opponent.unitTilesX) < 0.01 &&
+      Math.abs(entry.args[2] - layout.opponent.unitLabelCenterY) < 0.01,
+  );
+  assert.equal(
+    pendingUnitTexts.length,
+    1,
+    "the unresolved opponent unit row is pending",
+  );
+  assert.equal(
+    matching.ops.some(
+      (entry) =>
+        entry.op === "fillText" &&
+        entry.text === MATCH_UNIT_POOL_PENDING &&
+        Math.abs(entry.args[1] - layout.player.unitTilesX) < 0.01 &&
+        Math.abs(entry.args[2] - layout.player.unitLabelCenterY) < 0.01,
+    ),
+    false,
+    "the player unit row is never pending",
+  );
+  for (const member of state.playerUnitPool) {
+    assert.ok(
+      matching.texts.includes(member.glyph),
+      `player unit glyph must render: ${member.id} ${member.glyph}`,
+    );
+  }
+
+  clock += 800;
+  page.update?.(0, clock);
+  state = page.getState();
+  assert.equal(state.phase, "success");
+  assert.ok(state.aiUnitPool && state.aiUnitPool.length > 0);
+  const success = renderMatch(theme, layout, {
+    phase: "success",
+    opponentReady: true,
+    playerGenerals: state.playerGenerals,
+    playerUnitPool: state.playerUnitPool,
+    aiGenerals: state.aiGenerals,
+    aiUnitPool: state.aiUnitPool,
+    failureReason: null,
+    autoEnterLabel: "3s",
+    autoEnterSeconds: 3,
+    autoEnterProgress: 1,
+    introElapsedMs: 0,
+  });
+  assert.equal(success.texts.includes(MATCH_UNIT_POOL_PENDING), false);
+  for (const member of [...state.playerUnitPool, ...state.aiUnitPool]) {
+    assert.ok(
+      success.texts.includes(member.glyph),
+      `ready match glyph must render: ${member.id} ${member.glyph}`,
+    );
+  }
 });
 
 test("matching uses AI instant timing and auto-enters battle after the success camera intro", () => {

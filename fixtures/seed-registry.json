@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "fixtureId": "seed_registry_v1",
   "description": "T-00 固定种子与夹具登记表；后续工单复用种子/夹具时不得静默改值，变更需记录版本与理由。",
-  "configVersion": "2.1.2",
-  "configDigest": "0cb63b612527c6ffd5872eae47a8a87ae4d4cef8c728eb57615633305565ad54",
+  "configVersion": "2.1.3",
+  "configDigest": "119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a",
   "prng": {
     "algorithm": "xorshift32",
     "version": "xorshift32.v1",

@@ -17,7 +17,10 @@ import {
   resolveDexState,
   unlockDexEntry,
 } from "../src/core/dex/index.ts";
-import { createSaveStore } from "../src/core/save/index.ts";
+import {
+  SAVE_DEFAULT_UNIT_POOL,
+  createSaveStore,
+} from "../src/core/save/index.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import {
   DEX_TITLE,
@@ -75,7 +78,7 @@ const catalog = createDexCatalog(tables);
 
 function createStoreWithSave(overrides = {}) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.1.1" });
+  const store = createSaveStore(fake, { configVersion: "2.1.3" });
   assert.equal(store.load().ok, true);
   const updated = store.update((draft) => {
     draft.unlocked.generals = [...(overrides.generals ?? ["gen_guanyu"])];
@@ -88,7 +91,7 @@ function createStoreWithSave(overrides = {}) {
         equipment_by_general: JSON.parse(
           JSON.stringify(overrides.loadout.equipment_by_general),
         ),
-        unit_pool: [...(overrides.loadout.unit_pool ?? [])],
+        unit_pool: [...(overrides.loadout.unit_pool ?? SAVE_DEFAULT_UNIT_POOL)],
       };
     }
     draft.progression.unit_stars = {

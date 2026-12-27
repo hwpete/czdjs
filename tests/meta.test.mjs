@@ -32,6 +32,7 @@ import {
   setGeneralEquipment,
 } from "../src/core/loadout/index.ts";
 import {
+  SAVE_DEFAULT_UNIT_POOL,
   cloneSaveData,
   createDefaultSave,
   createSaveStore,
@@ -771,7 +772,7 @@ test("C-10 draft helper keeps loadout and unrelated progression untouched on rew
     equipment_by_general: {
       gen_guanyu: { weapon: "eq_qinglongdao", armor: null },
     },
-    unit_pool: [],
+    unit_pool: [...SAVE_DEFAULT_UNIT_POOL],
   };
   save.unlocked.weapons = ["eq_qinglongdao"];
   save.fragments = { frag_zhangfei: 2 };

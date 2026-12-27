@@ -49,7 +49,7 @@ test("real v2.0 baseline converts deterministically and separates pending values
   assert.equal(first.ok, true, first.violations?.map(formatViolation).join("\n"));
   assert.equal(second.ok, true);
 
-  assert.equal(first.schema.configVersion, "2.1.2");
+  assert.equal(first.schema.configVersion, "2.1.3");
   assert.equal(first.sourceSha, first.schema.source.sha256);
   assert.equal(first.contentDigest, second.contentDigest);
   assert.equal(first.runtime.manifestSha256, second.runtime.manifestSha256);
@@ -385,7 +385,7 @@ test("failed rebuild preserves the previous valid artifacts and version binding 
     await writeFile(schemaPath, `${JSON.stringify(schema, null, 2)}\n`, "utf8");
     const versionsPath = path.join(tempRoot, "config", "versions.json");
     const versions = JSON.parse(await readFile(versionsPath, "utf8"));
-    versions.versions["2.1.2"] = "f".repeat(64);
+    versions.versions["2.1.3"] = "f".repeat(64);
     await writeFile(versionsPath, `${JSON.stringify(versions, null, 2)}\n`, "utf8");
     const reuse = await buildConfig({ root: tempRoot });
     assert.equal(reuse.ok, false);
@@ -427,7 +427,7 @@ test("check detects artifact drift and unbound config version", async () => {
 
     const versionsPath = path.join(tempRoot, "config", "versions.json");
     const versions = JSON.parse(await readFile(versionsPath, "utf8"));
-    delete versions.versions["2.1.2"];
+    delete versions.versions["2.1.3"];
     await writeFile(versionsPath, `${JSON.stringify(versions, null, 2)}\n`, "utf8");
     await writeFile(unitsPath, unitsText, "utf8");
     const unbound = await checkConfig({ root: tempRoot });

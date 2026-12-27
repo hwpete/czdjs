@@ -909,8 +909,8 @@ test("TC-DROP-01 掉落单位：drop_weight 0–1、bonus 0.30、归一化相对
 });
 
 
-test("G-02 自然归一化：有效兵种池只过滤未选兵种字，权重仍 16/8/4且全部9与基线逐字节等价", () => {
-  assert.equal(config.unitPoolMin, 3);
+test("G-02 自然归一化：配置固定6个兵种，运行态池过滤未选兵种字且权重仍 16/8/4", () => {
+  assert.equal(config.unitPoolMin, 6);
   assert.equal(config.unitPoolMax, 6);
   const enabledUnitIds = tables.units
     .filter((row) => row.enabled === true)

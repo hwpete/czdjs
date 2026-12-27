@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "task": "G-02 / JYKJ-152",
-  "configVersion": "2.1.2",
-  "contentDigest": "0cb63b612527c6ffd5872eae47a8a87ae4d4cef8c728eb57615633305565ad54",
+  "configVersion": "2.1.3",
+  "contentDigest": "119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a",
   "viewport": "750x1334",
   "safeArea": {
     "top": 174,
@@ -13,25 +13,32 @@
     "g02-02-unit-pool-panel",
     "g02-03-unit-pool-invalid-save",
     "g02-04-loadout-filled",
-    "g02-05-unit-pool-large-contrast"
+    "g02-05-unit-pool-large-contrast",
+    "g02-06-match-matching",
+    "g02-07-match-success"
   ],
   "png": [
     "g02-01-loadout-missing-tags",
     "g02-02-unit-pool-panel",
     "g02-03-unit-pool-invalid-save",
     "g02-04-loadout-filled",
-    "g02-05-unit-pool-large-contrast"
+    "g02-05-unit-pool-large-contrast",
+    "g02-06-match-matching",
+    "g02-07-match-success"
   ],
   "scenarios": {
     "g02-01-loadout-missing-tags": {
-      "title": "阵容页兵种池摘要 + 当前阵法缺失 tag 内联提示",
+      "title": "阵容页固定 6 个兵种：单字兵种块 + 当前阵法缺失 tag 内联提示",
       "state": {
         "unitPool": [
           "unit_daodun",
           "unit_changqiang",
-          "unit_jibing"
+          "unit_gongbing",
+          "unit_zhongdun",
+          "unit_nubing",
+          "unit_chongche"
         ],
-        "summary": "3/6",
+        "summary": "6/6",
         "coverage": [
           {
             "generalId": "gen_guanyu",
@@ -42,10 +49,8 @@
               "front",
               "back"
             ],
-            "missingTags": [
-              "back"
-            ],
-            "covered": false
+            "missingTags": [],
+            "covered": true
           },
           {
             "generalId": "gen_zhangfei",
@@ -67,70 +72,88 @@
       },
       "checkedTexts": [
         "兵种池",
-        "3/6",
+        "6/6",
         "按当前阵法补齐",
-        "阵法缺：后排、侧翼"
+        "阵法缺：侧翼",
+        "刀",
+        "枪",
+        "弓",
+        "盾",
+        "弩",
+        "车"
       ],
-      "renderedTextCount": 67
+      "renderedTextCount": 80
     },
     "g02-02-unit-pool-panel": {
-      "title": "阵容页内联兵种池选择面板（星级/tag/选中态/恢复全部/取消/保存）",
+      "title": "阵容页精简兵种选择面板（星级/tag/选中态/取消/保存，无说明与恢复全部）",
       "state": {
         "unitPoolDraft": [
           "unit_daodun",
           "unit_changqiang",
-          "unit_jibing"
+          "unit_gongbing",
+          "unit_zhongdun",
+          "unit_nubing",
+          "unit_chongche"
         ],
         "unitPoolEditing": true,
-        "draftSummary": "草稿：3/6",
-        "draftMessage": "关羽·青龙偃月阵：缺 后排；张飞·蛇矛突阵：缺 侧翼；勾选 3–6 个已启用兵种；恢复全部回到 9 种"
+        "draftSummary": "6/6",
+        "draftMessage": ""
       },
       "checkedTexts": [
-        "恢复全部",
         "取消",
         "保存兵种池",
         "4★",
         "2★",
-        "草稿：3/6"
+        "6/6"
       ],
-      "renderedTextCount": 88
+      "renderedTextCount": 49
     },
     "g02-03-unit-pool-invalid-save": {
-      "title": "兵种池少于 3 个时内联拒绝保存并保留旧值",
+      "title": "兵种池固定 6：取消一个后内联拒绝保存并保留旧六兵种",
       "state": {
         "unitPool": [
           "unit_daodun",
           "unit_changqiang",
-          "unit_jibing"
+          "unit_gongbing",
+          "unit_zhongdun",
+          "unit_nubing",
+          "unit_chongche"
         ],
         "unitPoolDraft": [
           "unit_changqiang",
-          "unit_jibing"
+          "unit_gongbing",
+          "unit_zhongdun",
+          "unit_nubing",
+          "unit_chongche"
         ],
-        "error": "兵种池至少选择 3 个兵种（当前 2）",
+        "error": "兵种池必须选择 6 个兵种（当前 5）",
         "savedPool": [
           "unit_daodun",
           "unit_changqiang",
-          "unit_jibing"
+          "unit_gongbing",
+          "unit_zhongdun",
+          "unit_nubing",
+          "unit_chongche"
         ]
       },
       "checkedTexts": [
-        "至少选择 3 个兵种",
-        "草稿：2/6"
+        "兵种池必须选择 6 个兵种（当前 5）",
+        "5/6"
       ],
-      "renderedTextCount": 86
+      "renderedTextCount": 44
     },
     "g02-04-loadout-filled": {
-      "title": "按当前阵法一键补齐后软提示消失（只增不减、未自动保存）",
+      "title": "按当前阵法补齐到固定 6 并保持未自动保存",
       "state": {
         "unitPool": [
           "unit_daodun",
           "unit_changqiang",
           "unit_gongbing",
           "unit_qibing",
-          "unit_jibing"
+          "unit_zhongdun",
+          "unit_nubing"
         ],
-        "summary": "5/6",
+        "summary": "6/6",
         "coverage": [
           {
             "generalId": "gen_guanyu",
@@ -161,27 +184,32 @@
         "savedPool": [
           "unit_daodun",
           "unit_changqiang",
-          "unit_jibing"
+          "unit_gongbing",
+          "unit_zhongdun",
+          "unit_nubing",
+          "unit_chongche"
         ],
         "lastNotice": {
           "tone": "info",
-          "message": "已按当前阵法补齐：弓兵、轻骑兵"
+          "message": "已按当前阵法替换补齐：移除冲车，加入轻骑兵"
         }
       },
       "checkedTexts": [
-        "5/6",
+        "6/6",
         "阵法覆盖：2 阵均满足",
         "选择兵种"
       ],
-      "renderedTextCount": 67
+      "renderedTextCount": 80
     },
     "g02-05-unit-pool-large-contrast": {
-      "title": "大字/高对比/减少动效内联选择面板（胶囊与底部安全区）",
+      "title": "大字/高对比/减少动效兵种选择面板（胶囊与底部安全区）",
       "state": {
         "unitPoolDraft": [
           "unit_daodun",
+          "unit_changqiang",
           "unit_gongbing",
           "unit_qibing",
+          "unit_zhongdun",
           "unit_jibing"
         ],
         "poolEditing": true,
@@ -207,11 +235,339 @@
         "optionCount": 9
       },
       "checkedTexts": [
-        "草稿：4/6",
+        "6/6",
         "保存兵种池",
         "5★"
       ],
-      "renderedTextCount": 58
+      "renderedTextCount": 42
+    },
+    "g02-06-match-matching": {
+      "title": "匹配界面显示我方六个兵种单字块，对手兵种待定",
+      "state": {
+        "phase": "matching",
+        "playerUnitPool": [
+          {
+            "id": "unit_daodun",
+            "name": "刀盾兵",
+            "glyph": "刀"
+          },
+          {
+            "id": "unit_changqiang",
+            "name": "长枪兵",
+            "glyph": "枪"
+          },
+          {
+            "id": "unit_gongbing",
+            "name": "弓兵",
+            "glyph": "弓"
+          },
+          {
+            "id": "unit_zhongdun",
+            "name": "重盾兵",
+            "glyph": "盾"
+          },
+          {
+            "id": "unit_nubing",
+            "name": "弩兵",
+            "glyph": "弩"
+          },
+          {
+            "id": "unit_chongche",
+            "name": "冲车",
+            "glyph": "车"
+          }
+        ],
+        "aiUnitPool": null,
+        "layout": {
+          "opponent": {
+            "rect": {
+              "x": 16,
+              "y": 278,
+              "width": 718,
+              "height": 185
+            },
+            "padding": 12,
+            "headerHeight": 33,
+            "headerFontSize": 26,
+            "headerCenterY": 306.5,
+            "headingX": 28,
+            "statRightX": 722,
+            "statFontSize": 22,
+            "unitRowRect": {
+              "x": 28,
+              "y": 329,
+              "width": 694,
+              "height": 40
+            },
+            "unitLabelX": 28,
+            "unitLabelCenterY": 349,
+            "unitTilesX": 84,
+            "unitTilesWidth": 638,
+            "unitTileSize": 34,
+            "unitTileGap": 6,
+            "rowY": 379,
+            "rowHeight": 72,
+            "slots": [
+              {
+                "index": 0,
+                "rect": {
+                  "x": 28,
+                  "y": 379,
+                  "width": 224.66666666666666,
+                  "height": 72
+                },
+                "avatarRect": {
+                  "x": 36,
+                  "y": 387,
+                  "width": 56,
+                  "height": 56
+                },
+                "nameX": 102,
+                "nameWidth": 142.66666666666666,
+                "nameCenterY": 415
+              },
+              {
+                "index": 1,
+                "rect": {
+                  "x": 262.66666666666663,
+                  "y": 379,
+                  "width": 224.66666666666666,
+                  "height": 72
+                },
+                "avatarRect": {
+                  "x": 270.66666666666663,
+                  "y": 387,
+                  "width": 56,
+                  "height": 56
+                },
+                "nameX": 336.66666666666663,
+                "nameWidth": 142.66666666666663,
+                "nameCenterY": 415
+              },
+              {
+                "index": 2,
+                "rect": {
+                  "x": 497.3333333333333,
+                  "y": 379,
+                  "width": 224.66666666666666,
+                  "height": 72
+                },
+                "avatarRect": {
+                  "x": 505.3333333333333,
+                  "y": 387,
+                  "width": 56,
+                  "height": 56
+                },
+                "nameX": 571.3333333333333,
+                "nameWidth": 142.66666666666674,
+                "nameCenterY": 415
+              }
+            ]
+          },
+          "player": {
+            "rect": {
+              "x": 16,
+              "y": 1001,
+              "width": 718,
+              "height": 185
+            },
+            "padding": 12,
+            "headerHeight": 33,
+            "headerFontSize": 26,
+            "headerCenterY": 1029.5,
+            "headingX": 28,
+            "statRightX": 722,
+            "statFontSize": 22,
+            "unitRowRect": {
+              "x": 28,
+              "y": 1052,
+              "width": 694,
+              "height": 40
+            },
+            "unitLabelX": 28,
+            "unitLabelCenterY": 1072,
+            "unitTilesX": 84,
+            "unitTilesWidth": 638,
+            "unitTileSize": 34,
+            "unitTileGap": 6,
+            "rowY": 1102,
+            "rowHeight": 72,
+            "slots": [
+              {
+                "index": 0,
+                "rect": {
+                  "x": 28,
+                  "y": 1102,
+                  "width": 224.66666666666666,
+                  "height": 72
+                },
+                "avatarRect": {
+                  "x": 36,
+                  "y": 1110,
+                  "width": 56,
+                  "height": 56
+                },
+                "nameX": 102,
+                "nameWidth": 142.66666666666666,
+                "nameCenterY": 1138
+              },
+              {
+                "index": 1,
+                "rect": {
+                  "x": 262.66666666666663,
+                  "y": 1102,
+                  "width": 224.66666666666666,
+                  "height": 72
+                },
+                "avatarRect": {
+                  "x": 270.66666666666663,
+                  "y": 1110,
+                  "width": 56,
+                  "height": 56
+                },
+                "nameX": 336.66666666666663,
+                "nameWidth": 142.66666666666663,
+                "nameCenterY": 1138
+              },
+              {
+                "index": 2,
+                "rect": {
+                  "x": 497.3333333333333,
+                  "y": 1102,
+                  "width": 224.66666666666666,
+                  "height": 72
+                },
+                "avatarRect": {
+                  "x": 505.3333333333333,
+                  "y": 1110,
+                  "width": 56,
+                  "height": 56
+                },
+                "nameX": 571.3333333333333,
+                "nameWidth": 142.66666666666674,
+                "nameCenterY": 1138
+              }
+            ]
+          }
+        }
+      },
+      "checkedTexts": [
+        "兵种",
+        "待定",
+        "匹配中…",
+        "刀",
+        "枪",
+        "弓",
+        "盾",
+        "弩",
+        "车"
+      ],
+      "renderedTextCount": 31
+    },
+    "g02-07-match-success": {
+      "title": "匹配成功后双方均显示兵种单字块（AI 依据阵法 required_tag 推导）",
+      "state": {
+        "phase": "success",
+        "playerUnitPool": [
+          {
+            "id": "unit_daodun",
+            "name": "刀盾兵",
+            "glyph": "刀"
+          },
+          {
+            "id": "unit_changqiang",
+            "name": "长枪兵",
+            "glyph": "枪"
+          },
+          {
+            "id": "unit_gongbing",
+            "name": "弓兵",
+            "glyph": "弓"
+          },
+          {
+            "id": "unit_zhongdun",
+            "name": "重盾兵",
+            "glyph": "盾"
+          },
+          {
+            "id": "unit_nubing",
+            "name": "弩兵",
+            "glyph": "弩"
+          },
+          {
+            "id": "unit_chongche",
+            "name": "冲车",
+            "glyph": "车"
+          }
+        ],
+        "aiUnitPool": [
+          {
+            "id": "unit_daodun",
+            "name": "刀盾兵",
+            "glyph": "刀"
+          },
+          {
+            "id": "unit_changqiang",
+            "name": "长枪兵",
+            "glyph": "枪"
+          },
+          {
+            "id": "unit_gongbing",
+            "name": "弓兵",
+            "glyph": "弓"
+          },
+          {
+            "id": "unit_qibing",
+            "name": "轻骑兵",
+            "glyph": "骑"
+          },
+          {
+            "id": "unit_zhongdun",
+            "name": "重盾兵",
+            "glyph": "盾"
+          },
+          {
+            "id": "unit_jibing",
+            "name": "戟兵",
+            "glyph": "戟"
+          },
+          {
+            "id": "unit_nubing",
+            "name": "弩兵",
+            "glyph": "弩"
+          },
+          {
+            "id": "unit_zhongqi",
+            "name": "重骑兵",
+            "glyph": "重"
+          },
+          {
+            "id": "unit_chongche",
+            "name": "冲车",
+            "glyph": "车"
+          }
+        ]
+      },
+      "checkedTexts": [
+        "兵种",
+        "匹配成功",
+        "刀",
+        "枪",
+        "弓",
+        "盾",
+        "弩",
+        "车",
+        "刀",
+        "枪",
+        "弓",
+        "骑",
+        "盾",
+        "戟",
+        "弩",
+        "重",
+        "车"
+      ],
+      "renderedTextCount": 43
     }
   }
 }
