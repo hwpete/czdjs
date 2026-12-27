@@ -251,16 +251,18 @@ test("TC-FORM-09 center rotation and slot mirror use (-dq,-dr) only", async () =
     ],
     form_shemao: [
       [0, 0],
-      [1, 0],
-      [-1, 0],
+      [0, 1],
+      [-1, 1],
+      [-1, 2],
     ],
     form_bagua: [
       [0, 0],
       [1, 0],
       [-1, 0],
       [0, 1],
+      [-1, 1],
+      [0, -1],
       [1, -1],
-      [-1, -1],
     ],
   };
   const general = offsetToAxial(9, 26);

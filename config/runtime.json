@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "status": "ready",
-  "configVersion": "2.1.3",
-  "contentDigest": "119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a",
+  "configVersion": "2.1.4",
+  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "a7c8ae4930bd515e25e01197b4c3316fbf6ca86085cb5cc32a83e976a00ee4d4",
+  "manifestSha256": "f15229a0efb618aacecb4ea8d44ae5b3a685c3e57950a1656174358d06fa72f7",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
@@ -34,13 +34,13 @@
       "path": "config/generated/tables/formations.json",
       "rows": 15,
       "bytes": 4623,
-      "sha256": "c50a97f0d1713a98f0ff1162f8f2bd5d70f095be3a605eef9055b07478e2e276"
+      "sha256": "91a9e1cfbf881940251c189541011b06088e11787085b52eba3f2442baf8731a"
     },
     "formation_slots": {
       "path": "config/generated/tables/formation_slots.json",
-      "rows": 59,
-      "bytes": 13802,
-      "sha256": "24104efd7f8cbec915a084e775638fad3718909944c4e238f535a8675b8218df"
+      "rows": 82,
+      "bytes": 19612,
+      "sha256": "14ab9c696ace2e090be822d418ae642b9467ff8137c76b25f0a45f84aedcfe3b"
     },
     "equipment": {
       "path": "config/generated/tables/equipment.json",
@@ -160,7 +160,7 @@
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 16754,
-    "sha256": "b60e0c06c58cc161ec9800c2cf15015d0868a326630966710c1168abbf27f5bd"
+    "sha256": "f7530aba149e405f964870a58752bb344f8004a13be23ceedf8237fb2984fdb8"
   },
   "resourcesManifest": "config/resources.json"
 }

@@ -171,7 +171,7 @@ test("D-06 data: 31-sheet config exposes 9 units/15 generals/30 equipment/15 ski
     [0, 4, 8, 12, 16, 20],
   );
   assert.equal(tables.formations.length, 15);
-  assert.equal(tables.formation_slots.length, 59);
+  assert.equal(tables.formation_slots.length, 82);
   assert.equal(tables.equipment.length, 30);
   assert.equal(tables.equipment_effects.length, 12);
   assert.equal(tables.general_skills.length, 15);

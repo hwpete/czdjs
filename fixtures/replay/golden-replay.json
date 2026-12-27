@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "description": "E-07 fixed-seed replay fixture bound to config_version 2.1.1 (G-03: +4% per star; 12 rounds, 4 gates)",
+  "description": "E-07 fixed-seed replay fixture bound to config_version 2.1.4 (G-03: +4% per star; 12 rounds, 4 gates)",
   "replay": {
     "schemaVersion": 1,
     "header": {
       "matchSeed": 20261218,
-      "configVersion": "2.1.3",
-      "configDigest": "119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a",
+      "configVersion": "2.1.4",
+      "configDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
       "simVersion": "sim.v1",
       "prngVersion": "xorshift32.v1"
     },
@@ -112,18 +112,18 @@
     ]
   },
   "expected": {
-    "inputDigest": "923eb2b02d7430a844c1b4392cc8f3f8995ba091c6c5e60f9d3776b73f98aaf4",
+    "inputDigest": "862cdaf07cb9eecca845bf2db2f3bddba10435de3e283c6601574a3d3f61961f",
     "summary": {
       "schemaVersion": 1,
       "matchSeed": 20261218,
-      "configVersion": "2.1.3",
-      "configDigest": "119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a",
+      "configVersion": "2.1.4",
+      "configDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
       "simVersion": "sim.v1",
       "prngVersion": "xorshift32.v1",
       "orderCount": 4,
       "lastOrderRound": 1,
       "techSelections": [],
-      "inputDigest": "923eb2b02d7430a844c1b4392cc8f3f8995ba091c6c5e60f9d3776b73f98aaf4"
+      "inputDigest": "862cdaf07cb9eecca845bf2db2f3bddba10435de3e283c6601574a3d3f61961f"
     }
   }
 }

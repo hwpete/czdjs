@@ -542,17 +542,20 @@ export function computeLoadoutLayout(
 
   const coverageInput = input.unitPoolCoverage ?? [];
   const poolHasMissing = coverageInput.some(
-    (entry) => entry.missingTags.length > 0,
+    (entry) =>
+      entry.missingTags.length > 0 ||
+      (entry.missingUnitIds?.length ?? 0) > 0,
   );
   const missingTagSet = new Set<string>();
   for (const entry of coverageInput) {
     for (const tag of entry.missingTags) missingTagSet.add(tag);
+    for (const name of entry.missingUnitNames ?? []) missingTagSet.add(name);
   }
   const coverageSummary =
     coverageInput.length === 0
       ? LOADOUT_UNIT_POOL_EMPTY_COVERAGE
       : poolHasMissing
-        ? `阵法缺：${Array.from(missingTagSet).map((tag) => unitTagLabel(tag)).join("、")}`
+        ? `阵法缺：${Array.from(missingTagSet).join("、")}`
         : `阵法覆盖：${coverageInput.length} 阵均满足`;
   const poolCoverageLines: readonly LoadoutPoolCoverageLine[] = Object.freeze(
     wrapTextLines(

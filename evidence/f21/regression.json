@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T16:12:34.322Z",
-  "configVersion": "2.0.3",
+  "generatedAt": "2026-12-27T14:57:52.775Z",
+  "configVersion": "2.1.4",
   "matches": 30,
   "failures": 0,
   "ok": true,
@@ -41,8 +41,8 @@
       "index": 1,
       "seed": 181698,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_guanyu",
+        "gen_xiahouyuan",
+        "gen_liubei",
         "gen_zhangfei"
       ],
       "round": 12,
@@ -75,9 +75,9 @@
       "index": 2,
       "seed": 390067,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_zhangfei",
-        "gen_guanyu"
+        "gen_zhouyu",
+        "gen_zhaoyun",
+        "gen_sunce"
       ],
       "round": 12,
       "outcome": "draw",
@@ -109,8 +109,8 @@
       "index": 3,
       "seed": 548566,
       "aiGenerals": [
-        "gen_zhugeliang",
         "gen_guanyu",
+        "gen_xiahoudun",
         "gen_zhangfei"
       ],
       "round": 12,
@@ -143,9 +143,9 @@
       "index": 4,
       "seed": 711389,
       "aiGenerals": [
+        "gen_sunquan",
         "gen_zhangfei",
-        "gen_zhugeliang",
-        "gen_guanyu"
+        "gen_caocao"
       ],
       "round": 12,
       "outcome": "draw",
@@ -178,8 +178,8 @@
       "seed": 891162,
       "aiGenerals": [
         "gen_zhugeliang",
-        "gen_zhangfei",
-        "gen_guanyu"
+        "gen_sunce",
+        "gen_zhaoyun"
       ],
       "round": 12,
       "outcome": "draw",
@@ -211,9 +211,9 @@
       "index": 6,
       "seed": 1047545,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_guanyu",
-        "gen_zhangfei"
+        "gen_xiahoudun",
+        "gen_lvmeng",
+        "gen_caocao"
       ],
       "round": 12,
       "outcome": "draw",
@@ -245,8 +245,8 @@
       "index": 7,
       "seed": 1219674,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhangfei",
+        "gen_zhaoyun",
+        "gen_liubei",
         "gen_zhugeliang"
       ],
       "round": 12,
@@ -279,9 +279,9 @@
       "index": 8,
       "seed": 1398653,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhugeliang",
-        "gen_zhangfei"
+        "gen_zhaoyun",
+        "gen_caoren",
+        "gen_zhugeliang"
       ],
       "round": 12,
       "outcome": "draw",
@@ -313,9 +313,9 @@
       "index": 9,
       "seed": 1568312,
       "aiGenerals": [
-        "gen_zhangfei",
-        "gen_guanyu",
-        "gen_zhugeliang"
+        "gen_zhaoyun",
+        "gen_xiahouyuan",
+        "gen_zhangfei"
       ],
       "round": 12,
       "outcome": "draw",
@@ -347,9 +347,9 @@
       "index": 10,
       "seed": 1742101,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_guanyu",
-        "gen_zhangfei"
+        "gen_liubei",
+        "gen_xiahouyuan",
+        "gen_sunce"
       ],
       "round": 12,
       "outcome": "draw",
@@ -381,9 +381,9 @@
       "index": 11,
       "seed": 1917490,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhangfei",
-        "gen_zhugeliang"
+        "gen_simayi",
+        "gen_sunce",
+        "gen_xiahoudun"
       ],
       "round": 12,
       "outcome": "draw",
@@ -415,9 +415,9 @@
       "index": 12,
       "seed": 2088869,
       "aiGenerals": [
-        "gen_guanyu",
         "gen_zhugeliang",
-        "gen_zhangfei"
+        "gen_lvmeng",
+        "gen_caoren"
       ],
       "round": 12,
       "outcome": "draw",
@@ -449,9 +449,9 @@
       "index": 13,
       "seed": 2263348,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_zhangfei",
-        "gen_guanyu"
+        "gen_xiahoudun",
+        "gen_lvmeng",
+        "gen_caocao"
       ],
       "round": 12,
       "outcome": "draw",
@@ -483,9 +483,9 @@
       "index": 14,
       "seed": 2441267,
       "aiGenerals": [
-        "gen_zhangfei",
+        "gen_caocao",
         "gen_guanyu",
-        "gen_zhugeliang"
+        "gen_xiahoudun"
       ],
       "round": 12,
       "outcome": "draw",
@@ -517,9 +517,9 @@
       "index": 15,
       "seed": 2618006,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhugeliang",
-        "gen_zhangfei"
+        "gen_xiahouyuan",
+        "gen_sunquan",
+        "gen_sunjian"
       ],
       "round": 12,
       "outcome": "draw",
@@ -551,9 +551,9 @@
       "index": 16,
       "seed": 2796495,
       "aiGenerals": [
-        "gen_zhangfei",
-        "gen_guanyu",
-        "gen_zhugeliang"
+        "gen_sunjian",
+        "gen_simayi",
+        "gen_lvmeng"
       ],
       "round": 12,
       "outcome": "draw",
@@ -585,9 +585,9 @@
       "index": 17,
       "seed": 2969384,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_zhangfei",
-        "gen_guanyu"
+        "gen_caocao",
+        "gen_xiahouyuan",
+        "gen_zhouyu"
       ],
       "round": 12,
       "outcome": "draw",
@@ -619,9 +619,9 @@
       "index": 18,
       "seed": 3144713,
       "aiGenerals": [
-        "gen_zhugeliang",
+        "gen_liubei",
         "gen_guanyu",
-        "gen_zhangfei"
+        "gen_zhaoyun"
       ],
       "round": 12,
       "outcome": "draw",
@@ -654,7 +654,7 @@
       "seed": 3319522,
       "aiGenerals": [
         "gen_zhugeliang",
-        "gen_guanyu",
+        "gen_sunjian",
         "gen_zhangfei"
       ],
       "round": 12,
@@ -687,9 +687,9 @@
       "index": 20,
       "seed": 3497831,
       "aiGenerals": [
+        "gen_sunce",
         "gen_guanyu",
-        "gen_zhangfei",
-        "gen_zhugeliang"
+        "gen_sunjian"
       ],
       "round": 12,
       "outcome": "draw",
@@ -721,8 +721,8 @@
       "index": 21,
       "seed": 3672480,
       "aiGenerals": [
-        "gen_zhangfei",
-        "gen_zhugeliang",
+        "gen_sunquan",
+        "gen_zhaoyun",
         "gen_guanyu"
       ],
       "round": 12,
@@ -755,9 +755,9 @@
       "index": 22,
       "seed": 3849229,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_guanyu",
-        "gen_zhangfei"
+        "gen_liubei",
+        "gen_lvmeng",
+        "gen_simayi"
       ],
       "round": 12,
       "outcome": "draw",
@@ -789,9 +789,9 @@
       "index": 23,
       "seed": 4027618,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_zhangfei",
-        "gen_guanyu"
+        "gen_sunquan",
+        "gen_liubei",
+        "gen_zhangfei"
       ],
       "round": 12,
       "outcome": "draw",
@@ -823,9 +823,9 @@
       "index": 24,
       "seed": 4201587,
       "aiGenerals": [
-        "gen_zhugeliang",
-        "gen_guanyu",
-        "gen_zhangfei"
+        "gen_sunce",
+        "gen_caocao",
+        "gen_zhouyu"
       ],
       "round": 12,
       "outcome": "draw",
@@ -857,9 +857,9 @@
       "index": 25,
       "seed": 4380016,
       "aiGenerals": [
-        "gen_zhangfei",
-        "gen_zhugeliang",
-        "gen_guanyu"
+        "gen_sunquan",
+        "gen_guanyu",
+        "gen_caoren"
       ],
       "round": 12,
       "outcome": "draw",
@@ -891,9 +891,9 @@
       "index": 26,
       "seed": 4551295,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhugeliang",
-        "gen_zhangfei"
+        "gen_liubei",
+        "gen_zhangfei",
+        "gen_sunjian"
       ],
       "round": 12,
       "outcome": "draw",
@@ -925,9 +925,9 @@
       "index": 27,
       "seed": 4743364,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhangfei",
-        "gen_zhugeliang"
+        "gen_xiahoudun",
+        "gen_zhouyu",
+        "gen_liubei"
       ],
       "round": 12,
       "outcome": "draw",
@@ -959,9 +959,9 @@
       "index": 28,
       "seed": 4919823,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhugeliang",
-        "gen_zhangfei"
+        "gen_zhangfei",
+        "gen_xiahoudun",
+        "gen_caocao"
       ],
       "round": 12,
       "outcome": "draw",
@@ -993,9 +993,9 @@
       "index": 29,
       "seed": 5116762,
       "aiGenerals": [
-        "gen_guanyu",
-        "gen_zhugeliang",
-        "gen_zhangfei"
+        "gen_sunjian",
+        "gen_sunce",
+        "gen_simayi"
       ],
       "round": 12,
       "outcome": "draw",

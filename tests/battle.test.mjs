@@ -654,8 +654,8 @@ test("SCR-08 view maps real C-05/C-06 records: tokens, walls, formation, injury 
   assert.equal(generalDetail.sideLabel, "己方");
   assert.equal(generalDetail.stateLabel, "成阵");
   assert.equal(generalDetail.formationName, "青龙偃月阵");
-  assert.ok(generalDetail.requiredLineupText.includes("前排×2"));
-  assert.ok(generalDetail.requiredLineupText.includes("后排×1"));
+  assert.ok(generalDetail.requiredLineupText.includes("刀盾兵×2"));
+  assert.ok(generalDetail.requiredLineupText.includes("弓兵×1"));
   assert.ok(generalDetail.requiredLineupText.includes("武将×1"));
   assert.equal(generalDetail.joinRadiusHex, 3);
   assert.equal(generalDetail.failureReasonLabel, null);
@@ -979,7 +979,7 @@ test("drawBattle renders SCR-08: walls, auto hint, zoom entry, injury glyphs and
     "己方",
     "领阵",
     "编制",
-    "前排×2",
+    "刀盾兵×2",
     "缺员",
     "无",
     "建议",

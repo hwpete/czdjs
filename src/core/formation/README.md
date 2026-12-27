@@ -22,7 +22,7 @@ const formationConfig = createFormationConfig(tables); // 需含 formations / fo
 
 ## 冻结配置与 D8 常量
 
-- `formations` / `formation_slots` 来自 E-06 冻结表；启动时校验：3 阵法、`@general` 槽唯一且偏移 (0,0)、槽位连续、`maintain_threshold` 小阵为 0、大阵 ≥1、`bonus_scope=self_only`。
+- `formations` / `formation_slots` 来自 E-06 冻结表；启动时校验：15 阵法 / 82 槽位（v2.1.6，具体 `required_unit_id`，每阵 1–2 种兵种）、`@general` 槽唯一且偏移 (0,0)、槽位连续、小阵 6 个（3–4 槽）`maintain_threshold=0`、大阵 9 个（5–8 槽）`maintain_threshold=4`、`bonus_scope=self_only`。
 - `mode_params.formation_join_radius` 必须为 3。
 - D8 首版常量（数据文档未入配置表，模块内以具名常量固化并导出）：
   - 散兵列阵 `unit_daodun`/`unit_changqiang` 同类六邻相邻：攻击间隔 ×0.92、向下取整、最低 500ms；不叠加；骑兵/弓兵不参与。
@@ -42,7 +42,7 @@ const formationConfig = createFormationConfig(tables); // 需含 formations / fo
 
 ## 验证
 
-`node --test tests/formation.test.mjs` 覆盖 TC-FORM-01~10 与 TC-SCT-01~10（含配置校验、镜像 `(-dq,-dr)`、两将争兵、补位成功/失败、大阵维持/散阵、溃散缓冲、散兵列阵、关羽/张飞/诸葛亮单走效果与暂停恢复、五类建议去重与公开信息边界、确定性重放）。
+`node --test tests/formation.test.mjs` 覆盖 TC-FORM-01~10、TC-SCT-01~10 与 JYKJ-156 阵型 v2.1.6 回归（含配置校验、15 阵/82 槽与 6 small+9 large 分类、镜像 `(-dq,-dr)`、两将争兵、补位成功/失败、7 槽八卦/赤壁与 8 槽疾风成阵/维持/散阵、全阵法部署锚点、溃散缓冲、散兵列阵、关羽/张飞/诸葛亮单走效果与暂停恢复、五类建议去重与公开信息边界、确定性重放）。
 
 ## 已知边界
 

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.3",
+  "configVersion": "2.1.4",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a",
+  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "296ab06b5b40e2e5ba00716f90e57218b03439079b4a4b363493769963cb6262",
+    "sha256": "7075cb94be594915ab3f90810cbb0b6ebc1b8f7e1bab865d46a5683d6ade09a1",
     "tableSheets": [
       "units",
       "characters",
@@ -44,7 +44,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "54c3b54bb725c4754b481798ae7f26791bff0c1f70e473d6c7384842d189e312"
+    "sha256": "3188dafbb81a9afc91645bed8f8eeb2f45d56c6886b88f05afda0f3267a0fc5d"
   },
   "tables": {
     "units": {
@@ -132,28 +132,28 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 1275,
-      "csvSha256": "f6c4461380690552ce9f73d15025a16d3648b709f22360d418ac42e28d8de2ab",
+      "csvBytes": 1320,
+      "csvSha256": "83636bcdcd2ac027b4a6b03d9bc230188b5db25b71a170bd2cac1d8ad27ba2e3",
       "jsonBytes": 4623,
-      "jsonSha256": "c50a97f0d1713a98f0ff1162f8f2bd5d70f095be3a605eef9055b07478e2e276"
+      "jsonSha256": "91a9e1cfbf881940251c189541011b06088e11787085b52eba3f2442baf8731a"
     },
     "formation_slots": {
       "kind": "entities",
       "csv": "config/csv/formation_slots.csv",
       "json": "config/generated/tables/formation_slots.json",
-      "sourceRows": 59,
-      "runtimeRows": 59,
+      "sourceRows": 82,
+      "runtimeRows": 82,
       "excludedDuplicates": [],
       "excludedPending": [],
       "provenance": {
-        "confirmed": 59,
+        "confirmed": 82,
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 3009,
-      "csvSha256": "5632cb3f2e35144909c0b2b6cc3e83b218b57396034e4dd22da23adcb8fc36f9",
-      "jsonBytes": 13802,
-      "jsonSha256": "24104efd7f8cbec915a084e775638fad3718909944c4e238f535a8675b8218df"
+      "csvBytes": 4566,
+      "csvSha256": "7bf7548d2d6ef09d3263931e26420022f94b5bf74cdd75c5d4123fba4ac86ad2",
+      "jsonBytes": 19612,
+      "jsonSha256": "14ab9c696ace2e090be822d418ae642b9467ff8137c76b25f0a45f84aedcfe3b"
     },
     "equipment": {
       "kind": "entities",
@@ -667,7 +667,7 @@
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 16754,
-    "sha256": "b60e0c06c58cc161ec9800c2cf15015d0868a326630966710c1168abbf27f5bd",
+    "sha256": "f7530aba149e405f964870a58752bb344f8004a13be23ceedf8237fb2984fdb8",
     "pendingCount": 24,
     "provisionalCount": 27
   },
@@ -719,13 +719,13 @@
     },
     {
       "path": "config/csv/formation_slots.csv",
-      "bytes": 3009,
-      "sha256": "5632cb3f2e35144909c0b2b6cc3e83b218b57396034e4dd22da23adcb8fc36f9"
+      "bytes": 4566,
+      "sha256": "7bf7548d2d6ef09d3263931e26420022f94b5bf74cdd75c5d4123fba4ac86ad2"
     },
     {
       "path": "config/csv/formations.csv",
-      "bytes": 1275,
-      "sha256": "f6c4461380690552ce9f73d15025a16d3648b709f22360d418ac42e28d8de2ab"
+      "bytes": 1320,
+      "sha256": "83636bcdcd2ac027b4a6b03d9bc230188b5db25b71a170bd2cac1d8ad27ba2e3"
     },
     {
       "path": "config/csv/general_progression.csv",
@@ -844,13 +844,13 @@
     },
     {
       "path": "config/generated/tables/formation_slots.json",
-      "bytes": 13802,
-      "sha256": "24104efd7f8cbec915a084e775638fad3718909944c4e238f535a8675b8218df"
+      "bytes": 19612,
+      "sha256": "14ab9c696ace2e090be822d418ae642b9467ff8137c76b25f0a45f84aedcfe3b"
     },
     {
       "path": "config/generated/tables/formations.json",
       "bytes": 4623,
-      "sha256": "c50a97f0d1713a98f0ff1162f8f2bd5d70f095be3a605eef9055b07478e2e276"
+      "sha256": "91a9e1cfbf881940251c189541011b06088e11787085b52eba3f2442baf8731a"
     },
     {
       "path": "config/generated/tables/general_progression.json",
@@ -925,7 +925,7 @@
     {
       "path": "config/generated/unconfirmed.json",
       "bytes": 16754,
-      "sha256": "b60e0c06c58cc161ec9800c2cf15015d0868a326630966710c1168abbf27f5bd"
+      "sha256": "f7530aba149e405f964870a58752bb344f8004a13be23ceedf8237fb2984fdb8"
     }
   ]
 }

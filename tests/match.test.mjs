@@ -904,7 +904,7 @@ test("C-09 same seed and orders produce identical orders, battle digests and res
 });
 
 
-test("G-02 AI unit pool is the config-ordered tag union of selected generals' formations", () => {
+test("G-02 AI unit pool is the config-ordered required-unit union of selected generals' formations", () => {
   const playerPool = [
     "unit_daodun",
     "unit_changqiang",
@@ -914,11 +914,11 @@ test("G-02 AI unit pool is the config-ordered tag union of selected generals' fo
     "unit_jibing",
   ];
   const expected = new Map([
-    ["gen_zhangfei", ["unit_changqiang", "unit_qibing", "unit_jibing", "unit_zhongqi"]],
-    ["gen_sunjian", ["unit_daodun", "unit_changqiang", "unit_zhongdun", "unit_jibing", "unit_zhongqi", "unit_chongche"]],
-    ["gen_guanyu", ["unit_daodun", "unit_changqiang", "unit_gongbing", "unit_zhongdun", "unit_jibing", "unit_nubing", "unit_zhongqi", "unit_chongche"]],
-    ["gen_zhugeliang", tables.units.filter((row) => row.enabled === true).map((row) => row.id)],
-    ["gen_caoren", ["unit_daodun", "unit_changqiang", "unit_qibing", "unit_zhongdun", "unit_jibing", "unit_zhongqi", "unit_chongche"]],
+    ["gen_zhangfei", ["unit_changqiang"]],
+    ["gen_sunjian", ["unit_changqiang"]],
+    ["gen_guanyu", ["unit_daodun", "unit_gongbing"]],
+    ["gen_zhugeliang", ["unit_zhongdun", "unit_nubing"]],
+    ["gen_caoren", ["unit_zhongdun"]],
   ]);
   for (const [generalId, pool] of expected) {
     const { match } = makeMatch({
@@ -932,7 +932,7 @@ test("G-02 AI unit pool is the config-ordered tag union of selected generals' fo
   }
   const { match: defaultAi } = makeMatch({ matchSeed: 12 });
   assert.equal(defaultAi.getSideResourceState("ai").selectedGenerals[0], "gen_guanyu");
-  assert.equal(defaultAi.getSideResourceState("ai").unitPool.length, 8);
+  assert.deepEqual(defaultAi.getSideResourceState("ai").unitPool, ["unit_daodun", "unit_gongbing"]);
   const { match: legacyExplicitAll } = makeMatch({
     matchSeed: 13,
     aiSelectedGenerals: ["gen_zhangfei"],
@@ -979,7 +979,7 @@ test("G-02 player and AI recruit/refresh paths stay inside each side's effective
   };
   for (const side of ["player", "ai"]) {
     const allowed = new Set(match.getSideResourceState(side).unitPool);
-    assert.equal(allowed.size, side === "player" ? 6 : 4);
+    assert.equal(allowed.size, side === "player" ? 6 : 1);
     let unitCharsSeen = 0;
     const inspect = (charId) => {
       const character = characterById.get(charId);

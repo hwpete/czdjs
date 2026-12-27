@@ -35,7 +35,7 @@ TC-FARM-02,验收用例 v2.0.1,§G,N,敌方不显示屯田区/农夫/产量；�
 TC-FOOD-01,验收用例 v2.0.1,§G,N,每产粮位每周期 `food_capacity_current += 8`（精耕追加）；只加当前容量、不加上限；达到 `food_cap` 溢出丢弃,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 每产粮位每周期 +8 只加 food_capacity_current、到 food_cap 溢出丢弃、招募后下轮首产
 TC-FOOD-02,验收用例 v2.0.1,§G,E,`food_cap_add` 同时加 `food_capacity_current` 与 `food_cap`；`farm_yield_add` 只加 `food_capacity_current`；阵亡释放占用不回退容量,JYKJ-58,C-04,B-10,node:test,tests/barracks.test.mjs,evidence/c04/verification.md,已覆盖（本地单测）,C-04 food_cap_add 同加当前/上限；farm_yield_add 只改每产粮位产量并只加当前容量；阵亡释放占用不回退容量
 TC-FORM-01,验收用例 v2.0.1,§E,N,槽位按 hex 偏移排位；前/后排加成按 v2.0 §6.1,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
-TC-FORM-02,验收用例 v2.0.1,§E,N,偏移与数据文档 D5 一致；人数按配置表青龙 4/4、蛇矛 3/3、八卦 6/6，八卦维持门槛 4,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
+TC-FORM-02,验收用例 v2.0.1,§E,N,偏移与数据文档 D5 一致；v2.1.6 配置 15 阵 82 槽（具体兵种）：青龙 4/4、蛇矛 4/4、八卦 7/7、疾风 8/8；small 6 个 maintain=0、large 9 个 maintain=4,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-03,验收用例 v2.0.1,§E,E,按 hex 距离 ≤3 判定附近,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-04,验收用例 v2.0.1,§E,E,本次不成阵；单位回退散兵等待下次,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,
 TC-FORM-05,验收用例 v2.0.1,§E,E,未接敌、同兵种、hex 距离≤3；找不到散阵,JYKJ-75,C-06,C-01;C-05,node:test,,evidence/c06/verification.md,待实现,

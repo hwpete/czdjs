@@ -336,11 +336,18 @@ export function deriveFormationUnitPoolIds(
       formationByGeneral.set(generalId, formationId);
     }
   }
+  const unitIdsByFormation = new Map<string, string[]>();
   const tagsByFormation = new Map<string, string[]>();
   for (const row of rowsOf(tables, "formation_slots")) {
     const formationId = asNonEmptyString(row.formation_id);
     if (formationId === null) continue;
     const requiredUnitId = asNonEmptyString(row.required_unit_id);
+    if (requiredUnitId !== null && requiredUnitId !== "@general") {
+      const unitIds = unitIdsByFormation.get(formationId) ?? [];
+      if (!unitIds.includes(requiredUnitId)) unitIds.push(requiredUnitId);
+      unitIdsByFormation.set(formationId, unitIds);
+      continue;
+    }
     if (requiredUnitId === "@general") continue;
     const tag = asNonEmptyString(row.required_tag);
     if (tag === null) continue;
@@ -348,20 +355,30 @@ export function deriveFormationUnitPoolIds(
     if (!tags.includes(tag)) tags.push(tag);
     tagsByFormation.set(formationId, tags);
   }
+  const requiredUnitIds = new Set<string>();
   const requiredTags = new Set<string>();
   for (const generalId of generalIds) {
     const formationId = formationByGeneral.get(generalId);
     if (!formationId) continue;
+    for (const unitId of unitIdsByFormation.get(formationId) ?? []) {
+      requiredUnitIds.add(unitId);
+    }
     for (const tag of tagsByFormation.get(formationId) ?? []) {
       requiredTags.add(tag);
     }
   }
-  if (requiredTags.size === 0) return Object.freeze([]);
+  if (requiredUnitIds.size === 0 && requiredTags.size === 0) {
+    return Object.freeze([]);
+  }
   const ids: string[] = [];
   for (const row of rowsOf(tables, "units")) {
     if (row.enabled === false) continue;
     const id = asNonEmptyString(row.id);
     if (id === null) continue;
+    if (requiredUnitIds.has(id)) {
+      ids.push(id);
+      continue;
+    }
     const tags = Array.isArray(row.tags)
       ? row.tags
           .map(asNonEmptyString)

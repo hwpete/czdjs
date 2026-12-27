@@ -1696,6 +1696,9 @@ export interface LoadoutFormationCoverage {
   readonly generalName: string;
   readonly formationId: string;
   readonly formationName: string;
+  readonly requiredUnitIds: readonly string[];
+  readonly missingUnitIds: readonly string[];
+  readonly missingUnitNames: readonly string[];
   readonly requiredTags: readonly string[];
   readonly missingTags: readonly string[];
   readonly covered: boolean;
@@ -1718,13 +1721,26 @@ export function getLoadoutFormationCoverage(
     const general = catalog.getGeneral(generalId);
     const formation = general ? catalog.getFormation(general.formationId) : null;
     if (!general || !formation) continue;
+    const requiredUnitIds: string[] = [];
     const requiredTags: string[] = [];
     for (const slot of formation.slots) {
-      if (slot.requiredUnitId === "@general" || !slot.requiredTag) continue;
-      if (!requiredTags.includes(slot.requiredTag)) {
+      if (slot.requiredUnitId === "@general") continue;
+      if (slot.requiredUnitId !== null) {
+        if (!requiredUnitIds.includes(slot.requiredUnitId)) {
+          requiredUnitIds.push(slot.requiredUnitId);
+        }
+        continue;
+      }
+      if (slot.requiredTag && !requiredTags.includes(slot.requiredTag)) {
         requiredTags.push(slot.requiredTag);
       }
     }
+    const missingUnitIds = requiredUnitIds.filter(
+      (unitId) => !effectiveIds.has(unitId),
+    );
+    const missingUnitNames = missingUnitIds.map((unitId) =>
+      unitShortName(catalog.getUnitName(unitId)),
+    );
     const missingTags = requiredTags.filter(
       (tag) => !pooledTags.some((tags) => tags.includes(tag)),
     );
@@ -1734,9 +1750,12 @@ export function getLoadoutFormationCoverage(
         generalName: general.name,
         formationId: formation.id,
         formationName: formation.name,
+        requiredUnitIds: Object.freeze(requiredUnitIds),
+        missingUnitIds: Object.freeze(missingUnitIds),
+        missingUnitNames: Object.freeze(missingUnitNames),
         requiredTags: Object.freeze(requiredTags),
         missingTags: Object.freeze(missingTags),
-        covered: missingTags.length === 0,
+        covered: missingUnitIds.length === 0 && missingTags.length === 0,
       }),
     );
   }
@@ -1749,42 +1768,65 @@ function missingTagsFromCoverage(
   const result = new Set<string>();
   for (const entry of coverage) {
     for (const tag of entry.missingTags) result.add(tag);
+    for (const unitId of entry.missingUnitIds) result.add(`unit:${unitId}`);
   }
   return result;
 }
 
-function requiredTagsForWorking(
-  catalog: LoadoutCatalog,
-  working: WorkingLoadout,
+function requiredKeysForCoverage(
+  coverage: readonly LoadoutFormationCoverage[],
 ): readonly string[] {
   const required: string[] = [];
-  const coverage = getLoadoutFormationCoverage(
-    catalog,
-    working.slots,
-    effectiveUnitPoolIds(catalog, working.unitPool ?? []),
-  );
   for (const entry of coverage) {
+    for (const unitId of entry.requiredUnitIds) {
+      const key = `unit:${unitId}`;
+      if (!required.includes(key)) required.push(key);
+    }
     for (const tag of entry.requiredTags) {
-      if (!required.includes(tag)) required.push(tag);
+      const key = `tag:${tag}`;
+      if (!required.includes(key)) required.push(key);
     }
   }
   return Object.freeze(required);
 }
 
-function coveredTagCount(
+function unitMatchesRequirement(
+  unit: { readonly id: string; readonly tags: readonly string[] },
+  requirementKey: string,
+): boolean {
+  if (requirementKey.startsWith("unit:")) {
+    return unit.id === requirementKey.slice("unit:".length);
+  }
+  if (requirementKey.startsWith("tag:")) {
+    return unit.tags.includes(requirementKey.slice("tag:".length));
+  }
+  return false;
+}
+
+function coveredRequirementCount(
   catalog: LoadoutCatalog,
   pool: readonly string[],
-  requiredTags: readonly string[],
+  requiredKeys: readonly string[],
 ): number {
   const covered = new Set<string>();
   for (const unitId of pool) {
     const unit = catalog.getUnit(unitId);
     if (!unit || !unit.enabled) continue;
-    for (const tag of unit.tags) {
-      if (requiredTags.includes(tag)) covered.add(tag);
+    for (const key of requiredKeys) {
+      if (unitMatchesRequirement(unit, key)) covered.add(key);
     }
   }
   return covered.size;
+}
+
+function requirementLabel(catalog: LoadoutCatalog, key: string): string {
+  if (key.startsWith("unit:")) {
+    return unitShortName(catalog.getUnitName(key.slice("unit:".length)));
+  }
+  if (key.startsWith("tag:")) {
+    return unitTagLabel(key.slice("tag:".length));
+  }
+  return key;
 }
 
 export function fillUnitPoolFromFormations(
@@ -1796,8 +1838,13 @@ export function fillUnitPoolFromFormations(
   let pool = catalog.units
     .filter((unit) => unit.enabled && sourcePool.includes(unit.id))
     .map((unit) => unit.id);
-  const requiredTags = requiredTagsForWorking(catalog, working);
-  const requiredSet = new Set(requiredTags);
+  const workingCoverage = getLoadoutFormationCoverage(
+    catalog,
+    working.slots,
+    effectiveUnitPoolIds(catalog, working.unitPool ?? []),
+  );
+  const requiredKeys = requiredKeysForCoverage(workingCoverage);
+  const requiredSet = new Set(requiredKeys);
   const original = [...pool];
   const added: string[] = [];
   const removed: string[] = [];
@@ -1811,13 +1858,13 @@ export function fillUnitPoolFromFormations(
     const missing = missingTagsFromCoverage(coverage);
     if (missing.size === 0) break;
     let changed = false;
-    for (const tag of requiredTags) {
-      if (!missing.has(tag)) continue;
+    for (const key of requiredKeys) {
+      if (!missing.has(key)) continue;
       const candidate = catalog.units.find(
         (unit) =>
           unit.enabled &&
           !pool.includes(unit.id) &&
-          unit.tags.includes(tag),
+          unitMatchesRequirement(unit, key),
       );
       if (!candidate) continue;
       if (pool.length < catalog.unitPoolMax) {
@@ -1826,7 +1873,7 @@ export function fillUnitPoolFromFormations(
         changed = true;
         break;
       }
-      const beforeScore = coveredTagCount(catalog, pool, requiredTags);
+      const beforeScore = coveredRequirementCount(catalog, pool, requiredKeys);
       let removeIndex = -1;
       let bestCovered = beforeScore;
       let bestUseful = Number.POSITIVE_INFINITY;
@@ -1838,11 +1885,11 @@ export function fillUnitPoolFromFormations(
           ...pool.slice(index + 1),
           candidate.id,
         ];
-        const covered = coveredTagCount(catalog, trial, requiredTags);
+        const covered = coveredRequirementCount(catalog, trial, requiredKeys);
         if (covered <= beforeScore || covered < bestCovered) continue;
         const unit = catalog.getUnit(unitId);
         const useful = unit
-          ? unit.tags.filter((entry) => requiredSet.has(entry)).length
+          ? requiredKeys.filter((entry) => unitMatchesRequirement(unit, entry)).length
           : Number.POSITIVE_INFINITY;
         const star = save ? catalog.getUnitStar(unitId, save).star : 0;
         const better =
@@ -1890,6 +1937,9 @@ export function fillUnitPoolFromFormations(
   const remaining = missingTagsFromCoverage(
     getLoadoutFormationCoverage(catalog, working.slots, orderedPool),
   );
+  const remainingLabels = Array.from(remaining).map((key) =>
+    requirementLabel(catalog, key),
+  );
   if (
     orderedPool.length === normalizedBefore.length &&
     orderedPool.every((id, index) => id === normalizedBefore[index]) &&
@@ -1901,8 +1951,8 @@ export function fillUnitPoolFromFormations(
       value: working,
       message:
         remaining.size > 0
-          ? `当前兵种池仍缺${Array.from(remaining).map((tag) => unitTagLabel(tag)).join("、")}`
-          : "当前已选武将的阵法 tag 已覆盖",
+          ? `当前兵种池仍缺${remainingLabels.join("、")}`
+          : "当前已选武将的阵法兵种已覆盖",
     });
   }
   const next = workingWithUnitPool(working, orderedPool);
@@ -1916,7 +1966,7 @@ export function fillUnitPoolFromFormations(
         : "当前兵种池未变化";
   const message =
     remaining.size > 0
-      ? `${actionText}；仍缺${Array.from(remaining).map((tag) => unitTagLabel(tag)).join("、")}`
+      ? `${actionText}；仍缺${remainingLabels.join("、")}`
       : actionText;
   return Object.freeze({ ok: true, value: next, message });
 }

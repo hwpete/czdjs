@@ -158,8 +158,8 @@ test("C-08 config requires first-version normal AI only and reads frozen formati
   assert.equal(aiConfig.cheatHiddenInfo, false);
   const rule = aiConfig.formationByGeneral("gen_guanyu");
   assert.equal(rule.formationId, "form_qinglong");
-  assert.deepEqual(rule.requiredUnits, []);
-  assert.deepEqual(rule.requiredTags, ["front", "front", "back"]);
+  assert.deepEqual(rule.requiredUnits, ["unit_daodun", "unit_daodun", "unit_gongbing"]);
+  assert.deepEqual(rule.requiredTags, []);
   assert.equal(aiConfig.formationByGeneral("gen_zhangfei").formationId, "form_shemao");
   assert.equal(aiConfig.formationByGeneral("gen_zhugeliang").formationId, "form_bagua");
 
@@ -246,9 +246,9 @@ test("C-08 decision priority: fill target formation units before other units", (
   assert.equal(picksTarget.rule, "fill_formation");
   assert.equal(picksTarget.slotIndex, 1);
   assert.deepEqual(picksTarget.missingUnitIds, [
-    "tag:front",
-    "tag:front",
-    "tag:back",
+    "unit_daodun",
+    "unit_daodun",
+    "unit_gongbing",
   ]);
 
   const completeFallsBack = decideNextAiAction(

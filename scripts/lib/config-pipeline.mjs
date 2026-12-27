@@ -1572,11 +1572,21 @@ export async function runPipeline({
     if (maintain_threshold > max_total) {
       fail("maintain_threshold", `maintain_threshold ${maintain_threshold} > max_total ${max_total}`, "FORMATION_SIZE_RULES");
     }
-    if (size_class === "small" && maintain_threshold !== 0) {
-      fail("maintain_threshold", "small formation requires maintain_threshold=0", "FORMATION_SIZE_RULES");
+    if (size_class === "small") {
+      if (min_total < 3 || max_total > 4) {
+        fail("size_class", `small formation requires 3-4 slots, got [${min_total}, ${max_total}]`, "FORMATION_SIZE_RULES");
+      }
+      if (maintain_threshold !== 0) {
+        fail("maintain_threshold", "small formation requires maintain_threshold=0", "FORMATION_SIZE_RULES");
+      }
     }
-    if (size_class === "large" && maintain_threshold < 1) {
-      fail("maintain_threshold", "large formation requires maintain_threshold>=1", "FORMATION_SIZE_RULES");
+    if (size_class === "large") {
+      if (min_total < 5 || max_total > 8) {
+        fail("size_class", `large formation requires 5-8 slots, got [${min_total}, ${max_total}]`, "FORMATION_SIZE_RULES");
+      }
+      if (maintain_threshold < 1 || maintain_threshold !== 4) {
+        fail("maintain_threshold", "large formation requires maintain_threshold=4", "FORMATION_SIZE_RULES");
+      }
     }
   }
   for (const general of rowsOf("generals")) {

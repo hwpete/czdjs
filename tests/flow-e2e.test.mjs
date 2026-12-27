@@ -45,7 +45,7 @@ import { getDexDetail } from "../src/core/dex/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONFIG_VERSION = "2.1.3";
+const CONFIG_VERSION = "2.1.4";
 
 async function readAllTables() {
   const dir = path.join(ROOT, "config", "generated", "tables");
@@ -1126,18 +1126,12 @@ test("E2E: saved unit_pool reaches live player state and AI derived pool is trac
   assert.deepEqual(match.getSideResourceState("player").unitPool, playerPool);
   assert.deepEqual(match.getSideResourceState("ai").unitPool, [
     "unit_daodun",
-    "unit_changqiang",
     "unit_gongbing",
-    "unit_zhongdun",
-    "unit_jibing",
-    "unit_nubing",
-    "unit_zhongqi",
-    "unit_chongche",
   ]);
   assert.ok(
     ctx.logs.some((line) =>
       line.includes(
-        `[CZDJS] match unit-pool player=${playerPool.join(",")} ai=unit_daodun,unit_changqiang,unit_gongbing,unit_zhongdun,unit_jibing,unit_nubing,unit_zhongqi,unit_chongche`,
+        `[CZDJS] match unit-pool player=${playerPool.join(",")} ai=unit_daodun,unit_gongbing`,
       ),
     ),
     `missing unit-pool log: ${ctx.logs.filter((line) => line.includes("unit-pool")).join(" | ")}`,

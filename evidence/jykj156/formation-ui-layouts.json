@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "configVersion": "2.1.4",
+  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
+  "formations": 15,
+  "slots": 82,
+  "small": 6,
+  "large": 9,
+  "allWithinCanvas": true,
+  "allCellsWithinCard": true,
+  "goldenReplayInputDigest": "862cdaf07cb9eecca845bf2db2f3bddba10435de3e283c6601574a3d3f61961f",
+  "goldenReplayConfigVersion": "2.1.4",
+  "goldenReplayConfigDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
+  "formationLayouts": [
+    {
+      "id": "form_qinglong",
+      "name": "青龙偃月阵",
+      "sizeClass": "small",
+      "minTotal": 4,
+      "maxTotal": 4,
+      "maintainThreshold": 0,
+      "slots": 4,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 4,
+      "maxCellRight": 481,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_shemao",
+      "name": "蛇矛突阵",
+      "sizeClass": "small",
+      "minTotal": 4,
+      "maxTotal": 4,
+      "maintainThreshold": 0,
+      "slots": 4,
+      "cardRect": {
+        "x": 50,
+        "y": 284,
+        "width": 650,
+        "height": 767
+      },
+      "cells": 4,
+      "maxCellRight": 428,
+      "maxCellBottom": 644,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_bagua",
+      "name": "八卦阵",
+      "sizeClass": "large",
+      "minTotal": 7,
+      "maxTotal": 7,
+      "maintainThreshold": 4,
+      "slots": 7,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 7,
+      "maxCellRight": 481,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_rende",
+      "name": "仁德阵",
+      "sizeClass": "large",
+      "minTotal": 7,
+      "maxTotal": 7,
+      "maintainThreshold": 4,
+      "slots": 7,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 7,
+      "maxCellRight": 481,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_longdan",
+      "name": "龙胆阵",
+      "sizeClass": "small",
+      "minTotal": 3,
+      "maxTotal": 3,
+      "maintainThreshold": 0,
+      "slots": 3,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 3,
+      "maxCellRight": 428,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_weiwu",
+      "name": "魏武阵",
+      "sizeClass": "large",
+      "minTotal": 7,
+      "maxTotal": 7,
+      "maintainThreshold": 4,
+      "slots": 7,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 7,
+      "maxCellRight": 534,
+      "maxCellBottom": 643.5,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_jifeng",
+      "name": "疾风阵",
+      "sizeClass": "large",
+      "minTotal": 8,
+      "maxTotal": 8,
+      "maintainThreshold": 4,
+      "slots": 8,
+      "cardRect": {
+        "x": 50,
+        "y": 284,
+        "width": 650,
+        "height": 767
+      },
+      "cells": 8,
+      "maxCellRight": 534,
+      "maxCellBottom": 732.5,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_gangle",
+      "name": "刚烈阵",
+      "sizeClass": "small",
+      "minTotal": 4,
+      "maxTotal": 4,
+      "maintainThreshold": 0,
+      "slots": 4,
+      "cardRect": {
+        "x": 50,
+        "y": 284,
+        "width": 650,
+        "height": 767
+      },
+      "cells": 4,
+      "maxCellRight": 428,
+      "maxCellBottom": 821,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_jinsuo",
+      "name": "金锁阵",
+      "sizeClass": "large",
+      "minTotal": 7,
+      "maxTotal": 7,
+      "maintainThreshold": 4,
+      "slots": 7,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 7,
+      "maxCellRight": 481,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_yingshi",
+      "name": "鹰视阵",
+      "sizeClass": "large",
+      "minTotal": 6,
+      "maxTotal": 6,
+      "maintainThreshold": 4,
+      "slots": 6,
+      "cardRect": {
+        "x": 50,
+        "y": 284,
+        "width": 650,
+        "height": 767
+      },
+      "cells": 6,
+      "maxCellRight": 481,
+      "maxCellBottom": 644,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_jiangdong",
+      "name": "江东阵",
+      "sizeClass": "large",
+      "minTotal": 7,
+      "maxTotal": 7,
+      "maintainThreshold": 4,
+      "slots": 7,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 7,
+      "maxCellRight": 481,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_chibi",
+      "name": "赤壁阵",
+      "sizeClass": "large",
+      "minTotal": 7,
+      "maxTotal": 7,
+      "maintainThreshold": 4,
+      "slots": 7,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 7,
+      "maxCellRight": 481,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_baiyi",
+      "name": "白衣渡江阵",
+      "sizeClass": "large",
+      "minTotal": 5,
+      "maxTotal": 5,
+      "maintainThreshold": 4,
+      "slots": 5,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 5,
+      "maxCellRight": 428,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_menghu",
+      "name": "猛虎阵",
+      "sizeClass": "small",
+      "minTotal": 3,
+      "maxTotal": 3,
+      "maintainThreshold": 0,
+      "slots": 3,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 3,
+      "maxCellRight": 428,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    },
+    {
+      "id": "form_xiaobawang",
+      "name": "小霸王阵",
+      "sizeClass": "small",
+      "minTotal": 3,
+      "maxTotal": 3,
+      "maintainThreshold": 0,
+      "slots": 3,
+      "cardRect": {
+        "x": 50,
+        "y": 372,
+        "width": 650,
+        "height": 590
+      },
+      "cells": 3,
+      "maxCellRight": 428,
+      "maxCellBottom": 732,
+      "withinCanvas": true,
+      "withinCard": true
+    }
+  ]
+}

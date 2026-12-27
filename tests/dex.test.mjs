@@ -78,7 +78,7 @@ const catalog = createDexCatalog(tables);
 
 function createStoreWithSave(overrides = {}) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.1.3" });
+  const store = createSaveStore(fake, { configVersion: "2.1.4" });
   assert.equal(store.load().ok, true);
   const updated = store.update((draft) => {
     draft.unlocked.generals = [...(overrides.generals ?? ["gen_guanyu"])];
@@ -1039,7 +1039,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
   assert.equal(formation.label, "领阵阵法");
   assert.equal(formation.title, "青龙偃月阵");
   assert.deepEqual(formation.bodyLines, [
-    "前排生命上限 +30%；后排攻击 +30%",
+    "前排生命上限 +30%；后排弓兵攻击 +30%",
     "成阵光环：全体生命上限 +10%",
   ]);
   const weapon = general.callouts[1];
@@ -1064,7 +1064,7 @@ test("UI-01 detail drawer groups general and unit facts into scannable cards", (
     "姓名配方 · 阵营：蜀",
     "领阵阵法",
     "青龙偃月阵",
-    "前排生命上限 +30%；后排攻击 +30%",
+    "前排生命上限 +30%；后排弓兵攻击 +30%",
     "成阵光环：全体生命上限 +10%",
     "青龙偃月刀",
     "玄铁甲",

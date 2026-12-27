@@ -169,13 +169,7 @@ test("C-11 replay structure packs seed, config version, opening snapshot and ord
   assert.equal(replay.openingSnapshot.player.unit_pool, undefined);
   assert.deepEqual(replay.openingSnapshot.ai.unit_pool, [
     "unit_daodun",
-    "unit_changqiang",
     "unit_gongbing",
-    "unit_zhongdun",
-    "unit_jibing",
-    "unit_nubing",
-    "unit_zhongqi",
-    "unit_chongche",
   ]);
   assert.ok(replay.orders.length > 0);
   for (let index = 1; index < replay.orders.length; index += 1) {
@@ -487,9 +481,6 @@ test("G-02 replay captures configured/derived unit pools and legacy missing pool
   assert.deepEqual(configured.replay.openingSnapshot.player.unit_pool, playerPool);
   assert.deepEqual(configured.replay.openingSnapshot.ai.unit_pool, [
     "unit_changqiang",
-    "unit_qibing",
-    "unit_jibing",
-    "unit_zhongqi",
   ]);
   const first = runReplay(configured.replay, { tables, environment });
   const second = runReplay(configured.replay, { tables, environment });

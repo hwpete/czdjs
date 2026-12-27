@@ -235,7 +235,7 @@ dist/meta/                    # 不进入游戏包
 ## D-06 与科技优化实现同步（v2.1.0，2026-12-27）
 
 - 数据源：`sys_design/字战三国_数据表_v2.0.xlsx` 已更新为 31 个工作表（25 张配置表 + 6 张说明/参考表），仓库副本与设计目录一致；`config/schema.json` 升级为 `configVersion=2.1.0`，`config:build` / `config:check` 通过，内容摘要见 `config/runtime.json`。
-- 数据口径：9 兵种（新增重盾兵/戟兵/弩兵/重骑兵/冲车，轻骑兵保留 `unit_qibing`）、9 条兵种特性、`unit_progression` 0–5★；15 武将（蜀/魏/吴各 5）、`general_progression` 0–5★、15 条固有技（`activation=always`，成阵/散兵均生效）；15 阵法 / 59 槽位（`required_tag` + 成阵光环 +10%，小阵槽位 30%、大阵 25%）；30 件装备全部改为 12 类机制被动（取消 attack_pct/hp_pct）；13 族 39 行科技（修补→`wall_regen_per_round` 80/150/260，扩军→`hp_pct` 5%/10%/16% `tag:all`，破城→`wall_damage_bonus_pct` 20%/35%/55% `tag:siege`）；共享姓氏字「曹/夏/侯/孙」`general_id=NULL` 由 `name_recipes` 多将引用；`drops_unlocks` 45 行（15 将初始解锁，30 装备碎片阈值 2/权重 0.03，旧 4 件保持原阈值/权重）。
+- 数据口径：9 兵种（新增重盾兵/戟兵/弩兵/重骑兵/冲车，轻骑兵保留 `unit_qibing`）、9 条兵种特性、`unit_progression` 0–5★；15 武将（蜀/魏/吴各 5）、`general_progression` 0–5★、15 条固有技（`activation=always`，成阵/散兵均生效）；15 阵法 / 82 槽位（`required_unit_id` 具体兵种；小阵 6 个 3–4 槽 maintain=0、大阵 9 个 5–8 槽 maintain=4；成阵光环 +10%，槽位小阵 30%、大阵 25%）；30 件装备全部改为 12 类机制被动（取消 attack_pct/hp_pct）；13 族 39 行科技（修补→`wall_regen_per_round` 80/150/260，扩军→`hp_pct` 5%/10%/16% `tag:all`，破城→`wall_damage_bonus_pct` 20%/35%/55% `tag:siege`）；共享姓氏字「曹/夏/侯/孙」`general_id=NULL` 由 `name_recipes` 多将引用；`drops_unlocks` 45 行（15 将初始解锁，30 装备碎片阈值 2/权重 0.03，旧 4 件保持原阈值/权重）。
 - 新增参考表：`battle_modifiers` 39 行（结算顺序/叠加/上限/取整/状态重置）、`ai_params` 37 项（运行时 35 项，2 项与 mode_params 去重）、`acceptance_metrics` 28 项；均进入配置生成物，可在 `config/generated/tables/` 追溯。
 - 战斗实现：单位伤害按 BM-S1–S5 顺序（基础伤害→攻击方加成加算一次取整→受击方减伤加算、总减伤上限 80%→单次上限取最严→至少 1→不屈/击杀触发）；攻墙按 BM-S6（`attack×coef`→`wall_damage_pct`→`wall_bonus_pct+wall_damage_bonus_pct` 合并乘区→加固减伤→先护盾后墙血）；修补在第 4–12 回合准备开始修复（最多 9 次）；首击/首御/不屈/精准/冲锋/游骑/追击/突进状态随实体持久化并进入 tick 摘要与回放；张飞击退使用确定性随机流。
 - 存档与结算：`save_version=2`，新增 `progression.unit_stars/general_stars/tokens`；旧 v1 存档经迁移补默认 0★/0 兵符；普通局兵符产出 胜 3/平 1/负 1/首胜 +2（每 matchId 幂等）；回放 openingSnapshot 记录装备与星级，重演摘要一致。
@@ -262,10 +262,10 @@ dist/meta/                    # 不进入游戏包
 - 配置：`sys_design/字战三国_数据表_v2.0.xlsx` 的 `barracks` 表改为 `unit_pool_min=6`、`unit_pool_max=6`；`config/schema.json` 升级为 `configVersion=2.1.3`，`config:build` / `config:check` 生成并绑定内容摘要 `119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a`（53 个配置产物）。
 - 固定池：玩家存档与阵容页均固定选择 6 个互不重复的已启用兵种，按配置顺序保存；取消一个后可换入一个，满 6 时继续选择会被拒绝；`SideResourceState.unitPool=[]` 仅保留为旧回放/全 9 兼容路径。未选兵种字继续从征兵、置换与姓名保底有效池过滤，逐字权重保持 `16/8/4`。
 - 概率口径（3 将共 7 个姓名字 + 1 农字）：固定 K=6 时单兵种字理论概率为 `10.26%`；默认 1 将（2 姓名）K=6 时为 `13.79%`。固定种子 10 万次置换抽样偏差 ≤0.3 个百分点；显式全 9 与旧有效池逐项等价。
-- AI：`createMatch` 按 AI 所选武将的 `formations -> formation_slots.required_tag` 并集，在 `units` 配置顺序中取 `tags` 命中任一所需 tag 的启用兵种作为 AI 池；AI 推导池不受玩家固定 6 限制（青龙/魏武=8、蛇矛/龙胆=4、猛虎=6、八卦=9、金锁=7，首局仅关羽=8），首局仅关羽、0★、AI 决策顺序与科技回合规则不变；运行时日志输出 `match unit-pool player=... ai=...` 便于追溯。
+- AI：`createMatch` 按 AI 所选武将的 `formations -> formation_slots.required_unit_id` 并集（兼容旧 `required_tag` 标签阵位），在 `units` 配置顺序中取命中的启用兵种作为 AI 池；AI 推导池不受玩家固定 6 限制（如首局仅关羽=青龙偃月阵的刀盾兵+弓兵，多将时为各自阵法所需具体兵种并集），首局仅关羽、0★、AI 决策顺序与科技回合规则不变；运行时日志输出 `match unit-pool player=... ai=...` 便于追溯。
 - 阵容页：`SCR-02`「兵种池」块固定显示 6 个单字兵种格（`6/6`，缺失时内联「阵法缺：…」）；选择面板保留兵种名称、0–5★、精简定位 tag、选中态与「取消 / 保存兵种池」两个 88px 操作，不显示说明段落、「草稿」前缀与「恢复全部」。默认态不渲染说明/提示，仅真实校验错误内联；面板打开时不再重绘底层列表，修复上下滑动闪屏。
-- 软约束：按当前出战武将展示每个阵法所需 tag 的覆盖状态；「按当前阵法补齐」先补足到固定 6，满 6 仍缺 tag 时按确定规则替换最不关键的低星兵种；覆盖提示与补齐结果均不阻止保存。
-- 匹配页：`SCR-04` 双方阵容卡新增「兵种」行。玩家显示已保存的 6 个单字兵种；对手匹配中显示「待定」，匹配成功后显示 AI 由阵法 tag 推导出的单字兵种池；成功/失败/取消态沿用该显示。
+- 软约束：按当前出战武将展示每个阵法所需具体兵种的覆盖状态；「按当前阵法补齐」先补足到固定 6，满 6 仍缺所需兵种时按确定规则替换最不关键的低星兵种；覆盖提示与补齐结果均不阻止保存。
+- 匹配页：`SCR-04` 双方阵容卡新增「兵种」行。玩家显示已保存的 6 个单字兵种；对手匹配中显示「待定」，匹配成功后显示 AI 由阵法具体兵种推导出的单字兵种池；成功/失败/取消态沿用该显示。
 - 存档：`save_version` 升至 4，新增 3→4 迁移（保留合法旧选择并按配置顺序补足 6 个）；`loadout.unit_pool` 必须恰为 6 个互不重复的已启用兵种 id；默认档与清档均写入配置前 6 个启用兵种。v1 经 1→2→3→4 迁移。
 - 回放：`openingSnapshot.player/ai` 可选记录 `unit_pool`（缺省保持旧回放全 9 语义）；配置 2.1.3 下 golden replay、seed registry 与 stress fixture 已重绑新内容摘要并重算输入摘要；跨版本回放仍按既有严格规则拒绝，需由各自的冻结配置重演。
 - 本地验证：`npm.cmd run config:build`、`config:check`、`typecheck`、`npm.cmd test`（615/615）、`build:douyin`、`package:check` 通过；更新 barracks/loadout/save/match/matchmaking/replay/flow-e2e/dex 等测试。
@@ -298,3 +298,12 @@ dist/meta/                    # 不进入游戏包
 - 图鉴士兵列表：卡片只保留名称、星级、定位标签（前排/后排、近战/远程）与「查看详情」入口，不再显示 `生命/攻/防` 数值；常规与大字主题一致，避免列表卡片与详情信息重复。
 - 属性值仅在士兵详情页展示，详情 8 项属性网格保持不变。
 - 验证与证据：`tests/dex.test.mjs` 断言士兵列表不含属性数值且保留定位标签，详情元数据仍完整；`evidence/g03/` 新增 `g03-followup3-dex-units-grid.svg/.png`，现 16 组 SVG/PNG。
+
+## JYKJ-156 阵型 v2.1.6 同步（v2.1.4，2026-12-27）
+
+- 数据源：设计表 v2.1.6 经地图设计器导出的 15 阵法 / 82 槽位（15 将位 + 67 兵种槽）已同步到仓库 `sys_design/字战三国_数据表_v2.0.xlsx`、schema/生成器与 `config/`；`configVersion=2.1.4`，`config:build` / `config:check` 通过，内容摘要 `88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd`（53 个配置产物）。
+- 阵型口径：`formation_slots` 全部为具体 `required_unit_id`（`required_tag` 为空），每阵 1–2 种兵种；small 6 个（青龙 4、蛇矛 4、龙胆 3、刚烈 4、猛虎 3、小霸王 3；`maintain_threshold=0`）、large 9 个（八卦 7、仁德 7、魏武 7、疾风 8、金锁 7、鹰视 6、江东 7、赤壁 7、白衣渡江 5；`maintain_threshold=4`）；槽位坐标/兵种/前后排/HP·ATK 加成逐行保留导出值。设计已确认：青龙、白衣渡江、猛虎、小霸王士兵格仅经将位相连，按导出保留；全部阵整体连通、横向最宽 ≤4 格。
+- 配置校验：schema `formation_slots.expectedSourceRows=82`；`FORMATION_SIZE_RULES` 校验小阵 3–4 槽且 maintain=0、大阵 5–8 槽且 maintain=4，并继续校验槽位连续、`@general` 唯一、max_total 与槽位数一致。
+- 核心/AI/UI：成阵、补位、维持门槛、散阵对大阵 7 槽/8 槽（疾风阵）配置驱动；AI 固定池/兵种池覆盖改为按阵法 `required_unit_id` 推导；阵容页、阵法弹窗、图鉴参考页、战斗详情、回放/存档夹具同步 82 槽与新编制；8 槽阵法弹窗布局在逻辑画布与卡片内不越界。
+- 测试：更新 `formation/loadout/match/ai/battle/hex/home/dex/config-pipeline/config-runtime/d06-rules/flow-e2e/replay-integration/test-baseline` 与坏表夹具；新增 15 阵/82 槽/6 small+9 large、8 槽疾风与 7 槽八卦/赤壁成阵/维持/散阵、全阵法部署锚点回归。
+- 未验证：抖音开发者工具/真机触控与字体渲染、30 seeds 新阵型平衡采集（按 acceptance_metrics 预约，本单未重跑 30 seeds）；真机体验不据此宣称通过。

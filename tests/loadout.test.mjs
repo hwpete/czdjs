@@ -275,38 +275,40 @@ test("B-04 catalog reads frozen config: three formations, exact real bonuses and
   const qinglong = getFormationView(catalog, "form_qinglong");
   const shemao = getFormationView(catalog, "form_shemao");
   const bagua = getFormationView(catalog, "form_bagua");
-  assert.equal(qinglong.bonusText, "前排生命上限 +30%；后排攻击 +30%；成阵光环：全体生命上限 +10%");
+  assert.equal(qinglong.bonusText, "前排生命上限 +30%；后排弓兵攻击 +30%；成阵光环：全体生命上限 +10%");
   assert.equal(shemao.bonusText, "本阵成员攻击 +30%；成阵光环：全体攻击 +10%");
-  assert.equal(bagua.bonusText, "盾兵生命上限 +25%；武将、近战和后排攻击 +25%；成阵光环：全体生命上限 +10%");
+  assert.equal(bagua.bonusText, "前排重盾生命上限 +25%；后排攻击 +25%；成阵光环：全体生命上限 +10%");
   assert.equal(qinglong.allySlots.length, 4);
-  assert.equal(shemao.allySlots.length, 3);
-  assert.equal(bagua.allySlots.length, 6);
+  assert.equal(shemao.allySlots.length, 4);
+  assert.equal(bagua.allySlots.length, 7);
   assert.deepEqual(
     qinglong.allySlots.map((slot) => [slot.label, slot.offsetQ, slot.offsetR]),
     [
       ["关羽", 0, 0],
-      ["前排", -1, 0],
-      ["前排", 1, 0],
-      ["后排", 0, 1],
+      ["刀盾", -1, 0],
+      ["刀盾", 1, 0],
+      ["弓兵", 0, 1],
     ],
   );
   assert.deepEqual(
     shemao.allySlots.map((slot) => [slot.label, slot.offsetQ, slot.offsetR]),
     [
       ["张飞", 0, 0],
-      ["穿刺", -1, 0],
-      ["侧翼", 1, 0],
+      ["长枪", 0, -1],
+      ["长枪", 1, -1],
+      ["长枪", 1, -2],
     ],
   );
   assert.deepEqual(
     bagua.allySlots.map((slot) => [slot.label, slot.offsetQ, slot.offsetR, slot.line]),
     [
       ["诸葛亮", 0, 0, "back"],
-      ["盾兵", -1, 0, "front"],
-      ["盾兵", 1, 0, "front"],
-      ["近战", 0, -1, "front"],
-      ["后排", -1, 1, "back"],
-      ["后排", 1, 1, "back"],
+      ["重盾", -1, 0, "front"],
+      ["重盾", 1, 0, "front"],
+      ["重盾", 0, -1, "front"],
+      ["重盾", 1, -1, "front"],
+      ["弩兵", 0, 1, "back"],
+      ["弩兵", -1, 1, "back"],
     ],
   );
   for (const formation of [qinglong, shemao, bagua]) {
@@ -372,11 +374,18 @@ test("UI-01 generals and units resolve 0-5★ from progression config and save",
   const generalSlot = formation.allySlots.find((slot) => slot.isGeneral);
   assert.equal(generalSlot.starText, "3★");
   assert.equal(generalSlot.maxStar, 5);
-  const tagSlots = formation.allySlots.filter(
-    (slot) => !slot.isGeneral && slot.requiredUnitId === null,
+  const unitSlots = formation.allySlots.filter(
+    (slot) => !slot.isGeneral && slot.requiredUnitId !== null,
   );
-  assert.ok(tagSlots.length > 0);
-  assert.equal(tagSlots.every((slot) => slot.starText === null), true);
+  assert.equal(unitSlots.length, 3);
+  assert.deepEqual(
+    unitSlots.map((slot) => [slot.requiredUnitId, slot.starText]),
+    [
+      ["unit_daodun", "4★"],
+      ["unit_daodun", "4★"],
+      ["unit_gongbing", "5★"],
+    ],
+  );
 
   const largeLayout = computeLoadoutLayout(
     createTheme({ largeText: true, highContrast: true, reducedMotion: true }),
@@ -870,9 +879,9 @@ test("B-04 SCR-02 renders required labels and no forbidden placeholder or food/l
 test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close and clean legend", () => {
   const theme = createTheme();
   const expected = [
-    ["form_qinglong", "青龙偃月阵", "OVL07-F01", 4, "前排生命上限 +30%；后排攻击 +30%；成阵光环：全体生命上限 +10%"],
-    ["form_shemao", "蛇矛突阵", "OVL07-F02", 3, "本阵成员攻击 +30%；成阵光环：全体攻击 +10%"],
-    ["form_bagua", "八卦阵", "OVL07-F03", 6, "盾兵生命上限 +25%；武将、近战和后排攻击 +25%；成阵光环：全体生命上限 +10%"],
+    ["form_qinglong", "青龙偃月阵", "OVL07-F01", 4, "前排生命上限 +30%；后排弓兵攻击 +30%；成阵光环：全体生命上限 +10%"],
+    ["form_shemao", "蛇矛突阵", "OVL07-F02", 4, "本阵成员攻击 +30%；成阵光环：全体攻击 +10%"],
+    ["form_bagua", "八卦阵", "OVL07-F03", 7, "前排重盾生命上限 +25%；后排攻击 +25%；成阵光环：全体生命上限 +10%"],
   ];
   for (const [formationId, name, stateId, count, bonus] of expected) {
     const view = getFormationView(catalog, formationId);
@@ -925,7 +934,20 @@ test("B-04 OVL-07a/b/c modal layouts use own axial cells, real bonus, 88 close a
   assert.ok(leftCell.centerX < generalCell.centerX);
   assert.ok(backCell.centerY > generalCell.centerY);
   const shemaoLayout = computeFormationModalLayout(theme, getFormationView(catalog, "form_shemao"));
-  assert.equal(shemaoLayout.cells.length, 3);
+  assert.equal(shemaoLayout.cells.length, 4);
+  // 8-slot Jifeng layout stays inside the logical canvas and card.
+  const jifengLayout = computeFormationModalLayout(theme, getFormationView(catalog, "form_jifeng"));
+  assert.equal(jifengLayout.cells.length, 8);
+  assert.ok(jifengLayout.cardRect.y >= 0);
+  assert.ok(jifengLayout.cardRect.y + jifengLayout.cardRect.height <= LOGICAL_HEIGHT);
+  assert.ok(jifengLayout.cardRect.x >= 0);
+  assert.ok(jifengLayout.cardRect.x + jifengLayout.cardRect.width <= LOGICAL_WIDTH);
+  for (const cell of jifengLayout.cells) {
+    assert.ok(cell.rect.x >= jifengLayout.cardRect.x);
+    assert.ok(cell.rect.x + cell.rect.width <= jifengLayout.cardRect.x + jifengLayout.cardRect.width);
+    assert.ok(cell.rect.y >= jifengLayout.cardRect.y);
+    assert.ok(cell.rect.y + cell.rect.height <= jifengLayout.bonusTop);
+  }
   assert.notEqual(shemaoLayout.cells[0].centerY, qinglongLayout.cells[0].centerY + 9999);
   assert.notEqual(shemaoLayout.hexAreaRect.height, qinglongLayout.hexAreaRect.height);
 });
@@ -1817,7 +1839,7 @@ test("UX-01 v0.2 detail panel is bottom-anchored, height-limited, scrollable and
   assert.equal(layout.formationCardTitle, "青龙偃月阵");
   assert.ok(
     layout.formationCardBodyLines.some((line) =>
-      line.includes("前排生命上限 +30%；后排攻击 +30%"),
+      line.includes("前排生命上限 +30%；后排弓兵攻击 +30%"),
     ),
   );
   assert.ok(
@@ -2603,29 +2625,32 @@ test("G-02 unit pool core: fixed six, config order, soft formation coverage and 
     ["unit_daodun", "unit_gongbing", "unit_qibing"],
   );
   assert.equal(coverage.length, 3);
+  assert.deepEqual(coverage[0].missingUnitIds, []);
   assert.deepEqual(coverage[0].missingTags, []);
-  assert.deepEqual(coverage[1].missingTags, ["pierce"]);
-  assert.deepEqual(coverage[2].missingTags, []);
+  assert.deepEqual(coverage[1].missingUnitIds, ["unit_changqiang"]);
+  assert.deepEqual(coverage[1].missingUnitNames, ["长枪"]);
+  assert.deepEqual(coverage[2].missingUnitIds, ["unit_zhongdun", "unit_nubing"]);
+  assert.deepEqual(coverage[2].missingUnitNames, ["重盾", "弩兵"]);
   assert.equal(unitTagLabel("back"), "后排");
   assert.equal(unitTagLabel("flank"), "侧翼");
 
-  const needsFlank = {
-    slots: ["gen_guanyu", "gen_zhangfei", null],
+  const needsNubing = {
+    slots: ["gen_guanyu", "gen_zhugeliang", null],
     equipmentByGeneral: {
       gen_guanyu: { weapon: null, armor: null },
-      gen_zhangfei: { weapon: null, armor: null },
+      gen_zhugeliang: { weapon: null, armor: null },
     },
     selectedSlot: 0,
     unitPool: [
       "unit_daodun",
       "unit_changqiang",
       "unit_gongbing",
+      "unit_qibing",
       "unit_zhongdun",
-      "unit_nubing",
       "unit_chongche",
     ],
   };
-  const filled = fillUnitPoolFromFormations(catalog, needsFlank);
+  const filled = fillUnitPoolFromFormations(catalog, needsNubing);
   assert.equal(filled.ok, true);
   assert.deepEqual(filled.value.unitPool, [
     "unit_daodun",
@@ -2636,14 +2661,14 @@ test("G-02 unit pool core: fixed six, config order, soft formation coverage and 
     "unit_nubing",
   ]);
   assert.match(filled.message, /移除冲车/);
-  assert.match(filled.message, /加入轻骑兵/);
+  assert.match(filled.message, /加入弩兵/);
   const afterFillCoverage = getLoadoutFormationCoverage(
     catalog,
     filled.value.slots,
     filled.value.unitPool,
   );
   assert.ok(afterFillCoverage.every((entry) => entry.covered));
-  assert.equal(needsFlank.unitPool.length, 6, "fill never mutates its input");
+  assert.equal(needsNubing.unitPool.length, 6, "fill never mutates its input");
   assert.equal(
     validateLoadout(catalog, save, buildLoadoutState(catalog, filled.value)).ok,
     true,
@@ -2657,11 +2682,11 @@ test("G-02 unit pool core: fixed six, config order, soft formation coverage and 
 test("G-02 SCR-02 page: six glyph tiles, inline fill, and fixed-six selector without guidance/restore", () => {
   const initialPool = [
     "unit_daodun",
-    "unit_changqiang",
     "unit_gongbing",
+    "unit_qibing",
     "unit_zhongdun",
     "unit_nubing",
-    "unit_chongche",
+    "unit_zhongqi",
   ];
   const { store } = createStoreWithSave({
     generals: ["gen_guanyu", "gen_zhangfei"],
@@ -2683,8 +2708,10 @@ test("G-02 SCR-02 page: six glyph tiles, inline fill, and fixed-six selector wit
   assert.deepEqual(state.unitPool, initialPool);
   assert.equal(state.unitPoolSummaryText, "6/6");
   assert.equal(state.unitPoolCoverage.length, 2);
+  assert.deepEqual(state.unitPoolCoverage[0].missingUnitIds, []);
   assert.deepEqual(state.unitPoolCoverage[0].missingTags, []);
-  assert.deepEqual(state.unitPoolCoverage[1].missingTags, ["flank"]);
+  assert.deepEqual(state.unitPoolCoverage[1].missingUnitIds, ["unit_changqiang"]);
+  assert.deepEqual(state.unitPoolCoverage[1].missingUnitNames, ["长枪"]);
 
   let layout = layoutFor(page);
   assert.equal(layout.poolGlyphRects.length, 6);
@@ -2725,7 +2752,7 @@ test("G-02 SCR-02 page: six glyph tiles, inline fill, and fixed-six selector wit
     LOADOUT_UNIT_POOL_HEADING,
     "6/6",
     LOADOUT_UNIT_POOL_FILL_LABEL,
-    "阵法缺：侧翼",
+    "阵法缺：长枪",
   ]) {
     assert.ok(texts.some((text) => text.includes(expected)), expected);
   }
@@ -3047,7 +3074,7 @@ test("G-03 follow-up lineup: readable detail copy, wider star/faction gap, conti
   assert.equal(detailLayout.formationCardTitle, "青龙偃月阵");
   assert.ok(
     detailLayout.formationCardBodyLines.some((line) =>
-      line.includes("前排生命上限 +30%；后排攻击 +30%"),
+      line.includes("前排生命上限 +30%；后排弓兵攻击 +30%"),
     ),
   );
   assert.ok(
@@ -3070,7 +3097,7 @@ test("G-03 follow-up lineup: readable detail copy, wider star/faction gap, conti
     "羽",
     "领阵阵法",
     "青龙偃月阵",
-    "前排生命上限 +30%；后排攻击 +30%",
+    "前排生命上限 +30%；后排弓兵攻击 +30%",
     "成阵光环：全体生命上限 +10%",
   ]) {
     assert.ok(texts.includes(expected), expected);

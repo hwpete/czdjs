@@ -157,19 +157,21 @@ function qinglongAllies(g = G, extra = {}) {
 function baguaAllies(g = G, extra = {}) {
   return [
     unitAtCell("ally-zhuge", "ally", "gen_zhugeliang", g, { confirmSeq: 1 }),
-    unitAtOffset("ally-d1", "ally", "unit_daodun", g, -1, 0, { confirmSeq: 2, ...(extra.d1 ?? {}) }),
-    unitAtOffset("ally-d2", "ally", "unit_daodun", g, 1, 0, { confirmSeq: 3, ...(extra.d2 ?? {}) }),
-    unitAtOffset("ally-cq", "ally", "unit_changqiang", g, 0, -1, { confirmSeq: 4 }),
-    unitAtOffset("ally-g1", "ally", "unit_gongbing", g, -1, 1, { confirmSeq: 5 }),
-    unitAtOffset("ally-g2", "ally", "unit_gongbing", g, 1, 1, { confirmSeq: 6 }),
+    unitAtOffset("ally-d1", "ally", "unit_zhongdun", g, -1, 0, { confirmSeq: 2, ...(extra.d1 ?? {}) }),
+    unitAtOffset("ally-d2", "ally", "unit_zhongdun", g, 1, 0, { confirmSeq: 3, ...(extra.d2 ?? {}) }),
+    unitAtOffset("ally-d3", "ally", "unit_zhongdun", g, 0, -1, { confirmSeq: 4, ...(extra.d3 ?? {}) }),
+    unitAtOffset("ally-d4", "ally", "unit_zhongdun", g, 1, -1, { confirmSeq: 5, ...(extra.d4 ?? {}) }),
+    unitAtOffset("ally-n1", "ally", "unit_nubing", g, 0, 1, { confirmSeq: 6, ...(extra.n1 ?? {}) }),
+    unitAtOffset("ally-n2", "ally", "unit_nubing", g, -1, 1, { confirmSeq: 7, ...(extra.n2 ?? {}) }),
   ];
 }
 
 function shemaoAllies(g = G) {
   return [
     unitAtCell("ally-zhang", "ally", "gen_zhangfei", g, { confirmSeq: 1 }),
-    unitAtOffset("ally-c1", "ally", "unit_changqiang", g, -1, 0, { confirmSeq: 2 }),
-    unitAtOffset("ally-c2", "ally", "unit_qibing", g, 1, 0, { confirmSeq: 3 }),
+    unitAtOffset("ally-c1", "ally", "unit_changqiang", g, 0, -1, { confirmSeq: 2 }),
+    unitAtOffset("ally-c2", "ally", "unit_changqiang", g, 1, -1, { confirmSeq: 3 }),
+    unitAtOffset("ally-c3", "ally", "unit_changqiang", g, 1, -2, { confirmSeq: 4 }),
   ];
 }
 
@@ -189,10 +191,22 @@ test("formation config: frozen tables parse three formations and D5/D8 constants
     fc.definitions.slice(0, 3).map((def) => [def.id, def.sizeClass, def.minTotal, def.maxTotal, def.maintainThreshold, def.formingBonusType, def.formingBonusValue]),
     [
       ["form_qinglong", "small", 4, 4, 0, "hp", 100],
-      ["form_shemao", "small", 3, 3, 0, "attack", 100],
-      ["form_bagua", "large", 6, 6, 4, "hp", 100],
+      ["form_shemao", "small", 4, 4, 0, "attack", 100],
+      ["form_bagua", "large", 7, 7, 4, "hp", 100],
     ],
   );
+  assert.equal(tables.formations.length, 15);
+  assert.equal(tables.formation_slots.length, 82);
+  const small = fc.definitions.filter((def) => def.sizeClass === "small");
+  const large = fc.definitions.filter((def) => def.sizeClass === "large");
+  assert.equal(small.length, 6);
+  assert.equal(large.length, 9);
+  assert.ok(small.every((def) => def.minTotal >= 3 && def.maxTotal <= 4 && def.maintainThreshold === 0));
+  assert.ok(large.every((def) => def.minTotal >= 5 && def.maxTotal <= 8 && def.maintainThreshold === 4));
+  assert.equal(fc.formation("form_jifeng").slots.length, 8);
+  assert.equal(fc.formation("form_jifeng").maxTotal, 8);
+  assert.equal(fc.formation("form_baiyi").sizeClass, "large");
+  assert.equal(fc.formation("form_baiyi").maintainThreshold, 4);
   assert.equal(fc.formationByGeneral("gen_guanyu").id, "form_qinglong");
   assert.equal(fc.formationByGeneral("gen_zhangfei").id, "form_shemao");
   assert.equal(fc.formationByGeneral("gen_zhugeliang").id, "form_bagua");
@@ -272,7 +286,7 @@ test("TC-FORM-02 Shemao/Bagua formation sizes and bonuses match config", () => {
   const s = formationOf(shemao, "ally-zhang");
   assert.equal(s.formationId, "form_shemao");
   assert.equal(s.sizeClass, "small");
-  assert.equal(s.members.length, 3);
+  assert.equal(s.members.length, 4);
   assert.equal(s.members.every((m) => m.bonusType === "attack" && m.bonusValue === 300 && m.line === "front"), true);
   assert.equal(unitState(shemao, "ally-zhang").attack, 36); // floor(26*1.4)=36
   assert.equal(unitState(shemao, "ally-c1").attack, 16); // floor(12*1.4)=16
@@ -282,26 +296,27 @@ test("TC-FORM-02 Shemao/Bagua formation sizes and bonuses match config", () => {
   const b = formationOf(bagua, "ally-zhuge");
   assert.equal(b.formationId, "form_bagua");
   assert.equal(b.sizeClass, "large");
-  assert.equal(b.members.length, 6);
+  assert.equal(b.members.length, 7);
   assert.deepEqual(
     b.members.map((m) => [m.unitId, m.slotIndex, m.line, m.bonusType]),
     [
       ["ally-zhuge", 1, "back", "attack"],
       ["ally-d1", 2, "front", "hp"],
       ["ally-d2", 3, "front", "hp"],
-      ["ally-cq", 4, "front", "attack"],
-      ["ally-g1", 5, "back", "attack"],
-      ["ally-g2", 6, "back", "attack"],
+      ["ally-d3", 4, "front", "hp"],
+      ["ally-d4", 5, "front", "hp"],
+      ["ally-n1", 6, "back", "attack"],
+      ["ally-n2", 7, "back", "attack"],
     ],
   );
-  assert.equal(unitState(bagua, "ally-d1").maxHp, 162);
-  assert.equal(unitState(bagua, "ally-d2").maxHp, 162);
+  assert.equal(unitState(bagua, "ally-d1").maxHp, 229); // floor(170*1.35)
+  assert.equal(unitState(bagua, "ally-d2").maxHp, 229);
   assert.equal(unitState(bagua, "ally-zhuge").attack, 27); // floor(22*1.25)=27
-  assert.equal(unitState(bagua, "ally-cq").attack, 15); // floor(12*1.25)=15
-  assert.equal(unitState(bagua, "ally-g1").attack, 12); // floor(10*1.25)=12
+  assert.equal(unitState(bagua, "ally-n1").attack, 18); // floor(15*1.25)=18
+  assert.equal(unitState(bagua, "ally-n1").maxHp, 55); // floor(50*1.1)
   assert.equal(unitState(bagua, "ally-zhuge").maxHp, 220);
-  // Config counts: 3 / 3 / 6, Bagua maintain threshold 4.
-  assert.equal(bagua.getState().formations[0].members.length, 6);
+  // Config counts: 4 / 7, Bagua maintain threshold 4.
+  assert.equal(bagua.getState().formations[0].members.length, 7);
   assert.equal(fconfig.formation("form_bagua").maintainThreshold, 4);
 });
 
@@ -407,9 +422,10 @@ test("TC-FORM-04 occupied slot and mutually occupied slots fail without teleport
 test("TC-FORM-05 small formation replacement uses nearby same-type straggler within 3 hex", () => {
   const fighters = [
     unitAtCell("ally-zhang", "ally", "gen_zhangfei", G, { confirmSeq: 1 }),
-    unitAtOffset("ally-c1", "ally", "unit_changqiang", G, -1, 0, { confirmSeq: 2, hp: 1 }),
-    unitAtOffset("ally-c2", "ally", "unit_qibing", G, 1, 0, { confirmSeq: 3 }),
-    unitAtOffset("ally-extra", "ally", "unit_changqiang", G, 0, 2, { confirmSeq: 4 }),
+    unitAtOffset("ally-c1", "ally", "unit_changqiang", G, 0, -1, { confirmSeq: 2, hp: 1 }),
+    unitAtOffset("ally-c2", "ally", "unit_changqiang", G, 1, -1, { confirmSeq: 3 }),
+    unitAtOffset("ally-c3", "ally", "unit_changqiang", G, 1, -2, { confirmSeq: 4 }),
+    unitAtOffset("ally-extra", "ally", "unit_changqiang", G, 0, 2, { confirmSeq: 5 }),
   ];
   const engine = makeEngine(fighters);
   engine.stepTick();
@@ -418,7 +434,7 @@ test("TC-FORM-05 small formation replacement uses nearby same-type straggler wit
   // any formation member being engaged (all allies are melee, distance > 1).
   engine.startRound({ round: 2 });
   engine.addUnits([
-    unitAtOffset("enemy-archer", "enemy", "unit_gongbing", G, -1, -2, {
+    unitAtOffset("enemy-archer", "enemy", "unit_gongbing", G, -2, -1, {
       confirmSeq: 1,
       attackIntervalPct: 25,
     }),
@@ -434,7 +450,7 @@ test("TC-FORM-05 small formation replacement uses nearby same-type straggler wit
   // Replacement not yet arrived: no slot bonus yet, survivors keep full bonus.
   assert.equal(unitState(engine, "ally-extra").formationSlotIndex, 2);
   assert.equal(unitState(engine, "ally-extra").attack, 12);
-  assert.equal(unitState(engine, "ally-c2").attack, 19);
+  assert.equal(unitState(engine, "ally-c2").attack, 16);
 
   let arrivedTick = null;
   for (let index = 0; index < 80; index += 1) {
@@ -450,38 +466,45 @@ test("TC-FORM-05 small formation replacement uses nearby same-type straggler wit
   assert.equal(formation.phase, "formed");
   assert.deepEqual(
     formation.members.map((m) => m.unitId).sort(),
-    ["ally-c2", "ally-extra", "ally-zhang"],
+    ["ally-c2", "ally-c3", "ally-extra", "ally-zhang"],
   );
   assert.equal(unitState(engine, "ally-extra").attack, 16);
   assert.equal(unitState(engine, "ally-extra").formationSlotIndex, 2);
 });
 
 test("TC-FORM-06 large formation maintains at 4 members and scatters below threshold", () => {
-  // Scenario A: two member deaths leave 4 (including general) -> keep fighting.
-  const keep = makeEngine(baguaAllies());
+  // Scenario A: three member deaths leave 4 (including general) -> keep fighting.
+  const keep = makeEngine(
+    baguaAllies(G, { d3: { hp: 1 }, d4: { hp: 1 }, n1: { hp: 1 } }),
+  );
   keep.stepTick();
   keep.startRound({ round: 2 });
   keep.addUnits([
-    unitAtOffset("e1", "enemy", "unit_changqiang", G, -1, 2, { confirmSeq: 1, attackPctFixed: 99900, attackIntervalPct: 25 }),
-    unitAtOffset("e2", "enemy", "unit_changqiang", G, 1, 2, { confirmSeq: 2, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e1", "enemy", "unit_changqiang", G, 0, -2, { confirmSeq: 1, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e2", "enemy", "unit_changqiang", G, 2, -1, { confirmSeq: 2, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e3", "enemy", "unit_changqiang", G, 0, 2, { confirmSeq: 3, attackPctFixed: 99900, attackIntervalPct: 25 }),
   ]);
   keep.startRound({ round: 2 });
   const keepTicks = stepN(keep, 6);
-  assert.equal(keep.getState().units.some((u) => u.id === "ally-g1"), false);
-  assert.equal(keep.getState().units.some((u) => u.id === "ally-g2"), false);
+  assert.equal(keep.getState().units.some((u) => u.id === "ally-d3"), false);
+  assert.equal(keep.getState().units.some((u) => u.id === "ally-d4"), false);
+  assert.equal(keep.getState().units.some((u) => u.id === "ally-n1"), false);
   assert.equal(formationOf(keep, "ally-zhuge").phase, "formed");
   assert.equal(formationOf(keep, "ally-zhuge").members.length, 4);
   assert.equal(eventsOf(keepTicks, "scatter").length, 0);
   assert.equal(eventsOf(keepTicks, "buffer_started").length, 0);
 
-  // Scenario B: three member deaths leave 3 < 4 -> scatter.
-  const drop = makeEngine(baguaAllies());
+  // Scenario B: four member deaths leave 3 < 4 -> scatter.
+  const drop = makeEngine(
+    baguaAllies(G, { d2: { hp: 1 }, d3: { hp: 1 }, d4: { hp: 1 }, n1: { hp: 1 } }),
+  );
   drop.stepTick();
   drop.startRound({ round: 2 });
   drop.addUnits([
-    unitAtOffset("e1", "enemy", "unit_changqiang", G, -1, 2, { confirmSeq: 1, attackPctFixed: 99900, attackIntervalPct: 25 }),
-    unitAtOffset("e2", "enemy", "unit_changqiang", G, 1, 2, { confirmSeq: 2, attackPctFixed: 99900, attackIntervalPct: 25 }),
-    unitAtOffset("e3", "enemy", "unit_changqiang", G, -2, 0, { confirmSeq: 3, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e1", "enemy", "unit_changqiang", G, 0, -2, { confirmSeq: 1, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e2", "enemy", "unit_changqiang", G, 2, -1, { confirmSeq: 2, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e3", "enemy", "unit_changqiang", G, 0, 2, { confirmSeq: 3, attackPctFixed: 99900, attackIntervalPct: 25 }),
+    unitAtOffset("e4", "enemy", "unit_changqiang", G, 2, 0, { confirmSeq: 4, attackPctFixed: 99900, attackIntervalPct: 25 }),
   ]);
   drop.startRound({ round: 2 });
   const dropTicks = stepN(drop, 6);
@@ -490,51 +513,51 @@ test("TC-FORM-06 large formation maintains at 4 members and scatters below thres
   assert.equal(scatter.length, 1);
   assert.equal(scatter[0].reason, "below_threshold");
   // Scatter releases occupancy and removes bonuses from survivors.
-  assert.equal(unitState(drop, "ally-d2").maxHp, 120);
-  assert.equal(unitState(drop, "ally-cq").attack, 12);
+  assert.equal(unitState(drop, "ally-d1").maxHp, 170);
+  assert.equal(unitState(drop, "ally-n2").attack, 15);
   assert.equal(unitState(drop, "ally-zhuge").attack, 22);
 });
 
 test("TC-FORM-07 two generals contesting one soldier: order_key wins, members are not stolen", () => {
   const g1 = ax(10, 15);
-  const g2 = ax(13, 15);
-  const build = (guanSeq, zhugeSeq) =>
+  const g2 = ax(12, 15);
+  const build = (zhangSeq, sunSeq) =>
     makeEngine([
-      unitAtCell("ally-guan", "ally", "gen_guanyu", g1, { confirmSeq: guanSeq }),
-      unitAtCell("ally-zhuge", "ally", "gen_zhugeliang", g2, { confirmSeq: zhugeSeq }),
-      unitAtOffset("daodun-a", "ally", "unit_daodun", g1, 1, 0, { confirmSeq: 10 }),
-      unitAtOffset("daodun-b", "ally", "unit_daodun", g2, -1, 0, { confirmSeq: 11 }),
-      unitAtOffset("gong-a", "ally", "unit_gongbing", g1, 0, 1, { confirmSeq: 12 }),
-      unitAtOffset("gong-b", "ally", "unit_gongbing", g2, 1, 1, { confirmSeq: 13 }),
-      unitAtOffset("gong-c", "ally", "unit_gongbing", g2, -1, 1, { confirmSeq: 14 }),
-      unitAtOffset("changqiang", "ally", "unit_changqiang", g2, 0, -1, { confirmSeq: 15 }),
+      unitAtCell("ally-zhang", "ally", "gen_zhangfei", g1, { confirmSeq: zhangSeq }),
+      unitAtCell("ally-sun", "ally", "gen_sunjian", g2, { confirmSeq: sunSeq }),
+      unitAtOffset("cq-a", "ally", "unit_changqiang", g1, 1, 0, { confirmSeq: 10 }),
+      unitAtOffset("cq-b", "ally", "unit_changqiang", g1, 1, -1, { confirmSeq: 11 }),
+      unitAtOffset("cq-c", "ally", "unit_changqiang", g1, 1, 1, { confirmSeq: 12 }),
+      unitAtOffset("cq-d", "ally", "unit_changqiang", g1, 2, -1, { confirmSeq: 13 }),
     ]);
 
-  const guanFirst = build(1, 2);
-  const firstTick = guanFirst.stepTick();
-  const guanFormation = formationOf(guanFirst, "ally-guan");
-  assert.ok(guanFormation, "earlier general starts placement");
-  assert.equal(guanFormation.formationId, "form_qinglong");
-  assert.equal(formationOf(guanFirst, "ally-zhuge"), undefined);
-  const zhugeAdvice = adviceOf([firstTick], "missing_unit_type");
-  assert.equal(zhugeAdvice.length, 1);
-  assert.deepEqual(zhugeAdvice[0].missingUnitIds, ["tag:shield"]);
-  assert.equal(formationOf(guanFirst, "ally-guan").members.some((m) => m.unitId.startsWith("gong-b")), false);
+  const zhangFirst = build(1, 2);
+  const firstTick = zhangFirst.stepTick();
+  const zhangFormation = formationOf(zhangFirst, "ally-zhang");
+  assert.ok(zhangFormation, "earlier general starts placement");
+  assert.equal(zhangFormation.formationId, "form_shemao");
+  assert.equal(formationOf(zhangFirst, "ally-sun"), undefined);
+  const sunAdvice = adviceOf([firstTick], "missing_unit_type");
+  assert.equal(sunAdvice.length, 1);
+  assert.deepEqual(sunAdvice[0].missingUnitIds, ["unit_changqiang"]);
+  assert.equal(formationOf(zhangFirst, "ally-zhang").members.length, 4);
   // Later general cannot steal the locked members: eventually only one formation.
-  const late = stepN(guanFirst, 90);
-  assert.equal(eventsOf(late, "placing_started").length, 0);
-  assert.equal(formationOf(guanFirst, "ally-guan").phase, "formed");
-  assert.equal(formationOf(guanFirst, "ally-zhuge"), undefined);
+  const late = stepN(zhangFirst, 30);
+  assert.equal(formationOf(zhangFirst, "ally-zhang").phase, "formed");
+  assert.equal(formationOf(zhangFirst, "ally-sun"), undefined);
+  assert.equal(formationOf(zhangFirst, "ally-zhang").members.length, 4);
+  assert.equal(zhangFirst.getState().formations.length, 1);
+  assert.ok(late.length > 0);
 
-  const zhugeFirst = build(2, 1);
-  const swappedTick = zhugeFirst.stepTick();
-  const zhugeFormation = formationOf(zhugeFirst, "ally-zhuge");
-  assert.ok(zhugeFormation, "earlier confirmSeq gets shared daodun");
-  assert.equal(zhugeFormation.formationId, "form_bagua");
-  assert.equal(formationOf(zhugeFirst, "ally-guan"), undefined);
-  const guanAdvice = adviceOf([swappedTick], "missing_unit_type");
-  assert.equal(guanAdvice.length, 1);
-  assert.equal(guanAdvice[0].generalUnitId, "ally-guan");
+  const sunFirst = build(2, 1);
+  const swappedTick = sunFirst.stepTick();
+  const sunFormation = formationOf(sunFirst, "ally-sun");
+  assert.ok(sunFormation, "earlier confirmSeq gets shared changqiang");
+  assert.equal(sunFormation.formationId, "form_menghu");
+  assert.equal(formationOf(sunFirst, "ally-zhang"), undefined);
+  const zhangAdvice = adviceOf([swappedTick], "missing_unit_type");
+  assert.equal(zhangAdvice.length, 1);
+  assert.equal(zhangAdvice[0].generalUnitId, "ally-zhang");
 });
 
 test("TC-FORM-08 leader general death scatters immediately without buffer", () => {
@@ -561,18 +584,23 @@ test("TC-FORM-08 leader general death scatters immediately without buffer", () =
   assert.equal(unitState(engine, "ally-d1").maxHp, 360);
   assert.equal(unitState(engine, "ally-d2").maxHp, 120);
   assert.equal(unitState(engine, "ally-gong").attack, 10);
-  // Same rule for large formation: (0,1) is an empty neighbor of Zhuge;
-  // the attacker also reaches gongbing-2 and daodun-2 at distance 1, but both
-  // sit on the same front row with higher HP, so the general is targeted.
-  const large = makeEngine(
-    baguaAllies().map((entry) =>
-      entry.id === "ally-zhuge" ? { ...entry, hp: 10 } : entry,
-    ),
-  );
+  // Same rule for large formation: Weiwu has free neighbor (-1,1) of Cao Cao;
+  // the attacker also reaches front units at distance 1, but Cao Cao has low HP
+  // on the same front row, so the general is targeted.
+  const large = makeEngine([
+    unitAtCell("ally-caocao", "ally", "gen_caocao", G, { confirmSeq: 1, hp: 10 }),
+    unitAtOffset("ally-w1", "ally", "unit_daodun", G, 0, -1, { confirmSeq: 2 }),
+    unitAtOffset("ally-w2", "ally", "unit_daodun", G, 1, -1, { confirmSeq: 3 }),
+    unitAtOffset("ally-w3", "ally", "unit_daodun", G, -1, -1, { confirmSeq: 4 }),
+    unitAtOffset("ally-w4", "ally", "unit_daodun", G, 2, -1, { confirmSeq: 5 }),
+    unitAtOffset("ally-r1", "ally", "unit_zhongqi", G, -1, 0, { confirmSeq: 6 }),
+    unitAtOffset("ally-r2", "ally", "unit_zhongqi", G, 1, 0, { confirmSeq: 7 }),
+  ]);
   large.stepTick();
+  assert.equal(formationOf(large, "ally-caocao").phase, "formed");
   large.startRound({ round: 2 });
   large.addUnits([
-    unitAtOffset("enemy-killer", "enemy", "unit_changqiang", G, 0, 1, {
+    unitAtOffset("enemy-killer", "enemy", "unit_changqiang", G, -1, 1, {
       confirmSeq: 1,
       attackPctFixed: 99900,
       attackIntervalPct: 25,
@@ -580,7 +608,7 @@ test("TC-FORM-08 leader general death scatters immediately without buffer", () =
   ]);
   large.startRound({ round: 2 });
   const largeTicks = stepN(large, 6);
-  assert.equal(large.getState().units.some((u) => u.id === "ally-zhuge"), false);
+  assert.equal(large.getState().units.some((u) => u.id === "ally-caocao"), false);
   const largeScatter = eventsOf(largeTicks, "scatter");
   assert.equal(largeScatter.length, 1);
   assert.equal(largeScatter[0].reason, "leader_died");
@@ -781,7 +809,7 @@ test("TC-SCT-02 scatter line does not stack with formation/tech and excludes cav
   assert.equal(formationOf(mixed, "ally-zhuge").phase, "formed");
   assert.deepEqual(mixed.getState().scatterLineUnitIds, ["line-a", "line-b"]);
   assert.equal(unitState(mixed, "ally-d1").scatterLine, false);
-  assert.equal(unitState(mixed, "ally-d1").maxHp, 162);
+  assert.equal(unitState(mixed, "ally-d1").maxHp, 229);
   assert.equal(unitState(mixed, "line-a").attackIntervalMs, 920);
   assert.equal(unitState(mixed, "line-a").maxHp, 120);
 });
@@ -892,7 +920,7 @@ test("TC-SCT-04 Zhangfei solo knockback 15%, deterministic stream, invalid when 
   formed.stepTick();
   formed.startRound({ round: 2 });
   formed.addUnits([
-    unitAtOffset("enemy-target", "enemy", "unit_daodun", G, 0, -1, {
+    unitAtOffset("enemy-target", "enemy", "unit_daodun", G, -1, 0, {
       confirmSeq: 1,
       hp: 200,
       hpPctFixed: 5000,
@@ -976,11 +1004,12 @@ test("TC-SCT-05 Zhuge solo: 5% interval reduction per engaged ally in range, max
 });
 
 test("TC-SCT-06 personal effects pause in placement/formed and resume after scatter", () => {
-  // Placement: Zhangfei starts placing with two nearby changqiang -> solo paused.
+  // Placement: Zhangfei starts placing with three nearby changqiang -> solo paused.
   const placing = makeEngine([
     unitAtCell("ally-zhang", "ally", "gen_zhangfei", G, { confirmSeq: 1 }),
-    unitAtOffset("ally-c1", "ally", "unit_changqiang", G, -2, 0, { confirmSeq: 2 }),
-    unitAtOffset("ally-c2", "ally", "unit_qibing", G, 2, 0, { confirmSeq: 3 }),
+    unitAtOffset("ally-c1", "ally", "unit_changqiang", G, 0, 2, { confirmSeq: 2 }),
+    unitAtOffset("ally-c2", "ally", "unit_changqiang", G, 1, 1, { confirmSeq: 3 }),
+    unitAtOffset("ally-c3", "ally", "unit_changqiang", G, -1, 1, { confirmSeq: 4 }),
   ]);
   const first = placing.stepTick();
   assert.equal(formationOf(placing, "ally-zhang").phase, "placing");
@@ -1124,7 +1153,7 @@ test("TC-SCT-08 buffer exceptions: leader death immediate scatter; large keeps e
   const largeTicks = stepN(large, 6);
   assert.equal(eventsOf(largeTicks, "buffer_started").length, 0);
   assert.equal(formationOf(large, "ally-zhuge").phase, "formed");
-  assert.equal(formationOf(large, "ally-zhuge").members.length, 5);
+  assert.equal(formationOf(large, "ally-zhuge").members.length, 6);
   assert.equal(formationOf(large, "ally-zhuge").replacementUnitId, null);
 });
 
@@ -1144,7 +1173,7 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   const missingAdvice = adviceOf(missingTicks, "missing_unit_type");
   assert.equal(missingAdvice.length, 1, "same reason is not repeated within the window");
   assert.equal(missingAdvice[0].advice, FORMATION_ADVICE.missing_unit_type);
-  assert.deepEqual(missingAdvice[0].missingUnitIds, ["tag:front", "tag:back"]);
+  assert.deepEqual(missingAdvice[0].missingUnitIds, ["unit_daodun", "unit_gongbing"]);
 
   // engaged: candidate daodun adjacent to an enemy (member engaged), Guanyu not engaged.
   const engaged = makeEngine(
@@ -1180,13 +1209,14 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   // replacement_failed: Shemao member dies while not engaged, no replacement.
   const noReplacement = makeEngine([
     unitAtCell("ally-zhang", "ally", "gen_zhangfei", G, { confirmSeq: 1 }),
-    unitAtOffset("ally-c1", "ally", "unit_changqiang", G, -1, 0, { confirmSeq: 2, hp: 1 }),
-    unitAtOffset("ally-c2", "ally", "unit_qibing", G, 1, 0, { confirmSeq: 3 }),
+    unitAtOffset("ally-c1", "ally", "unit_changqiang", G, 0, -1, { confirmSeq: 2, hp: 1 }),
+    unitAtOffset("ally-c2", "ally", "unit_changqiang", G, 1, -1, { confirmSeq: 3 }),
+    unitAtOffset("ally-c3", "ally", "unit_changqiang", G, 1, -2, { confirmSeq: 4 }),
   ]);
   noReplacement.stepTick();
   noReplacement.startRound({ round: 2 });
   noReplacement.addUnits([
-    unitAtOffset("enemy-archer", "enemy", "unit_gongbing", G, -1, -2, {
+    unitAtOffset("enemy-archer", "enemy", "unit_gongbing", G, -2, -1, {
       confirmSeq: 1,
       attackIntervalPct: 25,
     }),
@@ -1311,9 +1341,10 @@ test("F-01 Bagua formation marches toward the wall and keeps its template", () =
   const memberOffsets = [
     ["ally-d1", -1, 0],
     ["ally-d2", 1, 0],
-    ["ally-cq", 0, -1],
-    ["ally-g1", -1, 1],
-    ["ally-g2", 1, 1],
+    ["ally-d3", 0, -1],
+    ["ally-d4", 1, -1],
+    ["ally-n1", 0, 1],
+    ["ally-n2", -1, 1],
   ];
   let movedTicks = 0;
   let minRow = startRow;
@@ -1425,4 +1456,201 @@ test("F-05 knockback is invalid when the landing cell is a gate/entry cell", () 
     resolveKnockbackTarget(zhexiaMap, ax(9, 3), ax(10, 2), new Set()),
     null,
   );
+});
+
+function fullFormationInputs(formationId, generalRef, g) {
+  const def = fconfig.formation(formationId);
+  const units = [
+    unitAtCell("ally-general", "ally", generalRef, g, { confirmSeq: 1 }),
+  ];
+  for (const slot of def.slots) {
+    if (slot.requiredUnitId === "@general") continue;
+    units.push(
+      unitAtCell(
+        `ally-s${slot.slotIndex}`,
+        "ally",
+        slot.requiredUnitId,
+        atOffset(g, slot.offsetQ, slot.offsetR),
+        { confirmSeq: slot.slotIndex + 1 },
+      ),
+    );
+  }
+  return units;
+}
+
+function priorityTuple(attackerCell, unit) {
+  return [
+    hexDistance(attackerCell, unit.cell),
+    unit.cell.r,
+    unit.hp,
+    unit.confirmSeq,
+    unit.id,
+  ];
+}
+
+function comparePriority(left, right) {
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] < right[index]) return -1;
+    if (left[index] > right[index]) return 1;
+  }
+  return 0;
+}
+
+function findSniperCell(target, allies) {
+  const occupied = new Set(allies.map((unit) => `${unit.cell.q},${unit.cell.r}`));
+  for (const coord of zhexiaMap.passableCells()) {
+    const axial = offsetToAxial(coord.col, coord.row);
+    const cell = { q: axial.q, r: axial.r };
+    if (occupied.has(`${cell.q},${cell.r}`)) continue;
+    if (zhexiaMap.isBlocked(coord.col, coord.row)) continue;
+    const d = hexDistance(cell, target.cell);
+    if (d < 2 || d > 6) continue;
+    const targetKey = priorityTuple(cell, target);
+    const wins = allies.every(
+      (unit) =>
+        unit.id === target.id ||
+        comparePriority(targetKey, priorityTuple(cell, unit)) < 0,
+    );
+    if (wins) return cell;
+  }
+  return null;
+}
+
+function largeFormationScenario(formationId, generalRef, killCount) {
+  const def = fconfig.formation(formationId);
+  const inputs = fullFormationInputs(formationId, generalRef, G);
+  const engine = makeEngine(inputs);
+  engine.stepTick();
+  const formed = formationOf(engine, "ally-general");
+  assert.ok(formed, `${formationId} must form`);
+  assert.equal(formed.phase, "formed");
+  assert.equal(formed.members.length, def.slots.length);
+  const stateById = new Map(
+    engine.getState().units.map((unit) => [unit.id, unit]),
+  );
+  const allyUnits = inputs.map((input) => ({
+    id: input.id,
+    cell: stateById.get(input.id).cell,
+    hp: stateById.get(input.id).hp,
+    confirmSeq: input.confirmSeq,
+  }));
+  const targets = [];
+  for (const member of formed.members) {
+    if (member.unitId === "ally-general") continue;
+    const unit = allyUnits.find((entry) => entry.id === member.unitId);
+    const cell = findSniperCell(unit, allyUnits);
+    if (cell !== null) targets.push({ id: unit.id, cell, hp: unit.hp });
+  }
+  assert.ok(
+    targets.length >= killCount,
+    `${formationId} needs ${killCount} sniper targets, got ${targets.length}`,
+  );
+  targets.sort((left, right) => left.hp - right.hp || (left.id < right.id ? -1 : 1));
+  const chosen = targets.slice(0, killCount);
+  const occupied = new Set(allyUnits.map((unit) => `${unit.cell.q},${unit.cell.r}`));
+  const sniperKeys = new Set(
+    chosen.map((target) => `${target.cell.q},${target.cell.r}`),
+  );
+  let pinCell = null;
+  for (const ally of allyUnits) {
+    for (const neighbor of axialNeighbors(ally.cell)) {
+      const offset = axialToOffset(neighbor);
+      if (zhexiaMap.isBlocked(offset.col, offset.row)) continue;
+      const key = `${neighbor.q},${neighbor.r}`;
+      if (occupied.has(key) || sniperKeys.has(key)) continue;
+      pinCell = neighbor;
+      break;
+    }
+    if (pinCell !== null) break;
+  }
+  assert.ok(pinCell, `${formationId} pin cell for general`);
+  engine.startRound({ round: 2 });
+  const enemies = [
+    unitAtCell("enemy-pin", "enemy", "unit_changqiang", pinCell, {
+      confirmSeq: 99,
+      attackPctFixed: 1,
+      hp: 9999,
+    }),
+  ];
+  for (let index = 0; index < chosen.length; index += 1) {
+    enemies.push(
+      unitAtCell(
+        `enemy-sniper-${index}`,
+        "enemy",
+        "unit_gongbing",
+        chosen[index].cell,
+        {
+          confirmSeq: index + 1,
+          attackPctFixed: 99900,
+          attackIntervalPct: 25,
+          hp: 9999,
+        },
+      ),
+    );
+  }
+  engine.addUnits(enemies);
+  engine.startRound({ round: 2 });
+  const ticks = stepN(engine, 6);
+  const aliveAllies = engine
+    .getState()
+    .units.filter((unit) => unit.side === "ally");
+  assert.equal(
+    aliveAllies.length,
+    inputs.length - killCount,
+    `${formationId} expected ${killCount} kills, alive=${aliveAllies.map((u) => u.id).join(",")}`,
+  );
+  return { engine, ticks, def, targets: chosen };
+}
+
+test("JYKJ-156 8-slot Jifeng and 7-slot Chibi/Bagua form, maintain at 4 and scatter below 4", () => {
+  for (const [formationId, generalRef, slots] of [
+    ["form_jifeng", "gen_xiahouyuan", 8],
+    ["form_chibi", "gen_zhouyu", 7],
+    ["form_bagua", "gen_zhugeliang", 7],
+  ]) {
+    const def = fconfig.formation(formationId);
+    assert.equal(def.sizeClass, "large");
+    assert.equal(def.maintainThreshold, 4);
+    assert.equal(def.slots.length, slots);
+    const keep = largeFormationScenario(formationId, generalRef, slots - 4);
+    assert.equal(formationOf(keep.engine, "ally-general").phase, "formed");
+    assert.equal(formationOf(keep.engine, "ally-general").members.length, 4);
+    assert.equal(eventsOf(keep.ticks, "scatter").length, 0);
+    const drop = largeFormationScenario(formationId, generalRef, slots - 3);
+    assert.equal(formationOf(drop.engine, "ally-general"), undefined);
+    const scatter = eventsOf(drop.ticks, "scatter");
+    assert.equal(scatter.length, 1);
+    assert.equal(scatter[0].reason, "below_threshold");
+  }
+});
+
+test("JYKJ-156 all 15 formations (82 slots) find a valid deploy staging anchor and match concrete unit ids", () => {
+  assert.equal(fconfig.definitions.length, 15);
+  let totalSlots = 0;
+  for (const def of fconfig.definitions) {
+    totalSlots += def.slots.length;
+    assert.equal(def.slots.filter((slot) => slot.requiredUnitId === "@general").length, 1);
+    const unitIds = new Set(
+      def.slots
+        .filter((slot) => slot.requiredUnitId !== "@general")
+        .map((slot) => slot.requiredUnitId),
+    );
+    assert.ok(unitIds.size >= 1 && unitIds.size <= 2, `${def.id} has 1-2 unit types`);
+    for (const slot of def.slots) {
+      if (slot.requiredUnitId === "@general") continue;
+      assert.ok(slot.requiredUnitId !== null && slot.requiredTag === null);
+    }
+    let anchor = null;
+    for (const coord of zhexiaMap.passableCells()) {
+      if (coord.row < 25) continue;
+      const axial = offsetToAxial(coord.col, coord.row);
+      const cell = { q: axial.q, r: axial.r };
+      if (validateFormationSlots(zhexiaMap, def, cell, "ally").ok) {
+        anchor = cell;
+        break;
+      }
+    }
+    assert.ok(anchor, `${def.id} must have a valid deploy staging anchor`);
+  }
+  assert.equal(totalSlots, 82);
 });
