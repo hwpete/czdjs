@@ -152,6 +152,7 @@ export interface LoadoutRowLayout {
   readonly leadingRect: Rect;
   readonly mainRect: Rect;
   readonly nameRect: Rect;
+  readonly starRect: Rect;
   readonly factionRect: Rect;
   readonly lockTagRect: Rect | null;
   readonly attrsRect: Rect;
@@ -201,9 +202,16 @@ export function computeLoadoutRowLayout(
     width: Math.min(mainWidth, estimateTextWidth(row.name, bodySize) + 8),
     height: bodyLh,
   });
+  const starWidth = estimateTextWidth(row.starText, captionSize);
+  const starRect: Rect = Object.freeze({
+    x: mainX + estimateTextWidth(row.name, bodySize) + 10,
+    y: nameY + (bodyLh - captionLh) / 2,
+    width: starWidth,
+    height: captionLh,
+  });
   const factionWidth = Math.max(40, captionSize * 2);
   const factionRect: Rect = Object.freeze({
-    x: mainX + estimateTextWidth(row.name, bodySize) + 12,
+    x: starRect.x + starRect.width + 8,
     y: nameY + (bodyLh - captionLh) / 2,
     width: factionWidth,
     height: captionLh,
@@ -260,6 +268,7 @@ export function computeLoadoutRowLayout(
     leadingRect,
     mainRect,
     nameRect,
+    starRect,
     factionRect,
     lockTagRect,
     attrsRect,
@@ -1175,13 +1184,61 @@ function drawSlotBox(
     const textX = avatarX + avatar + 14;
     const contentHeight = bodyLh + 4 + microLh;
     const contentTop = rect.y + (rect.height - contentHeight) / 2;
-    drawText(context, general.name, textX, contentTop, {
-      size: typo.body,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "left",
-      baseline: "top",
+    const starText = general.starText;
+    const starWidth = estimateTextWidth(starText, typo.micro) + 12;
+    const starHeight = microLh + 4;
+    const starRect: Rect = Object.freeze({
+      x: rect.x + rect.width - 8 - starWidth,
+      y: rect.y + 8,
+      width: starWidth,
+      height: starHeight,
     });
+    const nameMaxWidth = Math.max(0, starRect.x - 6 - textX);
+    drawText(
+      context,
+      truncateWithEllipsis(general.name, typo.body, nameMaxWidth),
+      textX,
+      contentTop,
+      {
+        size: typo.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+    fillRoundedRect(
+      context,
+      starRect.x,
+      starRect.y,
+      starRect.width,
+      starRect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      starRect.x,
+      starRect.y,
+      starRect.width,
+      starRect.height,
+      theme.radius.panel,
+      token(theme, "decor/gold"),
+      theme.stroke.l1,
+    );
+    drawText(
+      context,
+      starText,
+      starRect.x + starRect.width / 2,
+      starRect.y + starRect.height / 2,
+      {
+        size: typo.micro,
+        color: token(theme, "decor/gold"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
     const summary =
       !general.weaponName && !general.armorName
         ? LOADOUT_EQUIPMENT_NONE
@@ -1374,6 +1431,19 @@ function drawGeneralRow(
       color: row.unlocked
         ? token(theme, "text/primary")
         : token(theme, "text/disabled"),
+      weight: "bold",
+      align: "left",
+      baseline: "middle",
+    },
+  );
+  drawText(
+    context,
+    row.starText,
+    rowLayout.starRect.x,
+    rowLayout.starRect.y + rowLayout.starRect.height / 2,
+    {
+      size: typo.caption,
+      color: token(theme, "decor/gold"),
       weight: "bold",
       align: "left",
       baseline: "middle",
@@ -2102,7 +2172,7 @@ function drawDetailModal(
   );
   drawText(
     context,
-    LOADOUT_DETAIL_SUBTITLE,
+    `${LOADOUT_DETAIL_SUBTITLE} · ${layout.detail.starText}/${layout.detail.maxStar}★`,
     layout.subtitleX,
     layout.subtitleY,
     {
@@ -2529,7 +2599,7 @@ export function createLoadoutPage(
 
   const handleFormationInput = (input: TouchInput): boolean => {
     if (input.type !== "tap" || modal?.type !== "formation") return true;
-    const view = getFormationView(catalog, modal.formationId);
+    const view = getFormationView(catalog, modal.formationId, currentSave);
     if (!view) {
       modal = null;
       return true;
@@ -2658,7 +2728,7 @@ export function createLoadoutPage(
       });
       drawLoadout(frame.context, theme, layout, model);
       if (modal?.type === "formation") {
-        const view = getFormationView(catalog, modal.formationId);
+        const view = getFormationView(catalog, modal.formationId, currentSave);
         if (view) {
           const formationLayout = computeFormationModalLayout(theme, view, {
             logicalHeight: safeArea.logicalHeight,

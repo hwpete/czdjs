@@ -11,6 +11,8 @@ import {
   DEX_SLOT_FILTERS,
   DEX_STATUS_FILTERS,
   DEX_TABS,
+  DEX_UNITS_ACTION_LABEL,
+  DEX_UNITS_EMPTY_TEXT,
   buildDexView,
   createDexCatalog,
   createEmptyDexView,
@@ -20,7 +22,9 @@ import {
 } from "../../core/dex/index.ts";
 import type {
   DexCatalog,
+  DexCollectibleKind,
   DexDetail,
+  DexDisplayState,
   DexEntry,
   DexEntryKind,
   DexSaveLike,
@@ -152,10 +156,11 @@ function truncateText(text: string, fontSize: number, maxWidth: number): string 
   return `${result}…`;
 }
 
-function stateIdFor(state: DexState): string {
+function stateIdFor(state: DexDisplayState): string {
   if (state === "locked") return "SCR03-D01";
   if (state === "unlockable") return "SCR03-D02";
-  return "SCR03-D03";
+  if (state === "owned") return "SCR03-D03";
+  return "SCR03-D04";
 }
 
 function actionForDetail(detail: DexDetail): {
@@ -209,10 +214,12 @@ export interface DexSlotFilterLayout {
 export interface DexCellLayout {
   readonly entry: DexEntry;
   readonly rect: Rect;
-  readonly state: DexState;
+  readonly state: DexDisplayState;
   readonly avatarCenterX: number;
   readonly avatarCenterY: number;
   readonly avatarRadius: number;
+  readonly starRect: Rect | null;
+  readonly starText: string | null;
   readonly nameRect: Rect;
   readonly nameLines: readonly string[];
   readonly nameLineHeight: number;
@@ -321,8 +328,14 @@ function computeCellLayout(
   const avatarCenterX = rect.x + rect.width / 2;
   const avatarCenterY = rect.y + 16 + avatarRadius;
 
-  const progressText = entry.fragmentCardText
-    ? truncateText(entry.fragmentCardText, captionFontSize, rect.width - 16)
+  const bottomText =
+    entry.kind === "unit"
+      ? theme.preferences.largeText
+        ? `血${entry.unit.hp} 攻${entry.unit.attack} 防${entry.unit.defense}`
+        : entry.summaryText
+      : entry.fragmentCardText;
+  const progressText = bottomText
+    ? truncateText(bottomText, captionFontSize, rect.width - 16)
     : null;
   let progressTextRect: Rect | null = null;
   let progressBarRect: Rect | null = null;
@@ -333,12 +346,14 @@ function computeCellLayout(
       width: rect.width - 16,
       height: captionLineHeight,
     });
-    progressBarRect = Object.freeze({
-      x: rect.x + CARD_SIDE_PADDING,
-      y: progressTextRect.y - 6 - 8,
-      width: rect.width - CARD_SIDE_PADDING * 2,
-      height: 8,
-    });
+    if (entry.kind !== "unit") {
+      progressBarRect = Object.freeze({
+        x: rect.x + CARD_SIDE_PADDING,
+        y: progressTextRect.y - 6 - 8,
+        width: rect.width - CARD_SIDE_PADDING * 2,
+        height: 8,
+      });
+    }
   }
   const progressTop = progressBarRect
     ? progressBarRect.y
@@ -385,7 +400,24 @@ function computeCellLayout(
   }
 
   const actionLabel =
-    entry.state === "unlockable" ? DEX_UNLOCK_LABEL : entry.badgeText;
+    entry.state === "unlockable"
+      ? DEX_UNLOCK_LABEL
+      : entry.kind === "unit"
+        ? DEX_UNITS_ACTION_LABEL
+        : entry.badgeText;
+  let starRect: Rect | null = null;
+  let starText: string | null = null;
+  if (entry.starText) {
+    starText = entry.starText;
+    const width = estimateTextWidth(starText, captionFontSize) + 16;
+    const height = captionLineHeight + 8;
+    starRect = Object.freeze({
+      x: rect.x + rect.width - 8 - width,
+      y: rect.y + 8,
+      width,
+      height,
+    });
+  }
   return Object.freeze({
     entry,
     rect,
@@ -393,6 +425,8 @@ function computeCellLayout(
     avatarCenterX,
     avatarCenterY,
     avatarRadius,
+    starRect,
+    starText,
     nameRect,
     nameLines: Object.freeze(nameLines),
     nameLineHeight,
@@ -544,7 +578,10 @@ export function computeDexLayout(
     return Object.freeze({
       id: summary.id,
       label: summary.label,
-      text: `${summary.label} ${summary.ownedCount}/${summary.count}`,
+      text:
+        summary.id === "units"
+          ? `${summary.label} ${summary.count}`
+          : `${summary.label} ${summary.ownedCount}/${summary.count}`,
       count: summary.count,
       ownedCount: summary.ownedCount,
       rect,
@@ -552,37 +589,42 @@ export function computeDexLayout(
     });
   });
 
-  const filterRow1Top = tabsTop + TAB_HEIGHT + ROW_GAP;
-  const filterRow1Rect: Rect = Object.freeze({
-    x: contentX,
-    y: filterRow1Top,
-    width: contentWidth,
-    height: FILTER_ROW_HEIGHT,
-  });
-  const sortRect: Rect = Object.freeze({
-    x: contentX + contentWidth - SORT_WIDTH,
-    y: filterRow1Top,
-    width: SORT_WIDTH,
-    height: FILTER_ROW_HEIGHT,
-  });
-  const sortVisualRect: Rect = Object.freeze({
-    x: sortRect.x,
-    y: filterRow1Top + (FILTER_ROW_HEIGHT - FILTER_CHIP_VISUAL_HEIGHT) / 2,
-    width: SORT_WIDTH,
-    height: FILTER_CHIP_VISUAL_HEIGHT,
-  });
-  const sortButton: DexSortLayout = Object.freeze({
-    mode: view.sortMode,
-    label: dexSortLabel(view.sortMode),
-    rect: sortRect,
-    visualRect: sortVisualRect,
-  });
-  const statusAreaWidth = contentWidth - SORT_WIDTH - FILTER_GAP;
-  const statusChipWidth =
-    (statusAreaWidth - FILTER_CHIP_GAP * (DEX_STATUS_FILTERS.length - 1)) /
-    DEX_STATUS_FILTERS.length;
-  const statusFilters: DexFilterChipLayout[] = view.statusFilters.map(
-    (option, index) => {
+  let filterRow1Top = tabsTop + TAB_HEIGHT + HINT_GAP;
+  let filterRow1Rect: Rect | null = null;
+  let sortButton: DexSortLayout | null = null;
+  let statusFilters: DexFilterChipLayout[] = [];
+  let hintTop = tabsTop + TAB_HEIGHT + HINT_GAP;
+  if (view.showFilters) {
+    filterRow1Top = tabsTop + TAB_HEIGHT + ROW_GAP;
+    filterRow1Rect = Object.freeze({
+      x: contentX,
+      y: filterRow1Top,
+      width: contentWidth,
+      height: FILTER_ROW_HEIGHT,
+    });
+    const sortRect: Rect = Object.freeze({
+      x: contentX + contentWidth - SORT_WIDTH,
+      y: filterRow1Top,
+      width: SORT_WIDTH,
+      height: FILTER_ROW_HEIGHT,
+    });
+    const sortVisualRect: Rect = Object.freeze({
+      x: sortRect.x,
+      y: filterRow1Top + (FILTER_ROW_HEIGHT - FILTER_CHIP_VISUAL_HEIGHT) / 2,
+      width: SORT_WIDTH,
+      height: FILTER_CHIP_VISUAL_HEIGHT,
+    });
+    sortButton = Object.freeze({
+      mode: view.sortMode,
+      label: dexSortLabel(view.sortMode),
+      rect: sortRect,
+      visualRect: sortVisualRect,
+    });
+    const statusAreaWidth = contentWidth - SORT_WIDTH - FILTER_GAP;
+    const statusChipWidth =
+      (statusAreaWidth - FILTER_CHIP_GAP * (DEX_STATUS_FILTERS.length - 1)) /
+      DEX_STATUS_FILTERS.length;
+    statusFilters = view.statusFilters.map((option, index) => {
       const x = contentX + index * (statusChipWidth + FILTER_CHIP_GAP);
       return Object.freeze({
         id: option.id,
@@ -603,12 +645,12 @@ export function computeDexLayout(
           height: FILTER_CHIP_VISUAL_HEIGHT,
         }),
       });
-    },
-  );
+    });
+    hintTop = filterRow1Top + FILTER_ROW_HEIGHT + HINT_GAP;
+  }
 
   let filterRow2Rect: Rect | null = null;
   let slotFilters: DexSlotFilterLayout[] = [];
-  let hintTop = filterRow1Top + FILTER_ROW_HEIGHT + HINT_GAP;
   if (view.showSlotFilter) {
     const row2Top = filterRow1Top + FILTER_ROW_HEIGHT + ROW_GAP;
     filterRow2Rect = Object.freeze({
@@ -724,7 +766,9 @@ export function computeDexLayout(
     emptyMode === "filter"
       ? DEX_EMPTY_FILTER_TEXT
       : emptyMode === "pool"
-        ? DEX_EMPTY_TEXT
+        ? view.tab === "units"
+          ? DEX_UNITS_EMPTY_TEXT
+          : DEX_EMPTY_TEXT
         : "";
   const emptyActionLabel =
     emptyMode === "filter"
@@ -755,7 +799,10 @@ export function computeDexLayout(
   return Object.freeze({
     logicalHeight,
     titleBar,
-    titleHintText: view.collectionText,
+    titleHintText:
+      view.tab === "units"
+        ? `兵种 ${view.tabEntries.length}`
+        : view.collectionText,
     titleHintX,
     titleHintY,
     tabsRect,
@@ -839,7 +886,7 @@ function drawStatusPill(
   theme: UiTheme,
   rect: Rect,
   label: string,
-  state: DexState,
+  state: DexDisplayState,
 ): void {
   const owned = state === "owned";
   fillRoundedRect(
@@ -941,6 +988,40 @@ function drawDexCell(
     }
   }
   drawPressTint(context, theme, rect, theme.radius.panel);
+  if (cell.starRect && cell.starText) {
+    fillRoundedRect(
+      context,
+      cell.starRect.x,
+      cell.starRect.y,
+      cell.starRect.width,
+      cell.starRect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      cell.starRect.x,
+      cell.starRect.y,
+      cell.starRect.width,
+      cell.starRect.height,
+      theme.radius.panel,
+      token(theme, "decor/gold"),
+      theme.stroke.l1,
+    );
+    drawText(
+      context,
+      cell.starText,
+      cell.starRect.x + cell.starRect.width / 2,
+      cell.starRect.y + cell.starRect.height / 2,
+      {
+        size: typo.caption,
+        color: token(theme, "decor/gold"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 
   fillCircle(
     context,
@@ -1032,7 +1113,7 @@ function drawDexCell(
       bar.height / 2,
       token(theme, "bg/raised2"),
     );
-    const ratio = clamp(entry.fragmentProgress, 0, 1);
+    const ratio = clamp(entry.fragmentProgress ?? 0, 0, 1);
     const fillWidth = bar.width * ratio;
     if (fillWidth > 0) {
       fillRoundedRect(
@@ -1985,8 +2066,9 @@ export function createDexPage(options: DexPageOptions): DexPage {
   };
   resolveSave();
 
-  let tab: DexTab =
-    options.initialTab === "equipment" ? "equipment" : DEX_DEFAULT_TAB;
+  let tab: DexTab = DEX_TABS.some((item) => item.id === options.initialTab)
+    ? (options.initialTab as DexTab)
+    : DEX_DEFAULT_TAB;
   let modal: DexModal = null;
   let lastNotice: DexNotice | null = null;
   let feedback: DexUnlockFeedback | null = null;
@@ -2163,7 +2245,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
     }
   };
 
-  const performUnlock = (kind: DexEntryKind, id: string): boolean => {
+  const performUnlock = (kind: DexCollectibleKind, id: string): boolean => {
     if (!catalog) {
       notify("failure", DEX_ERROR_TEXT);
       setFeedback("failure", DEX_ERROR_TEXT, false);
@@ -2332,7 +2414,9 @@ export function createDexPage(options: DexPageOptions): DexPage {
       return true;
     }
     if (hit.kind === "unlock") {
-      performUnlock(modal.kind, modal.id);
+      if (modal.kind !== "unit") {
+        performUnlock(modal.kind, modal.id);
+      }
       return true;
     }
     if (hit.kind === "go-loadout") {
@@ -2491,7 +2575,9 @@ export function createDexPage(options: DexPageOptions): DexPage {
       if (hit.kind === "cell") {
         if (hit.area === "action" && hit.state === "unlockable") {
           clearFeedback();
-          performUnlock(hit.entryKind, hit.id);
+          if (hit.entryKind !== "unit") {
+            performUnlock(hit.entryKind, hit.id);
+          }
           return true;
         }
         clearFeedback();
@@ -2551,7 +2637,7 @@ export type DexPageHit =
       readonly kind: "cell";
       readonly entryKind: DexEntryKind;
       readonly id: string;
-      readonly state: DexState;
+      readonly state: DexDisplayState;
       readonly area: "action" | "body";
     }
   | {

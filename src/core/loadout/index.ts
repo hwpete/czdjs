@@ -24,6 +24,12 @@ export interface LoadoutSaveLike {
   readonly fragments?: Readonly<Record<string, number>>;
   readonly unlocked: LoadoutUnlockedLike;
   readonly loadout?: LoadoutState;
+  readonly progression?: LoadoutProgressionLike;
+}
+
+export interface LoadoutProgressionLike {
+  readonly unit_stars?: Readonly<Record<string, number>>;
+  readonly general_stars?: Readonly<Record<string, number>>;
 }
 
 export type LoadoutFaction = string;
@@ -77,6 +83,36 @@ export interface LoadoutGeneral {
   readonly formation: LoadoutFormation | null;
 }
 
+export interface LoadoutUnitTrait {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly tag: string | null;
+  readonly paramA: number;
+  readonly paramB: number;
+  readonly description: string;
+}
+
+export interface LoadoutUnit {
+  readonly id: string;
+  readonly name: string;
+  readonly role: string;
+  readonly rangeType: string;
+  readonly rangeValue: number;
+  readonly hp: number;
+  readonly attack: number;
+  readonly defense: number;
+  readonly attackInterval: number;
+  readonly moveSpeed: number;
+  readonly costGold: number;
+  readonly foodSlot: number;
+  readonly wallDamagePct: number;
+  readonly traitId: string;
+  readonly trait: LoadoutUnitTrait | null;
+  readonly tags: readonly string[];
+  readonly enabled: boolean;
+}
+
 export type LoadoutEquipmentSlot = "weapon" | "armor";
 
 export interface LoadoutEquipment {
@@ -108,10 +144,22 @@ export interface LoadoutCatalog {
   readonly generals: readonly LoadoutGeneral[];
   readonly equipment: readonly LoadoutEquipment[];
   readonly formations: readonly LoadoutFormation[];
+  readonly units: readonly LoadoutUnit[];
+  readonly unitMaxStar: number;
+  readonly generalMaxStar: number;
   getGeneral(generalId: string): LoadoutGeneral | null;
   getFormation(formationId: string): LoadoutFormation | null;
   getEquipment(equipmentId: string): LoadoutEquipment | null;
+  getUnit(unitId: string): LoadoutUnit | null;
   getUnitName(unitId: string): string;
+  getUnitStar(unitId: string, save?: LoadoutSaveLike): LoadoutStar;
+  getGeneralStar(generalId: string, save?: LoadoutSaveLike): LoadoutStar;
+}
+
+export interface LoadoutStar {
+  readonly star: number;
+  readonly maxStar: number;
+  readonly text: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -190,6 +238,36 @@ function paramNumber(
     }
   }
   return fallback;
+}
+
+function optionalRows(
+  tables: LoadoutTableRows,
+  name: string,
+): readonly Record<string, unknown>[] {
+  if (tables[name] === undefined) return Object.freeze([]);
+  return requireRows(tables, name);
+}
+
+function progressionMaxStar(
+  tables: LoadoutTableRows,
+  name: "unit_progression" | "general_progression",
+): number {
+  const rows = optionalRows(tables, name);
+  let maximum = 0;
+  for (let index = 0; index < rows.length; index += 1) {
+    const star = requireNumber(
+      rows[index],
+      "star",
+      `${name}[${index}]`,
+    );
+    if (!Number.isSafeInteger(star) || star < 0 || star > 5) {
+      throw new LoadoutConfigError(
+        `${name}[${index}].star must be an integer in [0, 5]`,
+      );
+    }
+    if (star > maximum) maximum = star;
+  }
+  return maximum;
 }
 
 // Frozen config v2.0 has no faction column. These three display labels follow
@@ -317,7 +395,7 @@ function buildBonusText(
           ? "武将"
           : slot.requiredUnitId !== null
             ? unitShortName(unitsById.get(slot.requiredUnitId) ?? slot.requiredUnitId)
-            : tagLabel(slot.requiredTag);
+            : unitTagLabel(slot.requiredTag);
       if (!typeLabels.includes(label)) {
         typeLabels.push(label);
       }
@@ -349,7 +427,7 @@ function buildBonusText(
   return `${phrases.join("；")}${aura}`;
 }
 
-function tagLabel(tag: string | null): string {
+export function unitTagLabel(tag: string | null): string {
   if (tag === "front") return "前排";
   if (tag === "back") return "后排";
   if (tag === "melee") return "近战";
@@ -360,6 +438,68 @@ function tagLabel(tag: string | null): string {
   if (tag === "flank") return "侧翼";
   if (tag === "siege") return "攻城";
   return tag ?? "";
+}
+
+export function unitRoleLabel(role: string): string {
+  if (role === "melee") return "近战";
+  if (role === "ranged") return "远程";
+  return role;
+}
+
+export function formatUnitTraitDescription(
+  trait: Pick<LoadoutUnitTrait, "kind" | "tag" | "paramA" | "paramB">,
+): string {
+  const tag = unitTagLabel(trait.tag);
+  switch (trait.kind) {
+    case "ranged_damage_reduce_pct":
+      return `受到远程单位伤害 -${trait.paramA}%`;
+    case "melee_damage_reduce_pct":
+      return `受到近战单位伤害 -${trait.paramA}%`;
+    case "bonus_vs_tag_pct":
+      return `对${tag}单位伤害 +${trait.paramA}%`;
+    case "defense_ignore_pct":
+      return `攻击时无视目标 ${trait.paramA}% 防御`;
+    case "bonus_at_min_range_pct":
+      return `距离 ≥${trait.paramA} 时伤害 +${trait.paramB}%`;
+    case "consecutive_hit_pct":
+      return `连续攻击同一目标最多累计 ${trait.paramB} 层，每层伤害 +${trait.paramA}%`;
+    case "backline_charge":
+      return `优先攻击${tag}目标；移动 ≥${trait.paramA} 格后下次对其伤害 +${trait.paramB}%`;
+    case "shock_charge":
+      return `移动 ≥${trait.paramA} 格后下次攻击对${tag}目标伤害 +${trait.paramB}%`;
+    case "damage_cap_max_hp_pct":
+      return `单次受到伤害不超过最大生命的 ${trait.paramA}%`;
+    default: {
+      const tagPart = trait.tag ? `/${trait.tag}` : "";
+      const paramPart =
+        trait.paramB !== 0
+          ? `${trait.paramA}/${trait.paramB}`
+          : String(trait.paramA);
+      return `${trait.kind}${tagPart}（${paramPart}）`;
+    }
+  }
+}
+
+export function formatStarText(star: number): string {
+  return `${star}★`;
+}
+
+export function resolveProgressionStar(
+  raw: unknown,
+  maxStar: number,
+): LoadoutStar {
+  const maximum = Number.isFinite(maxStar)
+    ? Math.max(0, Math.floor(maxStar))
+    : 0;
+  const value =
+    typeof raw === "number" && Number.isFinite(raw)
+      ? Math.max(0, Math.min(maximum, Math.floor(raw)))
+      : 0;
+  return Object.freeze({
+    star: value,
+    maxStar: maximum,
+    text: formatStarText(value),
+  });
 }
 
 function effectText(
@@ -373,7 +513,7 @@ function effectText(
     case "execute_bonus_pct":
       return `斩杀：目标HP≤${effectParam}% 伤害 +${pct}`;
     case "bonus_vs_tag_pct":
-      return `克制：对${tagLabel(effectTag)}伤害 +${pct}`;
+      return `克制：对${unitTagLabel(effectTag)}伤害 +${pct}`;
     case "first_hit_bonus_pct":
       return `先手：首次攻击 +${pct}`;
     case "on_kill_heal_pct":
@@ -389,7 +529,7 @@ function effectText(
     case "last_stand_once":
       return `不屈：首次致命保留 ${effectParam} HP`;
     case "reduce_from_tag_pct":
-      return `减伤：受${tagLabel(effectTag)}伤害 -${pct}`;
+      return `减伤：受${unitTagLabel(effectTag)}伤害 -${pct}`;
     case "damage_cap_max_hp_pct":
       return `铁壁：单次受伤≤${pct} 最大生命`;
     case "first_hit_reduce_pct":
@@ -407,11 +547,72 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
   const equipmentRows = requireRows(tables, "equipment");
   const dropRows = requireRows(tables, "drops_unlocks");
   const characterRows = requireRows(tables, "characters");
+  const unitTraitRows = optionalRows(tables, "unit_traits");
+  const unitMaxStar = progressionMaxStar(tables, "unit_progression");
+  const generalMaxStar = progressionMaxStar(tables, "general_progression");
 
+  const unitTraitById = new Map<string, LoadoutUnitTrait>();
+  for (const row of unitTraitRows) {
+    const id = requireString(row, "id", "unit_traits");
+    const name = requireString(row, "name", `unit_traits[${id}]`);
+    const kind = requireString(row, "kind", `unit_traits[${id}]`);
+    const tag = optionalString(row, "tag");
+    const paramA = requireNumber(row, "param_a", `unit_traits[${id}]`);
+    const paramB = requireNumber(row, "param_b", `unit_traits[${id}]`);
+    unitTraitById.set(
+      id,
+      Object.freeze({
+        id,
+        name,
+        kind,
+        tag,
+        paramA,
+        paramB,
+        description: formatUnitTraitDescription({
+          kind,
+          tag,
+          paramA,
+          paramB,
+        }),
+      }),
+    );
+  }
+
+  const units: LoadoutUnit[] = [];
   const unitsById = new Map<string, string>();
   for (const row of unitRows) {
     const id = requireString(row, "id", "units");
-    unitsById.set(id, requireString(row, "name", `units[${id}]`));
+    const name = requireString(row, "name", `units[${id}]`);
+    unitsById.set(id, name);
+    const traitId = requireString(row, "trait_id", `units[${id}]`);
+    const tags = Array.isArray(row.tags)
+      ? row.tags.filter((tag): tag is string => typeof tag === "string")
+      : [];
+    units.push(
+      Object.freeze({
+        id,
+        name,
+        role: requireString(row, "role", `units[${id}]`),
+        rangeType: requireString(row, "range_type", `units[${id}]`),
+        rangeValue: requireNumber(row, "range_value", `units[${id}]`),
+        hp: requireNumber(row, "hp", `units[${id}]`),
+        attack: requireNumber(row, "attack", `units[${id}]`),
+        defense: requireNumber(row, "defense", `units[${id}]`),
+        attackInterval: requireNumber(row, "attack_interval", `units[${id}]`),
+        moveSpeed: requireNumber(row, "move_speed", `units[${id}]`),
+        costGold: requireNumber(row, "cost_gold", `units[${id}]`),
+        foodSlot: requireNumber(row, "food_slot", `units[${id}]`),
+        wallDamagePct: requireNumber(
+          row,
+          "wall_damage_pct",
+          `units[${id}]`,
+        ),
+        traitId,
+        trait: unitTraitById.get(traitId) ?? null,
+        tags: Object.freeze(tags),
+        enabled: requireBoolean(row, "enabled", `units[${id}]`),
+      }),
+    );
   }
 
   const thresholds = new Map<string, number>();
@@ -578,6 +779,7 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
 
   const generalById = new Map(generals.map((general) => [general.id, general]));
   const equipmentById = new Map(equipment.map((item) => [item.id, item]));
+  const unitById = new Map(units.map((unit) => [unit.id, unit]));
   return Object.freeze({
     maxSelectedGenerals: Math.max(
       1,
@@ -587,6 +789,9 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
     generals: Object.freeze(generals),
     equipment: Object.freeze(equipment),
     formations: Object.freeze([...formationById.values()]),
+    units: Object.freeze(units),
+    unitMaxStar,
+    generalMaxStar,
     getGeneral(generalId: string) {
       return generalById.get(generalId) ?? null;
     },
@@ -596,8 +801,23 @@ export function createLoadoutCatalog(tables: LoadoutTableRows): LoadoutCatalog {
     getEquipment(equipmentId: string) {
       return equipmentById.get(equipmentId) ?? null;
     },
+    getUnit(unitId: string) {
+      return unitById.get(unitId) ?? null;
+    },
     getUnitName(unitId: string) {
       return unitsById.get(unitId) ?? unitId;
+    },
+    getUnitStar(unitId: string, save?: LoadoutSaveLike) {
+      return resolveProgressionStar(
+        save?.progression?.unit_stars?.[unitId],
+        unitMaxStar,
+      );
+    },
+    getGeneralStar(generalId: string, save?: LoadoutSaveLike) {
+      return resolveProgressionStar(
+        save?.progression?.general_stars?.[generalId],
+        generalMaxStar,
+      );
     },
   });
 }
@@ -857,6 +1077,9 @@ export interface LoadoutGeneralRow {
   readonly name: string;
   readonly glyph: string;
   readonly faction: string;
+  readonly star: number;
+  readonly maxStar: number;
+  readonly starText: string;
   readonly attack: number;
   readonly defense: number;
   readonly troops: number;
@@ -1308,12 +1531,16 @@ export function buildGeneralRows(
     const entry = working.equipmentByGeneral[general.id];
     const weapon = entry?.weapon ? catalog.getEquipment(entry.weapon) : null;
     const armor = entry?.armor ? catalog.getEquipment(entry.armor) : null;
+    const star = catalog.getGeneralStar(general.id, save);
     rows.push(
       Object.freeze({
         id: general.id,
         name: general.name,
         glyph: general.glyph,
         faction: general.faction,
+        star: star.star,
+        maxStar: star.maxStar,
+        starText: star.text,
         attack: general.attack,
         defense: general.defense,
         troops: general.formation?.minTotal ?? 0,
@@ -1344,6 +1571,9 @@ export interface FormationSlotDisplay {
   readonly requiredTag: string | null;
   readonly label: string;
   readonly isGeneral: boolean;
+  readonly star: number | null;
+  readonly maxStar: number | null;
+  readonly starText: string | null;
   readonly line: string;
   readonly offsetQ: number;
   readonly offsetR: number;
@@ -1371,6 +1601,7 @@ export interface FormationView {
 export function getFormationView(
   catalog: LoadoutCatalog,
   formationId: string,
+  save?: LoadoutSaveLike,
 ): FormationView | null {
   const formation = catalog.getFormation(formationId);
   if (!formation) return null;
@@ -1388,13 +1619,21 @@ export function getFormationView(
           ? generalName
           : slot.requiredUnitId !== null
             ? unitShortName(catalog.getUnitName(slot.requiredUnitId))
-            : tagLabel(slot.requiredTag);
+            : unitTagLabel(slot.requiredTag);
+        const star = isGeneral
+          ? catalog.getGeneralStar(formation.generalId, save)
+          : slot.requiredUnitId !== null
+            ? catalog.getUnitStar(slot.requiredUnitId, save)
+            : null;
         return Object.freeze({
           slotIndex: slot.slotIndex,
           requiredUnitId: slot.requiredUnitId,
           requiredTag: slot.requiredTag,
           label,
           isGeneral,
+          star: star?.star ?? null,
+          maxStar: star?.maxStar ?? null,
+          starText: star?.text ?? null,
           line: slot.line,
           offsetQ: offset.dq,
           offsetR: offset.dr,
@@ -1427,6 +1666,9 @@ export interface GeneralDetailView {
   readonly selected: boolean;
   readonly slotIndex: number | null;
   readonly faction: string;
+  readonly star: number;
+  readonly maxStar: number;
+  readonly starText: string;
   readonly troops: number;
   readonly fragmentText: string;
   readonly nameGlyphs: readonly string[];
@@ -1446,16 +1688,20 @@ export function getGeneralDetail(
   const unlocked = save.unlocked.generals.includes(general.id);
   const progress = generalFragmentProgress(save, general);
   const slotIndex = working.slots.indexOf(general.id);
+  const star = catalog.getGeneralStar(general.id, save);
   return Object.freeze({
     general,
     unlocked,
     selected: slotIndex >= 0,
     slotIndex: slotIndex >= 0 ? slotIndex : null,
     faction: general.faction,
+    star: star.star,
+    maxStar: star.maxStar,
+    starText: star.text,
     troops: general.formation?.minTotal ?? 0,
     fragmentText: progress.text,
     nameGlyphs: general.nameGlyphs,
-    formation: getFormationView(catalog, general.formationId),
+    formation: getFormationView(catalog, general.formationId, save),
     weaponOptions: getEquipmentOptions(catalog, save, working, general.id, "weapon"),
     armorOptions: getEquipmentOptions(catalog, save, working, general.id, "armor"),
   });

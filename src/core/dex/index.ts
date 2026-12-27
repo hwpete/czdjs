@@ -1,22 +1,32 @@
-import { createLoadoutCatalog } from "../loadout/index.ts";
+import {
+  createLoadoutCatalog,
+  unitRoleLabel,
+  unitTagLabel,
+} from "../loadout/index.ts";
 import type {
   LoadoutCatalog,
   LoadoutEquipment,
   LoadoutEquipmentSlot,
   LoadoutGeneral,
+  LoadoutProgressionLike,
+  LoadoutSaveLike,
+  LoadoutUnit,
 } from "../loadout/index.ts";
 
 export type DexTableRows = Readonly<
   Record<string, readonly Record<string, unknown>[]>
 >;
 
-export type DexTab = "general" | "equipment";
-export type DexEntryKind = "general" | "equipment";
+export type DexTab = "general" | "equipment" | "units";
+export type DexCollectibleKind = "general" | "equipment";
+export type DexEntryKind = DexCollectibleKind | "unit";
 export type DexState = "locked" | "unlockable" | "owned";
+export type DexDisplayState = DexState | "catalog";
 
 export const DEX_TABS = Object.freeze([
   Object.freeze({ id: "general" as const, label: "武将" }),
   Object.freeze({ id: "equipment" as const, label: "装备" }),
+  Object.freeze({ id: "units" as const, label: "小兵" }),
 ]);
 export const DEX_DEFAULT_TAB: DexTab = "general";
 export const DEX_STATE_LABELS: Readonly<Record<DexState, string>> =
@@ -34,6 +44,9 @@ export const DEX_BACK_LABEL = "返回";
 export const DEX_ERROR_TEXT = "图鉴数据未就绪";
 export const DEX_UNLOCK_LABEL = "解锁";
 export const DEX_UNLOCKED_SUFFIX = "已解锁，可前往阵容调整 ›";
+export const DEX_CATALOG_STATE_LABEL = "兵种资料";
+export const DEX_UNITS_EMPTY_TEXT = "暂无兵种资料";
+export const DEX_UNITS_ACTION_LABEL = "查看详情";
 export const DEX_SLOT_LABELS: Readonly<Record<LoadoutEquipmentSlot, string>> =
   Object.freeze({
     weapon: "武器",
@@ -65,25 +78,8 @@ export class DexConfigError extends Error {
   }
 }
 
-export interface DexSaveLike {
-  readonly fragments?: Readonly<Record<string, number>>;
-  readonly unlocked: {
-    readonly generals: readonly string[];
-    readonly weapons: readonly string[];
-    readonly armors: readonly string[];
-  };
-  readonly loadout?: {
-    readonly selected_generals?: readonly string[];
-    readonly equipment_by_general?: Readonly<
-      Record<
-        string,
-        {
-          readonly weapon?: string | null;
-          readonly armor?: string | null;
-        }
-      >
-    >;
-  };
+export interface DexSaveLike extends LoadoutSaveLike {
+  readonly progression?: LoadoutProgressionLike;
 }
 
 export interface DexDropConfig {
@@ -97,9 +93,11 @@ export interface DexCatalog {
   readonly loadout: LoadoutCatalog;
   readonly generals: readonly LoadoutGeneral[];
   readonly equipment: readonly LoadoutEquipment[];
+  readonly units: readonly LoadoutUnit[];
   readonly drops: readonly DexDropConfig[];
   getGeneral(generalId: string): LoadoutGeneral | null;
   getEquipment(equipmentId: string): LoadoutEquipment | null;
+  getUnit(unitId: string): LoadoutUnit | null;
   getFragmentThreshold(fragmentId: string): number | null;
 }
 
@@ -153,7 +151,17 @@ function requireThreshold(
 }
 
 export function createDexCatalog(tables: DexTableRows): DexCatalog {
-  const loadout = createLoadoutCatalog(tables);
+  const hasUnitConfig =
+    Array.isArray(tables.units) &&
+    tables.units.length > 0 &&
+    Array.isArray(tables.unit_traits) &&
+    tables.unit_traits.length > 0 &&
+    Array.isArray(tables.unit_progression) &&
+    tables.unit_progression.length > 0;
+  const loadoutTables = Array.isArray(tables.units)
+    ? tables
+    : Object.freeze({ ...tables, units: Object.freeze([]) });
+  const loadout = createLoadoutCatalog(loadoutTables);
   const dropRows = requireRows(tables, "drops_unlocks");
   const drops: DexDropConfig[] = [];
   const thresholdByFragment = new Map<string, number>();
@@ -192,6 +200,11 @@ export function createDexCatalog(tables: DexTableRows): DexCatalog {
   const equipment = Object.freeze(
     loadout.equipment.filter((item) => item.enabled),
   );
+  const enabledUnits = loadout.units.filter((unit) => unit.enabled);
+  const units =
+    hasUnitConfig && enabledUnits.every((unit) => unit.trait !== null)
+      ? Object.freeze(enabledUnits)
+      : Object.freeze([]);
   for (const general of generals) {
     if (!thresholdByFragment.has(general.unlockFragmentId)) {
       throw new DexConfigError(
@@ -211,12 +224,16 @@ export function createDexCatalog(tables: DexTableRows): DexCatalog {
     loadout,
     generals,
     equipment,
+    units,
     drops: Object.freeze(drops),
     getGeneral(generalId: string) {
       return loadout.getGeneral(generalId);
     },
     getEquipment(equipmentId: string) {
       return loadout.getEquipment(equipmentId);
+    },
+    getUnit(unitId: string) {
+      return loadout.getUnit(unitId);
     },
     getFragmentThreshold(fragmentId: string) {
       return thresholdByFragment.get(fragmentId) ?? null;
@@ -288,9 +305,28 @@ interface DexEntryBase {
   readonly name: string;
   readonly glyph: string;
   readonly tab: DexTab;
-  readonly state: DexState;
+  readonly state: DexDisplayState;
   readonly stateLabel: string;
   readonly owned: boolean;
+  readonly fragmentId: string | null;
+  readonly fragmentCurrent: number | null;
+  readonly fragmentThreshold: number | null;
+  readonly fragmentText: string | null;
+  readonly fragmentProgress: number | null;
+  readonly fragmentOverflow: number | null;
+  readonly fragmentCardText: string | null;
+  readonly fragmentDetailText: string | null;
+  readonly star: number | null;
+  readonly maxStar: number | null;
+  readonly starText: string | null;
+  readonly subInfoText: string;
+  readonly badgeText: string;
+}
+
+export interface DexGeneralEntry extends DexEntryBase {
+  readonly kind: "general";
+  readonly tab: "general";
+  readonly state: DexState;
   readonly fragmentId: string;
   readonly fragmentCurrent: number;
   readonly fragmentThreshold: number;
@@ -299,13 +335,9 @@ interface DexEntryBase {
   readonly fragmentOverflow: number;
   readonly fragmentCardText: string | null;
   readonly fragmentDetailText: string | null;
-  readonly subInfoText: string;
-  readonly badgeText: string;
-}
-
-export interface DexGeneralEntry extends DexEntryBase {
-  readonly kind: "general";
-  readonly tab: "general";
+  readonly star: number;
+  readonly maxStar: number;
+  readonly starText: string;
   readonly general: LoadoutGeneral;
   readonly faction: string;
   readonly formationId: string;
@@ -319,6 +351,15 @@ export interface DexGeneralEntry extends DexEntryBase {
 export interface DexEquipmentEntry extends DexEntryBase {
   readonly kind: "equipment";
   readonly tab: "equipment";
+  readonly state: DexState;
+  readonly fragmentId: string;
+  readonly fragmentCurrent: number;
+  readonly fragmentThreshold: number;
+  readonly fragmentText: string;
+  readonly fragmentProgress: number;
+  readonly fragmentOverflow: number;
+  readonly fragmentCardText: string | null;
+  readonly fragmentDetailText: string | null;
   readonly equipment: LoadoutEquipment;
   readonly slot: LoadoutEquipmentSlot;
   readonly slotLabel: string;
@@ -328,7 +369,23 @@ export interface DexEquipmentEntry extends DexEntryBase {
   readonly equipped: boolean;
 }
 
-export type DexEntry = DexGeneralEntry | DexEquipmentEntry;
+export interface DexUnitEntry extends DexEntryBase {
+  readonly kind: "unit";
+  readonly tab: "units";
+  readonly state: "catalog";
+  readonly unit: LoadoutUnit;
+  readonly star: number;
+  readonly maxStar: number;
+  readonly starText: string;
+  readonly roleLabel: string;
+  readonly tagLabels: readonly string[];
+  readonly tagsText: string;
+  readonly summaryText: string;
+  readonly traitName: string;
+  readonly traitDescription: string;
+}
+
+export type DexEntry = DexGeneralEntry | DexEquipmentEntry | DexUnitEntry;
 
 function firstGlyph(value: string): string {
   return Array.from(value)[0] ?? value;
@@ -410,8 +467,27 @@ function isEquipmentEquipped(
   return false;
 }
 
+type DexCollectibleEntryBase = Omit<
+  DexEntryBase,
+  | "state"
+  | "fragmentId"
+  | "fragmentCurrent"
+  | "fragmentThreshold"
+  | "fragmentText"
+  | "fragmentProgress"
+  | "fragmentOverflow"
+> & {
+  readonly state: DexState;
+  readonly fragmentId: string;
+  readonly fragmentCurrent: number;
+  readonly fragmentThreshold: number;
+  readonly fragmentText: string;
+  readonly fragmentProgress: number;
+  readonly fragmentOverflow: number;
+};
+
 function baseEntry(
-  kind: DexEntryKind,
+  kind: DexCollectibleKind,
   tab: DexTab,
   id: string,
   name: string,
@@ -423,7 +499,7 @@ function baseEntry(
   state: DexState,
   subInfoText: string,
   badgeText: string,
-): DexEntryBase {
+): DexCollectibleEntryBase {
   return {
     kind,
     id,
@@ -441,9 +517,24 @@ function baseEntry(
     fragmentOverflow: progress.overflow,
     fragmentCardText: cardFragmentText(progress),
     fragmentDetailText: detailFragmentText(progress, state),
+    star: null,
+    maxStar: null,
+    starText: null,
     subInfoText,
     badgeText,
   };
+}
+
+function unitAttackIntervalText(intervalMs: number): string {
+  const seconds = intervalMs / 1000;
+  const text = Number.isInteger(seconds)
+    ? String(seconds)
+    : String(Math.round(seconds * 100) / 100);
+  return `${text} 秒/次`;
+}
+
+function unitCardSummary(unit: LoadoutUnit): string {
+  return `生命${unit.hp} · 攻${unit.attack} · 防${unit.defense}`;
 }
 
 export function buildDexEntries(
@@ -463,6 +554,7 @@ export function buildDexEntries(
     );
     const state = resolveDexState(owned, progress.current, threshold);
     const inLoadout = selectedGenerals.includes(general.id);
+    const star = catalog.loadout.getGeneralStar(general.id, save);
     const badgeText =
       state === "owned"
         ? inLoadout
@@ -488,6 +580,9 @@ export function buildDexEntries(
         ...base,
         kind: "general",
         tab: "general",
+        star: star.star,
+        maxStar: star.maxStar,
+        starText: star.text,
         general,
         faction: general.faction,
         formationId: general.formationId,
@@ -544,6 +639,48 @@ export function buildDexEntries(
         ownerGeneralName,
         effectText: item.effectText,
         equipped,
+      }),
+    );
+  }
+  for (const unit of catalog.units) {
+    const trait = unit.trait;
+    if (!trait) continue;
+    const star = catalog.loadout.getUnitStar(unit.id, save);
+    const roleLabel = unitRoleLabel(unit.role);
+    const tagLabels = Object.freeze(
+      [...new Set(unit.tags.map((tag) => unitTagLabel(tag)))],
+    );
+    const tagsText = [...new Set([roleLabel, ...tagLabels])].join(" · ");
+    entries.push(
+      Object.freeze({
+        kind: "unit",
+        tab: "units",
+        id: unit.id,
+        name: unit.name,
+        glyph: firstGlyph(unit.name),
+        state: "catalog",
+        stateLabel: DEX_CATALOG_STATE_LABEL,
+        owned: false,
+        fragmentId: null,
+        fragmentCurrent: null,
+        fragmentThreshold: null,
+        fragmentText: null,
+        fragmentProgress: null,
+        fragmentOverflow: null,
+        fragmentCardText: null,
+        fragmentDetailText: null,
+        star: star.star,
+        maxStar: star.maxStar,
+        starText: star.text,
+        subInfoText: tagsText,
+        badgeText: DEX_CATALOG_STATE_LABEL,
+        unit,
+        roleLabel,
+        tagLabels,
+        tagsText,
+        summaryText: unitCardSummary(unit),
+        traitName: trait.name,
+        traitDescription: trait.description,
       }),
     );
   }
@@ -620,6 +757,7 @@ export interface DexView {
   readonly slotFilter: DexSlotFilter;
   readonly sortMode: DexSortMode;
   readonly sortLabel: string;
+  readonly showFilters: boolean;
   readonly showSlotFilter: boolean;
   readonly statusCounts: DexStatusCounts;
   readonly statusFilters: readonly DexStatusFilterOption[];
@@ -629,7 +767,9 @@ export interface DexView {
 }
 
 export function dexTabLabel(tab: DexTab): string {
-  return tab === "equipment" ? "装备" : "武将";
+  if (tab === "equipment") return "装备";
+  if (tab === "units") return "小兵";
+  return "武将";
 }
 
 export function dexSortLabel(mode: DexSortMode): string {
@@ -729,6 +869,7 @@ export function createEmptyDexView(
     slotFilter: "all",
     sortMode: "default",
     sortLabel: DEX_SORT_DEFAULT_LABEL,
+    showFilters: tab !== "units",
     showSlotFilter: tab === "equipment",
     statusCounts: EMPTY_STATUS_COUNTS,
     statusFilters: buildStatusFilters(EMPTY_STATUS_COUNTS, "all"),
@@ -743,15 +884,27 @@ function buildDexHint(
   tabEntries: readonly DexEntry[],
   statusFilter: DexStatusFilter,
   slotFilter: DexSlotFilter,
+  tab: DexTab,
 ): string {
+  if (tab === "units") {
+    return entries.length === 0
+      ? DEX_UNITS_EMPTY_TEXT
+      : `共 ${entries.length} 个兵种 · 点卡片查看属性与特性`;
+  }
   if (entries.length === 0) {
     return tabEntries.length === 0 ? DEX_EMPTY_TEXT : DEX_EMPTY_FILTER_TEXT;
   }
-  const unlockable = entries.filter((entry) => entry.state === "unlockable");
+  const collectionEntries = entries.filter(
+    (entry): entry is DexGeneralEntry | DexEquipmentEntry =>
+      entry.kind !== "unit",
+  );
+  const unlockable = collectionEntries.filter(
+    (entry) => entry.state === "unlockable",
+  );
   if (unlockable.length > 0) {
     return `可解锁 ${unlockable.length} 项 · 点「解锁」或卡片看详情`;
   }
-  const locked = entries.filter((entry) => entry.state === "locked");
+  const locked = collectionEntries.filter((entry) => entry.state === "locked");
   if (locked.length > 0) {
     let closest = locked[0];
     for (const entry of locked) {
@@ -782,39 +935,55 @@ export function buildDexView(
   const slotFilter = normalizeSlotFilter(options.slotFilter);
   const sortMode = normalizeSortMode(options.sortMode);
   const allEntries = buildDexEntries(catalog, save);
+  const isUnitTab = tab === "units";
   const tabEntries = Object.freeze(
     allEntries.filter((entry) => entry.tab === tab),
   );
-  const statusCounts: DexStatusCounts = Object.freeze({
-    all: tabEntries.length,
-    unlockable: tabEntries.filter((entry) => entry.state === "unlockable")
-      .length,
-    locked: tabEntries.filter((entry) => entry.state === "locked").length,
-    owned: tabEntries.filter((entry) => entry.state === "owned").length,
-  });
-  const filtered = tabEntries
-    .map((entry, index) => ({ entry, index }))
-    .filter(({ entry }) => {
-      if (statusFilter !== "all" && entry.state !== statusFilter) return false;
-      if (
-        tab === "equipment" &&
-        slotFilter !== "all" &&
-        entry.kind === "equipment" &&
-        entry.slot !== slotFilter
-      ) {
-        return false;
-      }
-      return true;
-    });
+  const collectionEntries = allEntries.filter(
+    (entry) => entry.kind !== "unit",
+  );
+  const statusCounts: DexStatusCounts = Object.freeze(
+    isUnitTab
+      ? EMPTY_STATUS_COUNTS
+      : {
+          all: tabEntries.length,
+          unlockable: tabEntries.filter(
+            (entry) => entry.state === "unlockable",
+          ).length,
+          locked: tabEntries.filter((entry) => entry.state === "locked")
+            .length,
+          owned: tabEntries.filter((entry) => entry.state === "owned").length,
+        },
+  );
+  const filtered = isUnitTab
+    ? tabEntries.map((entry, index) => ({ entry, index }))
+    : tabEntries
+        .map((entry, index) => ({ entry, index }))
+        .filter(({ entry }) => {
+          if (statusFilter !== "all" && entry.state !== statusFilter) {
+            return false;
+          }
+          if (
+            tab === "equipment" &&
+            slotFilter !== "all" &&
+            entry.kind === "equipment" &&
+            entry.slot !== slotFilter
+          ) {
+            return false;
+          }
+          return true;
+        });
   const rank: Readonly<Record<DexState, number>> = {
     unlockable: 0,
     locked: 1,
     owned: 2,
   };
   const sorted =
-    sortMode === "unlockable-first"
+    !isUnitTab && sortMode === "unlockable-first"
       ? [...filtered].sort((left, right) => {
-          const byState = rank[left.entry.state] - rank[right.entry.state];
+          const byState =
+            rank[left.entry.state as DexState] -
+            rank[right.entry.state as DexState];
           return byState !== 0 ? byState : left.index - right.index;
         })
       : filtered;
@@ -832,33 +1001,39 @@ export function buildDexView(
       lockedCount: items.filter((entry) => entry.state === "locked").length,
     });
   });
-  const collectionOwned = allEntries.filter(
+  const collectionOwned = collectionEntries.filter(
     (entry) => entry.state === "owned",
   ).length;
-  const collectionTotal = allEntries.length;
+  const collectionTotal = collectionEntries.length;
   const tabLabel = dexTabLabel(tab);
   const hasUnlockable = statusCounts.unlockable > 0;
   const hasLocked = statusCounts.locked > 0;
   const hasOwned = statusCounts.owned > 0;
   const allOwned =
     collectionTotal > 0 &&
-    allEntries.every((entry) => entry.state === "owned");
+    collectionEntries.every((entry) => entry.state === "owned");
   const isEmpty = tabEntries.length === 0;
   const isFilteredEmpty = !isEmpty && entries.length === 0;
   const filterActive =
-    statusFilter !== "all" ||
-    (tab === "equipment" && slotFilter !== "all") ||
-    sortMode !== "default";
+    !isUnitTab &&
+    (statusFilter !== "all" ||
+      (tab === "equipment" && slotFilter !== "all") ||
+      sortMode !== "default");
   const stateIds: string[] = [];
   if (DEX_TABS.length >= 2) stateIds.push("SCR03-D04");
-  if (hasLocked) stateIds.push("SCR03-D01");
-  if (hasUnlockable) stateIds.push("SCR03-D02");
-  if (hasOwned) stateIds.push("SCR03-D03");
-  if (isEmpty || allOwned) stateIds.push("SCR03-D05");
-  if (filterActive) stateIds.push("SCR03-D07");
-  if (isFilteredEmpty) stateIds.push("SCR03-D08");
+  if (!isUnitTab) {
+    if (hasLocked) stateIds.push("SCR03-D01");
+    if (hasUnlockable) stateIds.push("SCR03-D02");
+    if (hasOwned) stateIds.push("SCR03-D03");
+    if (isEmpty || allOwned) stateIds.push("SCR03-D05");
+    if (filterActive) stateIds.push("SCR03-D07");
+    if (isFilteredEmpty) stateIds.push("SCR03-D08");
+  } else if (isEmpty) {
+    stateIds.push("SCR03-D05");
+  }
   let primaryStateId = "SCR03-D03";
   if (isEmpty) primaryStateId = "SCR03-D05";
+  else if (isUnitTab) primaryStateId = "SCR03-D04";
   else if (isFilteredEmpty) primaryStateId = "SCR03-D08";
   else if (allOwned) primaryStateId = "SCR03-D05";
   else if (hasUnlockable) primaryStateId = "SCR03-D02";
@@ -873,7 +1048,13 @@ export function buildDexView(
     collectionOwned,
     collectionTotal,
     collectionText: `收集 ${collectionOwned}/${collectionTotal}`,
-    hintText: buildDexHint(entries, tabEntries, statusFilter, slotFilter),
+    hintText: buildDexHint(
+      entries,
+      tabEntries,
+      statusFilter,
+      slotFilter,
+      tab,
+    ),
     hasUnlockable,
     hasLocked,
     hasOwned,
@@ -884,10 +1065,16 @@ export function buildDexView(
     slotFilter,
     sortMode,
     sortLabel: dexSortLabel(sortMode),
+    showFilters: !isUnitTab,
     showSlotFilter: tab === "equipment",
     statusCounts,
-    statusFilters: buildStatusFilters(statusCounts, statusFilter),
-    slotFilters: buildSlotFilters(slotFilter),
+    statusFilters: isUnitTab
+      ? Object.freeze([])
+      : buildStatusFilters(statusCounts, statusFilter),
+    slotFilters:
+      tab === "equipment"
+        ? buildSlotFilters(slotFilter)
+        : Object.freeze([]),
     stateIds: Object.freeze(stateIds),
     primaryStateId,
   });
@@ -895,7 +1082,7 @@ export function buildDexView(
 
 export interface DexDetail {
   readonly entry: DexEntry;
-  readonly state: DexState;
+  readonly state: DexDisplayState;
   readonly stateLabel: string;
   readonly title: string;
   readonly lines: readonly string[];
@@ -922,7 +1109,23 @@ export function getDexDetail(
   if (!entry) return null;
   const lines: string[] = [];
   let statusNote = "";
-  if (entry.kind === "general") {
+  if (entry.kind === "unit") {
+    const unit = entry.unit;
+    lines.push(`星级 ${entry.starText} / ${entry.maxStar}★`);
+    lines.push(`生命 ${unit.hp} · 攻击 ${unit.attack} · 防御 ${unit.defense}`);
+    lines.push(
+      `射程 ${unit.rangeValue} · 攻速 ${unitAttackIntervalText(unit.attackInterval)}`,
+    );
+    lines.push(
+      `移速 ${unit.moveSpeed} · 粮耗 ${unit.foodSlot} · 攻墙 ${unit.wallDamagePct}%`,
+    );
+    lines.push(
+      `定位 ${entry.roleLabel} · 标签 ${entry.tagLabels.length > 0 ? entry.tagLabels.join(" / ") : "无"}`,
+    );
+    lines.push(`特性 ${entry.traitName}：${entry.traitDescription}`);
+    statusNote = "只读兵种资料";
+  } else if (entry.kind === "general") {
+    lines.push(`星级 ${entry.starText} / ${entry.maxStar}★`);
     if (entry.fragmentDetailText) {
       lines.push(`碎片进度 ${entry.fragmentDetailText}`);
     }
@@ -975,9 +1178,9 @@ export function getDexDetail(
     title: entry.name,
     lines: Object.freeze(lines),
     statusNote,
-    canUnlock: entry.state === "unlockable",
-    canGoToLoadout: entry.state === "owned",
-    fragmentSummary: entry.fragmentDetailText,
+    canUnlock: entry.kind !== "unit" && entry.state === "unlockable",
+    canGoToLoadout: entry.kind !== "unit" && entry.state === "owned",
+    fragmentSummary: entry.kind === "unit" ? null : entry.fragmentDetailText,
   });
 }
 
@@ -993,7 +1196,7 @@ export type DexUnlockResult =
   | {
       readonly ok: true;
       readonly code: "ok";
-      readonly kind: DexEntryKind;
+      readonly kind: DexCollectibleKind;
       readonly id: string;
       readonly name: string;
       readonly message: string;
@@ -1003,7 +1206,7 @@ export type DexUnlockResult =
   | {
       readonly ok: false;
       readonly code: Exclude<DexUnlockCode, "ok">;
-      readonly kind: DexEntryKind;
+      readonly kind: DexCollectibleKind;
       readonly id: string;
       readonly message: string;
     };
@@ -1011,11 +1214,20 @@ export type DexUnlockResult =
 export function unlockDexEntry(
   catalog: DexCatalog,
   save: DexSaveLike,
-  kind: DexEntryKind,
+  kind: DexCollectibleKind,
   id: string,
 ): DexUnlockResult {
   const entry = getDexEntry(catalog, save, kind, id);
   if (!entry) {
+    return Object.freeze({
+      ok: false,
+      code: "not_found",
+      kind,
+      id,
+      message: `图鉴对象不存在：${id}`,
+    });
+  }
+  if (entry.kind === "unit") {
     return Object.freeze({
       ok: false,
       code: "not_found",

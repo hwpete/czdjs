@@ -73,6 +73,9 @@ async function readTable(name) {
 async function loadTables() {
   const names = [
     "units",
+    "unit_traits",
+    "unit_progression",
+    "general_progression",
     "characters",
     "generals",
     "name_recipes",
@@ -116,6 +119,12 @@ function createStoreWithSave(overrides) {
           ),
         };
       }
+      draft.progression.unit_stars = {
+        ...(overrides.progression?.unit_stars ?? {}),
+      };
+      draft.progression.general_stars = {
+        ...(overrides.progression?.general_stars ?? {}),
+      };
     });
     assert.equal(updated.ok, true);
   }
@@ -131,6 +140,10 @@ function saveLike(overrides = {}) {
       armors: overrides.armors ?? [],
     },
     loadout: overrides.loadout,
+    progression: {
+      unit_stars: { ...(overrides.progression?.unit_stars ?? {}) },
+      general_stars: { ...(overrides.progression?.general_stars ?? {}) },
+    },
   };
 }
 
@@ -284,6 +297,103 @@ test("B-04 catalog reads frozen config: three formations, exact real bonuses and
       assert.equal(enemy.offsetR, expectedEnemyR);
     });
   }
+});
+
+test("UI-01 generals and units resolve 0-5★ from progression config and save", () => {
+  assert.equal(catalog.units.length, 9);
+  assert.equal(catalog.unitMaxStar, 5);
+  assert.equal(catalog.generalMaxStar, 5);
+  const save = saveLike({
+    generals: ["gen_guanyu", "gen_zhangfei"],
+    progression: {
+      general_stars: {
+        gen_guanyu: 3,
+        gen_zhangfei: 99,
+        gen_zhugeliang: -2,
+      },
+      unit_stars: { unit_daodun: 4, unit_gongbing: 9 },
+    },
+  });
+  const working = createWorkingLoadout(catalog, save);
+  const rows = buildGeneralRows(catalog, save, working, "全部");
+  const guanyu = rows.find((row) => row.id === "gen_guanyu");
+  const zhangfei = rows.find((row) => row.id === "gen_zhangfei");
+  const zhugeliang = rows.find((row) => row.id === "gen_zhugeliang");
+  assert.deepEqual(
+    [guanyu.star, guanyu.maxStar, guanyu.starText],
+    [3, 5, "3★"],
+  );
+  assert.deepEqual(
+    [zhangfei.star, zhangfei.maxStar, zhangfei.starText],
+    [5, 5, "5★"],
+  );
+  assert.deepEqual(
+    [zhugeliang.star, zhugeliang.maxStar, zhugeliang.starText],
+    [0, 5, "0★"],
+  );
+  const daodunStar = catalog.getUnitStar("unit_daodun", save);
+  assert.deepEqual(daodunStar, { star: 4, maxStar: 5, text: "4★" });
+  assert.deepEqual(catalog.getUnitStar("unit_gongbing", save), {
+    star: 5,
+    maxStar: 5,
+    text: "5★",
+  });
+
+  const detail = getGeneralDetail(catalog, save, working, "gen_guanyu");
+  assert.equal(detail.star, 3);
+  assert.equal(detail.maxStar, 5);
+  assert.equal(detail.starText, "3★");
+  const formation = getFormationView(catalog, "form_qinglong", save);
+  const generalSlot = formation.allySlots.find((slot) => slot.isGeneral);
+  assert.equal(generalSlot.starText, "3★");
+  assert.equal(generalSlot.maxStar, 5);
+  const tagSlots = formation.allySlots.filter(
+    (slot) => !slot.isGeneral && slot.requiredUnitId === null,
+  );
+  assert.ok(tagSlots.length > 0);
+  assert.equal(tagSlots.every((slot) => slot.starText === null), true);
+
+  const largeLayout = computeLoadoutLayout(
+    createTheme({ largeText: true, highContrast: true, reducedMotion: true }),
+    {
+      safeTop: 96,
+      safeBottom: 48,
+      logicalHeight: 1400,
+      slots: working.slots,
+      selectedSlot: working.selectedSlot,
+      filter: "全部",
+      rows,
+      issues: [],
+    },
+  );
+  assert.ok(largeLayout.rows.length > 0);
+  for (const row of largeLayout.rows) {
+    assert.ok(row.starRect.x >= row.nameRect.x);
+    assert.ok(row.starRect.x + row.starRect.width < row.factionRect.x);
+  }
+
+  const tunedCatalog = createLoadoutCatalog({
+    ...tables,
+    general_progression: tables.general_progression.filter(
+      (row) => row.star <= 2,
+    ),
+    unit_progression: tables.unit_progression.filter((row) => row.star <= 3),
+  });
+  assert.equal(tunedCatalog.generalMaxStar, 2);
+  assert.equal(tunedCatalog.unitMaxStar, 3);
+  assert.equal(
+    tunedCatalog.getGeneralStar("gen_guanyu", save).text,
+    "2★",
+  );
+  assert.equal(
+    tunedCatalog.getUnitStar("unit_daodun", save).text,
+    "3★",
+  );
+  assert.deepEqual(createLoadoutCatalog({ ...tables, unit_progression: [] }).getUnitStar("unit_daodun", save), {
+    star: 0,
+    maxStar: 0,
+    text: "0★",
+  });
 });
 
 test("B-04 validation allows empty equipment and 1-3 generals, flags every missing item", () => {
@@ -805,6 +915,10 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
       frag_eq_qinglongdao: 2,
       frag_eq_xuantie: 2,
     },
+    progression: {
+      general_stars: { gen_guanyu: 3, gen_zhangfei: 2 },
+      unit_stars: { unit_daodun: 4 },
+    },
   });
   const page = createLoadoutPage({ tables, saveStore: store });
   page.onEnter();
@@ -815,6 +929,9 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   assert.ok(state.stateIds.includes("SCR02-L03"));
   assert.ok(state.stateIds.includes("SCR02-L04"));
   assert.equal(state.statusText, "已选 1 名 · 可再上 2 名");
+  const initialTexts = renderedTexts(renderPage(page).ops);
+  assert.ok(initialTexts.includes("3★"));
+  assert.ok(initialTexts.includes("2★"));
 
   // Fill empty slot 1 with 张飞.
   let layout = layoutFor(page);
@@ -864,6 +981,13 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   assert.equal(state.modal.formationId, "form_qinglong");
   assert.equal(state.modalStateId, "OVL07-F01");
   assert.ok(state.stateIds.includes("SCR02-L05"));
+  const formationView = getFormationView(
+    catalog,
+    "form_qinglong",
+    store.getState().save,
+  );
+  assert.equal(formationView.allySlots.find((slot) => slot.isGeneral).starText, "3★");
+  assert.ok(renderedTexts(renderPage(page).ops).includes("3★"));
   const formationLayout = computeFormationModalLayout(
     createTheme(),
     getFormationView(catalog, "form_qinglong"),
@@ -884,6 +1008,11 @@ test("B-04 page manages slots, filters, locked rows, formation modal and detail 
   assert.equal(state.modal.generalId, "gen_guanyu");
   assert.equal(state.modalStateId, "SCR02-L01");
   assert.deepEqual(state.slots, ["gen_guanyu", "gen_zhangfei", null]);
+  assert.ok(
+    renderedTexts(renderPage(page).ops).includes(
+      "详情与装备 · 3★/5★",
+    ),
+  );
   const slotDetail = getGeneralDetail(catalog, store.getState().save, {
     slots: state.slots,
     equipmentByGeneral: {

@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "task": "UI-01 / JYKJ-151",
+  "viewport": "750x1334",
+  "safeArea": {
+    "top": 174,
+    "bottom": 32
+  },
+  "svg": [
+    "ui01-dex-units",
+    "ui01-dex-unit-detail",
+    "ui01-dex-general-stars",
+    "ui01-dex-units-empty",
+    "ui01-dex-units-large-contrast",
+    "ui01-loadout-stars",
+    "ui01-loadout-detail-star",
+    "ui01-loadout-formation-star"
+  ],
+  "png": [
+    "ui01-dex-units",
+    "ui01-dex-unit-detail",
+    "ui01-dex-general-stars",
+    "ui01-dex-units-empty",
+    "ui01-dex-units-large-contrast",
+    "ui01-loadout-stars",
+    "ui01-loadout-detail-star",
+    "ui01-loadout-formation-star"
+  ],
+  "scenarios": [
+    {
+      "id": "ui01-dex-units",
+      "title": "SCR-03 小兵 Tab：9 兵种、配置属性与 0-5★",
+      "expectedTexts": [
+        "小兵 9",
+        "兵种 9",
+        "刀盾兵",
+        "4★",
+        "生命120 · 攻8 · 防40",
+        "查看详情",
+        "共 9 个兵种"
+      ],
+      "page": "SCR-03",
+      "tab": "units",
+      "modal": null,
+      "stateIds": [
+        "SCR03-D04"
+      ],
+      "primaryStateId": "SCR03-D04",
+      "geometry": {
+        "tabCount": 3,
+        "tabWidths": [
+          231.33333333333334,
+          231.33333333333334,
+          231.33333333333334
+        ],
+        "filtersVisible": false,
+        "totalCells": 9,
+        "visibleCells": 9,
+        "maxScroll": 199.31999999999994,
+        "starRects": [
+          "4★",
+          "2★",
+          "3★"
+        ]
+      }
+    },
+    {
+      "id": "ui01-dex-unit-detail",
+      "title": "SCR-03 小兵详情：基础属性、定位标签与配置特性",
+      "expectedTexts": [
+        "兵种资料",
+        "星级 4★ / 5★",
+        "生命 120 · 攻击 8 · 防御 40",
+        "射程 1 · 攻速 1 秒/次",
+        "受到远程单位伤害 -20%",
+        "盾防",
+        "定位 近战",
+        "只读兵种资料"
+      ],
+      "page": "SCR-03",
+      "tab": "units",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "stateIds": [
+        "SCR03-D04"
+      ],
+      "primaryStateId": "SCR03-D04",
+      "geometry": {
+        "starRect": {
+          "x": 201.77333333333334,
+          "y": 442,
+          "width": 37.56,
+          "height": 39
+        },
+        "actionBandHeight": 88,
+        "detailModalStateId": "SCR03-D04"
+      }
+    },
+    {
+      "id": "ui01-dex-general-stars",
+      "title": "SCR-03 武将 Tab：星级与既有碎片/三态/筛选共存",
+      "expectedTexts": [
+        "武将 2/15",
+        "装备 2/30",
+        "小兵 9",
+        "3★",
+        "4★",
+        "已拥有",
+        "未解锁",
+        "全部"
+      ],
+      "page": "SCR-03",
+      "tab": "general",
+      "modal": null,
+      "stateIds": [
+        "SCR03-D04",
+        "SCR03-D01",
+        "SCR03-D03"
+      ],
+      "primaryStateId": "SCR03-D01",
+      "geometry": {
+        "filterVisible": true,
+        "sortLabel": "默认顺序",
+        "starRects": [
+          "3★",
+          "4★",
+          "0★"
+        ]
+      }
+    },
+    {
+      "id": "ui01-dex-units-empty",
+      "title": "SCR-03 小兵空配置：只读空态与返回",
+      "expectedTexts": [
+        "小兵 0",
+        "暂无兵种资料",
+        "返回",
+        "武将 2/15",
+        "装备 2/30"
+      ],
+      "page": "SCR-03",
+      "tab": "units",
+      "modal": null,
+      "stateIds": [
+        "SCR03-D04",
+        "SCR03-D05"
+      ],
+      "primaryStateId": "SCR03-D05",
+      "geometry": null
+    },
+    {
+      "id": "ui01-dex-units-large-contrast",
+      "title": "SCR-03 小兵 Tab：大字 1.25× + 高对比 + 减少动效",
+      "expectedTexts": [
+        "小兵 9",
+        "刀盾兵",
+        "4★",
+        "查看详情",
+        "共 9 个兵种",
+        "血120 攻8 防40"
+      ],
+      "page": "SCR-03",
+      "tab": "units",
+      "modal": null,
+      "stateIds": [
+        "SCR03-D04"
+      ],
+      "primaryStateId": "SCR03-D04",
+      "geometry": {
+        "tabCount": 3,
+        "tabsNonOverlapping": true,
+        "starInside": true,
+        "totalCells": 9,
+        "visibleCells": 9
+      }
+    },
+    {
+      "id": "ui01-loadout-stars",
+      "title": "SCR-02 阵容页：槽位与列表显示武将星级",
+      "expectedTexts": [
+        "阵容",
+        "3★",
+        "4★",
+        "关羽",
+        "张飞",
+        "攻",
+        "防"
+      ],
+      "page": "SCR-02",
+      "modal": null,
+      "stateIds": [
+        "SCR02-L02",
+        "SCR02-L03",
+        "SCR02-L04",
+        "SCR02-L06"
+      ],
+      "primaryStateId": "SCR02-L02",
+      "geometry": {
+        "visibleStars": 4,
+        "rowStarRect": {
+          "x": 198,
+          "y": 601,
+          "width": 21.560000000000002,
+          "height": 31
+        },
+        "slotWidth": 231.33333333333334,
+        "rowHeight": 112
+      }
+    },
+    {
+      "id": "ui01-loadout-detail-star",
+      "title": "SCR-02 武将详情：副标题显示当前星级/上限",
+      "expectedTexts": [
+        "详情与装备 · 3★/5★",
+        "关羽",
+        "武器",
+        "盔甲",
+        "关闭"
+      ],
+      "page": "SCR-02",
+      "modal": {
+        "type": "detail",
+        "generalId": "gen_guanyu"
+      },
+      "stateIds": [
+        "SCR02-L02",
+        "SCR02-L03",
+        "SCR02-L04",
+        "SCR02-L06"
+      ],
+      "primaryStateId": "SCR02-L02",
+      "geometry": null
+    },
+    {
+      "id": "ui01-loadout-formation-star",
+      "title": "SCR-02 / OVL-07 阵法弹窗：武将槽位显示星级",
+      "expectedTexts": [
+        "青龙偃月阵",
+        "3★",
+        "前排生命上限",
+        "武将格",
+        "兵种格"
+      ],
+      "page": "SCR-02",
+      "modal": {
+        "type": "formation",
+        "formationId": "form_qinglong"
+      },
+      "stateIds": [
+        "SCR02-L02",
+        "SCR02-L03",
+        "SCR02-L04",
+        "SCR02-L05",
+        "SCR02-L06"
+      ],
+      "primaryStateId": "SCR02-L02",
+      "geometry": {
+        "modal": {
+          "type": "formation",
+          "formationId": "form_qinglong"
+        }
+      }
+    }
+  ]
+}

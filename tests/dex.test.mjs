@@ -7,6 +7,8 @@ import {
   DEX_ALLOW_EMPTY_LABEL,
   DEX_STATE_LABELS,
   DEX_TABS,
+  DEX_UNITS_ACTION_LABEL,
+  DEX_UNITS_EMPTY_TEXT,
   buildDexEntries,
   buildDexView,
   createDexCatalog,
@@ -41,6 +43,9 @@ async function readTable(name) {
 async function loadTables() {
   const names = [
     "units",
+    "unit_traits",
+    "unit_progression",
+    "general_progression",
     "characters",
     "generals",
     "name_recipes",
@@ -83,6 +88,12 @@ function createStoreWithSave(overrides = {}) {
         ),
       };
     }
+    draft.progression.unit_stars = {
+      ...(overrides.progression?.unit_stars ?? {}),
+    };
+    draft.progression.general_stars = {
+      ...(overrides.progression?.general_stars ?? {}),
+    };
   });
   assert.equal(updated.ok, true);
   return { fake, store };
@@ -101,6 +112,10 @@ function saveLike(overrides = {}) {
       armors: overrides.armors ?? [],
     },
     loadout: overrides.loadout,
+    progression: {
+      unit_stars: { ...(overrides.progression?.unit_stars ?? {}) },
+      general_stars: { ...(overrides.progression?.general_stars ?? {}) },
+    },
   };
 }
 
@@ -190,10 +205,11 @@ function tapRect(page, rect) {
   return touch(page, "tap", p.x, p.y);
 }
 
-test("B-03 catalog reads frozen config: two tabs, thresholds from drops_unlocks, slot ownership", () => {
-  assert.equal(DEX_TABS.length, 2);
+test("B-03 catalog reads frozen config: three tabs, thresholds from drops_unlocks, slot ownership", () => {
+  assert.equal(DEX_TABS.length, 3);
   assert.equal(catalog.generals.length, 15);
   assert.equal(catalog.equipment.length, 30);
+  assert.equal(catalog.units.length, 9);
   assert.deepEqual(
     catalog.generals.slice(0, 3).map((general) => general.name),
     ["关羽", "张飞", "诸葛亮"],
@@ -212,12 +228,13 @@ test("B-03 catalog reads frozen config: two tabs, thresholds from drops_unlocks,
   assert.equal(catalog.getFragmentThreshold("frag_missing"), null);
 
   const view = buildDexView(catalog, saveLike(), "general");
-  assert.equal(view.tabs.length, 2);
+  assert.equal(view.tabs.length, 3);
   assert.deepEqual(
     view.tabs.map((tab) => [tab.id, tab.label, tab.count, tab.ownedCount]),
     [
       ["general", "武将", 15, 1],
       ["equipment", "装备", 30, 0],
+      ["units", "小兵", 9, 0],
     ],
   );
   assert.equal(view.entries.length, 15);
@@ -234,6 +251,139 @@ test("B-03 catalog reads frozen config: two tabs, thresholds from drops_unlocks,
   assert.equal(qinglong.effectText, "斩杀：目标HP≤35% 伤害 +25%");
   assert.equal(qinglong.fragmentThreshold, 2);
   assert.equal(qinglong.subInfoText, "武器 · 关羽");
+});
+
+test("UI-01 小兵 Tab reads 9 units, stars and trait text from config/save", () => {
+  const save = saveLike({
+    progression: {
+      general_stars: { gen_guanyu: 3 },
+      unit_stars: { unit_daodun: 4, unit_chongche: 1 },
+    },
+  });
+  const unitView = buildDexView(catalog, save, "units");
+  assert.equal(unitView.showFilters, false);
+  assert.equal(unitView.statusFilters.length, 0);
+  assert.equal(unitView.slotFilters.length, 0);
+  assert.equal(unitView.entries.length, 9);
+  assert.equal(unitView.hintText, "共 9 个兵种 · 点卡片查看属性与特性");
+  assert.equal(
+    unitView.entries.every(
+      (entry) =>
+        entry.kind === "unit" &&
+        entry.state === "catalog" &&
+        entry.fragmentId === null &&
+        entry.fragmentProgress === null &&
+        entry.fragmentCardText === null,
+    ),
+    true,
+  );
+
+  const daodun = unitView.entries.find((entry) => entry.id === "unit_daodun");
+  assert.equal(daodun.star, 4);
+  assert.equal(daodun.maxStar, 5);
+  assert.equal(daodun.starText, "4★");
+  assert.equal(daodun.subInfoText, "近战 · 前排 · 盾兵");
+  assert.equal(daodun.summaryText, "生命120 · 攻8 · 防40");
+  assert.equal(daodun.traitName, "盾防");
+  assert.equal(daodun.traitDescription, "受到远程单位伤害 -20%");
+
+  const daodunDetail = getDexDetail(catalog, save, "unit", "unit_daodun");
+  assert.equal(daodunDetail.state, "catalog");
+  assert.equal(daodunDetail.statusNote, "只读兵种资料");
+  assert.equal(daodunDetail.canUnlock, false);
+  assert.equal(daodunDetail.canGoToLoadout, false);
+  assert.equal(daodunDetail.fragmentSummary, null);
+  assert.ok(daodunDetail.lines.includes("星级 4★ / 5★"));
+  assert.ok(daodunDetail.lines.includes("射程 1 · 攻速 1 秒/次"));
+  assert.ok(daodunDetail.lines.includes("移速 40 · 粮耗 1 · 攻墙 100%"));
+  assert.ok(daodunDetail.lines.includes("定位 近战 · 标签 前排 / 近战 / 盾兵"));
+  assert.ok(daodunDetail.lines.includes("特性 盾防：受到远程单位伤害 -20%"));
+
+  const chongcheDetail = getDexDetail(catalog, save, "unit", "unit_chongche");
+  assert.ok(chongcheDetail.lines.includes("星级 1★ / 5★"));
+  assert.ok(chongcheDetail.lines.includes("射程 1 · 攻速 1.6 秒/次"));
+  assert.ok(chongcheDetail.lines.includes("移速 30 · 粮耗 2 · 攻墙 400%"));
+  assert.ok(
+    chongcheDetail.lines.includes(
+      "特性 巨车：单次受到伤害不超过最大生命的 15%",
+    ),
+  );
+
+  const generalView = buildDexView(catalog, save, "general");
+  const guanyu = generalView.entries.find((entry) => entry.id === "gen_guanyu");
+  assert.equal(guanyu.star, 3);
+  assert.equal(guanyu.starText, "3★");
+  assert.ok(
+    getDexDetail(catalog, save, "general", "gen_guanyu").lines.includes(
+      "星级 3★ / 5★",
+    ),
+  );
+
+  const tuned = createDexCatalog({
+    ...tables,
+    units: tables.units.map((row) =>
+      row.id === "unit_daodun" ? { ...row, hp: 999 } : row,
+    ),
+    unit_traits: tables.unit_traits.map((row) =>
+      row.id === "trait_shield_ward"
+        ? { ...row, name: "试作盾防", param_a: 33 }
+        : row,
+    ),
+    unit_progression: tables.unit_progression.filter((row) => row.star <= 4),
+  });
+  const tunedEntry = buildDexView(
+    tuned,
+    saveLike({ progression: { unit_stars: { unit_daodun: 99 } } }),
+    "units",
+  ).entries.find((entry) => entry.id === "unit_daodun");
+  assert.equal(tunedEntry.maxStar, 4);
+  assert.equal(tunedEntry.star, 4);
+  assert.equal(tunedEntry.starText, "4★");
+  assert.ok(tunedEntry.summaryText.includes("生命999"));
+  assert.equal(tunedEntry.traitName, "试作盾防");
+  assert.equal(tunedEntry.traitDescription, "受到远程单位伤害 -33%");
+});
+
+test("UI-01 missing or empty unit config keeps a read-only empty state", () => {
+  const { units: _units, ...withoutUnits } = tables;
+  const variants = [
+    { ...tables, units: [] },
+    { ...tables, unit_traits: [] },
+    { ...tables, unit_progression: [] },
+    withoutUnits,
+  ];
+  for (const variant of variants) {
+    const variantCatalog = createDexCatalog(variant);
+    assert.equal(variantCatalog.generals.length, 15);
+    assert.equal(variantCatalog.units.length, 0);
+    const view = buildDexView(variantCatalog, saveLike(), "units");
+    assert.equal(view.isEmpty, true);
+    assert.equal(view.entries.length, 0);
+    assert.equal(view.hintText, DEX_UNITS_EMPTY_TEXT);
+    assert.equal(view.showFilters, false);
+    assert.equal(
+      view.tabs.find((tab) => tab.id === "units").count,
+      0,
+    );
+  }
+
+  const { store } = createStoreWithSave();
+  const emptyPage = createDexPage({
+    tables: { ...tables, units: [] },
+    saveStore: store,
+    initialTab: "units",
+  });
+  emptyPage.onEnter();
+  const emptyLayout = layoutFor(emptyPage);
+  assert.equal(emptyLayout.emptyMode, "pool");
+  assert.equal(emptyLayout.emptyText, DEX_UNITS_EMPTY_TEXT);
+  assert.equal(emptyLayout.emptyActionLabel, "返回");
+  const emptyRender = createRecordingContext();
+  drawDex(emptyRender.context, createTheme(), emptyLayout);
+  const emptyTexts = renderedTexts(emptyRender.ops);
+  assert.ok(emptyTexts.includes(DEX_UNITS_EMPTY_TEXT));
+  assert.ok(emptyTexts.includes("返回"));
+  assert.ok(emptyTexts.includes("小兵 0"));
 });
 
 test("B-03 three states, card/detail fragment text, overflow, badges and hints come from config/save", () => {
@@ -484,6 +634,10 @@ test("B-03 layout, render and hit testing cover the new 15/30 catalog", () => {
         gen_guanyu: { weapon: "eq_qinglongdao", armor: null },
       },
     },
+    progression: {
+      general_stars: { gen_guanyu: 2 },
+      unit_stars: { unit_daodun: 4, unit_changqiang: 2 },
+    },
   });
   const page = createDexPage({ tables, saveStore: store });
   const layout = layoutFor(page);
@@ -501,11 +655,18 @@ test("B-03 layout, render and hit testing cover the new 15/30 catalog", () => {
   assert.ok(texts.includes("收集 2/45"));
   assert.ok(texts.includes("武将 1/15"));
   assert.ok(texts.includes("装备 1/30"));
+  assert.ok(texts.includes("小兵 9"));
+  assert.ok(texts.includes("2★"));
   assert.ok(texts.includes("关羽"));
   assert.ok(texts.includes("张飞"));
   assert.ok(texts.includes("诸葛亮"));
   assert.ok(texts.includes("已拥有"));
   assert.ok(texts.includes("未解锁"));
+  assert.equal(layout.tabs.length, 3);
+  assert.equal(layout.tabs[0].rect.width, layout.tabs[1].rect.width);
+  assert.equal(layout.tabs[0].rect.width, layout.tabs[2].rect.width);
+  assert.ok(layout.tabs[0].rect.x + layout.tabs[0].rect.width < layout.tabs[1].rect.x);
+  assert.ok(layout.tabs[1].rect.x + layout.tabs[1].rect.width < layout.tabs[2].rect.x);
   assert.equal(
     texts.some((text) => /碎片说明|概率|权重|XXX|数值待定/.test(text)),
     false,
@@ -528,6 +689,126 @@ test("B-03 layout, render and hit testing cover the new 15/30 catalog", () => {
   assert.equal(hit.tab, "general");
   tapRect(page, equipLayout.tabs[0].rect);
   assert.equal(page.getState().tab, "general");
+});
+
+test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: {
+      general_stars: { gen_guanyu: 3 },
+      unit_stars: { unit_daodun: 4, unit_changqiang: 2 },
+    },
+  });
+  const page = createDexPage({
+    tables,
+    saveStore: store,
+    initialTab: "units",
+  });
+  page.onEnter();
+  let state = page.getState();
+  assert.equal(state.tab, "units");
+  assert.equal(state.view.entries.length, 9);
+  assert.equal(state.hintText, "共 9 个兵种 · 点卡片查看属性与特性");
+  assert.equal(state.primaryStateId, "SCR03-D04");
+
+  let layout = layoutFor(page);
+  assert.equal(layout.filterRow1Rect, null);
+  assert.equal(layout.sortButton, null);
+  assert.equal(layout.statusFilters.length, 0);
+  assert.equal(layout.slotFilters.length, 0);
+  assert.equal(layout.totalCellCount, 9);
+  assert.ok(layout.maxScroll > 0);
+  assert.ok(layout.hintRect.y > layout.tabsRect.y + layout.tabsRect.height);
+  assert.ok(layout.gridRect.y > layout.hintRect.y);
+
+  const render = createRecordingContext();
+  drawDex(render.context, createTheme(), layout);
+  const texts = renderedTexts(render.ops);
+  for (const expected of [
+    "兵种 9",
+    "小兵 9",
+    "刀盾兵",
+    "4★",
+    "长枪兵",
+    "2★",
+    DEX_UNITS_ACTION_LABEL,
+    "生命120 · 攻8 · 防40",
+    "近战 · 前排 · 盾兵",
+  ]) {
+    assert.ok(texts.includes(expected), expected);
+  }
+
+  const daodun = layout.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.ok(daodun.starRect);
+  assert.ok(daodun.starRect.x >= daodun.rect.x);
+  assert.ok(daodun.starRect.x + daodun.starRect.width <= daodun.rect.x + daodun.rect.width);
+  assert.ok(daodun.starRect.y >= daodun.rect.y);
+  tapRect(page, daodun.rect);
+  state = page.getState();
+  assert.equal(state.modal?.kind, "unit");
+  assert.equal(state.modal?.id, "unit_daodun");
+  assert.equal(state.modalStateId, "SCR03-D04");
+  assert.equal(page.handleBack(), true);
+  assert.equal(page.getState().modal, null);
+
+  tapRect(page, layout.tabs[0].rect);
+  state = page.getState();
+  assert.equal(state.tab, "general");
+  layout = layoutFor(page);
+  assert.ok(layout.filterRow1Rect);
+  assert.equal(layout.sortButton?.label, "默认顺序");
+  const generalRender = createRecordingContext();
+  drawDex(generalRender.context, createTheme(), layout);
+  assert.ok(renderedTexts(generalRender.ops).includes("3★"));
+
+  tapRect(page, layout.tabs[2].rect);
+  assert.equal(page.getState().tab, "units");
+  layout = layoutFor(page);
+  const beforeY = layout.cells.find(
+    (cell) => cell.entry.id === "unit_daodun",
+  ).rect.y;
+  const x = layout.gridRect.x + layout.gridRect.width / 2;
+  const y = layout.gridRect.y + 160;
+  touch(page, "start", x, y);
+  touch(page, "move", x, y - 220);
+  touch(page, "end", x, y - 220);
+  layout = layoutFor(page);
+  assert.ok(layout.scrollOffset > 0);
+  const afterY = layout.cells.find(
+    (cell) => cell.entry.id === "unit_daodun",
+  ).rect.y;
+  assert.ok(afterY < beforeY);
+
+  const preferences = {
+    largeText: true,
+    highContrast: true,
+    reducedMotion: true,
+  };
+  const largeTheme = createTheme(preferences);
+  const largePage = createDexPage({
+    tables,
+    saveStore: store,
+    initialTab: "units",
+    preferences,
+  });
+  largePage.onEnter();
+  const largeLayout = layoutFor(largePage, largeTheme);
+  assert.equal(largeLayout.tabs.length, 3);
+  for (let index = 1; index < largeLayout.tabs.length; index += 1) {
+    const previous = largeLayout.tabs[index - 1].rect;
+    assert.ok(previous.x + previous.width < largeLayout.tabs[index].rect.x);
+  }
+  assert.ok(largeLayout.cells.length > 0);
+  for (const cell of largeLayout.cells) {
+    assert.ok(cell.starRect);
+    assert.ok(cell.starRect.x >= cell.rect.x);
+    assert.ok(cell.starRect.x + cell.starRect.width <= cell.rect.x + cell.rect.width);
+  }
+  const largeRender = createRecordingContext();
+  drawDex(largeRender.context, largeTheme, largeLayout);
+  const largeTexts = renderedTexts(largeRender.ops);
+  assert.ok(largeTexts.includes("4★"));
+  assert.ok(largeTexts.includes("血120 攻8 防40"));
 });
 
 test("B-03 page unlock success and failure keep state and never auto-replace loadout", () => {

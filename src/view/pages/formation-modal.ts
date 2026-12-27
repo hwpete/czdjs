@@ -37,6 +37,7 @@ export interface FormationHexCell {
   readonly slotIndex: number;
   readonly label: string;
   readonly isGeneral: boolean;
+  readonly starText: string | null;
   readonly line: string;
   readonly offsetQ: number;
   readonly offsetR: number;
@@ -49,6 +50,7 @@ export interface FormationEnemyHexCell {
   readonly slotIndex: number;
   readonly label: string;
   readonly isGeneral: boolean;
+  readonly starText: string | null;
   readonly offsetQ: number;
   readonly offsetR: number;
   readonly centerX: number;
@@ -172,6 +174,7 @@ export function computeFormationModalLayout(
       slotIndex: item.slot.slotIndex,
       label: item.slot.label,
       isGeneral: item.slot.isGeneral,
+      starText: item.slot.starText,
       line: item.slot.line,
       offsetQ: item.slot.offsetQ,
       offsetR: item.slot.offsetR,
@@ -190,6 +193,7 @@ export function computeFormationModalLayout(
       slotIndex: item.slot.slotIndex,
       label: item.slot.label,
       isGeneral: item.slot.isGeneral,
+      starText: item.slot.starText,
       offsetQ: item.slot.offsetQ,
       offsetR: item.slot.offsetR,
       centerX: originX + item.x,
@@ -389,7 +393,7 @@ export function drawFormationModal(
       context,
       cell.label,
       cell.centerX,
-      cell.centerY,
+      cell.centerY + (cell.starText ? -10 : 0),
       {
         size: cell.isGeneral ? 26 : 24,
         color: token(theme, "text/primary"),
@@ -399,6 +403,15 @@ export function drawFormationModal(
         family: "serif",
       },
     );
+    if (cell.starText) {
+      drawText(context, cell.starText, cell.centerX, cell.centerY + 25, {
+        size: theme.typography.micro,
+        color: token(theme, "decor/gold"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      });
+    }
   }
 
   for (let index = 0; index < layout.bonusLines.length; index += 1) {
