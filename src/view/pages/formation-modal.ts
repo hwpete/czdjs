@@ -97,7 +97,6 @@ export function computeFormationModalLayout(
 ): FormationModalLayout {
   const width = Math.min(options.width ?? 650, LOGICAL_WIDTH - 32);
   const logicalHeight = options.logicalHeight ?? LOGICAL_HEIGHT;
-  const bottomInset = options.bottomInset ?? FORMATION_MODAL_BOTTOM_INSET;
   const innerWidth = width - MODAL_PADDING * 2;
 
   const relative = view.allySlots.map((slot) => ({
@@ -142,7 +141,7 @@ export function computeFormationModalLayout(
     legendLineHeight +
     MODAL_PADDING;
   const cardX = (LOGICAL_WIDTH - width) / 2;
-  const cardY = Math.max(48, Math.round(logicalHeight - cardHeight - bottomInset));
+  const cardY = Math.max(48, Math.round((logicalHeight - cardHeight) / 2));
   const cardRect: Rect = Object.freeze({
     x: cardX,
     y: cardY,

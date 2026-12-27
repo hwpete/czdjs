@@ -19,11 +19,11 @@
 - `npm.cmd test` → 617/617 PASS
 - `node scripts/f21-regression.mjs` → F-21 regression: 30/30 PASS (config 2.1.4)
 - `npm.cmd run build:douyin` → PASS（dist/douyin/game.js 1.4mb）
-- `npm.cmd run package:check` → PASS（81 files，3050693 bytes，sha256 `44a09b2006a3784494e280df5b5206ce917bc58f6e4916acecf28eb1e8bedcfb`）
+- `npm.cmd run package:check` → PASS（81 files，3050565 bytes，sha256 `65e8849f0ea7bcc4a0e3d91f189c590173c4954cf9510ab4013645220ddac845`）
 
 ## UI / 回放证据
 
-- `evidence/jykj156/formation-ui-layouts.json`：15 阵 OVL-07 弹窗布局汇总；82 槽、small 6 / large 9；`allAnchoredBottom=true`（底锚定不占屏幕中央）、`allCellsInsideHexArea=true`（六边格不侵入阵名/标题行）、`allWithinCanvas=true`，`allCellsWithinCard=true`（含 8 槽疾风阵）。
+- `evidence/jykj156/formation-ui-layouts.json`：15 阵 OVL-07 弹窗布局汇总；82 槽、small 6 / large 9；`allCentered=true`（弹框保持屏幕居中）、`allCellsInsideHexArea=true`（六边格不侵入阵名/标题行）、`allWithinCanvas=true`，`allCellsWithinCard=true`（含 8 槽疾风阵）。
 - `tests/formation.test.mjs`：新增 15 阵/82 槽与大小阵分类断言、8 槽疾风与 7 槽八卦/赤壁成阵/维持/散阵回归、全 15 阵部署锚点校验。
 - `tests/replay-integration.test.mjs`：新配置下 AI/玩家兵种池快照回放一致；`fixtures/replay/golden-replay.json` 已重绑 configVersion/digest 并重算 inputDigest `862cdaf07cb9eecca845bf2db2f3bddba10435de3e283c6601574a3d3f61961f`。
 
