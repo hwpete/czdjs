@@ -360,12 +360,7 @@ function computeCellLayout(
   const avatarCenterX = rect.x + rect.width / 2;
   const avatarCenterY = rect.y + 16 + avatarRadius;
 
-  const bottomText =
-    entry.kind === "unit"
-      ? theme.preferences.largeText
-        ? `血${entry.unit.hp} 攻${entry.unit.attack} 防${entry.unit.defense}`
-        : entry.summaryText
-      : entry.fragmentCardText;
+  const bottomText = entry.kind === "unit" ? null : entry.fragmentCardText;
   const progressText = bottomText
     ? truncateText(bottomText, captionFontSize, rect.width - 16)
     : null;

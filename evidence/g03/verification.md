@@ -1,7 +1,7 @@
-# G-03 / JYKJ-153 本地验证记录（含两轮跟进修复）
+# G-03 / JYKJ-153 本地验证记录（含四轮跟进修复）
 
 > 日期：2026-12-27（Asia/Shanghai）
-> 范围：兵符/武将碎片升星入口与消费、星级每★ +4% 配置口径、图鉴/结算兵符展示；跟进修复（阵容滑动/间距/详情格式、图鉴 Tab 顺序与标签、星级成长文案、兵种面板覆盖原保存按钮、武将详情对齐图鉴、武将升星改用对应武将碎片）。
+> 范围：兵符/武将碎片升星入口与消费、星级每★ +4% 配置口径、图鉴/结算兵符展示；跟进修复（阵容滑动/间距/详情格式、图鉴 Tab 顺序与标签、星级成长文案、兵种面板覆盖原保存按钮、武将详情对齐图鉴、武将升星改用对应武将碎片、阵容列表生命值、图鉴士兵列表去属性值）。
 > 约束：本记录只反映本地仓库、配置管线和 local fake platform 的实际结果；抖音开发者工具与真机均未验证。
 
 ## 配置与版本（当前分支）
@@ -20,9 +20,9 @@
 | `npm.cmd run config:check` | `config:check PASS (config_version 2.1.3, 53 artifacts, content sha256 119af1d0e463652a2710295584391da4309333397fb5ce7a2f5e8b349b9b4d1a)` |
 | `npm.cmd run typecheck` | exit 0（无错误输出） |
 | `npm.cmd test` | 615 tests / 615 pass / 0 fail |
-| `npm.cmd run build:douyin` | PASS；81 files / 3,038,836 bytes；package sha256 `e7a57010bb3fce6c82ca18046f31179a9f64939a31f3a4658be71898dd80b886` |
-| `npm.cmd run package:check` | PASS；同一产物 81 files / 3,038,836 bytes |
-| `node scripts/render-g03-evidence.mjs` | 通过；15 SVG + 15 PNG（750×1334）及 `g03-render-summary.json` |
+| `npm.cmd run build:douyin` | PASS；81 files / 3,038,724 bytes；package sha256 `ee891f2615217b93f34efc648229f328ccf8e019d76620f7ea1426ef1690d10f` |
+| `npm.cmd run package:check` | PASS；同一产物 81 files / 3,038,724 bytes |
+| `node scripts/render-g03-evidence.mjs` | 通过；16 SVG + 16 PNG（750×1334）及 `g03-render-summary.json` |
 | `node scripts/render-g02-evidence.mjs` | 通过；7 SVG + 7 PNG；兵种面板场景同步重出 |
 
 说明：`npm.cmd test` 通过 Node 测试运行器启动子进程；受限环境直接运行时需在允许子进程的环境中执行，最终完整运行退出码 0。`config:build` / `config:check` 已确认生成物、版本绑定和摘要一致。
@@ -37,6 +37,7 @@
 - **第一轮跟进**：`tests/loadout.test.mjs` 覆盖阵容列表星级与阵营 16px 间距、上下滑动末行补齐视口、裁剪行不截获底栏点击、兵种池标签过滤；`tests/dex.test.mjs` 覆盖 Tab 顺序「武将/士兵/装备」、士兵标签仅「前排/后排 + 近战/远程」、详情卡片结构、中文加成文案且默认/确认态不显示「点击升星后需二次确认」；`tests/fullscreen-cases.mjs` 更新为部分末行覆盖视口而不产生底边空白；`tests/flow-e2e.test.mjs` 覆盖结算→图鉴升星→重复结算→下一局使用新星级的完整链路。
 - **第二轮跟进**：`tests/loadout.test.mjs` 断言兵种面板覆盖阵容原保存按钮、渲染文本不再出现独立「保存」按钮且命中不落到下层；断言阵容武将详情改为「生命/攻击/防御/兵力」四格卡片、`姓名配方 · 阵营` 字牌与「领阵阵法」金边卡片；`tests/meta.test.mjs` / `tests/dex.test.mjs` 覆盖武将使用武将碎片升星且不扣兵符、碎片不足提示与写档失败回滚。
 - **第三轮微调**：`tests/loadout.test.mjs` 断言阵容列表已解锁武将属性行渲染 `生命 260 / 攻 30 / 防 45 / 兵 4`，并用 `estimateTextWidth` 校验常规与大字/高对比主题下四项属性均停在右侧阵法块之前；G-03/G-02 阵容截图重出。
+- **第四轮微调**：`tests/dex.test.mjs` 断言图鉴士兵列表卡片 `progressText=null`，渲染结果不含 `生命/攻/防` 属性值，仍保留定位标签与「查看详情」入口；常规与大字主题一致；详情页 8 项属性卡仍保持完整。
 
 ## 本地渲染证据（`evidence/g03/`）
 
@@ -53,12 +54,13 @@
 | `g03-followup2-lineup-pool-sheet.svg/.png` | 兵种面板编辑态：覆盖阵容原「保存」按钮，仅保留「取消 / 保存兵种池」 |
 | `g03-followup-lineup-detail.svg/.png` | 阵容武将详情：四格属性卡、姓名配方 · 阵营字牌、金色领阵阵法卡，格式对齐图鉴 |
 | `g03-followup-dex-unit-detail.svg/.png` | 图鉴 Tab 顺序与士兵详情卡片：标签仅前排/近战，属性网格与特性卡 |
+| `g03-followup3-dex-units-grid.svg/.png` | 图鉴士兵首页：卡片仅显示名称、星级、定位标签与查看详情，不显示属性数值 |
 | `g03-followup-dex-general-detail.svg/.png` | 图鉴武将详情：星级、属性、姓名配方/阵营、阵法与武器/盔甲 |
 | `g03-followup2-dex-general-fragments.svg/.png` | 图鉴武将默认升星态：消耗 35 关羽碎片、余额 80、按钮「升星 · 消耗 35 关羽碎片」 |
 | `g03-result-win-tokens.svg/.png` | 普通胜利：兵符 +5、当前余额 5 |
 | `g03-result-loss-tokens.svg/.png` | 普通失败：无碎片奖励，但兵符 +1、当前余额 1 |
 
-`g03-render-summary.json` 记录每个场景的期望/禁止文本、页面/弹层/升星状态与几何（按钮矩形、列表覆盖、Tab 顺序、标签 chip 等）；`evidence/g02/` 同步重出 7 组兵种池/阵容场景（含新增生命值）。
+`g03-render-summary.json` 记录每个场景的期望/禁止文本、页面/弹层/升星状态与几何（按钮矩形、列表覆盖、Tab 顺序、标签 chip 等）；`evidence/g02/` 同步重出 7 组兵种池/阵容场景（含新增生命值）。士兵列表场景由 `g03-followup3-dex-units-grid` 覆盖“列表无属性值、详情才有属性值”的分离口径。
 
 ## 未验证项与边界
 

@@ -782,7 +782,7 @@ test("B-03 layout, render and hit testing cover the new 15/30 catalog", () => {
   assert.equal(page.getState().tab, "general");
 });
 
-test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text", () => {
+test("图鉴士兵 Tab：列表不显示属性值，定位标签与详情属性保持分离", () => {
   const { store } = createStoreWithSave({
     generals: ["gen_guanyu"],
     progression: {
@@ -823,13 +823,19 @@ test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text",
     "长枪兵",
     "2★",
     DEX_UNITS_ACTION_LABEL,
-    "生命120 · 攻8 · 防40",
     "前排 · 近战",
   ]) {
     assert.ok(texts.includes(expected), expected);
   }
+  assert.equal(
+    texts.some((text) => /生命\d|血\d|攻\d|防\d/.test(text)),
+    false,
+    "unit grid cards must not show attribute values",
+  );
 
   const daodun = layout.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.equal(daodun.progressText, null);
+  assert.equal(daodun.subInfoText, "前排 · 近战");
   assert.ok(daodun.starRect);
   assert.ok(daodun.starRect.x >= daodun.rect.x);
   assert.ok(daodun.starRect.x + daodun.starRect.width <= daodun.rect.x + daodun.rect.width);
@@ -899,7 +905,12 @@ test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text",
   drawDex(largeRender.context, largeTheme, largeLayout);
   const largeTexts = renderedTexts(largeRender.ops);
   assert.ok(largeTexts.includes("4★"));
-  assert.ok(largeTexts.includes("血120 攻8 防40"));
+  assert.ok(largeTexts.includes("前排 · 近战"));
+  assert.equal(
+    largeTexts.some((text) => /生命\d|血\d|攻\d|防\d/.test(text)),
+    false,
+    "large-text unit grid cards also hide attribute values",
+  );
 });
 
 test("UI-01 detail drawer groups general and unit facts into scannable cards", () => {

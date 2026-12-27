@@ -99,8 +99,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 166.67 486 A 35 35 0 1 1 166.67 486" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="131.67" y="486" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">刀</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="131.67" y="530" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">刀盾兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="131.67" y="586.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="131.67" y="636.94" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命120 · 攻8 · 防40</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="131.67" y="617.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="47" y="680.44" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="47" cy="703.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="216.33" cy="703.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -146,8 +145,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 410 486 A 35 35 0 1 1 410 486" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="375" y="486" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">长</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="375" y="530" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">长枪兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="375" y="586.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="375" y="636.94" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命90 · 攻12 · 防20</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="375" y="617.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="290.33" y="680.44" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="290.33" cy="703.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="459.67" cy="703.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -193,8 +191,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 653.33 486 A 35 35 0 1 1 653.33 486" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="618.33" y="486" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">弓</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="618.33" y="530" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">弓兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="618.33" y="586.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">后排 · 远程</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="618.33" y="636.94" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命60 · 攻10 · 防10</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="618.33" y="617.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">后排 · 远程</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="533.67" y="680.44" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="533.67" cy="703.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="703" cy="703.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -240,8 +237,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 166.67 806.44 A 35 35 0 1 1 166.67 806.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="131.67" y="806.44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">轻</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="131.67" y="850.44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">轻骑兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="131.67" y="906.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="131.67" y="957.38" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命80 · 攻14 · 防15</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="131.67" y="937.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="47" y="1000.88" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="47" cy="1023.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="216.33" cy="1023.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -287,8 +283,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 410 806.44 A 35 35 0 1 1 410 806.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="375" y="806.44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">重</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="375" y="850.44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">重盾兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="375" y="906.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="375" y="957.38" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命170 · 攻6 · 防55</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="375" y="937.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="290.33" y="1000.88" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="290.33" cy="1023.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="459.67" cy="1023.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -334,8 +329,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 653.33 806.44 A 35 35 0 1 1 653.33 806.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="618.33" y="806.44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">戟</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="618.33" y="850.44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">戟兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="618.33" y="906.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="618.33" y="957.38" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命110 · 攻17 · 防…</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="618.33" y="937.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="533.67" y="1000.88" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="533.67" cy="1023.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="703" cy="1023.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -381,8 +375,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 166.67 1126.88 A 35 35 0 1 1 166.67 1126.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="131.67" y="1126.88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">弩</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="131.67" y="1170.88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">弩兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="131.67" y="1227.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">后排 · 远程</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="131.67" y="1277.82" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命50 · 攻15 · 防10</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="131.67" y="1258.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">后排 · 远程</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="47" y="1321.32" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="47" cy="1344.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="216.33" cy="1344.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -428,8 +421,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 410 1126.88 A 35 35 0 1 1 410 1126.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="375" y="1126.88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">重</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="375" y="1170.88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">重骑兵</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="375" y="1227.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="375" y="1277.82" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命130 · 攻18 · 防…</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="375" y="1258.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="290.33" y="1321.32" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="290.33" cy="1344.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="459.67" cy="1344.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
@@ -475,8 +467,7 @@
 <g clip-path="url(#g03-clip-1)"><path d="M 653.33 1126.88 A 35 35 0 1 1 653.33 1126.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><text x="618.33" y="1126.88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">冲</text></g>
 <g clip-path="url(#g03-clip-1)"><text x="618.33" y="1170.88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">冲车</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="618.33" y="1227.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
-<g clip-path="url(#g03-clip-1)"><text x="618.33" y="1277.82" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">生命160 · 攻8 · 防35</text></g>
+<g clip-path="url(#g03-clip-1)"><text x="618.33" y="1258.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">前排 · 近战</text></g>
 <g clip-path="url(#g03-clip-1)"><rect x="533.67" y="1321.32" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="533.67" cy="1344.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
 <g clip-path="url(#g03-clip-1)"><circle cx="703" cy="1344.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>

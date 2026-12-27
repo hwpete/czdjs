@@ -1124,6 +1124,51 @@ await recordScenario(
 );
 
 await recordScenario(
+  "g03-followup3-dex-units-grid",
+  "第四轮微调：图鉴士兵首页不显示属性值，只在详情页展示；列表保留定位标签",
+  [
+    "兵种 9",
+    "士兵 9",
+    "刀盾兵",
+    "4★",
+    "前排 · 近战",
+    "查看详情",
+  ],
+  async () => {
+    const { store } = createStore({
+      generals: ["gen_guanyu"],
+      unit_stars: { unit_daodun: 4, unit_changqiang: 2 },
+    });
+    const page = createDexPage({
+      tables,
+      saveStore: store,
+      theme: defaultTheme,
+      systemInfo: SYSTEM_INFO,
+      initialTab: "units",
+    });
+    page.onEnter();
+    const layout = dexLayout(page, defaultTheme);
+    const daodun = layout.cells.find((cell) => cell.entry.id === "unit_daodun");
+    if (!daodun) throw new Error("刀盾兵 unit card missing");
+    if (daodun.progressText !== null) {
+      throw new Error(`unit grid still renders attributes: ${daodun.progressText}`);
+    }
+    if (daodun.subInfoText !== "前排 · 近战") {
+      throw new Error(`unit grid tags mismatch: ${daodun.subInfoText}`);
+    }
+    return {
+      page,
+      geometry: {
+        cellCount: layout.cells.length,
+        progressText: daodun.progressText,
+        subInfoText: daodun.subInfoText,
+      },
+    };
+  },
+  ["生命120", "血120", "攻8", "防40", "生命 120"],
+);
+
+await recordScenario(
   "g03-followup-dex-general-detail",
   "第二轮修复：武将详情展示关羽碎片消耗与余额，不再使用兵符",
   [

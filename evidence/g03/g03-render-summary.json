@@ -19,6 +19,7 @@
     "g03-followup2-lineup-pool-sheet",
     "g03-followup-lineup-detail",
     "g03-followup-dex-unit-detail",
+    "g03-followup3-dex-units-grid",
     "g03-followup-dex-general-detail",
     "g03-followup2-dex-general-fragments",
     "g03-result-win-tokens",
@@ -36,6 +37,7 @@
     "g03-followup2-lineup-pool-sheet",
     "g03-followup-lineup-detail",
     "g03-followup-dex-unit-detail",
+    "g03-followup3-dex-units-grid",
     "g03-followup-dex-general-detail",
     "g03-followup2-dex-general-fragments",
     "g03-result-win-tokens",
@@ -511,6 +513,35 @@
           "近战"
         ],
         "metricCount": 8
+      }
+    },
+    {
+      "id": "g03-followup3-dex-units-grid",
+      "title": "第四轮微调：图鉴士兵首页不显示属性值，只在详情页展示；列表保留定位标签",
+      "expectedTexts": [
+        "兵种 9",
+        "士兵 9",
+        "刀盾兵",
+        "4★",
+        "前排 · 近战",
+        "查看详情"
+      ],
+      "forbiddenTexts": [
+        "生命120",
+        "血120",
+        "攻8",
+        "防40",
+        "生命 120"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D04",
+      "modal": null,
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "cellCount": 9,
+        "progressText": null,
+        "subInfoText": "前排 · 近战"
       }
     },
     {
