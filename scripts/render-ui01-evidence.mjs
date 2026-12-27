@@ -6,7 +6,9 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import { createSaveStore } from "../src/core/save/index.ts";
+import { getDexDetail } from "../src/core/dex/index.ts";
 import {
+  computeDexDetailLayout,
   computeDexLayout,
   computeLoadoutLayout,
   createDexPage,
@@ -249,6 +251,7 @@ const BASE_SAVE = Object.freeze({
   weapons: ["eq_qinglongdao"],
   armors: ["eq_xuantiejia"],
   fragments: { frag_eq_qinglongdao: 2, frag_eq_xuantie: 2 },
+  tokens: 80,
   general_stars: {
     gen_guanyu: 3,
     gen_zhangfei: 4,
@@ -270,7 +273,7 @@ const BASE_SAVE = Object.freeze({
 function createStore(overrides = {}) {
   const scenario = { ...BASE_SAVE, ...overrides };
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.1.0" });
+  const store = createSaveStore(fake, { configVersion: "2.1.1" });
   store.load();
   const updated = store.update((draft) => {
     draft.unlocked.generals = [...scenario.generals];
@@ -279,6 +282,7 @@ function createStore(overrides = {}) {
     draft.fragments = { ...scenario.fragments };
     draft.progression.general_stars = { ...scenario.general_stars };
     draft.progression.unit_stars = { ...scenario.unit_stars };
+    draft.progression.tokens = scenario.tokens;
   });
   if (!updated.ok) throw new Error(updated.message);
   return store;
@@ -326,6 +330,28 @@ function dexLayout(page, theme) {
     scrollOffset: state.scrollOffset,
     hintTextOverride: state.hintText,
     hintClickable: state.hintClickable,
+  });
+}
+
+function dexDetailLayout(page, store, theme) {
+  const state = page.getState();
+  const catalog = page.getCatalog();
+  if (!catalog || state.modal?.type !== "detail") {
+    throw new Error("detail modal is not open");
+  }
+  const detail = getDexDetail(
+    catalog,
+    store.getState().save,
+    state.modal.kind,
+    state.modal.id,
+  );
+  if (!detail) throw new Error("detail entry not found");
+  return computeDexDetailLayout(theme, detail, {
+    logicalHeight: state.safeArea.logicalHeight,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    scrollOffset: state.detailScrollOffset,
+    starUpgrade: state.starUpgrade,
   });
 }
 
@@ -415,12 +441,40 @@ await recordScenario(
 
 await recordScenario(
   "ui01-dex-unit-detail",
-  "SCR-03 小兵详情：基础属性、定位标签与配置特性",
-  ["兵种资料", "星级 4★ / 5★", "生命 120 · 攻击 8 · 防御 40", "射程 1 · 攻速 1 秒/次", "受到远程单位伤害 -20%", "盾防", "定位 近战", "只读兵种资料"],
+  "SCR-03 小兵详情：星等条、属性矩阵、标签与独立特性卡",
+  [
+    "兵种资料",
+    "星级 4★ / 5★",
+    "生命",
+    "120",
+    "攻击",
+    "8",
+    "防御",
+    "40",
+    "射程",
+    "1 格",
+    "攻速",
+    "1 秒/次",
+    "移速",
+    "40",
+    "粮耗",
+    "1",
+    "攻墙系数",
+    "100%",
+    "定位与标签",
+    "近战",
+    "前排",
+    "盾兵",
+    "兵种特性",
+    "盾防",
+    "受到远程单位伤害 -20%",
+    "只读兵种资料",
+  ],
   async () => {
+    const store = createStore();
     const page = createDexPage({
       tables,
-      saveStore: createStore(),
+      saveStore: store,
       theme: defaultTheme,
       systemInfo: SYSTEM_INFO,
       initialTab: "units",
@@ -432,6 +486,7 @@ await recordScenario(
     const point = center(card.rect);
     tap(page, point.x, point.y);
     const svg = render(page);
+    const detailLayout = dexDetailLayout(page, store, defaultTheme);
     return {
       page,
       svg,
@@ -439,6 +494,90 @@ await recordScenario(
         starRect: card.starRect,
         actionBandHeight: card.actionBandRect.height,
         detailModalStateId: page.getState().modalStateId,
+        starBanner: detailLayout.structured?.starBanner?.text ?? null,
+        metrics: detailLayout.structured?.metrics.map((metric) => [
+          metric.label,
+          metric.value,
+        ]) ?? [],
+        tagChips: detailLayout.structured?.tagSection?.chips.map((chip) => chip.label) ?? [],
+        callouts: detailLayout.structured?.callouts.map((callout) => ({
+          id: callout.id,
+          label: callout.label,
+          title: callout.title,
+        })) ?? [],
+        statusRect: detailLayout.statusRect,
+        contentHeight: detailLayout.contentHeight,
+        maxScroll: detailLayout.maxScroll,
+      },
+    };
+  },
+);
+
+await recordScenario(
+  "ui01-dex-general-detail",
+  "SCR-03 武将详情：属性矩阵、姓名配方、领阵阵法与装备卡",
+  [
+    "已拥有",
+    "星级 3★ / 5★",
+    "生命",
+    "260",
+    "攻击",
+    "30",
+    "防御",
+    "45",
+    "兵力",
+    "4",
+    "姓名配方 · 阵营 蜀",
+    "关",
+    "羽",
+    "领阵阵法",
+    "青龙偃月阵",
+    "前排生命上限 +30%",
+    "成阵光环：全体生命上限 +10%",
+    "武器",
+    "青龙偃月刀",
+    "斩杀：目标HP≤35% 伤害 +25%",
+    "盔甲",
+    "玄铁甲",
+    "不屈：首次致命保留 1 HP",
+    "星级成长",
+    "已拥有 · 已在阵容",
+  ],
+  async () => {
+    const store = createStore();
+    const page = createDexPage({
+      tables,
+      saveStore: store,
+      theme: defaultTheme,
+      systemInfo: SYSTEM_INFO,
+      initialTab: "general",
+    });
+    page.onEnter();
+    render(page);
+    const layout = dexLayout(page, defaultTheme);
+    const card = layout.cells.find((cell) => cell.entry.id === "gen_guanyu");
+    const point = center(card.rect);
+    tap(page, point.x, point.y);
+    const svg = render(page);
+    const detailLayout = dexDetailLayout(page, store, defaultTheme);
+    return {
+      page,
+      svg,
+      geometry: {
+        starBanner: detailLayout.structured?.starBanner?.text ?? null,
+        metrics: detailLayout.structured?.metrics.map((metric) => [
+          metric.label,
+          metric.value,
+        ]) ?? [],
+        tagChips: detailLayout.structured?.tagSection?.chips.map((chip) => chip.label) ?? [],
+        callouts: detailLayout.structured?.callouts.map((callout) => ({
+          id: callout.id,
+          label: callout.label,
+          title: callout.title,
+          bodyLineCount: callout.bodyLines.length,
+        })) ?? [],
+        contentHeight: detailLayout.contentHeight,
+        maxScroll: detailLayout.maxScroll,
       },
     };
   },
@@ -528,6 +667,70 @@ await recordScenario(
         starInside,
         totalCells: layout.totalCellCount,
         visibleCells: layout.cells.length,
+      },
+    };
+  },
+);
+
+await recordScenario(
+  "ui01-dex-unit-detail-large-contrast",
+  "SCR-03 小兵详情：大字 1.25× + 高对比，结构卡片可滚动",
+  [
+    "兵种资料",
+    "星级 4★ / 5★",
+    "生命",
+    "120",
+    "攻墙系数",
+    "100%",
+    "定位与标签",
+    "兵种特性",
+    "盾防",
+    "受到远程单位伤害 -20%",
+    "只读兵种资料",
+  ],
+  async () => {
+    const store = createStore();
+    const page = createDexPage({
+      tables,
+      saveStore: store,
+      theme: largeTheme,
+      preferences: largePreferences,
+      systemInfo: SYSTEM_INFO,
+      initialTab: "units",
+    });
+    page.onEnter();
+    render(page);
+    const grid = dexLayout(page, largeTheme);
+    const card = grid.cells.find((cell) => cell.entry.id === "unit_daodun");
+    const point = center(card.rect);
+    tap(page, point.x, point.y);
+    const svg = render(page);
+    const detailLayout = dexDetailLayout(page, store, largeTheme);
+    const structured = detailLayout.structured;
+    if (!structured) throw new Error("large unit detail is not structured");
+    const insidePanel = [
+      ...structured.metrics.map((metric) => metric.rect),
+      ...structured.callouts.map((callout) => callout.rect),
+    ].every(
+      (rect) =>
+        rect.x >= 28 &&
+        rect.x + rect.width <= LOGICAL_WIDTH - 28,
+    );
+    if (!insidePanel) throw new Error("large unit detail card escapes panel width");
+    return {
+      page,
+      svg,
+      geometry: {
+        metricCount: structured.metrics.length,
+        tagChipCount: structured.tagSection?.chips.length ?? 0,
+        callouts: structured.callouts.map((callout) => ({
+          id: callout.id,
+          rect: callout.rect,
+          bodyLineCount: callout.bodyLines.length,
+        })),
+        insidePanel,
+        contentHeight: detailLayout.contentHeight,
+        maxScroll: detailLayout.maxScroll,
       },
     };
   },

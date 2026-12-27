@@ -7,6 +7,7 @@ import type {
 import type { SaveStore } from "../../core/save/index.ts";
 import {
   DEX_DEFAULT_TAB,
+  DEX_ALLOW_EMPTY_LABEL,
   DEX_LOCKED_GLYPH,
   DEX_SLOT_FILTERS,
   DEX_STATUS_FILTERS,
@@ -18,6 +19,7 @@ import {
   createEmptyDexView,
   dexSortLabel,
   getDexDetail,
+  unitAttackIntervalText,
   unlockDexEntry,
 } from "../../core/dex/index.ts";
 import type {
@@ -27,6 +29,7 @@ import type {
   DexDisplayState,
   DexEntry,
   DexEntryKind,
+  DexEquipmentSlotInfo,
   DexSaveLike,
   DexSlotFilter,
   DexSortMode,
@@ -136,6 +139,13 @@ const DETAIL_CLOSE_WIDTH = 180;
 const DETAIL_PADDING_X = 28;
 const DETAIL_MAX_HEIGHT_RATIO = 0.72;
 const DETAIL_DRAG_THRESHOLD = 4;
+const DETAIL_METRIC_COLUMNS = 4;
+const DETAIL_GRID_GAP = 10;
+const DETAIL_SECTION_GAP = 10;
+const DETAIL_CARD_PADDING_Y = 10;
+const DETAIL_METRIC_PADDING_Y = 8;
+const DETAIL_CARD_CONTENT_X = 14;
+const DETAIL_CHIP_GAP = 8;
 
 function inside(rect: Rect, x: number, y: number): boolean {
   return (
@@ -1476,6 +1486,56 @@ export interface DexStarUpgradeState {
   readonly message: string;
 }
 
+export interface DexDetailStarBannerLayout {
+  readonly rect: Rect;
+  readonly text: string;
+}
+
+export interface DexDetailMetricLayout {
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+  readonly rect: Rect;
+}
+
+export interface DexDetailTagLayout {
+  readonly label: string;
+  readonly rect: Rect;
+}
+
+export interface DexDetailTagSectionLayout {
+  readonly title: string;
+  readonly titleX: number;
+  readonly titleY: number;
+  readonly chips: readonly DexDetailTagLayout[];
+}
+
+export type DexDetailCalloutId =
+  | "fragment"
+  | "formation"
+  | "trait"
+  | "weapon"
+  | "armor";
+
+export interface DexDetailCalloutLayout {
+  readonly id: DexDetailCalloutId;
+  readonly label: string;
+  readonly title: string;
+  readonly rect: Rect;
+  readonly bodyLines: readonly string[];
+  readonly bodyTop: number;
+  readonly empty: boolean;
+}
+
+export interface DexDetailStructuredLayout {
+  readonly kind: "general" | "unit";
+  readonly starBanner: DexDetailStarBannerLayout | null;
+  readonly metrics: readonly DexDetailMetricLayout[];
+  readonly tagSection: DexDetailTagSectionLayout | null;
+  readonly callouts: readonly DexDetailCalloutLayout[];
+  readonly statusRect: Rect | null;
+}
+
 export interface DexDetailLayoutOptions {
   readonly logicalHeight?: number;
   readonly safeTop?: number;
@@ -1486,6 +1546,7 @@ export interface DexDetailLayoutOptions {
 
 export interface DexDetailLayout {
   readonly detail: DexDetail;
+  readonly structured: DexDetailStructuredLayout | null;
   readonly stateId: string;
   readonly panelRect: Rect;
   readonly cardRect: Rect;
@@ -1518,6 +1579,9 @@ export interface DexDetailLayout {
   readonly upgradeCancelRect: Rect | null;
   readonly statusTop: number;
   readonly statusLines: readonly string[];
+  readonly statusRect: Rect | null;
+  readonly statusFontSize: number;
+  readonly statusLineHeight: number;
   readonly contentHeight: number;
   readonly maxScroll: number;
   readonly scrollOffset: number;
@@ -1528,6 +1592,485 @@ export interface DexDetailLayout {
   readonly goLoadoutButtonRect: Rect | null;
   readonly closeButtonRect: Rect;
   readonly logicalHeight: number;
+}
+
+interface DexDetailMetricSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+}
+
+interface DexDetailChipSpec {
+  readonly label: string;
+  readonly width: number;
+  readonly row: number;
+  readonly xOffset: number;
+}
+
+interface DexDetailCalloutSpec {
+  readonly id: DexDetailCalloutId;
+  readonly label: string;
+  readonly title: string;
+  readonly bodyLines: readonly string[];
+  readonly empty: boolean;
+}
+
+type DexDetailMeasuredBlock =
+  | {
+      readonly kind: "star";
+      readonly height: number;
+      readonly text: string;
+    }
+  | {
+      readonly kind: "metrics";
+      readonly height: number;
+      readonly metricHeight: number;
+      readonly specs: readonly DexDetailMetricSpec[];
+    }
+  | {
+      readonly kind: "tags";
+      readonly height: number;
+      readonly title: string;
+      readonly chipHeight: number;
+      readonly chips: readonly DexDetailChipSpec[];
+    }
+  | {
+      readonly kind: "callout";
+      readonly height: number;
+      readonly spec: DexDetailCalloutSpec;
+    }
+  | {
+      readonly kind: "equipment";
+      readonly height: number;
+      readonly specs: readonly DexDetailCalloutSpec[];
+    };
+
+interface DexDetailMeasuredStructure {
+  readonly kind: "general" | "unit";
+  readonly blocks: readonly DexDetailMeasuredBlock[];
+  readonly totalHeight: number;
+}
+
+function measureDetailChips(
+  labels: readonly string[],
+  theme: UiTheme,
+  innerWidth: number,
+): {
+  readonly height: number;
+  readonly chipHeight: number;
+  readonly chips: readonly DexDetailChipSpec[];
+} | null {
+  if (labels.length === 0) return null;
+  const fontSize = theme.typography.caption;
+  const lineHeight = lineHeightFor(theme, fontSize);
+  const chipHeight = lineHeight + 10;
+  const chips: DexDetailChipSpec[] = [];
+  let cursor = 0;
+  let row = 0;
+  for (const label of labels) {
+    const width = Math.min(
+      innerWidth,
+      estimateTextWidth(label, fontSize) + 24,
+    );
+    if (cursor > 0 && cursor + width > innerWidth) {
+      row += 1;
+      cursor = 0;
+    }
+    chips.push(Object.freeze({ label, width, row, xOffset: cursor }));
+    cursor += width + DETAIL_CHIP_GAP;
+  }
+  const rows = row + 1;
+  return {
+    height:
+      lineHeight +
+      6 +
+      rows * chipHeight +
+      Math.max(0, rows - 1) * DETAIL_CHIP_GAP,
+    chipHeight,
+    chips: Object.freeze(chips),
+  };
+}
+
+function wrapAtClauseBoundaries(
+  text: string,
+  fontSize: number,
+  maxWidth: number,
+): readonly string[] {
+  const clauses = text
+    .split("；")
+    .map((clause) => clause.trim())
+    .filter((clause) => clause.length > 0);
+  if (clauses.length <= 1) {
+    return wrapTextLines(text, fontSize, maxWidth, 6);
+  }
+  const lines: string[] = [];
+  let current = "";
+  for (const clause of clauses) {
+    if (estimateTextWidth(clause, fontSize) > maxWidth) {
+      if (current) {
+        lines.push(current);
+        current = "";
+      }
+      lines.push(...wrapTextLines(clause, fontSize, maxWidth, 4));
+      continue;
+    }
+    const candidate = current ? `${current}；${clause}` : clause;
+    if (estimateTextWidth(candidate, fontSize) <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = clause;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function buildDexDetailStructure(
+  detail: DexDetail,
+  theme: UiTheme,
+  innerWidth: number,
+): DexDetailMeasuredStructure | null {
+  const entry = detail.entry;
+  if (entry.kind === "equipment") return null;
+  const typo = theme.typography;
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const h3Lh = lineHeightFor(theme, typo.h3);
+  const blocks: DexDetailMeasuredBlock[] = [];
+
+  if (entry.starText) {
+    blocks.push(
+      Object.freeze({
+        kind: "star",
+        height: Math.max(68, DETAIL_CARD_PADDING_Y * 2 + h3Lh),
+        text: `星级 ${entry.starText} / ${entry.maxStar}★`,
+      }),
+    );
+  }
+
+  const metricSpecs: DexDetailMetricSpec[] =
+    entry.kind === "unit"
+      ? [
+          { id: "hp", label: "生命", value: String(entry.unit.hp) },
+          { id: "attack", label: "攻击", value: String(entry.unit.attack) },
+          { id: "defense", label: "防御", value: String(entry.unit.defense) },
+          { id: "range", label: "射程", value: `${entry.unit.rangeValue} 格` },
+          {
+            id: "interval",
+            label: "攻速",
+            value: unitAttackIntervalText(entry.unit.attackInterval),
+          },
+          { id: "speed", label: "移速", value: String(entry.unit.moveSpeed) },
+          { id: "food", label: "粮耗", value: String(entry.unit.foodSlot) },
+          {
+            id: "wall",
+            label: "攻墙系数",
+            value: `${entry.unit.wallDamagePct}%`,
+          },
+        ]
+      : [
+          { id: "hp", label: "生命", value: String(entry.general.hp) },
+          { id: "attack", label: "攻击", value: String(entry.general.attack) },
+          {
+            id: "defense",
+            label: "防御",
+            value: String(entry.general.defense),
+          },
+          {
+            id: "troops",
+            label: "兵力",
+            value: String(entry.general.formation?.minTotal ?? 0),
+          },
+        ];
+  if (metricSpecs.length > 0) {
+    const metricHeight =
+      DETAIL_METRIC_PADDING_Y +
+      captionLh +
+      2 +
+      bodyLh +
+      DETAIL_METRIC_PADDING_Y;
+    const rows = Math.ceil(metricSpecs.length / DETAIL_METRIC_COLUMNS);
+    blocks.push(
+      Object.freeze({
+        kind: "metrics",
+        height:
+          rows * metricHeight + Math.max(0, rows - 1) * DETAIL_GRID_GAP,
+        metricHeight,
+        specs: Object.freeze(metricSpecs.map((spec) => Object.freeze(spec))),
+      }),
+    );
+  }
+
+  if (entry.kind === "general" && entry.fragmentDetailText) {
+    blocks.push(
+      Object.freeze({
+        kind: "callout",
+        height:
+          DETAIL_CARD_PADDING_Y * 2 + captionLh + 4 + bodyLh,
+        spec: Object.freeze({
+          id: "fragment",
+          label: "碎片进度",
+          title: entry.fragmentDetailText,
+          bodyLines: Object.freeze([]),
+          empty: false,
+        }),
+      }),
+    );
+  }
+
+  const chipLabels =
+    entry.kind === "unit"
+      ? [...new Set([entry.roleLabel, ...entry.tagLabels])]
+      : entry.nameGlyphs.length > 0
+        ? entry.nameGlyphs
+        : Array.from(entry.name);
+  const chipSection = measureDetailChips(chipLabels, theme, innerWidth);
+  if (chipSection) {
+    blocks.push(
+      Object.freeze({
+        kind: "tags",
+        height: chipSection.height,
+        title:
+          entry.kind === "unit"
+            ? "定位与标签"
+            : `姓名配方 · 阵营 ${entry.faction}`,
+        chipHeight: chipSection.chipHeight,
+        chips: chipSection.chips,
+      }),
+    );
+  }
+
+  const featureId: DexDetailCalloutId =
+    entry.kind === "unit" ? "trait" : "formation";
+  const featureLabel =
+    entry.kind === "unit" ? "兵种特性" : "领阵阵法";
+  const featureTitle =
+    entry.kind === "unit" ? entry.traitName : entry.formationName;
+  const featureBody =
+    entry.kind === "unit"
+      ? entry.traitDescription
+      : entry.general.formation?.bonusText ?? "";
+  const featureContentWidth = innerWidth - DETAIL_CARD_CONTENT_X * 2 - 12;
+  const featureBodyLines = featureBody
+    ? entry.kind === "general"
+      ? wrapAtClauseBoundaries(featureBody, typo.body, featureContentWidth)
+      : wrapTextLines(featureBody, typo.body, featureContentWidth, 6)
+    : [];
+  blocks.push(
+    Object.freeze({
+      kind: "callout",
+      height:
+        DETAIL_CARD_PADDING_Y * 2 +
+        captionLh +
+        4 +
+        h3Lh +
+        (featureBodyLines.length > 0
+          ? 6 + featureBodyLines.length * bodyLh
+          : 0),
+      spec: Object.freeze({
+        id: featureId,
+        label: featureLabel,
+        title: featureTitle,
+        bodyLines: Object.freeze(featureBodyLines),
+        empty: false,
+      }),
+    }),
+  );
+
+  if (entry.kind === "general") {
+    const equipmentWidth =
+      (innerWidth - DETAIL_GRID_GAP) / 2;
+    const equipmentContentWidth =
+      equipmentWidth - DETAIL_CARD_CONTENT_X * 2 - 8;
+    const equipmentSpec = (
+      id: "weapon" | "armor",
+      label: string,
+      slot: DexEquipmentSlotInfo,
+    ): DexDetailCalloutSpec => {
+      const bodyLines = slot.isEmpty
+        ? []
+        : wrapTextLines(
+            slot.effectText,
+            typo.caption,
+            equipmentContentWidth,
+            3,
+          );
+      return Object.freeze({
+        id,
+        label,
+        title: slot.isEmpty ? DEX_ALLOW_EMPTY_LABEL : slot.equipmentName,
+        bodyLines: Object.freeze(bodyLines),
+        empty: slot.isEmpty,
+      });
+    };
+    const weaponSpec = equipmentSpec(
+      "weapon",
+      "武器",
+      entry.weaponSlot,
+    );
+    const armorSpec = equipmentSpec(
+      "armor",
+      "盔甲",
+      entry.armorSlot,
+    );
+    const effectLineCount = Math.max(
+      weaponSpec.bodyLines.length,
+      armorSpec.bodyLines.length,
+    );
+    blocks.push(
+      Object.freeze({
+        kind: "equipment",
+        height:
+          DETAIL_CARD_PADDING_Y * 2 +
+          captionLh +
+          4 +
+          bodyLh +
+          (effectLineCount > 0
+            ? 6 + effectLineCount * captionLh
+            : 0),
+        specs: Object.freeze([weaponSpec, armorSpec]),
+      }),
+    );
+  }
+
+  const totalHeight = blocks.reduce((total, block, index) => {
+    return total + block.height + (index > 0 ? DETAIL_SECTION_GAP : 0);
+  }, 0);
+  return Object.freeze({
+    kind: entry.kind,
+    blocks: Object.freeze(blocks),
+    totalHeight,
+  });
+}
+
+function materializeDexDetailStructure(
+  measured: DexDetailMeasuredStructure,
+  theme: UiTheme,
+  x: number,
+  innerWidth: number,
+  contentTop: number,
+  statusRect: Rect | null,
+): DexDetailStructuredLayout {
+  const typo = theme.typography;
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const h3Lh = lineHeightFor(theme, typo.h3);
+  const metricWidth =
+    (innerWidth -
+      DETAIL_GRID_GAP * (DETAIL_METRIC_COLUMNS - 1)) /
+    DETAIL_METRIC_COLUMNS;
+  const equipmentWidth = (innerWidth - DETAIL_GRID_GAP) / 2;
+  let starBanner: DexDetailStarBannerLayout | null = null;
+  const metrics: DexDetailMetricLayout[] = [];
+  let tagSection: DexDetailTagSectionLayout | null = null;
+  const callouts: DexDetailCalloutLayout[] = [];
+  let cursor = contentTop;
+
+  for (const block of measured.blocks) {
+    if (block.kind === "star") {
+      starBanner = Object.freeze({
+        rect: Object.freeze({
+          x,
+          y: cursor,
+          width: innerWidth,
+          height: block.height,
+        }),
+        text: block.text,
+      });
+    } else if (block.kind === "metrics") {
+      block.specs.forEach((spec, index) => {
+        const column = index % DETAIL_METRIC_COLUMNS;
+        const row = Math.floor(index / DETAIL_METRIC_COLUMNS);
+        metrics.push(
+          Object.freeze({
+            ...spec,
+            rect: Object.freeze({
+              x: x + column * (metricWidth + DETAIL_GRID_GAP),
+              y: cursor + row * (block.metricHeight + DETAIL_GRID_GAP),
+              width: metricWidth,
+              height: block.metricHeight,
+            }),
+          }),
+        );
+      });
+    } else if (block.kind === "tags") {
+      tagSection = Object.freeze({
+        title: block.title,
+        titleX: x,
+        titleY: cursor,
+        chips: Object.freeze(
+          block.chips.map((chip) =>
+            Object.freeze({
+              label: chip.label,
+              rect: Object.freeze({
+                x: x + chip.xOffset,
+                y:
+                  cursor +
+                  captionLh +
+                  6 +
+                  chip.row * (block.chipHeight + DETAIL_CHIP_GAP),
+                width: chip.width,
+                height: block.chipHeight,
+              }),
+            }),
+          ),
+        ),
+      });
+    } else if (block.kind === "callout") {
+      const feature =
+        block.spec.id === "trait" || block.spec.id === "formation";
+      const labelY = cursor + DETAIL_CARD_PADDING_Y;
+      const titleY = labelY + captionLh + 4;
+      const titleHeight = feature ? h3Lh : bodyLh;
+      callouts.push(
+        Object.freeze({
+          ...block.spec,
+          rect: Object.freeze({
+            x,
+            y: cursor,
+            width: innerWidth,
+            height: block.height,
+          }),
+          bodyTop:
+            titleY +
+            titleHeight +
+            (block.spec.bodyLines.length > 0 ? 6 : 0),
+        }),
+      );
+    } else {
+      block.specs.forEach((spec, index) => {
+        const cardX = x + index * (equipmentWidth + DETAIL_GRID_GAP);
+        const labelY = cursor + DETAIL_CARD_PADDING_Y;
+        const titleY = labelY + captionLh + 4;
+        callouts.push(
+          Object.freeze({
+            ...spec,
+            rect: Object.freeze({
+              x: cardX,
+              y: cursor,
+              width: equipmentWidth,
+              height: block.height,
+            }),
+            bodyTop:
+              titleY +
+              bodyLh +
+              (spec.bodyLines.length > 0 ? 6 : 0),
+          }),
+        );
+      });
+    }
+    cursor += block.height + DETAIL_SECTION_GAP;
+  }
+
+  return Object.freeze({
+    kind: measured.kind,
+    starBanner,
+    metrics: Object.freeze(metrics),
+    tagSection,
+    callouts: Object.freeze(callouts),
+    statusRect,
+  });
 }
 
 export function computeDexDetailLayout(
@@ -1575,13 +2118,27 @@ export function computeDexDetailLayout(
     ? Math.max(88, headerPadTop + titleLh + 12)
     : Math.max(88, headerPadTop + titleLh + 4 + pillHeight + 12);
 
+  const measuredStructure = buildDexDetailStructure(detail, theme, innerWidth);
   const infoLines: string[] = [];
-  for (const line of detail.lines) {
-    infoLines.push(...wrapTextLines(line, bodySize, innerWidth, 6));
+  if (measuredStructure === null) {
+    for (const line of detail.lines) {
+      infoLines.push(...wrapTextLines(line, bodySize, innerWidth, 6));
+    }
   }
+  const statusFontSize = measuredStructure ? captionFontSize : bodySize;
+  const statusLineHeight = measuredStructure ? captionLh : bodyLh;
   const statusLines = detail.statusNote
-    ? wrapTextLines(detail.statusNote, bodySize, innerWidth, 4)
+    ? wrapTextLines(
+        detail.statusNote,
+        statusFontSize,
+        measuredStructure ? innerWidth - 24 : innerWidth,
+        4,
+      )
     : [];
+  const statusBoxHeight =
+    measuredStructure && statusLines.length > 0
+      ? 10 + statusLines.length * statusLineHeight + 10
+      : 0;
   const upgrade = detail.upgrade;
   const upgradeState =
     upgrade &&
@@ -1673,13 +2230,19 @@ export function computeDexDetailLayout(
   const upgradeGap = upgrade ? 12 : 0;
   const contentGap = statusLines.length > 0 ? 12 : 0;
   const contentPadBottom = 16;
+  const bodyFlowHeight = measuredStructure
+    ? measuredStructure.totalHeight
+    : infoLines.length * bodyLh;
+  const statusFlowHeight = measuredStructure
+    ? statusBoxHeight
+    : statusLines.length * statusLineHeight;
   const contentHeight =
     contentPadTop +
-    infoLines.length * bodyLh +
+    bodyFlowHeight +
     upgradeGap +
     upgradeBlockHeight +
     contentGap +
-    statusLines.length * bodyLh +
+    statusFlowHeight +
     contentPadBottom;
   const footerHeight = 12 + DETAIL_BUTTON_HEIGHT + safeBottom + 16;
   const maxHeight = Math.max(
@@ -1725,7 +2288,7 @@ export function computeDexDetailLayout(
   );
   const contentAbsTop = viewportRect.y - scrollOffset;
   const infoTop = contentAbsTop + contentPadTop;
-  const upgradeTop = infoTop + infoLines.length * bodyLh + upgradeGap;
+  const upgradeTop = infoTop + bodyFlowHeight + upgradeGap;
   const upgradeBlockRect: Rect | null = upgrade
     ? Object.freeze({
         x: paddingX,
@@ -1780,9 +2343,30 @@ export function computeDexDetailLayout(
       upgradeButtonLabel = `升星 · 消耗 ${upgradeCostForLabel} 兵符`;
     }
   }
-  const statusTop = upgrade
-    ? upgradeTop + upgradeBlockHeight + contentGap
-    : infoTop + infoLines.length * bodyLh + contentGap;
+  const statusFlowTop =
+    upgrade || measuredStructure
+      ? upgradeTop + upgradeBlockHeight + contentGap
+      : infoTop + infoLines.length * bodyLh + contentGap;
+  const statusRect: Rect | null =
+    measuredStructure && statusLines.length > 0
+      ? Object.freeze({
+          x: paddingX,
+          y: statusFlowTop,
+          width: innerWidth,
+          height: statusBoxHeight,
+        })
+      : null;
+  const statusTop = statusRect ? statusRect.y + 10 : statusFlowTop;
+  const structured = measuredStructure
+    ? materializeDexDetailStructure(
+        measuredStructure,
+        theme,
+        paddingX,
+        innerWidth,
+        infoTop,
+        statusRect,
+      )
+    : null;
 
   const closeHitRect: Rect = Object.freeze({
     x: LOGICAL_WIDTH - 12 - DETAIL_CLOSE_HIT,
@@ -1835,6 +2419,7 @@ export function computeDexDetailLayout(
 
   return Object.freeze({
     detail,
+    structured,
     stateId: stateIdFor(detail.state),
     panelRect,
     cardRect: panelRect,
@@ -1867,6 +2452,9 @@ export function computeDexDetailLayout(
     upgradeCancelRect,
     statusTop,
     statusLines: Object.freeze(statusLines),
+    statusRect,
+    statusFontSize,
+    statusLineHeight,
     contentHeight,
     maxScroll,
     scrollOffset,
@@ -2024,6 +2612,277 @@ function drawDexUpgradeBlock(
   }
 }
 
+function drawDexStructuredDetail(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  structured: DexDetailStructuredLayout,
+): void {
+  const typo = theme.typography;
+  const captionLh = lineHeightFor(theme, typo.caption);
+  const bodyLh = lineHeightFor(theme, typo.body);
+  const h3Lh = lineHeightFor(theme, typo.h3);
+  const banner = structured.starBanner;
+  if (banner) {
+    fillRoundedRect(
+      context,
+      banner.rect.x,
+      banner.rect.y,
+      banner.rect.width,
+      banner.rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      banner.rect.x,
+      banner.rect.y,
+      banner.rect.width,
+      banner.rect.height,
+      theme.radius.panel,
+      token(theme, "decor/gold"),
+      theme.stroke.l2,
+    );
+    fillRoundedRect(
+      context,
+      banner.rect.x + 12,
+      banner.rect.y + 12,
+      5,
+      banner.rect.height - 24,
+      2.5,
+      token(theme, "decor/gold"),
+    );
+    drawText(
+      context,
+      banner.text,
+      banner.rect.x + 28,
+      banner.rect.y + banner.rect.height / 2,
+      {
+        size: typo.h3,
+        color: token(theme, "decor/gold"),
+        weight: "bold",
+        align: "left",
+        baseline: "middle",
+      },
+    );
+  }
+
+  for (const metric of structured.metrics) {
+    fillRoundedRect(
+      context,
+      metric.rect.x,
+      metric.rect.y,
+      metric.rect.width,
+      metric.rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      metric.rect.x,
+      metric.rect.y,
+      metric.rect.width,
+      metric.rect.height,
+      theme.radius.panel,
+      token(theme, "line/list"),
+      theme.stroke.l1,
+    );
+    drawText(
+      context,
+      metric.label,
+      metric.rect.x + 12,
+      metric.rect.y + DETAIL_METRIC_PADDING_Y,
+      {
+        size: typo.caption,
+        color: token(theme, "text/secondary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+    drawText(
+      context,
+      truncateText(metric.value, typo.body, metric.rect.width - 24),
+      metric.rect.x + 12,
+      metric.rect.y + DETAIL_METRIC_PADDING_Y + captionLh + 2,
+      {
+        size: typo.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  }
+
+  const tags = structured.tagSection;
+  if (tags) {
+    drawText(context, tags.title, tags.titleX, tags.titleY, {
+      size: typo.caption,
+      color: token(theme, "text/secondary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    });
+    for (const chip of tags.chips) {
+      fillRoundedRect(
+        context,
+        chip.rect.x,
+        chip.rect.y,
+        chip.rect.width,
+        chip.rect.height,
+        theme.radius.pill,
+        token(theme, "bg/raised2"),
+      );
+      strokeRoundedRect(
+        context,
+        chip.rect.x,
+        chip.rect.y,
+        chip.rect.width,
+        chip.rect.height,
+        theme.radius.pill,
+        token(theme, "line/strong"),
+        theme.stroke.l1,
+      );
+      drawText(
+        context,
+        chip.label,
+        chip.rect.x + chip.rect.width / 2,
+        chip.rect.y + chip.rect.height / 2,
+        {
+          size: typo.caption,
+          color: token(theme, "text/primary"),
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+        },
+      );
+    }
+  }
+
+  for (const callout of structured.callouts) {
+    const feature =
+      callout.id === "trait" || callout.id === "formation";
+    const labelY = callout.rect.y + DETAIL_CARD_PADDING_Y;
+    const titleY = labelY + captionLh + 4;
+    const titleSize = feature ? typo.h3 : typo.body;
+    const bodySize = feature ? typo.body : typo.caption;
+    fillRoundedRect(
+      context,
+      callout.rect.x,
+      callout.rect.y,
+      callout.rect.width,
+      callout.rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      callout.rect.x,
+      callout.rect.y,
+      callout.rect.width,
+      callout.rect.height,
+      theme.radius.panel,
+      feature ? token(theme, "decor/gold") : token(theme, "line/list"),
+      feature ? theme.stroke.l2 : theme.stroke.l1,
+    );
+    if (feature) {
+      fillRoundedRect(
+        context,
+        callout.rect.x + 8,
+        callout.rect.y + 12,
+        5,
+        callout.rect.height - 24,
+        2.5,
+        token(theme, "decor/gold"),
+      );
+    }
+    drawText(
+      context,
+      callout.label,
+      callout.rect.x + DETAIL_CARD_CONTENT_X,
+      labelY,
+      {
+        size: typo.caption,
+        color: token(theme, "text/secondary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+    drawText(
+      context,
+      callout.title,
+      callout.rect.x + DETAIL_CARD_CONTENT_X,
+      titleY,
+      {
+        size: titleSize,
+        color: callout.empty
+          ? token(theme, "text/secondary")
+          : token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+    callout.bodyLines.forEach((line, index) => {
+      drawText(
+        context,
+        line,
+        callout.rect.x + DETAIL_CARD_CONTENT_X,
+        callout.bodyTop + index * (feature ? bodyLh : captionLh),
+        {
+          size: bodySize,
+          color: token(theme, "text/primary"),
+          align: "left",
+          baseline: "top",
+        },
+      );
+    });
+  }
+}
+
+function drawDexStructuredStatus(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: DexDetailLayout,
+): void {
+  const rect = layout.statusRect;
+  if (!rect) return;
+  fillRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    rect.x,
+    rect.y,
+    rect.width,
+    rect.height,
+    theme.radius.panel,
+    token(theme, "line/list"),
+    theme.stroke.l1,
+  );
+  layout.statusLines.forEach((line, index) => {
+    drawText(
+      context,
+      line,
+      rect.x + 12,
+      layout.statusTop + index * layout.statusLineHeight,
+      {
+        size: layout.statusFontSize,
+        color: token(theme, "text/secondary"),
+        align: "left",
+        baseline: "top",
+      },
+    );
+  });
+}
+
 function drawDetailPanel(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -2143,35 +3002,43 @@ function drawDetailPanel(
     );
     clipFn.call(context);
   }
-  layout.infoLines.forEach((line, index) => {
-    drawText(
-      context,
-      line,
-      layout.titleX,
-      layout.infoTop + index * layout.infoLineHeight,
-      {
-        size: layout.infoFontSize,
-        color: token(theme, "text/primary"),
-        align: "left",
-        baseline: "top",
-      },
-    );
-  });
+  if (layout.structured) {
+    drawDexStructuredDetail(context, theme, layout.structured);
+  } else {
+    layout.infoLines.forEach((line, index) => {
+      drawText(
+        context,
+        line,
+        layout.titleX,
+        layout.infoTop + index * layout.infoLineHeight,
+        {
+          size: layout.infoFontSize,
+          color: token(theme, "text/primary"),
+          align: "left",
+          baseline: "top",
+        },
+      );
+    });
+  }
   drawDexUpgradeBlock(context, theme, layout);
-  layout.statusLines.forEach((line, index) => {
-    drawText(
-      context,
-      line,
-      layout.titleX,
-      layout.statusTop + index * layout.infoLineHeight,
-      {
-        size: layout.infoFontSize,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "top",
-      },
-    );
-  });
+  if (layout.statusRect) {
+    drawDexStructuredStatus(context, theme, layout);
+  } else {
+    layout.statusLines.forEach((line, index) => {
+      drawText(
+        context,
+        line,
+        layout.titleX,
+        layout.statusTop + index * layout.statusLineHeight,
+        {
+          size: layout.statusFontSize,
+          color: token(theme, "text/secondary"),
+          align: "left",
+          baseline: "top",
+        },
+      );
+    });
+  }
   context.restore();
 
   if (!canClip) {

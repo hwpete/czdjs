@@ -1,0 +1,1383 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<defs><clipPath id="ui01-clip-1"><rect x="16" y="530" width="718" height="654"/></clipPath><clipPath id="ui01-clip-2"><rect x="0" y="462" width="750" height="724"/></clipPath></defs>
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="0" width="750" height="262" fill="#F3E4BD" fill-opacity="1"/>
+<rect x="0" y="261" width="750" height="1" fill="#8A7355" fill-opacity="1"/>
+<text x="375" y="218" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">图鉴</text>
+<text x="726" y="218" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">收集 4/45</text>
+<rect x="20" y="270" width="223.33" height="88" fill="#DEC6A6" fill-opacity="1"/>
+<rect x="16" y="274" width="231.33" height="80" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="20" cy="274" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="243.33" cy="274" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="20" cy="354" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="243.33" cy="354" r="4" fill="#DEC6A6" fill-opacity="1"/>
+<rect x="20" y="270" width="223.33" height="3" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="355" width="223.33" height="3" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="274" width="3" height="80" fill="#8F463B" fill-opacity="1"/>
+<rect x="244.33" y="274" width="3" height="80" fill="#8F463B" fill-opacity="1"/>
+<path d="M 17.5 274 A 2.5 2.5 0 0 1 20 271.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 243.33 271.5 A 2.5 2.5 0 0 1 245.83 274" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 245.83 354 A 2.5 2.5 0 0 1 243.33 356.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 356.5 A 2.5 2.5 0 0 1 17.5 354" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="131.67" y="314" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">武将 2/15</text>
+<rect x="263.33" y="270" width="223.33" height="88" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="259.33" y="274" width="231.33" height="80" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="263.33" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="486.67" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="263.33" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="486.67" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="263.33" y="270" width="223.33" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="263.33" y="357" width="223.33" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="259.33" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="489.67" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 259.83 274 A 3.5 3.5 0 0 1 263.33 270.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 486.67 270.5 A 3.5 3.5 0 0 1 490.17 274" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 490.17 354 A 3.5 3.5 0 0 1 486.67 357.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 263.33 357.5 A 3.5 3.5 0 0 1 259.83 354" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="375" y="314" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">装备 2/30</text>
+<rect x="506.67" y="270" width="223.33" height="88" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="502.67" y="274" width="231.33" height="80" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="506.67" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="274" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="506.67" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="354" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="506.67" y="270" width="223.33" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="506.67" y="357" width="223.33" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="502.67" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="733" y="274" width="1" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 503.17 274 A 3.5 3.5 0 0 1 506.67 270.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 270.5 A 3.5 3.5 0 0 1 733.5 274" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733.5 354 A 3.5 3.5 0 0 1 730 357.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 506.67 357.5 A 3.5 3.5 0 0 1 503.17 354" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="618.33" y="314" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">小兵 9</text>
+<rect x="44" y="382" width="88.5" height="56" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="44" cy="410" r="28" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="132.5" cy="410" r="28" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="44" cy="410" r="28" fill="#DEC6A6" fill-opacity="1"/>
+<circle cx="132.5" cy="410" r="28" fill="#DEC6A6" fill-opacity="1"/>
+<rect x="44" y="382" width="88.5" height="3" fill="#8F463B" fill-opacity="1"/>
+<rect x="44" y="435" width="88.5" height="3" fill="#8F463B" fill-opacity="1"/>
+<path d="M 17.5 410 A 26.5 26.5 0 0 1 44 383.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 132.5 383.5 A 26.5 26.5 0 0 1 159 410" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 159 410 A 26.5 26.5 0 0 1 132.5 436.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 44 436.5 A 26.5 26.5 0 0 1 17.5 410" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="88.25" y="410" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">全部 15</text>
+<rect x="192.5" y="382" width="88.5" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="192.5" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="281" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="192.5" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="281" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="192.5" y="382" width="88.5" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="192.5" y="436" width="88.5" height="2" fill="#8A7355" fill-opacity="1"/>
+<path d="M 165.5 410 A 27 27 0 0 1 192.5 383" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 281 383 A 27 27 0 0 1 308 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 308 410 A 27 27 0 0 1 281 437" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 192.5 437 A 27 27 0 0 1 165.5 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="236.75" y="410" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">可解锁 0</text>
+<rect x="341" y="382" width="88.5" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="341" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="429.5" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="341" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="429.5" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="341" y="382" width="88.5" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="341" y="436" width="88.5" height="2" fill="#8A7355" fill-opacity="1"/>
+<path d="M 314 410 A 27 27 0 0 1 341 383" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 429.5 383 A 27 27 0 0 1 456.5 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 456.5 410 A 27 27 0 0 1 429.5 437" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 341 437 A 27 27 0 0 1 314 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="385.25" y="410" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">未解锁 13</text>
+<rect x="489.5" y="382" width="88.5" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="489.5" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="578" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="489.5" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="578" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="489.5" y="382" width="88.5" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="489.5" y="436" width="88.5" height="2" fill="#8A7355" fill-opacity="1"/>
+<path d="M 462.5 410 A 27 27 0 0 1 489.5 383" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 578 383 A 27 27 0 0 1 605 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 605 410 A 27 27 0 0 1 578 437" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 489.5 437 A 27 27 0 0 1 462.5 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="533.75" y="410" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">已拥有 2</text>
+<rect x="638" y="382" width="68" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="638" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="706" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="638" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="706" cy="410" r="28" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="638" y="382" width="68" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="638" y="436" width="68" height="2" fill="#8A7355" fill-opacity="1"/>
+<path d="M 611 410 A 27 27 0 0 1 638 383" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 706 383 A 27 27 0 0 1 733 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733 410 A 27 27 0 0 1 706 437" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 638 437 A 27 27 0 0 1 611 410" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="672" y="410" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">默认顺序</text>
+<rect x="20" y="462" width="710" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="466" width="718" height="48" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="466" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="466" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="514" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="514" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="462" width="710" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="20" y="517" width="710" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="16" y="466" width="1" height="48" fill="#C4B18E" fill-opacity="1"/>
+<rect x="733" y="466" width="1" height="48" fill="#C4B18E" fill-opacity="1"/>
+<path d="M 16.5 466 A 3.5 3.5 0 0 1 20 462.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 462.5 A 3.5 3.5 0 0 1 733.5 466" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733.5 514 A 3.5 3.5 0 0 1 730 517.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 517.5 A 3.5 3.5 0 0 1 16.5 514" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="32" y="490" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">距解锁最近：诸葛亮</text>
+<g clip-path="url(#ui01-clip-1)"><rect x="20" y="530" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="534" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="20" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="243.33" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="20" cy="834.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="243.33" cy="834.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="20" y="530" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="20" y="836.44" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="534" width="2" height="300.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="534" width="2" height="300.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 17 534 A 3 3 0 0 1 20 531" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 243.33 531 A 3 3 0 0 1 246.33 534" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 246.33 834.44 A 3 3 0 0 1 243.33 837.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 20 837.44 A 3 3 0 0 1 17 834.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="538" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="201.77" y="542" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="205.77" cy="542" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="235.33" cy="542" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="205.77" cy="573" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="235.33" cy="573" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="538" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="576" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="201.77" y="542" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="238.33" y="542" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 202.27 542 A 3.5 3.5 0 0 1 205.77 538.5" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 235.33 538.5 A 3.5 3.5 0 0 1 238.83 542" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 238.83 573 A 3.5 3.5 0 0 1 235.33 576.5" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 205.77 576.5 A 3.5 3.5 0 0 1 202.27 573" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="220.55" y="557.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">3★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="131.67" cy="582" r="36" fill="#F8EFD6" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 166.67 582 A 35 35 0 1 1 166.67 582" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="582" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#2F6B4F" fill-opacity="1">关</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="626" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">关羽</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="713.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">青龙偃月阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="776.44" width="169.33" height="46" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="47" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="216.33" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="47" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="216.33" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="776.44" width="169.33" height="1" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="821.44" width="169.33" height="1" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 24.5 799.44 A 22.5 22.5 0 0 1 47 776.94" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 216.33 776.94 A 22.5 22.5 0 0 1 238.83 799.44" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 238.83 799.44 A 22.5 22.5 0 0 1 216.33 821.94" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 47 821.94 A 22.5 22.5 0 0 1 24.5 799.44" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="799.44" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">已拥有</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="263.33" y="530" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="534" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="263.33" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="486.67" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="263.33" cy="834.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="486.67" cy="834.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="263.33" y="530" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="263.33" y="836.44" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="534" width="2" height="300.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="534" width="2" height="300.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 260.33 534 A 3 3 0 0 1 263.33 531" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 486.67 531 A 3 3 0 0 1 489.67 534" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 489.67 834.44 A 3 3 0 0 1 486.67 837.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 263.33 837.44 A 3 3 0 0 1 260.33 834.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="538" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="445.11" y="542" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="449.11" cy="542" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="478.67" cy="542" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="449.11" cy="573" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="478.67" cy="573" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="538" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="576" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="445.11" y="542" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="481.67" y="542" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 445.61 542 A 3.5 3.5 0 0 1 449.11 538.5" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 478.67 538.5 A 3.5 3.5 0 0 1 482.17 542" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 482.17 573 A 3.5 3.5 0 0 1 478.67 576.5" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 449.11 576.5 A 3.5 3.5 0 0 1 445.61 573" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="463.89" y="557.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">4★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="375" cy="582" r="36" fill="#F8EFD6" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 410 582 A 35 35 0 1 1 410 582" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="582" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#2F6B4F" fill-opacity="1">张</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="626" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">张飞</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="713.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">蛇矛突阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="776.44" width="169.33" height="46" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="290.33" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="459.67" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="290.33" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="459.67" cy="799.44" r="23" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="776.44" width="169.33" height="1" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="821.44" width="169.33" height="1" fill="#2F6B4F" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 267.83 799.44 A 22.5 22.5 0 0 1 290.33 776.94" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 459.67 776.94 A 22.5 22.5 0 0 1 482.17 799.44" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 482.17 799.44 A 22.5 22.5 0 0 1 459.67 821.94" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 290.33 821.94 A 22.5 22.5 0 0 1 267.83 799.44" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="799.44" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">已拥有 · 未上阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="506.67" y="530" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="534" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="506.67" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="730" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="506.67" cy="834.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="730" cy="834.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="518.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="518.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="534.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="534.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="550.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="550.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="566.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="566.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="582.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="582.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="598.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="598.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="614.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="614.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="630.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="630.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="646.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="646.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="662.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="662.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="678.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="678.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="694.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="694.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="710.67" y="530" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="710.67" y="836.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="726.67" y="530" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="726.67" y="836.44" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="530" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="530" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="546" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="546" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="562" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="562" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="578" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="578" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="594" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="594" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="610" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="610" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="626" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="626" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="642" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="642" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="658" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="658" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="674" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="674" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="690" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="690" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="706" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="706" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="722" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="722" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="738" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="738" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="754" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="754" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="770" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="770" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="786" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="786" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="802" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="802" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="818" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="818" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="834" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="834" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="538" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="688.44" y="542" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="692.44" cy="542" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="722" cy="542" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="692.44" cy="573" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="722" cy="573" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="538" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="576" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="688.44" y="542" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="725" y="542" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 688.94 542 A 3.5 3.5 0 0 1 692.44 538.5" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 722 538.5 A 3.5 3.5 0 0 1 725.5 542" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 725.5 573 A 3.5 3.5 0 0 1 722 576.5" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 692.44 576.5 A 3.5 3.5 0 0 1 688.94 573" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="707.22" y="557.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="618.33" cy="582" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 653.33 582 A 35 35 0 1 1 653.33 582" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="582" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="626" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">诸葛亮</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="713.44" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">八卦阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="776.44" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="533.67" cy="799.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="703" cy="799.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="533.67" cy="799.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="703" cy="799.44" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="776.44" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="820.44" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 511.67 799.44 A 22 22 0 0 1 533.67 777.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 703 777.44 A 22 22 0 0 1 725 799.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 725 799.44 A 22 22 0 0 1 703 821.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 533.67 821.44 A 22 22 0 0 1 511.67 799.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="799.44" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="20" y="850.44" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="854.44" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="20" cy="854.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="243.33" cy="854.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="20" cy="1154.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="243.33" cy="1154.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="32" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="32" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="48" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="48" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="64" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="64" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="80" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="80" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="96" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="96" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="112" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="112" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="128" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="128" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="144" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="144" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="160" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="160" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="176" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="176" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="192" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="192" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="208" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="208" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="224" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="224" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="240" y="850.44" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="240" y="1156.88" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="850.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="850.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="866.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="866.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="882.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="882.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="898.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="898.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="914.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="914.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="930.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="930.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="946.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="946.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="962.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="962.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="978.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="978.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="994.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="994.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1010.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1010.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1026.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1026.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1042.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1042.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1058.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1058.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1074.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1074.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1090.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1090.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1106.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1106.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1122.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1122.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1138.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1138.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1154.44" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1154.44" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="858.44" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="201.77" y="862.44" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="205.77" cy="862.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="235.33" cy="862.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="205.77" cy="893.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="235.33" cy="893.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="858.44" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="896.44" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="201.77" y="862.44" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="238.33" y="862.44" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 202.27 862.44 A 3.5 3.5 0 0 1 205.77 858.94" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 235.33 858.94 A 3.5 3.5 0 0 1 238.83 862.44" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 238.83 893.44 A 3.5 3.5 0 0 1 235.33 896.94" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 205.77 896.94 A 3.5 3.5 0 0 1 202.27 893.44" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="220.55" y="877.94" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="131.67" cy="902.44" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 166.67 902.44 A 35 35 0 1 1 166.67 902.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="902.44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="946.44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">刘备</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="1033.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">仁德阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="1096.88" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="47" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="216.33" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="47" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="216.33" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="1096.88" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="1140.88" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 25 1119.88 A 22 22 0 0 1 47 1097.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 216.33 1097.88 A 22 22 0 0 1 238.33 1119.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 238.33 1119.88 A 22 22 0 0 1 216.33 1141.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 47 1141.88 A 22 22 0 0 1 25 1119.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="1119.88" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="263.33" y="850.44" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="854.44" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="263.33" cy="854.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="486.67" cy="854.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="263.33" cy="1154.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="486.67" cy="1154.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="275.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="275.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="291.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="291.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="307.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="307.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="323.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="323.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="339.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="339.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="355.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="355.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="371.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="371.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="387.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="387.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="403.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="403.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="419.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="419.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="435.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="435.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="451.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="451.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="467.33" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="467.33" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="483.33" y="850.44" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="483.33" y="1156.88" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="850.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="850.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="866.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="866.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="882.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="882.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="898.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="898.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="914.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="914.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="930.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="930.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="946.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="946.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="962.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="962.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="978.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="978.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="994.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="994.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1010.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1010.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1026.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1026.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1042.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1042.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1058.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1058.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1074.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1074.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1090.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1090.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1106.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1106.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1122.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1122.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1138.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1138.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1154.44" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1154.44" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="858.44" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="445.11" y="862.44" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="449.11" cy="862.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="478.67" cy="862.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="449.11" cy="893.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="478.67" cy="893.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="858.44" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="896.44" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="445.11" y="862.44" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="481.67" y="862.44" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 445.61 862.44 A 3.5 3.5 0 0 1 449.11 858.94" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 478.67 858.94 A 3.5 3.5 0 0 1 482.17 862.44" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 482.17 893.44 A 3.5 3.5 0 0 1 478.67 896.94" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 449.11 896.94 A 3.5 3.5 0 0 1 445.61 893.44" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="463.89" y="877.94" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="375" cy="902.44" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 410 902.44 A 35 35 0 1 1 410 902.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="902.44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="946.44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">赵云</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="1033.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">龙胆阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="1096.88" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="290.33" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="459.67" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="290.33" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="459.67" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="1096.88" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="1140.88" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 268.33 1119.88 A 22 22 0 0 1 290.33 1097.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 459.67 1097.88 A 22 22 0 0 1 481.67 1119.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 481.67 1119.88 A 22 22 0 0 1 459.67 1141.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 290.33 1141.88 A 22 22 0 0 1 268.33 1119.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="1119.88" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="506.67" y="850.44" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="854.44" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="506.67" cy="854.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="730" cy="854.44" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="506.67" cy="1154.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="730" cy="1154.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="518.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="518.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="534.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="534.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="550.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="550.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="566.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="566.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="582.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="582.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="598.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="598.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="614.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="614.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="630.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="630.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="646.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="646.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="662.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="662.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="678.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="678.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="694.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="694.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="710.67" y="850.44" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="710.67" y="1156.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="726.67" y="850.44" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="726.67" y="1156.88" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="850.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="850.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="866.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="866.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="882.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="882.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="898.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="898.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="914.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="914.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="930.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="930.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="946.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="946.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="962.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="962.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="978.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="978.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="994.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="994.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1010.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1010.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1026.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1026.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1042.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1042.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1058.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1058.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1074.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1074.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1090.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1090.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1106.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1106.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1122.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1122.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1138.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1138.44" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1154.44" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1154.44" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="858.44" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="688.44" y="862.44" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="692.44" cy="862.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="722" cy="862.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="692.44" cy="893.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="722" cy="893.44" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="858.44" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="896.44" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="688.44" y="862.44" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="725" y="862.44" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 688.94 862.44 A 3.5 3.5 0 0 1 692.44 858.94" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 722 858.94 A 3.5 3.5 0 0 1 725.5 862.44" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 725.5 893.44 A 3.5 3.5 0 0 1 722 896.94" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 692.44 896.94 A 3.5 3.5 0 0 1 688.94 893.44" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="707.22" y="877.94" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="618.33" cy="902.44" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 653.33 902.44 A 35 35 0 1 1 653.33 902.44" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="902.44" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="946.44" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">曹操</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="1033.88" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">魏武阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="1096.88" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="533.67" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="703" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="533.67" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="703" cy="1119.88" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="1096.88" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="1140.88" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 511.67 1119.88 A 22 22 0 0 1 533.67 1097.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 703 1097.88 A 22 22 0 0 1 725 1119.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 725 1119.88 A 22 22 0 0 1 703 1141.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 533.67 1141.88 A 22 22 0 0 1 511.67 1119.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="1119.88" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="20" y="1170.88" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1174.88" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="20" cy="1174.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="243.33" cy="1174.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="20" cy="1475.32" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="243.33" cy="1475.32" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="32" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="32" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="48" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="48" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="64" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="64" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="80" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="80" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="96" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="96" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="112" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="112" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="128" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="128" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="144" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="144" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="160" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="160" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="176" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="176" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="192" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="192" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="208" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="208" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="224" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="224" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="240" y="1170.88" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="240" y="1477.32" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1170.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1170.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1186.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1186.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1202.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1202.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1218.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1218.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1234.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1234.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1250.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1250.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1266.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1266.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1282.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1282.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1298.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1298.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1314.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1314.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1330.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1330.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1346.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1346.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1362.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1362.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1378.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1378.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1394.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1394.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1410.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1410.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1426.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1426.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1442.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1442.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1458.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1458.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="16" y="1474.88" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="245.33" y="1474.88" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="1178.88" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="201.77" y="1182.88" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="205.77" cy="1182.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="235.33" cy="1182.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="205.77" cy="1213.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="235.33" cy="1213.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="1178.88" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="205.77" y="1216.88" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="201.77" y="1182.88" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="238.33" y="1182.88" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 202.27 1182.88 A 3.5 3.5 0 0 1 205.77 1179.38" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 235.33 1179.38 A 3.5 3.5 0 0 1 238.83 1182.88" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 238.83 1213.88 A 3.5 3.5 0 0 1 235.33 1217.38" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 205.77 1217.38 A 3.5 3.5 0 0 1 202.27 1213.88" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="220.55" y="1198.38" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="131.67" cy="1222.88" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 166.67 1222.88 A 35 35 0 1 1 166.67 1222.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="1222.88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="1266.88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">夏侯渊</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="1354.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">疾风阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="1417.32" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="47" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="216.33" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="47" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="216.33" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="1417.32" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="47" y="1461.32" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 25 1440.32 A 22 22 0 0 1 47 1418.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 216.33 1418.32 A 22 22 0 0 1 238.33 1440.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 238.33 1440.32 A 22 22 0 0 1 216.33 1462.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 47 1462.32 A 22 22 0 0 1 25 1440.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="131.67" y="1440.32" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="263.33" y="1170.88" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1174.88" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="263.33" cy="1174.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="486.67" cy="1174.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="263.33" cy="1475.32" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="486.67" cy="1475.32" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="275.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="275.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="291.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="291.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="307.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="307.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="323.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="323.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="339.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="339.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="355.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="355.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="371.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="371.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="387.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="387.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="403.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="403.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="419.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="419.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="435.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="435.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="451.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="451.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="467.33" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="467.33" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="483.33" y="1170.88" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="483.33" y="1477.32" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1170.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1170.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1186.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1186.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1202.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1202.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1218.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1218.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1234.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1234.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1250.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1250.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1266.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1266.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1282.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1282.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1298.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1298.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1314.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1314.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1330.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1330.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1346.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1346.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1362.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1362.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1378.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1378.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1394.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1394.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1410.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1410.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1426.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1426.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1442.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1442.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1458.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1458.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="259.33" y="1474.88" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="488.67" y="1474.88" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="1178.88" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="445.11" y="1182.88" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="449.11" cy="1182.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="478.67" cy="1182.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="449.11" cy="1213.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="478.67" cy="1213.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="1178.88" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="449.11" y="1216.88" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="445.11" y="1182.88" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="481.67" y="1182.88" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 445.61 1182.88 A 3.5 3.5 0 0 1 449.11 1179.38" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 478.67 1179.38 A 3.5 3.5 0 0 1 482.17 1182.88" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 482.17 1213.88 A 3.5 3.5 0 0 1 478.67 1217.38" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 449.11 1217.38 A 3.5 3.5 0 0 1 445.61 1213.88" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="463.89" y="1198.38" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="375" cy="1222.88" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 410 1222.88 A 35 35 0 1 1 410 1222.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="1222.88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="1266.88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">夏侯惇</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="1354.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">刚烈阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="1417.32" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="290.33" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="459.67" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="290.33" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="459.67" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="1417.32" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="290.33" y="1461.32" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 268.33 1440.32 A 22 22 0 0 1 290.33 1418.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 459.67 1418.32 A 22 22 0 0 1 481.67 1440.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 481.67 1440.32 A 22 22 0 0 1 459.67 1462.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 290.33 1462.32 A 22 22 0 0 1 268.33 1440.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="375" y="1440.32" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="506.67" y="1170.88" width="223.33" height="308.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1174.88" width="231.33" height="300.44" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="506.67" cy="1174.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="730" cy="1174.88" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="506.67" cy="1475.32" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="730" cy="1475.32" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="518.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="518.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="534.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="534.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="550.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="550.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="566.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="566.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="582.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="582.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="598.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="598.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="614.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="614.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="630.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="630.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="646.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="646.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="662.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="662.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="678.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="678.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="694.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="694.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="710.67" y="1170.88" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="710.67" y="1477.32" width="10" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="726.67" y="1170.88" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="726.67" y="1477.32" width="7.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1170.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1170.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1186.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1186.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1202.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1202.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1218.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1218.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1234.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1234.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1250.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1250.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1266.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1266.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1282.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1282.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1298.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1298.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1314.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1314.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1330.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1330.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1346.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1346.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1362.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1362.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1378.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1378.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1394.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1394.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1410.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1410.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1426.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1426.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1442.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1442.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1458.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1458.88" width="2" height="10" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="502.67" y="1474.88" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="732" y="1474.88" width="2" height="4.44" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="1178.88" width="29.56" height="39" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="688.44" y="1182.88" width="37.56" height="31" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="692.44" cy="1182.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="722" cy="1182.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="692.44" cy="1213.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="722" cy="1213.88" r="4" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="1178.88" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="692.44" y="1216.88" width="29.56" height="1" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="688.44" y="1182.88" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="725" y="1182.88" width="1" height="31" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 688.94 1182.88 A 3.5 3.5 0 0 1 692.44 1179.38" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 722 1179.38 A 3.5 3.5 0 0 1 725.5 1182.88" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 725.5 1213.88 A 3.5 3.5 0 0 1 722 1217.38" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 692.44 1217.38 A 3.5 3.5 0 0 1 688.94 1213.88" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="707.22" y="1198.38" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">0★</text></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="618.33" cy="1222.88" r="36" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 653.33 1222.88 A 35 35 0 1 1 653.33 1222.88" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="1222.88" font-size="34" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#7B6B55" fill-opacity="1">？</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="1266.88" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="text-before-edge" fill="#7B6B55" fill-opacity="1">曹仁</text></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="1354.32" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">金锁阵</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="1417.32" width="169.33" height="46" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="533.67" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="703" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="533.67" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="703" cy="1440.32" r="23" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="1417.32" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="533.67" y="1461.32" width="169.33" height="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 511.67 1440.32 A 22 22 0 0 1 533.67 1418.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 703 1418.32 A 22 22 0 0 1 725 1440.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 725 1440.32 A 22 22 0 0 1 703 1462.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><path d="M 533.67 1462.32 A 22 22 0 0 1 511.67 1440.32" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><text x="618.33" y="1440.32" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">未解锁</text></g>
+<g clip-path="url(#ui01-clip-1)"><rect x="730" y="532" width="4" height="264.97" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="732" cy="532" r="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="732" cy="532" r="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="732" cy="796.97" r="2" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-1)"><circle cx="732" cy="796.97" r="2" fill="#8A7355" fill-opacity="1"/></g>
+<rect x="0" y="1192" width="750" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="20" y="1201" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1205" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="1205" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1201" width="199.33" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="231.33" y="1201" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="231.33" y="1205" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="243.33" cy="1205" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1217" width="16" height="60" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1217" width="199.33" height="60" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="231.33" y="1217" width="16" height="60" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="1277" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1277" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="1289" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1277" width="199.33" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="231.33" y="1277" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="231.33" y="1277" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="243.33" cy="1289" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="1201" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="1291" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="1205" width="2" height="84" fill="#8A7355" fill-opacity="1"/>
+<rect x="245.33" y="1205" width="2" height="84" fill="#8A7355" fill-opacity="1"/>
+<path d="M 17 1205 A 3 3 0 0 1 20 1202" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 243.33 1202 A 3 3 0 0 1 246.33 1205" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 246.33 1289 A 3 3 0 0 1 243.33 1292" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 1292 A 3 3 0 0 1 17 1289" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="131.67" y="1247" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">阵容</text>
+<rect x="263.33" y="1201" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="259.33" y="1205" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="263.33" cy="1205" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="275.33" y="1201" width="199.33" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="474.67" y="1201" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="474.67" y="1205" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="486.67" cy="1205" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="259.33" y="1217" width="16" height="60" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="275.33" y="1217" width="199.33" height="60" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="474.67" y="1217" width="16" height="60" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="263.33" y="1277" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="259.33" y="1277" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="263.33" cy="1289" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="275.33" y="1277" width="199.33" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="474.67" y="1277" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="474.67" y="1277" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="486.67" cy="1289" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="263.33" y="1201" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="263.33" y="1291" width="223.33" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="259.33" y="1205" width="2" height="84" fill="#8A7355" fill-opacity="1"/>
+<rect x="488.67" y="1205" width="2" height="84" fill="#8A7355" fill-opacity="1"/>
+<path d="M 260.33 1205 A 3 3 0 0 1 263.33 1202" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 486.67 1202 A 3 3 0 0 1 489.67 1205" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 489.67 1289 A 3 3 0 0 1 486.67 1292" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 263.33 1292 A 3 3 0 0 1 260.33 1289" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="375" y="1247" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">对局</text>
+<rect x="506.67" y="1201" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="502.67" y="1205" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="506.67" cy="1205" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="518.67" y="1201" width="199.33" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1201" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1205" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="730" cy="1205" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="502.67" y="1217" width="16" height="60" fill="#8F463B" fill-opacity="1"/>
+<rect x="518.67" y="1217" width="199.33" height="60" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1217" width="16" height="60" fill="#8F463B" fill-opacity="1"/>
+<rect x="506.67" y="1277" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="502.67" y="1277" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="506.67" cy="1289" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="518.67" y="1277" width="199.33" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1277" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1277" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="730" cy="1289" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="506.67" y="1201" width="223.33" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="506.67" y="1291" width="223.33" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="502.67" y="1205" width="2" height="84" fill="#8F463B" fill-opacity="1"/>
+<rect x="732" y="1205" width="2" height="84" fill="#8F463B" fill-opacity="1"/>
+<path d="M 503.67 1205 A 3 3 0 0 1 506.67 1202" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 1202 A 3 3 0 0 1 733 1205" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733 1289 A 3 3 0 0 1 730 1292" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 506.67 1292 A 3 3 0 0 1 503.67 1289" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="618.33" y="1247" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">图鉴</text>
+<rect x="0" y="0" width="750" height="1334" fill="#182B31" fill-opacity="0.55"/>
+<rect x="6" y="374" width="738" height="960" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="0" y="380" width="750" height="948" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="6" cy="380" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="744" cy="380" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="6" cy="1328" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="744" cy="1328" r="6" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="0" y="1328" width="750" height="6" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="6" y="374" width="738" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="6" y="1332" width="738" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="0" y="380" width="2" height="948" fill="#8A7355" fill-opacity="1"/>
+<rect x="748" y="380" width="2" height="948" fill="#8A7355" fill-opacity="1"/>
+<path d="M 1 380 A 5 5 0 0 1 6 375" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 744 375 A 5 5 0 0 1 749 380" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 749 1328 A 5 5 0 0 1 744 1333" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 6 1333 A 5 5 0 0 1 1 1328" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="28" y="390" font-size="42" font-family="serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">关羽</text>
+<rect x="142" y="401.5" width="54" height="36" fill="#2F6B4F" fill-opacity="1"/>
+<circle cx="142" cy="419.5" r="18" fill="#2F6B4F" fill-opacity="1"/>
+<circle cx="196" cy="419.5" r="18" fill="#2F6B4F" fill-opacity="1"/>
+<circle cx="142" cy="419.5" r="18" fill="#2F6B4F" fill-opacity="1"/>
+<circle cx="196" cy="419.5" r="18" fill="#2F6B4F" fill-opacity="1"/>
+<rect x="142" y="401.5" width="54" height="1" fill="#2F6B4F" fill-opacity="1"/>
+<rect x="142" y="436.5" width="54" height="1" fill="#2F6B4F" fill-opacity="1"/>
+<path d="M 124.5 419.5 A 17.5 17.5 0 0 1 142 402" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 196 402 A 17.5 17.5 0 0 1 213.5 419.5" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 213.5 419.5 A 17.5 17.5 0 0 1 196 437" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 142 437 A 17.5 17.5 0 0 1 124.5 419.5" fill="none" stroke="#2F6B4F" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="169" y="419.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">已拥有</text>
+<rect x="670" y="390" width="48" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="666" y="394" width="56" height="48" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="670" cy="394" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="718" cy="394" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="670" cy="442" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="718" cy="442" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="670" y="390" width="48" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="670" y="444" width="48" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="666" y="394" width="2" height="48" fill="#8A7355" fill-opacity="1"/>
+<rect x="720" y="394" width="2" height="48" fill="#8A7355" fill-opacity="1"/>
+<path d="M 667 394 A 3 3 0 0 1 670 391" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 718 391 A 3 3 0 0 1 721 394" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 721 442 A 3 3 0 0 1 718 445" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 670 445 A 3 3 0 0 1 667 442" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="694" y="418" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">✕</text>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="470" width="686" height="68" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="474" width="694" height="60" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="474" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="474" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="534" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="470" width="686" height="2" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="536" width="686" height="2" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="474" width="2" height="60" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="720" y="474" width="2" height="60" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 29 474 A 3 3 0 0 1 32 471" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 718 471 A 3 3 0 0 1 721 474" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 721 534 A 3 3 0 0 1 718 537" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 32 537 A 3 3 0 0 1 29 534" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="40" y="484.5" width="5" height="39" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="42.5" cy="484.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="42.5" cy="484.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="42.5" cy="523.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="42.5" cy="523.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="56" y="504" font-size="34" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#7A5A1A" fill-opacity="1">星级 3★ / 5★</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="548" width="158" height="88" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="552" width="166" height="80" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="190" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="190" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="548" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="635" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="193" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 28.5 552 A 3.5 3.5 0 0 1 32 548.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 190 548.5 A 3.5 3.5 0 0 1 193.5 552" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 193.5 632 A 3.5 3.5 0 0 1 190 635.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 32 635.5 A 3.5 3.5 0 0 1 28.5 632" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="40" y="556" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">生命</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="40" y="589" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">260</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="208" y="548" width="158" height="88" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="204" y="552" width="166" height="80" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="208" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="366" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="208" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="366" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="208" y="548" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="208" y="635" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="204" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="369" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 204.5 552 A 3.5 3.5 0 0 1 208 548.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 366 548.5 A 3.5 3.5 0 0 1 369.5 552" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 369.5 632 A 3.5 3.5 0 0 1 366 635.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 208 635.5 A 3.5 3.5 0 0 1 204.5 632" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="216" y="556" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">攻击</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="216" y="589" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">30</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="384" y="548" width="158" height="88" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="380" y="552" width="166" height="80" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="384" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="542" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="384" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="542" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="384" y="548" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="384" y="635" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="380" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="545" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 380.5 552 A 3.5 3.5 0 0 1 384 548.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 542 548.5 A 3.5 3.5 0 0 1 545.5 552" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 545.5 632 A 3.5 3.5 0 0 1 542 635.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 384 635.5 A 3.5 3.5 0 0 1 380.5 632" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="392" y="556" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">防御</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="392" y="589" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">45</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="560" y="548" width="158" height="88" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="556" y="552" width="166" height="80" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="560" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="552" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="560" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="632" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="560" y="548" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="560" y="635" width="158" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="556" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="721" y="552" width="1" height="80" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 556.5 552 A 3.5 3.5 0 0 1 560 548.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 718 548.5 A 3.5 3.5 0 0 1 721.5 552" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 721.5 632 A 3.5 3.5 0 0 1 718 635.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 560 635.5 A 3.5 3.5 0 0 1 556.5 632" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="568" y="556" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">兵力</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="568" y="589" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">4</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="28" y="646" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">姓名配方 · 阵营 蜀</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="48.5" y="683" width="5" height="41" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="48.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="53.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="48.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="53.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="48.5" y="683" width="5" height="1" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="48.5" y="723" width="5" height="1" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 28.5 703.5 A 20 20 0 0 1 48.5 683.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 53.5 683.5 A 20 20 0 0 1 73.5 703.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 73.5 703.5 A 20 20 0 0 1 53.5 723.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 48.5 723.5 A 20 20 0 0 1 28.5 703.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="51" y="703.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">关</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="102.5" y="683" width="5" height="41" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="102.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="107.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="102.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="107.5" cy="703.5" r="20.5" fill="#DECBA4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="102.5" y="683" width="5" height="1" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="102.5" y="723" width="5" height="1" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 82.5 703.5 A 20 20 0 0 1 102.5 683.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 107.5 683.5 A 20 20 0 0 1 127.5 703.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 127.5 703.5 A 20 20 0 0 1 107.5 723.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 102.5 723.5 A 20 20 0 0 1 82.5 703.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="105" y="703.5" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">羽</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="734" width="686" height="187" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="738" width="694" height="179" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="738" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="738" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="917" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="917" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="734" width="686" height="2" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="919" width="686" height="2" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="738" width="2" height="179" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="720" y="738" width="2" height="179" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 29 738 A 3 3 0 0 1 32 735" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 718 735 A 3 3 0 0 1 721 738" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 721 917 A 3 3 0 0 1 718 920" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 32 920 A 3 3 0 0 1 29 917" fill="none" stroke="#7A5A1A" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="36" y="748.5" width="5" height="158" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="38.5" cy="748.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="38.5" cy="748.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="38.5" cy="906.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="38.5" cy="906.5" r="2.5" fill="#7A5A1A" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="744" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">领阵阵法</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="779" font-size="34" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">青龙偃月阵</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="833" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">前排生命上限 +30%；后排攻击 +30%</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="872" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">成阵光环：全体生命上限 +10%</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="931" width="334" height="131" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="935" width="342" height="123" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="935" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="366" cy="935" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="1058" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="366" cy="1058" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="931" width="334" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1061" width="334" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="935" width="1" height="123" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="369" y="935" width="1" height="123" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 28.5 935 A 3.5 3.5 0 0 1 32 931.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 366 931.5 A 3.5 3.5 0 0 1 369.5 935" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 369.5 1058 A 3.5 3.5 0 0 1 366 1061.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 32 1061.5 A 3.5 3.5 0 0 1 28.5 1058" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="941" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">武器</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="976" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">青龙偃月刀</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="1021" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">斩杀：目标HP≤35% 伤害 +25%</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="384" y="931" width="334" height="131" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="380" y="935" width="342" height="123" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="384" cy="935" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="935" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="384" cy="1058" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="1058" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="384" y="931" width="334" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="384" y="1061" width="334" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="380" y="935" width="1" height="123" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="721" y="935" width="1" height="123" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 380.5 935 A 3.5 3.5 0 0 1 384 931.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 718 931.5 A 3.5 3.5 0 0 1 721.5 935" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 721.5 1058 A 3.5 3.5 0 0 1 718 1061.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 384 1061.5 A 3.5 3.5 0 0 1 380.5 1058" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="394" y="941" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">盔甲</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="394" y="976" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">玄铁甲</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="394" y="1021" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">不屈：首次致命保留 1 HP</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1074" width="686" height="338" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="1078" width="694" height="330" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="1078" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="1078" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="1408" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="1408" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1074" width="686" height="1" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1411" width="686" height="1" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="1078" width="1" height="330" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="721" y="1078" width="1" height="330" fill="#8A7355" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 28.5 1078 A 3.5 3.5 0 0 1 32 1074.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 718 1074.5 A 3.5 3.5 0 0 1 721.5 1078" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 721.5 1408 A 3.5 3.5 0 0 1 718 1411.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 32 1411.5 A 3.5 3.5 0 0 1 28.5 1408" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="1086" font-size="34" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#7A5A1A" fill-opacity="1">星级成长</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="1140" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">当前加成：HP +12% · ATK +12%</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="1179" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">下一星加成：HP +16% · ATK +16%</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="1218" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">升星消耗：35 兵符 · 当前余额 80</text></g>
+<g clip-path="url(#ui01-clip-2)"><text x="42" y="1263" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">点击升星后需二次确认</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="46" y="1312" width="12" height="16" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="42" y="1316" width="16" height="12" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="46" cy="1316" r="4" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="58" y="1312" width="634" height="16" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="692" y="1312" width="12" height="16" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="692" y="1316" width="16" height="12" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="704" cy="1316" r="4" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="42" y="1328" width="16" height="56" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="58" y="1328" width="634" height="56" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="692" y="1328" width="16" height="56" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="46" y="1384" width="12" height="16" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="42" y="1384" width="16" height="12" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="46" cy="1396" r="4" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="58" y="1384" width="634" height="16" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="692" y="1384" width="12" height="16" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="692" y="1384" width="16" height="12" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="704" cy="1396" r="4" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="46" y="1312" width="658" height="2" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="46" y="1398" width="658" height="2" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="42" y="1316" width="2" height="80" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="706" y="1316" width="2" height="80" fill="#8F463B" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 43 1316 A 3 3 0 0 1 46 1313" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 704 1313 A 3 3 0 0 1 707 1316" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 707 1396 A 3 3 0 0 1 704 1399" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 46 1399 A 3 3 0 0 1 43 1396" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="375" y="1356" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">升星 · 消耗 35 兵符</text></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1424" width="686" height="51" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="1428" width="694" height="43" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="1428" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="1428" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="32" cy="1471" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><circle cx="718" cy="1471" r="4" fill="#E9D8B4" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1424" width="686" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="32" y="1474" width="686" height="1" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="28" y="1428" width="1" height="43" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><rect x="721" y="1428" width="1" height="43" fill="#C4B18E" fill-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 28.5 1428 A 3.5 3.5 0 0 1 32 1424.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 718 1424.5 A 3.5 3.5 0 0 1 721.5 1428" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 721.5 1471 A 3.5 3.5 0 0 1 718 1474.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><path d="M 32 1474.5 A 3.5 3.5 0 0 1 28.5 1471" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/></g>
+<g clip-path="url(#ui01-clip-2)"><text x="40" y="1434" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">已拥有 · 已在阵容</text></g>
+<rect x="32" y="1198" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="28" y="1202" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="32" cy="1202" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="44" y="1198" width="470" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="514" y="1198" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="514" y="1202" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="526" cy="1202" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="28" y="1214" width="16" height="56" fill="#8F463B" fill-opacity="1"/>
+<rect x="44" y="1214" width="470" height="56" fill="#8F463B" fill-opacity="1"/>
+<rect x="514" y="1214" width="16" height="56" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1270" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="28" y="1270" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="32" cy="1282" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="44" y="1270" width="470" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="514" y="1270" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="514" y="1270" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="526" cy="1282" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1198" width="494" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1284" width="494" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="28" y="1202" width="2" height="80" fill="#8F463B" fill-opacity="1"/>
+<rect x="528" y="1202" width="2" height="80" fill="#8F463B" fill-opacity="1"/>
+<path d="M 29 1202 A 3 3 0 0 1 32 1199" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 526 1199 A 3 3 0 0 1 529 1202" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 529 1282 A 3 3 0 0 1 526 1285" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 32 1285 A 3 3 0 0 1 29 1282" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="279" y="1242" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">前往阵容</text>
+<rect x="546" y="1198" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="542" y="1202" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="546" cy="1202" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="558" y="1198" width="148" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="706" y="1198" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="706" y="1202" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="718" cy="1202" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="542" y="1214" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="558" y="1214" width="148" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="706" y="1214" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="546" y="1270" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="542" y="1270" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="546" cy="1282" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="558" y="1270" width="148" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="706" y="1270" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="706" y="1270" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="718" cy="1282" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="546" y="1198" width="172" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="546" y="1284" width="172" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="542" y="1202" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="720" y="1202" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 543 1202 A 3 3 0 0 1 546 1199" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 718 1199 A 3 3 0 0 1 721 1202" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 721 1282 A 3 3 0 0 1 718 1285" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 546 1285 A 3 3 0 0 1 543 1282" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="632" y="1242" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">关闭</text>
+</svg>

@@ -26,9 +26,10 @@ import {
   createDexPage,
   drawDex,
   hitTestDex,
+  lineHeightFor,
 } from "../src/view/pages/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
-import { LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../src/view/canvas/viewport.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -249,6 +250,43 @@ function ensureDetailRectVisible(page, store, selectRect, theme = createTheme())
 function tapRect(page, rect) {
   const p = centerOf(rect);
   return touch(page, "tap", p.x, p.y);
+}
+
+function makeViewport(logicalHeight = LOGICAL_HEIGHT) {
+  const scale = 0.5;
+  const snapshot = {
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight,
+    screenWidth: LOGICAL_WIDTH * scale,
+    screenHeight: logicalHeight * scale,
+    pixelRatio: 1,
+    scale,
+    offsetX: 0,
+    offsetY: 0,
+    backingWidth: LOGICAL_WIDTH * scale,
+    backingHeight: logicalHeight * scale,
+  };
+  return {
+    ...snapshot,
+    toLogical(x, y) {
+      return { x: x / scale, y: y / scale };
+    },
+    snapshot() {
+      return snapshot;
+    },
+  };
+}
+
+function renderPage(page, logicalHeight = LOGICAL_HEIGHT) {
+  const rec = createRecordingContext();
+  page.render({
+    context: rec.context,
+    viewport: makeViewport(logicalHeight),
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight,
+    now: 0,
+  });
+  return rec;
 }
 
 test("B-03 catalog reads frozen config: three tabs, thresholds from drops_unlocks, slot ownership", () => {
@@ -855,6 +893,254 @@ test("UI-01 小兵 Tab layout, detail, filter hiding, scrolling and large text",
   const largeTexts = renderedTexts(largeRender.ops);
   assert.ok(largeTexts.includes("4★"));
   assert.ok(largeTexts.includes("血120 攻8 防40"));
+});
+
+test("UI-01 detail drawer groups general and unit facts into scannable cards", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    weapons: ["eq_qinglongdao"],
+    armors: ["eq_xuantiejia"],
+    fragments: { frag_eq_qinglongdao: 2, frag_eq_xuantie: 2 },
+    loadout: {
+      selected_generals: ["gen_guanyu"],
+      equipment_by_general: {
+        gen_guanyu: { weapon: "eq_qinglongdao", armor: "eq_xuantiejia" },
+      },
+    },
+    progression: {
+      tokens: 80,
+      general_stars: { gen_guanyu: 3 },
+      unit_stars: { unit_daodun: 4 },
+    },
+  });
+  const page = createDexPage({
+    tables,
+    saveStore: store,
+    initialTab: "units",
+  });
+  page.onEnter();
+
+  let grid = layoutFor(page);
+  const unitCard = grid.cells.find(
+    (cell) => cell.entry.id === "unit_daodun",
+  );
+  assert.ok(unitCard);
+  tapRect(page, unitCard.rect);
+  const unitLayout = detailLayoutFor(page, store);
+  const unit = unitLayout.structured;
+  assert.ok(unit);
+  assert.equal(unit.kind, "unit");
+  assert.equal(unitLayout.infoLines.length, 0);
+  assert.equal(unit.starBanner?.text, "星级 4★ / 5★");
+  assert.deepEqual(
+    unit.metrics.map((metric) => [metric.label, metric.value]),
+    [
+      ["生命", "120"],
+      ["攻击", "8"],
+      ["防御", "40"],
+      ["射程", "1 格"],
+      ["攻速", "1 秒/次"],
+      ["移速", "40"],
+      ["粮耗", "1"],
+      ["攻墙系数", "100%"],
+    ],
+  );
+  assert.equal(unit.metrics.length, 8);
+  for (const metric of unit.metrics) {
+    assert.equal(metric.rect.height, 88);
+    assert.ok(metric.rect.x >= 28);
+    assert.ok(metric.rect.x + metric.rect.width <= LOGICAL_WIDTH - 28);
+  }
+  assert.equal(unit.tagSection?.title, "定位与标签");
+  assert.deepEqual(
+    unit.tagSection?.chips.map((chip) => chip.label),
+    ["近战", "前排", "盾兵"],
+  );
+  assert.deepEqual(
+    unit.callouts.map((callout) => callout.id),
+    ["trait"],
+  );
+  const trait = unit.callouts[0];
+  assert.equal(trait.label, "兵种特性");
+  assert.equal(trait.title, "盾防");
+  assert.ok(trait.bodyLines.join("").includes("受到远程单位伤害 -20%"));
+  assert.ok(unit.statusRect);
+  assert.deepEqual(unitLayout.statusLines, ["只读兵种资料"]);
+  assert.equal(unitLayout.statusFontSize, createTheme().typography.caption);
+
+  const unitTexts = renderedTexts(renderPage(page).ops);
+  for (const expected of [
+    "星级 4★ / 5★",
+    "生命",
+    "120",
+    "攻墙系数",
+    "100%",
+    "定位与标签",
+    "兵种特性",
+    "盾防",
+    "受到远程单位伤害 -20%",
+    "只读兵种资料",
+  ]) {
+    assert.ok(unitTexts.includes(expected), expected);
+  }
+
+  assert.equal(page.handleBack(), true);
+  grid = layoutFor(page);
+  tapRect(page, grid.tabs[0].rect);
+  grid = layoutFor(page);
+  const generalCard = grid.cells.find(
+    (cell) => cell.entry.id === "gen_guanyu",
+  );
+  assert.ok(generalCard);
+  tapRect(page, generalCard.rect);
+  const generalLayout = detailLayoutFor(page, store);
+  const general = generalLayout.structured;
+  assert.ok(general);
+  assert.equal(general.kind, "general");
+  assert.equal(generalLayout.infoLines.length, 0);
+  assert.equal(general.starBanner?.text, "星级 3★ / 5★");
+  assert.deepEqual(
+    general.metrics.map((metric) => [metric.label, metric.value]),
+    [
+      ["生命", "260"],
+      ["攻击", "30"],
+      ["防御", "45"],
+      ["兵力", "4"],
+    ],
+  );
+  assert.equal(general.tagSection?.title, "姓名配方 · 阵营 蜀");
+  assert.deepEqual(
+    general.tagSection?.chips.map((chip) => chip.label),
+    ["关", "羽"],
+  );
+  assert.deepEqual(
+    general.callouts.map((callout) => callout.id),
+    ["formation", "weapon", "armor"],
+  );
+  const formation = general.callouts[0];
+  assert.equal(formation.label, "领阵阵法");
+  assert.equal(formation.title, "青龙偃月阵");
+  assert.deepEqual(formation.bodyLines, [
+    "前排生命上限 +30%；后排攻击 +30%",
+    "成阵光环：全体生命上限 +10%",
+  ]);
+  const weapon = general.callouts[1];
+  const armor = general.callouts[2];
+  assert.equal(weapon.label, "武器");
+  assert.equal(weapon.title, "青龙偃月刀");
+  assert.ok(weapon.bodyLines.join("").includes("斩杀：目标HP≤35% 伤害 +25%"));
+  assert.equal(armor.label, "盔甲");
+  assert.equal(armor.title, "玄铁甲");
+  assert.ok(armor.bodyLines.join("").includes("不屈：首次致命保留 1 HP"));
+  assert.equal(weapon.rect.y, armor.rect.y);
+  assert.equal(weapon.rect.width, armor.rect.width);
+  assert.ok(weapon.rect.x + weapon.rect.width < armor.rect.x);
+  assert.ok(general.statusRect);
+  assert.deepEqual(generalLayout.statusLines, ["已拥有 · 已在阵容"]);
+
+  const generalTexts = renderedTexts(renderPage(page).ops);
+  for (const expected of [
+    "星级 3★ / 5★",
+    "生命",
+    "260",
+    "姓名配方 · 阵营 蜀",
+    "领阵阵法",
+    "青龙偃月阵",
+    "前排生命上限 +30%；后排攻击 +30%",
+    "成阵光环：全体生命上限 +10%",
+    "青龙偃月刀",
+    "玄铁甲",
+    "已拥有 · 已在阵容",
+  ]) {
+    assert.ok(generalTexts.includes(expected), expected);
+  }
+});
+
+test("UI-01 structured detail fits large text, high contrast and scrolls", () => {
+  const preferences = {
+    largeText: true,
+    highContrast: true,
+    reducedMotion: true,
+  };
+  const theme = createTheme(preferences);
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: {
+      tokens: 80,
+      general_stars: { gen_guanyu: 3 },
+      unit_stars: { unit_daodun: 4 },
+    },
+  });
+  const page = createDexPage({
+    tables,
+    saveStore: store,
+    initialTab: "units",
+    preferences,
+  });
+  page.onEnter();
+  const grid = layoutFor(page, theme);
+  const card = grid.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.ok(card);
+  tapRect(page, card.rect);
+  let layout = detailLayoutFor(page, store, theme);
+  const structured = layout.structured;
+  assert.ok(structured);
+  assert.equal(structured.metrics.length, 8);
+  for (const metric of structured.metrics) {
+    assert.ok(metric.rect.x >= 28);
+    assert.ok(metric.rect.x + metric.rect.width <= LOGICAL_WIDTH - 28);
+    assert.ok(metric.rect.height > 88);
+    assert.ok(
+      metric.rect.height >=
+        8 +
+          lineHeightFor(theme, theme.typography.caption) +
+          2 +
+          lineHeightFor(theme, theme.typography.body) +
+          8,
+    );
+  }
+  const row1 = structured.metrics.slice(0, 4);
+  const row2 = structured.metrics.slice(4);
+  for (let index = 1; index < row1.length; index += 1) {
+    assert.ok(
+      row1[index - 1].rect.x + row1[index - 1].rect.width <
+        row1[index].rect.x,
+    );
+  }
+  assert.ok(row2.every((metric) => metric.rect.y > row1[0].rect.y));
+  assert.ok(row2.every((metric) => metric.rect.y > row1[3].rect.y));
+
+  const trait = structured.callouts.find((callout) => callout.id === "trait");
+  assert.ok(trait);
+  assert.ok(trait.rect.x >= 28);
+  assert.ok(trait.rect.x + trait.rect.width <= LOGICAL_WIDTH - 28);
+  assert.ok(trait.bodyLines.join("").includes("受到远程单位伤害 -20%"));
+  assert.ok(structured.statusRect);
+  assert.ok(structured.statusRect.y > trait.rect.y + trait.rect.height);
+  assert.ok(layout.contentHeight > layout.viewportRect.height);
+  assert.ok(layout.maxScroll > 0);
+
+  const largeTexts = renderedTexts(renderPage(page).ops);
+  for (const expected of [
+    "星级 4★ / 5★",
+    "攻墙系数",
+    "100%",
+    "定位与标签",
+    "兵种特性",
+    "盾防",
+    "受到远程单位伤害 -20%",
+  ]) {
+    assert.ok(largeTexts.includes(expected), expected);
+  }
+
+  const viewport = layout.viewportRect;
+  const startY = viewport.y + viewport.height / 2;
+  touch(page, "start", LOGICAL_WIDTH / 2, startY);
+  touch(page, "move", LOGICAL_WIDTH / 2, startY - 120);
+  touch(page, "end", LOGICAL_WIDTH / 2, startY - 120);
+  assert.ok(page.getState().detailScrollOffset > 0);
+  layout = detailLayoutFor(page, store, theme);
+  assert.ok(layout.structured?.statusRect);
 });
 
 test("B-03 page unlock success and failure keep state and never auto-replace loadout", () => {

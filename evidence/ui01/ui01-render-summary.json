@@ -9,9 +9,11 @@
   "svg": [
     "ui01-dex-units",
     "ui01-dex-unit-detail",
+    "ui01-dex-general-detail",
     "ui01-dex-general-stars",
     "ui01-dex-units-empty",
     "ui01-dex-units-large-contrast",
+    "ui01-dex-unit-detail-large-contrast",
     "ui01-loadout-stars",
     "ui01-loadout-detail-star",
     "ui01-loadout-formation-star"
@@ -19,9 +21,11 @@
   "png": [
     "ui01-dex-units",
     "ui01-dex-unit-detail",
+    "ui01-dex-general-detail",
     "ui01-dex-general-stars",
     "ui01-dex-units-empty",
     "ui01-dex-units-large-contrast",
+    "ui01-dex-unit-detail-large-contrast",
     "ui01-loadout-stars",
     "ui01-loadout-detail-star",
     "ui01-loadout-formation-star"
@@ -66,15 +70,33 @@
     },
     {
       "id": "ui01-dex-unit-detail",
-      "title": "SCR-03 小兵详情：基础属性、定位标签与配置特性",
+      "title": "SCR-03 小兵详情：星等条、属性矩阵、标签与独立特性卡",
       "expectedTexts": [
         "兵种资料",
         "星级 4★ / 5★",
-        "生命 120 · 攻击 8 · 防御 40",
-        "射程 1 · 攻速 1 秒/次",
-        "受到远程单位伤害 -20%",
+        "生命",
+        "120",
+        "攻击",
+        "8",
+        "防御",
+        "40",
+        "射程",
+        "1 格",
+        "攻速",
+        "1 秒/次",
+        "移速",
+        "40",
+        "粮耗",
+        "1",
+        "攻墙系数",
+        "100%",
+        "定位与标签",
+        "近战",
+        "前排",
+        "盾兵",
+        "兵种特性",
         "盾防",
-        "定位 近战",
+        "受到远程单位伤害 -20%",
         "只读兵种资料"
       ],
       "page": "SCR-03",
@@ -96,7 +118,153 @@
           "height": 39
         },
         "actionBandHeight": 88,
-        "detailModalStateId": "SCR03-D04"
+        "detailModalStateId": "SCR03-D04",
+        "starBanner": "星级 4★ / 5★",
+        "metrics": [
+          [
+            "生命",
+            "120"
+          ],
+          [
+            "攻击",
+            "8"
+          ],
+          [
+            "防御",
+            "40"
+          ],
+          [
+            "射程",
+            "1 格"
+          ],
+          [
+            "攻速",
+            "1 秒/次"
+          ],
+          [
+            "移速",
+            "40"
+          ],
+          [
+            "粮耗",
+            "1"
+          ],
+          [
+            "攻墙系数",
+            "100%"
+          ]
+        ],
+        "tagChips": [
+          "近战",
+          "前排",
+          "盾兵"
+        ],
+        "callouts": [
+          {
+            "id": "trait",
+            "label": "兵种特性",
+            "title": "盾防"
+          }
+        ],
+        "statusRect": {
+          "x": 28,
+          "y": 1342,
+          "width": 694,
+          "height": 51
+        },
+        "contentHeight": 947,
+        "maxScroll": 223
+      }
+    },
+    {
+      "id": "ui01-dex-general-detail",
+      "title": "SCR-03 武将详情：属性矩阵、姓名配方、领阵阵法与装备卡",
+      "expectedTexts": [
+        "已拥有",
+        "星级 3★ / 5★",
+        "生命",
+        "260",
+        "攻击",
+        "30",
+        "防御",
+        "45",
+        "兵力",
+        "4",
+        "姓名配方 · 阵营 蜀",
+        "关",
+        "羽",
+        "领阵阵法",
+        "青龙偃月阵",
+        "前排生命上限 +30%",
+        "成阵光环：全体生命上限 +10%",
+        "武器",
+        "青龙偃月刀",
+        "斩杀：目标HP≤35% 伤害 +25%",
+        "盔甲",
+        "玄铁甲",
+        "不屈：首次致命保留 1 HP",
+        "星级成长",
+        "已拥有 · 已在阵容"
+      ],
+      "page": "SCR-03",
+      "tab": "general",
+      "modal": {
+        "type": "detail",
+        "kind": "general",
+        "id": "gen_guanyu"
+      },
+      "stateIds": [
+        "SCR03-D04",
+        "SCR03-D01",
+        "SCR03-D03"
+      ],
+      "primaryStateId": "SCR03-D01",
+      "geometry": {
+        "starBanner": "星级 3★ / 5★",
+        "metrics": [
+          [
+            "生命",
+            "260"
+          ],
+          [
+            "攻击",
+            "30"
+          ],
+          [
+            "防御",
+            "45"
+          ],
+          [
+            "兵力",
+            "4"
+          ]
+        ],
+        "tagChips": [
+          "关",
+          "羽"
+        ],
+        "callouts": [
+          {
+            "id": "formation",
+            "label": "领阵阵法",
+            "title": "青龙偃月阵",
+            "bodyLineCount": 2
+          },
+          {
+            "id": "weapon",
+            "label": "武器",
+            "title": "青龙偃月刀",
+            "bodyLineCount": 1
+          },
+          {
+            "id": "armor",
+            "label": "盔甲",
+            "title": "玄铁甲",
+            "bodyLineCount": 1
+          }
+        ],
+        "contentHeight": 1029,
+        "maxScroll": 305
       }
     },
     {
@@ -175,6 +343,53 @@
         "starInside": true,
         "totalCells": 9,
         "visibleCells": 9
+      }
+    },
+    {
+      "id": "ui01-dex-unit-detail-large-contrast",
+      "title": "SCR-03 小兵详情：大字 1.25× + 高对比，结构卡片可滚动",
+      "expectedTexts": [
+        "兵种资料",
+        "星级 4★ / 5★",
+        "生命",
+        "120",
+        "攻墙系数",
+        "100%",
+        "定位与标签",
+        "兵种特性",
+        "盾防",
+        "受到远程单位伤害 -20%",
+        "只读兵种资料"
+      ],
+      "page": "SCR-03",
+      "tab": "units",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "stateIds": [
+        "SCR03-D04"
+      ],
+      "primaryStateId": "SCR03-D04",
+      "geometry": {
+        "metricCount": 8,
+        "tagChipCount": 3,
+        "callouts": [
+          {
+            "id": "trait",
+            "rect": {
+              "x": 28,
+              "y": 989,
+              "width": 694,
+              "height": 208
+            },
+            "bodyLineCount": 1
+          }
+        ],
+        "insidePanel": true,
+        "contentHeight": 1255,
+        "maxScroll": 560
       }
     },
     {

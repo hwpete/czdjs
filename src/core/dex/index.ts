@@ -538,7 +538,7 @@ function baseEntry(
   };
 }
 
-function unitAttackIntervalText(intervalMs: number): string {
+export function unitAttackIntervalText(intervalMs: number): string {
   const seconds = intervalMs / 1000;
   const text = Number.isInteger(seconds)
     ? String(seconds)
