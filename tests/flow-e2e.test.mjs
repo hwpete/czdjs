@@ -33,12 +33,15 @@ import {
   RESULT_PAGE_ID,
   TECH_CHOICE_PAGE_ID,
   computeConfirmLayout,
+  computeDexDetailLayout,
+  computeDexLayout,
   computeHomeLayout,
   computeLoadoutLayout,
   getConfirmScene,
   hitTestHome,
   LOADOUT_PAGE_ID,
 } from "../src/view/pages/index.ts";
+import { getDexDetail } from "../src/core/dex/index.ts";
 import { createTheme } from "../src/view/ui/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,6 +97,85 @@ async function flush() {
 
 function centerOf(rect) {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+}
+
+function dexGridLayout(page, theme = createTheme()) {
+  const state = page.getState();
+  return computeDexLayout(theme, {
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    logicalHeight: state.safeArea.logicalHeight,
+    capsule: state.safeArea.capsule,
+    view: state.view,
+    configError: state.configError,
+    highlighted: state.highlight,
+    scrollOffset: state.scrollOffset,
+    hintTextOverride: state.hintText,
+    hintClickable: state.hintClickable,
+  });
+}
+
+function dexDetailLayout(page, save, theme = createTheme()) {
+  const state = page.getState();
+  const catalog = page.getCatalog();
+  assert.ok(catalog);
+  assert.equal(state.modal?.type, "detail");
+  const detail = getDexDetail(catalog, save, state.modal.kind, state.modal.id);
+  assert.ok(detail);
+  return computeDexDetailLayout(theme, detail, {
+    logicalHeight: state.safeArea.logicalHeight,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    scrollOffset: state.detailScrollOffset,
+    starUpgrade: state.starUpgrade,
+  });
+}
+
+function ensureDexDetailControl(page, save, select, theme = createTheme()) {
+  let layout = dexDetailLayout(page, save, theme);
+  let target = select(layout);
+  assert.ok(target, "expected dex detail control");
+  const viewport = layout.viewportRect;
+  const point = centerOf(target);
+  if (point.y < viewport.y || point.y > viewport.y + viewport.height) {
+    const x = viewport.x + viewport.width / 2;
+    const y = viewport.y + viewport.height / 2;
+    const delta = point.y - y;
+    page.onInput({
+      type: "start",
+      x,
+      y,
+      screenX: x * 0.5,
+      screenY: y * 0.5,
+      pointerId: 9,
+      timestamp: 0,
+      durationMs: 0,
+    });
+    page.onInput({
+      type: "move",
+      x,
+      y: y - delta,
+      screenX: x * 0.5,
+      screenY: (y - delta) * 0.5,
+      pointerId: 9,
+      timestamp: 50,
+      durationMs: 50,
+    });
+    page.onInput({
+      type: "end",
+      x,
+      y: y - delta,
+      screenX: x * 0.5,
+      screenY: (y - delta) * 0.5,
+      pointerId: 9,
+      timestamp: 100,
+      durationMs: 100,
+    });
+    layout = dexDetailLayout(page, save, theme);
+    target = select(layout);
+    assert.ok(target, "expected dex detail control after scroll");
+  }
+  return target;
 }
 
 function touchEvent(x, y, id = 1) {
@@ -468,6 +550,11 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   );
   assert.equal(state.settlementApplied, true);
   assert.equal(state.settlementDuplicate, false);
+  assert.equal(state.tokenAwardVisible, true);
+  assert.ok(state.tokensEarned > 0);
+  assert.equal(state.tokensAfter, saveAfter.progression.tokens);
+  assert.equal(state.view.tokenAwardText, `兵符 +${state.tokensEarned}`);
+  assert.equal(state.view.tokenBalanceText, `当前余额 ${state.tokensAfter}`);
   if (playerWon) {
     assert.ok(state.fragmentsEarned >= 1, "win grants at least one fragment");
     assert.equal(saveAfter.meta.wins, 1);
@@ -477,23 +564,86 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   }
   assert.equal(saveAfter.meta.matches_played, 1);
   assert.ok(ctx.runtime.vibrationService.getState().attempted >= 1);
-  // Open dex from the result flow and return to the result page.
+
+  // Open dex from the result flow, upgrade a general through the inline
+  // confirm state, then return to the result page.
+  const topup = ctx.runtime.saveStore.update((draft) => {
+    if (draft.progression.tokens < 20) draft.progression.tokens = 20;
+  });
+  assert.equal(topup.ok, true);
+  const upgradeBefore = ctx.runtime.saveStore.getState().save;
+  const tokensBeforeUpgrade = upgradeBefore.progression.tokens;
+  const starBeforeUpgrade = upgradeBefore.progression.general_stars.gen_guanyu ?? 0;
   resultPage.openDex();
   await flush();
   assert.equal(ctx.runtime.getState().app.currentPageId, DEX_PAGE_ID);
+  const dexPage = ctx.runtime.getPages().dex;
+  assert.ok(dexPage);
+  const dexTheme = createTheme();
+  let dexGrid = dexGridLayout(dexPage, dexTheme);
+  let generalCard = dexGrid.cells.find((cell) => cell.entry.id === "gen_guanyu");
+  assert.ok(generalCard, "Guanyu card is visible in dex");
+  ctx.tapCenter(generalCard.rect);
+  await flush();
+  assert.equal(dexPage.getState().modal?.kind, "general");
+  assert.equal(dexPage.getState().modal?.id, "gen_guanyu");
+  let upgradeButton = ensureDexDetailControl(
+    dexPage,
+    ctx.runtime.saveStore.getState().save,
+    (layout) => layout.upgradeButtonRect,
+    dexTheme,
+  );
+  ctx.tapCenter(upgradeButton);
+  await flush();
+  assert.equal(dexPage.getState().starUpgrade?.mode, "confirm");
+  assert.equal(
+    ctx.runtime.saveStore.getState().save.progression.tokens,
+    tokensBeforeUpgrade,
+  );
+  const confirmButton = ensureDexDetailControl(
+    dexPage,
+    ctx.runtime.saveStore.getState().save,
+    (layout) => layout.upgradeConfirmRect,
+    dexTheme,
+  );
+  ctx.tapCenter(confirmButton);
+  await flush();
+  const upgradedState = dexPage.getState();
+  assert.equal(upgradedState.starUpgrade?.mode, "success");
+  const upgradedSave = ctx.runtime.saveStore.getState().save;
+  assert.equal(
+    upgradedSave.progression.general_stars.gen_guanyu,
+    starBeforeUpgrade + 1,
+  );
+  assert.equal(upgradedSave.progression.tokens, tokensBeforeUpgrade - 4);
+  dexGrid = dexGridLayout(dexPage, dexTheme);
+  generalCard = dexGrid.cells.find((cell) => cell.entry.id === "gen_guanyu");
+  assert.equal(generalCard?.entry.star, starBeforeUpgrade + 1);
+
+  assert.equal(dexPage.closeModal(), true);
+  await flush();
   ctx.runtime.app.back();
   await flush();
   assert.equal(ctx.runtime.getState().app.currentPageId, RESULT_PAGE_ID);
-  const winsBefore = saveAfter.meta.wins;
-  const fragmentsBefore = JSON.stringify(saveAfter.fragments);
+  const beforeDuplicate = ctx.runtime.saveStore.getState().save;
+  const winsBefore = beforeDuplicate.meta.wins;
+  const fragmentsBefore = JSON.stringify(beforeDuplicate.fragments);
+  const tokensBeforeDuplicate = beforeDuplicate.progression.tokens;
+  const starBeforeDuplicate = beforeDuplicate.progression.general_stars.gen_guanyu;
   assert.equal(ctx.runtime.showResultAgain(), true);
   await flush();
   const duplicate = ctx.runtime.getPages().result.getState();
   assert.equal(duplicate.settlementDuplicate, true);
   assert.equal(duplicate.settlementApplied, false);
+  assert.equal(duplicate.tokenAwardVisible, false);
   const saveDuplicate = ctx.runtime.saveStore.getState().save;
   assert.equal(saveDuplicate.meta.wins, winsBefore);
   assert.equal(JSON.stringify(saveDuplicate.fragments), fragmentsBefore);
+  assert.equal(saveDuplicate.progression.tokens, tokensBeforeDuplicate);
+  assert.equal(
+    saveDuplicate.progression.general_stars.gen_guanyu,
+    starBeforeDuplicate,
+  );
   assert.deepEqual(ctx.errors, []);
 
   // Replay from result returns to matchmaking without confirmation.
@@ -509,6 +659,11 @@ test("E2E: first boot empty storage -> home -> AI match -> full round set -> set
   assert.ok(secondStartLog);
   const aiPart = secondStartLog.split("ai=")[1]?.split(" ")[0] ?? "";
   assert.equal(aiPart.split(",").filter(Boolean).length, 3);
+  assert.equal(
+    ctx.runtime.saveStore.getState().save.progression.general_stars.gen_guanyu,
+    starBeforeUpgrade + 1,
+    "next match starts from the upgraded star snapshot",
+  );
 
   // Exit the replay through SCR-13 and return home from the abort result.
   const replayPrep = ctx.runtime.getPages().prep;

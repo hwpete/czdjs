@@ -734,8 +734,10 @@ export class CombatEngine {
       throw new CombatError(`unit ${input.id} star must be an integer in [0, 5]`);
     }
     const progression = this.config.progressionStep(input.kind, star);
-    const starHpPctFixed = progression?.hpPct ?? 0;
-    const starAttackPctFixed = progression?.attackPct ?? 0;
+    // progression tables store integer percent points (4 = +4%); combat
+    // multipliers are held at fixed ×1000 scale, so each point adds 10.
+    const starHpPctFixed = (progression?.hpPct ?? 0) * 10;
+    const starAttackPctFixed = (progression?.attackPct ?? 0) * 10;
     const trait = this.config.trait(def.traitId);
     const skill = input.kind === "general" ? this.config.generalSkill(def.id) : null;
     const equipment: CombatEquipmentDef[] = [];

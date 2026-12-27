@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1334" viewBox="0 0 750 1334">
+<defs></defs>
+<rect width="750" height="1334" fill="#F3E4BD"/>
+<rect x="0" y="0" width="750" height="1334" fill="#F3E4BD" fill-opacity="1"/>
+<text x="375" y="218" font-size="56" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#8F463B" fill-opacity="1">胜利</text>
+<rect x="285" y="256" width="180" height="44" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="285" cy="278" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="465" cy="278" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="285" cy="278" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="465" cy="278" r="22" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="285" y="256" width="180" height="1" fill="#8F463B" fill-opacity="1"/>
+<rect x="285" y="299" width="180" height="1" fill="#8F463B" fill-opacity="1"/>
+<path d="M 263.5 278 A 21.5 21.5 0 0 1 285 256.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 465 256.5 A 21.5 21.5 0 0 1 486.5 278" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 486.5 278 A 21.5 21.5 0 0 1 465 299.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 285 299.5 A 21.5 21.5 0 0 1 263.5 278" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="375" y="278" font-size="20" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">拆墙胜利 · 第 8 回合</text>
+<rect x="20" y="312" width="710" height="136" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="316" width="718" height="128" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="316" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="316" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="444" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="444" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="312" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="447" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="316" width="1" height="128" fill="#8A7355" fill-opacity="1"/>
+<rect x="733" y="316" width="1" height="128" fill="#8A7355" fill-opacity="1"/>
+<path d="M 16.5 316 A 3.5 3.5 0 0 1 20 312.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 312.5 A 3.5 3.5 0 0 1 733.5 316" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733.5 444 A 3.5 3.5 0 0 1 730 447.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 447.5 A 3.5 3.5 0 0 1 16.5 444" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="32" y="335" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">城墙余量</text>
+<text x="32" y="375" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#2F6478" fill-opacity="1">己</text>
+<text x="66" y="375" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">4200</text>
+<rect x="145" y="368" width="534" height="14" fill="#DECBA4" fill-opacity="1"/>
+<rect x="142" y="371" width="540" height="8" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="371" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="679" cy="371" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="379" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="679" cy="379" r="3" fill="#DECBA4" fill-opacity="1"/>
+<rect x="145" y="368" width="447.6" height="14" fill="#2F6478" fill-opacity="1"/>
+<rect x="142" y="371" width="453.6" height="8" fill="#2F6478" fill-opacity="1"/>
+<circle cx="145" cy="371" r="3" fill="#2F6478" fill-opacity="1"/>
+<circle cx="592.6" cy="371" r="3" fill="#2F6478" fill-opacity="1"/>
+<circle cx="145" cy="379" r="3" fill="#2F6478" fill-opacity="1"/>
+<circle cx="592.6" cy="379" r="3" fill="#2F6478" fill-opacity="1"/>
+<rect x="145" y="368" width="534" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="145" y="381" width="534" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="142" y="371" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<rect x="681" y="371" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<path d="M 142.5 371 A 2.5 2.5 0 0 1 145 368.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 679 368.5 A 2.5 2.5 0 0 1 681.5 371" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 681.5 379 A 2.5 2.5 0 0 1 679 381.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 145 381.5 A 2.5 2.5 0 0 1 142.5 379" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="718" y="375" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#182B31" fill-opacity="1">84%</text>
+<text x="32" y="417" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#8A3B33" fill-opacity="1">敌</text>
+<text x="66" y="417" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">0</text>
+<rect x="145" y="410" width="544" height="14" fill="#DECBA4" fill-opacity="1"/>
+<rect x="142" y="413" width="550" height="8" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="413" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="689" cy="413" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="145" cy="421" r="3" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="689" cy="421" r="3" fill="#DECBA4" fill-opacity="1"/>
+<rect x="145" y="410" width="544" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="145" y="423" width="544" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="142" y="413" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<rect x="691" y="413" width="1" height="8" fill="#8A7355" fill-opacity="1"/>
+<path d="M 142.5 413 A 2.5 2.5 0 0 1 145 410.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 689 410.5 A 2.5 2.5 0 0 1 691.5 413" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 691.5 421 A 2.5 2.5 0 0 1 689 423.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 145 423.5 A 2.5 2.5 0 0 1 142.5 421" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="718" y="417" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#182B31" fill-opacity="1">0%</text>
+<rect x="20" y="460" width="710" height="408" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="464" width="718" height="400" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="464" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="464" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="864" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="864" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="460" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="867" width="710" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="464" width="1" height="400" fill="#8A7355" fill-opacity="1"/>
+<rect x="733" y="464" width="1" height="400" fill="#8A7355" fill-opacity="1"/>
+<path d="M 16.5 464 A 3.5 3.5 0 0 1 20 460.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 460.5 A 3.5 3.5 0 0 1 733.5 464" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733.5 864 A 3.5 3.5 0 0 1 730 867.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 867.5 A 3.5 3.5 0 0 1 16.5 864" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="32" y="489" font-size="24" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">获得碎片</text>
+<rect x="614" y="473" width="88" height="32" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="614" cy="489" r="16" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="702" cy="489" r="16" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="614" cy="489" r="16" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="702" cy="489" r="16" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="614" y="473" width="88" height="1" fill="#8F463B" fill-opacity="1"/>
+<rect x="614" y="504" width="88" height="1" fill="#8F463B" fill-opacity="1"/>
+<path d="M 598.5 489 A 15.5 15.5 0 0 1 614 473.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 702 473.5 A 15.5 15.5 0 0 1 717.5 489" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 717.5 489 A 15.5 15.5 0 0 1 702 504.5" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 614 504.5 A 15.5 15.5 0 0 1 598.5 489" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="658" y="489" font-size="18" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#8F463B" fill-opacity="1">首胜额外 +1</text>
+<rect x="32" y="513" width="44" height="52" fill="#DECBA4" fill-opacity="1"/>
+<rect x="28" y="517" width="52" height="44" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="32" cy="517" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="76" cy="517" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="32" cy="561" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="76" cy="561" r="4" fill="#DECBA4" fill-opacity="1"/>
+<rect x="32" y="513" width="44" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="32" y="564" width="44" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="28" y="517" width="1" height="44" fill="#C4B18E" fill-opacity="1"/>
+<rect x="79" y="517" width="1" height="44" fill="#C4B18E" fill-opacity="1"/>
+<path d="M 28.5 517 A 3.5 3.5 0 0 1 32 513.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 76 513.5 A 3.5 3.5 0 0 1 79.5 517" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 79.5 561 A 3.5 3.5 0 0 1 76 564.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 32 564.5 A 3.5 3.5 0 0 1 28.5 561" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="54" y="539" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#8F463B" fill-opacity="1">倚</text>
+<text x="92" y="525" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">倚天剑碎片 ×1</text>
+<text x="92" y="549" font-size="18" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">进度 1/2 · 距解锁还差 1 片</text>
+<rect x="32" y="579" width="44" height="52" fill="#DECBA4" fill-opacity="1"/>
+<rect x="28" y="583" width="52" height="44" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="32" cy="583" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="76" cy="583" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="32" cy="627" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="76" cy="627" r="4" fill="#DECBA4" fill-opacity="1"/>
+<rect x="32" y="579" width="44" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="32" y="630" width="44" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="28" y="583" width="1" height="44" fill="#C4B18E" fill-opacity="1"/>
+<rect x="79" y="583" width="1" height="44" fill="#C4B18E" fill-opacity="1"/>
+<path d="M 28.5 583 A 3.5 3.5 0 0 1 32 579.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 76 579.5 A 3.5 3.5 0 0 1 79.5 583" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 79.5 627 A 3.5 3.5 0 0 1 76 630.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 32 630.5 A 3.5 3.5 0 0 1 28.5 627" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="54" y="605" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#8F463B" fill-opacity="1">猛</text>
+<text x="92" y="591" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">猛虎铠碎片 ×1</text>
+<text x="92" y="615" font-size="18" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">进度 1/2 · 距解锁还差 1 片</text>
+<rect x="32" y="645" width="44" height="52" fill="#DECBA4" fill-opacity="1"/>
+<rect x="28" y="649" width="52" height="44" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="32" cy="649" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="76" cy="649" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="32" cy="693" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="76" cy="693" r="4" fill="#DECBA4" fill-opacity="1"/>
+<rect x="32" y="645" width="44" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="32" y="696" width="44" height="1" fill="#C4B18E" fill-opacity="1"/>
+<rect x="28" y="649" width="1" height="44" fill="#C4B18E" fill-opacity="1"/>
+<rect x="79" y="649" width="1" height="44" fill="#C4B18E" fill-opacity="1"/>
+<path d="M 28.5 649 A 3.5 3.5 0 0 1 32 645.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 76 645.5 A 3.5 3.5 0 0 1 79.5 649" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 79.5 693 A 3.5 3.5 0 0 1 76 696.5" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 32 696.5 A 3.5 3.5 0 0 1 28.5 693" fill="none" stroke="#C4B18E" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="54" y="671" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#8F463B" fill-opacity="1">亮</text>
+<text x="92" y="657" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#182B31" fill-opacity="1">亮银甲碎片 ×1</text>
+<text x="92" y="681" font-size="18" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">进度 1/2 · 距解锁还差 1 片</text>
+<rect x="32" y="704" width="686" height="64" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="28" y="708" width="694" height="56" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="32" cy="708" r="4" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="718" cy="708" r="4" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="32" cy="764" r="4" fill="#F8EFD6" fill-opacity="1"/>
+<circle cx="718" cy="764" r="4" fill="#F8EFD6" fill-opacity="1"/>
+<rect x="32" y="704" width="686" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="32" y="767" width="686" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="28" y="708" width="1" height="56" fill="#8A7355" fill-opacity="1"/>
+<rect x="721" y="708" width="1" height="56" fill="#8A7355" fill-opacity="1"/>
+<path d="M 28.5 708 A 3.5 3.5 0 0 1 32 704.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 718 704.5 A 3.5 3.5 0 0 1 721.5 708" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 721.5 764 A 3.5 3.5 0 0 1 718 767.5" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 32 767.5 A 3.5 3.5 0 0 1 28.5 764" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="40" y="736" font-size="20" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#8F463B" fill-opacity="1">兵符 +5</text>
+<text x="710" y="736" font-size="20" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#182B31" fill-opacity="1">当前余额 5</text>
+<text x="718" y="784" font-size="15" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#2F6B4F" fill-opacity="1">奖励已保存</text>
+<text x="28" y="812" font-size="18" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="central" fill="#4C4234" fill-opacity="1">奖励含随机加成</text>
+<circle cx="678" cy="812" r="20" fill="#F8EFD6" fill-opacity="1"/>
+<path d="M 698 812 A 20 20 0 1 1 698 812" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="678" y="812" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">i</text>
+<text x="24" y="918" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="central" fill="#8F463B" fill-opacity="1">查看详细数据 ›</text>
+<text x="726" y="918" font-size="18" font-family="sans-serif" font-weight="normal" text-anchor="end" dominant-baseline="central" fill="#4C4234" fill-opacity="1">伤害 / 承伤 / 拆墙贡献</text>
+<rect x="20" y="1090" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1094" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="20" cy="1094" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1090" width="686" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1090" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1094" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="730" cy="1094" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1106" width="16" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1106" width="686" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1106" width="16" height="64" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="1170" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1170" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="20" cy="1182" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="32" y="1170" width="686" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1170" width="12" height="16" fill="#8F463B" fill-opacity="1"/>
+<rect x="718" y="1170" width="16" height="12" fill="#8F463B" fill-opacity="1"/>
+<circle cx="730" cy="1182" r="4" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="1090" width="710" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="20" y="1184" width="710" height="2" fill="#8F463B" fill-opacity="1"/>
+<rect x="16" y="1094" width="2" height="88" fill="#8F463B" fill-opacity="1"/>
+<rect x="732" y="1094" width="2" height="88" fill="#8F463B" fill-opacity="1"/>
+<path d="M 17 1094 A 3 3 0 0 1 20 1091" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 1091 A 3 3 0 0 1 733 1094" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733 1182 A 3 3 0 0 1 730 1185" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 1185 A 3 3 0 0 1 17 1182" fill="none" stroke="#8F463B" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="375" y="1138" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">再来一局</text>
+<rect x="20" y="1198" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1202" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="1202" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1198" width="686" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1198" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1202" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="1202" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1214" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1214" width="686" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1214" width="16" height="56" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="1270" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="16" y="1270" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="20" cy="1282" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="32" y="1270" width="686" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1270" width="12" height="16" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="718" y="1270" width="16" height="12" fill="#E9D8B4" fill-opacity="1"/>
+<circle cx="730" cy="1282" r="4" fill="#E9D8B4" fill-opacity="1"/>
+<rect x="20" y="1198" width="710" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="20" y="1284" width="710" height="2" fill="#8A7355" fill-opacity="1"/>
+<rect x="16" y="1202" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<rect x="732" y="1202" width="2" height="80" fill="#8A7355" fill-opacity="1"/>
+<path d="M 17 1202 A 3 3 0 0 1 20 1199" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 730 1199 A 3 3 0 0 1 733 1202" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 733 1282 A 3 3 0 0 1 730 1285" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<path d="M 20 1285 A 3 3 0 0 1 17 1282" fill="none" stroke="#8A7355" stroke-width="NaN" stroke-linecap="round" stroke-opacity="1"/>
+<text x="375" y="1242" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="middle" dominant-baseline="central" fill="#182B31" fill-opacity="1">返回主界面</text>
+</svg>

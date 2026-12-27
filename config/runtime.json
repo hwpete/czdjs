@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "status": "ready",
-  "configVersion": "2.1.0",
-  "contentDigest": "8e64e8f69f8de2488a6406a3bc02b99063e58044e77c171d299d209bc1329286",
+  "configVersion": "2.1.1",
+  "contentDigest": "5bdc14d3d2bc111f808ef2986cea6b0c9a8ecc827b7dc2fb46db57dc6fe89881",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "a66c03fb8b7aeff9ac7112d10c109471a4e47cb01ee7d4ae25b6d07a041d5264",
+  "manifestSha256": "ab349f1503b75065d5d95d108b48c9842e5f6a2f1d207ceaf1179da0611a7718",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
@@ -111,14 +111,14 @@
     "unit_progression": {
       "path": "config/generated/tables/unit_progression.json",
       "rows": 6,
-      "bytes": 539,
-      "sha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+      "bytes": 529,
+      "sha256": "675c884e94d2d6c539ef69b3140d6ac4eb7af4cf8d862f8d31085a637fe4c8c7"
     },
     "general_progression": {
       "path": "config/generated/tables/general_progression.json",
       "rows": 6,
-      "bytes": 539,
-      "sha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+      "bytes": 529,
+      "sha256": "675c884e94d2d6c539ef69b3140d6ac4eb7af4cf8d862f8d31085a637fe4c8c7"
     },
     "equipment_effects": {
       "path": "config/generated/tables/equipment_effects.json",
@@ -160,7 +160,7 @@
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 16754,
-    "sha256": "8e06909040fcf938ebdc598441a0dd5bf534d62ea0ebb356ecfaeb7c8515fd2f"
+    "sha256": "f9c9eb4164ecfd979ca014b5002bc582216a7cb23fd03ea3d4677287fb32f130"
   },
   "resourcesManifest": "config/resources.json"
 }

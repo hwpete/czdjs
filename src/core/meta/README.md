@@ -57,3 +57,11 @@ const result = service.settleMatch({
 - 不包含 B-15 结算页/战绩页 UI 渲染与真机验证；`occurredAt` 由调用方传入，模块内不读取墙钟。
 - 战绩存放在独立本地 key 而非 `SaveData` 字段（避免修改 E-08 冻结的存档 schema）；若战绩写入失败，存档发奖仍已提交，结果会返回 `historySaved=false` 与 `historyNotice`。
 - 无商店、支付、广告、云存档、跨设备同步或网络调用。
+
+
+## G-03 兵符升星
+
+- 新增纯逻辑模块 `src/core/progression/index.ts`：`createProgressionCatalog(tables)` 校验 `unit_progression` / `general_progression` 的 0–5★ 连续性、整数百分点与非空升星消耗；`buildStarUpgradeQuote` 输出当前/下一星加成、消耗、余额与状态；`applyStarUpgradeToDraft` 在写入前完成全部校验后扣 `progression.tokens` 并递增对应星图。
+- `MetaCatalog` 暴露 `progression`；`MetaService` 新增 `getStarUpgradeQuote(kind, id)` 与 `upgradeStar(kind, id, expectedStar, confirm)`。`confirm` 必须为 `true`；`expectedStar` 必须等于当前星，重复确认返回 `stale_star` 且不重复扣费；兵符不足、5★、配置未就绪、非法星级/目标返回结构化失败，写档失败沿用 `SaveStore.update` 原子回滚，无新增存档字段。
+- 消耗沿用批准值：0→1 扣 4、1→2 扣 10、2→3 扣 20、3→4 扣 35、4→5 扣 60（累计 129）；5★ 无下一星。结算返回的 `MetaSettlementResult.tokenAward` 供 SCR-09 展示，教学/离局/重复结算保持零产出或不可见语义。
+- 测试：`tests/meta.test.mjs` 覆盖武将/兵种全套升星、余额持久化、连点幂等、兵符不足、非法目标、配置缺失与写档失败；`tests/d06-rules.test.mjs` 覆盖配置数值、0–5★ 战斗乘数与回放 openingSnapshot；`tests/save.test.mjs` 覆盖 0–5★/非负整数兵符校验与清档默认值。

@@ -365,6 +365,14 @@ test("B-15 win rewards: fragments, first win, unlock progress and no probability
   assert.equal(view.firstWinChipText, RESULT_FIRST_WIN_LABEL);
   assert.equal(view.rewardRows.length, 2);
   assert.equal(view.fragmentsEarned, 2);
+  assert.equal(state.tokenAwardVisible, true);
+  assert.equal(state.tokensEarned, 5);
+  assert.equal(state.tokensAfter, 5);
+  assert.equal(view.tokenAwardVisible, true);
+  assert.equal(view.tokenEarned, 5);
+  assert.equal(view.tokenBalance, 5);
+  assert.equal(view.tokenAwardText, "兵符 +5");
+  assert.equal(view.tokenBalanceText, "当前余额 5");
   assert.equal(
     view.rewardRows.reduce((sum, row) => sum + row.count, 0),
     view.fragmentsEarned,
@@ -384,6 +392,8 @@ test("B-15 win rewards: fragments, first win, unlock progress and no probability
   assert.ok(rendered.texts.includes(RESULT_WALL_HEADING));
   assert.ok(rendered.texts.includes(RESULT_REWARD_BONUS_SHORT));
   assert.ok(rendered.texts.includes(RESULT_FIRST_WIN_LABEL));
+  assert.ok(rendered.texts.includes("兵符 +5"));
+  assert.ok(rendered.texts.includes("当前余额 5"));
   for (const row of view.rewardRows) {
     assert.ok(
       rendered.texts.some((text) => text.includes(`${row.name}碎片`)),
@@ -421,9 +431,16 @@ test("B-15 loss/draw/abort show no unobtained fragments and do not touch progres
   assert.equal(lossPage.getState().view.rewardVisible, false);
   assert.equal(lossPage.getState().view.rewardRows.length, 0);
   assert.equal(lossPage.getState().view.noRewardText, "本局无碎片奖励");
+  assert.equal(lossPage.getState().tokenAwardVisible, true);
+  assert.equal(lossPage.getState().tokensEarned, 1);
+  assert.equal(lossPage.getState().tokensAfter, 1);
+  assert.equal(lossPage.getState().view.tokenAwardText, "兵符 +1");
+  assert.equal(lossPage.getState().view.tokenBalanceText, "当前余额 1");
   const lossRender = renderPage(lossPage);
   assert.ok(lossRender.texts.includes("战败"));
   assert.ok(lossRender.texts.includes("本局无碎片奖励"));
+  assert.ok(lossRender.texts.includes("兵符 +1"));
+  assert.ok(lossRender.texts.includes("当前余额 1"));
   assert.equal(
     lossRender.texts.some((text) => text.includes("碎片 ×")),
     false,
@@ -440,8 +457,13 @@ test("B-15 loss/draw/abort show no unobtained fragments and do not touch progres
   });
   assert.equal(drawPage.getState().view.rewardRows.length, 0);
   assert.equal(drawPage.getState().view.noRewardText, "本局无碎片奖励");
+  assert.equal(drawPage.getState().tokenAwardVisible, true);
+  assert.equal(drawPage.getState().tokensEarned, 1);
+  assert.equal(drawPage.getState().tokensAfter, 2);
   const drawRender = renderPage(drawPage);
   assert.ok(drawRender.texts.includes("平局"));
+  assert.ok(drawRender.texts.includes("兵符 +1"));
+  assert.ok(drawRender.texts.includes("当前余额 2"));
   assert.equal(drawRender.texts.some((text) => text.includes("碎片 ×")), false);
 
   // Real C-09 quit result -> aborted, no rewards, no stats.
@@ -472,9 +494,13 @@ test("B-15 loss/draw/abort show no unobtained fragments and do not touch progres
   assert.equal(abortState.view.rewardRows.length, 0);
   assert.equal(abortState.view.noRewardText, RESULT_ABORT_NO_REWARD_TEXT);
   assert.equal(abortState.view.abortKeepText, RESULT_ABORT_KEEP_TEXT);
+  assert.equal(abortState.tokenAwardVisible, false);
+  assert.equal(abortState.view.tokenAwardVisible, false);
+  assert.equal(abortState.view.tokenAwardText, null);
   const abortRender = renderPage(abortPage);
   assert.ok(abortRender.texts.includes(RESULT_ABORT_NO_REWARD_TEXT));
   assert.ok(abortRender.texts.includes(RESULT_ABORT_KEEP_TEXT));
+  assert.equal(abortRender.texts.some((text) => text.includes("兵符 +")), false);
   assert.equal(
     abortRender.texts.some((text) => text.includes("碎片 ×")),
     false,
@@ -511,8 +537,12 @@ test("B-15 pool exhausted: no fake fragment row, no unobtained progress", () => 
   assert.equal(state.view.poolExhaustedText, RESULT_POOL_EMPTY_TEXT);
   assert.equal(state.view.rewardEmptyText, RESULT_POOL_EMPTY_TEXT);
   assert.equal(state.view.fragmentsEarned, 0);
+  assert.equal(state.view.tokenAwardVisible, true);
+  assert.equal(state.tokensEarned, 5);
   const rendered = renderPage(page);
   assert.ok(rendered.texts.includes(RESULT_POOL_EMPTY_TEXT));
+  assert.ok(rendered.texts.includes("兵符 +5"));
+  assert.ok(rendered.texts.includes("当前余额 5"));
   assert.equal(rendered.texts.some((text) => text.includes("碎片 ×")), false);
   assert.equal(rendered.texts.includes(RESULT_FIRST_WIN_LABEL), false);
 });
@@ -546,6 +576,12 @@ test("B-15 repeated entry is idempotent by matchId and does not re-award", () =>
   assert.equal(secondState.settlementDuplicate, true);
   assert.equal(secondState.settlementApplied, false);
   assert.equal(secondState.fragmentsEarned, 0);
+  assert.equal(secondState.tokenAwardVisible, false);
+  assert.equal(secondState.tokensEarned, 0);
+  assert.equal(secondState.tokensAfter, 0);
+  assert.equal(secondState.view.tokenAwardText, null);
+  const duplicateTokenRender = renderPage(second);
+  assert.equal(duplicateTokenRender.texts.some((text) => text.includes("兵符 +")), false);
   assert.equal(secondState.view.rewardRows.length, 0);
   assert.equal(secondState.view.duplicate, true);
   assert.equal(secondState.view.duplicateText, RESULT_DUPLICATE_NOTE);
@@ -1010,4 +1046,27 @@ test("B-15 static boundaries: no platform/network/save/payment calls", async () 
   }
   assert.equal(sources[0].includes("Date.now"), false);
   assert.equal(sources[0].includes("Math.random"), false);
+});
+
+test("G-03 result tokens stay hidden for teaching and unapplied settlements", () => {
+  const { platform, store } = makeStore();
+  const service = createMetaService({ store, platform, catalog });
+  const teachingPage = createResultPage({
+    result: winResult(),
+    matchId: "g03_teaching",
+    kind: "teaching",
+    meta: service,
+  });
+  const teachingState = teachingPage.getState();
+  assert.equal(teachingState.settlementApplied, false);
+  assert.equal(teachingState.tokenAwardVisible, false);
+  assert.equal(teachingState.tokensEarned, 0);
+  assert.equal(teachingState.view.tokenAwardText, null);
+  const teachingRender = renderPage(teachingPage);
+  assert.equal(teachingRender.texts.some((text) => text.includes("兵符 +")), false);
+
+  const standalone = buildResultView({ result: winResult() });
+  assert.equal(standalone.tokenAwardVisible, false);
+  assert.equal(standalone.tokenAwardText, null);
+  assert.equal(standalone.tokenBalanceText, null);
 });

@@ -75,6 +75,7 @@ export const RESULT_HOME_BUTTON_HEIGHT = 88;
 export const RESULT_BUTTON_GAP = 12;
 export const RESULT_UNLOCK_LINK_HEIGHT = 66;
 export const RESULT_BONUS_ROW_HEIGHT = 88;
+export const RESULT_TOKEN_ROW_HEIGHT = 64;
 export const RESULT_BONUS_INFO_HIT = 88;
 export const RESULT_DETAIL_TOGGLE_HEIGHT = 88;
 export const RESULT_UNLOCK_DIALOG_WIDTH = 650;
@@ -166,6 +167,7 @@ export interface ResultLayout {
   readonly firstWinChipRect: Rect | null;
   readonly rewardRowLayouts: readonly ResultRewardRowLayout[];
   readonly rewardEmptyRect: Rect | null;
+  readonly tokenRowRect: Rect | null;
   readonly unlockLinkRect: Rect | null;
   readonly bonusRowRect: Rect | null;
   readonly bonusTextRect: Rect | null;
@@ -250,12 +252,14 @@ export function computeResultLayout(
   const headingHeight = largeText ? 36 : 34;
   const rewardRowHeight = largeText ? 68 : 66;
   const rewardGlyphSize = largeText ? 48 : 52;
+  const tokenRowHeight = view.tokenAwardVisible ? RESULT_TOKEN_ROW_HEIGHT : 0;
   const rewardShowBonus =
     isWin &&
     !view.duplicate &&
     (view.rewardRows.length > 0 || view.poolExhausted);
   const rewardHasUnlockLink = isWin && view.hasUnlocks;
   const footerHeight =
+    tokenRowHeight +
     (rewardHasUnlockLink ? RESULT_UNLOCK_LINK_HEIGHT : 0) +
     (rewardShowBonus ? RESULT_BONUS_ROW_HEIGHT : 0);
 
@@ -271,7 +275,7 @@ export function computeResultLayout(
     const lines = computeNonWinLines(view);
     const lineHeight = largeText ? 30 : 28;
     rewardPanelHeight =
-      12 + headingHeight + lines.length * lineHeight + 12;
+      12 + headingHeight + tokenRowHeight + lines.length * lineHeight + 12;
   }
   const rewardPanelRect = rect(
     contentX,
@@ -338,6 +342,25 @@ export function computeResultLayout(
     (isWin && view.rewardRows.length > 0
       ? view.rewardRows.length * rewardRowHeight
       : 46);
+  let tokenRowRect: Rect | null = null;
+  if (view.tokenAwardVisible) {
+    if (!isWin) {
+      tokenRowRect = rect(
+        contentX + 12,
+        rowsStartY,
+        contentWidth - 24,
+        tokenRowHeight,
+      );
+    } else {
+      tokenRowRect = rect(
+        contentX + 12,
+        footerY,
+        contentWidth - 24,
+        tokenRowHeight,
+      );
+      footerY += tokenRowHeight;
+    }
+  }
   const unlockLinkRect = rewardHasUnlockLink
     ? rect(contentX + 12, footerY, contentWidth - 24, RESULT_UNLOCK_LINK_HEIGHT)
     : null;
@@ -496,6 +519,7 @@ export function computeResultLayout(
     firstWinChipRect,
     rewardRowLayouts: Object.freeze(rewardRowLayouts),
     rewardEmptyRect,
+    tokenRowRect,
     unlockLinkRect,
     bonusRowRect,
     bonusTextRect,
@@ -700,6 +724,66 @@ function drawRewardRow(
   });
 }
 
+function drawTokenAwardRow(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: ResultLayout,
+  view: ResultView,
+): void {
+  const row = layout.tokenRowRect;
+  if (
+    row === null ||
+    !view.tokenAwardVisible ||
+    view.tokenAwardText === null ||
+    view.tokenBalanceText === null
+  ) {
+    return;
+  }
+  fillRoundedRect(
+    context,
+    row.x,
+    row.y,
+    row.width,
+    row.height,
+    4,
+    token(theme, "bg/selected"),
+  );
+  strokeRoundedRect(
+    context,
+    row.x,
+    row.y,
+    row.width,
+    row.height,
+    4,
+    token(theme, "line/strong"),
+    theme.stroke.l1,
+  );
+  const baseSize = theme.preferences.largeText ? 22 : 20;
+  const maxHalf = Math.max(80, row.width / 2 - 20);
+  const earnedSize = fitFontSize(view.tokenAwardText, baseSize, maxHalf, 13);
+  const balanceSize = fitFontSize(view.tokenBalanceText, baseSize, maxHalf, 13);
+  drawText(context, view.tokenAwardText, row.x + 12, row.y + row.height / 2, {
+    size: earnedSize,
+    color: token(theme, "action/primary"),
+    weight: "bold",
+    align: "left",
+    baseline: "middle",
+  });
+  drawText(
+    context,
+    view.tokenBalanceText,
+    row.x + row.width - 12,
+    row.y + row.height / 2,
+    {
+      size: balanceSize,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "right",
+      baseline: "middle",
+    },
+  );
+}
+
 function drawRewardPanel(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -731,9 +815,12 @@ function drawRewardPanel(
   }
 
   if (!view.rewardVisible) {
+    drawTokenAwardRow(context, theme, layout, view);
     const lines = computeNonWinLines(view);
     const lineHeight = theme.preferences.largeText ? 30 : 28;
-    const startY = layout.rewardHeadingRect.y + layout.rewardHeadingRect.height + 8;
+    const startY = layout.tokenRowRect !== null
+      ? layout.tokenRowRect.y + layout.tokenRowRect.height + 4
+      : layout.rewardHeadingRect.y + layout.rewardHeadingRect.height + 8;
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
       const size = fitFontSize(
@@ -785,6 +872,7 @@ function drawRewardPanel(
       baseline: "middle",
     });
   }
+  drawTokenAwardRow(context, theme, layout, view);
   if (view.firstWinGranted && view.firstWinChipText !== null) {
     // First-win chip is already drawn in the heading row.
   }
@@ -1224,6 +1312,9 @@ export interface ResultPageState {
   readonly settlementDuplicate: boolean;
   readonly settlementApplied: boolean;
   readonly fragmentsEarned: number;
+  readonly tokenAwardVisible: boolean;
+  readonly tokensEarned: number;
+  readonly tokensAfter: number;
   readonly replayCount: number;
   readonly homeCount: number;
   readonly dexCount: number;
@@ -1642,6 +1733,9 @@ export function createResultPage(
         settlementDuplicate: settlement?.duplicate === true,
         settlementApplied: settlement?.applied === true,
         fragmentsEarned: view.fragmentsEarned,
+        tokenAwardVisible: view.tokenAwardVisible,
+        tokensEarned: view.tokenEarned,
+        tokensAfter: view.tokenBalance,
         replayCount,
         homeCount,
         dexCount,

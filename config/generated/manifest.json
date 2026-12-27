@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.0",
+  "configVersion": "2.1.1",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "8e64e8f69f8de2488a6406a3bc02b99063e58044e77c171d299d209bc1329286",
+  "contentDigest": "5bdc14d3d2bc111f808ef2986cea6b0c9a8ecc827b7dc2fb46db57dc6fe89881",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "bc9d9d938b0135be1254de24e6286115e5b14182b2379303b62000ccbf1b6f1f",
+    "sha256": "776f8c12b98230427cd449a2090f30ff922642318b9a23342bdc078095354b8a",
     "tableSheets": [
       "units",
       "characters",
@@ -44,7 +44,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "7e3556cecf14d6760311deb0c714c01cdadf63cacd90a25a481a5e40d1902178"
+    "sha256": "ac29d8e6180e22e39316883d5673841df21ab4ff865e817d99f5297ba55f8fe6"
   },
   "tables": {
     "units": {
@@ -390,10 +390,10 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 466,
-      "csvSha256": "f17146304c7503eb2938f897e547f8542134d83b613fe313d3080cf20e71368d",
-      "jsonBytes": 539,
-      "jsonSha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+      "csvBytes": 444,
+      "csvSha256": "bc01ff319799dce15819b7f48dccd30caa24910a5241515c2865ddb8db58db52",
+      "jsonBytes": 529,
+      "jsonSha256": "675c884e94d2d6c539ef69b3140d6ac4eb7af4cf8d862f8d31085a637fe4c8c7"
     },
     "general_progression": {
       "kind": "entities",
@@ -408,10 +408,10 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 538,
-      "csvSha256": "f5ab376bf1dbb7d3a27207711a03331e60afacf10fa94a0a593454109c0b5386",
-      "jsonBytes": 539,
-      "jsonSha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+      "csvBytes": 516,
+      "csvSha256": "d9a1e3ead78ea3249cb829de6fa9df4d9ec7693e2854ee772e1d543619fb86d6",
+      "jsonBytes": 529,
+      "jsonSha256": "675c884e94d2d6c539ef69b3140d6ac4eb7af4cf8d862f8d31085a637fe4c8c7"
     },
     "equipment_effects": {
       "kind": "entities",
@@ -667,7 +667,7 @@
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
     "bytes": 16754,
-    "sha256": "8e06909040fcf938ebdc598441a0dd5bf534d62ea0ebb356ecfaeb7c8515fd2f",
+    "sha256": "f9c9eb4164ecfd979ca014b5002bc582216a7cb23fd03ea3d4677287fb32f130",
     "pendingCount": 24,
     "provisionalCount": 27
   },
@@ -729,8 +729,8 @@
     },
     {
       "path": "config/csv/general_progression.csv",
-      "bytes": 538,
-      "sha256": "f5ab376bf1dbb7d3a27207711a03331e60afacf10fa94a0a593454109c0b5386"
+      "bytes": 516,
+      "sha256": "d9a1e3ead78ea3249cb829de6fa9df4d9ec7693e2854ee772e1d543619fb86d6"
     },
     {
       "path": "config/csv/general_skill_effects.csv",
@@ -784,8 +784,8 @@
     },
     {
       "path": "config/csv/unit_progression.csv",
-      "bytes": 466,
-      "sha256": "f17146304c7503eb2938f897e547f8542134d83b613fe313d3080cf20e71368d"
+      "bytes": 444,
+      "sha256": "bc01ff319799dce15819b7f48dccd30caa24910a5241515c2865ddb8db58db52"
     },
     {
       "path": "config/csv/unit_traits.csv",
@@ -854,8 +854,8 @@
     },
     {
       "path": "config/generated/tables/general_progression.json",
-      "bytes": 539,
-      "sha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+      "bytes": 529,
+      "sha256": "675c884e94d2d6c539ef69b3140d6ac4eb7af4cf8d862f8d31085a637fe4c8c7"
     },
     {
       "path": "config/generated/tables/general_skill_effects.json",
@@ -909,8 +909,8 @@
     },
     {
       "path": "config/generated/tables/unit_progression.json",
-      "bytes": 539,
-      "sha256": "5fac18461c9b207e603cd3b130ee02e1e74b1c3c4ad64c3c6c3280bb85c90eef"
+      "bytes": 529,
+      "sha256": "675c884e94d2d6c539ef69b3140d6ac4eb7af4cf8d862f8d31085a637fe4c8c7"
     },
     {
       "path": "config/generated/tables/unit_traits.json",
@@ -925,7 +925,7 @@
     {
       "path": "config/generated/unconfirmed.json",
       "bytes": 16754,
-      "sha256": "8e06909040fcf938ebdc598441a0dd5bf534d62ea0ebb356ecfaeb7c8515fd2f"
+      "sha256": "f9c9eb4164ecfd979ca014b5002bc582216a7cb23fd03ea3d4677287fb32f130"
     }
   ]
 }

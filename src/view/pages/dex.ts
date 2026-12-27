@@ -37,6 +37,16 @@ import type {
   DexUnlockedLists,
   DexView,
 } from "../../core/dex/index.ts";
+import {
+  applyStarUpgradeToDraft,
+  starUpgradeStatusText,
+} from "../../core/progression/index.ts";
+import type {
+  StarKind,
+  StarUpgradeApplied,
+  StarUpgradeFailure,
+  StarUpgradeQuote,
+} from "../../core/progression/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint } from "../ui/button.ts";
 import {
@@ -83,6 +93,10 @@ export const DEX_GRID_COLUMNS = 3;
 export const DEX_SCROLL_DRAG_THRESHOLD = 12;
 export const DEX_UNLOCK_HIGHLIGHT_MS = 350;
 export const DEX_FEEDBACK_MS = 3500;
+export const DEX_STAR_UPGRADE_TITLE = "星级成长";
+export const DEX_STAR_UPGRADE_CANCEL_LABEL = "取消";
+export const DEX_STAR_UPGRADE_CONFIG_TEXT = "配置未就绪";
+export const DEX_STAR_UPGRADE_MAX_TEXT = "已满星";
 
 const ZERO_RECT: Rect = Object.freeze({
   x: 0,
@@ -1447,11 +1461,27 @@ export function drawDex(
   }
 }
 
+export type DexStarUpgradeMode =
+  | "confirm"
+  | "success"
+  | "insufficient"
+  | "failure";
+
+export interface DexStarUpgradeState {
+  readonly kind: StarKind;
+  readonly id: string;
+  readonly mode: DexStarUpgradeMode;
+  readonly expectedStar: number | null;
+  readonly cost: number | null;
+  readonly message: string;
+}
+
 export interface DexDetailLayoutOptions {
   readonly logicalHeight?: number;
   readonly safeTop?: number;
   readonly safeBottom?: number;
   readonly scrollOffset?: number;
+  readonly starUpgrade?: DexStarUpgradeState | null;
 }
 
 export interface DexDetailLayout {
@@ -1473,6 +1503,19 @@ export interface DexDetailLayout {
   readonly infoLineHeight: number;
   readonly infoFontSize: number;
   readonly infoLines: readonly string[];
+  readonly upgrade: StarUpgradeQuote | null;
+  readonly upgradeBlockRect: Rect | null;
+  readonly upgradeHeadingTop: number;
+  readonly upgradeLines: readonly string[];
+  readonly upgradeLineTop: number;
+  readonly upgradeMessageLines: readonly string[];
+  readonly upgradeMessageTop: number;
+  readonly upgradeMessageMode: DexStarUpgradeMode | null;
+  readonly upgradeButtonRect: Rect | null;
+  readonly upgradeButtonLabel: string | null;
+  readonly upgradeConfirmRect: Rect | null;
+  readonly upgradeConfirmLabel: string | null;
+  readonly upgradeCancelRect: Rect | null;
   readonly statusTop: number;
   readonly statusLines: readonly string[];
   readonly contentHeight: number;
@@ -1539,12 +1582,102 @@ export function computeDexDetailLayout(
   const statusLines = detail.statusNote
     ? wrapTextLines(detail.statusNote, bodySize, innerWidth, 4)
     : [];
+  const upgrade = detail.upgrade;
+  const upgradeState =
+    upgrade &&
+    options.starUpgrade &&
+    options.starUpgrade.kind === upgrade.kind &&
+    options.starUpgrade.id === detail.entry.id
+      ? options.starUpgrade
+      : null;
+  const upgradeTitleSize = typo.h3;
+  const upgradeTitleLh = lineHeightFor(theme, upgradeTitleSize);
+  const upgradeInnerWidth = Math.max(80, innerWidth - 28);
+  const upgradeRawLines: string[] = [];
+  if (upgrade) {
+    upgradeRawLines.push(
+      `当前加成：HP +${upgrade.currentHpPct}% · ATK +${upgrade.currentAttackPct}%`,
+    );
+    if (upgrade.status === "max_star") {
+      upgradeRawLines.push(`下一星加成：${DEX_STAR_UPGRADE_MAX_TEXT}`);
+      upgradeRawLines.push(
+        `当前余额：${upgrade.tokens} 兵符 · ${DEX_STAR_UPGRADE_MAX_TEXT}`,
+      );
+    } else if (
+      upgrade.status === "ready" ||
+      upgrade.status === "insufficient_tokens"
+    ) {
+      upgradeRawLines.push(
+        `下一星加成：HP +${upgrade.nextHpPct ?? 0}% · ATK +${upgrade.nextAttackPct ?? 0}%`,
+      );
+      upgradeRawLines.push(
+        `升星消耗：${upgrade.upgradeCost ?? 0} 兵符 · 当前余额 ${upgrade.tokens}`,
+      );
+    } else {
+      upgradeRawLines.push(
+        `下一星加成：${DEX_STAR_UPGRADE_CONFIG_TEXT}`,
+      );
+      upgradeRawLines.push(
+        `当前余额：${upgrade.tokens} 兵符 · ${DEX_STAR_UPGRADE_CONFIG_TEXT}`,
+      );
+    }
+  }
+  const upgradeLines: string[] = [];
+  for (const line of upgradeRawLines) {
+    upgradeLines.push(...wrapTextLines(line, bodySize, upgradeInnerWidth, 4));
+  }
+  const upgradeActionAvailable =
+    upgrade !== null &&
+    (upgrade.status === "ready" ||
+      upgrade.status === "insufficient_tokens");
+  const upgradeMessageLines: string[] = [];
+  if (upgrade && upgradeState) {
+    upgradeMessageLines.push(
+      ...wrapTextLines(upgradeState.message, bodySize, upgradeInnerWidth, 4),
+    );
+  } else if (upgrade && upgradeActionAvailable) {
+    upgradeMessageLines.push(
+      ...wrapTextLines(
+        "点击升星后需二次确认",
+        bodySize,
+        upgradeInnerWidth,
+        1,
+      ),
+    );
+  }
+  const upgradeConfirming =
+    upgradeActionAvailable && upgradeState?.mode === "confirm";
+  const upgradeBlockPadTop = 12;
+  const upgradeBlockPadBottom = 12;
+  const upgradeHeadingGap = 6;
+  // Keep the action row in the same position across the default/confirm
+  // inline states so tapping upgrade never moves the control out from under
+  // the pointer.
+  const upgradeMessageSlotLines = upgradeActionAvailable
+    ? Math.max(1, upgradeMessageLines.length)
+    : upgradeMessageLines.length;
+  const upgradeMessageGap = upgradeMessageSlotLines > 0 ? 6 : 0;
+  const upgradeButtonGap = upgradeActionAvailable ? 10 : 0;
+  const upgradeBlockHeight = upgrade
+    ? upgradeBlockPadTop +
+      upgradeTitleLh +
+      upgradeHeadingGap +
+      upgradeLines.length * bodyLh +
+      upgradeMessageGap +
+      upgradeMessageSlotLines * bodyLh +
+      upgradeButtonGap +
+      (upgradeActionAvailable ? DETAIL_BUTTON_HEIGHT : 0) +
+      upgradeBlockPadBottom
+    : 0;
   const contentPadTop = 8;
+  const upgradeGap = upgrade ? 12 : 0;
   const contentGap = statusLines.length > 0 ? 12 : 0;
   const contentPadBottom = 16;
   const contentHeight =
     contentPadTop +
     infoLines.length * bodyLh +
+    upgradeGap +
+    upgradeBlockHeight +
     contentGap +
     statusLines.length * bodyLh +
     contentPadBottom;
@@ -1592,7 +1725,64 @@ export function computeDexDetailLayout(
   );
   const contentAbsTop = viewportRect.y - scrollOffset;
   const infoTop = contentAbsTop + contentPadTop;
-  const statusTop = infoTop + infoLines.length * bodyLh + contentGap;
+  const upgradeTop = infoTop + infoLines.length * bodyLh + upgradeGap;
+  const upgradeBlockRect: Rect | null = upgrade
+    ? Object.freeze({
+        x: paddingX,
+        y: upgradeTop,
+        width: innerWidth,
+        height: upgradeBlockHeight,
+      })
+    : null;
+  const upgradeHeadingTop = upgrade ? upgradeTop + upgradeBlockPadTop : 0;
+  const upgradeLineTop = upgrade
+    ? upgradeHeadingTop + upgradeTitleLh + upgradeHeadingGap
+    : 0;
+  const upgradeMessageTop =
+    upgradeLineTop + upgradeLines.length * bodyLh + upgradeMessageGap;
+  const upgradeButtonTop =
+    upgradeMessageTop +
+    upgradeMessageSlotLines * bodyLh +
+    upgradeButtonGap;
+  let upgradeButtonRect: Rect | null = null;
+  let upgradeConfirmRect: Rect | null = null;
+  let upgradeCancelRect: Rect | null = null;
+  let upgradeButtonLabel: string | null = null;
+  let upgradeConfirmLabel: string | null = null;
+  const upgradeCostForLabel =
+    upgradeState?.cost ?? upgrade?.upgradeCost ?? 0;
+  if (upgrade && upgradeBlockRect && upgradeActionAvailable) {
+    const buttonX = upgradeBlockRect.x + 14;
+    const buttonAreaWidth = upgradeBlockRect.width - 28;
+    if (upgradeConfirming) {
+      const cancelWidth = Math.min(180, Math.max(140, Math.round(buttonAreaWidth * 0.28)));
+      const gap = 10;
+      upgradeConfirmRect = Object.freeze({
+        x: buttonX,
+        y: upgradeButtonTop,
+        width: buttonAreaWidth - cancelWidth - gap,
+        height: DETAIL_BUTTON_HEIGHT,
+      });
+      upgradeCancelRect = Object.freeze({
+        x: buttonX + buttonAreaWidth - cancelWidth,
+        y: upgradeButtonTop,
+        width: cancelWidth,
+        height: DETAIL_BUTTON_HEIGHT,
+      });
+      upgradeConfirmLabel = `确认升星 · 消耗 ${upgradeCostForLabel} 兵符`;
+    } else {
+      upgradeButtonRect = Object.freeze({
+        x: buttonX,
+        y: upgradeButtonTop,
+        width: buttonAreaWidth,
+        height: DETAIL_BUTTON_HEIGHT,
+      });
+      upgradeButtonLabel = `升星 · 消耗 ${upgradeCostForLabel} 兵符`;
+    }
+  }
+  const statusTop = upgrade
+    ? upgradeTop + upgradeBlockHeight + contentGap
+    : infoTop + infoLines.length * bodyLh + contentGap;
 
   const closeHitRect: Rect = Object.freeze({
     x: LOGICAL_WIDTH - 12 - DETAIL_CLOSE_HIT,
@@ -1662,6 +1852,19 @@ export function computeDexDetailLayout(
     infoLineHeight: bodyLh,
     infoFontSize: bodySize,
     infoLines: Object.freeze(infoLines),
+    upgrade,
+    upgradeBlockRect,
+    upgradeHeadingTop,
+    upgradeLines: Object.freeze(upgradeLines),
+    upgradeLineTop,
+    upgradeMessageLines: Object.freeze(upgradeMessageLines),
+    upgradeMessageTop,
+    upgradeMessageMode: upgradeState?.mode ?? null,
+    upgradeButtonRect,
+    upgradeButtonLabel,
+    upgradeConfirmRect,
+    upgradeConfirmLabel,
+    upgradeCancelRect,
     statusTop,
     statusLines: Object.freeze(statusLines),
     contentHeight,
@@ -1716,6 +1919,109 @@ function drawCloseVisual(
       baseline: "middle",
     },
   );
+}
+
+function drawDexUpgradeBlock(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: DexDetailLayout,
+): void {
+  const block = layout.upgradeBlockRect;
+  const upgrade = layout.upgrade;
+  if (block === null || upgrade === null) return;
+  fillRoundedRect(
+    context,
+    block.x,
+    block.y,
+    block.width,
+    block.height,
+    theme.radius.panel,
+    token(theme, "bg/raised"),
+  );
+  strokeRoundedRect(
+    context,
+    block.x,
+    block.y,
+    block.width,
+    block.height,
+    theme.radius.panel,
+    token(theme, "line/strong"),
+    theme.stroke.l1,
+  );
+  const contentX = block.x + 14;
+  drawText(context, DEX_STAR_UPGRADE_TITLE, contentX, layout.upgradeHeadingTop, {
+    size: theme.typography.h3,
+    color: token(theme, "decor/gold"),
+    weight: "bold",
+    align: "left",
+    baseline: "top",
+  });
+  layout.upgradeLines.forEach((line, index) => {
+    drawText(
+      context,
+      line,
+      contentX,
+      layout.upgradeLineTop + index * layout.infoLineHeight,
+      {
+        size: layout.infoFontSize,
+        color:
+          index <= 1
+            ? token(theme, "text/primary")
+            : token(theme, "text/secondary"),
+        weight: index <= 1 ? "bold" : "normal",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  });
+  const messageColor =
+    layout.upgradeMessageMode === "success"
+      ? token(theme, "sem/success")
+      : layout.upgradeMessageMode === "confirm"
+        ? token(theme, "action/primary")
+        : layout.upgradeMessageMode === "failure" ||
+            layout.upgradeMessageMode === "insufficient"
+          ? token(theme, "sem/danger")
+          : token(theme, "text/secondary");
+  layout.upgradeMessageLines.forEach((line, index) => {
+    drawText(
+      context,
+      line,
+      contentX,
+      layout.upgradeMessageTop + index * layout.infoLineHeight,
+      {
+        size: layout.infoFontSize,
+        color: messageColor,
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      },
+    );
+  });
+  if (layout.upgradeButtonRect && layout.upgradeButtonLabel) {
+    drawButton(context, theme, {
+      id: "dex-star-upgrade",
+      rect: layout.upgradeButtonRect,
+      label: layout.upgradeButtonLabel,
+      variant: "primary",
+    });
+  }
+  if (layout.upgradeConfirmRect && layout.upgradeConfirmLabel) {
+    drawButton(context, theme, {
+      id: "dex-star-upgrade-confirm",
+      rect: layout.upgradeConfirmRect,
+      label: layout.upgradeConfirmLabel,
+      variant: "primary",
+    });
+  }
+  if (layout.upgradeCancelRect) {
+    drawButton(context, theme, {
+      id: "dex-star-upgrade-cancel",
+      rect: layout.upgradeCancelRect,
+      label: DEX_STAR_UPGRADE_CANCEL_LABEL,
+      variant: "secondary",
+    });
+  }
 }
 
 function drawDetailPanel(
@@ -1851,6 +2157,7 @@ function drawDetailPanel(
       },
     );
   });
+  drawDexUpgradeBlock(context, theme, layout);
   layout.statusLines.forEach((line, index) => {
     drawText(
       context,
@@ -1909,6 +2216,9 @@ export type DexDetailHit =
   | { readonly kind: "dismiss" }
   | { readonly kind: "unlock" }
   | { readonly kind: "go-loadout" }
+  | { readonly kind: "upgrade" }
+  | { readonly kind: "upgrade-confirm" }
+  | { readonly kind: "upgrade-cancel" }
   | { readonly kind: "panel" };
 
 export function hitTestDexDetail(
@@ -1938,6 +2248,24 @@ export function hitTestDexDetail(
     inside(layout.goLoadoutButtonRect, x, y)
   ) {
     return Object.freeze({ kind: "go-loadout" });
+  }
+  if (
+    layout.upgradeButtonRect &&
+    inside(layout.upgradeButtonRect, x, y)
+  ) {
+    return Object.freeze({ kind: "upgrade" });
+  }
+  if (
+    layout.upgradeConfirmRect &&
+    inside(layout.upgradeConfirmRect, x, y)
+  ) {
+    return Object.freeze({ kind: "upgrade-confirm" });
+  }
+  if (
+    layout.upgradeCancelRect &&
+    inside(layout.upgradeCancelRect, x, y)
+  ) {
+    return Object.freeze({ kind: "upgrade-cancel" });
   }
   return Object.freeze({ kind: "panel" });
 }
@@ -1971,6 +2299,7 @@ export interface DexPageState {
   readonly tab: DexTab;
   readonly view: DexView;
   readonly modal: DexModal;
+  readonly starUpgrade: DexStarUpgradeState | null;
   readonly lastNotice: DexNotice | null;
   readonly feedback: DexUnlockFeedback | null;
   readonly hintText: string;
@@ -2082,6 +2411,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
   let detailScrollOffset = 0;
   let gridDrag: GridDragState | null = null;
   let detailDrag: DetailDragState | null = null;
+  let starUpgradeState: DexStarUpgradeState | null = null;
   let suppressNextTap = false;
   let safeArea: SafeAreaInsets = Object.freeze({
     top: 0,
@@ -2174,12 +2504,16 @@ export function createDexPage(options: DexPageOptions): DexPage {
     });
   };
 
-  const computeDetailLayoutFor = (detail: DexDetail): DexDetailLayout =>
+  const computeDetailLayoutFor = (
+    detail: DexDetail,
+    upgradeState: DexStarUpgradeState | null = starUpgradeState,
+  ): DexDetailLayout =>
     computeDexDetailLayout(theme, detail, {
       logicalHeight: safeArea.logicalHeight,
       safeTop: safeArea.topStart,
       safeBottom: safeArea.bottomSafe,
       scrollOffset: detailScrollOffset,
+      starUpgrade: upgradeState,
     });
 
   const buildState = (): DexPageState => {
@@ -2211,6 +2545,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
       tab,
       view,
       modal,
+      starUpgrade: starUpgradeState,
       lastNotice,
       feedback,
       hintText: hint.text,
@@ -2232,6 +2567,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
       currentSave = storeState.save;
       saveReady = true;
     }
+    starUpgradeState = null;
   };
 
   const navigateTo = (target: DexNavTarget): void => {
@@ -2302,11 +2638,13 @@ export function createDexPage(options: DexPageOptions): DexPage {
   const switchTab = (next: DexTab): void => {
     if (next === tab) return;
     tab = next;
+    starUpgradeState = null;
     resetFilters(true);
     detailScrollOffset = 0;
   };
 
   const openDetail = (kind: DexEntryKind, id: string): void => {
+    starUpgradeState = null;
     detailScrollOffset = 0;
     detailDrag = null;
     suppressNextTap = false;
@@ -2316,6 +2654,7 @@ export function createDexPage(options: DexPageOptions): DexPage {
   const closeModal = (): boolean => {
     if (modal === null) return false;
     modal = null;
+    starUpgradeState = null;
     detailScrollOffset = 0;
     detailDrag = null;
     suppressNextTap = false;
@@ -2332,6 +2671,176 @@ export function createDexPage(options: DexPageOptions): DexPage {
       return true;
     }
     return source !== "system";
+  };
+
+  const upgradeFailureState = (
+    kind: StarKind,
+    id: string,
+    message: string,
+    mode: "failure" | "insufficient" = "failure",
+  ): DexStarUpgradeState => {
+    starUpgradeState = Object.freeze({
+      kind,
+      id,
+      mode,
+      expectedStar: null,
+      cost: null,
+      message,
+    });
+    return starUpgradeState;
+  };
+
+  const upgradeFailureMessage = (failure: StarUpgradeFailure): string => {
+    if (failure.code === "insufficient_tokens") {
+      return failure.quote?.status === "insufficient_tokens"
+        ? `兵符不足，还差 ${failure.quote.shortfall}`
+        : failure.message;
+    }
+    if (
+      failure.code === "config_not_ready" ||
+      failure.code === "invalid_target" ||
+      failure.code === "invalid_star"
+    ) {
+      return DEX_STAR_UPGRADE_CONFIG_TEXT;
+    }
+    if (failure.code === "max_star") return DEX_STAR_UPGRADE_MAX_TEXT;
+    if (failure.code === "stale_star") return "星级已变化，请重新确认";
+    return `升星失败：${failure.message}`;
+  };
+
+  const startStarUpgrade = (detail: DexDetail): void => {
+    const upgrade = detail.upgrade;
+    if (upgrade === null) return;
+    if (upgrade.status === "max_star") {
+      upgradeFailureState(upgrade.kind, detail.entry.id, DEX_STAR_UPGRADE_MAX_TEXT);
+      return;
+    }
+    if (upgrade.status === "config_not_ready" || upgrade.status === "invalid_star") {
+      upgradeFailureState(
+        upgrade.kind,
+        detail.entry.id,
+        DEX_STAR_UPGRADE_CONFIG_TEXT,
+      );
+      return;
+    }
+    if (upgrade.upgradeCost === null) {
+      upgradeFailureState(
+        upgrade.kind,
+        detail.entry.id,
+        DEX_STAR_UPGRADE_CONFIG_TEXT,
+      );
+      return;
+    }
+    if (upgrade.status === "insufficient_tokens") {
+      upgradeFailureState(
+        upgrade.kind,
+        detail.entry.id,
+        `兵符不足，还差 ${upgrade.shortfall}`,
+        "insufficient",
+      );
+      return;
+    }
+    starUpgradeState = Object.freeze({
+      kind: upgrade.kind,
+      id: detail.entry.id,
+      mode: "confirm",
+      expectedStar: upgrade.currentStar,
+      cost: upgrade.upgradeCost,
+      message: "二次确认后扣除兵符",
+    });
+  };
+
+  const confirmStarUpgrade = (
+    detail: DexDetail,
+    pending: DexStarUpgradeState,
+  ): void => {
+    const kind = pending.kind;
+    const id = detail.entry.id;
+    const expectedStar = pending.expectedStar;
+    starUpgradeState = null;
+    if (!catalog || expectedStar === null) {
+      upgradeFailureState(kind, id, DEX_STAR_UPGRADE_CONFIG_TEXT);
+      return;
+    }
+    const latest = getDexDetail(catalog, currentSave, kind, id);
+    const upgrade = latest?.upgrade ?? null;
+    if (upgrade === null) {
+      upgradeFailureState(kind, id, DEX_STAR_UPGRADE_CONFIG_TEXT);
+      return;
+    }
+    if (upgrade.status === "config_not_ready" || upgrade.status === "invalid_star") {
+      upgradeFailureState(kind, id, DEX_STAR_UPGRADE_CONFIG_TEXT);
+      return;
+    }
+    if (upgrade.status === "max_star") {
+      upgradeFailureState(kind, id, DEX_STAR_UPGRADE_MAX_TEXT);
+      return;
+    }
+    if (upgrade.currentStar !== expectedStar) {
+      upgradeFailureState(kind, id, "星级已变化，请重新确认");
+      return;
+    }
+    if (upgrade.status === "insufficient_tokens") {
+      upgradeFailureState(
+        kind,
+        id,
+        `兵符不足，还差 ${upgrade.shortfall}`,
+        "insufficient",
+      );
+      return;
+    }
+    let rejected: StarUpgradeFailure | null = null;
+    let applied: StarUpgradeApplied | null = null;
+    const updated = options.saveStore.update((draft) => {
+      const result = applyStarUpgradeToDraft(
+        catalog.progression,
+        draft,
+        kind,
+        id,
+        expectedStar,
+        true,
+      );
+      if (!result.ok) {
+        rejected = result;
+        throw new Error(result.message);
+      }
+      applied = result;
+    });
+    if (!updated.ok) {
+      if (rejected !== null) {
+        const failure = rejected as StarUpgradeFailure;
+        upgradeFailureState(
+          kind,
+          id,
+          upgradeFailureMessage(failure),
+          failure.code === "insufficient_tokens" ? "insufficient" : "failure",
+        );
+      } else {
+        upgradeFailureState(
+          kind,
+          id,
+          "升星失败：存档未写入",
+        );
+      }
+      return;
+    }
+    if (applied === null) {
+      upgradeFailureState(kind, id, "升星失败：未产生有效变更");
+      return;
+    }
+    const value = applied as StarUpgradeApplied;
+    currentSave = updated.value.save as DexSaveLike;
+    saveReady = true;
+    const after = getDexDetail(catalog, currentSave, kind, id);
+    const bonus = after?.upgrade?.currentHpPct ?? 0;
+    starUpgradeState = Object.freeze({
+      kind,
+      id,
+      mode: "success",
+      expectedStar: null,
+      cost: value.cost,
+      message: `升星成功：${detail.title} ${value.starAfter}★`,
+    });
   };
 
   const handleDetailInput = (input: TouchInput): boolean => {
@@ -2395,6 +2904,31 @@ export function createDexPage(options: DexPageOptions): DexPage {
     }
     detailDrag = null;
     const hit = hitTestDexDetail(layout, input.x, input.y);
+    if (
+      starUpgradeState?.mode === "confirm" &&
+      hit.kind !== "upgrade-confirm" &&
+      hit.kind !== "upgrade-cancel"
+    ) {
+      if (hit.kind !== "close" && hit.kind !== "dismiss") {
+        starUpgradeState = null;
+        return true;
+      }
+      starUpgradeState = null;
+    }
+    if (hit.kind === "upgrade") {
+      startStarUpgrade(detail);
+      return true;
+    }
+    if (hit.kind === "upgrade-confirm") {
+      if (starUpgradeState?.mode === "confirm") {
+        confirmStarUpgrade(detail, starUpgradeState);
+      }
+      return true;
+    }
+    if (hit.kind === "upgrade-cancel") {
+      starUpgradeState = null;
+      return true;
+    }
     if (hit.kind === "dismiss") {
       clearExpiredFeedback();
       if (

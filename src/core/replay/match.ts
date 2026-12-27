@@ -238,9 +238,61 @@ function normalizeReplay(replay: Replay): Replay {
   return validated.value;
 }
 
+interface NormalizedSideStars {
+  readonly unit?: Readonly<Record<string, number>>;
+  readonly general?: Readonly<Record<string, number>>;
+  readonly snapshot?: CanonicalValue;
+}
+
+function normalizeSideStars(
+  combined: CanonicalValue | undefined,
+  directUnit: Readonly<Record<string, number>> | undefined,
+  directGeneral: Readonly<Record<string, number>> | undefined,
+): NormalizedSideStars {
+  if (combined !== undefined) {
+    const record = isRecord(combined) ? combined : null;
+    const unit =
+      record && isRecord(record.unit)
+        ? Object.freeze({ ...(record.unit as Record<string, number>) })
+        : undefined;
+    const general =
+      record && isRecord(record.general)
+        ? Object.freeze({ ...(record.general as Record<string, number>) })
+        : undefined;
+    const snapshot = {
+      ...(isRecord(combined) ? combined : {}),
+      ...(unit !== undefined ? { unit } : {}),
+      ...(general !== undefined ? { general } : {}),
+    };
+    return {
+      ...(unit !== undefined ? { unit } : {}),
+      ...(general !== undefined ? { general } : {}),
+      snapshot: snapshot as CanonicalValue,
+    };
+  }
+  if (directUnit === undefined && directGeneral === undefined) return {};
+  const unit = Object.freeze({ ...(directUnit ?? {}) });
+  const general = Object.freeze({ ...(directGeneral ?? {}) });
+  return {
+    unit,
+    general,
+    snapshot: { unit, general } as CanonicalValue,
+  };
+}
+
 export function createRecordedMatch(
   options: CreateRecordedMatchOptions,
 ): RecordedMatchController {
+  const playerStars = normalizeSideStars(
+    options.playerStars,
+    options.playerUnitStars,
+    options.playerGeneralStars,
+  );
+  const aiStars = normalizeSideStars(
+    options.aiStars,
+    options.aiUnitStars,
+    options.aiGeneralStars,
+  );
   const match = createMatch({
     tables: options.tables,
     matchSeed: options.matchSeed,
@@ -256,11 +308,15 @@ export function createRecordedMatch(
     ...(options.aiEquipment !== undefined
       ? { aiEquipment: options.aiEquipment as never }
       : {}),
-    ...(options.playerStars !== undefined
-      ? { playerUnitStars: (options.playerStars as Record<string, unknown>).unit as never, playerGeneralStars: (options.playerStars as Record<string, unknown>).general as never }
+    ...(playerStars.unit !== undefined
+      ? { playerUnitStars: playerStars.unit }
       : {}),
-    ...(options.aiStars !== undefined
-      ? { aiUnitStars: (options.aiStars as Record<string, unknown>).unit as never, aiGeneralStars: (options.aiStars as Record<string, unknown>).general as never }
+    ...(playerStars.general !== undefined
+      ? { playerGeneralStars: playerStars.general }
+      : {}),
+    ...(aiStars.unit !== undefined ? { aiUnitStars: aiStars.unit } : {}),
+    ...(aiStars.general !== undefined
+      ? { aiGeneralStars: aiStars.general }
       : {}),
     ...(options.now !== undefined ? { now: options.now } : {}),
     ...(options.onEvent !== undefined ? { onEvent: options.onEvent } : {}),
@@ -272,7 +328,15 @@ export function createRecordedMatch(
     if (opening === null) {
       opening =
         options.openingSnapshot ??
-        captureOpeningSnapshot(match, options.tables, options);
+        captureOpeningSnapshot(match, options.tables, {
+          ...options,
+          ...(playerStars.snapshot !== undefined
+            ? { playerStars: playerStars.snapshot }
+            : {}),
+          ...(aiStars.snapshot !== undefined
+            ? { aiStars: aiStars.snapshot }
+            : {}),
+        });
     }
     return snapshot;
   };

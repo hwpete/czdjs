@@ -11,6 +11,7 @@ import {
   createSaveStore,
   inspectRawSave,
   serializeEnvelope,
+  validateSaveData,
 } from "../src/core/save/index.ts";
 
 function sequenceRandom(seed = 1) {
@@ -639,4 +640,57 @@ test("serialized envelopes are deterministic and independent of key order", () =
     serializeEnvelope(inspected.envelope),
     JSON.stringify(inspected.envelope),
   );
+});
+
+test("G-03 save validation caps stars at 5, requires non-negative integer tokens and clear resets progression", () => {
+  const base = createDefaultSave({
+    playerId: "local_star_bounds",
+    nickname: "星档0001",
+  });
+  base.progression.unit_stars.unit_daodun = 5;
+  base.progression.general_stars.gen_guanyu = 0;
+  base.progression.tokens = 129;
+  assert.doesNotThrow(() => validateSaveData(base));
+
+  for (const badStar of [6, -1, 1.5, Number.NaN]) {
+    const candidate = cloneSaveData(base);
+    candidate.progression.unit_stars.unit_daodun = badStar;
+    assert.throws(
+      () => validateSaveData(candidate),
+      /star must be in \[0, 5\]|must be a non-negative safe integer/,
+    );
+  }
+  for (const badTokens of [-1, 1.5, Number.NaN]) {
+    const candidate = cloneSaveData(base);
+    candidate.progression.tokens = badTokens;
+    assert.throws(
+      () => validateSaveData(candidate),
+      /must be a non-negative safe integer/,
+    );
+  }
+
+  const fake = createLocalPlatform();
+  const store = createSaveStore(fake, createOptions());
+  assert.equal(store.load().ok, true);
+  const updated = store.update((draft) => {
+    draft.progression.unit_stars.unit_daodun = 5;
+    draft.progression.general_stars.gen_guanyu = 4;
+    draft.progression.tokens = 35;
+  });
+  assert.equal(updated.ok, true);
+  const beforeInvalid = JSON.stringify(store.getState().save);
+  const invalid = store.update((draft) => {
+    draft.progression.unit_stars.unit_daodun = 6;
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.code, "invalid_mutation");
+  assert.equal(JSON.stringify(store.getState().save), beforeInvalid);
+
+  const cleared = store.clear(true);
+  assert.equal(cleared.ok, true);
+  assert.deepEqual(store.getState().save.progression, {
+    unit_stars: {},
+    general_stars: {},
+    tokens: 0,
+  });
 });

@@ -7,32 +7,32 @@
   },
   {
     "star": 1,
-    "hp_pct": 40,
-    "attack_pct": 40,
+    "hp_pct": 4,
+    "attack_pct": 4,
     "upgrade_tokens": 10
   },
   {
     "star": 2,
-    "hp_pct": 80,
-    "attack_pct": 80,
+    "hp_pct": 8,
+    "attack_pct": 8,
     "upgrade_tokens": 20
   },
   {
     "star": 3,
-    "hp_pct": 120,
-    "attack_pct": 120,
+    "hp_pct": 12,
+    "attack_pct": 12,
     "upgrade_tokens": 35
   },
   {
     "star": 4,
-    "hp_pct": 160,
-    "attack_pct": 160,
+    "hp_pct": 16,
+    "attack_pct": 16,
     "upgrade_tokens": 60
   },
   {
     "star": 5,
-    "hp_pct": 200,
-    "attack_pct": 200,
+    "hp_pct": 20,
+    "attack_pct": 20,
     "upgrade_tokens": 0
   }
 ]

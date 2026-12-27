@@ -1120,3 +1120,50 @@ test("F-21 non-qualified units exit gates as stragglers and still form only if b
   );
 });
 
+
+test("G-03 combat applies 0-5 star progression at +4% per star with integer floor", () => {
+  const unitDef = config.unit("unit_daodun");
+  const generalDef = config.general("gen_guanyu");
+  assert.ok(unitDef);
+  assert.ok(generalDef);
+  for (let star = 0; star <= 5; star += 1) {
+    const engine = makeEngine(
+      [
+        unit("star-unit", "ally", "unit_daodun", 10, 15, { star }),
+        unit("star-general", "ally", "gen_guanyu", 11, 15, { star }),
+      ],
+      [],
+    );
+    const units = engine.getState().units;
+    const unitState = units.find((item) => item.id === "star-unit");
+    const generalState = units.find((item) => item.id === "star-general");
+    assert.ok(unitState);
+    assert.ok(generalState);
+    assert.equal(
+      unitState.maxHp,
+      Math.floor((unitDef.hp * (100 + star * 4)) / 100),
+    );
+    assert.equal(
+      unitState.attack,
+      Math.floor((unitDef.attack * (100 + star * 4)) / 100),
+    );
+    assert.equal(
+      generalState.maxHp,
+      Math.floor((generalDef.hp * (100 + star * 4)) / 100),
+    );
+    assert.equal(
+      generalState.attack,
+      Math.floor((generalDef.attack * (100 + star * 4)) / 100),
+    );
+    assert.equal(unitState.star, star);
+    assert.equal(generalState.star, star);
+  }
+  const aiDefault = makeEngine(
+    [],
+    [unit("ai-unit", "enemy", "unit_daodun", 10, 14)],
+  ).getState().units.find((item) => item.id === "ai-unit");
+  assert.ok(aiDefault);
+  assert.equal(aiDefault.star, 0);
+  assert.equal(aiDefault.maxHp, unitDef.hp);
+  assert.equal(aiDefault.attack, unitDef.attack);
+});

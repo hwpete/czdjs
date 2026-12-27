@@ -57,6 +57,8 @@ export const RESULT_FIRST_WIN_LABEL = "首胜额外 +1";
 export const RESULT_FIRST_WIN_POOL_EMPTY_LABEL = "首胜保底池空跳过";
 export const RESULT_POOL_EMPTY_TEXT = "池空跳过碎片";
 export const RESULT_NO_REWARD_TEXT = "本局无碎片奖励";
+export const RESULT_TOKEN_EARNED_PREFIX = "兵符";
+export const RESULT_TOKEN_BALANCE_PREFIX = "当前余额";
 export const RESULT_ABORT_NO_REWARD_TEXT = "中途退出、无奖励、不计战绩";
 export const RESULT_ABORT_KEEP_TEXT = "掉局不掉碎片、不清养成";
 export const RESULT_SETTLEMENT_FAILED_TEXT = "奖励结算未完成";
@@ -185,6 +187,11 @@ export interface ResultView {
   readonly duplicateText: string | null;
   readonly settlementApplied: boolean;
   readonly fragmentsEarned: number;
+  readonly tokenAwardVisible: boolean;
+  readonly tokenEarned: number;
+  readonly tokenBalance: number;
+  readonly tokenAwardText: string | null;
+  readonly tokenBalanceText: string | null;
   readonly noRewardText: string | null;
   readonly abortKeepText: string | null;
   readonly unlockQueue: readonly ResultUnlockView[];
@@ -597,6 +604,29 @@ export function buildResultView(input: ResultBuildInput): ResultView {
     result.rewardsEligible !== false &&
     !result.aborted;
   const duplicate = settlement?.duplicate === true;
+  const settlementApplied = settlement?.applied === true && !duplicate;
+  const pendingTokenAward = settlement?.tokenAward;
+  const tokenAwardVisible =
+    settlement !== null &&
+    settlementApplied &&
+    !settlementFailed &&
+    settlement.skippedReason === null &&
+    result.aborted !== true &&
+    result.outcome !== "aborted" &&
+    typeof pendingTokenAward?.earned === "number" &&
+    Number.isSafeInteger(pendingTokenAward.earned) &&
+    pendingTokenAward.earned >= 0 &&
+    typeof pendingTokenAward?.tokensAfter === "number" &&
+    Number.isSafeInteger(pendingTokenAward.tokensAfter) &&
+    pendingTokenAward.tokensAfter >= 0;
+  const tokenEarned = tokenAwardVisible ? pendingTokenAward.earned : 0;
+  const tokenBalance = tokenAwardVisible ? pendingTokenAward.tokensAfter : 0;
+  const tokenAwardText = tokenAwardVisible
+    ? `${RESULT_TOKEN_EARNED_PREFIX} +${tokenEarned}`
+    : null;
+  const tokenBalanceText = tokenAwardVisible
+    ? `${RESULT_TOKEN_BALANCE_PREFIX} ${tokenBalance}`
+    : null;
   const rewardRows =
     rewardVisible && settlement !== null
       ? buildRewardRows(settlement)
@@ -695,8 +725,13 @@ export function buildResultView(input: ResultBuildInput): ResultView {
     poolExhaustedText: poolExhausted ? RESULT_POOL_EMPTY_TEXT : null,
     duplicate,
     duplicateText,
-    settlementApplied: settlement?.applied === true && !duplicate,
+    settlementApplied,
     fragmentsEarned,
+    tokenAwardVisible,
+    tokenEarned,
+    tokenBalance,
+    tokenAwardText,
+    tokenBalanceText,
     noRewardText,
     abortKeepText,
     unlockQueue,

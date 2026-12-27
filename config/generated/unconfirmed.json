@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.0",
+  "configVersion": "2.1.1",
   "pending": [
     {
       "table": "economy_params",

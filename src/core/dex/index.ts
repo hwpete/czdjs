@@ -12,6 +12,14 @@ import type {
   LoadoutSaveLike,
   LoadoutUnit,
 } from "../loadout/index.ts";
+import {
+  buildStarUpgradeQuote,
+  createProgressionCatalog,
+} from "../progression/index.ts";
+import type {
+  ProgressionCatalog,
+  StarUpgradeQuote,
+} from "../progression/index.ts";
 
 export type DexTableRows = Readonly<
   Record<string, readonly Record<string, unknown>[]>
@@ -79,7 +87,9 @@ export class DexConfigError extends Error {
 }
 
 export interface DexSaveLike extends LoadoutSaveLike {
-  readonly progression?: LoadoutProgressionLike;
+  readonly progression?: LoadoutProgressionLike & {
+    readonly tokens?: number;
+  };
 }
 
 export interface DexDropConfig {
@@ -91,6 +101,7 @@ export interface DexDropConfig {
 
 export interface DexCatalog {
   readonly loadout: LoadoutCatalog;
+  readonly progression: ProgressionCatalog;
   readonly generals: readonly LoadoutGeneral[];
   readonly equipment: readonly LoadoutEquipment[];
   readonly units: readonly LoadoutUnit[];
@@ -151,6 +162,7 @@ function requireThreshold(
 }
 
 export function createDexCatalog(tables: DexTableRows): DexCatalog {
+  const progression = createProgressionCatalog(tables);
   const hasUnitConfig =
     Array.isArray(tables.units) &&
     tables.units.length > 0 &&
@@ -222,6 +234,7 @@ export function createDexCatalog(tables: DexTableRows): DexCatalog {
 
   return Object.freeze({
     loadout,
+    progression,
     generals,
     equipment,
     units,
@@ -1087,6 +1100,7 @@ export interface DexDetail {
   readonly title: string;
   readonly lines: readonly string[];
   readonly statusNote: string;
+  readonly upgrade: StarUpgradeQuote | null;
   readonly canUnlock: boolean;
   readonly canGoToLoadout: boolean;
   readonly fragmentSummary: string | null;
@@ -1109,6 +1123,7 @@ export function getDexDetail(
   if (!entry) return null;
   const lines: string[] = [];
   let statusNote = "";
+  let upgrade: StarUpgradeQuote | null = null;
   if (entry.kind === "unit") {
     const unit = entry.unit;
     lines.push(`星级 ${entry.starText} / ${entry.maxStar}★`);
@@ -1123,6 +1138,12 @@ export function getDexDetail(
       `定位 ${entry.roleLabel} · 标签 ${entry.tagLabels.length > 0 ? entry.tagLabels.join(" / ") : "无"}`,
     );
     lines.push(`特性 ${entry.traitName}：${entry.traitDescription}`);
+    upgrade = buildStarUpgradeQuote(
+      catalog.progression,
+      "unit",
+      save.progression?.unit_stars?.[entry.id] ?? 0,
+      save.progression?.tokens ?? 0,
+    );
     statusNote = "只读兵种资料";
   } else if (entry.kind === "general") {
     lines.push(`星级 ${entry.starText} / ${entry.maxStar}★`);
@@ -1133,6 +1154,12 @@ export function getDexDetail(
     lines.push(`对应阵法 ${entry.formationName}`);
     lines.push(slotLine(entry.weaponSlot));
     lines.push(slotLine(entry.armorSlot));
+    upgrade = buildStarUpgradeQuote(
+      catalog.progression,
+      "general",
+      save.progression?.general_stars?.[entry.id] ?? 0,
+      save.progression?.tokens ?? 0,
+    );
     if (entry.state === "owned") {
       statusNote = entry.inLoadout
         ? "已拥有 · 已在阵容"
@@ -1178,6 +1205,7 @@ export function getDexDetail(
     title: entry.name,
     lines: Object.freeze(lines),
     statusNote,
+    upgrade,
     canUnlock: entry.kind !== "unit" && entry.state === "unlockable",
     canGoToLoadout: entry.kind !== "unit" && entry.state === "owned",
     fragmentSummary: entry.kind === "unit" ? null : entry.fragmentDetailText,

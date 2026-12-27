@@ -21,6 +21,7 @@ import { createSaveStore } from "../src/core/save/index.ts";
 import { createLocalPlatform } from "../src/platform/local/fake.ts";
 import {
   DEX_TITLE,
+  computeDexDetailLayout,
   computeDexLayout,
   createDexPage,
   drawDex,
@@ -73,7 +74,7 @@ const catalog = createDexCatalog(tables);
 
 function createStoreWithSave(overrides = {}) {
   const fake = createLocalPlatform();
-  const store = createSaveStore(fake, { configVersion: "2.1.0" });
+  const store = createSaveStore(fake, { configVersion: "2.1.1" });
   assert.equal(store.load().ok, true);
   const updated = store.update((draft) => {
     draft.unlocked.generals = [...(overrides.generals ?? ["gen_guanyu"])];
@@ -94,6 +95,7 @@ function createStoreWithSave(overrides = {}) {
     draft.progression.general_stars = {
       ...(overrides.progression?.general_stars ?? {}),
     };
+    draft.progression.tokens = overrides.progression?.tokens ?? 0;
   });
   assert.equal(updated.ok, true);
   return { fake, store };
@@ -115,6 +117,7 @@ function saveLike(overrides = {}) {
     progression: {
       unit_stars: { ...(overrides.progression?.unit_stars ?? {}) },
       general_stars: { ...(overrides.progression?.general_stars ?? {}) },
+      tokens: overrides.progression?.tokens ?? 0,
     },
   };
 }
@@ -198,6 +201,49 @@ function layoutFor(page, theme = createTheme()) {
 
 function centerOf(rect) {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+}
+
+function detailLayoutFor(page, store, theme = createTheme()) {
+  const state = page.getState();
+  const catalog = page.getCatalog();
+  assert.ok(catalog);
+  assert.equal(state.modal?.type, "detail");
+  const detail = getDexDetail(
+    catalog,
+    store.getState().save,
+    state.modal.kind,
+    state.modal.id,
+  );
+  assert.ok(detail);
+  return computeDexDetailLayout(theme, detail, {
+    logicalHeight: state.safeArea.logicalHeight,
+    safeTop: state.safeArea.topStart,
+    safeBottom: state.safeArea.bottomSafe,
+    scrollOffset: state.detailScrollOffset,
+    starUpgrade: state.starUpgrade,
+  });
+}
+
+function ensureDetailRectVisible(page, store, selectRect, theme = createTheme()) {
+  let layout = detailLayoutFor(page, store, theme);
+  let target = selectRect(layout);
+  assert.ok(target, "expected detail control to exist");
+  const viewport = layout.viewportRect;
+  const center = centerOf(target);
+  if (center.y < viewport.y || center.y > viewport.y + viewport.height) {
+    const x = LOGICAL_WIDTH / 2;
+    const y = viewport.y + viewport.height / 2;
+    const delta = center.y - y;
+    touch(page, "start", x, y);
+    touch(page, "move", x, y - delta);
+    touch(page, "end", x, y - delta);
+    layout = detailLayoutFor(page, store, theme);
+    target = selectRect(layout);
+    assert.ok(target, "expected detail control after scrolling");
+    const nextPoint = centerOf(target);
+    touch(page, "start", nextPoint.x, nextPoint.y);
+  }
+  return { layout, rect: target };
 }
 
 function tapRect(page, rect) {
@@ -886,4 +932,287 @@ test("B-03 图鉴网格可上下拖动滚动并更新可见卡片", () => {
     layout.cells.map((cell) => cell.entry.id),
     beforeCells,
   );
+});
+
+test("G-03 dex detail exposes current/next bonus, cost, balance and max/config guards", () => {
+  const ready = saveLike({
+    progression: {
+      tokens: 80,
+      general_stars: { gen_guanyu: 1 },
+      unit_stars: { unit_daodun: 4 },
+    },
+  });
+  const generalDetail = getDexDetail(catalog, ready, "general", "gen_guanyu");
+  assert.ok(generalDetail?.upgrade);
+  assert.equal(generalDetail.upgrade.status, "ready");
+  assert.equal(generalDetail.upgrade.currentStar, 1);
+  assert.equal(generalDetail.upgrade.maxStar, 5);
+  assert.equal(generalDetail.upgrade.currentHpPct, 4);
+  assert.equal(generalDetail.upgrade.currentAttackPct, 4);
+  assert.equal(generalDetail.upgrade.nextHpPct, 8);
+  assert.equal(generalDetail.upgrade.nextAttackPct, 8);
+  assert.equal(generalDetail.upgrade.upgradeCost, 10);
+  assert.equal(generalDetail.upgrade.tokens, 80);
+  assert.equal(generalDetail.upgrade.canUpgrade, true);
+
+  const unitDetail = getDexDetail(catalog, ready, "unit", "unit_daodun");
+  assert.ok(unitDetail?.upgrade);
+  assert.equal(unitDetail.upgrade.status, "ready");
+  assert.equal(unitDetail.upgrade.currentHpPct, 16);
+  assert.equal(unitDetail.upgrade.nextHpPct, 20);
+  assert.equal(unitDetail.upgrade.upgradeCost, 60);
+
+  const maxed = getDexDetail(
+    catalog,
+    saveLike({ progression: { tokens: 200, general_stars: { gen_guanyu: 5 } } }),
+    "general",
+    "gen_guanyu",
+  );
+  assert.equal(maxed?.upgrade?.status, "max_star");
+  assert.equal(maxed?.upgrade?.upgradeCost, null);
+  assert.equal(maxed?.upgrade?.nextHpPct, null);
+
+  const invalid = getDexDetail(
+    catalog,
+    saveLike({ progression: { tokens: 20, general_stars: { gen_guanyu: 99 } } }),
+    "general",
+    "gen_guanyu",
+  );
+  assert.equal(invalid?.upgrade?.status, "invalid_star");
+
+  const brokenCatalog = createDexCatalog({
+    ...tables,
+    general_progression: tables.general_progression.slice(0, 5),
+  });
+  const broken = getDexDetail(
+    brokenCatalog,
+    saveLike({ progression: { tokens: 20 } }),
+    "general",
+    "gen_guanyu",
+  );
+  assert.equal(broken?.upgrade?.status, "config_not_ready");
+  assert.equal(broken?.upgrade?.canUpgrade, false);
+});
+
+test("G-03 unit detail inline confirm/cancel/outside-cancel upgrades and refreshes cards", () => {
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: { tokens: 80, unit_stars: { unit_daodun: 4 } },
+  });
+  const page = createDexPage({ tables, saveStore: store, initialTab: "units" });
+  page.onEnter();
+  const grid = layoutFor(page);
+  const card = grid.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.ok(card);
+  tapRect(page, card.rect);
+  assert.equal(page.getState().modal?.kind, "unit");
+
+  let found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  assert.ok(found.rect.height >= 88);
+  assert.ok(
+    found.layout.upgradeLines.some((line) =>
+      line.includes("当前加成：HP +16% · ATK +16%"),
+    ),
+  );
+  assert.ok(
+    found.layout.upgradeLines.some((line) =>
+      line.includes("下一星加成：HP +20% · ATK +20%"),
+    ),
+  );
+  assert.ok(
+    found.layout.upgradeLines.some((line) =>
+      line.includes("升星消耗：60 兵符 · 当前余额 80"),
+    ),
+  );
+  tapRect(page, found.rect);
+  let state = page.getState();
+  assert.equal(state.starUpgrade?.mode, "confirm");
+  assert.equal(state.starUpgrade?.expectedStar, 4);
+  assert.equal(state.starUpgrade?.cost, 60);
+  assert.equal(state.lastNotice, null);
+  assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 4);
+  assert.equal(store.getState().save.progression.tokens, 80);
+
+  let detailLayout = detailLayoutFor(page, store);
+  assert.ok(detailLayout.upgradeConfirmRect);
+  assert.ok(detailLayout.upgradeCancelRect);
+  assert.equal(detailLayout.upgradeConfirmRect.height, 88);
+  assert.equal(detailLayout.upgradeCancelRect.height, 88);
+  assert.ok(detailLayout.upgradeConfirmLabel?.includes("确认升星 · 消耗 60 兵符"));
+
+  tapRect(page, detailLayout.upgradeCancelRect);
+  state = page.getState();
+  assert.equal(state.starUpgrade, null);
+  assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 4);
+
+  found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  tapRect(page, found.rect);
+  detailLayout = detailLayoutFor(page, store);
+  assert.equal(page.getState().starUpgrade?.mode, "confirm");
+  touch(
+    page,
+    "tap",
+    detailLayout.panelRect.x + 8,
+    detailLayout.viewportRect.y + detailLayout.viewportRect.height / 2,
+  );
+  assert.equal(page.getState().starUpgrade, null);
+  assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 4);
+
+  found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  tapRect(page, found.rect);
+  const confirm = ensureDetailRectVisible(page, store, (layout) => layout.upgradeConfirmRect);
+  tapRect(page, confirm.rect);
+  state = page.getState();
+  assert.equal(state.starUpgrade?.mode, "success");
+  assert.ok(state.starUpgrade?.message.includes("升星成功"));
+  assert.equal(state.lastNotice, null);
+  assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 5);
+  assert.equal(store.getState().save.progression.tokens, 20);
+  const refreshed = state.view.entries.find((entry) => entry.id === "unit_daodun");
+  assert.equal(refreshed?.star, 5);
+  assert.equal(refreshed?.starText, "5★");
+  detailLayout = detailLayoutFor(page, store);
+  assert.equal(detailLayout.upgrade?.status, "max_star");
+  assert.equal(detailLayout.upgradeButtonRect, null);
+  assert.ok(
+    detailLayout.upgradeLines.some((line) => line.includes("下一星加成：已满星")),
+  );
+});
+
+test("G-03 general upgrade inline insufficient and write-failure keep save unchanged", () => {
+  const { platform, store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: { tokens: 20, general_stars: { gen_guanyu: 0 } },
+  });
+  const page = createDexPage({ tables, saveStore: store });
+  page.onEnter();
+  let grid = layoutFor(page);
+  let card = grid.cells.find((cell) => cell.entry.id === "gen_guanyu");
+  assert.ok(card);
+  tapRect(page, card.rect);
+  let found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  tapRect(page, found.rect);
+  let confirm = ensureDetailRectVisible(page, store, (layout) => layout.upgradeConfirmRect);
+  tapRect(page, confirm.rect);
+  assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 1);
+  assert.equal(store.getState().save.progression.tokens, 16);
+
+  found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  tapRect(page, found.rect);
+  confirm = ensureDetailRectVisible(page, store, (layout) => layout.upgradeConfirmRect);
+  tapRect(page, confirm.rect);
+  assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 2);
+  assert.equal(store.getState().save.progression.tokens, 6);
+
+  found = ensureDetailRectVisible(page, store, (layout) => layout.upgradeButtonRect);
+  tapRect(page, found.rect);
+  assert.equal(page.getState().starUpgrade?.mode, "insufficient");
+  assert.ok(page.getState().starUpgrade?.message.includes("兵符不足，还差 14"));
+  assert.equal(store.getState().save.progression.general_stars.gen_guanyu, 2);
+  assert.equal(store.getState().save.progression.tokens, 6);
+
+  const failure = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: { tokens: 20, unit_stars: { unit_daodun: 0 } },
+  });
+  const failPage = createDexPage({
+    tables,
+    saveStore: failure.store,
+    initialTab: "units",
+  });
+  failPage.onEnter();
+  grid = layoutFor(failPage);
+  card = grid.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.ok(card);
+  tapRect(failPage, card.rect);
+  found = ensureDetailRectVisible(
+    failPage,
+    failure.store,
+    (layout) => layout.upgradeButtonRect,
+  );
+  tapRect(failPage, found.rect);
+  confirm = ensureDetailRectVisible(
+    failPage,
+    failure.store,
+    (layout) => layout.upgradeConfirmRect,
+  );
+  const generation = failure.store.getState().generation;
+  const before = JSON.stringify(failure.store.getState().save);
+  failure.fake.failNext("storage.setItem", "failed", "quota");
+  tapRect(failPage, confirm.rect);
+  const failedState = failPage.getState();
+  assert.equal(failedState.starUpgrade?.mode, "failure");
+  assert.ok(failedState.starUpgrade?.message.includes("升星失败"));
+  assert.equal(failure.store.getState().generation, generation);
+  assert.equal(JSON.stringify(failure.store.getState().save), before);
+  assert.equal(failedState.view.entries.find((entry) => entry.id === "unit_daodun")?.star, 0);
+});
+
+test("G-03 upgrade block stays disabled for invalid config and fits large text", () => {
+  const brokenTables = {
+    ...tables,
+    unit_progression: tables.unit_progression.slice(0, 5),
+  };
+  const { store } = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: { tokens: 50, unit_stars: { unit_daodun: 4 } },
+  });
+  const brokenPage = createDexPage({
+    tables: brokenTables,
+    saveStore: store,
+    initialTab: "units",
+  });
+  brokenPage.onEnter();
+  const brokenGrid = layoutFor(brokenPage);
+  const brokenCard = brokenGrid.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.ok(brokenCard);
+  tapRect(brokenPage, brokenCard.rect);
+  const brokenLayout = detailLayoutFor(brokenPage, store);
+  assert.equal(brokenLayout.upgrade?.status, "config_not_ready");
+  assert.equal(brokenLayout.upgradeButtonRect, null);
+  assert.ok(
+    brokenLayout.upgradeLines.some((line) => line.includes("配置未就绪")),
+  );
+
+  const preferences = {
+    largeText: true,
+    highContrast: true,
+    reducedMotion: true,
+  };
+  const largeTheme = createTheme(preferences);
+  const large = createStoreWithSave({
+    generals: ["gen_guanyu"],
+    progression: { tokens: 100, unit_stars: { unit_daodun: 3 } },
+  });
+  const page = createDexPage({
+    tables,
+    saveStore: large.store,
+    initialTab: "units",
+    preferences,
+  });
+  page.onEnter();
+  const grid = layoutFor(page, largeTheme);
+  const card = grid.cells.find((cell) => cell.entry.id === "unit_daodun");
+  assert.ok(card);
+  tapRect(page, card.rect);
+  const found = ensureDetailRectVisible(
+    page,
+    large.store,
+    (layout) => layout.upgradeButtonRect,
+    largeTheme,
+  );
+  assert.ok(found.layout.upgradeBlockRect);
+  assert.ok(found.rect.height >= 88);
+  assert.ok(found.layout.upgradeBlockRect.width <= LOGICAL_WIDTH - 56);
+  tapRect(page, found.rect);
+  const confirm = ensureDetailRectVisible(
+    page,
+    large.store,
+    (layout) => layout.upgradeConfirmRect,
+    largeTheme,
+  );
+  assert.ok(confirm.rect.height >= 88);
+  assert.ok(confirm.layout.upgradeCancelRect?.height >= 88);
+  assert.equal(page.getState().lastNotice, null);
+  assert.equal(page.getState().feedback, null);
 });

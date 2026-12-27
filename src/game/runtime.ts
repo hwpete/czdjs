@@ -69,6 +69,7 @@ import type {
   BattlePage,
   BootPage,
   BootRouteEvent,
+  DexPage,
   HomeMatchEvent,
   HomePage,
   LockRevealPage,
@@ -131,6 +132,7 @@ export interface GameRuntimePages {
   readonly reveal: LockRevealPage | null;
   readonly battle: BattlePage | null;
   readonly result: ResultPage | null;
+  readonly dex: DexPage | null;
 }
 
 export interface GameRuntimeState {
@@ -399,6 +401,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
   let battleFinishedHandled = false;
   let lastBattleCamera: BattleCameraState | null = null;
   let resultPage: ResultPage | null = null;
+  let dexPage: DexPage | null = null;
   let exitConfirmOpen = false;
   let pendingReconcile = false;
   let disposed = false;
@@ -1235,7 +1238,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       onOpenDex(event: ResultOpenDexEvent) {
         log(`[CZDJS] result open-dex source=${event.source}`);
         sfx("ui_page");
-        openDexPage(app, {
+        dexPage = openDexPage(app, {
           tables,
           saveStore,
           systemInfo,
@@ -1483,6 +1486,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     reveal: revealPage,
     battle: battlePage,
     result: resultPage,
+    dex: app.getState().currentPageId === DEX_PAGE_ID ? dexPage : null,
   });
 
   const getState = (): GameRuntimeState => {

@@ -13,6 +13,18 @@ import type {
   LoadoutValidation,
   WorkingLoadout,
 } from "../loadout/index.ts";
+import {
+  applyStarUpgradeToDraft,
+  buildStarUpgradeQuote,
+  createProgressionCatalog,
+} from "../progression/index.ts";
+import type {
+  ProgressionCatalog,
+  StarKind,
+  StarUpgradeApplied,
+  StarUpgradeFailure,
+  StarUpgradeQuote,
+} from "../progression/index.ts";
 import { deriveStreamSeed, sampleWeighted, Xorshift32Stream } from "../rng/index.ts";
 import { cloneSaveData } from "../save/index.ts";
 import type {
@@ -80,6 +92,12 @@ export type MetaFailureCode =
   | "invalid_step"
   | "step_out_of_order"
   | "history_failed"
+  | "invalid_target"
+  | "config_not_ready"
+  | "invalid_star"
+  | "max_star"
+  | "insufficient_tokens"
+  | "stale_star"
   | SaveFailure["code"];
 
 export interface MetaFailure {
@@ -127,6 +145,7 @@ export interface MetaDropTarget {
 
 export interface MetaCatalog {
   readonly loadout: LoadoutCatalog;
+  readonly progression: ProgressionCatalog;
   readonly dropModel: DropWeightModel;
   readonly targets: readonly MetaDropTarget[];
   readonly bonusChance: number;
@@ -213,6 +232,7 @@ function buildNameMap(
 
 export function createMetaCatalog(tables: MetaTableRows): MetaCatalog {
   const loadout = createLoadoutCatalog(tables);
+  const progression = createProgressionCatalog(tables);
   const dropModel = createDropWeightModel(tables);
   const firstWinReward = readFirstWinReward(tables);
   const unitTokenWin = readModeParamInt(tables, "unit_token_win", 3);
@@ -254,6 +274,7 @@ export function createMetaCatalog(tables: MetaTableRows): MetaCatalog {
   const frozenTargets = archiveTargets(targets);
   return Object.freeze({
     loadout,
+    progression,
     dropModel,
     targets: frozenTargets,
     bonusChance: dropModel.bonusChance,
@@ -1209,6 +1230,7 @@ export interface MetaSettlementResult {
   readonly round: number | null;
   readonly rewardsEligible: boolean;
   readonly fragmentsEarned: number;
+  readonly tokenAward: { readonly earned: number; readonly tokensAfter: number };
   readonly rewards: readonly DropAward[];
   readonly unlocks: readonly UnlockNotice[];
   readonly unlockQueue: readonly UnlockNotice[];
@@ -1224,8 +1246,22 @@ export interface MetaSettlementResult {
   readonly save: SaveData;
 }
 
+export interface MetaStarUpgradeResult extends StarUpgradeApplied {
+  readonly save: SaveData;
+}
+
 export interface MetaService {
   settleMatch(input: MatchSettlementInput): MetaResult<MetaSettlementResult>;
+  getStarUpgradeQuote(
+    kind: StarKind,
+    id: string,
+  ): MetaResult<StarUpgradeQuote>;
+  upgradeStar(
+    kind: StarKind,
+    id: string,
+    expectedStar: number,
+    confirm: boolean,
+  ): MetaResult<MetaStarUpgradeResult>;
   getFragmentProgress(): readonly FragmentProgressItem[];
   getHistory(): readonly MatchHistoryEntry[];
   readHistory(): HistoryReadResult;
@@ -1271,6 +1307,24 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
     return state === null ? null : state.save;
   };
 
+  const hasStarTarget = (kind: StarKind, id: string): boolean => {
+    if (typeof id !== "string" || id.trim().length === 0) return false;
+    if (kind === "unit") {
+      const unit = catalog.loadout.getUnit(id);
+      return unit !== null && unit.enabled;
+    }
+    const general = catalog.loadout.getGeneral(id);
+    return general !== null && general.enabled;
+  };
+
+  const rawStarFor = (save: SaveData, kind: StarKind, id: string): number => {
+    const stars =
+      kind === "unit"
+        ? save.progression?.unit_stars
+        : save.progression?.general_stars;
+    return stars?.[id] ?? 0;
+  };
+
   const duplicateResult = (
     input: MatchSettlementInput,
     save: SaveData,
@@ -1296,6 +1350,10 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
       round: input.round ?? 1,
       rewardsEligible: false,
       fragmentsEarned: 0,
+      tokenAward: Object.freeze({
+        earned: 0,
+        tokensAfter: save.progression?.tokens ?? 0,
+      }),
       rewards: freezeArray([]),
       unlocks: freezeArray([]),
       unlockQueue: freezeArray([]),
@@ -1352,6 +1410,7 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
           round: peek.effects.round,
           rewardsEligible: false,
           fragmentsEarned: 0,
+          tokenAward: peek.effects.tokenAward,
           rewards: freezeArray([]),
           unlocks: freezeArray([]),
           unlockQueue: freezeArray([]),
@@ -1416,6 +1475,7 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
         round: settledEffects.round,
         rewardsEligible: settledEffects.rewardsEligible,
         fragmentsEarned: settledEffects.fragmentsEarned,
+        tokenAward: settledEffects.tokenAward,
         rewards: settledEffects.rewards,
         unlocks: settledEffects.unlocks,
         unlockQueue: settledEffects.unlockQueue,
@@ -1435,6 +1495,100 @@ export function createMetaService(options: MetaServiceOptions): MetaService {
 
   return {
     settleMatch,
+    getStarUpgradeQuote(kind, id) {
+      const state = store.getState();
+      if (state === null) {
+        return metaFail("not_ready", "save store has not been loaded");
+      }
+      if (kind !== "unit" && kind !== "general") {
+        return metaFail("invalid_target", "配置未就绪");
+      }
+      if (!hasStarTarget(kind, id)) {
+        return metaFail("invalid_target", "配置未就绪");
+      }
+      return metaOk(
+        buildStarUpgradeQuote(
+          catalog.progression,
+          kind,
+          rawStarFor(state.save, kind, id),
+          state.save.progression?.tokens ?? 0,
+        ),
+      );
+    },
+    upgradeStar(kind, id, expectedStar, confirm) {
+      if (confirm !== true) {
+        return metaFail("confirmation_required", "升星需要二次确认");
+      }
+      const state = store.getState();
+      if (state === null) {
+        return metaFail("not_ready", "save store has not been loaded");
+      }
+      if (kind !== "unit" && kind !== "general") {
+        return metaFail("invalid_target", "配置未就绪");
+      }
+      if (!hasStarTarget(kind, id)) {
+        return metaFail("invalid_target", "配置未就绪");
+      }
+      const currentStar = rawStarFor(state.save, kind, id);
+      const quote = buildStarUpgradeQuote(
+        catalog.progression,
+        kind,
+        currentStar,
+        state.save.progression?.tokens ?? 0,
+      );
+      if (quote.status === "config_not_ready") {
+        return metaFail("config_not_ready", "配置未就绪");
+      }
+      if (quote.status === "invalid_star") {
+        return metaFail("invalid_star", "星级数据非法");
+      }
+      if (!Number.isSafeInteger(expectedStar) || expectedStar !== currentStar) {
+        return metaFail("stale_star", "星级已变化，请重新确认");
+      }
+      if (quote.status === "max_star") {
+        return metaFail("max_star", "已满星");
+      }
+      if (quote.status === "insufficient_tokens") {
+        return metaFail(
+          "insufficient_tokens",
+          `兵符不足，还差 ${quote.shortfall}`,
+        );
+      }
+      let rejected: StarUpgradeFailure | null = null;
+      let applied: StarUpgradeApplied | null = null;
+      const updated = store.update((draft) => {
+        const result = applyStarUpgradeToDraft(
+          catalog.progression,
+          draft,
+          kind,
+          id,
+          expectedStar,
+          true,
+        );
+        if (!result.ok) {
+          rejected = result;
+          throw new Error(result.message);
+        }
+        applied = result;
+      });
+      if (!updated.ok) {
+        if (rejected !== null) {
+          const failure = rejected as StarUpgradeFailure;
+          return metaFail(failure.code, failure.message);
+        }
+        return mapSaveFailure(updated);
+      }
+      if (applied === null) {
+        return metaFail("invalid_input", "升星未产生变更");
+      }
+      const value = applied as StarUpgradeApplied;
+      return metaOk(
+        Object.freeze({
+          ...value,
+          save: updated.value.save,
+        }),
+      );
+    },
     getFragmentProgress(): readonly FragmentProgressItem[] {
       const save = currentSave();
       if (save === null) return freezeArray([]);

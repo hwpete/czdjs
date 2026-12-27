@@ -136,6 +136,40 @@ test("D-06 data: 31-sheet config exposes 9 units/15 generals/30 equipment/15 ski
   assert.equal(tables.unit_progression.length, 6);
   assert.equal(tables.generals.length, 15);
   assert.equal(tables.general_progression.length, 6);
+  const expectedProgression = [
+    [0, 0, 0, 4],
+    [1, 4, 4, 10],
+    [2, 8, 8, 20],
+    [3, 12, 12, 35],
+    [4, 16, 16, 60],
+    [5, 20, 20, 0],
+  ];
+  assert.deepEqual(
+    tables.unit_progression.map((row) => [
+      row.star,
+      row.hp_pct,
+      row.attack_pct,
+      row.upgrade_tokens,
+    ]),
+    expectedProgression,
+  );
+  assert.deepEqual(
+    tables.general_progression.map((row) => [
+      row.star,
+      row.hp_pct,
+      row.attack_pct,
+      row.upgrade_tokens,
+    ]),
+    expectedProgression,
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((star) => config.progressionStep("unit", star)?.hpPct),
+    [0, 4, 8, 12, 16, 20],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((star) => config.progressionStep("general", star)?.attackPct),
+    [0, 4, 8, 12, 16, 20],
+  );
   assert.equal(tables.formations.length, 15);
   assert.equal(tables.formation_slots.length, 59);
   assert.equal(tables.equipment.length, 30);
@@ -246,21 +280,51 @@ test("D-06 precision consecutive hits and backline charge target preference", ()
 });
 
 test("D-06 stars: unit and general 0-5 star progression adds +4% HP/ATK per star", () => {
-  const engine = makeEngine(
-    [
-      unit("d", "ally", "unit_daodun", 10, 15, { star: 5 }),
-      unit("g", "ally", "gen_guanyu", 11, 15, { star: 5 }),
-    ],
+  const unitDef = config.unit("unit_daodun");
+  const generalDef = config.general("gen_guanyu");
+  assert.ok(unitDef);
+  assert.ok(generalDef);
+  for (let star = 0; star <= 5; star += 1) {
+    const engine = makeEngine(
+      [
+        unit("d", "ally", "unit_daodun", 10, 15, { star }),
+        unit("g", "ally", "gen_guanyu", 11, 15, { star }),
+      ],
+      [],
+    );
+    const state = engine.getState();
+    const daodun = state.units.find((u) => u.id === "d");
+    const guanyu = state.units.find((u) => u.id === "g");
+    assert.ok(daodun);
+    assert.ok(guanyu);
+    const multiplierHundredths = 100 + star * 4;
+    assert.equal(
+      daodun.maxHp,
+      Math.floor((unitDef.hp * multiplierHundredths) / 100),
+    );
+    assert.equal(
+      daodun.attack,
+      Math.floor((unitDef.attack * multiplierHundredths) / 100),
+    );
+    assert.equal(
+      guanyu.maxHp,
+      Math.floor((generalDef.hp * multiplierHundredths) / 100),
+    );
+    assert.equal(
+      guanyu.attack,
+      Math.floor((generalDef.attack * multiplierHundredths) / 100),
+    );
+    assert.equal(daodun.star, star);
+    assert.equal(guanyu.star, star);
+  }
+  const aiDefault = makeEngine(
     [],
-  );
-  const state = engine.getState();
-  const daodun = state.units.find((u) => u.id === "d");
-  const guanyu = state.units.find((u) => u.id === "g");
-  assert.equal(daodun.maxHp, 144);
-  assert.equal(daodun.attack, 9);
-  assert.equal(guanyu.maxHp, 312);
-  assert.equal(guanyu.attack, 36);
-  assert.equal(daodun.star, 5);
+    [unit("ai", "enemy", "unit_daodun", 10, 14)],
+  ).getState().units.find((item) => item.id === "ai");
+  assert.ok(aiDefault);
+  assert.equal(aiDefault.star, 0);
+  assert.equal(aiDefault.maxHp, unitDef.hp);
+  assert.equal(aiDefault.attack, unitDef.attack);
 });
 
 test("D-06 shared surname chars: pool includes shared char and synthesis matches multiple generals", () => {
@@ -499,7 +563,7 @@ test("D-06 save migration adds progression defaults and tokens settle per match"
 });
 
 test("D-06 replay determinism with equipment and stars", () => {
-  const env = createReplayEnvironment("2.1.0", "0".repeat(64));
+  const env = createReplayEnvironment("2.1.1", "0".repeat(64));
   const recorded = createRecordedMatch({
     tables,
     matchSeed: 20261226,
@@ -512,6 +576,10 @@ test("D-06 replay determinism with equipment and stars", () => {
     configDigest: env.configDigest,
   });
   recorded.start(0);
+  assert.deepEqual(recorded.getOpeningSnapshot()?.player.stars, {
+    unit: { unit_daodun: 2 },
+    general: { gen_guanyu: 1 },
+  });
   let now = 0;
   for (let guard = 0; guard < 50000; guard += 1) {
     now += 100;

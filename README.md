@@ -244,3 +244,15 @@ dist/meta/                    # 不进入游戏包
 - 待确认：Q12（总减伤 80%/单次上限取最严/攻墙增伤合并乘区/不屈多来源取最高/追击不叠层）已按可调配置实现并登记；Q13（AI 权重/选将/验收门槛）按表建议初值接入，需 30 seeds 与试玩校准；Q14（12 回合经济总量口径，`gold_10_round_total=168` 为 10 回合历史值）未改口径。
 - 验证：`npm.cmd run config:build`、`config:check`、`typecheck`、`test`、`build:douyin`、`package:check` 通过；新增 `tests/d06-rules.test.mjs` 覆盖数据行数、兵种特性、星级、共享字、装备机制、固有技、科技新效果、修墙次数、存档迁移、兵符与回放确定性；30 seeds 验收采集见交付评论/证据目录。
 - 未验证：抖音开发者工具/真机画面与触控、真机性能、真人试玩手感、平台权限/键盘；UI 兵符/星级独立展示控件未新增（沿用现有数据驱动列表/详情，存档与结算数据已就绪）。
+
+
+---
+
+## G-03 兵符升星与每★+4%成长（v2.1.1，2026-12-27）
+
+- 配置修正：`sys_design/字战三国_数据表_v2.0.xlsx` 的 `unit_progression` / `general_progression` 改为整数百分点 `hp_pct/attack_pct = 0/4/8/12/16/20`，`upgrade_tokens` 保持 `4/10/20/35/60/0`；`config/schema.json` 升级为 `configVersion=2.1.1` 并通过 `config:build` / `config:check` 生成 CSV、运行时表、manifest、versions 与 runtime 摘要。
+- 战斗生效：`progressionStep` 读取 0–5★ 百分点，战斗定点换算后 HP/ATK 每★ +4%（×1.00/1.04/1.08/1.12/1.16/1.20，沿用 floor 取整）；5★ 封顶，AI 默认 0★；`createRecordedMatch` 将玩家/兵种星级深拷贝写入 `openingSnapshot.player.stars`，重演按记录星级一致运行。
+- 升星核心：新增 `src/core/progression/index.ts`；`MetaCatalog.progression` 校验 0–5★ 完整性，`MetaService.getStarUpgradeQuote` / `upgradeStar` 按 `upgrade_tokens` 扣兵符并写 `progression.general_stars` / `unit_stars`。`expectedStar` 防止连点重复扣费；缺兵符、5★、配置未就绪失败、非法星级/目标、写档失败均不改存档；复用现有 `saveStore.update` A/B 槽，不新增存档字段。
+- 图鉴入口：SCR-03 武将/小兵详情新增「星级成长」块，展示当前加成、下一星加成/已满星、本次消耗与当前余额；内联二次确认态含「确认升星 · 消耗 N 兵符」「取消」，点其他区域/关闭/切换取消；兵符不足显示「兵符不足，还差 N」；配置未就绪或满星不提供操作；成功/失败均内联反馈，不弹窗、不自绘键盘、不新增 toast；卡片与详情星级同步刷新。按钮热区 88px，适配大字、高对比与减少动效。
+- 兵符展示：SCR-09 结算页对普通对局且 `settlement.applied && !duplicate` 的已应用结算显示 `兵符 +N` 与 `当前余额 M`（来自 `settlement.tokenAward.earned/tokensAfter`，含首胜 +2；胜/负/平均适用）；教学、离局、结算失败、重复结算不显示数值。图鉴详情显示余额。
+- 证据：`evidence/g03/`（8 组 SVG+PNG、`g03-render-summary.json`、`verification.md`）覆盖默认/确认/兵符不足/成功/满星/大字高对比与结算胜/负兵符展示；真机与抖音开发者工具未验证。

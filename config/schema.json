@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.0",
-  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。",
+  "configVersion": "2.1.1",
+  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。v2.1.1（G-03）：unit_progression/general_progression 的 hp_pct/attack_pct 改为整数百分点（0/4/8/12/16/20），每★ +4%，升星消耗 4/10/20/35/60。",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "bc9d9d938b0135be1254de24e6286115e5b14182b2379303b62000ccbf1b6f1f",
+    "sha256": "776f8c12b98230427cd449a2090f30ff922642318b9a23342bdc078095354b8a",
     "expectedSheetCount": 31,
     "tableSheets": [
       "units",
@@ -2078,20 +2078,16 @@
           "max": 5
         },
         "hp_pct": {
-          "type": "fixed",
+          "type": "integer",
           "required": true,
-          "scale": 1000,
-          "maxDecimals": 3,
           "min": 0,
-          "max": 10
+          "max": 500
         },
         "attack_pct": {
-          "type": "fixed",
+          "type": "integer",
           "required": true,
-          "scale": 1000,
-          "maxDecimals": 3,
           "min": 0,
-          "max": 10
+          "max": 500
         },
         "upgrade_tokens": {
           "type": "integer",
@@ -2141,20 +2137,16 @@
           "max": 5
         },
         "hp_pct": {
-          "type": "fixed",
+          "type": "integer",
           "required": true,
-          "scale": 1000,
-          "maxDecimals": 3,
           "min": 0,
-          "max": 10
+          "max": 500
         },
         "attack_pct": {
-          "type": "fixed",
+          "type": "integer",
           "required": true,
-          "scale": 1000,
-          "maxDecimals": 3,
           "min": 0,
-          "max": 10
+          "max": 500
         },
         "upgrade_tokens": {
           "type": "integer",

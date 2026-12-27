@@ -53,6 +53,8 @@ async function readTable(name) {
 async function loadTables() {
   const names = [
     "units",
+    "unit_progression",
+    "general_progression",
     "characters",
     "generals",
     "name_recipes",
@@ -800,4 +802,135 @@ test("C-10 draft helper keeps loadout and unrelated progression untouched on rew
     replayA.effects.rewards.map((award) => award.fragmentId),
     replayB.effects.rewards.map((award) => award.fragmentId),
   );
+});
+
+test("G-03 star upgrade consumes approved tokens for unit and general and persists", () => {
+  const { platform, store } = makeStore();
+  const startingTokens = 300;
+  const seeded = store.update((draft) => {
+    draft.progression.tokens = startingTokens;
+    draft.progression.unit_stars = {};
+    draft.progression.general_stars = {};
+  });
+  assert.equal(seeded.ok, true);
+  const service = createMetaService({ store, platform, catalog });
+  const costs = [4, 10, 20, 35, 60];
+
+  let expectedTokens = startingTokens;
+  for (const [kind, targetId] of [
+    ["unit", "unit_daodun"],
+    ["general", "gen_guanyu"],
+  ]) {
+    for (let star = 0; star < 5; star += 1) {
+      const quote = service.getStarUpgradeQuote(kind, targetId);
+      assert.equal(quote.ok, true, quote.ok ? "" : quote.message);
+      assert.equal(quote.value.status, "ready");
+      assert.equal(quote.value.currentStar, star);
+      assert.equal(quote.value.currentHpPct, star * 4);
+      assert.equal(quote.value.currentAttackPct, star * 4);
+      assert.equal(quote.value.nextHpPct, (star + 1) * 4);
+      assert.equal(quote.value.nextAttackPct, (star + 1) * 4);
+      assert.equal(quote.value.upgradeCost, costs[star]);
+      assert.equal(quote.value.tokens, expectedTokens);
+
+      const unconfirmed = service.upgradeStar(kind, targetId, star, false);
+      assert.equal(unconfirmed.ok, false);
+      assert.equal(unconfirmed.code, "confirmation_required");
+      const stale = service.upgradeStar(kind, targetId, star + 1, true);
+      assert.equal(stale.ok, false);
+      assert.equal(stale.code, "stale_star");
+      assert.equal(store.getState().save.progression.tokens, expectedTokens);
+
+      const upgraded = service.upgradeStar(kind, targetId, star, true);
+      assert.equal(upgraded.ok, true, upgraded.ok ? "" : upgraded.message);
+      assert.equal(upgraded.value.starBefore, star);
+      assert.equal(upgraded.value.starAfter, star + 1);
+      assert.equal(upgraded.value.cost, costs[star]);
+      assert.equal(upgraded.value.tokensBefore, expectedTokens);
+      expectedTokens -= costs[star];
+      assert.equal(upgraded.value.tokensAfter, expectedTokens);
+      assert.equal(store.getState().save.progression.tokens, expectedTokens);
+    }
+    const maxQuote = service.getStarUpgradeQuote(kind, targetId);
+    assert.equal(maxQuote.ok, true);
+    assert.equal(maxQuote.value.status, "max_star");
+    assert.equal(maxQuote.value.canUpgrade, false);
+    assert.equal(maxQuote.value.upgradeCost, null);
+    const rejected = service.upgradeStar(kind, targetId, 5, true);
+    assert.equal(rejected.ok, false);
+    assert.equal(rejected.code, "max_star");
+    assert.equal(store.getState().save.progression.tokens, expectedTokens);
+  }
+
+  const reloaded = createSaveStore(platform, {
+    configVersion: "2.0.2",
+    random: deterministicRandom(42),
+  });
+  const loaded = reloaded.load();
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.value.save.progression.unit_stars.unit_daodun, 5);
+  assert.equal(loaded.value.save.progression.general_stars.gen_guanyu, 5);
+  assert.equal(loaded.value.save.progression.tokens, startingTokens - 258);
+});
+
+test("G-03 star upgrade keeps save atomic on rejection and storage failure", () => {
+  const { platform, store } = makeStore();
+  store.update((draft) => {
+    draft.progression.tokens = 3;
+  });
+  const service = createMetaService({ store, platform, catalog });
+  const beforeInsufficient = JSON.stringify(store.getState().save);
+  const quote = service.getStarUpgradeQuote("unit", "unit_daodun");
+  assert.equal(quote.ok, true);
+  assert.equal(quote.value.status, "insufficient_tokens");
+  assert.equal(quote.value.shortfall, 1);
+  const insufficient = service.upgradeStar("unit", "unit_daodun", 0, true);
+  assert.equal(insufficient.ok, false);
+  assert.equal(insufficient.code, "insufficient_tokens");
+  assert.equal(JSON.stringify(store.getState().save), beforeInsufficient);
+
+  const missing = service.upgradeStar("unit", "unit_missing", 0, true);
+  assert.equal(missing.ok, false);
+  assert.equal(missing.code, "invalid_target");
+  assert.equal(JSON.stringify(store.getState().save), beforeInsufficient);
+
+  const brokenCatalog = createMetaCatalog({
+    ...tables,
+    unit_progression: tables.unit_progression.slice(0, 5),
+  });
+  const brokenService = createMetaService({
+    store,
+    platform,
+    catalog: brokenCatalog,
+  });
+  const brokenQuote = brokenService.getStarUpgradeQuote("unit", "unit_daodun");
+  assert.equal(brokenQuote.ok, true);
+  assert.equal(brokenQuote.value.status, "config_not_ready");
+  const brokenUpgrade = brokenService.upgradeStar("unit", "unit_daodun", 0, true);
+  assert.equal(brokenUpgrade.ok, false);
+  assert.equal(brokenUpgrade.code, "config_not_ready");
+  assert.equal(JSON.stringify(store.getState().save), beforeInsufficient);
+
+  const funded = store.update((draft) => {
+    draft.progression.tokens = 10;
+  });
+  assert.equal(funded.ok, true);
+  const beforeWriteFailure = JSON.stringify(store.getState().save);
+  const generation = store.getState().generation;
+  platform.failNext("storage.setItem", "failed", "quota");
+  const writeFailed = service.upgradeStar("unit", "unit_daodun", 0, true);
+  assert.equal(writeFailed.ok, false);
+  assert.equal(writeFailed.code, "storage_failed");
+  assert.equal(store.getState().generation, generation);
+  assert.equal(JSON.stringify(store.getState().save), beforeWriteFailure);
+
+  const retry = service.upgradeStar("unit", "unit_daodun", 0, true);
+  assert.equal(retry.ok, true, retry.ok ? "" : retry.message);
+  assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 1);
+  assert.equal(store.getState().save.progression.tokens, 6);
+  const duplicate = service.upgradeStar("unit", "unit_daodun", 0, true);
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.code, "stale_star");
+  assert.equal(store.getState().save.progression.unit_stars.unit_daodun, 1);
+  assert.equal(store.getState().save.progression.tokens, 6);
 });

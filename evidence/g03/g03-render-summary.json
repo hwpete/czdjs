@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "task": "G-03 / JYKJ-153",
+  "configVersion": "2.1.1",
+  "viewport": "750x1334",
+  "safeArea": {
+    "top": 174,
+    "bottom": 32
+  },
+  "svg": [
+    "g03-dex-unit-default",
+    "g03-dex-unit-confirm",
+    "g03-dex-general-insufficient",
+    "g03-dex-unit-success",
+    "g03-dex-unit-max",
+    "g03-dex-general-large-contrast",
+    "g03-result-win-tokens",
+    "g03-result-loss-tokens"
+  ],
+  "png": [
+    "g03-dex-unit-default",
+    "g03-dex-unit-confirm",
+    "g03-dex-general-insufficient",
+    "g03-dex-unit-success",
+    "g03-dex-unit-max",
+    "g03-dex-general-large-contrast",
+    "g03-result-win-tokens",
+    "g03-result-loss-tokens"
+  ],
+  "scenarios": [
+    {
+      "id": "g03-dex-unit-default",
+      "title": "G-03 小兵详情默认态：当前/下一星加成、升星消耗、兵符余额与操作",
+      "expectedTexts": [
+        "星级 4★ / 5★",
+        "当前加成：HP +16% · ATK +16%",
+        "下一星加成：HP +20% · ATK +20%",
+        "升星消耗：60 兵符 · 当前余额 80",
+        "升星 · 消耗 60 兵符"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D04",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "upgradeBlockRect": {
+          "x": 28,
+          "y": 781,
+          "width": 694,
+          "height": 338
+        },
+        "upgradeButtonRect": {
+          "x": 42,
+          "y": 1019,
+          "width": 666,
+          "height": 88
+        },
+        "detailScrollOffset": 0,
+        "cardStar": 4
+      }
+    },
+    {
+      "id": "g03-dex-unit-confirm",
+      "title": "G-03 小兵详情确认态：同区域内联二次确认与取消",
+      "expectedTexts": [
+        "确认升星 · 消耗 60 兵符",
+        "取消",
+        "二次确认后扣除兵符",
+        "星级 4★ / 5★"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D04",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "starUpgrade": {
+        "kind": "unit",
+        "id": "unit_daodun",
+        "mode": "confirm",
+        "expectedStar": 4,
+        "cost": 60,
+        "message": "二次确认后扣除兵符"
+      },
+      "tokenAwardVisible": null,
+      "geometry": {
+        "confirmRect": {
+          "x": 42,
+          "y": 1019,
+          "width": 476,
+          "height": 88
+        },
+        "cancelRect": {
+          "x": 528,
+          "y": 1019,
+          "width": 180,
+          "height": 88
+        },
+        "confirmHeight": 88,
+        "cancelHeight": 88,
+        "save": {
+          "kind": "unit",
+          "id": "unit_daodun",
+          "mode": "confirm",
+          "expectedStar": 4,
+          "cost": 60,
+          "message": "二次确认后扣除兵符"
+        }
+      }
+    },
+    {
+      "id": "g03-dex-general-insufficient",
+      "title": "G-03 武将详情兵符不足：内联差距提示，不进入确认、不改存档",
+      "expectedTexts": [
+        "下一星加成：HP +12% · ATK +12%",
+        "升星消耗：20 兵符 · 当前余额 6",
+        "兵符不足，还差 14",
+        "升星 · 消耗 20 兵符"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D01",
+      "modal": {
+        "type": "detail",
+        "kind": "general",
+        "id": "gen_guanyu"
+      },
+      "starUpgrade": {
+        "kind": "general",
+        "id": "gen_guanyu",
+        "mode": "insufficient",
+        "expectedStar": null,
+        "cost": null,
+        "message": "兵符不足，还差 14"
+      },
+      "tokenAwardVisible": null,
+      "geometry": {
+        "starUpgrade": {
+          "kind": "general",
+          "id": "gen_guanyu",
+          "mode": "insufficient",
+          "expectedStar": null,
+          "cost": null,
+          "message": "兵符不足，还差 14"
+        },
+        "tokens": 6,
+        "star": 2
+      }
+    },
+    {
+      "id": "g03-dex-unit-success",
+      "title": "G-03 小兵升星成功：扣兵符、升星、卡片/详情同步刷新",
+      "expectedTexts": [
+        "升星成功：刀盾兵 5★",
+        "星级 5★ / 5★",
+        "下一星加成：已满星",
+        "当前余额：20 兵符 · 已满星"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D04",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "starUpgrade": {
+        "kind": "unit",
+        "id": "unit_daodun",
+        "mode": "success",
+        "expectedStar": null,
+        "cost": 60,
+        "message": "升星成功：刀盾兵 5★"
+      },
+      "tokenAwardVisible": null,
+      "geometry": {
+        "tokensAfter": 20,
+        "starAfter": 5,
+        "cardStar": 5,
+        "notice": null
+      }
+    },
+    {
+      "id": "g03-dex-unit-max",
+      "title": "G-03 小兵已满星：只显示满星态，不提供升星按钮",
+      "expectedTexts": [
+        "星级 5★ / 5★",
+        "当前加成：HP +20% · ATK +20%",
+        "下一星加成：已满星",
+        "当前余额：20 兵符 · 已满星"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D04",
+      "modal": {
+        "type": "detail",
+        "kind": "unit",
+        "id": "unit_daodun"
+      },
+      "starUpgrade": null,
+      "tokenAwardVisible": null,
+      "geometry": {
+        "upgradeButtonRect": null,
+        "upgradeBlockRect": {
+          "x": 28,
+          "y": 924,
+          "width": 694,
+          "height": 195
+        }
+      }
+    },
+    {
+      "id": "g03-dex-general-large-contrast",
+      "title": "G-03 大字高对比确认态：升级块清晰分组、按钮 88px 热区",
+      "expectedTexts": [
+        "确认升星 · 消耗 20 兵符",
+        "取消",
+        "当前加成：HP +8% · ATK +8%",
+        "下一星加成：HP +12% · ATK +12%"
+      ],
+      "pageId": "SCR-03",
+      "stateId": "SCR03-D01",
+      "modal": {
+        "type": "detail",
+        "kind": "general",
+        "id": "gen_guanyu"
+      },
+      "starUpgrade": {
+        "kind": "general",
+        "id": "gen_guanyu",
+        "mode": "confirm",
+        "expectedStar": 2,
+        "cost": 20,
+        "message": "二次确认后扣除兵符"
+      },
+      "tokenAwardVisible": null,
+      "geometry": {
+        "upgradeBlockRect": {
+          "x": 28,
+          "y": 657,
+          "width": 694,
+          "height": 442
+        },
+        "confirmRect": {
+          "x": 42,
+          "y": 999,
+          "width": 476,
+          "height": 88
+        },
+        "cancelRect": {
+          "x": 528,
+          "y": 999,
+          "width": 180,
+          "height": 88
+        },
+        "confirmHeight": 88,
+        "cancelHeight": 88,
+        "viewportRect": {
+          "x": 0,
+          "y": 491,
+          "width": 750,
+          "height": 695
+        },
+        "scrollOffset": 208
+      }
+    },
+    {
+      "id": "g03-result-win-tokens",
+      "title": "G-03 结算页普通胜利：显示兵符 +5（含一次性首胜 +2）与当前余额",
+      "expectedTexts": [
+        "胜利",
+        "兵符 +5",
+        "当前余额 5"
+      ],
+      "pageId": "SCR-09",
+      "stateId": "SCR09-S01",
+      "modal": null,
+      "starUpgrade": null,
+      "tokenAwardVisible": true,
+      "geometry": {
+        "tokensEarned": 5,
+        "tokensAfter": 5,
+        "saveTokens": 5,
+        "tokenRowRect": {
+          "x": 28,
+          "y": 618,
+          "width": 694,
+          "height": 64
+        }
+      }
+    },
+    {
+      "id": "g03-result-loss-tokens",
+      "title": "G-03 结算页普通失败：碎片无奖励但仍显示兵符 +1 与当前余额",
+      "expectedTexts": [
+        "战败",
+        "本局无碎片奖励",
+        "兵符 +1",
+        "当前余额 1"
+      ],
+      "pageId": "SCR-09",
+      "stateId": "SCR09-S02",
+      "modal": null,
+      "starUpgrade": null,
+      "tokenAwardVisible": true,
+      "geometry": {
+        "tokensEarned": 1,
+        "tokensAfter": 1,
+        "saveTokens": 1,
+        "tokenRowRect": {
+          "x": 28,
+          "y": 420,
+          "width": 694,
+          "height": 64
+        }
+      }
+    }
+  ]
+}
