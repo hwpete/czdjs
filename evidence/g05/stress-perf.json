@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-28T11:33:30.771Z",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "configVersion": "2.2.0",
+    "contentDigest": "91dbb25f23597bd2ed40d079163775b7895657a0d87788ba057bc7132f1ee414"
+  },
+  "fixture": "fixtures/stress/load-100-120.json",
+  "units": 120,
+  "ticks": 130,
+  "baselineDefinition": "same code with all G-04 switches set to 0 (legacy fallback)",
+  "legacy": {
+    "timingsMs": [
+      411.9,
+      400,
+      382.5
+    ],
+    "medianMs": 400,
+    "heapUsedMb": 56.89,
+    "rssMb": 196.73,
+    "attacks": 1011,
+    "violationCount": 0
+  },
+  "current": {
+    "timingsMs": [
+      473.31,
+      472.84,
+      483.93
+    ],
+    "medianMs": 473.31,
+    "heapUsedMb": 76.11,
+    "rssMb": 257.61,
+    "attacks": 1013,
+    "violationCount": 0,
+    "digestDeterministic": true
+  },
+  "overheadPct": 18.33,
+  "overheadWithin20Pct": true,
+  "violationSamples": [],
+  "sampleTickDigests": [
+    "54d7b12888cb46da15884718e3b621b5dda6cd6dde9c543113075bcda9617e5d",
+    "15ae393cf54f1201806164ec87a04e36b8cddc19520421926f5401ac08eeef80",
+    "e5dcd4ad648b3552fb03d5df551178a81f54a6629fe3f7a62844656009d0e9c2",
+    "4f9679dc29070096db706bb26525d9f10b1b1da25aeb6ecefc76a7f2c6e620c5",
+    "06468fb49a0b2629c4c00fd526aef4ec099ca662d85b27a918031c7004678ce3"
+  ],
+  "ok": true
+}

@@ -73,6 +73,23 @@ for (const name of tableNames) {
 }
 const config = createCombatConfig(tables);
 const fconfig = config.formationConfig;
+const legacySwitchKeys = new Set([
+  "formation_engage_form_enabled",
+  "formation_soft_follow_enabled",
+  "formation_wall_relax_enabled",
+  "formation_front_intercept_enabled",
+  "formation_march_attack_allowed",
+  "formation_large_partial_enabled",
+  "formation_back_yield_enabled",
+  "backline_melee_evade_enabled",
+]);
+const legacyTables = {
+  ...tables,
+  mode_params: tables.mode_params.map((row) =>
+    legacySwitchKeys.has(row.key) ? { ...row, value: false } : row,
+  ),
+};
+const legacyConfig = createCombatConfig(legacyTables);
 
 function ax(col, row) {
   const coord = offsetToAxial(col, row);
@@ -103,14 +120,22 @@ function unitAtOffset(id, side, refId, generalCell, dq, dr, extra = {}, frameSid
   return unitAtCell(id, side, refId, atOffset(generalCell, dq, dr, frameSide), extra);
 }
 
-function makeEngine(ally, enemy = [], options = {}) {
-  return new CombatEngine(config, {
+function makeEngineWithConfig(engineConfig, ally, enemy = [], options = {}) {
+  return new CombatEngine(engineConfig, {
     ...options,
     sides: {
       ally: { units: ally, ...(options.allySetup ?? {}) },
       enemy: { units: enemy, ...(options.enemySetup ?? {}) },
     },
   });
+}
+
+function makeEngine(ally, enemy = [], options = {}) {
+  return makeEngineWithConfig(config, ally, enemy, options);
+}
+
+function makeLegacyEngine(ally, enemy = [], options = {}) {
+  return makeEngineWithConfig(legacyConfig, ally, enemy, options);
 }
 
 function stepN(engine, count) {
@@ -388,8 +413,8 @@ test("TC-FORM-03 join radius uses hex distance <= 3", () => {
   assert.deepEqual(advice[0].missingUnitIds, []);
 });
 
-test("TC-FORM-04 occupied slot and mutually occupied slots fail without teleport", () => {
-  const occupied = makeEngine([
+test("TC-FORM-04 legacy switches-off fallback keeps occupied-slot rejection without teleport", () => {
+  const occupied = makeLegacyEngine([
     unitAtCell("ally-guan", "ally", "gen_guanyu", G, { confirmSeq: 1 }),
     unitAtOffset("ally-d1", "ally", "unit_daodun", G, -1, 0, { confirmSeq: 2 }),
     unitAtOffset("ally-d2", "ally", "unit_daodun", G, 2, 0, { confirmSeq: 3 }),
@@ -404,7 +429,7 @@ test("TC-FORM-04 occupied slot and mutually occupied slots fail without teleport
   assert.equal(unitState(occupied, "ally-d2").formationId, null);
 
   // Equivalent-slot matching keeps on-slot members; cross-occupied slots cycle.
-  const cycle = makeEngine([
+  const cycle = makeLegacyEngine([
     unitAtCell("ally-guan", "ally", "gen_guanyu", G, { confirmSeq: 1 }),
     unitAtOffset("ally-d1", "ally", "unit_daodun", G, -1, 0, { confirmSeq: 2 }),
     unitAtOffset("ally-d2", "ally", "unit_daodun", G, 0, 1, { confirmSeq: 3 }),
@@ -667,9 +692,9 @@ test("TC-FORM-09 enemy slots mirror (-dq,-dr) and never (dq,-dr)", () => {
   assert.equal(unitState(engine, "enemy-gong").attack, 13);
 });
 
-test("TC-FORM-10 edge/blocked slot prevents the whole formation with public advice", () => {
+test("TC-FORM-10 legacy switches-off fallback rejects edge/blocked slots with public advice", () => {
   const edgeGeneral = ax(0, 25); // slot offset (-1,0) falls outside the grid
-  const edge = makeEngine([
+  const edge = makeLegacyEngine([
     unitAtCell("ally-guan", "ally", "gen_guanyu", edgeGeneral, { confirmSeq: 1 }),
     unitAtOffset("ally-d1", "ally", "unit_daodun", edgeGeneral, 1, 0, { confirmSeq: 2 }),
     unitAtOffset("ally-d2", "ally", "unit_daodun", edgeGeneral, -1, 1, { confirmSeq: 3 }),
@@ -1157,7 +1182,7 @@ test("TC-SCT-08 buffer exceptions: leader death immediate scatter; large keeps e
   assert.equal(formationOf(large, "ally-zhuge").replacementUnitId, null);
 });
 
-test("TC-SCT-09 five failure reasons each carry one public next-step advice, deduplicated", () => {
+test("TC-SCT-09 legacy switches-off fallback keeps all five public advice reasons", () => {
   assert.equal(FORMATION_FAILURE_REASONS.length, 5);
   for (const reason of FORMATION_FAILURE_REASONS) {
     assert.equal(adviceForReason(reason), FORMATION_ADVICE[reason]);
@@ -1166,7 +1191,7 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   }
 
   // missing_unit_type: Guanyu alone.
-  const missing = makeEngine([
+  const missing = makeLegacyEngine([
     unitAtCell("ally-guan", "ally", "gen_guanyu", G, { confirmSeq: 1 }),
   ]);
   const missingTicks = stepN(missing, 5);
@@ -1176,7 +1201,7 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   assert.deepEqual(missingAdvice[0].missingUnitIds, ["unit_daodun", "unit_gongbing"]);
 
   // engaged: candidate daodun adjacent to an enemy (member engaged), Guanyu not engaged.
-  const engaged = makeEngine(
+  const engaged = makeLegacyEngine(
     [
       unitAtCell("ally-guan", "ally", "gen_guanyu", G, { confirmSeq: 1 }),
       unitAtOffset("ally-d1", "ally", "unit_daodun", G, -1, 0, { confirmSeq: 2 }),
@@ -1196,7 +1221,7 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   assert.equal(engagedAdvice[0].advice, FORMATION_ADVICE.engaged);
 
   // slot_blocked: occupied slot (outsider).
-  const blocked = makeEngine([
+  const blocked = makeLegacyEngine([
     unitAtCell("ally-guan", "ally", "gen_guanyu", G, { confirmSeq: 1 }),
     unitAtOffset("ally-d1", "ally", "unit_daodun", G, -1, 0, { confirmSeq: 2 }),
     unitAtOffset("ally-d2", "ally", "unit_daodun", G, 2, 0, { confirmSeq: 3 }),
@@ -1207,7 +1232,7 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   assert.equal(blockedAdvice.length, 1);
 
   // replacement_failed: Shemao member dies while not engaged, no replacement.
-  const noReplacement = makeEngine([
+  const noReplacement = makeLegacyEngine([
     unitAtCell("ally-zhang", "ally", "gen_zhangfei", G, { confirmSeq: 1 }),
     unitAtOffset("ally-c1", "ally", "unit_changqiang", G, 0, -1, { confirmSeq: 2, hp: 1 }),
     unitAtOffset("ally-c2", "ally", "unit_changqiang", G, 1, -1, { confirmSeq: 3 }),
@@ -1249,9 +1274,9 @@ test("TC-SCT-09 five failure reasons each carry one public next-step advice, ded
   }
 });
 
-test("TC-SCT-10 regression: formation rules unchanged without straggler supplements", () => {
+test("TC-SCT-10 legacy switches-off regression: formation rules unchanged", () => {
   // Formation bonuses and attacks behave exactly as §6 when no supplement applies.
-  const engine = makeEngine(qinglongAllies());
+  const engine = makeLegacyEngine(qinglongAllies());
   engine.stepTick();
   const formation = formationOf(engine, "ally-guan");
   assert.equal(formation.phase, "formed");
@@ -1261,12 +1286,12 @@ test("TC-SCT-10 regression: formation rules unchanged without straggler suppleme
   assert.equal(unitState(engine, "ally-guan").soloActive, false);
   const digestA = engine.getState();
   // Same inputs replay identically.
-  const replay = makeEngine(qinglongAllies());
+  const replay = makeLegacyEngine(qinglongAllies());
   replay.stepTick();
   assert.deepEqual(replay.getState(), digestA);
 
   // Placement cancelled on engagement matches §6.2; no bonus applied.
-  const interrupted = makeEngine([
+  const interrupted = makeLegacyEngine([
     unitAtCell("ally-guan", "ally", "gen_guanyu", G, { confirmSeq: 1 }),
     unitAtOffset("ally-d1", "ally", "unit_daodun", G, -2, 0, { confirmSeq: 2 }),
     unitAtOffset("ally-d2", "ally", "unit_daodun", G, 2, 0, { confirmSeq: 3 }),
@@ -1290,8 +1315,8 @@ test("TC-SCT-10 regression: formation rules unchanged without straggler suppleme
   assert.ok("scatterLineUnitIds" in digestA);
 });
 
-test("F-10 formed Qinglong marches in strict lockstep and keeps slot offsets", () => {
-  const engine = makeEngine(qinglongAllies());
+test("F-10 legacy switches-off fallback marches Qinglong in strict lockstep", () => {
+  const engine = makeLegacyEngine(qinglongAllies());
   engine.stepTick();
   assert.equal(formationOf(engine, "ally-guan").phase, "formed");
   const memberOffsets = [
@@ -1333,8 +1358,8 @@ test("F-10 formed Qinglong marches in strict lockstep and keeps slot offsets", (
   assert.ok(lockstepMoves > 0, "formation marched at least one hex together");
 });
 
-test("F-01 Bagua formation marches toward the wall and keeps its template", () => {
-  const engine = makeEngine(baguaAllies(ax(10, 15)));
+test("F-01 legacy switches-off fallback keeps Bagua strict template while marching", () => {
+  const engine = makeLegacyEngine(baguaAllies(ax(10, 15)));
   engine.stepTick();
   assert.equal(formationOf(engine, "ally-zhuge").phase, "formed");
   const startRow = offsetOf(unitState(engine, "ally-zhuge").cell).row;

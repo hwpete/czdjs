@@ -47,6 +47,16 @@ async function readAllTables() {
 
 const tables = await readAllTables();
 const config = createCombatConfig(tables);
+const d06CombatTables = {
+  ...tables,
+  mode_params: tables.mode_params.map((row) =>
+    row.key === "backline_melee_evade_enabled" ||
+    row.key === "formation_march_attack_allowed"
+      ? { ...row, value: false }
+      : row,
+  ),
+};
+const d06CombatConfig = createCombatConfig(d06CombatTables);
 const techConfig = createTechConfig(tables);
 const barracksConfig = createBarracksConfig(tables);
 
@@ -68,7 +78,7 @@ function unit(id, side, refId, col, row, extra = {}) {
 }
 
 function makeEngine(allyUnits = [], enemyUnits = [], options = {}) {
-  return new CombatEngine(config, {
+  return new CombatEngine(d06CombatConfig, {
     ...options,
     sides: {
       ally: { units: allyUnits, ...(options.allySetup ?? {}) },

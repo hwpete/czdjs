@@ -11,6 +11,7 @@ import {
   formationSlotCells,
   validateFormationSlots,
   matchFormationAttempt,
+  planFormationAnchor,
   computeScatterLineUnitIds,
   resolveKnockbackTarget,
 } from "./src/core/formation/index.ts";
@@ -46,6 +47,16 @@ const formationConfig = createFormationConfig(tables); // 需含 formations / fo
 
 ## 已知边界
 
-- 已成阵后的阵形模板保持、偏离成员走回槽位的专用行军尚未实现，沿用 C-03 流场推进并保持加成（临时偏离不取消加成）；待 B-14 真机表现与试玩反馈再定。
+- G-05 默认启用锚点软跟随；把 `formation_soft_follow_enabled` 等新开关全部置 0 时退回严格锁步模板。G-05 的 120 单位性能与 15 阵矩阵证据见 `evidence/g05/`。
 - 首版关闭拒马（`barricade_enabled=false`），"成员转攻拒马立即散阵"分支不可达。
 - 散兵列阵/单走效果仅用于战场内单位，不涉及局外养成或 UI 表现层。
+
+
+## G-05 阵法优化（配置 v2.2.0）
+
+- **配置**：`CombatConfig.formationBehavior` 解析 `mode_params` 新增的 21 项字段（3 组距离/冷却/维持数值与 `formation_engage_form_enabled`、`formation_soft_follow_enabled`、`formation_wall_relax_enabled`、`formation_front_intercept_enabled`、`formation_march_attack_allowed`、`formation_large_partial_enabled`、`formation_back_yield_enabled`、`backline_melee_evade_enabled` 开关），范围/default 由 `createCombatConfig` 校验；不改存档 schema。
+- **成阵**：`planFormationAnchor` 在 `formation_anchor_search_radius` 内找合法锚点；大阵墙前可压缩到 ≥`maintain_threshold` 个有效槽位并以部分成员成阵（空槽不给加成）。接敌不再阻断成阵；排位无进度达到 `formation_place_timeout_ticks` 取消，失败重试与散阵重建分别走 15/30 tick 冷却（全 0 开关回退旧版 10t/999t 口径）。
+- **移动与攻击**：主将/锚点沿流场推进，成员以主将（或锚点）为参照走自己的局部 BFS 软跟随，目标与移动始终夹在 `formation_leash_radius=5` 内；主将受前排接战需求约束停步。C3 口径下远程/满足射程成员可行军攻击，近战邻接才停；墙前攻墙未接敌成员标记 `wall_committed` 并豁免征召。
+- **保护与规避**：成阵前排按 `formation_guard_radius` 拦截威胁后排的近战，后排不越前沿线；`backline_melee_evade_enabled` 对非成阵远程与成阵 `line=back` 统一生效，落格以增大到主威胁距离、保留攻击目标、安全优先，无合法格原地反击；移动源新增 `formation_soft_follow` / `formation_yield` / `backline_evade`。
+- **散阵/事件**：`scatter` 新增 `timeout/detached/stuck`，新增 `member_detached` 事件；`placement_cancelled` 支持 `timeout`。大阵分离/卡死成员后按维持门槛重检，跨轮 tick 1 在开战前重检人数。战报 reason 映射已同步。
+- **验证**：`tests/formation-g04.test.mjs`、`tests/formation.test.mjs`（0 开关旧口径）、`scripts/g05-formation-matrix.mjs`、`scripts/g05-stress-perf.mjs`；矩阵与 30 seeds 证据在 `evidence/g05/`。

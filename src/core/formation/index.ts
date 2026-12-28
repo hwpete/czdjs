@@ -528,6 +528,7 @@ export function isValidFormationSlotCell(
   if (!map.isInGrid(offset.col, offset.row)) return "out_of_bounds";
   if (map.isGateCell(offset.col, offset.row)) return "gate";
   if (map.isWallCell(offset.col, offset.row)) return "wall";
+  if (map.isEntryCell(offset.col, offset.row)) return "entry";
   if (map.isBlocked(offset.col, offset.row)) return "blocked";
   return null;
 }
@@ -567,6 +568,27 @@ export interface FormationCandidateUnit {
   /** On field, alive, not in another formation and not reserved by a placement. */
   readonly available: boolean;
   readonly tags?: readonly string[];
+  /** Wall-front attacker that Q2 keeps out of a new formation call-up. */
+  readonly wallCommitted?: boolean;
+}
+
+export interface FormationMatchOptions {
+  /** G-04: engaged units may join when the engage-form switch is enabled. */
+  readonly allowEngaged?: boolean;
+  /** Anchor location when it differs from the general's current cell. */
+  readonly anchorCell?: AxialCoord;
+  /** Valid slots after wall-front compression / anchor search. */
+  readonly allowedSlotIndices?: ReadonlySet<number>;
+  /** Large formations may complete with maintain_threshold members. */
+  readonly minimumAssignments?: number;
+  /** Q2: wall-committed attackers are not called away from the wall. */
+  readonly excludeWallCommitted?: boolean;
+}
+
+export interface FormationAnchorPlan {
+  readonly anchor: AxialCoord;
+  readonly validSlotIndices: readonly number[];
+  readonly partial: boolean;
 }
 
 export interface FormationGeneralInput {
@@ -635,14 +657,24 @@ export function matchFormationAttempt(
   def: FormationDef,
   general: FormationGeneralInput,
   allies: readonly FormationCandidateUnit[],
+  options: FormationMatchOptions = {},
 ): FormationAttemptMatch {
-  const slots = formationSlotCells(def, general.cell, general.side);
+  const anchorCell = options.anchorCell ?? general.cell;
+  const slots = formationSlotCells(def, anchorCell, general.side);
+  const allowedSlotIndices = options.allowedSlotIndices ?? null;
+  const eligibleSlots = slots.filter(
+    (slot) => allowedSlotIndices === null || allowedSlotIndices.has(slot.slotIndex),
+  );
   const usable = allies.filter(
-    (unit) => unit.available && !unit.engaged && unit.kind === "unit",
+    (unit) =>
+      unit.available &&
+      unit.kind === "unit" &&
+      !(options.excludeWallCommitted === true && unit.wallCommitted === true) &&
+      (options.allowEngaged === true || !unit.engaged),
   );
   const used = new Set<string>();
   const assignments: FormationMemberAssignment[] = [];
-  for (const slot of slots) {
+  for (const slot of eligibleSlots) {
     const defSlot = def.slots.find((entry) => entry.slotIndex === slot.slotIndex);
     if (!defSlot) continue;
     if (defSlot.requiredUnitId === "@general") {
@@ -696,7 +728,11 @@ export function matchFormationAttempt(
       }),
     );
   }
-  if (assignments.length === slots.length) {
+  const requiredAssignments =
+    options.minimumAssignments === undefined
+      ? eligibleSlots.length
+      : Math.min(eligibleSlots.length, Math.max(1, options.minimumAssignments));
+  if (assignments.length >= requiredAssignments) {
     return Object.freeze({
       ok: true as const,
       assignments: Object.freeze(assignments),
@@ -706,8 +742,9 @@ export function matchFormationAttempt(
   const needed = new Map<string, number>();
   const neededOrder: string[] = [];
   const neededSlot = new Map<string, FormationSlotDef>();
-  for (const slot of def.slots) {
-    if (slot.requiredUnitId === "@general") continue;
+  for (const slotCell of eligibleSlots) {
+    const slot = def.slots.find((entry) => entry.slotIndex === slotCell.slotIndex);
+    if (!slot || slot.requiredUnitId === "@general") continue;
     const key = slotKey(slot);
     if (!needed.has(key)) {
       neededOrder.push(key);
@@ -715,7 +752,12 @@ export function matchFormationAttempt(
     }
     needed.set(key, (needed.get(key) ?? 0) + 1);
   }
-  const available = allies.filter((unit) => unit.available && unit.kind === "unit");
+  const available = allies.filter(
+    (unit) =>
+      unit.available &&
+      unit.kind === "unit" &&
+      !(options.excludeWallCommitted === true && unit.wallCommitted === true),
+  );
   const missing: MissingUnitSummary[] = [];
   for (const key of neededOrder) {
     const count = needed.get(key) ?? 0;
@@ -732,18 +774,20 @@ export function matchFormationAttempt(
       missing: Object.freeze(missing),
     });
   }
-  for (const key of neededOrder) {
-    const count = needed.get(key) ?? 0;
-    const slot = neededSlot.get(key) as FormationSlotDef;
-    const unengaged = available.filter(
-      (unit) => slotMatchesUnit(slot, unit) && !unit.engaged,
-    ).length;
-    if (unengaged < count) {
-      return Object.freeze({
-        ok: false as const,
-        reason: "engaged" as const,
-        missing: Object.freeze([]),
-      });
+  if (options.allowEngaged !== true) {
+    for (const key of neededOrder) {
+      const count = needed.get(key) ?? 0;
+      const slot = neededSlot.get(key) as FormationSlotDef;
+      const unengaged = available.filter(
+        (unit) => slotMatchesUnit(slot, unit) && !unit.engaged,
+      ).length;
+      if (unengaged < count) {
+        return Object.freeze({
+          ok: false as const,
+          reason: "engaged" as const,
+          missing: Object.freeze([]),
+        });
+      }
     }
   }
   return Object.freeze({
@@ -751,6 +795,107 @@ export function matchFormationAttempt(
     reason: "out_of_range" as const,
     missing: Object.freeze([]),
   });
+}
+
+export interface FormationAnchorSearchOptions {
+  readonly searchRadius: number;
+  readonly wallRelaxEnabled: boolean;
+  readonly largePartialEnabled: boolean;
+}
+
+/**
+ * G-04 anchor search + wall-front compression. Full-slot anchors are preferred;
+ * a large formation may use the nearest partial anchor with at least
+ * maintain_threshold valid slots. An already-valid current cell always wins.
+ */
+export function planFormationAnchor(
+  map: ZhexiaMap,
+  def: FormationDef,
+  generalCell: AxialCoord,
+  side: Side,
+  options: FormationAnchorSearchOptions,
+): FormationAnchorPlan | null {
+  const radius = Math.max(0, Math.floor(options.searchRadius));
+  const distanceByKey = new Map<string, number>();
+  const coordByKey = new Map<string, AxialCoord>();
+  const startKey = `${generalCell.q},${generalCell.r}`;
+  distanceByKey.set(startKey, 0);
+  coordByKey.set(startKey, generalCell);
+  const queue: AxialCoord[] = [generalCell];
+  for (let head = 0; head < queue.length; head += 1) {
+    const current = queue[head];
+    const distance = distanceByKey.get(`${current.q},${current.r}`) as number;
+    if (distance >= radius) continue;
+    for (const neighbor of axialNeighbors(current)) {
+      const key = `${neighbor.q},${neighbor.r}`;
+      if (distanceByKey.has(key)) continue;
+      distanceByKey.set(key, distance + 1);
+      coordByKey.set(key, freezeAxialCoord(neighbor));
+      queue.push(coordByKey.get(key) as AxialCoord);
+    }
+  }
+  const candidates = [...coordByKey.values()].sort((left, right) => {
+    const leftKey = `${left.q},${left.r}`;
+    const rightKey = `${right.q},${right.r}`;
+    const distanceDiff =
+      (distanceByKey.get(leftKey) as number) - (distanceByKey.get(rightKey) as number);
+    if (distanceDiff !== 0) return distanceDiff;
+    const leftOffset = axialToOffset(left);
+    const rightOffset = axialToOffset(right);
+    if (leftOffset.row !== rightOffset.row) return leftOffset.row - rightOffset.row;
+    if (leftOffset.col !== rightOffset.col) return leftOffset.col - rightOffset.col;
+    return left.q - right.q;
+  });
+  const slots = formationSlotCells(def, generalCell, side);
+  const generalSlot = slots.find((slot) => slot.requiredUnitId === "@general");
+  const partialAllowed =
+    def.sizeClass === "large" &&
+    options.wallRelaxEnabled &&
+    options.largePartialEnabled;
+  const requiredCount =
+    def.sizeClass === "large" ? Math.max(1, def.maintainThreshold) : slots.length;
+  let bestFull: FormationAnchorPlan | null = null;
+  let bestPartial: FormationAnchorPlan | null = null;
+  for (const candidate of candidates) {
+    if (isValidFormationSlotCell(map, candidate) !== null) continue;
+    const candidateSlots = formationSlotCells(def, candidate, side);
+    const validSlotIndices = candidateSlots
+      .filter((slot) => isValidFormationSlotCell(map, slot.cell) === null)
+      .map((slot) => slot.slotIndex);
+    if (validSlotIndices.length === 0) continue;
+    if (generalSlot !== undefined && !validSlotIndices.includes(generalSlot.slotIndex)) {
+      continue;
+    }
+    const full = validSlotIndices.length === candidateSlots.length;
+    if (full) {
+      const plan: FormationAnchorPlan = Object.freeze({
+        anchor: candidate,
+        validSlotIndices: Object.freeze(validSlotIndices.slice()),
+        partial: false,
+      });
+      if (candidate === generalCell || (candidate.q === generalCell.q && candidate.r === generalCell.r)) {
+        return plan;
+      }
+      if (bestFull === null) bestFull = plan;
+      continue;
+    }
+    if (partialAllowed && validSlotIndices.length >= requiredCount) {
+      const partialPlan: FormationAnchorPlan = Object.freeze({
+        anchor: candidate,
+        validSlotIndices: Object.freeze(validSlotIndices.slice()),
+        partial: true,
+      });
+      if (candidate.q === generalCell.q && candidate.r === generalCell.r) {
+        return partialPlan;
+      }
+      if (bestPartial === null) bestPartial = partialPlan;
+    }
+  }
+  return bestFull ?? bestPartial;
+}
+
+function freezeAxialCoord(coord: AxialCoord): AxialCoord {
+  return Object.freeze({ q: coord.q, r: coord.r });
 }
 
 export interface ScatterLineCandidate {
@@ -849,6 +994,7 @@ export function resolveKnockbackTarget(
   if (!isAxialInGrid(destination)) return null;
   const offset = axialToOffset(destination);
   if (map.isBlocked(offset.col, offset.row)) return null;
+  if (map.isEntryCell(offset.col, offset.row)) return null;
   if (occupiedCells.has(`${destination.q},${destination.r}`)) return null;
   return Object.freeze(destination);
 }

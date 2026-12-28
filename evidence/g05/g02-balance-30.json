@@ -1,0 +1,1370 @@
+{
+  "schemaVersion": 1,
+  "task": "G-02 / JYKJ-152",
+  "generatedAt": "2026-12-28T11:37:11.114Z",
+  "configVersion": "2.2.0",
+  "contentDigest": "91dbb25f23597bd2ed40d079163775b7895657a0d87788ba057bc7132f1ee414",
+  "seeds": 30,
+  "seedRange": [
+    1,
+    30
+  ],
+  "fixture": "AI-vs-AI 普通档；15 将池按种子各取 3 将；专属装备全穿戴；0★；玩家池用于启用场景，AI 池由所选武将阵法 required_tag 推导",
+  "targetUnit": "unit_daodun",
+  "scenarios": [
+    {
+      "id": "baseline_all9_ai_all9",
+      "label": "旧行为基线：玩家空池=全 9、AI 显式全 9",
+      "playerPool": [],
+      "playerPoolSize": 9,
+      "aiPoolMode": "explicit_all9",
+      "outcomes": {
+        "player_win": 12,
+        "ai_win": 18,
+        "draw": 0,
+        "aborted": 0
+      },
+      "playerWinRate": 0.4,
+      "playerWinRatePct": 40,
+      "aiWinRatePct": 60,
+      "drawRatePct": 0,
+      "averages": {
+        "aiPoolSize": 9,
+        "rounds": 12,
+        "targetDraws": 4.2,
+        "targetRefreshes": 0,
+        "targetDeploys": 4.066666666666666
+      },
+      "totals": {
+        "aiDerivedPoolUnits": 270,
+        "targetDraws": 126,
+        "targetRefreshes": 0,
+        "targetDeploys": 122,
+        "targetMatchesWithDraw": 29,
+        "targetMatchesWithDeploy": 29,
+        "outsidePoolDraws": 0
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_guanyu",
+            "gen_xiahouyuan"
+          ],
+          "aiGenerals": [
+            "gen_zhangfei",
+            "gen_sunquan",
+            "gen_caocao"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 2,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhugeliang",
+            "gen_sunce",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_zhangfei",
+            "gen_xiahoudun",
+            "gen_zhugeliang"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 3,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_caocao",
+            "gen_sunquan"
+          ],
+          "aiGenerals": [
+            "gen_zhaoyun",
+            "gen_guanyu",
+            "gen_zhangfei"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 4,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_zhugeliang",
+            "gen_simayi"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_sunjian",
+            "gen_liubei"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 5,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunce",
+            "gen_lvmeng",
+            "gen_zhugeliang"
+          ],
+          "aiGenerals": [
+            "gen_sunce",
+            "gen_caoren",
+            "gen_simayi"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 2,
+          "targetRefreshes": 0,
+          "targetDeploys": 2,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 6,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_liubei",
+            "gen_sunjian",
+            "gen_simayi"
+          ],
+          "aiGenerals": [
+            "gen_sunjian",
+            "gen_liubei",
+            "gen_sunce"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 2,
+          "targetRefreshes": 0,
+          "targetDeploys": 2,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 7,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caoren",
+            "gen_zhugeliang",
+            "gen_simayi"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_caocao",
+            "gen_guanyu"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 8,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_lvmeng",
+            "gen_sunquan"
+          ],
+          "aiGenerals": [
+            "gen_zhouyu",
+            "gen_zhugeliang",
+            "gen_simayi"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 7,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 9,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_zhangfei",
+            "gen_xiahouyuan"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_zhangfei",
+            "gen_zhouyu"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 9,
+          "targetRefreshes": 0,
+          "targetDeploys": 9,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 10,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_sunce",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_liubei",
+            "gen_zhangfei",
+            "gen_simayi"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 11,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caoren",
+            "gen_liubei",
+            "gen_xiahoudun"
+          ],
+          "aiGenerals": [
+            "gen_guanyu",
+            "gen_xiahouyuan",
+            "gen_lvmeng"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 0,
+          "targetRefreshes": 0,
+          "targetDeploys": 0,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 12,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunce",
+            "gen_caoren",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_caoren",
+            "gen_zhaoyun",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 13,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_xiahouyuan",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_caoren",
+            "gen_liubei"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 14,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_xiahoudun",
+            "gen_zhugeliang",
+            "gen_xiahouyuan"
+          ],
+          "aiGenerals": [
+            "gen_caoren",
+            "gen_simayi",
+            "gen_sunce"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 15,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_sunce",
+            "gen_zhouyu"
+          ],
+          "aiGenerals": [
+            "gen_sunjian",
+            "gen_zhugeliang",
+            "gen_guanyu"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 16,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_lvmeng",
+            "gen_caoren"
+          ],
+          "aiGenerals": [
+            "gen_xiahoudun",
+            "gen_zhouyu",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 17,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_caoren",
+            "gen_caocao"
+          ],
+          "aiGenerals": [
+            "gen_zhugeliang",
+            "gen_zhouyu",
+            "gen_zhangfei"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 18,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caocao",
+            "gen_zhugeliang",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_sunce",
+            "gen_guanyu",
+            "gen_caocao"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 7,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 19,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhaoyun",
+            "gen_zhugeliang",
+            "gen_caoren"
+          ],
+          "aiGenerals": [
+            "gen_lvmeng",
+            "gen_caocao",
+            "gen_zhaoyun"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 20,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunquan",
+            "gen_guanyu",
+            "gen_sunjian"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_guanyu",
+            "gen_zhangfei"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 21,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_zhugeliang",
+            "gen_sunquan"
+          ],
+          "aiGenerals": [
+            "gen_zhouyu",
+            "gen_sunce",
+            "gen_zhugeliang"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 22,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhugeliang",
+            "gen_guanyu",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_zhaoyun",
+            "gen_guanyu",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 23,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhangfei",
+            "gen_lvmeng",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_xiahouyuan",
+            "gen_sunjian"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 2,
+          "targetRefreshes": 0,
+          "targetDeploys": 2,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 24,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_guanyu",
+            "gen_zhouyu",
+            "gen_lvmeng"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_liubei",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 25,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunquan",
+            "gen_xiahouyuan",
+            "gen_zhangfei"
+          ],
+          "aiGenerals": [
+            "gen_lvmeng",
+            "gen_liubei",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 2,
+          "targetRefreshes": 0,
+          "targetDeploys": 2,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 26,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caoren",
+            "gen_sunce",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_guanyu",
+            "gen_sunjian",
+            "gen_zhouyu"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 27,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_zhangfei",
+            "gen_zhugeliang"
+          ],
+          "aiGenerals": [
+            "gen_guanyu",
+            "gen_xiahouyuan",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 28,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_sunquan",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_lvmeng",
+            "gen_zhaoyun",
+            "gen_liubei"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 7,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 29,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_sunquan",
+            "gen_zhouyu"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_lvmeng",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 30,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_simayi",
+            "gen_sunquan",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_zhaoyun",
+            "gen_simayi",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 9,
+          "targetDraws": 1,
+          "targetRefreshes": 0,
+          "targetDeploys": 1,
+          "outsidePoolDraws": 0
+        }
+      ],
+      "elapsedMs": 29587
+    },
+    {
+      "id": "fixed6_player_derived_ai",
+      "label": "新规则：玩家固定 6 兵种 + AI 阵法 tag 推导池",
+      "playerPool": [
+        "unit_daodun",
+        "unit_changqiang",
+        "unit_gongbing",
+        "unit_qibing",
+        "unit_zhongdun",
+        "unit_jibing"
+      ],
+      "playerPoolSize": 6,
+      "aiPoolMode": "derived_by_formation_tags",
+      "outcomes": {
+        "player_win": 12,
+        "ai_win": 18,
+        "draw": 0,
+        "aborted": 0
+      },
+      "playerWinRate": 0.4,
+      "playerWinRatePct": 40,
+      "aiWinRatePct": 60,
+      "drawRatePct": 0,
+      "averages": {
+        "aiPoolSize": 4.1,
+        "rounds": 12,
+        "targetDraws": 5.733333333333333,
+        "targetRefreshes": 0,
+        "targetDeploys": 5.7
+      },
+      "totals": {
+        "aiDerivedPoolUnits": 123,
+        "targetDraws": 172,
+        "targetRefreshes": 0,
+        "targetDeploys": 171,
+        "targetMatchesWithDraw": 30,
+        "targetMatchesWithDeploy": 30,
+        "outsidePoolDraws": 0
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_guanyu",
+            "gen_xiahouyuan"
+          ],
+          "aiGenerals": [
+            "gen_zhangfei",
+            "gen_sunquan",
+            "gen_caocao"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 2,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhugeliang",
+            "gen_sunce",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_zhangfei",
+            "gen_xiahoudun",
+            "gen_zhugeliang"
+          ],
+          "aiPoolSize": 5,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 3,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_caocao",
+            "gen_sunquan"
+          ],
+          "aiGenerals": [
+            "gen_zhaoyun",
+            "gen_guanyu",
+            "gen_zhangfei"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 4,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_zhugeliang",
+            "gen_simayi"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_sunjian",
+            "gen_liubei"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 7,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 5,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunce",
+            "gen_lvmeng",
+            "gen_zhugeliang"
+          ],
+          "aiGenerals": [
+            "gen_sunce",
+            "gen_caoren",
+            "gen_simayi"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 6,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_liubei",
+            "gen_sunjian",
+            "gen_simayi"
+          ],
+          "aiGenerals": [
+            "gen_sunjian",
+            "gen_liubei",
+            "gen_sunce"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 7,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caoren",
+            "gen_zhugeliang",
+            "gen_simayi"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_caocao",
+            "gen_guanyu"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 8,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_lvmeng",
+            "gen_sunquan"
+          ],
+          "aiGenerals": [
+            "gen_zhouyu",
+            "gen_zhugeliang",
+            "gen_simayi"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 9,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_zhangfei",
+            "gen_xiahouyuan"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_zhangfei",
+            "gen_zhouyu"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 10,
+          "targetRefreshes": 0,
+          "targetDeploys": 10,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 10,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_sunce",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_liubei",
+            "gen_zhangfei",
+            "gen_simayi"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 11,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caoren",
+            "gen_liubei",
+            "gen_xiahoudun"
+          ],
+          "aiGenerals": [
+            "gen_guanyu",
+            "gen_xiahouyuan",
+            "gen_lvmeng"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 12,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunce",
+            "gen_caoren",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_caoren",
+            "gen_zhaoyun",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 2,
+          "targetRefreshes": 0,
+          "targetDeploys": 2,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 13,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_xiahouyuan",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_caoren",
+            "gen_liubei"
+          ],
+          "aiPoolSize": 3,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 14,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_xiahoudun",
+            "gen_zhugeliang",
+            "gen_xiahouyuan"
+          ],
+          "aiGenerals": [
+            "gen_caoren",
+            "gen_simayi",
+            "gen_sunce"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 15,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_sunce",
+            "gen_zhouyu"
+          ],
+          "aiGenerals": [
+            "gen_sunjian",
+            "gen_zhugeliang",
+            "gen_guanyu"
+          ],
+          "aiPoolSize": 5,
+          "targetDraws": 8,
+          "targetRefreshes": 0,
+          "targetDeploys": 8,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 16,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_lvmeng",
+            "gen_caoren"
+          ],
+          "aiGenerals": [
+            "gen_xiahoudun",
+            "gen_zhouyu",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 5,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 17,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_caoren",
+            "gen_caocao"
+          ],
+          "aiGenerals": [
+            "gen_zhugeliang",
+            "gen_zhouyu",
+            "gen_zhangfei"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 18,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caocao",
+            "gen_zhugeliang",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_sunce",
+            "gen_guanyu",
+            "gen_caocao"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 19,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhaoyun",
+            "gen_zhugeliang",
+            "gen_caoren"
+          ],
+          "aiGenerals": [
+            "gen_lvmeng",
+            "gen_caocao",
+            "gen_zhaoyun"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 9,
+          "targetRefreshes": 0,
+          "targetDeploys": 9,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 20,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunquan",
+            "gen_guanyu",
+            "gen_sunjian"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_guanyu",
+            "gen_zhangfei"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 21,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_zhugeliang",
+            "gen_sunquan"
+          ],
+          "aiGenerals": [
+            "gen_zhouyu",
+            "gen_sunce",
+            "gen_zhugeliang"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 5,
+          "targetRefreshes": 0,
+          "targetDeploys": 5,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 22,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhugeliang",
+            "gen_guanyu",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_zhaoyun",
+            "gen_guanyu",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 23,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhangfei",
+            "gen_lvmeng",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_xiahouyuan",
+            "gen_sunjian"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 24,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_guanyu",
+            "gen_zhouyu",
+            "gen_lvmeng"
+          ],
+          "aiGenerals": [
+            "gen_xiahouyuan",
+            "gen_liubei",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 7,
+          "targetRefreshes": 0,
+          "targetDeploys": 7,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 25,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunquan",
+            "gen_xiahouyuan",
+            "gen_zhangfei"
+          ],
+          "aiGenerals": [
+            "gen_lvmeng",
+            "gen_liubei",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 4,
+          "targetRefreshes": 0,
+          "targetDeploys": 4,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 26,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_caoren",
+            "gen_sunce",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_guanyu",
+            "gen_sunjian",
+            "gen_zhouyu"
+          ],
+          "aiPoolSize": 5,
+          "targetDraws": 8,
+          "targetRefreshes": 0,
+          "targetDeploys": 8,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 27,
+          "outcome": "ai_win",
+          "winner": "ai",
+          "round": 12,
+          "playerGenerals": [
+            "gen_lvmeng",
+            "gen_zhangfei",
+            "gen_zhugeliang"
+          ],
+          "aiGenerals": [
+            "gen_guanyu",
+            "gen_xiahouyuan",
+            "gen_sunquan"
+          ],
+          "aiPoolSize": 3,
+          "targetDraws": 8,
+          "targetRefreshes": 0,
+          "targetDeploys": 8,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 28,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_zhouyu",
+            "gen_sunquan",
+            "gen_zhaoyun"
+          ],
+          "aiGenerals": [
+            "gen_lvmeng",
+            "gen_zhaoyun",
+            "gen_liubei"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 10,
+          "targetRefreshes": 0,
+          "targetDeploys": 10,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 29,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_sunjian",
+            "gen_sunquan",
+            "gen_zhouyu"
+          ],
+          "aiGenerals": [
+            "gen_simayi",
+            "gen_lvmeng",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 4,
+          "targetDraws": 6,
+          "targetRefreshes": 0,
+          "targetDeploys": 6,
+          "outsidePoolDraws": 0
+        },
+        {
+          "seed": 30,
+          "outcome": "player_win",
+          "winner": "player",
+          "round": 12,
+          "playerGenerals": [
+            "gen_simayi",
+            "gen_sunquan",
+            "gen_liubei"
+          ],
+          "aiGenerals": [
+            "gen_zhaoyun",
+            "gen_simayi",
+            "gen_xiahoudun"
+          ],
+          "aiPoolSize": 5,
+          "targetDraws": 3,
+          "targetRefreshes": 0,
+          "targetDeploys": 3,
+          "outsidePoolDraws": 0
+        }
+      ],
+      "elapsedMs": 29748
+    }
+  ],
+  "analysis": {
+    "baselinePlayerWinRatePct": 40,
+    "deltasPp": {
+      "fixed6_player_derived_ai": 0
+    },
+    "targetDeployDeltaVsBaseline": {
+      "fixed6_player_derived_ai": 49
+    },
+    "guardrails": {
+      "allOutsidePoolDrawsZero": true,
+      "allMatchesSettled": true
+    },
+    "observation": "供平衡观察，不等同于真人试玩或统计显著性结论；启用场景同时改变玩家抽池与 AI 阵法 tag 池。"
+  },
+  "totalElapsedMs": 59338
+}

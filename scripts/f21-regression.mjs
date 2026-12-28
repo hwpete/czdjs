@@ -163,8 +163,11 @@ const out = {
   ok: failures === 0,
   results,
 };
-await mkdir(path.join(ROOT, "evidence", "f21"), { recursive: true });
-await writeFile(path.join(ROOT, "evidence", "f21", "regression.json"), JSON.stringify(out, null, 2) + "\n", "utf8");
+const outDir = process.env.G05_EVIDENCE_DIR
+  ? path.join(ROOT, process.env.G05_EVIDENCE_DIR)
+  : path.join(ROOT, "evidence", "f21");
+await mkdir(outDir, { recursive: true });
+await writeFile(path.join(outDir, "regression.json"), JSON.stringify(out, null, 2) + "\n", "utf8");
 console.log(`F-21 regression: ${out.matches - out.failures}/${out.matches} PASS (config ${out.configVersion})`);
 if (failures > 0) {
   for (const result of results.filter((entry) => entry.failed.length > 0).slice(0, 5)) {

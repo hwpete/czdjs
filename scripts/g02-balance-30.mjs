@@ -7,7 +7,9 @@ import { createAiController } from "../src/core/ai/index.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TABLE_DIR = path.join(ROOT, "config", "generated", "tables");
-const OUT = path.join(ROOT, "evidence", "g02", "g02-balance-30.json");
+const OUT = process.env.G05_EVIDENCE_DIR
+  ? path.join(ROOT, process.env.G05_EVIDENCE_DIR, "g02-balance-30.json")
+  : path.join(ROOT, "evidence", "g02", "g02-balance-30.json");
 const runtimeConfig = JSON.parse(
   await readFile(path.join(ROOT, "config", "runtime.json"), "utf8"),
 );

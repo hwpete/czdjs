@@ -46,7 +46,10 @@ export type MoveSource =
   | "astar_local_goal"
   | "detour"
   | "contact_yield"
-  | "formation_follow";
+  | "formation_follow"
+  | "formation_soft_follow"
+  | "formation_yield"
+  | "backline_evade";
 
 export type WaitReason =
   | "at_goal"
@@ -106,6 +109,8 @@ export interface TickOptions {
   readonly dynamicBlockedCells?: readonly AxialCoord[];
   readonly flowGoals?: Partial<Record<Side, readonly AxialCoord[]>>;
   readonly formationGroups?: readonly FormationGroupInput[];
+  /** Per-unit source labels for combat-issued local goals (soft follow/yield/evade). */
+  readonly moveSourceOverrides?: ReadonlyMap<string, MoveSource>;
 }
 
 export interface CommitOptions {
@@ -406,6 +411,7 @@ export class MovementEngine {
   private goalVersion: number;
   private dynamicBlockedKeys: Set<string>;
   private flowGoalsOverride: Partial<Record<Side, readonly AxialCoord[]>>;
+  private tickMoveSourceOverrides: ReadonlyMap<string, MoveSource>;
   private readonly pathCache: Map<string, CachedPath>;
   private pending: Map<string, PendingEntry> | null;
   private planData: MovementTickPlan | null;
@@ -436,6 +442,7 @@ export class MovementEngine {
     this.goalVersion = 1;
     this.dynamicBlockedKeys = new Set<string>();
     this.flowGoalsOverride = {};
+    this.tickMoveSourceOverrides = new Map<string, MoveSource>();
     this.pathCache = new Map<string, CachedPath>();
     this.pending = null;
     this.planData = null;
@@ -1145,7 +1152,8 @@ export class MovementEngine {
           const cache = this.validCache(unit, "local_goal", goalKey, tick);
           if (cache !== undefined && cache.path.length > 0) {
             const next = cache.path[0];
-            if (tryMove(next, "astar_local_goal", false)) {
+            const source = this.tickMoveSourceOverrides.get(unit.id) ?? "astar_local_goal";
+            if (tryMove(next, source, false)) {
               // reserved
             } else {
               this.pathCache.set(unit.id, {
@@ -1598,6 +1606,7 @@ export class MovementEngine {
         this.pathCache.clear();
       }
     }
+    this.tickMoveSourceOverrides = options.moveSourceOverrides ?? new Map<string, MoveSource>();
   }
 
   private isCacheValid(

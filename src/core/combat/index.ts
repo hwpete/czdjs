@@ -11,6 +11,7 @@ import {
   compareOrderKey,
   milliHexPerTick,
   type MovementTickPlan,
+  type MoveSource,
   type ReservationRecord,
   type WaitRecord,
 } from "../movement/index.ts";
@@ -35,13 +36,16 @@ import {
   adviceForReason,
   isValidFormationSlotCell,
   matchFormationAttempt,
+  planFormationAnchor,
   resolveKnockbackTarget,
   validateFormationSlots,
   ZHUGELIANG_MAX_STACKS,
+  type FormationAnchorPlan,
   type FormationCandidateUnit,
   type FormationConfig,
   type FormationDef,
   type FormationFailureReason,
+  type FormationSlotDef,
 } from "../formation/index.ts";
 import { Xorshift32Stream } from "../rng/index.ts";
 import {
@@ -63,7 +67,8 @@ import {
   type TargetKind,
 } from "./formulas.ts";
 
-const FORMATION_RETRY_COOLDOWN_TICKS = 10 as const;
+const LEGACY_FORMATION_RETRY_COOLDOWN_TICKS = 10 as const;
+const LEGACY_FORMATION_STALL_TICKS = 6 as const;
 export const WALL_GUARD_RELEASE_HOLD_TICKS = 10 as const;
 
 export type CombatUnitKind = "unit" | "general" | "farmer";
@@ -138,6 +143,7 @@ export interface CombatUnitState {
   readonly moveSpeed: number;
   readonly formationId: string | null;
   readonly formationSlotIndex: number | null;
+  readonly wallCommitted: boolean;
   readonly scatterLine: boolean;
   readonly soloActive: boolean;
   readonly soloIntervalStacks: number;
@@ -192,7 +198,8 @@ export type CombatFormationEvent =
       readonly reason:
         | FormationFailureReason
         | "member_died"
-        | "leader_died";
+        | "leader_died"
+        | "timeout";
     }
   | {
       readonly type: "buffer_started";
@@ -231,7 +238,20 @@ export type CombatFormationEvent =
         | "below_threshold"
         | "replacement_failed"
         | "buffer_expired"
+        | "timeout"
+        | "detached"
+        | "stuck"
         | "stalled";
+    }
+  | {
+      readonly type: "member_detached";
+      readonly tick: number;
+      readonly side: CombatSide;
+      readonly generalUnitId: string;
+      readonly formationId: string;
+      readonly unitId: string;
+      readonly slotIndex: number;
+      readonly reason: "detached" | "stuck";
     }
   | {
       readonly type: "scatter_line_enter" | "scatter_line_exit";
@@ -417,6 +437,7 @@ interface RuntimeUnit {
   formationAttackPctFixed: number;
   formationId: string | null;
   formationSlotIndex: number | null;
+  wallCommitted: boolean;
   scatterLineActive: boolean;
   soloActive: boolean;
   soloIntervalStacks: number;
@@ -455,6 +476,8 @@ interface RuntimeUnit {
 interface RuntimeFormationMember {
   readonly slotIndex: number;
   arrived: boolean;
+  stuckTicks: number;
+  detachedTicks: number;
 }
 
 interface RuntimeReplacement {
@@ -473,6 +496,8 @@ interface RuntimeFormation {
   bufferTicksRemaining: number;
   bufferStartedTick: number | null;
   stalledTicks: number;
+  anchor: AxialCoord | null;
+  placingStartedTick: number;
 }
 
 interface RuntimeWall {
@@ -541,6 +566,9 @@ export class CombatEngine {
   private readonly unitMoveOverrides: Map<string, AxialCoord>;
   private readonly guardGoals: Map<string, { readonly threatId: string; readonly goal: AxialCoord }>;
   private readonly guardLeaseUntil: Map<string, number>;
+  private readonly tickMoveSourceOverrides: Map<string, MoveSource>;
+  private readonly formationAnchorPlanCache: Map<string, FormationAnchorPlan | null>;
+  private readonly stagingAnchorCandidates: Map<string, readonly AxialCoord[]>;
   private readonly formations: Map<string, RuntimeFormation>;
   private readonly formationRetryBlockedUntil: Map<string, number>;
   private readonly adviceCooldown: Map<string, number>;
@@ -577,6 +605,9 @@ export class CombatEngine {
     this.unitMoveOverrides = new Map();
     this.guardGoals = new Map();
     this.guardLeaseUntil = new Map();
+    this.tickMoveSourceOverrides = new Map();
+    this.formationAnchorPlanCache = new Map();
+    this.stagingAnchorCandidates = new Map();
     this.formations = new Map();
     this.formationRetryBlockedUntil = new Map();
     this.adviceCooldown = new Map();
@@ -813,6 +844,7 @@ export class CombatEngine {
       formationAttackPctFixed: 0,
       formationId: null,
       formationSlotIndex: null,
+      wallCommitted: false,
       scatterLineActive: false,
       soloActive: false,
       soloIntervalStacks: 0,
@@ -1016,6 +1048,7 @@ export class CombatEngine {
     this.history = [];
     this.targetLocks.clear();
     this.unitMoveOverrides.clear();
+    this.tickMoveSourceOverrides.clear();
     this.guardGoals.clear();
     this.pendingRepairs = [];
     this.pendingRoundStartHeals = [];
@@ -1124,10 +1157,16 @@ export class CombatEngine {
     }
 
     this.runEntryStep(tick, entries, generalSpawns);
+    if (tick === 1) {
+      this.revalidateFormationsForRound(tick, formationEvents);
+    }
 
     const yielded = new Set<string>();
+    this.tickMoveSourceOverrides.clear();
     this.prepareEngagement();
     this.applyFormationMovement();
+    this.applyFormationTactics();
+    this.applyBacklineEvasion();
 
     for (const unit of this.units.values()) {
       if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
@@ -1187,6 +1226,7 @@ export class CombatEngine {
     try {
       const plan: MovementTickPlan = this.movement.planTick({
         formationGroups: this.formationGroupsForMovement(),
+        moveSourceOverrides: this.tickMoveSourceOverrides,
       });
       movementResult = this.movement.commitTick();
       void plan;
@@ -1236,8 +1276,9 @@ export class CombatEngine {
     }
     this.releaseStalledFormations(tick, movementResult, formationEvents);
 
+    const movedAfterMove = new Set(movementResult.moves.map((move) => move.unitId));
     const engagedAfterMove = this.computeEngagedMap();
-    this.runFormationPreAttack(tick, engagedAfterMove, formationEvents);
+    this.runFormationPreAttack(tick, engagedAfterMove, formationEvents, movedAfterMove);
     this.syncFormationBonuses();
     this.applyStragglerState(tick, engagedAfterMove, formationEvents);
     this.refreshAllUnitStats();
@@ -1246,6 +1287,8 @@ export class CombatEngine {
     const applied = this.applyAttackBatch(attacks, tick, formationEvents);
 
     this.runFormationPostDamage(tick, engagedAfterMove, formationEvents);
+    this.trackFormationMemberState(tick, movementResult, applied.attacks, formationEvents);
+    this.trackFormationStall(tick, movementResult, applied.attacks, formationEvents);
     this.syncFormationBonuses();
     const engagedAfterDamage = this.computeEngagedMap();
     this.applyStragglerState(tick, engagedAfterDamage, formationEvents);
@@ -1420,41 +1463,68 @@ export class CombatEngine {
     return unit.side === "ally" ? row >= 15 : row <= 14;
   }
 
-  private guardThreatFor(
-    unit: RuntimeUnit,
+  private wallThreatsByDefender(
     candidates: readonly TargetCandidate[],
-  ): TargetCandidate | null {
-    if (unit.cell === null) return null;
-    if (!this.inOwnHalf(unit)) return null;
-    const threats: TargetCandidate[] = [];
+  ): Readonly<Record<CombatSide, readonly TargetCandidate[]>> {
+    const bySide: Record<CombatSide, TargetCandidate[]> = { ally: [], enemy: [] };
     for (const candidate of candidates) {
-      if (candidate.side === unit.side) continue;
-      if (!isTargetableCandidate(candidate)) continue;
-      const candidateCell = candidate.cell as AxialCoord;
+      if (!isTargetableCandidate(candidate) || candidate.cell === null) continue;
+      const defender = oppositeSide(candidate.side);
       const enemyUnit = this.units.get(candidate.id);
       const enemyWallRange = enemyUnit
         ? this.wallAttackRangeFor(enemyUnit)
         : this.config.wallAttackRange;
-      let adjacent = false;
-      for (const wallCell of this.wallCells[unit.side]) {
-        if (hexDistance(candidateCell, wallCell) <= enemyWallRange) {
-          adjacent = true;
+      for (const wallCell of this.wallCells[defender]) {
+        if (hexDistance(candidate.cell, wallCell) <= enemyWallRange) {
+          bySide[defender].push(candidate);
           break;
         }
       }
-      if (!adjacent) continue;
-      threats.push(candidate);
+    }
+    return {
+      ally: Object.freeze(bySide.ally),
+      enemy: Object.freeze(bySide.enemy),
+    };
+  }
+
+  private guardThreatFor(
+    unit: RuntimeUnit,
+    candidates: readonly TargetCandidate[],
+    wallThreats?: Readonly<Record<CombatSide, readonly TargetCandidate[]>>,
+  ): TargetCandidate | null {
+    if (unit.cell === null) return null;
+    if (!this.inOwnHalf(unit)) return null;
+    const threats: TargetCandidate[] = [];
+    if (wallThreats !== undefined) {
+      for (const candidate of wallThreats[unit.side]) {
+        if (candidate.side !== unit.side && isTargetableCandidate(candidate)) {
+          threats.push(candidate);
+        }
+      }
+    } else {
+      for (const candidate of candidates) {
+        if (candidate.side === unit.side) continue;
+        if (!isTargetableCandidate(candidate)) continue;
+        const candidateCell = candidate.cell as AxialCoord;
+        const enemyUnit = this.units.get(candidate.id);
+        const enemyWallRange = enemyUnit
+          ? this.wallAttackRangeFor(enemyUnit)
+          : this.config.wallAttackRange;
+        let adjacent = false;
+        for (const wallCell of this.wallCells[unit.side]) {
+          if (hexDistance(candidateCell, wallCell) <= enemyWallRange) {
+            adjacent = true;
+            break;
+          }
+        }
+        if (!adjacent) continue;
+        threats.push(candidate);
+      }
     }
     if (threats.length === 0) return null;
     threats.sort((left, right) => {
-      const leftDistance = hexDistance(
-        unit.cell as AxialCoord,
-        left.cell as AxialCoord,
-      );
-      const rightDistance = hexDistance(
-        unit.cell as AxialCoord,
-        right.cell as AxialCoord,
-      );
+      const leftDistance = hexDistance(unit.cell as AxialCoord, left.cell as AxialCoord);
+      const rightDistance = hexDistance(unit.cell as AxialCoord, right.cell as AxialCoord);
       if (leftDistance !== rightDistance) return leftDistance - rightDistance;
       return compareOrderKey(
         { confirmSeq: left.confirmSeq, unitId: left.id },
@@ -1496,6 +1566,8 @@ export class CombatEngine {
 
   private prepareEngagement(): void {
     const candidates = this.targetCandidates();
+    const wallThreats = this.wallThreatsByDefender(candidates);
+    for (const unit of this.units.values()) unit.wallCommitted = false;
     const ordered = this.sortedUnitsByOrderKey().filter(
       (unit) =>
         unit.status === "on_field" &&
@@ -1542,7 +1614,7 @@ export class CombatEngine {
       const target = this.selectTargetWithLock(unit, candidates);
       if (target !== null) continue;
       if (this.unitMoveOverrides.has(unit.id)) continue;
-      const threat = this.guardThreatFor(unit, candidates);
+      const threat = this.guardThreatFor(unit, candidates, wallThreats);
       const existing = this.guardGoals.get(unit.id);
       if (threat !== null && threat.cell !== null) {
         const leaseUntil = tick + WALL_GUARD_RELEASE_HOLD_TICKS;
@@ -1568,7 +1640,7 @@ export class CombatEngine {
         guardPlans.push({ unit, goal: active });
         continue;
       }
-      const threat = this.guardThreatFor(unit, candidates);
+      const threat = this.guardThreatFor(unit, candidates, wallThreats);
       if (threat === null || threat.cell === null) continue;
       const candidatesCells = this.guardApproachCells(unit, threat.cell)
         .filter((cell) => {
@@ -1611,6 +1683,7 @@ export class CombatEngine {
       goalForUnit.set(plan.unit.id, plan.goal);
     }
 
+    const marchAttackAllowed = this.config.formationBehavior.marchAttackAllowed;
     for (const unit of ordered) {
       const target = this.selectTargetWithLock(unit, candidates);
       let engaged = target !== null;
@@ -1619,7 +1692,20 @@ export class CombatEngine {
       const offset = axialToOffset(cell);
       const onEntryCell = this.map.isEntryCell(offset.col, offset.row);
       if (target !== null) {
-        localGoal = onEntryCell ? null : freezeAxial(cell);
+        // C3: melee stops on an adjacent target; ranged units keep moving while
+        // attacking when the march-attack switch is on. A solo rear guard that
+        // is engaging an attacker at its own wall still holds its firing post.
+        if (
+          unit.rangeType === "melee" ||
+          !marchAttackAllowed ||
+          (this.inOwnHalf(unit) && this.guardThreatFor(unit, candidates, wallThreats) !== null)
+        ) {
+          localGoal = onEntryCell ? null : freezeAxial(cell);
+        } else if (this.unitMoveOverrides.has(unit.id)) {
+          localGoal = freezeAxial(this.unitMoveOverrides.get(unit.id) as AxialCoord);
+        } else {
+          localGoal = null;
+        }
       } else if (this.unitMoveOverrides.has(unit.id)) {
         const goal = this.unitMoveOverrides.get(unit.id) as AxialCoord;
         localGoal = freezeAxial(goal);
@@ -1648,6 +1734,8 @@ export class CombatEngine {
         }
         engaged = false;
       }
+      unit.wallCommitted =
+        target === null && this.isAdjacentToWall(unit, oppositeSide(unit.side));
       try {
         this.movement.updateUnit(unit.id, { engaged, localGoal });
       } catch (error) {
@@ -1674,7 +1762,9 @@ export class CombatEngine {
     generalCell: AxialCoord,
   ): AxialCoord | null {
     const def = this.formationDef(inst);
-    const result = formationSlotCells(def, generalCell, inst.side).find(
+    const anchor =
+      inst.phase === "placing" && inst.anchor !== null ? inst.anchor : generalCell;
+    const result = formationSlotCells(def, anchor, inst.side).find(
       (entry) => entry.slotIndex === slotIndex,
     );
     return result ? result.cell : null;
@@ -1688,17 +1778,20 @@ export class CombatEngine {
     return null;
   }
 
-  private stagingAnchorFor(
-    general: RuntimeUnit,
+  private stagingAnchorCandidatesFor(
     def: FormationDef,
-  ): AxialCoord | null {
-    const side = general.side;
+    side: CombatSide,
+  ): readonly AxialCoord[] {
+    const key = `${def.id}|${side}`;
+    const cached = this.stagingAnchorCandidates.get(key);
+    if (cached !== undefined) return cached;
     const idealOffset = side === "ally" ? { col: 9, row: 26 } : { col: 10, row: 3 };
     const ideal = offsetToAxial(idealOffset.col, idealOffset.row);
     const candidates = this.map
       .deployPassableCells(side)
       .filter((cell) => !this.map.isEntryCell(cell.col, cell.row, side))
       .map((cell) => freezeAxial(offsetToAxial(cell.col, cell.row)))
+      .filter((cell) => validateFormationSlots(this.map, def, cell, side).ok)
       .sort((left, right) => {
         const leftDistance = hexDistance(left, ideal);
         const rightDistance = hexDistance(right, ideal);
@@ -1706,8 +1799,16 @@ export class CombatEngine {
         if (left.r !== right.r) return left.r - right.r;
         return left.q - right.q;
       });
-    for (const cell of candidates) {
-      if (!validateFormationSlots(this.map, def, cell, side).ok) continue;
+    const frozen = Object.freeze(candidates);
+    this.stagingAnchorCandidates.set(key, frozen);
+    return frozen;
+  }
+
+  private stagingAnchorFor(
+    general: RuntimeUnit,
+    def: FormationDef,
+  ): AxialCoord | null {
+    for (const cell of this.stagingAnchorCandidatesFor(def, general.side)) {
       const occupant = this.occupantAt(cell);
       if (occupant !== null && occupant !== general.id) continue;
       return cell;
@@ -1812,6 +1913,7 @@ export class CombatEngine {
     from: AxialCoord,
     to: AxialCoord,
     occupied: ReadonlySet<string>,
+    leash?: { readonly center: AxialCoord; readonly radius: number },
   ): AxialCoord | null {
     if (sameCoord(from, to)) return from;
     const goalKey = `${to.q},${to.r}`;
@@ -1839,12 +1941,51 @@ export class CombatEngine {
         const offset = axialToOffset(neighbor);
         if (!this.map.isInGrid(offset.col, offset.row)) continue;
         if (this.map.isBlocked(offset.col, offset.row)) continue;
+        if (this.map.isEntryCell(offset.col, offset.row)) continue;
+        if (leash !== undefined && hexDistance(neighbor, leash.center) > leash.radius) {
+          continue;
+        }
         const key = `${neighbor.q},${neighbor.r}`;
         if (parent.has(key) || occupied.has(key)) continue;
         parent.set(key, currentKey);
         coordByKey.set(key, freezeAxial(neighbor));
         queue.push(freezeAxial(neighbor));
       }
+    }
+    return null;
+  }
+
+  private findSoftFollowStep(
+    from: AxialCoord,
+    goal: AxialCoord,
+    occupied: ReadonlySet<string>,
+    leash?: { readonly center: AxialCoord; readonly radius: number },
+  ): AxialCoord | null {
+    const goalKey = `${goal.q},${goal.r}`;
+    if (!occupied.has(goalKey)) {
+      return this.findStepToward(from, goal, occupied, leash);
+    }
+    const waitingSpots = axialNeighbors(goal)
+      .filter((cell) => {
+        if (!this.isPassableGoalCell(cell)) return false;
+        if (sameCoord(cell, from)) return false;
+        if (leash !== undefined && hexDistance(cell, leash.center) > leash.radius) {
+          return false;
+        }
+        return !occupied.has(`${cell.q},${cell.r}`);
+      })
+      .sort((left, right) => {
+        const leftDistance = hexDistance(from, left);
+        const rightDistance = hexDistance(from, right);
+        if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+        const leftOffset = axialToOffset(left);
+        const rightOffset = axialToOffset(right);
+        if (leftOffset.row !== rightOffset.row) return leftOffset.row - rightOffset.row;
+        return leftOffset.col - rightOffset.col;
+      });
+    for (const waitingSpot of waitingSpots) {
+      const step = this.findStepToward(from, waitingSpot, occupied, leash);
+      if (step !== null && !sameCoord(step, from)) return step;
     }
     return null;
   }
@@ -1868,6 +2009,283 @@ export class CombatEngine {
     });
   }
 
+  private formationSlotDef(
+    inst: RuntimeFormation,
+    def: FormationDef,
+    unitId: string,
+  ): FormationSlotDef | null {
+    const member = inst.members.get(unitId);
+    if (!member) return null;
+    return def.slots.find((slot) => slot.slotIndex === member.slotIndex) ?? null;
+  }
+
+  private formationDynamicMode(): boolean {
+    const b = this.config.formationBehavior;
+    return (
+      b.engageFormEnabled ||
+      b.softFollowEnabled ||
+      b.wallRelaxEnabled ||
+      b.largePartialEnabled ||
+      b.frontInterceptEnabled ||
+      b.backYieldEnabled
+    );
+  }
+
+  private effectiveFormationRetryCooldown(): number {
+    return this.formationDynamicMode()
+      ? this.config.formationBehavior.retryCooldownTicks
+      : LEGACY_FORMATION_RETRY_COOLDOWN_TICKS;
+  }
+
+  private effectiveFormationRebuildCooldown(): number {
+    return this.formationDynamicMode()
+      ? Math.max(1, this.config.formationBehavior.rebuildCooldownTicks)
+      : 1;
+  }
+
+  private aliveFormationMembers(inst: RuntimeFormation): RuntimeUnit[] {
+    const alive: RuntimeUnit[] = [];
+    for (const unitId of inst.members.keys()) {
+      const unit = this.units.get(unitId);
+      if (
+        unit === undefined ||
+        unit.status !== "on_field" ||
+        unit.cell === null ||
+        unit.hp <= 0
+      ) {
+        continue;
+      }
+      alive.push(unit);
+    }
+    return alive;
+  }
+
+  private forwardRowScore(cell: AxialCoord, side: CombatSide): number {
+    const row = axialToOffset(cell).row;
+    return side === "ally" ? row : -row;
+  }
+
+  private compareUnitsByOrder(left: RuntimeUnit, right: RuntimeUnit): number {
+    return compareOrderKey(
+      { confirmSeq: left.confirmSeq, unitId: left.id },
+      { confirmSeq: right.confirmSeq, unitId: right.id },
+    );
+  }
+
+  private aliveFrontMembers(inst: RuntimeFormation, def: FormationDef): RuntimeUnit[] {
+    const alive = this.aliveFormationMembers(inst);
+    const front = alive.filter(
+      (unit) => this.formationSlotDef(inst, def, unit.id)?.line === "front",
+    );
+    if (front.length > 0) return front.sort((a, b) => this.compareUnitsByOrder(a, b));
+    const fallback = alive
+      .slice()
+      .sort((left, right) => {
+        const leftCell = left.cell as AxialCoord;
+        const rightCell = right.cell as AxialCoord;
+        const rowDiff =
+          this.forwardRowScore(leftCell, inst.side) -
+          this.forwardRowScore(rightCell, inst.side);
+        if (rowDiff !== 0) return rowDiff;
+        return this.compareUnitsByOrder(left, right);
+      });
+    return fallback.length > 0 ? [fallback[0]] : [];
+  }
+
+  private aliveBackMembers(
+    inst: RuntimeFormation,
+    def: FormationDef,
+    includeGeneral: boolean,
+  ): RuntimeUnit[] {
+    return this.aliveFormationMembers(inst)
+      .filter((unit) => {
+        if (!includeGeneral && unit.id === inst.generalUnitId) return false;
+        return this.formationSlotDef(inst, def, unit.id)?.line === "back";
+      })
+      .sort((a, b) => this.compareUnitsByOrder(a, b));
+  }
+
+  private frontLineScore(inst: RuntimeFormation, def: FormationDef): number | null {
+    const fronts = this.aliveFrontMembers(inst, def);
+    let score: number | null = null;
+    for (const unit of fronts) {
+      if (unit.cell === null) continue;
+      const value = this.forwardRowScore(unit.cell, inst.side);
+      if (score === null || value < score) score = value;
+    }
+    return score;
+  }
+
+  private frontDutySatisfied(unit: RuntimeUnit, candidates: readonly TargetCandidate[]): boolean {
+    if (unit.cell === null) return false;
+    const target = this.selectTargetWithLock(unit, candidates);
+    if (target !== null) return true;
+    return this.isAdjacentToWall(unit, oppositeSide(unit.side));
+  }
+
+  private shouldAnchorHold(
+    inst: RuntimeFormation,
+    def: FormationDef,
+    candidates: readonly TargetCandidate[],
+  ): boolean {
+    const fronts = this.aliveFrontMembers(inst, def);
+    if (fronts.length === 0) return false;
+    const general = this.units.get(inst.generalUnitId);
+    if (general !== undefined && general.cell !== null) {
+      const leash = this.config.formationBehavior.leashRadius;
+      const hasLaggard = this.aliveFormationMembers(inst).some(
+        (unit) =>
+          unit.id !== general.id &&
+          unit.cell !== null &&
+          hexDistance(unit.cell, general.cell as AxialCoord) >= leash,
+      );
+      if (hasLaggard) return true;
+    }
+    return fronts.every((unit) => this.frontDutySatisfied(unit, candidates));
+  }
+
+  private setUnitGoal(
+    unit: RuntimeUnit,
+    goal: AxialCoord,
+    source: MoveSource,
+    engaged = false,
+  ): void {
+    if (unit.cell === null || this.movement.getUnit(unit.id) === null) return;
+    this.tickMoveSourceOverrides.set(unit.id, source);
+    this.movement.updateUnit(unit.id, {
+      engaged,
+      localGoal: freezeAxial(goal),
+    });
+  }
+
+  private holdUnitForTick(unit: RuntimeUnit): void {
+    if (unit.cell === null) return;
+    this.tickMoveSourceOverrides.delete(unit.id);
+    this.holdMovement(unit);
+  }
+
+  private isPassableGoalCell(cell: AxialCoord): boolean {
+    return isValidFormationSlotCell(this.map, cell) === null;
+  }
+
+  private cellsWithinRadius(center: AxialCoord, radius: number): AxialCoord[] {
+    const max = Math.max(0, Math.floor(radius));
+    const seen = new Set<string>([`${center.q},${center.r}`]);
+    const result: AxialCoord[] = [freezeAxial(center)];
+    const queue: { readonly cell: AxialCoord; readonly distance: number }[] = [
+      { cell: center, distance: 0 },
+    ];
+    for (let head = 0; head < queue.length; head += 1) {
+      const item = queue[head];
+      if (item.distance >= max) continue;
+      for (const neighbor of axialNeighbors(item.cell)) {
+        const offset = axialToOffset(neighbor);
+        if (!this.map.isInGrid(offset.col, offset.row)) continue;
+        const key = `${neighbor.q},${neighbor.r}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const next = freezeAxial(neighbor);
+        result.push(next);
+        queue.push({ cell: next, distance: item.distance + 1 });
+      }
+    }
+    return result;
+  }
+
+  private clampFormationFollowGoal(
+    inst: RuntimeFormation,
+    def: FormationDef,
+    generalCell: AxialCoord,
+    slot: FormationSlotDef,
+    desired: AxialCoord,
+  ): AxialCoord | null {
+    const b = this.config.formationBehavior;
+    const lineFloor =
+      inst.phase === "formed" && slot.line === "back" && b.backYieldEnabled
+        ? this.frontLineScore(inst, def)
+        : null;
+    const acceptable = (cell: AxialCoord): boolean => {
+      if (!this.isPassableGoalCell(cell)) return false;
+      if (hexDistance(generalCell, cell) > b.leashRadius) return false;
+      if (
+        lineFloor !== null &&
+        this.forwardRowScore(cell, inst.side) < lineFloor
+      ) {
+        return false;
+      }
+      return true;
+    };
+    if (acceptable(desired)) return freezeAxial(desired);
+    const candidates = this.cellsWithinRadius(generalCell, b.leashRadius).filter(
+      (cell) => acceptable(cell),
+    );
+    candidates.sort((left, right) => {
+      const leftDesired = hexDistance(left, desired);
+      const rightDesired = hexDistance(right, desired);
+      if (leftDesired !== rightDesired) return leftDesired - rightDesired;
+      const leftCenter = hexDistance(left, generalCell);
+      const rightCenter = hexDistance(right, generalCell);
+      if (leftCenter !== rightCenter) return leftCenter - rightCenter;
+      if (left.r !== right.r) return left.r - right.r;
+      return left.q - right.q;
+    });
+    return candidates[0] ?? null;
+  }
+
+  private nextFormationAnchorCell(
+    inst: RuntimeFormation,
+    general: RuntimeUnit,
+  ): AxialCoord {
+    if (general.cell === null) return { q: 0, r: 0 };
+    const field = this.movement.getFlowField(general.side);
+    const currentKey = `${general.cell.q},${general.cell.r}`;
+    const currentDistance = field.distance.get(currentKey);
+    if (currentDistance === undefined || currentDistance <= 0) {
+      return freezeAxial(general.cell);
+    }
+    const enemies = this.formationEnemyUnits(inst.side);
+    const candidates = axialNeighbors(general.cell).filter((cell) => {
+      if (!this.isPassableGoalCell(cell)) return false;
+      const distance = field.distance.get(`${cell.q},${cell.r}`);
+      if (distance === undefined || distance >= currentDistance) return false;
+      return enemies.every(
+        (enemy) => enemy.cell === null || !sameCoord(cell, enemy.cell),
+      );
+    });
+    candidates.sort((left, right) => {
+      const leftDistance = field.distance.get(`${left.q},${left.r}`) as number;
+      const rightDistance = field.distance.get(`${right.q},${right.r}`) as number;
+      if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+      const leftOffset = axialToOffset(left);
+      const rightOffset = axialToOffset(right);
+      if (leftOffset.row !== rightOffset.row) return leftOffset.row - rightOffset.row;
+      return leftOffset.col - rightOffset.col;
+    });
+    return candidates[0] ?? freezeAxial(general.cell);
+  }
+
+  private formationMembership(
+    unitId: string,
+  ): {
+    readonly inst: RuntimeFormation;
+    readonly def: FormationDef;
+    readonly slot: FormationSlotDef | null;
+    readonly member: RuntimeFormationMember;
+  } | null {
+    for (const inst of this.formations.values()) {
+      const member = inst.members.get(unitId);
+      if (!member) continue;
+      const def = this.formationDef(inst);
+      return {
+        inst,
+        def,
+        slot: def.slots.find((entry) => entry.slotIndex === member.slotIndex) ?? null,
+        member,
+      };
+    }
+    return null;
+  }
+
   private formationGroupsForMovement(): readonly {
     readonly leaderId: string;
     readonly memberIds: readonly string[];
@@ -1876,6 +2294,7 @@ export class CombatEngine {
       readonly leaderId: string;
       readonly memberIds: readonly string[];
     }[] = [];
+    if (this.config.formationBehavior.softFollowEnabled) return Object.freeze(groups);
     for (const inst of this.sortedFormations()) {
       if (inst.phase !== "formed" || inst.replacement !== null) continue;
       const memberIds = [...inst.members.keys()];
@@ -1905,26 +2324,123 @@ export class CombatEngine {
   }
 
   /**
-   * Placement: the leader general holds position and members walk local steps
-   * to their slot cells. Replacement transit also holds the general/arrived
-   * members while the replacement walks to the vacant slot. Once formed, the
-   * whole formation is passed to the movement engine as a lockstep group so
-   * members always translate together with their relative slot offsets.
+   * G-04 movement:
+   * - placing: leader returns to the chosen anchor; when allowed in combat the
+   *   leader is no longer pinned, and members soft-follow their slot targets.
+   * - formed: anchor (leader) follows the frontline need; each member uses its
+   *   own local A* toward the slot, clamped to formation_leash_radius.
+   * When soft_follow is disabled, the legacy strict lockstep group is used.
    */
   private applyFormationMovement(): void {
+    const b = this.config.formationBehavior;
     for (const inst of this.formations.values()) {
       const general = this.units.get(inst.generalUnitId);
       if (!general || general.cell === null || general.hp <= 0) continue;
+
       if (inst.phase === "placing") {
-        this.holdMovement(general);
+        if (!b.engageFormEnabled && !b.softFollowEnabled) {
+          this.holdMovement(general);
+          for (const [unitId, member] of inst.members) {
+            if (unitId === inst.generalUnitId) continue;
+            const unit = this.units.get(unitId);
+            if (!unit || unit.cell === null || unit.hp <= 0) continue;
+            const target = this.slotCellFor(inst, member.slotIndex, general.cell);
+            if (target !== null) this.placeStep(unit, target);
+          }
+          continue;
+        }
+
+        if (inst.anchor !== null && sameCoord(general.cell, inst.anchor)) {
+          inst.anchor = null;
+        }
+        const candidates = this.targetCandidates();
+        if (inst.anchor !== null) {
+          const next = this.findStepToward(
+            general.cell,
+            inst.anchor,
+            this.occupiedKeysExcluding(general.id),
+          );
+          if (next !== null && !sameCoord(next, general.cell)) {
+            this.setUnitGoal(general, next, "formation_soft_follow", false);
+          } else {
+            this.holdUnitForTick(general);
+          }
+        } else {
+          const anyEngaged = this.aliveFormationMembers(inst).some(
+            (unit) => this.selectTargetWithLock(unit, candidates) !== null,
+          );
+          if (!anyEngaged || this.shouldAnchorHold(inst, this.formationDef(inst), candidates)) {
+            this.holdUnitForTick(general);
+          } else {
+            const generalTarget = this.selectTargetWithLock(general, candidates);
+            const mustStopMelee =
+              general.rangeType === "melee" && generalTarget !== null;
+            if (!b.marchAttackAllowed && generalTarget !== null) {
+              this.holdUnitForTick(general);
+            } else if (mustStopMelee) {
+              this.holdUnitForTick(general);
+            } else if (this.unitMoveOverrides.has(general.id)) {
+              this.setUnitGoal(
+                general,
+                this.unitMoveOverrides.get(general.id) as AxialCoord,
+                "astar_local_goal",
+                false,
+              );
+            } else {
+              this.tickMoveSourceOverrides.delete(general.id);
+              this.movement.updateUnit(general.id, { engaged: false, localGoal: null });
+            }
+          }
+        }
+
         for (const [unitId, member] of inst.members) {
           if (unitId === inst.generalUnitId) continue;
           const unit = this.units.get(unitId);
           if (!unit || unit.cell === null || unit.hp <= 0) continue;
-          const target = this.slotCellFor(inst, member.slotIndex, general.cell);
-          if (target !== null) this.placeStep(unit, target);
+          const slot = this.formationSlotDef(inst, this.formationDef(inst), unitId);
+          const target =
+            slot === null ? null : this.slotCellFor(inst, member.slotIndex, general.cell);
+          const unitTarget = this.selectTargetWithLock(unit, candidates);
+          const mustStopMelee =
+            unit.rangeType === "melee" && unitTarget !== null;
+          if ((!b.marchAttackAllowed && unitTarget !== null) || mustStopMelee) {
+            this.holdUnitForTick(unit);
+            continue;
+          }
+          if (slot === null || target === null) {
+            this.holdUnitForTick(unit);
+            continue;
+          }
+          const follow = this.clampFormationFollowGoal(
+            inst,
+            this.formationDef(inst),
+            general.cell,
+            slot,
+            target,
+          );
+          if (follow === null || sameCoord(unit.cell, follow)) {
+            this.holdUnitForTick(unit);
+          } else {
+            const next = this.findSoftFollowStep(
+              unit.cell,
+              follow,
+              this.occupiedKeysExcluding(unit.id),
+              {
+                center: inst.anchor ?? general.cell,
+                radius: b.leashRadius,
+              },
+            );
+            if (next === null || sameCoord(next, unit.cell)) {
+              this.holdUnitForTick(unit);
+            } else {
+              this.setUnitGoal(unit, next, "formation_soft_follow", false);
+            }
+          }
         }
-      } else if (inst.phase === "formed" && inst.replacement !== null) {
+        continue;
+      }
+
+      if (inst.phase === "formed" && inst.replacement !== null) {
         this.holdMovement(general);
         for (const unitId of inst.members.keys()) {
           const unit = this.units.get(unitId);
@@ -1939,10 +2455,12 @@ export class CombatEngine {
           );
           if (target !== null) this.placeStep(replacement, target);
         }
-      } else if (inst.phase === "formed") {
-        // Strict formation marching: if any member is engaged, the whole
-        // formation holds position to fight; otherwise the movement engine
-        // translates all members together with the leader.
+        continue;
+      }
+
+      if (inst.phase !== "formed") continue;
+      if (!b.softFollowEnabled) {
+        // Legacy strict formation marching (also the all-switches-off fallback).
         let anyEngaged = false;
         for (const unitId of inst.members.keys()) {
           const unit = this.units.get(unitId);
@@ -1967,6 +2485,81 @@ export class CombatEngine {
           for (const unitId of inst.members.keys()) {
             const unit = this.units.get(unitId);
             if (unit && unit.cell !== null) this.holdMovement(unit);
+          }
+        }
+        continue;
+      }
+
+      const def = this.formationDef(inst);
+      const candidates = this.targetCandidates();
+      const generalTarget = this.selectTargetWithLock(general, candidates);
+      const shouldHold = this.shouldAnchorHold(inst, def, candidates);
+      const followAnchor = shouldHold
+        ? freezeAxial(general.cell)
+        : this.nextFormationAnchorCell(inst, general);
+      if (!b.marchAttackAllowed && generalTarget !== null) {
+        this.holdUnitForTick(general);
+      } else if (shouldHold) {
+        this.holdUnitForTick(general);
+      } else if (general.rangeType === "melee" && generalTarget !== null) {
+        this.holdUnitForTick(general);
+      } else if (!this.unitMoveOverrides.has(general.id)) {
+        // A ranged leader with a target may keep marching while attacking; an
+        // unengaged leader follows the normal flow/A* toward the enemy wall.
+        const current = this.movement.getUnit(general.id);
+        if (current !== null && current.localGoal !== null) {
+          this.tickMoveSourceOverrides.delete(general.id);
+          this.movement.updateUnit(general.id, { engaged: false, localGoal: null });
+        }
+      }
+
+      for (const [unitId, member] of inst.members) {
+        if (unitId === inst.generalUnitId) continue;
+        const unit = this.units.get(unitId);
+        if (!unit || unit.cell === null || unit.hp <= 0) continue;
+        const slot = this.formationSlotDef(inst, def, unitId);
+        if (slot === null) {
+          this.holdUnitForTick(unit);
+          continue;
+        }
+        const unitTarget = this.selectTargetWithLock(unit, candidates);
+        if (
+          (!b.marchAttackAllowed && unitTarget !== null) ||
+          (unit.rangeType === "melee" && unitTarget !== null) ||
+          (unit.rangeType === "melee" &&
+            this.isAdjacentToWall(unit, oppositeSide(unit.side)))
+        ) {
+          this.holdUnitForTick(unit);
+          continue;
+        }
+        const slotCell =
+          formationSlotCells(def, followAnchor, inst.side).find(
+            (entry) => entry.slotIndex === member.slotIndex,
+          )?.cell ?? null;
+        if (slotCell === null) {
+          this.holdUnitForTick(unit);
+          continue;
+        }
+        const follow = this.clampFormationFollowGoal(
+          inst,
+          def,
+          general.cell,
+          slot,
+          slotCell,
+        );
+        if (follow === null || sameCoord(unit.cell, follow)) {
+          this.holdUnitForTick(unit);
+        } else {
+          const next = this.findSoftFollowStep(
+            unit.cell,
+            follow,
+            this.occupiedKeysExcluding(unit.id),
+            { center: general.cell, radius: b.leashRadius },
+          );
+          if (next === null || sameCoord(next, unit.cell)) {
+            this.holdUnitForTick(unit);
+          } else {
+            this.setUnitGoal(unit, next, "formation_soft_follow", false);
           }
         }
       }
@@ -2051,14 +2644,14 @@ export class CombatEngine {
   private cancelPlacement(
     inst: RuntimeFormation,
     tick: number,
-    reason: FormationFailureReason | "member_died" | "leader_died",
+    reason: FormationFailureReason | "member_died" | "leader_died" | "timeout",
     events: CombatFormationEvent[],
   ): void {
     this.formations.delete(inst.generalUnitId);
     this.releaseFormationMovement(inst);
     this.formationRetryBlockedUntil.set(
       inst.generalUnitId,
-      tick + FORMATION_RETRY_COOLDOWN_TICKS,
+      tick + this.effectiveFormationRetryCooldown(),
     );
     events.push(
       Object.freeze({
@@ -2098,6 +2691,7 @@ export class CombatEngine {
     },
     events: CombatFormationEvent[],
   ): void {
+    if (this.formationDynamicMode()) return;
     const movedIds = new Set(movementResult.moves.map((move) => move.unitId));
     const blockedIds = new Set(
       movementResult.waits
@@ -2121,7 +2715,7 @@ export class CombatEngine {
         continue;
       }
       inst.stalledTicks += 1;
-      if (inst.stalledTicks >= 6) {
+      if (inst.stalledTicks >= LEGACY_FORMATION_STALL_TICKS) {
         this.scatterInstance(inst, tick, "stalled", events);
         this.formationRetryBlockedUntil.set(inst.generalUnitId, tick + 999);
       }
@@ -2136,11 +2730,18 @@ export class CombatEngine {
       | "below_threshold"
       | "replacement_failed"
       | "buffer_expired"
+      | "timeout"
+      | "detached"
+      | "stuck"
       | "stalled",
     events: CombatFormationEvent[],
   ): void {
     this.formations.delete(inst.generalUnitId);
-    this.formationRetryBlockedUntil.set(inst.generalUnitId, tick + 1);
+    this.releaseFormationMovement(inst);
+    this.formationRetryBlockedUntil.set(
+      inst.generalUnitId,
+      tick + this.effectiveFormationRebuildCooldown(),
+    );
     events.push(
       Object.freeze({
         type: "scatter" as const,
@@ -2162,6 +2763,187 @@ export class CombatEngine {
         [],
         events,
       );
+    }
+  }
+
+  private revalidateFormationsForRound(
+    tick: number,
+    events: CombatFormationEvent[],
+  ): void {
+    for (const inst of this.sortedFormations()) {
+      if (!this.formations.has(inst.generalUnitId)) continue;
+      const def = this.formationDef(inst);
+      const general = this.units.get(inst.generalUnitId);
+      if (
+        general === undefined ||
+        general.status !== "on_field" ||
+        general.cell === null ||
+        general.hp <= 0
+      ) {
+        if (inst.phase === "placing") {
+          this.cancelPlacement(inst, tick, "leader_died", events);
+        } else {
+          this.scatterInstance(inst, tick, "leader_died", events);
+        }
+        continue;
+      }
+      for (const unitId of [...inst.members.keys()]) {
+        if (unitId === inst.generalUnitId) continue;
+        const unit = this.units.get(unitId);
+        if (
+          unit === undefined ||
+          unit.status !== "on_field" ||
+          unit.cell === null ||
+          unit.hp <= 0
+        ) {
+          inst.members.delete(unitId);
+        }
+      }
+      const required =
+        def.sizeClass === "large"
+          ? Math.max(1, def.maintainThreshold)
+          : def.slots.length;
+      if (inst.members.size < required) {
+        if (inst.phase === "placing") {
+          this.cancelPlacement(inst, tick, "member_died", events);
+        } else {
+          this.scatterInstance(inst, tick, "below_threshold", events);
+        }
+      } else {
+        inst.stalledTicks = 0;
+      }
+    }
+  }
+
+  private trackFormationStall(
+    tick: number,
+    movementResult: { readonly moves: readonly { readonly unitId: string }[] },
+    attacks: readonly CombatAttackEvent[],
+    events: CombatFormationEvent[],
+  ): void {
+    if (!this.formationDynamicMode()) return;
+    const b = this.config.formationBehavior;
+    if (b.stallTicks <= 0) return;
+    const movedIds = new Set(movementResult.moves.map((move) => move.unitId));
+    const attackedIds = new Set(attacks.map((attack) => attack.attackerId));
+    for (const inst of this.sortedFormations()) {
+      if (!this.formations.has(inst.generalUnitId)) continue;
+      if (inst.phase !== "formed" || inst.replacement !== null) continue;
+      let acted = false;
+      for (const unitId of inst.members.keys()) {
+        const unit = this.units.get(unitId);
+        if (
+          movedIds.has(unitId) ||
+          attackedIds.has(unitId) ||
+          (unit !== undefined && unit.nextCell !== null)
+        ) {
+          acted = true;
+          break;
+        }
+      }
+      if (acted) {
+        inst.stalledTicks = 0;
+        continue;
+      }
+      inst.stalledTicks += 1;
+      if (inst.stalledTicks >= b.stallTicks) {
+        this.scatterInstance(inst, tick, "stalled", events);
+      }
+    }
+  }
+
+  private trackFormationMemberState(
+    tick: number,
+    movementResult: { readonly moves: readonly { readonly unitId: string }[] },
+    attacks: readonly CombatAttackEvent[],
+    events: CombatFormationEvent[],
+  ): void {
+    const b = this.config.formationBehavior;
+    if (!b.softFollowEnabled) return;
+    const movedIds = new Set(movementResult.moves.map((move) => move.unitId));
+    const attackedIds = new Set(attacks.map((attack) => attack.attackerId));
+    const candidates = this.targetCandidates();
+    for (const inst of this.sortedFormations()) {
+      if (!this.formations.has(inst.generalUnitId)) continue;
+      if (inst.phase !== "formed" || inst.replacement !== null) continue;
+      const general = this.units.get(inst.generalUnitId);
+      if (
+        general === undefined ||
+        general.status !== "on_field" ||
+        general.cell === null ||
+        general.hp <= 0
+      ) {
+        continue;
+      }
+      const def = this.formationDef(inst);
+      const required =
+        def.sizeClass === "large"
+          ? Math.max(1, def.maintainThreshold)
+          : def.slots.length;
+      const formationMoved = [...inst.members.keys()].some((unitId) =>
+        movedIds.has(unitId),
+      );
+      let scatterReason: "detached" | "stuck" | null = null;
+      for (const [unitId, member] of [...inst.members.entries()]) {
+        if (unitId === inst.generalUnitId) continue;
+        const unit = this.units.get(unitId);
+        if (
+          unit === undefined ||
+          unit.status !== "on_field" ||
+          unit.cell === null ||
+          unit.hp <= 0
+        ) {
+          inst.members.delete(unitId);
+          continue;
+        }
+        const distanceToGeneral = hexDistance(general.cell, unit.cell);
+        if (distanceToGeneral > b.breakRadius) {
+          member.detachedTicks += 1;
+        } else {
+          member.detachedTicks = 0;
+        }
+        const detach =
+          b.breakTicks > 0 && member.detachedTicks >= b.breakTicks;
+        const slotCell = this.slotCellFor(inst, member.slotIndex, general.cell);
+        const atSlot = slotCell !== null && sameCoord(unit.cell, slotCell);
+        const hasTarget = this.selectTargetWithLock(unit, candidates) !== null;
+        if (
+          !detach &&
+          (formationMoved ||
+            movedIds.has(unitId) ||
+            attackedIds.has(unitId) ||
+            hasTarget ||
+            atSlot)
+        ) {
+          member.stuckTicks = 0;
+        } else if (!detach) {
+          member.stuckTicks += 1;
+        }
+        const stuck =
+          !detach && b.memberStuckTicks > 0 && member.stuckTicks >= b.memberStuckTicks;
+        if (detach || stuck) {
+          inst.members.delete(unitId);
+          events.push(
+            Object.freeze({
+              type: "member_detached" as const,
+              tick,
+              side: inst.side,
+              generalUnitId: inst.generalUnitId,
+              formationId: inst.formationId,
+              unitId,
+              slotIndex: member.slotIndex,
+              reason: detach ? ("detached" as const) : ("stuck" as const),
+            }),
+          );
+          if (inst.members.size < required) {
+            scatterReason = detach ? "detached" : "stuck";
+            break;
+          }
+        }
+      }
+      if (scatterReason !== null && this.formations.has(inst.generalUnitId)) {
+        this.scatterInstance(inst, tick, scatterReason, events);
+      }
     }
   }
 
@@ -2247,10 +3029,936 @@ export class CombatEngine {
     return candidates[0];
   }
 
+  private isCellBetween(
+    between: AxialCoord,
+    from: AxialCoord,
+    to: AxialCoord,
+  ): boolean {
+    if (sameCoord(between, from) || sameCoord(between, to)) return false;
+    return (
+      hexDistance(from, between) + hexDistance(between, to) === hexDistance(from, to)
+    );
+  }
+
+  private formationEnemyUnits(side: CombatSide): RuntimeUnit[] {
+    return [...this.units.values()]
+      .filter(
+        (unit) =>
+          unit.side !== side &&
+          unit.status === "on_field" &&
+          unit.cell !== null &&
+          unit.hp > 0,
+      )
+      .sort((left, right) => this.compareUnitsByOrder(left, right));
+  }
+
+  private selectInterceptThreat(
+    inst: RuntimeFormation,
+    front: RuntimeUnit,
+    protectedMembers: readonly RuntimeUnit[],
+    enemies: readonly RuntimeUnit[],
+  ): RuntimeUnit | null {
+    if (front.cell === null) return null;
+    const guardRadius = this.config.formationBehavior.guardRadius;
+    const general = this.units.get(inst.generalUnitId);
+    const generalCell = general?.cell ?? null;
+    const threats = enemies.filter((enemy) => {
+      const cell = enemy.cell as AxialCoord;
+      if (generalCell !== null && hexDistance(cell, generalCell) <= guardRadius) {
+        return true;
+      }
+      return protectedMembers.some(
+        (ally) => ally.cell !== null && hexDistance(cell, ally.cell) <= 1,
+      );
+    });
+    if (threats.length === 0) return null;
+    const nearestProtectedDistance = (enemy: RuntimeUnit): number => {
+      let best = Number.MAX_SAFE_INTEGER;
+      for (const ally of protectedMembers) {
+        if (ally.cell === null) continue;
+        best = Math.min(best, hexDistance((enemy.cell as AxialCoord), ally.cell));
+      }
+      return best;
+    };
+    threats.sort((left, right) => {
+      const backDiff = nearestProtectedDistance(left) - nearestProtectedDistance(right);
+      if (backDiff !== 0) return backDiff;
+      const selfDiff =
+        hexDistance(front.cell as AxialCoord, left.cell as AxialCoord) -
+        hexDistance(front.cell as AxialCoord, right.cell as AxialCoord);
+      if (selfDiff !== 0) return selfDiff;
+      const forwardDiff =
+        this.forwardRowScore(left.cell as AxialCoord, left.side) -
+        this.forwardRowScore(right.cell as AxialCoord, right.side);
+      if (forwardDiff !== 0) return forwardDiff;
+      if (left.hp !== right.hp) return left.hp - right.hp;
+      return this.compareUnitsByOrder(left, right);
+    });
+    return threats[0];
+  }
+
+  private formationInterceptGoal(
+    front: RuntimeUnit,
+    threat: RuntimeUnit,
+    generalCell: AxialCoord,
+    protectedMembers: readonly RuntimeUnit[],
+    claimed: Set<string>,
+  ): AxialCoord | null {
+    if (front.cell === null || threat.cell === null) return null;
+    const selfBetween =
+      hexDistance(front.cell, threat.cell) <= 1 &&
+      sameCoord(front.cell, this.units.get(front.id)?.cell ?? front.cell);
+    if (selfBetween) return freezeAxial(front.cell);
+    const nearestProtected = protectedMembers
+      .filter((unit) => unit.cell !== null)
+      .map((unit) => unit.cell as AxialCoord)
+      .sort((left, right) => {
+        const leftDistance = hexDistance(threat.cell as AxialCoord, left);
+        const rightDistance = hexDistance(threat.cell as AxialCoord, right);
+        if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+       if (left.r !== right.r) return left.r - right.r;
+        return left.q - right.q;
+      })[0];
+    const candidates = axialNeighbors(threat.cell)
+      .filter((cell) => {
+        if (!this.isPassableGoalCell(cell)) return false;
+        if (hexDistance(generalCell, cell) > this.config.formationBehavior.leashRadius) {
+          return false;
+        }
+        const occupant = this.occupantAt(cell);
+        if (occupant !== null && occupant !== front.id) return false;
+        return !claimed.has(`${cell.q},${cell.r}`);
+      })
+      .sort((left, right) => {
+        const leftBetween =
+          nearestProtected !== undefined &&
+          this.isCellBetween(left, threat.cell as AxialCoord, nearestProtected)
+            ? 0
+            : 1;
+        const rightBetween =
+          nearestProtected !== undefined &&
+          this.isCellBetween(right, threat.cell as AxialCoord, nearestProtected)
+            ? 0
+            : 1;
+        if (leftBetween !== rightBetween) return leftBetween - rightBetween;
+        const distanceDiff =
+          hexDistance(front.cell as AxialCoord, left) -
+          hexDistance(front.cell as AxialCoord, right);
+        if (distanceDiff !== 0) return distanceDiff;
+        if (left.r !== right.r) return left.r - right.r;
+        return left.q - right.q;
+      });
+    return candidates[0] ?? null;
+  }
+
+  private chooseBackYieldGoal(
+    inst: RuntimeFormation,
+    def: FormationDef,
+    back: RuntimeUnit,
+    generalCell: AxialCoord,
+    frontLine: number | null,
+    frontPairs: readonly { readonly from: AxialCoord; readonly to: AxialCoord }[],
+    rawSlotCell: AxialCoord | null,
+    currentTarget: RuntimeUnit | null,
+  ): AxialCoord | null {
+    if (back.cell === null) return null;
+    const b = this.config.formationBehavior;
+    if (b.yieldMaxStepsPerTick <= 0) return null;
+    const enemies = this.formationEnemyUnits(back.side);
+    const base = axialNeighbors(back.cell).filter((cell) => {
+      if (!this.isPassableGoalCell(cell)) return false;
+      if (hexDistance(generalCell, cell) > b.leashRadius) return false;
+      if (
+        frontLine !== null &&
+        this.forwardRowScore(cell, inst.side) < frontLine
+      ) {
+        return false;
+      }
+      const occupant = this.occupantAt(cell);
+      return occupant === null || occupant === back.id;
+    });
+    if (base.length === 0) return null;
+    const safe = base.filter((cell) =>
+      enemies.every((enemy) => {
+        if (enemy.rangeType !== "melee" || enemy.cell === null) return true;
+        return hexDistance(cell, enemy.cell) > 1;
+      }),
+    );
+    const pool = safe.length > 0 ? safe : base;
+    if (currentTarget !== null && currentTarget.cell !== null) {
+      const canKeepTarget = pool.some(
+        (cell) => hexDistance(cell, currentTarget.cell as AxialCoord) <= back.rangeValue,
+      );
+      if (!canKeepTarget) return null;
+    }
+    const score = (cell: AxialCoord): readonly number[] => {
+      let nearestEnemy = Number.MAX_SAFE_INTEGER;
+      for (const enemy of enemies) {
+        if (enemy.cell === null) continue;
+        nearestEnemy = Math.min(nearestEnemy, hexDistance(cell, enemy.cell));
+      }
+      const keepsTarget =
+        currentTarget === null || currentTarget.cell === null
+          ? 0
+          : hexDistance(cell, currentTarget.cell) <= back.rangeValue
+            ? 0
+            : 1;
+      const blockingPath = frontPairs.reduce((count, pair) => {
+        return count + (this.isCellBetween(cell, pair.from, pair.to) ? 1 : 0);
+      }, 0);
+      const slotDistance =
+        rawSlotCell === null ? 0 : hexDistance(cell, rawSlotCell);
+      const offset = axialToOffset(cell);
+      return [
+        keepsTarget,
+        -nearestEnemy,
+        blockingPath,
+        slotDistance,
+        offset.row,
+        offset.col,
+      ];
+    };
+    pool.sort((left, right) => {
+      const leftScore = score(left);
+      const rightScore = score(right);
+      for (let index = 0; index < leftScore.length; index += 1) {
+        if (leftScore[index] !== rightScore[index]) {
+          return leftScore[index] - rightScore[index];
+        }
+      }
+      return 0;
+    });
+    return pool[0] ?? null;
+  }
+
+  /**
+   * Formation front interception and back-row yielding (T6/T5b formation part).
+   * The generic non-formed backline evade runs afterwards in applyBacklineEvasion.
+   */
+  private applyFormationTactics(): void {
+    const b = this.config.formationBehavior;
+    if (!b.softFollowEnabled || (!b.frontInterceptEnabled && !b.backYieldEnabled)) {
+      return;
+    }
+    const candidates = this.targetCandidates();
+    const enemiesCache = new Map<CombatSide, RuntimeUnit[]>();
+    const enemiesFor = (side: CombatSide): RuntimeUnit[] => {
+      const cached = enemiesCache.get(side);
+      if (cached !== undefined) return cached;
+      const result = this.formationEnemyUnits(side);
+      enemiesCache.set(side, result);
+      return result;
+    };
+    for (const inst of this.sortedFormations()) {
+      if (inst.phase !== "formed" || inst.replacement !== null) continue;
+      const general = this.units.get(inst.generalUnitId);
+      if (!general || general.cell === null || general.hp <= 0) continue;
+      const def = this.formationDef(inst);
+      const frontMembers = this.aliveFrontMembers(inst, def);
+      const backMembersAll = this.aliveBackMembers(inst, def, true);
+      const backMembersYield = this.aliveBackMembers(inst, def, false);
+      const protectedMembers = backMembersAll.slice();
+      if (!protectedMembers.some((unit) => unit.id === general.id)) {
+        protectedMembers.push(general);
+      }
+      const frontGoals = new Map<string, AxialCoord>();
+      const claimed = new Set<string>();
+
+      if (b.frontInterceptEnabled) {
+        for (const front of frontMembers) {
+          if (front.cell === null) continue;
+          const threat = this.selectInterceptThreat(
+            inst,
+            front,
+            protectedMembers,
+            enemiesFor(inst.side),
+          );
+          if (threat === null || threat.cell === null) continue;
+          this.targetLocks.set(front.id, threat.id);
+          const goal = this.formationInterceptGoal(
+            front,
+            threat,
+            general.cell,
+            protectedMembers,
+            claimed,
+          );
+          if (goal !== null) {
+            claimed.add(`${goal.q},${goal.r}`);
+            frontGoals.set(front.id, goal);
+            if (sameCoord(goal, front.cell)) {
+              this.holdUnitForTick(front);
+            } else {
+              this.setUnitGoal(front, goal, "formation_soft_follow", false);
+            }
+          } else {
+            frontGoals.set(front.id, freezeAxial(front.cell));
+            this.holdUnitForTick(front);
+          }
+        }
+      }
+
+      if (!b.backYieldEnabled) continue;
+      const frontLine = this.frontLineScore(inst, def);
+      const frontPairs: { readonly from: AxialCoord; readonly to: AxialCoord }[] = [];
+      for (const front of frontMembers) {
+        if (front.cell === null) continue;
+        const member = inst.members.get(front.id);
+        if (!member) continue;
+        const goal =
+          frontGoals.get(front.id) ??
+          this.slotCellFor(inst, member.slotIndex, general.cell);
+        if (goal !== null && !sameCoord(front.cell, goal)) {
+          frontPairs.push({ from: freezeAxial(front.cell), to: goal });
+        }
+      }
+      for (const back of backMembersYield) {
+        if (back.cell === null) continue;
+        let shouldYield =
+          frontLine !== null &&
+          this.forwardRowScore(back.cell, inst.side) < frontLine;
+        if (!shouldYield) {
+          shouldYield = frontPairs.some(
+            (pair) =>
+              sameCoord(back.cell as AxialCoord, pair.to) ||
+              this.isCellBetween(back.cell as AxialCoord, pair.from, pair.to),
+          );
+        }
+        if (!shouldYield) continue;
+        const target = this.selectTargetWithLock(back, candidates);
+        const targetUnit =
+          target === null ? null : this.units.get(target.id) ?? null;
+        const member = inst.members.get(back.id);
+        const slot =
+          member === undefined
+            ? null
+            : this.slotCellFor(inst, member.slotIndex, general.cell);
+        const goal = this.chooseBackYieldGoal(
+          inst,
+          def,
+          back,
+          general.cell,
+          frontLine,
+          frontPairs,
+          slot,
+          targetUnit,
+        );
+        if (goal === null) {
+          this.holdUnitForTick(back);
+        } else {
+          this.setUnitGoal(back, goal, "formation_yield", false);
+        }
+      }
+    }
+  }
+
+  private nearestFriendlyBacklineDistance(
+    side: CombatSide,
+    cell: AxialCoord,
+  ): number {
+    let best = Number.MAX_SAFE_INTEGER;
+    for (const ally of this.units.values()) {
+      if (ally.side !== side || ally.status !== "on_field" || ally.hp <= 0) continue;
+      if (ally.cell === null) continue;
+      const membership = this.formationMembership(ally.id);
+      const isBackline =
+        ally.rangeType === "ranged" ||
+        (membership !== null && membership.slot?.line === "back");
+      if (!isBackline) continue;
+      best = Math.min(best, hexDistance(cell, ally.cell));
+    }
+    return best;
+  }
+
+  private selectBacklineThreat(
+    unit: RuntimeUnit,
+    enemies: readonly RuntimeUnit[],
+    backlineDistanceCache: Map<string, number>,
+  ): RuntimeUnit | null {
+    if (unit.cell === null) return null;
+    const radius = this.config.formationBehavior.backlineMeleeEvadeRadius;
+    const scored: {
+      readonly enemy: RuntimeUnit;
+      readonly selfDistance: number;
+      readonly backDistance: number;
+      readonly forward: number;
+    }[] = [];
+    for (const enemy of enemies) {
+      if (enemy.cell === null) continue;
+      const distance = hexDistance(unit.cell, enemy.cell);
+      if (distance > 1 && !(enemy.rangeType === "melee" && distance <= radius)) {
+        continue;
+      }
+      let backDistance = backlineDistanceCache.get(enemy.id);
+      if (backDistance === undefined) {
+        backDistance = this.nearestFriendlyBacklineDistance(unit.side, enemy.cell);
+        backlineDistanceCache.set(enemy.id, backDistance);
+      }
+      scored.push({
+        enemy,
+        selfDistance: distance,
+        backDistance,
+        forward: this.forwardRowScore(enemy.cell, enemy.side),
+      });
+    }
+    if (scored.length === 0) return null;
+    scored.sort((left, right) => {
+      if (left.selfDistance !== right.selfDistance) {
+        return left.selfDistance - right.selfDistance;
+      }
+      if (left.backDistance !== right.backDistance) {
+        return left.backDistance - right.backDistance;
+      }
+      if (left.forward !== right.forward) return left.forward - right.forward;
+      if (left.enemy.hp !== right.enemy.hp) return left.enemy.hp - right.enemy.hp;
+      return this.compareUnitsByOrder(left.enemy, right.enemy);
+    });
+    return scored[0]?.enemy ?? null;
+  }
+
+  private chooseBacklineEvadeCell(
+    unit: RuntimeUnit,
+    primaryThreat: RuntimeUnit,
+    enemies: readonly RuntimeUnit[],
+    membership: ReturnType<CombatEngine["formationMembership"]>,
+    candidates: readonly TargetCandidate[],
+  ): AxialCoord | null {
+    if (unit.cell === null || primaryThreat.cell === null) return null;
+    const b = this.config.formationBehavior;
+    const steps = Math.max(1, b.backlineEvadeMaxStepsPerTick);
+    const currentThreatDistance = hexDistance(unit.cell, primaryThreat.cell);
+    let generalCell: AxialCoord | null = null;
+    let frontLine: number | null = null;
+    let rawSlotCell: AxialCoord | null = null;
+    const formedNonGeneral =
+      membership !== null &&
+      membership.inst.phase === "formed" &&
+      unit.id !== membership.inst.generalUnitId;
+    if (membership !== null) {
+      const general = this.units.get(membership.inst.generalUnitId);
+      generalCell = general?.cell ?? null;
+      if (membership.inst.phase === "formed") {
+        frontLine = this.frontLineScore(membership.inst, membership.def);
+      }
+      if (membership.member !== undefined && generalCell !== null) {
+        rawSlotCell = this.slotCellFor(
+          membership.inst,
+          membership.member.slotIndex,
+          generalCell,
+        );
+      }
+    }
+    const legal = this.cellsWithinRadius(unit.cell, steps).filter((cell) => {
+      if (sameCoord(cell, unit.cell as AxialCoord)) return false;
+      if (!this.isPassableGoalCell(cell)) return false;
+      const occupant = this.occupantAt(cell);
+      if (occupant !== null && occupant !== unit.id) return false;
+      if (hexDistance(cell, primaryThreat.cell as AxialCoord) <= currentThreatDistance) {
+        return false;
+      }
+      if (formedNonGeneral && generalCell !== null) {
+        if (hexDistance(cell, generalCell) > b.leashRadius) return false;
+        if (
+          membership.slot?.line === "back" &&
+          frontLine !== null &&
+          this.forwardRowScore(cell, membership.inst.side) < frontLine
+        ) {
+          return false;
+        }
+      }
+      return true;
+    });
+    if (legal.length === 0) return null;
+    const safe = legal.filter((cell) =>
+      enemies.every((enemy) => {
+        if (enemy.rangeType !== "melee" || enemy.cell === null) return true;
+        return hexDistance(cell, enemy.cell) > 1;
+      }),
+    );
+    const pool = safe.length > 0 ? safe : legal;
+    const currentTarget = this.selectTargetWithLock(unit, candidates);
+    const currentTargetCell =
+      currentTarget === null
+        ? null
+        : this.units.get(currentTarget.id)?.cell ?? currentTarget.cell ?? null;
+    const score = (cell: AxialCoord): readonly number[] => {
+      const preservesAttack =
+        currentTargetCell === null
+          ? 0
+          : hexDistance(cell, currentTargetCell) <= unit.rangeValue
+            ? 0
+            : 1;
+      let nearestEnemy = Number.MAX_SAFE_INTEGER;
+      for (const enemy of enemies) {
+        if (enemy.cell === null) continue;
+        nearestEnemy = Math.min(nearestEnemy, hexDistance(cell, enemy.cell));
+      }
+      const slotDistance =
+        rawSlotCell !== null
+          ? hexDistance(cell, rawSlotCell)
+          : hexDistance(cell, unit.cell as AxialCoord);
+      const offset = axialToOffset(cell);
+      return [preservesAttack, -nearestEnemy, slotDistance, offset.row, offset.col];
+    };
+    pool.sort((left, right) => {
+      const leftScore = score(left);
+      const rightScore = score(right);
+      for (let index = 0; index < leftScore.length; index += 1) {
+        if (leftScore[index] !== rightScore[index]) {
+          return leftScore[index] - rightScore[index];
+        }
+      }
+      return 0;
+    });
+    return pool[0] ?? null;
+  }
+
+  /**
+   * T5b: ranged/backline units proactively evade nearby melee (and any adjacent
+   * enemy), whether formed or not. A blocked evade holds in place and attacks.
+   */
+  private applyBacklineEvasion(): void {
+    const b = this.config.formationBehavior;
+    if (!b.backlineMeleeEvadeEnabled || b.backlineEvadeMaxStepsPerTick <= 0) return;
+    const candidates = this.targetCandidates();
+    const enemiesCache = new Map<CombatSide, RuntimeUnit[]>();
+    const backlineDistanceCache = new Map<string, number>();
+    const enemiesFor = (side: CombatSide): RuntimeUnit[] => {
+      const cached = enemiesCache.get(side);
+      if (cached !== undefined) return cached;
+      const result = this.formationEnemyUnits(side);
+      enemiesCache.set(side, result);
+      return result;
+    };
+    for (const unit of this.sortedUnitsByOrderKey()) {
+      if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
+      const membership = this.formationMembership(unit.id);
+      if (membership !== null && membership.slot?.line === "front") continue;
+      const eligible =
+        unit.rangeType === "ranged" ||
+        (membership !== null && membership.slot?.line === "back");
+      if (!eligible) continue;
+      const enemies = enemiesFor(unit.side);
+      const primary = this.selectBacklineThreat(
+        unit,
+        enemies,
+        backlineDistanceCache,
+      );
+      if (primary === null) continue;
+      if (
+        membership !== null &&
+        unit.id === membership.inst.generalUnitId &&
+        unit.cell !== null
+      ) {
+        const followerAtLimit = this.aliveFormationMembers(membership.inst).some(
+          (ally) =>
+            ally.id !== unit.id &&
+            ally.cell !== null &&
+            hexDistance(ally.cell, unit.cell as AxialCoord) >= b.leashRadius,
+        );
+        if (followerAtLimit) {
+          this.holdUnitForTick(unit);
+          continue;
+        }
+      }
+      const goal = this.chooseBacklineEvadeCell(
+        unit,
+        primary,
+        enemies,
+        membership,
+        candidates,
+      );
+      if (goal === null) {
+        this.holdUnitForTick(unit);
+      } else {
+        this.setUnitGoal(unit, goal, "backline_evade", false);
+      }
+    }
+  }
+
+  private completePlacementIfReady(
+    inst: RuntimeFormation,
+    general: RuntimeUnit,
+    tick: number,
+    events: CombatFormationEvent[],
+  ): boolean {
+    if (general.cell === null || inst.phase !== "placing") return false;
+    const def = this.formationDef(inst);
+    const b = this.config.formationBehavior;
+    let arrivedCount = 0;
+    let allArrived = true;
+    for (const [unitId, member] of inst.members) {
+      let arrived = false;
+      if (unitId === inst.generalUnitId) {
+        arrived = inst.anchor === null || sameCoord(general.cell, inst.anchor);
+      } else {
+        const unit = this.units.get(unitId);
+        const target = this.slotCellFor(inst, member.slotIndex, general.cell);
+        arrived =
+          unit !== undefined &&
+          unit.status === "on_field" &&
+          unit.cell !== null &&
+          unit.hp > 0 &&
+          target !== null &&
+          sameCoord(unit.cell, target);
+      }
+      member.arrived = arrived;
+      if (arrived) arrivedCount += 1;
+      else allArrived = false;
+    }
+    const generalArrived = inst.members.get(inst.generalUnitId)?.arrived === true;
+    const partialAllowed = def.sizeClass === "large" && b.largePartialEnabled;
+    const required = partialAllowed
+      ? Math.min(Math.max(1, def.maintainThreshold), inst.members.size)
+      : inst.members.size;
+    if (!generalArrived || required <= 0 || arrivedCount < required) return false;
+    if (!allArrived) {
+      for (const [unitId, member] of [...inst.members.entries()]) {
+        if (!member.arrived) inst.members.delete(unitId);
+      }
+    }
+    inst.phase = "formed";
+    inst.anchor = null;
+    inst.stalledTicks = 0;
+    events.push(
+      Object.freeze({
+        type: "formed" as const,
+        tick,
+        side: inst.side,
+        generalUnitId: inst.generalUnitId,
+        formationId: inst.formationId,
+        memberUnitIds: this.memberUnitIds(inst),
+      }),
+    );
+    return true;
+  }
+
+  private advanceFormationPlacement(
+    inst: RuntimeFormation,
+    general: RuntimeUnit,
+    tick: number,
+    engaged: ReadonlyMap<string, boolean>,
+    movedIds: ReadonlySet<string>,
+    events: CombatFormationEvent[],
+  ): void {
+    const def = this.formationDef(inst);
+    const b = this.config.formationBehavior;
+    const generalCell = general.cell as AxialCoord;
+    let missingMember = false;
+    for (const unitId of [...inst.members.keys()]) {
+      if (unitId === inst.generalUnitId) continue;
+      if (this.units.has(unitId)) continue;
+      missingMember = true;
+      if (def.sizeClass === "large" && b.largePartialEnabled) {
+        inst.members.delete(unitId);
+      }
+    }
+    if (missingMember) {
+      const required =
+        def.sizeClass === "large" ? Math.max(1, def.maintainThreshold) : def.slots.length;
+      if (def.sizeClass !== "large" || !b.largePartialEnabled || inst.members.size < required) {
+        this.cancelPlacement(inst, tick, "member_died", events);
+        return;
+      }
+    }
+    if (!b.engageFormEnabled) {
+      let engagedNow = engaged.get(inst.generalUnitId) === true;
+      if (!engagedNow) {
+        for (const unitId of inst.members.keys()) {
+          if (engaged.get(unitId) === true) {
+            engagedNow = true;
+            break;
+          }
+        }
+      }
+      if (engagedNow) {
+        this.cancelPlacement(inst, tick, "engaged", events);
+        return;
+      }
+    }
+
+    let slotBlocked = false;
+    for (const [unitId, member] of [...inst.members.entries()]) {
+      if (unitId === inst.generalUnitId) continue;
+      const target = this.slotCellFor(inst, member.slotIndex, generalCell);
+      if (target === null || isValidFormationSlotCell(this.map, target) !== null) {
+        if (
+          def.sizeClass === "large" &&
+          b.wallRelaxEnabled &&
+          b.largePartialEnabled &&
+          inst.members.size > Math.max(1, def.maintainThreshold)
+        ) {
+          inst.members.delete(unitId);
+          continue;
+        }
+        slotBlocked = true;
+        break;
+      }
+      const occupant = this.occupantAt(target);
+      if (occupant !== null && !inst.members.has(occupant)) {
+        slotBlocked = true;
+        break;
+      }
+    }
+    if (slotBlocked) {
+      this.cancelPlacement(inst, tick, "slot_blocked", events);
+      return;
+    }
+    if (
+      def.sizeClass === "large" &&
+      inst.members.size < Math.max(1, def.maintainThreshold)
+    ) {
+      this.cancelPlacement(inst, tick, "slot_blocked", events);
+      return;
+    }
+    if (this.completePlacementIfReady(inst, general, tick, events)) return;
+    let madeProgress = false;
+    for (const unitId of inst.members.keys()) {
+      if (movedIds.has(unitId)) {
+        madeProgress = true;
+        break;
+      }
+    }
+    if (madeProgress) {
+      inst.stalledTicks = 0;
+    } else {
+      inst.stalledTicks += 1;
+    }
+    if (
+      b.placeTimeoutTicks > 0 &&
+      inst.stalledTicks >= b.placeTimeoutTicks
+    ) {
+      this.cancelPlacement(inst, tick, "timeout", events);
+      return;
+    }
+    if (this.hasPlacementCycle(inst, generalCell)) {
+      this.cancelPlacement(inst, tick, "slot_blocked", events);
+      return;
+    }
+    if (!b.softFollowEnabled) {
+      let noLegalPath = false;
+      for (const [unitId, member] of inst.members) {
+        if (unitId === inst.generalUnitId || member.arrived) continue;
+        const unit = this.units.get(unitId) as RuntimeUnit;
+        const target = this.slotCellFor(inst, member.slotIndex, generalCell);
+        if (target === null || unit.cell === null) continue;
+        const occupied = this.occupiedKeysExcluding(unitId);
+        if (occupied.has(`${target.q},${target.r}`)) continue;
+        if (this.findStepToward(unit.cell, target, occupied) === null) {
+          noLegalPath = true;
+          break;
+        }
+      }
+      if (noLegalPath) this.cancelPlacement(inst, tick, "slot_blocked", events);
+    }
+  }
+
+  private formationAnchorPlanFor(
+    def: FormationDef,
+    generalCell: AxialCoord,
+    side: CombatSide,
+  ): FormationAnchorPlan | null {
+    const b = this.config.formationBehavior;
+    const key = [
+      def.id,
+      side,
+      generalCell.q,
+      generalCell.r,
+      b.anchorSearchRadius,
+      b.wallRelaxEnabled ? 1 : 0,
+      b.largePartialEnabled ? 1 : 0,
+    ].join("|");
+    if (this.formationAnchorPlanCache.has(key)) {
+      return this.formationAnchorPlanCache.get(key) ?? null;
+    }
+    const plan = planFormationAnchor(this.map, def, generalCell, side, {
+      searchRadius: b.anchorSearchRadius,
+      wallRelaxEnabled: b.wallRelaxEnabled,
+      largePartialEnabled: b.largePartialEnabled,
+    });
+    this.formationAnchorPlanCache.set(key, plan);
+    return plan;
+  }
+
+  private tryStartFormation(
+    general: RuntimeUnit,
+    def: FormationDef,
+    tick: number,
+    engaged: ReadonlyMap<string, boolean>,
+    events: CombatFormationEvent[],
+  ): void {
+    const b = this.config.formationBehavior;
+    if (engaged.get(general.id) === true && !b.engageFormEnabled) {
+      this.emitAdvice(tick, general.side, general.id, general.refId, def.id, "engaged", [], events);
+      return;
+    }
+    const generalCell = general.cell as AxialCoord;
+    const generalOffset = axialToOffset(generalCell);
+    if (
+      this.map.isGateCell(generalOffset.col, generalOffset.row) ||
+      this.map.isEntryCell(generalOffset.col, generalOffset.row)
+    ) {
+      return;
+    }
+    const directSlotsValid = validateFormationSlots(
+      this.map,
+      def,
+      generalCell,
+      general.side,
+    ).ok;
+    const inSpawnStagingZone =
+      general.side === "ally" ? generalOffset.row >= 27 : generalOffset.row <= 2;
+    if (!directSlotsValid && inSpawnStagingZone) {
+      return;
+    }
+    const allies: FormationCandidateUnit[] = [];
+    for (const unit of this.units.values()) {
+      if (unit.side !== general.side || unit.kind !== "unit") continue;
+      if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
+      allies.push({
+        unitId: unit.id,
+        refId: unit.refId,
+        kind: "unit",
+        cell: unit.cell,
+        confirmSeq: unit.confirmSeq,
+        engaged: engaged.get(unit.id) === true,
+        available: !this.unitInFormation(unit.id),
+        tags: unit.tags,
+        wallCommitted: unit.wallCommitted,
+      });
+    }
+
+    let anchorPlan: FormationAnchorPlan;
+    const useG04Anchor =
+      b.engageFormEnabled ||
+      b.softFollowEnabled ||
+      b.wallRelaxEnabled ||
+      b.largePartialEnabled;
+    if (useG04Anchor) {
+      const planned = this.formationAnchorPlanFor(def, generalCell, general.side);
+      if (planned === null) {
+        this.emitAdvice(tick, general.side, general.id, general.refId, def.id, "slot_blocked", [], events);
+        return;
+      }
+      anchorPlan = planned;
+    } else {
+      const slotValidation = validateFormationSlots(this.map, def, generalCell, general.side);
+      if (!slotValidation.ok) {
+        this.emitAdvice(tick, general.side, general.id, general.refId, def.id, "slot_blocked", [], events);
+        return;
+      }
+      anchorPlan = Object.freeze({
+        anchor: generalCell,
+        validSlotIndices: Object.freeze(def.slots.map((slot) => slot.slotIndex)),
+        partial: false,
+      });
+    }
+    const allowedSet = new Set(anchorPlan.validSlotIndices);
+    const plannedSlots = formationSlotCells(def, anchorPlan.anchor, general.side);
+    const formationAllies = allies.map((ally) => {
+      if (ally.wallCommitted !== true) return ally;
+      const unit = this.units.get(ally.unitId);
+      if (unit === undefined || unit.cell === null) return ally;
+      const alreadyOnMatchingSlot = plannedSlots.some((slot) => {
+        if (!sameCoord(unit.cell as AxialCoord, slot.cell)) return false;
+        const defSlot = def.slots.find((entry) => entry.slotIndex === slot.slotIndex);
+        if (!defSlot) return false;
+        if (defSlot.requiredUnitId !== null) return defSlot.requiredUnitId === unit.refId;
+        return defSlot.requiredTag !== null && unit.tags.includes(defSlot.requiredTag);
+      });
+      return alreadyOnMatchingSlot
+        ? { ...ally, wallCommitted: false }
+        : ally;
+    });
+    const largePartial = def.sizeClass === "large" && b.largePartialEnabled;
+    const minimumAssignments = largePartial
+      ? Math.min(allowedSet.size, Math.max(1, def.maintainThreshold))
+      : allowedSet.size;
+    const match = matchFormationAttempt(
+      this.config.formationConfig,
+      def,
+      { unitId: general.id, side: general.side, cell: generalCell, confirmSeq: general.confirmSeq },
+      formationAllies,
+      {
+        allowEngaged: b.engageFormEnabled,
+        anchorCell: anchorPlan.anchor,
+        allowedSlotIndices: allowedSet,
+        minimumAssignments,
+        excludeWallCommitted: b.engageFormEnabled,
+      },
+    );
+    if (!match.ok) {
+      this.emitAdvice(
+        tick,
+        general.side,
+        general.id,
+        general.refId,
+        def.id,
+        match.reason,
+        match.missing.map((entry) => entry.unitId),
+        events,
+      );
+      return;
+    }
+    const assignedIds = new Set(match.assignments.map((entry) => entry.unitId));
+    const draft: RuntimeFormation = {
+      formationId: def.id,
+      side: general.side,
+      generalUnitId: general.id,
+      generalRefId: general.refId,
+      phase: "placing",
+      members: new Map(),
+      replacement: null,
+      bufferTicksRemaining: 0,
+      bufferStartedTick: null,
+      stalledTicks: 0,
+      anchor:
+        anchorPlan.anchor.q === generalCell.q && anchorPlan.anchor.r === generalCell.r
+          ? null
+          : anchorPlan.anchor,
+      placingStartedTick: tick,
+    };
+    for (const assignment of match.assignments) {
+      const cell = this.slotCellFor(draft, assignment.slotIndex, generalCell);
+      if (cell === null) continue;
+      const occupant = this.occupantAt(cell);
+      if (occupant !== null && !assignedIds.has(occupant)) {
+        this.emitAdvice(tick, general.side, general.id, general.refId, def.id, "slot_blocked", [], events);
+        return;
+      }
+      draft.members.set(assignment.unitId, {
+        slotIndex: assignment.slotIndex,
+        arrived: false,
+        stuckTicks: 0,
+        detachedTicks: 0,
+      });
+    }
+    if (draft.members.size < minimumAssignments) {
+      this.emitAdvice(tick, general.side, general.id, general.refId, def.id, "out_of_range", [], events);
+      return;
+    }
+    this.formations.set(general.id, draft);
+    events.push(
+      Object.freeze({
+        type: "placing_started" as const,
+        tick,
+        side: draft.side,
+        generalUnitId: draft.generalUnitId,
+        formationId: draft.formationId,
+        memberUnitIds: this.memberUnitIds(draft),
+      }),
+    );
+    if (!this.completePlacementIfReady(draft, general, tick, events)) {
+      if (this.hasPlacementCycle(draft, generalCell)) {
+        this.cancelPlacement(draft, tick, "slot_blocked", events);
+      }
+    }
+  }
+
   private runFormationPreAttack(
     tick: number,
     engaged: ReadonlyMap<string, boolean>,
     events: CombatFormationEvent[],
+    movedIds: ReadonlySet<string>,
   ): void {
     for (const inst of this.sortedFormations()) {
       if (!this.formations.has(inst.generalUnitId)) continue;
@@ -2268,146 +3976,65 @@ export class CombatEngine {
         }
         continue;
       }
-      const generalCell = (general as RuntimeUnit).cell as AxialCoord;
       if (inst.phase === "placing") {
-        let missingMember = false;
-        for (const unitId of inst.members.keys()) {
-          if (!this.units.has(unitId)) {
-            missingMember = true;
-            break;
-          }
-        }
-        if (missingMember) {
-          this.cancelPlacement(inst, tick, "member_died", events);
-          continue;
-        }
-        let engagedNow = engaged.get(inst.generalUnitId) === true;
-        if (!engagedNow) {
-          for (const unitId of inst.members.keys()) {
-            if (engaged.get(unitId) === true) {
-              engagedNow = true;
-              break;
-            }
-          }
-        }
-        if (engagedNow) {
-          this.cancelPlacement(inst, tick, "engaged", events);
-          continue;
-        }
-        let slotBlocked = false;
-        for (const [unitId, member] of inst.members) {
-          if (unitId === inst.generalUnitId) continue;
-          const target = this.slotCellFor(inst, member.slotIndex, generalCell);
-          if (target === null || isValidFormationSlotCell(this.map, target) !== null) {
-            slotBlocked = true;
-            break;
-          }
-          const occupant = this.occupantAt(target);
-          if (occupant !== null && !inst.members.has(occupant)) {
-            slotBlocked = true;
-            break;
-          }
-        }
-        if (slotBlocked) {
-          this.cancelPlacement(inst, tick, "slot_blocked", events);
-          continue;
-        }
-        let allArrived = true;
-        for (const [unitId, member] of inst.members) {
-          if (unitId === inst.generalUnitId) {
-            member.arrived = true;
-            continue;
-          }
-          const unit = this.units.get(unitId) as RuntimeUnit;
-          const target = this.slotCellFor(inst, member.slotIndex, generalCell);
-          const arrived =
-            target !== null &&
-            unit.cell !== null &&
-            sameCoord(unit.cell, target);
-          member.arrived = arrived;
-          if (!arrived) allArrived = false;
-        }
-        if (allArrived) {
-          inst.phase = "formed";
-          events.push(
-            Object.freeze({
-              type: "formed" as const,
-              tick,
-              side: inst.side,
-              generalUnitId: inst.generalUnitId,
-              formationId: inst.formationId,
-              memberUnitIds: this.memberUnitIds(inst),
-            }),
-          );
-        } else if (this.hasPlacementCycle(inst, generalCell)) {
-          this.cancelPlacement(inst, tick, "slot_blocked", events);
-        } else {
-          let noLegalPath = false;
-          for (const [unitId, member] of inst.members) {
-            if (unitId === inst.generalUnitId || member.arrived) continue;
-            const unit = this.units.get(unitId) as RuntimeUnit;
-            const target = this.slotCellFor(inst, member.slotIndex, generalCell);
-            if (target === null || unit.cell === null) continue;
-            const occupied = this.occupiedKeysExcluding(unitId);
-            if (occupied.has(`${target.q},${target.r}`)) continue;
-            if (this.findStepToward(unit.cell, target, occupied) === null) {
-              noLegalPath = true;
-              break;
-            }
-          }
-          if (noLegalPath) {
-            this.cancelPlacement(inst, tick, "slot_blocked", events);
-          }
-        }
+        this.advanceFormationPlacement(
+          inst,
+          general as RuntimeUnit,
+          tick,
+          engaged,
+          movedIds,
+          events,
+        );
         continue;
       }
-      if (inst.phase === "buffer") {
+      if (inst.phase === "buffer") continue;
+      if (inst.phase !== "formed" || inst.replacement === null) continue;
+      const replacementId = inst.replacement.unitId;
+      const replacement = this.units.get(replacementId);
+      if (
+        !replacement ||
+        replacement.cell === null ||
+        replacement.hp <= 0 ||
+        engaged.get(replacementId) === true
+      ) {
+        this.scatterInstance(inst, tick, "replacement_failed", events);
         continue;
       }
-      // formed
-      if (inst.replacement !== null) {
-        const replacementId = inst.replacement.unitId;
-        const replacement = this.units.get(replacementId);
-        if (
-          !replacement ||
-          replacement.cell === null ||
-          replacement.hp <= 0 ||
-          engaged.get(replacementId) === true
-        ) {
+      const generalCell = (general as RuntimeUnit).cell as AxialCoord;
+      const target = this.slotCellFor(inst, inst.replacement.slotIndex, generalCell);
+      if (target === null || isValidFormationSlotCell(this.map, target) !== null) {
+        this.scatterInstance(inst, tick, "replacement_failed", events);
+        continue;
+      }
+      const occupant = this.occupantAt(target);
+      if (occupant !== null && occupant !== replacementId && !inst.members.has(occupant)) {
+        this.scatterInstance(inst, tick, "replacement_failed", events);
+        continue;
+      }
+      if (sameCoord(replacement.cell, target)) {
+        const slotIndex = inst.replacement.slotIndex;
+        inst.members.set(replacementId, {
+          slotIndex,
+          arrived: true,
+          stuckTicks: 0,
+          detachedTicks: 0,
+        });
+        inst.replacement = null;
+        events.push(
+          Object.freeze({
+            type: "replacement_arrived" as const,
+            tick,
+            side: inst.side,
+            generalUnitId: inst.generalUnitId,
+            formationId: inst.formationId,
+            slotIndex,
+            unitId: replacementId,
+          }),
+        );
+      } else if (occupant === null) {
+        const occupied = this.occupiedKeysExcluding(replacementId);
+        if (this.findStepToward(replacement.cell, target, occupied) === null) {
           this.scatterInstance(inst, tick, "replacement_failed", events);
-          continue;
-        }
-        const target = this.slotCellFor(inst, inst.replacement.slotIndex, generalCell);
-        if (target === null || isValidFormationSlotCell(this.map, target) !== null) {
-          this.scatterInstance(inst, tick, "replacement_failed", events);
-          continue;
-        }
-        const occupant = this.occupantAt(target);
-        if (occupant !== null && occupant !== replacementId && !inst.members.has(occupant)) {
-          this.scatterInstance(inst, tick, "replacement_failed", events);
-          continue;
-        }
-        if (sameCoord(replacement.cell, target)) {
-          const slotIndex = inst.replacement.slotIndex;
-          inst.members.set(replacementId, { slotIndex, arrived: true });
-          inst.replacement = null;
-          events.push(
-            Object.freeze({
-              type: "replacement_arrived" as const,
-              tick,
-              side: inst.side,
-              generalUnitId: inst.generalUnitId,
-              formationId: inst.formationId,
-              slotIndex,
-              unitId: replacementId,
-            }),
-          );
-        } else if (occupant === null) {
-          const occupied = this.occupiedKeysExcluding(replacementId);
-          if (this.findStepToward(replacement.cell, target, occupied) === null) {
-            this.scatterInstance(inst, tick, "replacement_failed", events);
-            continue;
-          }
         }
       }
     }
@@ -2420,185 +4047,14 @@ export class CombatEngine {
           unit.cell !== null &&
           unit.hp > 0,
       )
-      .sort((left, right) =>
-        compareOrderKey(
-          { confirmSeq: left.confirmSeq, unitId: left.id },
-          { confirmSeq: right.confirmSeq, unitId: right.id },
-        ),
-      );
+      .sort((left, right) => this.compareUnitsByOrder(left, right));
     for (const general of generals) {
       if (this.formations.has(general.id)) continue;
       const blockedUntil = this.formationRetryBlockedUntil.get(general.id);
       if (blockedUntil !== undefined && tick < blockedUntil) continue;
       const def = this.config.formationConfig.formationByGeneral(general.refId);
       if (!def || !def.enabled) continue;
-      const generalCell = general.cell as AxialCoord;
-      if (engaged.get(general.id) === true) {
-        this.emitAdvice(
-          tick,
-          general.side,
-          general.id,
-          general.refId,
-          def.id,
-          "engaged",
-          [],
-          events,
-        );
-        continue;
-      }
-      const allies: FormationCandidateUnit[] = [];
-      for (const unit of this.units.values()) {
-        if (unit.side !== general.side || unit.kind !== "unit") continue;
-        if (unit.status !== "on_field" || unit.cell === null || unit.hp <= 0) continue;
-        allies.push({
-          unitId: unit.id,
-          refId: unit.refId,
-          kind: "unit",
-          cell: unit.cell,
-          confirmSeq: unit.confirmSeq,
-          engaged: engaged.get(unit.id) === true,
-          available: !this.unitInFormation(unit.id),
-          tags: unit.tags,
-        });
-      }
-      const slotValidation = validateFormationSlots(this.map, def, generalCell, general.side);
-      if (!slotValidation.ok) {
-        this.emitAdvice(
-          tick,
-          general.side,
-          general.id,
-          general.refId,
-          def.id,
-          "slot_blocked",
-          [],
-          events,
-        );
-        continue;
-      }
-      const match = matchFormationAttempt(
-        this.config.formationConfig,
-        def,
-        {
-          unitId: general.id,
-          side: general.side,
-          cell: generalCell,
-          confirmSeq: general.confirmSeq,
-        },
-        allies,
-      );
-      if (!match.ok) {
-        this.emitAdvice(
-          tick,
-          general.side,
-          general.id,
-          general.refId,
-          def.id,
-          match.reason,
-          match.missing.map((entry) => entry.unitId),
-          events,
-        );
-        continue;
-      }
-      const assignedIds = new Set(match.assignments.map((entry) => entry.unitId));
-      let slotOccupiedByOutsider = false;
-      for (const assignment of match.assignments) {
-        const cell = this.slotCellFor(
-          {
-            formationId: def.id,
-            side: general.side,
-            generalUnitId: general.id,
-            generalRefId: general.refId,
-            phase: "placing",
-            members: new Map(),
-            replacement: null,
-            bufferTicksRemaining: 0,
-            bufferStartedTick: null,
-            stalledTicks: 0,
-          },
-          assignment.slotIndex,
-          generalCell,
-        );
-        if (cell === null) {
-          slotOccupiedByOutsider = true;
-          break;
-        }
-        const occupant = this.occupantAt(cell);
-        if (occupant !== null && !assignedIds.has(occupant)) {
-          slotOccupiedByOutsider = true;
-          break;
-        }
-      }
-      if (slotOccupiedByOutsider) {
-        this.emitAdvice(
-          tick,
-          general.side,
-          general.id,
-          general.refId,
-          def.id,
-          "slot_blocked",
-          [],
-          events,
-        );
-        continue;
-      }
-      const members = new Map<string, RuntimeFormationMember>();
-      for (const assignment of match.assignments) {
-        members.set(assignment.unitId, {
-          slotIndex: assignment.slotIndex,
-          arrived: assignment.unitId === general.id,
-        });
-      }
-      const inst: RuntimeFormation = {
-        formationId: def.id,
-        side: general.side,
-        generalUnitId: general.id,
-        generalRefId: general.refId,
-        phase: "placing",
-        members,
-        replacement: null,
-        bufferTicksRemaining: 0,
-        bufferStartedTick: null,
-        stalledTicks: 0,
-      };
-      this.formations.set(general.id, inst);
-      events.push(
-        Object.freeze({
-          type: "placing_started" as const,
-          tick,
-          side: inst.side,
-          generalUnitId: inst.generalUnitId,
-          formationId: inst.formationId,
-          memberUnitIds: this.memberUnitIds(inst),
-        }),
-      );
-      let allArrived = true;
-      for (const [unitId, member] of inst.members) {
-        if (unitId === general.id) {
-          member.arrived = true;
-          continue;
-        }
-        const unit = this.units.get(unitId) as RuntimeUnit;
-        const target = this.slotCellFor(inst, member.slotIndex, generalCell);
-        const arrived =
-          target !== null && unit.cell !== null && sameCoord(unit.cell, target);
-        member.arrived = arrived;
-        if (!arrived) allArrived = false;
-      }
-      if (allArrived) {
-        inst.phase = "formed";
-        events.push(
-          Object.freeze({
-            type: "formed" as const,
-            tick,
-            side: inst.side,
-            generalUnitId: inst.generalUnitId,
-            formationId: inst.formationId,
-            memberUnitIds: this.memberUnitIds(inst),
-          }),
-        );
-      } else if (this.hasPlacementCycle(inst, generalCell)) {
-        this.cancelPlacement(inst, tick, "slot_blocked", events);
-      }
+      this.tryStartFormation(general, def, tick, engaged, events);
     }
   }
 
@@ -2620,13 +4076,26 @@ export class CombatEngine {
           continue;
         }
         let memberDied = false;
-        for (const unitId of inst.members.keys()) {
-          if (!this.units.has(unitId)) {
-            memberDied = true;
-            break;
+        for (const unitId of [...inst.members.keys()]) {
+          if (this.units.has(unitId)) continue;
+          memberDied = true;
+          if (inst.members.has(unitId) && unitId !== inst.generalUnitId) {
+            inst.members.delete(unitId);
           }
         }
         if (memberDied) {
+          const def = this.formationDef(inst);
+          const required =
+            def.sizeClass === "large"
+              ? Math.max(1, def.maintainThreshold)
+              : def.slots.length;
+          if (
+            def.sizeClass === "large" &&
+            this.config.formationBehavior.largePartialEnabled &&
+            inst.members.size >= required
+          ) {
+            continue;
+          }
           this.cancelPlacement(inst, tick, "member_died", events);
         }
         continue;
@@ -2729,6 +4198,8 @@ export class CombatEngine {
               inst.members.set(replacement.id, {
                 slotIndex: dead.slotIndex,
                 arrived: true,
+                stuckTicks: 0,
+                detachedTicks: 0,
               });
               events.push(
                 Object.freeze({
@@ -3551,6 +5022,7 @@ export class CombatEngine {
         moveSpeed: unit.moveSpeed,
         formationId: unit.formationId,
         formationSlotIndex: unit.formationSlotIndex,
+        wallCommitted: unit.wallCommitted,
         scatterLine: unit.scatterLineActive,
         soloActive: unit.soloActive,
         soloIntervalStacks: unit.soloIntervalStacks,

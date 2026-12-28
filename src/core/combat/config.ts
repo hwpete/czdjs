@@ -92,6 +92,30 @@ export interface CombatModifierCaps {
   readonly lastStandMaxHp: boolean;
 }
 
+export interface CombatFormationBehaviorConfig {
+  readonly engageFormEnabled: boolean;
+  readonly softFollowEnabled: boolean;
+  readonly wallRelaxEnabled: boolean;
+  readonly anchorSearchRadius: number;
+  readonly leashRadius: number;
+  readonly guardRadius: number;
+  readonly breakRadius: number;
+  readonly breakTicks: number;
+  readonly placeTimeoutTicks: number;
+  readonly retryCooldownTicks: number;
+  readonly rebuildCooldownTicks: number;
+  readonly stallTicks: number;
+  readonly memberStuckTicks: number;
+  readonly frontInterceptEnabled: boolean;
+  readonly marchAttackAllowed: boolean;
+  readonly largePartialEnabled: boolean;
+  readonly backYieldEnabled: boolean;
+  readonly backlineMeleeEvadeEnabled: boolean;
+  readonly backlineMeleeEvadeRadius: number;
+  readonly backlineEvadeMaxStepsPerTick: number;
+  readonly yieldMaxStepsPerTick: number;
+}
+
 export interface CombatConfig {
   readonly tickMs: number;
   readonly fixedScale: number;
@@ -102,6 +126,7 @@ export interface CombatConfig {
   readonly wallDamageCoefFixed: number;
   readonly wallAttackRange: number;
   readonly formationJoinRadius: number;
+  readonly formationBehavior: CombatFormationBehaviorConfig;
   readonly formationConfig: FormationConfig;
   readonly targetPriority: "nearest_front_low_hp";
   readonly winRule: "wall_first_then_ratio";
@@ -474,6 +499,57 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
   if (formationJoinRadius !== 3) {
     throw new CombatConfigError("mode_params.formation_join_radius must be 3");
   }
+  const expectBehaviorInt = (key: string, min: number, max: number): number => {
+    const value = expectParamInt(modeParams, "mode_params", key);
+    if (value < min || value > max) {
+      throw new CombatConfigError(
+        `mode_params.${key} must be in [${min}, ${max}], got ${value}`,
+      );
+    }
+    return value;
+  };
+  const expectBehaviorBool = (key: string): boolean =>
+    expectParamBoolean(modeParams, "mode_params", key);
+  const formationBehavior: CombatFormationBehaviorConfig = Object.freeze({
+    engageFormEnabled: expectBehaviorBool("formation_engage_form_enabled"),
+    softFollowEnabled: expectBehaviorBool("formation_soft_follow_enabled"),
+    wallRelaxEnabled: expectBehaviorBool("formation_wall_relax_enabled"),
+    anchorSearchRadius: expectBehaviorInt("formation_anchor_search_radius", 0, 10),
+    leashRadius: expectBehaviorInt("formation_leash_radius", 1, 20),
+    guardRadius: expectBehaviorInt("formation_guard_radius", 0, 20),
+    breakRadius: expectBehaviorInt("formation_break_radius", 1, 20),
+    breakTicks: expectBehaviorInt("formation_break_ticks", 0, 999),
+    placeTimeoutTicks: expectBehaviorInt("formation_place_timeout_ticks", 0, 999),
+    retryCooldownTicks: expectBehaviorInt("formation_retry_cooldown_ticks", 0, 999),
+    rebuildCooldownTicks: expectBehaviorInt("formation_rebuild_cooldown_ticks", 0, 999),
+    stallTicks: expectBehaviorInt("formation_stall_ticks", 0, 999),
+    memberStuckTicks: expectBehaviorInt("formation_member_stuck_ticks", 0, 999),
+    frontInterceptEnabled: expectBehaviorBool("formation_front_intercept_enabled"),
+    marchAttackAllowed: expectBehaviorBool("formation_march_attack_allowed"),
+    largePartialEnabled: expectBehaviorBool("formation_large_partial_enabled"),
+    backYieldEnabled: expectBehaviorBool("formation_back_yield_enabled"),
+    backlineMeleeEvadeEnabled: expectBehaviorBool("backline_melee_evade_enabled"),
+    backlineMeleeEvadeRadius: expectBehaviorInt(
+      "backline_melee_evade_radius",
+      0,
+      20,
+    ),
+    backlineEvadeMaxStepsPerTick: expectBehaviorInt(
+      "backline_evade_max_steps_per_tick",
+      0,
+      5,
+    ),
+    yieldMaxStepsPerTick: expectBehaviorInt(
+      "formation_yield_max_steps_per_tick",
+      0,
+      5,
+    ),
+  });
+  if (formationBehavior.breakRadius < formationBehavior.leashRadius) {
+    throw new CombatConfigError(
+      "mode_params.formation_break_radius must be >= formation_leash_radius",
+    );
+  }
   const targetPriority = expectExactParam(
     modeParams,
     "mode_params",
@@ -703,6 +779,7 @@ export function createCombatConfig(tables: TableRows): CombatConfig {
     wallDamageCoefFixed,
     wallAttackRange,
     formationJoinRadius,
+    formationBehavior,
     formationConfig,
     targetPriority,
     winRule,

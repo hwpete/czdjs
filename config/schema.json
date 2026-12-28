@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.4",
-  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。v2.1.1（G-03）：unit_progression/general_progression 的 hp_pct/attack_pct 改为整数百分点（0/4/8/12/16/20），每★ +4%，升星消耗 4/10/20/35/60。v2.1.2（G-02）：新增兵种池 unit_pool_min=3/unit_pool_max=6（未配置/全部 9 保持现行为）与自然归一化参数口径。v2.1.3（G-02 反馈）：unit_pool_min/unit_pool_max 固定为 6，玩家兵种池必须选满 6 个已启用兵种；未配置/不足/超过 6 的玩家池由存档 v4 迁移或校验处理。v2.1.4（JYKJ-156）：同步阵法设计 v2.1.6 导出——15 阵 82 槽（15 将位+67 具体兵种槽），小阵 6 个（3–4 槽，maintain_threshold=0）、大阵 9 个（5–8 槽，maintain_threshold=4），每阵兵种≤2 种。",
+  "configVersion": "2.2.0",
+  "description": "E-06 配置 schema：v2.0 基线 16 张数据表 + 独立 save_schema。v2.0.1（D-05）更新 economy_params 金币数值；v2.0.2（D-05 兵营）将兵营改为 8 格单页单行（barracks_slots/barracks_area_slots=8）。decimal/fixed 字段按 ×1000 精确转为整数；source/status/note/unit 等分析列不进入运行时 JSON。v2.0.3（F-21）：总回合 12、科技回合 3、每方 4 格城门、武将/士兵统一城门队列、首局 AI 仅关羽。v2.1.0（D-06/科技优化）：9 兵种+特性+星级、15 将+星级+固有技、15 阵+成阵光环、30 装备机制、13 族 39 行科技、共享姓氏字、battle_modifiers/ai_params/acceptance_metrics 参考表。v2.1.1（G-03）：unit_progression/general_progression 的 hp_pct/attack_pct 改为整数百分点（0/4/8/12/16/20），每★ +4%，升星消耗 4/10/20/35/60。v2.1.2（G-02）：新增兵种池 unit_pool_min=3/unit_pool_max=6（未配置/全部 9 保持现行为）与自然归一化参数口径。v2.1.3（G-02 反馈）：unit_pool_min/unit_pool_max 固定为 6，玩家兵种池必须选满 6 个已启用兵种；未配置/不足/超过 6 的玩家池由存档 v4 迁移或校验处理。v2.1.4（JYKJ-156）：同步阵法设计 v2.1.6 导出——15 阵 82 槽（15 将位+67 具体兵种槽），小阵 6 个（3–4 槽，maintain_threshold=0）、大阵 9 个（5–8 槽，maintain_threshold=4），每阵兵种≤2 种。v2.1.5（JYKJ-157）：置换 4→2 金；兵种/姓名/农字权重改为 21/7/4；姓名字池按已选武将×配方逐项计数，已持有字不入池，在场武将不入池、阵亡后回归；保留 K=6 仅征兵软保底。v2.2.0（G-05 阵法全面优化）：mode_params 新增 21 项交战成阵/锚点软跟随/前排拦截/后排让路/后排规避近战配置与默认值，均支持开关回退旧行为；不改地图、阵法配方与存档 schema。",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "7075cb94be594915ab3f90810cbb0b6ebc1b8f7e1bab865d46a5683d6ade09a1",
+    "sha256": "f569520c4f7d06757df4f9b1defc1cf60ad4f134fc3fdc44455d5f9aafe5add7",
     "expectedSheetCount": 31,
     "tableSheets": [
       "units",
@@ -1188,7 +1188,7 @@
       ],
       "statusColumn": "status",
       "pendingPolicy": "exclude",
-      "expectedSourceRows": 74,
+      "expectedSourceRows": 95,
       "primaryKey": [
         "key"
       ],
@@ -1516,6 +1516,95 @@
           "type": "integer",
           "min": 0,
           "max": 1000
+        },
+        "formation_engage_form_enabled": {
+          "type": "boolean"
+        },
+        "formation_soft_follow_enabled": {
+          "type": "boolean"
+        },
+        "formation_wall_relax_enabled": {
+          "type": "boolean"
+        },
+        "formation_anchor_search_radius": {
+          "type": "integer",
+          "min": 0,
+          "max": 10
+        },
+        "formation_leash_radius": {
+          "type": "integer",
+          "min": 1,
+          "max": 20
+        },
+        "formation_guard_radius": {
+          "type": "integer",
+          "min": 0,
+          "max": 20
+        },
+        "formation_break_radius": {
+          "type": "integer",
+          "min": 1,
+          "max": 20
+        },
+        "formation_break_ticks": {
+          "type": "integer",
+          "min": 0,
+          "max": 999
+        },
+        "formation_place_timeout_ticks": {
+          "type": "integer",
+          "min": 0,
+          "max": 999
+        },
+        "formation_retry_cooldown_ticks": {
+          "type": "integer",
+          "min": 0,
+          "max": 999
+        },
+        "formation_rebuild_cooldown_ticks": {
+          "type": "integer",
+          "min": 0,
+          "max": 999
+        },
+        "formation_stall_ticks": {
+          "type": "integer",
+          "min": 0,
+          "max": 999
+        },
+        "formation_member_stuck_ticks": {
+          "type": "integer",
+          "min": 0,
+          "max": 999
+        },
+        "formation_front_intercept_enabled": {
+          "type": "boolean"
+        },
+        "formation_march_attack_allowed": {
+          "type": "boolean"
+        },
+        "formation_large_partial_enabled": {
+          "type": "boolean"
+        },
+        "formation_back_yield_enabled": {
+          "type": "boolean"
+        },
+        "backline_melee_evade_enabled": {
+          "type": "boolean"
+        },
+        "backline_melee_evade_radius": {
+          "type": "integer",
+          "min": 0,
+          "max": 20
+        },
+        "backline_evade_max_steps_per_tick": {
+          "type": "integer",
+          "min": 0,
+          "max": 5
+        },
+        "formation_yield_max_steps_per_tick": {
+          "type": "integer",
+          "min": 0,
+          "max": 5
         }
       }
     },
@@ -1810,7 +1899,7 @@
           "type": "integer",
           "min": 0,
           "max": 1000,
-          "mustEqual": 4
+          "mustEqual": 2
         },
         "unit_deploy_cost_gold": {
           "type": "integer",
@@ -1834,13 +1923,13 @@
           "type": "integer",
           "min": 0,
           "max": 1000,
-          "mustEqual": 16
+          "mustEqual": 21
         },
         "char_weight_name": {
           "type": "integer",
           "min": 0,
           "max": 1000,
-          "mustEqual": 8
+          "mustEqual": 7
         },
         "char_weight_farm": {
           "type": "integer",

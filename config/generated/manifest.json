@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "configVersion": "2.1.4",
+  "configVersion": "2.2.0",
   "digestAlgorithm": "sha256(canonical JSON array of {path,bytes,sha256} sorted by path)",
-  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
+  "contentDigest": "91dbb25f23597bd2ed40d079163775b7895657a0d87788ba057bc7132f1ee414",
   "source": {
     "path": "sys_design/字战三国_数据表_v2.0.xlsx",
-    "sha256": "7075cb94be594915ab3f90810cbb0b6ebc1b8f7e1bab865d46a5683d6ade09a1",
+    "sha256": "f569520c4f7d06757df4f9b1defc1cf60ad4f134fc3fdc44455d5f9aafe5add7",
     "tableSheets": [
       "units",
       "characters",
@@ -44,7 +44,7 @@
   },
   "schema": {
     "path": "config/schema.json",
-    "sha256": "3188dafbb81a9afc91645bed8f8eeb2f45d56c6886b88f05afda0f3267a0fc5d"
+    "sha256": "e0398ff67c1ab5894c12224f39dc14cf75f283143d07ba3c781f7677d2aeac7d"
   },
   "tables": {
     "units": {
@@ -74,14 +74,14 @@
       "excludedDuplicates": [],
       "excludedPending": [],
       "provenance": {
-        "confirmed": 27,
-        "provisional": 12,
+        "confirmed": 39,
+        "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 2045,
-      "csvSha256": "c514cf46b8f1d3452118d5289ceec1e2db1662f6e539174d63a301c327c39eec",
+      "csvBytes": 1973,
+      "csvSha256": "1294bbdbd08d7cd144cf6e38e182fcf73638e5711ea0664ea512bff2026e227c",
       "jsonBytes": 9422,
-      "jsonSha256": "18b2b3775bdcceb8c477d8ead6c04faaca077663be29d38a44522f7261d4384a"
+      "jsonSha256": "15e97e16202e688243d45cba1d480aac27fb2d5e109f95c7ad4bbb77e049b8d1"
     },
     "generals": {
       "kind": "entities",
@@ -241,8 +241,8 @@
       "kind": "params",
       "csv": "config/csv/mode_params.csv",
       "json": "config/generated/tables/mode_params.json",
-      "sourceRows": 74,
-      "runtimeRows": 64,
+      "sourceRows": 95,
+      "runtimeRows": 85,
       "excludedDuplicates": [
         "hex_orientation",
         "hex_layout",
@@ -257,14 +257,14 @@
       ],
       "excludedPending": [],
       "provenance": {
-        "confirmed": 64,
+        "confirmed": 85,
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 4736,
-      "csvSha256": "44a56d0aebdc6ac3075de0beef99dcbabe45c1a6a7b51f88ce0742157d30c4ee",
-      "jsonBytes": 3942,
-      "jsonSha256": "1cdec6136013cdd1779959e243f767505d2486a6781a38395111831cd222672e"
+      "csvBytes": 6347,
+      "csvSha256": "df0fe5e4bcf8bee7bcb190da9c7cc2e13cd6ce8a888f1d1ca02d9597220c189e",
+      "jsonBytes": 5378,
+      "jsonSha256": "aef1db7cb90c62732de1eb7432816519a1ce938fafb7175b3a8e4700852e59f4"
     },
     "hex_grid": {
       "kind": "params",
@@ -336,10 +336,10 @@
         "provisional": 0,
         "pending": 0
       },
-      "csvBytes": 1530,
-      "csvSha256": "9d198ba55f9f0e286ebb338a1318dae655f574ea547d45eed2a399cf3286d8d5",
+      "csvBytes": 1546,
+      "csvSha256": "c9d7952bbdc26e4bbe3876687cec1ba46eb773742bc5d063df3f466450a27df7",
       "jsonBytes": 1074,
-      "jsonSha256": "9bccefe1326561a5b3d280fa9aeff1f4936118631a189ad96cc36b6ec58b60bf"
+      "jsonSha256": "3487f19a47a517795baa53310422a89725d9eb91208df48e6f921bc8613d6a6c"
     },
     "map": {
       "kind": "params",
@@ -499,9 +499,9 @@
         "pending": 0
       },
       "csvBytes": 9208,
-      "csvSha256": "b7412986b31cf9998134b693d0491208fb572f70bf9de4c7b926a28b36d58435",
+      "csvSha256": "422c7881ffe5bf4fcddcab5487f533d101b193bc7e00ef920c7624971da3f832",
       "jsonBytes": 15168,
-      "jsonSha256": "4f8573ee44af3be53a449fb72be93bf9231b00465e840bd82bdceb837a4fb95e"
+      "jsonSha256": "b45e0055c848e6d19dc4667f283f183c5ff60da40f19bdc303f17f21a904ad16"
     },
     "ai_params": {
       "kind": "params",
@@ -637,7 +637,7 @@
       "removedFrom": [
         "economy_params"
       ],
-      "value": 4
+      "value": 2
     },
     {
       "key": "storage",
@@ -666,16 +666,16 @@
   ],
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
-    "bytes": 16754,
-    "sha256": "f7530aba149e405f964870a58752bb344f8004a13be23ceedf8237fb2984fdb8",
+    "bytes": 10833,
+    "sha256": "65742bb00f41cd321c994c7767986d34d928bf7dfcd226f76d5a09170801abe2",
     "pendingCount": 24,
-    "provisionalCount": 27
+    "provisionalCount": 15
   },
   "files": [
     {
       "path": "config/csv/acceptance_metrics.csv",
       "bytes": 9208,
-      "sha256": "b7412986b31cf9998134b693d0491208fb572f70bf9de4c7b926a28b36d58435"
+      "sha256": "422c7881ffe5bf4fcddcab5487f533d101b193bc7e00ef920c7624971da3f832"
     },
     {
       "path": "config/csv/ai_params.csv",
@@ -684,8 +684,8 @@
     },
     {
       "path": "config/csv/barracks.csv",
-      "bytes": 1530,
-      "sha256": "9d198ba55f9f0e286ebb338a1318dae655f574ea547d45eed2a399cf3286d8d5"
+      "bytes": 1546,
+      "sha256": "c9d7952bbdc26e4bbe3876687cec1ba46eb773742bc5d063df3f466450a27df7"
     },
     {
       "path": "config/csv/battle_modifiers.csv",
@@ -694,8 +694,8 @@
     },
     {
       "path": "config/csv/characters.csv",
-      "bytes": 2045,
-      "sha256": "c514cf46b8f1d3452118d5289ceec1e2db1662f6e539174d63a301c327c39eec"
+      "bytes": 1973,
+      "sha256": "1294bbdbd08d7cd144cf6e38e182fcf73638e5711ea0664ea512bff2026e227c"
     },
     {
       "path": "config/csv/drops_unlocks.csv",
@@ -759,8 +759,8 @@
     },
     {
       "path": "config/csv/mode_params.csv",
-      "bytes": 4736,
-      "sha256": "44a56d0aebdc6ac3075de0beef99dcbabe45c1a6a7b51f88ce0742157d30c4ee"
+      "bytes": 6347,
+      "sha256": "df0fe5e4bcf8bee7bcb190da9c7cc2e13cd6ce8a888f1d1ca02d9597220c189e"
     },
     {
       "path": "config/csv/name_recipes.csv",
@@ -800,7 +800,7 @@
     {
       "path": "config/generated/tables/acceptance_metrics.json",
       "bytes": 15168,
-      "sha256": "4f8573ee44af3be53a449fb72be93bf9231b00465e840bd82bdceb837a4fb95e"
+      "sha256": "b45e0055c848e6d19dc4667f283f183c5ff60da40f19bdc303f17f21a904ad16"
     },
     {
       "path": "config/generated/tables/ai_params.json",
@@ -810,7 +810,7 @@
     {
       "path": "config/generated/tables/barracks.json",
       "bytes": 1074,
-      "sha256": "9bccefe1326561a5b3d280fa9aeff1f4936118631a189ad96cc36b6ec58b60bf"
+      "sha256": "3487f19a47a517795baa53310422a89725d9eb91208df48e6f921bc8613d6a6c"
     },
     {
       "path": "config/generated/tables/battle_modifiers.json",
@@ -820,7 +820,7 @@
     {
       "path": "config/generated/tables/characters.json",
       "bytes": 9422,
-      "sha256": "18b2b3775bdcceb8c477d8ead6c04faaca077663be29d38a44522f7261d4384a"
+      "sha256": "15e97e16202e688243d45cba1d480aac27fb2d5e109f95c7ad4bbb77e049b8d1"
     },
     {
       "path": "config/generated/tables/drops_unlocks.json",
@@ -884,8 +884,8 @@
     },
     {
       "path": "config/generated/tables/mode_params.json",
-      "bytes": 3942,
-      "sha256": "1cdec6136013cdd1779959e243f767505d2486a6781a38395111831cd222672e"
+      "bytes": 5378,
+      "sha256": "aef1db7cb90c62732de1eb7432816519a1ce938fafb7175b3a8e4700852e59f4"
     },
     {
       "path": "config/generated/tables/name_recipes.json",
@@ -924,8 +924,8 @@
     },
     {
       "path": "config/generated/unconfirmed.json",
-      "bytes": 16754,
-      "sha256": "f7530aba149e405f964870a58752bb344f8004a13be23ceedf8237fb2984fdb8"
+      "bytes": 10833,
+      "sha256": "65742bb00f41cd321c994c7767986d34d928bf7dfcd226f76d5a09170801abe2"
     }
   ]
 }

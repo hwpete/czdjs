@@ -345,10 +345,17 @@ function createMapFromRaw(raw: RawMapData): ZhexiaMap {
     return cell === null || cell.blocked;
   };
 
-  const passableCells = (): readonly CellCoord[] =>
-    cells
-      .filter((cell) => !cell.blocked)
-      .map((cell) => Object.freeze({ col: cell.col, row: cell.row }));
+  let passableCellCache: readonly CellCoord[] | null = null;
+  const passableCells = (): readonly CellCoord[] => {
+    if (passableCellCache === null) {
+      passableCellCache = Object.freeze(
+        cells
+          .filter((cell) => !cell.blocked)
+          .map((cell) => Object.freeze({ col: cell.col, row: cell.row })),
+      );
+    }
+    return passableCellCache;
+  };
 
   const wallColumnsFor = (wallSide: Side): ReadonlySet<number> => {
     const wallRows = layouts[wallSide].wallRows;
@@ -452,6 +459,13 @@ function createMapFromRaw(raw: RawMapData): ZhexiaMap {
     });
   };
 
+  let laneCellCache: readonly CellCoord[] | null = null;
+  const deployCellCache: {
+    ally: readonly CellCoord[] | null;
+    enemy: readonly CellCoord[] | null;
+    all: readonly CellCoord[] | null;
+  } = { ally: null, enemy: null, all: null };
+
   const map: ZhexiaMap = {
     mapId: ZHEXIA_MAP_ID,
     version: typeof raw.version === "string" ? raw.version : "0.2",
@@ -514,15 +528,25 @@ function createMapFromRaw(raw: RawMapData): ZhexiaMap {
     },
     passableCells,
     lanePassableCells() {
-      return passableCells().filter((coord) => regionOfRow(coord.row) === "lane");
+      laneCellCache ??= Object.freeze(
+        passableCells().filter((coord) => regionOfRow(coord.row) === "lane"),
+      );
+      return laneCellCache;
     },
     deployPassableCells(side) {
-      return passableCells().filter((coord) => {
-        const region = regionOfRow(coord.row);
-        if (side === "ally") return region === "ally_deploy";
-        if (side === "enemy") return region === "enemy_deploy";
-        return region === "ally_deploy" || region === "enemy_deploy";
-      });
+      const key = side ?? "all";
+      const cached = deployCellCache[key];
+      if (cached !== null) return cached;
+      const result = Object.freeze(
+        passableCells().filter((coord) => {
+          const region = regionOfRow(coord.row);
+          if (side === "ally") return region === "ally_deploy";
+          if (side === "enemy") return region === "enemy_deploy";
+          return region === "ally_deploy" || region === "enemy_deploy";
+        }),
+      );
+      deployCellCache[key] = result;
+      return result;
     },
     reachableFrom,
     connectivity,

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "status": "ready",
-  "configVersion": "2.1.4",
-  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
+  "configVersion": "2.2.0",
+  "contentDigest": "91dbb25f23597bd2ed40d079163775b7895657a0d87788ba057bc7132f1ee414",
   "manifest": "config/generated/manifest.json",
-  "manifestSha256": "f15229a0efb618aacecb4ea8d44ae5b3a685c3e57950a1656174358d06fa72f7",
+  "manifestSha256": "0e924c15f2dbb435d14835d2e8cb852ab8f233f599b84b59202d3dbd04146dd0",
   "tables": {
     "units": {
       "path": "config/generated/tables/units.json",
@@ -16,7 +16,7 @@
       "path": "config/generated/tables/characters.json",
       "rows": 39,
       "bytes": 9422,
-      "sha256": "18b2b3775bdcceb8c477d8ead6c04faaca077663be29d38a44522f7261d4384a"
+      "sha256": "15e97e16202e688243d45cba1d480aac27fb2d5e109f95c7ad4bbb77e049b8d1"
     },
     "generals": {
       "path": "config/generated/tables/generals.json",
@@ -68,9 +68,9 @@
     },
     "mode_params": {
       "path": "config/generated/tables/mode_params.json",
-      "rows": 64,
-      "bytes": 3942,
-      "sha256": "1cdec6136013cdd1779959e243f767505d2486a6781a38395111831cd222672e"
+      "rows": 85,
+      "bytes": 5378,
+      "sha256": "aef1db7cb90c62732de1eb7432816519a1ce938fafb7175b3a8e4700852e59f4"
     },
     "hex_grid": {
       "path": "config/generated/tables/hex_grid.json",
@@ -94,7 +94,7 @@
       "path": "config/generated/tables/barracks.json",
       "rows": 18,
       "bytes": 1074,
-      "sha256": "9bccefe1326561a5b3d280fa9aeff1f4936118631a189ad96cc36b6ec58b60bf"
+      "sha256": "3487f19a47a517795baa53310422a89725d9eb91208df48e6f921bc8613d6a6c"
     },
     "map": {
       "path": "config/generated/tables/map.json",
@@ -148,7 +148,7 @@
       "path": "config/generated/tables/acceptance_metrics.json",
       "rows": 28,
       "bytes": 15168,
-      "sha256": "4f8573ee44af3be53a449fb72be93bf9231b00465e840bd82bdceb837a4fb95e"
+      "sha256": "b45e0055c848e6d19dc4667f283f183c5ff60da40f19bdc303f17f21a904ad16"
     },
     "ai_params": {
       "path": "config/generated/tables/ai_params.json",
@@ -159,8 +159,8 @@
   },
   "unconfirmed": {
     "path": "config/generated/unconfirmed.json",
-    "bytes": 16754,
-    "sha256": "f7530aba149e405f964870a58752bb344f8004a13be23ceedf8237fb2984fdb8"
+    "bytes": 10833,
+    "sha256": "65742bb00f41cd321c994c7767986d34d928bf7dfcd226f76d5a09170801abe2"
   },
   "resourcesManifest": "config/resources.json"
 }

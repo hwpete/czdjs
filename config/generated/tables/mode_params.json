@@ -254,5 +254,89 @@
   {
     "key": "unit_token_first_win",
     "value": 2
+  },
+  {
+    "key": "formation_engage_form_enabled",
+    "value": true
+  },
+  {
+    "key": "formation_soft_follow_enabled",
+    "value": true
+  },
+  {
+    "key": "formation_wall_relax_enabled",
+    "value": true
+  },
+  {
+    "key": "formation_anchor_search_radius",
+    "value": 3
+  },
+  {
+    "key": "formation_leash_radius",
+    "value": 5
+  },
+  {
+    "key": "formation_guard_radius",
+    "value": 4
+  },
+  {
+    "key": "formation_break_radius",
+    "value": 6
+  },
+  {
+    "key": "formation_break_ticks",
+    "value": 20
+  },
+  {
+    "key": "formation_place_timeout_ticks",
+    "value": 20
+  },
+  {
+    "key": "formation_retry_cooldown_ticks",
+    "value": 15
+  },
+  {
+    "key": "formation_rebuild_cooldown_ticks",
+    "value": 30
+  },
+  {
+    "key": "formation_stall_ticks",
+    "value": 12
+  },
+  {
+    "key": "formation_member_stuck_ticks",
+    "value": 15
+  },
+  {
+    "key": "formation_front_intercept_enabled",
+    "value": true
+  },
+  {
+    "key": "formation_march_attack_allowed",
+    "value": true
+  },
+  {
+    "key": "formation_large_partial_enabled",
+    "value": true
+  },
+  {
+    "key": "formation_back_yield_enabled",
+    "value": true
+  },
+  {
+    "key": "backline_melee_evade_enabled",
+    "value": true
+  },
+  {
+    "key": "backline_melee_evade_radius",
+    "value": 3
+  },
+  {
+    "key": "backline_evade_max_steps_per_tick",
+    "value": 1
+  },
+  {
+    "key": "formation_yield_max_steps_per_tick",
+    "value": 1
   }
 ]

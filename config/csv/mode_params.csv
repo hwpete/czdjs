@@ -63,3 +63,24 @@ unit_token_win,3,count,普通局胜利结算兵符（每 matchId 幂等一次）
 unit_token_draw,1,count,普通局平局结算兵符,v2.1.0
 unit_token_loss,1,count,普通局失败结算兵符,v2.1.0
 unit_token_first_win,2,count,账号首次普通胜额外兵符（复用首胜标记）,v2.1.0
+formation_engage_form_enabled,1,bool,交战可成阵总开关（1=启用，0=回退旧版）,v2.2.0
+formation_soft_follow_enabled,1,bool,锚点寻路+成员软跟随总开关,v2.2.0
+formation_wall_relax_enabled,1,bool,大阵墙前压缩/空位成阵开关,v2.2.0
+formation_anchor_search_radius,3,hex,成阵合法锚点搜索半径,v2.2.0
+formation_leash_radius,5,hex,成阵成员距主将软跟随硬上限,v2.2.0
+formation_guard_radius,4,hex,前排保护后排威胁半径,v2.2.0
+formation_break_radius,6,hex,成员脱节判定半径,v2.2.0
+formation_break_ticks,20,tick,成员脱节持续时间阈值,v2.2.0
+formation_place_timeout_ticks,20,tick,排位超时阈值,v2.2.0
+formation_retry_cooldown_ticks,15,tick,成阵失败重试冷却,v2.2.0
+formation_rebuild_cooldown_ticks,30,tick,散阵后重建冷却,v2.2.0
+formation_stall_ticks,12,tick,全队停滞散阵阈值,v2.2.0
+formation_member_stuck_ticks,15,tick,单成员卡死阈值,v2.2.0
+formation_front_intercept_enabled,1,bool,前排拦截保护后排开关,v2.2.0
+formation_march_attack_allowed,1,bool,满足射程可行军攻击（C3）开关,v2.2.0
+formation_large_partial_enabled,1,bool,大阵达到维持门槛可部分成阵开关,v2.2.0
+formation_back_yield_enabled,1,bool,成阵后排主动避让前排开关,v2.2.0
+backline_melee_evade_enabled,1,bool,后排主动规避近战总开关（成阵/非成阵）,v2.2.0
+backline_melee_evade_radius,3,hex,近战威胁触发半径,v2.2.0
+backline_evade_max_steps_per_tick,1,step,后排规避每 tick 最大步数,v2.2.0
+formation_yield_max_steps_per_tick,1,step,后排让路每 tick 最大步数,v2.2.0
