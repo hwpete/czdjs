@@ -2214,6 +2214,101 @@ export function getFormationView(
   });
 }
 
+export interface FormationRecipeItem {
+  readonly kind: "general" | "unit" | "tag";
+  readonly key: string;
+  readonly label: string;
+  readonly count: number;
+}
+
+export interface FormationRecipe {
+  readonly generalId: string;
+  readonly generalName: string;
+  readonly formationId: string;
+  readonly formationName: string;
+  readonly slotCount: number;
+  readonly items: readonly FormationRecipeItem[];
+  readonly bonusText: string;
+}
+
+export function getFormationRecipes(
+  catalog: LoadoutCatalog,
+  selectedGeneralIds: readonly (string | null | undefined)[],
+): readonly FormationRecipe[] {
+  const seenGenerals = new Set<string>();
+  const recipes: FormationRecipe[] = [];
+  for (const generalId of selectedGeneralIds) {
+    if (!generalId || seenGenerals.has(generalId)) continue;
+    seenGenerals.add(generalId);
+    const general = catalog.getGeneral(generalId);
+    const formation = general ? catalog.getFormation(general.formationId) : null;
+    if (!general || !formation) continue;
+    let generalCount = 0;
+    const itemCounts = new Map<
+      string,
+      { kind: FormationRecipeItem["kind"]; label: string; count: number }
+    >();
+    for (const slot of formation.slots) {
+      if (slot.requiredUnitId === "@general") {
+        generalCount += 1;
+        continue;
+      }
+      const kind: FormationRecipeItem["kind"] =
+        slot.requiredUnitId !== null ? "unit" : "tag";
+      const key =
+        slot.requiredUnitId !== null
+          ? `unit:${slot.requiredUnitId}`
+          : slot.requiredTag !== null
+            ? `tag:${slot.requiredTag}`
+            : null;
+      if (key === null) continue;
+      const existing = itemCounts.get(key);
+      if (existing) {
+        existing.count += 1;
+        continue;
+      }
+      const label =
+        slot.requiredUnitId !== null
+          ? unitShortName(catalog.getUnitName(slot.requiredUnitId))
+          : unitTagLabel(slot.requiredTag) || slot.requiredTag || "未标注";
+      itemCounts.set(key, { kind, label, count: 1 });
+    }
+    const items: FormationRecipeItem[] = [];
+    if (generalCount > 0) {
+      items.push(
+        Object.freeze({
+          kind: "general" as const,
+          key: "general",
+          label: "主将",
+          count: generalCount,
+        }),
+      );
+    }
+    for (const [key, item] of itemCounts) {
+      items.push(
+        Object.freeze({
+          kind: item.kind,
+          key,
+          label: item.label,
+          count: item.count,
+        }),
+      );
+    }
+    recipes.push(
+      Object.freeze({
+        generalId: general.id,
+        generalName: general.name,
+        formationId: formation.id,
+        formationName: formation.name,
+        slotCount: formation.slots.length,
+        items: Object.freeze(items),
+        bonusText: formation.bonusText,
+      }),
+    );
+  }
+  return Object.freeze(recipes);
+}
+
 export interface GeneralDetailView {
   readonly general: LoadoutGeneral;
   readonly unlocked: boolean;

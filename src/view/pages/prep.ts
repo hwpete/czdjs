@@ -6,6 +6,11 @@ import {
   pixelFixedToPx,
 } from "../../core/hex/index.ts";
 import { zhexiaMap } from "../../core/map/index.ts";
+import { getFormationRecipes } from "../../core/loadout/index.ts";
+import type {
+  FormationRecipe,
+  LoadoutCatalog,
+} from "../../core/loadout/index.ts";
 import type { PlatformCanvas2DContext, PlatformSystemInfo } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
@@ -95,6 +100,12 @@ export const PREP_TEAM_ENEMY_TITLE = "敌方公开队伍";
 export const PREP_TEAM_ALLY_HINT = "本回合已确认 · 待入场 · 在场";
 export const PREP_TEAM_ENEMY_HINT = "仅已公开/在场信息";
 export const PREP_TEAM_EMPTY_LABEL = "暂无";
+export const PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS =
+  "阵型配方：未选武将";
+export const PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG =
+  "阵型配方：暂无配置";
+export const PREP_FORMATION_RECIPE_MAX_COLUMNS = 3;
+export const PREP_FORMATION_RECIPE_GAP = 6;
 
 export type PrepCardKind = "troop" | "general" | "farmer";
 export type PrepCardState =
@@ -307,6 +318,7 @@ export interface PrepLayout {
   readonly lockedTitleText: string;
   readonly lockedMessageText: string;
   readonly lockedNoteText: string;
+  readonly formationRecipesRect: Rect;
 }
 
 const BARRACKS_PAD_TOP_DEFAULT = 8;
@@ -580,6 +592,12 @@ export function computePrepLayout(
     width: 718,
     height: 88,
   });
+  const formationRecipesRect: Rect = Object.freeze({
+    x: titleRect.x + 8,
+    y: titleRect.y + 44,
+    width: titleRect.width - 16,
+    height: 44,
+  });
 
   const hintY = titleRect.y + 66;
   const hintMaxWidth = titleRect.width - 16;
@@ -763,6 +781,7 @@ export function computePrepLayout(
     lockedTitleText: "",
     lockedMessageText: "",
     lockedNoteText: "",
+    formationRecipesRect,
   });
 }
 
@@ -1238,12 +1257,231 @@ function fitFontSize(
   baseSize: number,
   maxWidth: number,
   minSize = 12,
+  widthScale = 1,
 ): number {
   let size = baseSize;
-  while (size > minSize && estimateTextWidth(text, size) > maxWidth) {
+  while (
+    size > minSize &&
+    estimateTextWidth(text, size) * widthScale > maxWidth
+  ) {
     size -= 1;
   }
   return size;
+}
+
+export interface PrepFormationRecipeColumnLayout {
+  readonly recipe: FormationRecipe;
+  readonly rect: Rect;
+  readonly headerText: string;
+  readonly headerX: number;
+  readonly headerY: number;
+  readonly headerSize: number;
+  readonly recipeText: string;
+  readonly recipeX: number;
+  readonly recipeY: number;
+  readonly recipeSize: number;
+}
+
+export interface PrepFormationRecipeLayout {
+  readonly rect: Rect;
+  readonly emptyText: string | null;
+  readonly emptySize: number;
+  readonly emptyX: number;
+  readonly emptyY: number;
+  readonly columns: readonly PrepFormationRecipeColumnLayout[];
+}
+
+export function formatPrepFormationRecipeText(
+  recipe: FormationRecipe,
+): string {
+  return recipe.items.map((item) => `${item.label}×${item.count}`).join(" · ");
+}
+
+export function resolvePrepFormationRecipes(
+  selectedGeneralIds: readonly string[],
+  formationRecipes?: readonly FormationRecipe[],
+  loadoutCatalog?: LoadoutCatalog | null,
+): readonly FormationRecipe[] {
+  if (formationRecipes !== undefined) {
+    return Object.freeze([...formationRecipes]);
+  }
+  if (loadoutCatalog) {
+    return getFormationRecipes(loadoutCatalog, selectedGeneralIds);
+  }
+  return Object.freeze([]);
+}
+
+export function resolvePrepFormationRecipeEmptyText(
+  selectedGeneralIds: readonly string[],
+): string {
+  return selectedGeneralIds.some(
+    (id) => typeof id === "string" && id.trim().length > 0,
+  )
+    ? PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG
+    : PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS;
+}
+
+export function computePrepFormationRecipeLayout(
+  theme: UiTheme,
+  rect: Rect,
+  recipes: readonly FormationRecipe[],
+  emptyText: string | null = null,
+): PrepFormationRecipeLayout {
+  const largeText = theme.preferences.largeText;
+  const visible = recipes.slice(0, PREP_FORMATION_RECIPE_MAX_COLUMNS);
+  const emptySize = emptyText
+    ? fitFontSize(
+        emptyText,
+        largeText ? 24 : 22,
+        Math.max(32, rect.width - 24),
+        largeText ? 18 : 16,
+      )
+    : 0;
+  const base = {
+    rect,
+    emptyText,
+    emptySize,
+    emptyX: rect.x + 12,
+    emptyY: rect.y + rect.height / 2,
+  };
+  if (visible.length === 0) {
+    return Object.freeze({ ...base, columns: Object.freeze([]) });
+  }
+  const count = visible.length;
+  const gap = PREP_FORMATION_RECIPE_GAP;
+  const columnWidth = Math.max(
+    0,
+    (rect.width - gap * (count - 1)) / count,
+  );
+  const columns = visible.map((recipe, index) => {
+    const columnRect: Rect = Object.freeze({
+      x: rect.x + index * (columnWidth + gap),
+      y: rect.y,
+      width: columnWidth,
+      height: rect.height,
+    });
+    const headerText = `${recipe.generalName} · ${recipe.formationName}`;
+    const recipeText = formatPrepFormationRecipeText(recipe);
+    const maxTextWidth = Math.max(32, columnRect.width - 16);
+    const headerSize = fitFontSize(
+      headerText,
+      largeText ? 20 : 19,
+      maxTextWidth,
+      largeText ? 17 : 15,
+    );
+    const recipeSize = fitFontSize(
+      recipeText,
+      largeText ? 18 : 17,
+      maxTextWidth,
+      largeText ? 15 : 13,
+      1.25,
+    );
+    const lineGap = 1;
+    // The compact 44px strip has no room for extra leading: keep both
+    // baselines anchored from the top so large-text / fallback fonts do not
+    // bleed through the card's bottom edge.
+    const contentTop = columnRect.y;
+    const textX = columnRect.x + 8;
+    return Object.freeze({
+      recipe,
+      rect: columnRect,
+      headerText,
+      headerX: textX,
+      headerY: contentTop,
+      headerSize,
+      recipeText,
+      recipeX: textX,
+      recipeY: contentTop + headerSize + lineGap,
+      recipeSize,
+    });
+  });
+  return Object.freeze({ ...base, columns: Object.freeze(columns) });
+}
+
+function drawPrepFormationRecipes(
+  context: PlatformCanvas2DContext,
+  theme: UiTheme,
+  layout: PrepLayout,
+  recipes: readonly FormationRecipe[],
+  emptyText: string | null,
+): void {
+  const recipeLayout = computePrepFormationRecipeLayout(
+    theme,
+    layout.formationRecipesRect,
+    recipes,
+    emptyText,
+  );
+  if (recipeLayout.columns.length === 0) {
+    if (recipeLayout.emptyText === null) return;
+    const rect = recipeLayout.rect;
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, "line/soft"),
+      theme.stroke.l1,
+    );
+    drawText(
+      context,
+      recipeLayout.emptyText,
+      recipeLayout.emptyX,
+      recipeLayout.emptyY,
+      {
+        size: recipeLayout.emptySize,
+        color: token(theme, "text/disabled"),
+        align: "left",
+        baseline: "middle",
+      },
+    );
+    return;
+  }
+  for (const column of recipeLayout.columns) {
+    const rect = column.rect;
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, "line/soft"),
+      theme.stroke.l1,
+    );
+    drawText(context, column.headerText, column.headerX, column.headerY, {
+      size: column.headerSize,
+      color: token(theme, "text/primary"),
+      weight: "bold",
+      align: "left",
+      baseline: "top",
+    });
+    drawText(context, column.recipeText, column.recipeX, column.recipeY, {
+      size: column.recipeSize,
+      color: token(theme, "text/secondary"),
+      align: "left",
+      baseline: "top",
+    });
+  }
 }
 
 interface PathCapableContext extends PlatformCanvas2DContext {
@@ -2532,6 +2770,8 @@ function drawOps(
   theme: UiTheme,
   layout: PrepLayout,
   scene: PrepSceneModel,
+  formationRecipes: readonly FormationRecipe[] = [],
+  formationRecipeEmptyText: string | null = null,
 ): void {
   const ops = layout.opsRect;
   fillRoundedRect(
@@ -2656,6 +2896,14 @@ function drawOps(
     );
     context.restore();
   }
+
+  drawPrepFormationRecipes(
+    context,
+    theme,
+    layout,
+    formationRecipes,
+    formationRecipeEmptyText,
+  );
 }
 
 function drawNotice(
@@ -3031,6 +3279,8 @@ export interface PrepRenderOptions {
   readonly suppressRulesModal?: boolean;
   readonly handoffFade?: number;
   readonly drawerProgressOverride?: number;
+  readonly formationRecipes?: readonly FormationRecipe[];
+  readonly formationRecipeEmptyText?: string;
 }
 
 export function drawPrep(
@@ -3071,7 +3321,14 @@ export function drawPrep(
     });
     drawWithVerticalOffset(context, offsets.bottomOffset, () => {
       drawPrepFarmRow(context, theme, layout, scene);
-      drawOps(context, theme, layout, scene);
+      drawOps(
+        context,
+        theme,
+        layout,
+        scene,
+        renderOptions.formationRecipes,
+        renderOptions.formationRecipeEmptyText ?? null,
+      );
     });
     const lockState = scene.lockState ?? "none";
     if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
@@ -3122,6 +3379,8 @@ export function drawPrepHudOnly(
   scene: PrepSceneModel,
   drawerProgress = 1,
   teamBars?: PrepTeamBarsLayout | null,
+  formationRecipes: readonly FormationRecipe[] = [],
+  formationRecipeEmptyText: string | null = null,
 ): void {
   drawPrepWallBands(context, theme, layout, scene);
   const offsets = computePrepDrawerOffsets(
@@ -3133,7 +3392,14 @@ export function drawPrepHudOnly(
   });
   drawWithVerticalOffset(context, offsets.bottomOffset, () => {
     drawPrepFarmRow(context, theme, layout, scene);
-    drawOps(context, theme, layout, scene);
+    drawOps(
+      context,
+      theme,
+      layout,
+      scene,
+      formationRecipes,
+      formationRecipeEmptyText,
+    );
   });
   drawPrepTeamBars(
     context,
@@ -3253,6 +3519,8 @@ export interface PrepPageOptions {
   readonly scene?: PrepSceneModel;
   readonly tables?: PrepTables;
   readonly selectedGeneralIds?: readonly string[];
+  readonly formationRecipes?: readonly FormationRecipe[];
+  readonly loadoutCatalog?: LoadoutCatalog | null;
   readonly rulesModel?: PrepRulesModel;
   readonly preferences?: UiPreferences;
   readonly theme?: UiTheme;
@@ -3296,6 +3564,8 @@ export interface PrepPageState {
   readonly drawerProgress: number;
   readonly teamBarState: PrepTeamResolvedUIState;
   readonly teamBars: PrepTeamBarsLayout;
+  readonly formationRecipes: readonly FormationRecipe[];
+  readonly formationRecipeEmptyText: string;
 }
 
 export interface PrepPage extends Page {
@@ -3312,6 +3582,16 @@ export interface PrepPage extends Page {
 
 export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
   const theme = options.theme ?? createTheme(options.preferences);
+  const selectedGeneralIds = Object.freeze([
+    ...(options.selectedGeneralIds ?? []),
+  ]);
+  const formationRecipes = resolvePrepFormationRecipes(
+    selectedGeneralIds,
+    options.formationRecipes,
+    options.loadoutCatalog,
+  );
+  const formationRecipeEmptyText =
+    resolvePrepFormationRecipeEmptyText(selectedGeneralIds);
   let scene = normalizePrepScene(options.scene ?? createDefaultPrepScene());
   let pageIndex = normalizePageIndex(scene.pageIndex);
   let safeArea: SafeAreaInsets = Object.freeze({
@@ -3564,7 +3844,13 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         mapCamera,
         lastDrawerProgress,
         computeTeamBars(scene, layout),
-        renderOptions,
+        {
+          ...renderOptions,
+          formationRecipes:
+            renderOptions.formationRecipes ?? formationRecipes,
+          formationRecipeEmptyText:
+            renderOptions.formationRecipeEmptyText ?? formationRecipeEmptyText,
+        },
       );
       if (rulesOpen && renderOptions.suppressRulesModal !== true) {
         const model = ensureRulesModel();
@@ -3664,6 +3950,8 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         drawerProgress: lastDrawerProgress,
         teamBarState: Object.freeze(teamUIState()),
         teamBars,
+        formationRecipes,
+        formationRecipeEmptyText,
       });
     },
   };

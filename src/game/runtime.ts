@@ -292,12 +292,16 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     createSaveStore(platform, {
       configVersion: options.configVersion,
     });
+  let metaLoadoutCatalog: ReturnType<typeof createMetaCatalog>["loadout"] | null =
+    null;
   const metaService = (() => {
     try {
+      const metaCatalog = createMetaCatalog(tables);
+      metaLoadoutCatalog = metaCatalog.loadout;
       return createMetaService({
         store: saveStore,
         platform,
-        catalog: createMetaCatalog(tables),
+        catalog: metaCatalog,
       });
     } catch (error) {
       logError(
@@ -1040,6 +1044,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
       systemInfo,
       preferences: readUiPreferences(),
       selectedGeneralIds: selectedGeneralIds,
+      loadoutCatalog: metaLoadoutCatalog,
       mapCamera: lastBattleCamera,
       introHandoff,
       introCamera: (introHandoff && round === 1) || introHudShown,

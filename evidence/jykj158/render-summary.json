@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 1,
+  "task": "JYKJ-158",
+  "configVersion": "2.1.4",
+  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
+  "generatedAt": "2026-12-28",
+  "viewport": "750x1334",
+  "safeArea": {
+    "top": 44,
+    "bottom": 34
+  },
+  "pngFiles": [
+    "prep-1-general.png",
+    "prep-2-generals.png",
+    "prep-3-generals.png",
+    "prep-3-generals-large-contrast.png",
+    "prep-empty-no-generals.png",
+    "prep-empty-no-config.png"
+  ],
+  "scenarios": [
+    {
+      "id": "prep-1-general",
+      "svg": "prep-1-general.svg",
+      "png": "prep-1-general.png",
+      "selectedGenerals": [
+        "gen_guanyu"
+      ],
+      "formationRecipes": [
+        {
+          "generalName": "关羽",
+          "formationName": "青龙偃月阵",
+          "items": [
+            "主将×1",
+            "刀盾×2",
+            "弓兵×1"
+          ]
+        }
+      ],
+      "expectedTexts": [
+        "关羽 · 青龙偃月阵",
+        "主将×1 · 刀盾×2 · 弓兵×1"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null
+      }
+    },
+    {
+      "id": "prep-2-generals",
+      "svg": "prep-2-generals.svg",
+      "png": "prep-2-generals.png",
+      "selectedGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei"
+      ],
+      "formationRecipes": [
+        {
+          "generalName": "关羽",
+          "formationName": "青龙偃月阵",
+          "items": [
+            "主将×1",
+            "刀盾×2",
+            "弓兵×1"
+          ]
+        },
+        {
+          "generalName": "张飞",
+          "formationName": "蛇矛突阵",
+          "items": [
+            "主将×1",
+            "长枪×3"
+          ]
+        }
+      ],
+      "expectedTexts": [
+        "关羽 · 青龙偃月阵",
+        "主将×1 · 刀盾×2 · 弓兵×1",
+        "张飞 · 蛇矛突阵",
+        "主将×1 · 长枪×3"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null
+      }
+    },
+    {
+      "id": "prep-3-generals",
+      "svg": "prep-3-generals.svg",
+      "png": "prep-3-generals.png",
+      "selectedGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "formationRecipes": [
+        {
+          "generalName": "关羽",
+          "formationName": "青龙偃月阵",
+          "items": [
+            "主将×1",
+            "刀盾×2",
+            "弓兵×1"
+          ]
+        },
+        {
+          "generalName": "张飞",
+          "formationName": "蛇矛突阵",
+          "items": [
+            "主将×1",
+            "长枪×3"
+          ]
+        },
+        {
+          "generalName": "诸葛亮",
+          "formationName": "八卦阵",
+          "items": [
+            "主将×1",
+            "重盾×4",
+            "弩兵×2"
+          ]
+        }
+      ],
+      "expectedTexts": [
+        "关羽 · 青龙偃月阵",
+        "主将×1 · 刀盾×2 · 弓兵×1",
+        "张飞 · 蛇矛突阵",
+        "主将×1 · 长枪×3",
+        "诸葛亮 · 八卦阵",
+        "主将×1 · 重盾×4 · 弩兵×2"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null
+      }
+    },
+    {
+      "id": "prep-3-generals-large-contrast",
+      "svg": "prep-3-generals-large-contrast.svg",
+      "png": "prep-3-generals-large-contrast.png",
+      "selectedGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "formationRecipes": [
+        {
+          "generalName": "关羽",
+          "formationName": "青龙偃月阵",
+          "items": [
+            "主将×1",
+            "刀盾×2",
+            "弓兵×1"
+          ]
+        },
+        {
+          "generalName": "张飞",
+          "formationName": "蛇矛突阵",
+          "items": [
+            "主将×1",
+            "长枪×3"
+          ]
+        },
+        {
+          "generalName": "诸葛亮",
+          "formationName": "八卦阵",
+          "items": [
+            "主将×1",
+            "重盾×4",
+            "弩兵×2"
+          ]
+        }
+      ],
+      "expectedTexts": [
+        "关羽 · 青龙偃月阵",
+        "主将×1 · 刀盾×2 · 弓兵×1",
+        "张飞 · 蛇矛突阵",
+        "主将×1 · 长枪×3",
+        "诸葛亮 · 八卦阵",
+        "主将×1 · 重盾×4 · 弩兵×2"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1040,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1086,
+          "width": 750,
+          "height": 120
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1208,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": true,
+        "highContrast": true,
+        "reducedMotion": true
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null
+      }
+    },
+    {
+      "id": "prep-empty-no-generals",
+      "svg": "prep-empty-no-generals.svg",
+      "png": "prep-empty-no-generals.png",
+      "selectedGenerals": [],
+      "formationRecipes": [],
+      "expectedTexts": [
+        "阵型配方：未选武将"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null
+      }
+    },
+    {
+      "id": "prep-empty-no-config",
+      "svg": "prep-empty-no-config.svg",
+      "png": "prep-empty-no-config.png",
+      "selectedGenerals": [
+        "gen_guanyu"
+      ],
+      "formationRecipes": [],
+      "expectedTexts": [
+        "阵型配方：暂无配置"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null
+      }
+    }
+  ],
+  "limitations": [
+    "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染路径生成；PNG 为 Edge headless 导出。",
+    "未运行抖音开发者工具或真机，字体、安全区、胶囊避让与触控真机表现未验证。"
+  ]
+}

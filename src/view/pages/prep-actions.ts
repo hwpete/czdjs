@@ -22,6 +22,10 @@ import {
 import { MatchRandomStreams } from "../../core/rng/index.ts";
 import type { Xorshift32Stream } from "../../core/rng/index.ts";
 import type { MatchController, MatchSide } from "../../core/match/index.ts";
+import type {
+  FormationRecipe,
+  LoadoutCatalog,
+} from "../../core/loadout/index.ts";
 import type { PlatformSystemInfo } from "../../platform/types.ts";
 import { easeOutCubic } from "../../app/motion.ts";
 import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
@@ -57,6 +61,8 @@ import {
   hitTestPrepTeamBars,
   isPrepTeamBarPoint,
   normalizePrepScene,
+  resolvePrepFormationRecipes,
+  resolvePrepFormationRecipeEmptyText,
   resolvePrepMapCamera,
   visiblePrepBarracksSlotMap,
 } from "./prep.ts";
@@ -1484,6 +1490,8 @@ export interface PrepActionsPageOptions {
   readonly systemInfo?: PlatformSystemInfo;
   readonly tables?: PrepTables;
   readonly selectedGeneralIds?: readonly string[];
+  readonly formationRecipes?: readonly FormationRecipe[];
+  readonly loadoutCatalog?: LoadoutCatalog | null;
   readonly rulesModel?: PrepRulesModel;
   readonly mapCamera?: PrepMapCamera | null;
   readonly introHandoff?: boolean;
@@ -1534,6 +1542,8 @@ export interface PrepActionsPageState {
   readonly drawerProgress: number;
   readonly teamBarState: PrepTeamResolvedUIState;
   readonly teamBars: PrepTeamBarsLayout;
+  readonly formationRecipes: readonly FormationRecipe[];
+  readonly formationRecipeEmptyText: string;
 }
 
 export interface PrepActionsPage extends Page {
@@ -1564,6 +1574,16 @@ export function createPrepActionsPage(
 ): PrepActionsPage {
   const session = options.session;
   const theme = options.theme ?? createTheme(options.preferences);
+  const selectedGeneralIds = Object.freeze([
+    ...(options.selectedGeneralIds ?? session.selectedGenerals),
+  ]);
+  const formationRecipes = resolvePrepFormationRecipes(
+    selectedGeneralIds,
+    options.formationRecipes,
+    options.loadoutCatalog,
+  );
+  const formationRecipeEmptyText =
+    resolvePrepFormationRecipeEmptyText(selectedGeneralIds);
   const nowFn = options.now ?? Date.now;
   let safeArea: SafeAreaInsets = Object.freeze({
     top: 0,
@@ -2189,6 +2209,10 @@ export function createPrepActionsPage(
           ...renderOptions,
           handoffFade,
           suppressLockedCover: true,
+          formationRecipes:
+            renderOptions.formationRecipes ?? formationRecipes,
+          formationRecipeEmptyText:
+            renderOptions.formationRecipeEmptyText ?? formationRecipeEmptyText,
         },
       );
       if (rulesOpen && renderOptions.suppressRulesModal !== true) {
@@ -2315,6 +2339,8 @@ export function createPrepActionsPage(
         drawerProgress: drawerProgressAt(now),
         teamBarState: Object.freeze(teamUIState()),
         teamBars,
+        formationRecipes,
+        formationRecipeEmptyText,
       });
     },
   };
