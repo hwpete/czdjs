@@ -307,3 +307,10 @@ dist/meta/                    # 不进入游戏包
 - 核心/AI/UI：成阵、补位、维持门槛、散阵对大阵 7 槽/8 槽（疾风阵）配置驱动；AI 固定池/兵种池覆盖改为按阵法 `required_unit_id` 推导；阵容页、阵法弹窗、图鉴参考页、战斗详情、回放/存档夹具同步 82 槽与新编制；8 槽阵法弹窗布局在逻辑画布与卡片内不越界。
 - 测试：更新 `formation/loadout/match/ai/battle/hex/home/dex/config-pipeline/config-runtime/d06-rules/flow-e2e/replay-integration/test-baseline` 与坏表夹具；新增 15 阵/82 槽/6 small+9 large、8 槽疾风与 7 槽八卦/赤壁成阵/维持/散阵、全阵法部署锚点回归。
 - 未验证：抖音开发者工具/真机触控与字体渲染、30 seeds 新阵型平衡采集（按 acceptance_metrics 预约，本单未重跑 30 seeds）；真机体验不据此宣称通过。
+
+## JYKJ-169/F-23-F1 阵型配方预览位置修正（2026-12-28）
+
+- 备战/出战页（SCR-05）保留 F-23 的武将卡上滑触发、2500ms 预览、点击任意处关闭及单条只读配方语义；预览从兵营上方横条移到战场右上角、敌墙血条下方、敌徽标右侧的紧凑卡片，可向左侧/下方扩展。兵营上方不再绘制旧横条；非预览态红框区域保持空白。
+- 版式右对齐战场安全右边界并避让右侧我方队伍栏、顶栏/胶囊、敌墙、敌徽标、农田、兵营与操作区；默认 `336×152`、大字 `336×184`，标题/配方复用 `theme.typography` 与现有高对比/大字/减少动效令牌，超长名称最多两行收缩并以省略号截断，不新增美术、字体或依赖。预览只读、不注册命中区域，不拦截战场拖拽/点击。
+- 验证：`tests/prep-formation-recipes.test.mjs` 覆盖 1/2/3 将、空态、长名称、大字/高对比/减少动效、胶囊/窄屏布局及手势；`evidence/jykj158/` 已更新 6 组 SVG/PNG 与 `render-summary.json`，说明和真机未验证项见 `evidence/jykj158/verification.md`。
+- 本轮工作区执行：`npm.cmd run typecheck` PASS；`npm.cmd test` PASS（642 tests，0 fail）；`npm.cmd run build:douyin` / `npm.cmd run package:check` PASS（81 files，3,030,141 bytes）；本地渲染 6 SVG + 6 PNG PASS。工作区同时保留 F-22 未提交改动，并基于已提交的 F-23/G-05 基线，配置基线当前为 `2.2.0`；本任务不修改配方数据、阵法配置、抽字/战斗/回合规则或存档 schema。

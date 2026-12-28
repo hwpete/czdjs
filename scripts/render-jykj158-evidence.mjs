@@ -8,9 +8,11 @@ import {
   PREP_RECIPE_PREVIEW_MS,
   PREP_RECIPE_SWIPE_HINT,
   PREP_SWIPE_THRESHOLD,
+  computePrepFormationRecipeLayout,
   createPrepActionsPage,
   createPrepSession,
 } from "../src/view/pages/index.ts";
+import { createTheme } from "../src/view/ui/index.ts";
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -298,6 +300,23 @@ function renderScenario(scenario) {
   const finalRecording = recordRender(page);
   const pageState = page.getState();
   const recipeRect = pageState.layout.formationRecipesRect;
+  const previewRecipe = pageState.recipePreview?.recipe ?? null;
+  const previewEmptyText = pageState.recipePreview?.emptyText ?? null;
+  const previewLayout = computePrepFormationRecipeLayout(
+    createTheme(scenario.preferences ?? {}),
+    recipeRect,
+    previewRecipe ? [previewRecipe] : [],
+    previewEmptyText,
+  );
+  const expectedRecipeTexts =
+    previewRecipe !== null
+      ? previewLayout.columns.flatMap((column) => [
+          ...column.headerLines,
+          ...column.recipeLines,
+        ])
+      : previewEmptyText !== null
+        ? [previewEmptyText]
+        : [];
   for (const expected of scenario.expectedTexts) {
     if (!finalRecording.texts.includes(expected)) {
       throw new Error(`${scenario.id}: missing text ${expected}`);
@@ -308,21 +327,58 @@ function renderScenario(scenario) {
       throw new Error(`${scenario.id}: unexpected text ${forbidden}`);
     }
   }
-  for (const expected of scenario.expectedRecipeTexts ?? []) {
-    if (!finalRecording.positions.some((entry) => entry.text === expected &&
-      entry.y >= recipeRect.y && entry.y <= recipeRect.y + recipeRect.height)) {
-      throw new Error(`${scenario.id}: text outside recipe panel: ${expected}`);
+  for (const expected of expectedRecipeTexts) {
+    if (!finalRecording.texts.includes(expected)) {
+      throw new Error(`${scenario.id}: missing recipe line ${expected}`);
+    }
+    if (
+      !finalRecording.positions.some(
+        (entry) =>
+          entry.text === expected &&
+          entry.x >= recipeRect.x &&
+          entry.x <= recipeRect.x + recipeRect.width &&
+          entry.y >= recipeRect.y &&
+          entry.y <= recipeRect.y + recipeRect.height,
+      )
+    ) {
+      throw new Error(`${scenario.id}: recipe text outside panel: ${expected}`);
     }
   }
+  const layout = pageState.layout;
   const blockers = [
-    pageState.layout.topBarRect,
-    pageState.layout.fieldRect,
-    pageState.layout.farmRect,
-    pageState.layout.barracksRect,
-    pageState.layout.actionsRect,
-    pageState.layout.recruitButton,
-    pageState.layout.lockButton,
+    layout.topBarRect,
+    layout.enemyWallBandRect,
+    layout.allyWallBandRect,
+    layout.farmRect,
+    layout.opsRect,
+    layout.barracksRect,
+    layout.actionsRect,
+    layout.recruitButton,
+    layout.lockButton,
+    pageState.teamBars.enemy.railRect,
+    pageState.teamBars.enemy.headerHitRect,
+    pageState.teamBars.enemy.itemZoneRect,
+    pageState.teamBars.ally.railRect,
+    pageState.teamBars.ally.headerHitRect,
+    pageState.teamBars.ally.itemZoneRect,
   ];
+  if (!rectsOverlap(recipeRect, layout.fieldRect)) {
+    throw new Error(`${scenario.id}: recipe panel is not on the battlefield`);
+  }
+  if (
+    recipeRect.x < layout.stageRect.x ||
+    recipeRect.x + recipeRect.width > layout.stageRect.x + layout.stageRect.width + 0.01 ||
+    recipeRect.y < layout.stageRect.y ||
+    recipeRect.y + recipeRect.height > layout.stageRect.y + layout.stageRect.height + 0.01
+  ) {
+    throw new Error(`${scenario.id}: recipe panel escapes the arena`);
+  }
+  if (
+    recipeRect.y <
+    layout.enemyWallBandRect.y + layout.enemyWallBandRect.height
+  ) {
+    throw new Error(`${scenario.id}: recipe panel is above the enemy wall`);
+  }
   for (const blocker of blockers) {
     if (rectsOverlap(recipeRect, blocker)) {
       throw new Error(`${scenario.id}: recipe panel overlaps layout blocker`);
@@ -351,14 +407,18 @@ function renderScenario(scenario) {
           expiresAt: pageState.recipePreview.expiresAt,
         }
       : null,
+    expectedRecipeTexts,
     recipeRect,
-    opsRect: pageState.layout.opsRect,
-    barracksRect: pageState.layout.barracksRect,
-    actionsRect: pageState.layout.actionsRect,
+    fieldRect: layout.fieldRect,
+    stageRect: layout.stageRect,
+    enemyWallBandRect: layout.enemyWallBandRect,
+    topBarRect: layout.topBarRect,
+    teamBars: pageState.teamBars,
+    opsRect: layout.opsRect,
+    barracksRect: layout.barracksRect,
+    actionsRect: layout.actionsRect,
     preferences: {
-      largeText: pageState.teamBarState !== null
-        ? scenario.preferences?.largeText === true
-        : false,
+      largeText: scenario.preferences?.largeText === true,
       highContrast: scenario.preferences?.highContrast === true,
       reducedMotion: scenario.preferences?.reducedMotion === true,
     },
@@ -376,7 +436,6 @@ const scenarios = [
     cardGeneralId: "gen_zhugeliang",
     swipeUp: false,
     expectedTexts: [PREP_RECIPE_SWIPE_HINT],
-    expectedRecipeTexts: [],
     forbiddenTexts: [
       "关羽 · 青龙偃月阵",
       "主将×1 · 刀盾×2 · 弓兵×1",
@@ -396,10 +455,6 @@ const scenarios = [
       "关羽 · 青龙偃月阵",
       "主将×1 · 刀盾×2 · 弓兵×1",
     ],
-    expectedRecipeTexts: [
-      "关羽 · 青龙偃月阵",
-      "主将×1 · 刀盾×2 · 弓兵×1",
-    ],
     forbiddenTexts: ["张飞 · 蛇矛突阵", "诸葛亮 · 八卦阵"],
   },
   {
@@ -409,10 +464,6 @@ const scenarios = [
     swipeUp: true,
     expectedTexts: [
       PREP_RECIPE_SWIPE_HINT,
-      "张飞 · 蛇矛突阵",
-      "主将×1 · 长枪×3",
-    ],
-    expectedRecipeTexts: [
       "张飞 · 蛇矛突阵",
       "主将×1 · 长枪×3",
     ],
@@ -428,10 +479,6 @@ const scenarios = [
       "诸葛亮 · 八卦阵",
       "主将×1 · 重盾×4 · 弩兵×2",
     ],
-    expectedRecipeTexts: [
-      "诸葛亮 · 八卦阵",
-      "主将×1 · 重盾×4 · 弩兵×2",
-    ],
     forbiddenTexts: ["关羽 · 青龙偃月阵", "张飞 · 蛇矛突阵"],
   },
   {
@@ -440,15 +487,7 @@ const scenarios = [
     cardGeneralId: "gen_zhugeliang",
     swipeUp: true,
     preferences: { largeText: true, highContrast: true, reducedMotion: true },
-    expectedTexts: [
-      PREP_RECIPE_SWIPE_HINT,
-      "诸葛亮 · 八卦阵",
-      "主将×1 · 重盾×4 · 弩兵×2",
-    ],
-    expectedRecipeTexts: [
-      "诸葛亮 · 八卦阵",
-      "主将×1 · 重盾×4 · 弩兵×2",
-    ],
+    expectedTexts: [PREP_RECIPE_SWIPE_HINT, "诸葛亮 · 八卦阵"],
     forbiddenTexts: ["关羽 · 青龙偃月阵", "张飞 · 蛇矛突阵"],
   },
   {
@@ -513,7 +552,8 @@ if (edge) {
 const summary = {
   schemaVersion: 1,
   task: "JYKJ-158",
-  revision: "swipe-up-recipe-preview",
+  followUpTask: "JYKJ-169",
+  revision: "battlefield-upper-right-recipe-preview",
   configVersion: runtime.configVersion,
   contentDigest: runtime.contentDigest,
   generatedAt: "2026-12-28",
@@ -527,6 +567,13 @@ const summary = {
     tapDeployPreserved: true,
     longPressSwapPreserved: true,
   },
+  placement: {
+    region: "battlefield-upper-right-below-enemy-wall",
+    anchoredRight: true,
+    expandsLeft: true,
+    barracksStripRemoved: true,
+    readOnlyNoHitTest: true,
+  },
   pngFiles,
   scenarios: rendered.map(({ scenario, result }) => ({
     id: scenario.id,
@@ -539,12 +586,19 @@ const summary = {
     swipeUp: scenario.swipeUp === true,
     preview: result.preview,
     expectedTexts: scenario.expectedTexts,
+    expectedRecipeTexts: result.expectedRecipeTexts,
     forbiddenTexts: scenario.forbiddenTexts ?? [],
     geometry: {
+      fieldRect: result.fieldRect,
+      stageRect: result.stageRect,
+      topBarRect: result.topBarRect,
+      enemyWallBandRect: result.enemyWallBandRect,
       opsRect: result.opsRect,
       recipeRect: result.recipeRect,
       barracksRect: result.barracksRect,
       actionsRect: result.actionsRect,
+      enemyTeamRailRect: result.teamBars.enemy.railRect,
+      allyTeamRailRect: result.teamBars.ally.railRect,
       overlaps: [],
     },
     preferences: result.preferences,
@@ -557,6 +611,7 @@ const summary = {
   })),
   limitations: [
     "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染与上滑手势路径生成；PNG 为 Edge headless 导出。",
+    "已断言面板位于战场右上、敌墙下方、敌徽标右侧，且不压顶栏、敌墙、队伍栏、农田、兵营或操作区；未覆盖长阵型名/窄屏的截图场景，由单元测试覆盖。",
     "未运行抖音开发者工具或真机，字体、安全区、胶囊避让与触控真机表现未验证。",
   ],
 };

@@ -792,6 +792,22 @@
 <path d="M 410.04 153 A 21 21 0 0 1 389.04 132" fill="none" stroke="#4A3A28" stroke-width="2" stroke-opacity="1"/>
 <text x="513.76" y="132" font-size="27" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#2F2618" fill-opacity="1">第 1/12 回合 · 备战</text>
 <text x="726" y="132" font-size="43" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#0B1A1E" fill-opacity="1">30s</text>
+<rect x="303.5" y="225.77" width="328" height="184" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="299.5" y="229.77" width="336" height="176" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="303.5" cy="229.77" r="4" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="631.5" cy="229.77" r="4" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="303.5" cy="405.77" r="4" fill="#E7D5AC" fill-opacity="1"/>
+<circle cx="631.5" cy="405.77" r="4" fill="#E7D5AC" fill-opacity="1"/>
+<rect x="303.5" y="225.77" width="328" height="2" fill="#6B583E" fill-opacity="1"/>
+<rect x="303.5" y="407.77" width="328" height="2" fill="#6B583E" fill-opacity="1"/>
+<rect x="299.5" y="229.77" width="2" height="176" fill="#6B583E" fill-opacity="1"/>
+<rect x="633.5" y="229.77" width="2" height="176" fill="#6B583E" fill-opacity="1"/>
+<path d="M 300.5 229.77 A 3 3 0 0 1 303.5 226.77" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<path d="M 631.5 226.77 A 3 3 0 0 1 634.5 229.77" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<path d="M 634.5 405.77 A 3 3 0 0 1 631.5 408.77" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<path d="M 303.5 408.77 A 3 3 0 0 1 300.5 405.77" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
+<text x="311.5" y="275.77" font-size="35" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#0B1A1E" fill-opacity="1">诸葛亮 · 八卦阵</text>
+<text x="311.5" y="325.77" font-size="28" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F2618" fill-opacity="1">主将×1 · 重盾×4 · 弩兵×2</text>
 <rect x="12" y="892" width="726" height="100" fill="#F0E2C2" fill-opacity="1"/>
 <rect x="12" y="892" width="726" height="3" fill="#4A3A28" fill-opacity="1"/>
 <rect x="23" y="898" width="10" height="3" fill="#6B583E" fill-opacity="1"/>
@@ -1222,22 +1238,6 @@
 <path d="M 732.5 1292 A 2.5 2.5 0 0 1 730 1294.5" fill="none" stroke="#7A2E24" stroke-width="3" stroke-opacity="1"/>
 <path d="M 383 1294.5 A 2.5 2.5 0 0 1 380.5 1292" fill="none" stroke="#7A2E24" stroke-width="3" stroke-opacity="1"/>
 <text x="556.5" y="1252" font-size="35" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#FFF7E2" fill-opacity="1">锁定本回合</text>
-<rect x="28" y="1040" width="694" height="44" fill="#E7D5AC" fill-opacity="1"/>
-<rect x="24" y="1044" width="702" height="36" fill="#E7D5AC" fill-opacity="1"/>
-<circle cx="28" cy="1044" r="4" fill="#E7D5AC" fill-opacity="1"/>
-<circle cx="722" cy="1044" r="4" fill="#E7D5AC" fill-opacity="1"/>
-<circle cx="28" cy="1080" r="4" fill="#E7D5AC" fill-opacity="1"/>
-<circle cx="722" cy="1080" r="4" fill="#E7D5AC" fill-opacity="1"/>
-<rect x="28" y="1040" width="694" height="2" fill="#6B583E" fill-opacity="1"/>
-<rect x="28" y="1082" width="694" height="2" fill="#6B583E" fill-opacity="1"/>
-<rect x="24" y="1044" width="2" height="36" fill="#6B583E" fill-opacity="1"/>
-<rect x="724" y="1044" width="2" height="36" fill="#6B583E" fill-opacity="1"/>
-<path d="M 25 1044 A 3 3 0 0 1 28 1041" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
-<path d="M 722 1041 A 3 3 0 0 1 725 1044" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
-<path d="M 725 1080 A 3 3 0 0 1 722 1083" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
-<path d="M 28 1083 A 3 3 0 0 1 25 1080" fill="none" stroke="#6B583E" stroke-width="2" stroke-opacity="1"/>
-<text x="149" y="1048.8" font-size="24" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#0B1A1E" fill-opacity="1">诸葛亮 · 八卦阵</text>
-<text x="337.48" y="1048.8" font-size="24" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#2F2618" fill-opacity="1">主将×1 · 重盾×4 · 弩兵×2</text>
 <rect x="22" y="223.77" width="52" height="64" fill="#E7D5AC" fill-opacity="1"/>
 <rect x="16" y="229.77" width="64" height="52" fill="#E7D5AC" fill-opacity="1"/>
 <circle cx="22" cy="229.77" r="6" fill="#E7D5AC" fill-opacity="1"/>

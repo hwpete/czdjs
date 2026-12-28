@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "task": "JYKJ-158",
-  "revision": "swipe-up-recipe-preview",
-  "configVersion": "2.1.4",
-  "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
+  "followUpTask": "JYKJ-169",
+  "revision": "battlefield-upper-right-recipe-preview",
+  "configVersion": "2.2.0",
+  "contentDigest": "91dbb25f23597bd2ed40d079163775b7895657a0d87788ba057bc7132f1ee414",
   "generatedAt": "2026-12-28",
   "viewport": "750x1334",
   "safeArea": {
@@ -17,6 +18,13 @@
     "hint": "上滑看阵",
     "tapDeployPreserved": true,
     "longPressSwapPreserved": true
+  },
+  "placement": {
+    "region": "battlefield-upper-right-below-enemy-wall",
+    "anchoredRight": true,
+    "expandsLeft": true,
+    "barracksStripRemoved": true,
+    "readOnlyNoHitTest": true
   },
   "pngFiles": [
     "prep-idle.png",
@@ -42,6 +50,7 @@
       "expectedTexts": [
         "上滑看阵"
       ],
+      "expectedRecipeTexts": [],
       "forbiddenTexts": [
         "关羽 · 青龙偃月阵",
         "主将×1 · 刀盾×2 · 弓兵×1",
@@ -51,6 +60,30 @@
         "主将×1 · 重盾×4 · 弩兵×2"
       ],
       "geometry": {
+        "fieldRect": {
+          "x": 12,
+          "y": 176,
+          "width": 726,
+          "height": 816
+        },
+        "stageRect": {
+          "x": 106.5,
+          "y": 176,
+          "width": 537,
+          "height": 716
+        },
+        "topBarRect": {
+          "x": 0,
+          "y": 88,
+          "width": 750,
+          "height": 88
+        },
+        "enemyWallBandRect": {
+          "x": 112.46666666666667,
+          "y": 176,
+          "width": 525.0666666666667,
+          "height": 41.766666666666666
+        },
         "opsRect": {
           "x": 0,
           "y": 992,
@@ -58,10 +91,10 @@
           "height": 308
         },
         "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
+          "x": 299.5,
+          "y": 225.76666666666665,
+          "width": 336,
+          "height": 152
         },
         "barracksRect": {
           "x": 0,
@@ -74,6 +107,18 @@
           "y": 1202,
           "width": 718,
           "height": 88
+        },
+        "enemyTeamRailRect": {
+          "x": 16,
+          "y": 223.76666666666665,
+          "width": 64,
+          "height": 64
+        },
+        "allyTeamRailRect": {
+          "x": 670,
+          "y": 780.2333333333333,
+          "width": 64,
+          "height": 64
         },
         "overlaps": []
       },
@@ -122,11 +167,39 @@
         "关羽 · 青龙偃月阵",
         "主将×1 · 刀盾×2 · 弓兵×1"
       ],
+      "expectedRecipeTexts": [
+        "关羽 · 青龙偃月阵",
+        "主将×1 · 刀盾×2 · 弓兵×1"
+      ],
       "forbiddenTexts": [
         "张飞 · 蛇矛突阵",
         "诸葛亮 · 八卦阵"
       ],
       "geometry": {
+        "fieldRect": {
+          "x": 12,
+          "y": 176,
+          "width": 726,
+          "height": 816
+        },
+        "stageRect": {
+          "x": 106.5,
+          "y": 176,
+          "width": 537,
+          "height": 716
+        },
+        "topBarRect": {
+          "x": 0,
+          "y": 88,
+          "width": 750,
+          "height": 88
+        },
+        "enemyWallBandRect": {
+          "x": 112.46666666666667,
+          "y": 176,
+          "width": 525.0666666666667,
+          "height": 41.766666666666666
+        },
         "opsRect": {
           "x": 0,
           "y": 992,
@@ -134,10 +207,10 @@
           "height": 308
         },
         "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
+          "x": 299.5,
+          "y": 225.76666666666665,
+          "width": 336,
+          "height": 152
         },
         "barracksRect": {
           "x": 0,
@@ -150,6 +223,18 @@
           "y": 1202,
           "width": 718,
           "height": 88
+        },
+        "enemyTeamRailRect": {
+          "x": 16,
+          "y": 223.76666666666665,
+          "width": 64,
+          "height": 64
+        },
+        "allyTeamRailRect": {
+          "x": 670,
+          "y": 780.2333333333333,
+          "width": 64,
+          "height": 64
         },
         "overlaps": []
       },
@@ -199,11 +284,39 @@
         "张飞 · 蛇矛突阵",
         "主将×1 · 长枪×3"
       ],
+      "expectedRecipeTexts": [
+        "张飞 · 蛇矛突阵",
+        "主将×1 · 长枪×3"
+      ],
       "forbiddenTexts": [
         "关羽 · 青龙偃月阵",
         "诸葛亮 · 八卦阵"
       ],
       "geometry": {
+        "fieldRect": {
+          "x": 12,
+          "y": 176,
+          "width": 726,
+          "height": 816
+        },
+        "stageRect": {
+          "x": 106.5,
+          "y": 176,
+          "width": 537,
+          "height": 716
+        },
+        "topBarRect": {
+          "x": 0,
+          "y": 88,
+          "width": 750,
+          "height": 88
+        },
+        "enemyWallBandRect": {
+          "x": 112.46666666666667,
+          "y": 176,
+          "width": 525.0666666666667,
+          "height": 41.766666666666666
+        },
         "opsRect": {
           "x": 0,
           "y": 992,
@@ -211,10 +324,10 @@
           "height": 308
         },
         "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
+          "x": 299.5,
+          "y": 225.76666666666665,
+          "width": 336,
+          "height": 152
         },
         "barracksRect": {
           "x": 0,
@@ -227,6 +340,18 @@
           "y": 1202,
           "width": 718,
           "height": 88
+        },
+        "enemyTeamRailRect": {
+          "x": 16,
+          "y": 223.76666666666665,
+          "width": 64,
+          "height": 64
+        },
+        "allyTeamRailRect": {
+          "x": 670,
+          "y": 780.2333333333333,
+          "width": 64,
+          "height": 64
         },
         "overlaps": []
       },
@@ -277,11 +402,39 @@
         "诸葛亮 · 八卦阵",
         "主将×1 · 重盾×4 · 弩兵×2"
       ],
+      "expectedRecipeTexts": [
+        "诸葛亮 · 八卦阵",
+        "主将×1 · 重盾×4 · 弩兵×2"
+      ],
       "forbiddenTexts": [
         "关羽 · 青龙偃月阵",
         "张飞 · 蛇矛突阵"
       ],
       "geometry": {
+        "fieldRect": {
+          "x": 12,
+          "y": 176,
+          "width": 726,
+          "height": 816
+        },
+        "stageRect": {
+          "x": 106.5,
+          "y": 176,
+          "width": 537,
+          "height": 716
+        },
+        "topBarRect": {
+          "x": 0,
+          "y": 88,
+          "width": 750,
+          "height": 88
+        },
+        "enemyWallBandRect": {
+          "x": 112.46666666666667,
+          "y": 176,
+          "width": 525.0666666666667,
+          "height": 41.766666666666666
+        },
         "opsRect": {
           "x": 0,
           "y": 992,
@@ -289,10 +442,10 @@
           "height": 308
         },
         "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
+          "x": 299.5,
+          "y": 225.76666666666665,
+          "width": 336,
+          "height": 152
         },
         "barracksRect": {
           "x": 0,
@@ -305,6 +458,18 @@
           "y": 1202,
           "width": 718,
           "height": 88
+        },
+        "enemyTeamRailRect": {
+          "x": 16,
+          "y": 223.76666666666665,
+          "width": 64,
+          "height": 64
+        },
+        "allyTeamRailRect": {
+          "x": 670,
+          "y": 780.2333333333333,
+          "width": 64,
+          "height": 64
         },
         "overlaps": []
       },
@@ -352,6 +517,9 @@
       },
       "expectedTexts": [
         "上滑看阵",
+        "诸葛亮 · 八卦阵"
+      ],
+      "expectedRecipeTexts": [
         "诸葛亮 · 八卦阵",
         "主将×1 · 重盾×4 · 弩兵×2"
       ],
@@ -360,6 +528,30 @@
         "张飞 · 蛇矛突阵"
       ],
       "geometry": {
+        "fieldRect": {
+          "x": 12,
+          "y": 176,
+          "width": 726,
+          "height": 816
+        },
+        "stageRect": {
+          "x": 106.5,
+          "y": 176,
+          "width": 537,
+          "height": 716
+        },
+        "topBarRect": {
+          "x": 0,
+          "y": 88,
+          "width": 750,
+          "height": 88
+        },
+        "enemyWallBandRect": {
+          "x": 112.46666666666667,
+          "y": 176,
+          "width": 525.0666666666667,
+          "height": 41.766666666666666
+        },
         "opsRect": {
           "x": 0,
           "y": 992,
@@ -367,10 +559,10 @@
           "height": 308
         },
         "recipeRect": {
-          "x": 24,
-          "y": 1040,
-          "width": 702,
-          "height": 44
+          "x": 299.5,
+          "y": 225.76666666666665,
+          "width": 336,
+          "height": 184
         },
         "barracksRect": {
           "x": 0,
@@ -383,6 +575,18 @@
           "y": 1208,
           "width": 718,
           "height": 88
+        },
+        "enemyTeamRailRect": {
+          "x": 16,
+          "y": 223.76666666666665,
+          "width": 64,
+          "height": 64
+        },
+        "allyTeamRailRect": {
+          "x": 670,
+          "y": 780.2333333333333,
+          "width": 64,
+          "height": 64
         },
         "overlaps": []
       },
@@ -430,10 +634,37 @@
         "上滑看阵",
         "阵型配方：暂无配置"
       ],
+      "expectedRecipeTexts": [
+        "阵型配方：暂无配置"
+      ],
       "forbiddenTexts": [
         "关羽 · 青龙偃月阵"
       ],
       "geometry": {
+        "fieldRect": {
+          "x": 12,
+          "y": 176,
+          "width": 726,
+          "height": 816
+        },
+        "stageRect": {
+          "x": 106.5,
+          "y": 176,
+          "width": 537,
+          "height": 716
+        },
+        "topBarRect": {
+          "x": 0,
+          "y": 88,
+          "width": 750,
+          "height": 88
+        },
+        "enemyWallBandRect": {
+          "x": 112.46666666666667,
+          "y": 176,
+          "width": 525.0666666666667,
+          "height": 41.766666666666666
+        },
         "opsRect": {
           "x": 0,
           "y": 992,
@@ -441,10 +672,10 @@
           "height": 308
         },
         "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
+          "x": 299.5,
+          "y": 225.76666666666665,
+          "width": 336,
+          "height": 152
         },
         "barracksRect": {
           "x": 0,
@@ -457,6 +688,18 @@
           "y": 1202,
           "width": 718,
           "height": 88
+        },
+        "enemyTeamRailRect": {
+          "x": 16,
+          "y": 223.76666666666665,
+          "width": 64,
+          "height": 64
+        },
+        "allyTeamRailRect": {
+          "x": 670,
+          "y": 780.2333333333333,
+          "width": 64,
+          "height": 64
         },
         "overlaps": []
       },
@@ -488,6 +731,7 @@
   ],
   "limitations": [
     "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染与上滑手势路径生成；PNG 为 Edge headless 导出。",
+    "已断言面板位于战场右上、敌墙下方、敌徽标右侧，且不压顶栏、敌墙、队伍栏、农田、兵营或操作区；未覆盖长阵型名/窄屏的截图场景，由单元测试覆盖。",
     "未运行抖音开发者工具或真机，字体、安全区、胶囊避让与触控真机表现未验证。"
   ]
 }

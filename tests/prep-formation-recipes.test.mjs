@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url";
 import {
   PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG,
   PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS,
-  PREP_FORMATION_RECIPE_GAP,
-  PREP_FORMATION_RECIPE_MAX_COLUMNS,
   PREP_RECIPE_PREVIEW_MS,
   PREP_RECIPE_SWIPE_HINT,
   PREP_SWIPE_THRESHOLD,
@@ -311,7 +309,7 @@ test("JYKJ-158 resolver and empty states distinguish no selection from missing c
   assert.deepEqual(resolvePrepFormationRecipes(["gen_guanyu"], [], catalog), []);
 });
 
-test("JYKJ-158 recipe panel stays inside operations and clear of battlefield, farm, barracks, actions, safe area and team rails", () => {
+test("JYKJ-169 recipe panel anchors below enemy wall at battlefield upper-right and clears safe, top, team and operations regions", () => {
   const recipes = getFormationRecipes(catalog, [
     "gen_guanyu",
     "gen_zhangfei",
@@ -329,37 +327,74 @@ test("JYKJ-158 recipe panel stays inside operations and clear of battlefield, fa
       ],
     },
   });
+  const capsule = { x: 626, y: 44, width: 72, height: 32 };
   const settings = [
-    { label: "default", prefs: {} },
+    {
+      label: "default",
+      prefs: {},
+      layout: { safeTop: 44, safeBottom: 34, logicalHeight: LOGICAL_HEIGHT },
+    },
     {
       label: "large-contrast",
       prefs: { largeText: true, highContrast: true, reducedMotion: true },
+      layout: { safeTop: 44, safeBottom: 34, logicalHeight: LOGICAL_HEIGHT },
+    },
+    {
+      label: "narrow-capsule",
+      prefs: {},
+      layout: { safeTop: 88, safeBottom: 34, logicalHeight: 1466 },
+    },
+    {
+      label: "cramped",
+      prefs: {},
+      layout: { safeTop: 88, safeBottom: 34, logicalHeight: 1100 },
     },
   ];
 
   for (const setting of settings) {
     const theme = createTheme(setting.prefs);
-    const capsule = { x: 626, y: 44, width: 72, height: 32 };
     const layout = computePrepLayout(theme, {
-      safeTop: 44,
-      safeBottom: 34,
-      logicalHeight: LOGICAL_HEIGHT,
+      ...setting.layout,
       capsule,
     });
     const rect = layout.formationRecipesRect;
-    assertInside(rect, layout.opsRect, `${setting.label} recipe panel`);
+    const teamBars = computePrepTeamBarsLayout(theme, layout, scene);
     assert.ok(
-      rect.y >= layout.titleRect.y + 40,
-      `${setting.label} recipe panel stays below resource row`,
+      overlaps(rect, layout.fieldRect),
+      `${setting.label} recipe panel belongs to the battlefield`,
+    );
+    assertInside(rect, layout.stageRect, `${setting.label} recipe panel in arena`);
+    assert.ok(
+      rect.y >= layout.enemyWallBandRect.y + layout.enemyWallBandRect.height,
+      `${setting.label} recipe panel sits below the enemy wall`,
+    );
+    const expectedPanelRight = Math.min(
+      layout.stageRect.x + layout.stageRect.width - 8,
+      teamBars.ally.railRect.x - 8,
     );
     assert.ok(
-      rect.y + rect.height <= layout.barracksRect.y,
-      `${setting.label} recipe panel ends before barracks cards`,
+      Math.abs(rect.x + rect.width - expectedPanelRight) <= 0.01,
+      `${setting.label} recipe panel is right-anchored in the safe upper-right area`,
     );
+    assert.ok(
+      rect.x >= teamBars.enemy.headerHitRect.x + teamBars.enemy.headerHitRect.width,
+      `${setting.label} recipe panel stays right of the enemy badge`,
+    );
+    assert.ok(rect.x >= 0 && rect.x + rect.width <= LOGICAL_WIDTH);
+    assert.ok(rect.y >= layout.topBarRect.y + layout.topBarRect.height);
+    assert.ok(rect.y + rect.height <= layout.height - layout.safeBottom);
+    assert.deepEqual(
+      { width: rect.width > 0, height: rect.height > 0 },
+      { width: true, height: true },
+      `${setting.label} recipe panel has a readable size`,
+    );
+
     const blockers = {
       topBar: layout.topBarRect,
-      battlefield: layout.fieldRect,
+      enemyWall: layout.enemyWallBandRect,
+      allyWall: layout.allyWallBandRect,
       farm: layout.farmRect,
+      operations: layout.opsRect,
       barracksCards: layout.barracksRect,
       actionButtons: layout.actionsRect,
       recruit: layout.recruitButton,
@@ -376,56 +411,139 @@ test("JYKJ-158 recipe panel stays inside operations and clear of battlefield, fa
         `${setting.label} recipe panel overlaps ${name}`,
       );
     }
-    const teamBars = computePrepTeamBarsLayout(theme, layout, scene);
     for (const side of [teamBars.ally, teamBars.enemy]) {
       assert.equal(overlaps(rect, side.railRect), false, `${setting.label} ${side.side} rail`);
       assert.equal(overlaps(rect, side.headerHitRect), false, `${setting.label} ${side.side} header`);
       assert.equal(overlaps(rect, side.itemZoneRect), false, `${setting.label} ${side.side} items`);
     }
-    assert.ok(rect.x >= 0 && rect.x + rect.width <= LOGICAL_WIDTH);
-    assert.ok(rect.y >= 44 + 88, `${setting.label} below top safe area`);
+    assert.equal(overlaps(rect, capsule), false, `${setting.label} capsule`);
 
-    const recipeLayout = computePrepFormationRecipeLayout(
+    const previewLayout = computePrepFormationRecipeLayout(
       theme,
       rect,
-      recipes,
+      [recipes[0]],
       null,
     );
-    assert.equal(recipeLayout.columns.length, PREP_FORMATION_RECIPE_MAX_COLUMNS);
-    for (const column of recipeLayout.columns) {
-      assertInside(column.rect, rect, `${setting.label} column`);
-      const maxTextWidth = column.rect.width - 16;
+    assert.equal(previewLayout.columns.length, 1);
+    const column = previewLayout.columns[0];
+    assertInside(column.rect, rect, `${setting.label} recipe card`);
+    const padding = setting.prefs.largeText ? 12 : 10;
+    const maxTextWidth = rect.width - padding * 2;
+    assert.ok(column.headerLines.length >= 1 && column.headerLines.length <= 2);
+    assert.ok(column.recipeLines.length >= 1 && column.recipeLines.length <= 2);
+    for (const line of column.headerLines) {
       assert.ok(
-        estimateTextWidth(column.headerText, column.headerSize) <= maxTextWidth + 0.01,
-        `${setting.label} header fits one line`,
+        estimateTextWidth(line, column.headerSize) <= maxTextWidth + 0.01,
+        `${setting.label} header line fits: ${line}`,
       );
+    }
+    for (const line of column.recipeLines) {
       assert.ok(
-        estimateTextWidth(column.recipeText, column.recipeSize) * 1.2 <= maxTextWidth + 0.01,
-        `${setting.label} recipe fits one line`,
+        estimateTextWidth(line, column.recipeSize) <= maxTextWidth + 0.01,
+        `${setting.label} recipe line fits: ${line}`,
       );
-      assert.ok(column.headerY >= column.rect.y);
-      assert.ok(column.recipeY + column.recipeSize <= column.rect.y + column.rect.height + 0.01);
     }
-    for (let index = 1; index < recipeLayout.columns.length; index += 1) {
-      const previous = recipeLayout.columns[index - 1].rect;
-      const current = recipeLayout.columns[index].rect;
-      assert.ok(current.x - (previous.x + previous.width) >= PREP_FORMATION_RECIPE_GAP - 0.01);
-    }
-    const inlineLayout = computePrepFormationRecipeLayout(theme, rect, [recipes[0]], null);
-    assert.equal(inlineLayout.columns.length, 1);
-    const inlineColumn = inlineLayout.columns[0];
-    assert.equal(inlineColumn.headerY, inlineColumn.recipeY);
-    assert.ok(inlineColumn.recipeX > inlineColumn.headerX);
+    assert.ok(column.headerSize >= (setting.prefs.largeText ? 22 : 18));
+    assert.ok(column.recipeSize >= (setting.prefs.largeText ? 18 : 16));
+    assert.ok(column.headerLineHeight >= column.headerSize);
+    assert.ok(column.recipeLineHeight >= column.recipeSize);
+    assert.ok(column.headerY >= rect.y);
     assert.ok(
-      inlineColumn.recipeX +
-        estimateTextWidth(inlineColumn.recipeText, inlineColumn.recipeSize) <=
-        rect.x + rect.width - 12,
-      `${setting.label} inline preview fits inside recipe panel`,
+      column.recipeY >=
+        column.headerY + column.headerLines.length * column.headerLineHeight,
     );
-    assert.ok(inlineColumn.headerSize >= (setting.label === "default" ? 20 : 22));
+    assert.ok(
+      column.recipeY +
+        column.recipeLines.length * column.recipeLineHeight <=
+        rect.y + rect.height + 0.01,
+    );
+
+    const empty = computePrepFormationRecipeLayout(
+      theme,
+      rect,
+      [],
+      PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG,
+    );
+    assert.equal(empty.columns.length, 0);
+    assert.equal(empty.emptyText, PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG);
+    assert.ok(empty.emptySize >= (setting.prefs.largeText ? 22 : 18));
+    assert.ok(
+      estimateTextWidth(empty.emptyText, empty.emptySize) <= maxTextWidth + 0.01,
+    );
   }
 });
 
+test("JYKJ-169 long general/formation names wrap up to two lines and stay inside the battlefield card", () => {
+  const recipe = structuredClone(
+    getFormationRecipes(catalog, ["gen_guanyu"])[0],
+  );
+  recipe.generalName = "长名称测试武将甲甲乙乙丙丙";
+  recipe.formationName = "超长阵型名称用于窄屏换行校验甲乙丙丁戊己";
+  recipe.items = recipe.items.map((item, index) => ({
+    ...item,
+    label: `${item.label}${"长".repeat(4 + index)}`,
+  }));
+  const capsule = { x: 626, y: 44, width: 72, height: 32 };
+  const settings = [
+    {
+      label: "default",
+      prefs: {},
+      layout: { safeTop: 44, safeBottom: 34, logicalHeight: LOGICAL_HEIGHT },
+    },
+    {
+      label: "large-contrast",
+      prefs: { largeText: true, highContrast: true, reducedMotion: true },
+      layout: { safeTop: 44, safeBottom: 34, logicalHeight: LOGICAL_HEIGHT },
+    },
+    {
+      label: "narrow-capsule",
+      prefs: {},
+      layout: { safeTop: 88, safeBottom: 34, logicalHeight: 1466 },
+    },
+  ];
+
+  for (const setting of settings) {
+    const theme = createTheme(setting.prefs);
+    const layout = computePrepLayout(theme, { ...setting.layout, capsule });
+    const rect = layout.formationRecipesRect;
+    const result = computePrepFormationRecipeLayout(theme, rect, [recipe], null);
+    assert.equal(result.columns.length, 1);
+    const column = result.columns[0];
+    const padding = setting.prefs.largeText ? 12 : 10;
+    const maxTextWidth = rect.width - padding * 2;
+    assert.ok(column.headerLines.length <= 2);
+    assert.ok(column.recipeLines.length <= 2);
+    for (const line of column.headerLines) {
+      assert.ok(line.length > 0);
+      assert.ok(
+        estimateTextWidth(line, column.headerSize) <= maxTextWidth + 0.01,
+        `${setting.label} long header line fits: ${line}`,
+      );
+    }
+    for (const line of column.recipeLines) {
+      assert.ok(line.length > 0);
+      assert.ok(
+        estimateTextWidth(line, column.recipeSize) <= maxTextWidth + 0.01,
+        `${setting.label} long recipe line fits: ${line}`,
+      );
+    }
+    assert.ok(
+      column.headerSize >= (setting.prefs.largeText ? 22 : 18),
+      `${setting.label} header remains readable`,
+    );
+    assert.ok(
+      column.recipeSize >= (setting.prefs.largeText ? 18 : 16),
+      `${setting.label} recipe remains readable`,
+    );
+    assert.ok(column.headerLines.at(-1)?.endsWith("…") || column.headerLines.length === 2);
+    assert.ok(
+      column.recipeY +
+        column.recipeLines.length * column.recipeLineHeight <=
+        rect.y + rect.height + 0.01,
+      `${setting.label} long recipe stays in card`,
+    );
+  }
+});
 function touch(type, x, y, timestamp = 0, durationMs = 0) {
   return {
     type,
@@ -475,7 +593,7 @@ const ALL_RECIPE_HEADERS = [
   "诸葛亮 · 八卦阵",
 ];
 
-test("JYKJ-158 idle hides recipes; swipe-up previews only the swiped general for 1/2/3 selected generals", () => {
+test("JYKJ-169 idle hides recipes; swipe-up previews only the swiped general in the battlefield card for 1/2/3 selected generals", () => {
   const cases = [
     {
       ids: ["gen_guanyu"],
@@ -528,7 +646,8 @@ test("JYKJ-158 idle hides recipes; swipe-up previews only the swiped general for
     assert.equal(session.getResourceState().barracksSlots[0], scenario.cardGeneralId);
     assert.equal(page.getState().formationRecipes.length, scenario.ids.length);
 
-    const previewTexts = renderPage(page, 0).textStrings();
+    const previewRecording = renderPage(page, 0);
+    const previewTexts = previewRecording.textStrings();
     assert.ok(previewTexts.includes(scenario.header));
     assert.ok(previewTexts.includes(scenario.recipe));
     assert.equal(previewTexts.includes(PREP_RECIPE_SWIPE_HINT), true);
@@ -537,11 +656,27 @@ test("JYKJ-158 idle hides recipes; swipe-up previews only the swiped general for
       [scenario.header],
     );
     const recipeRect = state.layout.formationRecipesRect;
-    const headerOp = renderPage(page, 0)
-      .texts()
-      .find((entry) => entry.text === scenario.header);
-    assert.ok(headerOp);
-    assert.ok(headerOp.y >= recipeRect.y && headerOp.y <= recipeRect.y + recipeRect.height);
+    assert.equal(overlaps(recipeRect, state.layout.opsRect), false);
+    assert.ok(recipeRect.y + recipeRect.height < state.layout.opsRect.y);
+    for (const expectedText of [scenario.header, scenario.recipe]) {
+      const textOp = previewRecording
+        .texts()
+        .find((entry) => entry.text === expectedText);
+      assert.ok(textOp, `rendered ${expectedText}`);
+      assert.ok(
+        textOp.x >= recipeRect.x && textOp.x <= recipeRect.x + recipeRect.width,
+        `${expectedText} stays inside the battlefield card horizontally`,
+      );
+      assert.ok(
+        textOp.y >= recipeRect.y && textOp.y <= recipeRect.y + recipeRect.height,
+        `${expectedText} stays inside the battlefield card vertically`,
+      );
+      assert.equal(
+        textOp.y >= state.layout.opsRect.y,
+        false,
+        `${expectedText} is no longer drawn above the barracks`,
+      );
+    }
 
     setNow(PREP_RECIPE_PREVIEW_MS - 1);
     assert.ok(page.getState().recipePreview);
@@ -553,7 +688,7 @@ test("JYKJ-158 idle hides recipes; swipe-up previews only the swiped general for
   }
 });
 
-test("JYKJ-158 swipe-up keeps single-tap deploy and long-press swap; wrong direction/non-general cards stay inert", () => {
+test("JYKJ-169 swipe-up keeps single-tap deploy, long-press swap and battlefield gestures; wrong direction/non-general cards stay inert", () => {
   const events = [];
   const run = makePrepPage(["gen_guanyu"], {
     cardGeneralId: "gen_guanyu",
@@ -578,6 +713,26 @@ test("JYKJ-158 swipe-up keeps single-tap deploy and long-press swap; wrong direc
   assert.equal(events[0].type, "card");
   assert.equal(events[0].source, "tap");
   assert.equal(run.page.getState().recipePreview, null);
+
+  const anywhereEvents = [];
+  const anywhere = makePrepPage(["gen_guanyu"], {
+    cardGeneralId: "gen_guanyu",
+    pageOptions: { onAction: (event) => anywhereEvents.push(event) },
+  });
+  swipeCardUp(anywhere.page);
+  assert.equal(anywhere.page.getState().recipePreview?.generalId, "gen_guanyu");
+  const anywhereRect = anywhere.page.getState().layout.formationRecipesRect;
+  const mapX = anywhereRect.x + anywhereRect.width - 24;
+  const mapY = anywhereRect.y + anywhereRect.height - 16;
+  anywhere.setNow(200);
+  anywhere.page.onInput(touch("start", mapX, mapY, 200));
+  assert.equal(anywhere.page.getState().recipePreview, null);
+  anywhere.page.onInput(touch("move", mapX + 24, mapY + 16, 216));
+  anywhere.page.onInput(touch("end", mapX + 24, mapY + 16, 232));
+  assert.equal(anywhere.page.getState().lastAction, "pan");
+  assert.equal(anywhere.page.getState().actionCount, 0);
+  assert.equal(anywhereEvents.length, 0);
+  assert.equal(anywhere.session.getResourceState().barracksSlots[0], "gen_guanyu");
 
   for (const gesture of [
     { dx: 50, dy: -20 },
@@ -624,7 +779,7 @@ test("JYKJ-158 swipe-up keeps single-tap deploy and long-press swap; wrong direc
   assert.equal(hold.page.getState().recipePreview, null);
 });
 
-test("JYKJ-158 no-selection stays blank and missing catalog only reports empty state after swipe", () => {
+test("JYKJ-169 no-selection stays blank and missing catalog only reports empty state inside the battlefield card", () => {
   const noSelection = makePrepPage([], { cardGeneralId: null });
   const blankTexts = renderPage(noSelection.page, 0).textStrings();
   assert.equal(blankTexts.includes(PREP_RECIPE_SWIPE_HINT), false);
@@ -646,11 +801,31 @@ test("JYKJ-158 no-selection stays blank and missing catalog only reports empty s
     missing.page.getState().recipePreview?.emptyText,
     PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG,
   );
-  const preview = renderPage(missing.page, 0).textStrings();
+  const missingRecording = renderPage(missing.page, 0);
+  const preview = missingRecording.textStrings();
   assert.ok(preview.includes(PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG));
+  const missingState = missing.page.getState();
+  const emptyOp = missingRecording
+    .texts()
+    .find((entry) => entry.text === PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG);
+  assert.ok(emptyOp);
+  assert.ok(
+    emptyOp.x >= missingState.layout.formationRecipesRect.x &&
+      emptyOp.x <=
+        missingState.layout.formationRecipesRect.x +
+          missingState.layout.formationRecipesRect.width &&
+      emptyOp.y >= missingState.layout.formationRecipesRect.y &&
+      emptyOp.y <=
+        missingState.layout.formationRecipesRect.y +
+          missingState.layout.formationRecipesRect.height,
+  );
+  assert.equal(
+    overlaps(missingState.layout.formationRecipesRect, missingState.layout.opsRect),
+    false,
+  );
 });
 
-test("JYKJ-158 swipe-up preview does not pause the match countdown and expires independently", () => {
+test("JYKJ-169 swipe-up preview does not pause the match countdown and expires independently", () => {
   const selectedGenerals = ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"];
   const baseMatch = createMatch({
     tables,

@@ -106,6 +106,10 @@ export const PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG =
   "阵型配方：暂无配置";
 export const PREP_FORMATION_RECIPE_MAX_COLUMNS = 3;
 export const PREP_FORMATION_RECIPE_GAP = 6;
+export const PREP_FORMATION_RECIPE_PANEL_WIDTH = 336;
+export const PREP_FORMATION_RECIPE_PANEL_HEIGHT = 152;
+export const PREP_FORMATION_RECIPE_PANEL_HEIGHT_LARGE = 184;
+export const PREP_FORMATION_RECIPE_PANEL_GAP = 8;
 export const PREP_RECIPE_SWIPE_HINT = "上滑看阵";
 
 export type PrepCardKind = "troop" | "general" | "farmer";
@@ -572,6 +576,34 @@ export function computePrepLayout(
     width: wallBandWidth,
     height: wallBandHeight,
   });
+  const allyRailLeft =
+    fieldRect.x + fieldRect.width - 4 - PREP_TEAM_RAIL_WIDTH;
+  const recipePanelRight = Math.min(
+    stageRect.x + stageRect.width - 8,
+    allyRailLeft - 8,
+  );
+  const recipePanelLeftLimit =
+    fieldRect.x + 4 + PREP_TEAM_RAIL_WIDTH + 12;
+  const formationRecipesRect: Rect = Object.freeze({
+    x: Math.max(
+      recipePanelLeftLimit,
+      recipePanelRight - PREP_FORMATION_RECIPE_PANEL_WIDTH,
+    ),
+    y:
+      enemyWallBandRect.y +
+      enemyWallBandRect.height +
+      PREP_FORMATION_RECIPE_PANEL_GAP,
+    width: Math.max(
+      0,
+      Math.min(
+        PREP_FORMATION_RECIPE_PANEL_WIDTH,
+        recipePanelRight - recipePanelLeftLimit,
+      ),
+    ),
+    height: largeText
+      ? PREP_FORMATION_RECIPE_PANEL_HEIGHT_LARGE
+      : PREP_FORMATION_RECIPE_PANEL_HEIGHT,
+  });
 
   const farmRect: Rect = Object.freeze({
     x: fieldRect.x,
@@ -594,13 +626,6 @@ export function computePrepLayout(
     width: 718,
     height: 88,
   });
-  const formationRecipesRect: Rect = Object.freeze({
-    x: titleRect.x + 8,
-    y: titleRect.y + 44,
-    width: titleRect.width - 16,
-    height: 44,
-  });
-
   const hintY = titleRect.y + 66;
   const hintMaxWidth = titleRect.width - 16;
   const hintBaseSize = theme.typography.caption;
@@ -1275,13 +1300,17 @@ export interface PrepFormationRecipeColumnLayout {
   readonly recipe: FormationRecipe;
   readonly rect: Rect;
   readonly headerText: string;
+  readonly headerLines: readonly string[];
   readonly headerX: number;
   readonly headerY: number;
   readonly headerSize: number;
+  readonly headerLineHeight: number;
   readonly recipeText: string;
+  readonly recipeLines: readonly string[];
   readonly recipeX: number;
   readonly recipeY: number;
   readonly recipeSize: number;
+  readonly recipeLineHeight: number;
 }
 
 export interface PrepFormationRecipeLayout {
@@ -1337,6 +1366,60 @@ export function resolvePrepFormationRecipeEmptyText(
     : PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS;
 }
 
+interface PrepFormationRecipeTextFit {
+  readonly lines: readonly string[];
+  readonly size: number;
+  readonly lineHeight: number;
+}
+
+function ellipsizePrepRecipeLine(
+  line: string,
+  size: number,
+  maxWidth: number,
+): string {
+  const chars = Array.from(line);
+  while (
+    chars.length > 0 &&
+    estimateTextWidth(`${chars.join("")}…`, size) > maxWidth
+  ) {
+    chars.pop();
+  }
+  return `${chars.join("")}…`;
+}
+
+function fitPrepFormationRecipeText(
+  text: string,
+  baseSize: number,
+  minSize: number,
+  maxWidth: number,
+  maxLines = 2,
+): PrepFormationRecipeTextFit {
+  const roundedBase = Math.max(minSize, Math.round(baseSize));
+  let size = roundedBase;
+  let lines = wrapTextLines(text, size, maxWidth, maxLines);
+  const expected = text.replace(/\r?\n/g, "");
+  let complete = lines.join("") === expected;
+  while (!complete && size > minSize) {
+    size -= 1;
+    lines = wrapTextLines(text, size, maxWidth, maxLines);
+    complete = lines.join("") === expected;
+  }
+  if (!complete && lines.length > 0) {
+    const nextLines = [...lines];
+    nextLines[nextLines.length - 1] = ellipsizePrepRecipeLine(
+      nextLines[nextLines.length - 1],
+      size,
+      maxWidth,
+    );
+    lines = nextLines;
+  }
+  return {
+    lines: Object.freeze(lines),
+    size,
+    lineHeight: Math.ceil(size * 1.2),
+  };
+}
+
 export function computePrepFormationRecipeLayout(
   theme: UiTheme,
   rect: Rect,
@@ -1344,20 +1427,21 @@ export function computePrepFormationRecipeLayout(
   emptyText: string | null = null,
 ): PrepFormationRecipeLayout {
   const largeText = theme.preferences.largeText;
+  const padding = largeText ? 12 : 10;
   const visible = recipes.slice(0, PREP_FORMATION_RECIPE_MAX_COLUMNS);
   const emptySize = emptyText
     ? fitFontSize(
         emptyText,
-        largeText ? 24 : 22,
-        Math.max(32, rect.width - 24),
-        largeText ? 18 : 16,
+        theme.typography.body,
+        Math.max(32, rect.width - padding * 2),
+        largeText ? 22 : 18,
       )
     : 0;
   const base = {
     rect,
     emptyText,
     emptySize,
-    emptyX: rect.x + 12,
+    emptyX: rect.x + padding,
     emptyY: rect.y + rect.height / 2,
   };
   if (visible.length === 0) {
@@ -1367,31 +1451,42 @@ export function computePrepFormationRecipeLayout(
     const recipe = visible[0];
     const headerText = `${recipe.generalName} · ${recipe.formationName}`;
     const recipeText = formatPrepFormationRecipeText(recipe);
-    const inlineGap = 20;
-    const maxWidth = Math.max(32, rect.width - 28);
-    const minSize = largeText ? 18 : 16;
-    let size = largeText ? 24 : 22;
-    const requiredWidth = (candidate: number): number =>
-      estimateTextWidth(headerText, candidate) * 1.05 +
-      inlineGap +
-      estimateTextWidth(recipeText, candidate) * 1.25;
-    while (size > minSize && requiredWidth(size) > maxWidth) size -= 1;
-    const headerWidth = estimateTextWidth(headerText, size);
-    const recipeWidth = estimateTextWidth(recipeText, size);
-    const inlineWidth = headerWidth + inlineGap + recipeWidth;
-    const inlineX = rect.x + Math.max(14, (rect.width - inlineWidth) / 2);
-    const inlineY = rect.y + Math.max(3, (rect.height - size * 1.1) / 2);
+    const maxTextWidth = Math.max(32, rect.width - padding * 2);
+    const header = fitPrepFormationRecipeText(
+      headerText,
+      theme.typography.body,
+      largeText ? 22 : 18,
+      maxTextWidth,
+    );
+    const recipeLines = fitPrepFormationRecipeText(
+      recipeText,
+      theme.typography.caption,
+      largeText ? 18 : 16,
+      maxTextWidth,
+    );
+    const blockGap = theme.spacing[1];
+    const totalHeight =
+      header.lines.length * header.lineHeight +
+      blockGap +
+      recipeLines.lines.length * recipeLines.lineHeight;
+    const contentTop = rect.y + Math.max(padding, (rect.height - totalHeight) / 2);
+    const textX = rect.x + padding;
     const column: PrepFormationRecipeColumnLayout = Object.freeze({
       recipe,
       rect,
       headerText,
-      headerX: inlineX,
-      headerY: inlineY,
-      headerSize: size,
+      headerLines: header.lines,
+      headerX: textX,
+      headerY: contentTop,
+      headerSize: header.size,
+      headerLineHeight: header.lineHeight,
       recipeText,
-      recipeX: inlineX + headerWidth + inlineGap,
-      recipeY: inlineY,
-      recipeSize: size,
+      recipeLines: recipeLines.lines,
+      recipeX: textX,
+      recipeY:
+        contentTop + header.lines.length * header.lineHeight + blockGap,
+      recipeSize: recipeLines.size,
+      recipeLineHeight: recipeLines.lineHeight,
     });
     return Object.freeze({
       ...base,
@@ -1404,6 +1499,7 @@ export function computePrepFormationRecipeLayout(
     0,
     (rect.width - gap * (count - 1)) / count,
   );
+  const columnPadding = 6;
   const columns = visible.map((recipe, index) => {
     const columnRect: Rect = Object.freeze({
       x: rect.x + index * (columnWidth + gap),
@@ -1413,37 +1509,43 @@ export function computePrepFormationRecipeLayout(
     });
     const headerText = `${recipe.generalName} · ${recipe.formationName}`;
     const recipeText = formatPrepFormationRecipeText(recipe);
-    const maxTextWidth = Math.max(32, columnRect.width - 16);
-    const headerSize = fitFontSize(
+    const maxTextWidth = Math.max(24, columnRect.width - columnPadding * 2);
+    const header = fitPrepFormationRecipeText(
       headerText,
-      largeText ? 20 : 19,
+      largeText ? 22 : 19,
+      largeText ? 16 : 14,
       maxTextWidth,
-      largeText ? 17 : 15,
     );
-    const recipeSize = fitFontSize(
+    const recipeLines = fitPrepFormationRecipeText(
       recipeText,
-      largeText ? 18 : 17,
+      largeText ? 20 : 17,
+      largeText ? 14 : 13,
       maxTextWidth,
-      largeText ? 15 : 13,
-      1.25,
     );
-    const lineGap = 1;
-    // The compact 44px strip has no room for extra leading: keep both
-    // baselines anchored from the top so large-text / fallback fonts do not
-    // bleed through the card's bottom edge.
-    const contentTop = columnRect.y;
-    const textX = columnRect.x + 8;
+    const blockGap = theme.spacing[0];
+    const totalHeight =
+      header.lines.length * header.lineHeight +
+      blockGap +
+      recipeLines.lines.length * recipeLines.lineHeight;
+    const contentTop =
+      columnRect.y + Math.max(columnPadding, (columnRect.height - totalHeight) / 2);
+    const textX = columnRect.x + columnPadding;
     return Object.freeze({
       recipe,
       rect: columnRect,
       headerText,
+      headerLines: header.lines,
       headerX: textX,
       headerY: contentTop,
-      headerSize,
+      headerSize: header.size,
+      headerLineHeight: header.lineHeight,
       recipeText,
+      recipeLines: recipeLines.lines,
       recipeX: textX,
-      recipeY: contentTop + headerSize + lineGap,
-      recipeSize,
+      recipeY:
+        contentTop + header.lines.length * header.lineHeight + blockGap,
+      recipeSize: recipeLines.size,
+      recipeLineHeight: recipeLines.lineHeight,
     });
   });
   return Object.freeze({ ...base, columns: Object.freeze(columns) });
@@ -1519,19 +1621,27 @@ function drawPrepFormationRecipes(
       token(theme, "line/soft"),
       theme.stroke.l1,
     );
-    drawText(context, column.headerText, column.headerX, column.headerY, {
-      size: column.headerSize,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "left",
-      baseline: "top",
-    });
-    drawText(context, column.recipeText, column.recipeX, column.recipeY, {
-      size: column.recipeSize,
-      color: token(theme, "text/secondary"),
-      align: "left",
-      baseline: "top",
-    });
+    let headerY = column.headerY;
+    for (const line of column.headerLines) {
+      drawText(context, line, column.headerX, headerY, {
+        size: column.headerSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "left",
+        baseline: "top",
+      });
+      headerY += column.headerLineHeight;
+    }
+    let recipeY = column.recipeY;
+    for (const line of column.recipeLines) {
+      drawText(context, line, column.recipeX, recipeY, {
+        size: column.recipeSize,
+        color: token(theme, "text/secondary"),
+        align: "left",
+        baseline: "top",
+      });
+      recipeY += column.recipeLineHeight;
+    }
   }
 }
 
@@ -2841,8 +2951,6 @@ function drawOps(
   theme: UiTheme,
   layout: PrepLayout,
   scene: PrepSceneModel,
-  formationRecipes: readonly FormationRecipe[] = [],
-  formationRecipeEmptyText: string | null = null,
 ): void {
   const ops = layout.opsRect;
   fillRoundedRect(
@@ -2967,14 +3075,6 @@ function drawOps(
     );
     context.restore();
   }
-
-  drawPrepFormationRecipes(
-    context,
-    theme,
-    layout,
-    formationRecipes,
-    formationRecipeEmptyText,
-  );
 }
 
 function drawNotice(
@@ -3390,16 +3490,16 @@ export function drawPrep(
     drawWithVerticalOffset(context, offsets.topOffset, () => {
       drawTopBar(context, theme, layout, scene);
     });
+    drawPrepFormationRecipes(
+      context,
+      theme,
+      layout,
+      renderOptions.formationRecipes ?? [],
+      renderOptions.formationRecipeEmptyText ?? null,
+    );
     drawWithVerticalOffset(context, offsets.bottomOffset, () => {
       drawPrepFarmRow(context, theme, layout, scene);
-      drawOps(
-        context,
-        theme,
-        layout,
-        scene,
-        renderOptions.formationRecipes,
-        renderOptions.formationRecipeEmptyText ?? null,
-      );
+      drawOps(context, theme, layout, scene);
     });
     const lockState = scene.lockState ?? "none";
     if (lockState !== "none" && renderOptions.suppressLockedCover !== true) {
@@ -3461,16 +3561,16 @@ export function drawPrepHudOnly(
   drawWithVerticalOffset(context, offsets.topOffset, () => {
     drawTopBar(context, theme, layout, scene);
   });
+  drawPrepFormationRecipes(
+    context,
+    theme,
+    layout,
+    formationRecipes,
+    formationRecipeEmptyText,
+  );
   drawWithVerticalOffset(context, offsets.bottomOffset, () => {
     drawPrepFarmRow(context, theme, layout, scene);
-    drawOps(
-      context,
-      theme,
-      layout,
-      scene,
-      formationRecipes,
-      formationRecipeEmptyText,
-    );
+    drawOps(context, theme, layout, scene);
   });
   drawPrepTeamBars(
     context,

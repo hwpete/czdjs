@@ -800,6 +800,22 @@
 <path d="M 468.4 153.5 A 21.5 21.5 0 0 1 446.9 132" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
 <text x="550.32" y="132" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4C4234" fill-opacity="1">第 1/12 回合 · 备战</text>
 <text x="726" y="132" font-size="34" font-family="sans-serif" font-weight="bold" text-anchor="end" dominant-baseline="central" fill="#182B31" fill-opacity="1">30s</text>
+<rect x="303.5" y="225.77" width="328" height="152" fill="#DECBA4" fill-opacity="1"/>
+<rect x="299.5" y="229.77" width="336" height="144" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="303.5" cy="229.77" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="631.5" cy="229.77" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="303.5" cy="373.77" r="4" fill="#DECBA4" fill-opacity="1"/>
+<circle cx="631.5" cy="373.77" r="4" fill="#DECBA4" fill-opacity="1"/>
+<rect x="303.5" y="225.77" width="328" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="303.5" y="376.77" width="328" height="1" fill="#8A7355" fill-opacity="1"/>
+<rect x="299.5" y="229.77" width="1" height="144" fill="#8A7355" fill-opacity="1"/>
+<rect x="634.5" y="229.77" width="1" height="144" fill="#8A7355" fill-opacity="1"/>
+<path d="M 300 229.77 A 3.5 3.5 0 0 1 303.5 226.27" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 631.5 226.27 A 3.5 3.5 0 0 1 635 229.77" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 635 373.77 A 3.5 3.5 0 0 1 631.5 377.27" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<path d="M 303.5 377.27 A 3.5 3.5 0 0 1 300 373.77" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
+<text x="309.5" y="267.27" font-size="28" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">关羽 · 青龙偃月阵</text>
+<text x="309.5" y="309.27" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">主将×1 · 刀盾×2 · 弓兵×1</text>
 <rect x="12" y="892" width="726" height="100" fill="#E9D8B4" fill-opacity="1"/>
 <rect x="12" y="892" width="726" height="2" fill="#8A7355" fill-opacity="1"/>
 <rect x="23" y="898" width="10" height="2" fill="#8A7355" fill-opacity="1"/>
@@ -1216,22 +1232,6 @@
 <path d="M 733 1286 A 3 3 0 0 1 730 1289" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
 <path d="M 383 1289 A 3 3 0 0 1 380 1286" fill="none" stroke="#8F463B" stroke-width="2" stroke-opacity="1"/>
 <text x="556.5" y="1246" font-size="28" font-family="serif" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#F8EFD6" fill-opacity="1">锁定本回合</text>
-<rect x="28" y="1044" width="694" height="44" fill="#DECBA4" fill-opacity="1"/>
-<rect x="24" y="1048" width="702" height="36" fill="#DECBA4" fill-opacity="1"/>
-<circle cx="28" cy="1048" r="4" fill="#DECBA4" fill-opacity="1"/>
-<circle cx="722" cy="1048" r="4" fill="#DECBA4" fill-opacity="1"/>
-<circle cx="28" cy="1084" r="4" fill="#DECBA4" fill-opacity="1"/>
-<circle cx="722" cy="1084" r="4" fill="#DECBA4" fill-opacity="1"/>
-<rect x="28" y="1044" width="694" height="1" fill="#8A7355" fill-opacity="1"/>
-<rect x="28" y="1087" width="694" height="1" fill="#8A7355" fill-opacity="1"/>
-<rect x="24" y="1048" width="1" height="36" fill="#8A7355" fill-opacity="1"/>
-<rect x="725" y="1048" width="1" height="36" fill="#8A7355" fill-opacity="1"/>
-<path d="M 24.5 1048 A 3.5 3.5 0 0 1 28 1044.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
-<path d="M 722 1044.5 A 3.5 3.5 0 0 1 725.5 1048" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
-<path d="M 725.5 1084 A 3.5 3.5 0 0 1 722 1087.5" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
-<path d="M 28 1087.5 A 3.5 3.5 0 0 1 24.5 1084" fill="none" stroke="#8A7355" stroke-width="1" stroke-opacity="1"/>
-<text x="156" y="1053.9" font-size="22" font-family="sans-serif" font-weight="bold" text-anchor="start" dominant-baseline="text-before-edge" fill="#182B31" fill-opacity="1">关羽 · 青龙偃月阵</text>
-<text x="352.44" y="1053.9" font-size="22" font-family="sans-serif" font-weight="normal" text-anchor="start" dominant-baseline="text-before-edge" fill="#4C4234" fill-opacity="1">主将×1 · 刀盾×2 · 弓兵×1</text>
 <rect x="22" y="223.77" width="52" height="64" fill="#DECBA4" fill-opacity="1"/>
 <rect x="16" y="229.77" width="64" height="52" fill="#DECBA4" fill-opacity="1"/>
 <circle cx="22" cy="229.77" r="6" fill="#DECBA4" fill-opacity="1"/>
