@@ -950,3 +950,9 @@ node scripts/render-ux04-evidence.mjs   # 生成 evidence/ux04/impl-*.svg|state.
 - 核心/AI/UI：成阵、补位、维持门槛、散阵对大阵 7 槽/8 槽（疾风阵）配置驱动；AI 固定池/兵种池覆盖改为按阵法 `required_unit_id` 推导；阵容页、阵法弹窗、图鉴参考页、战斗详情、回放/存档夹具同步 82 槽与新编制；8 槽阵法弹窗布局在逻辑画布与卡片内不越界。
 - 测试：更新 `formation/loadout/match/ai/battle/hex/home/dex/config-pipeline/config-runtime/d06-rules/flow-e2e/replay-integration/test-baseline` 与坏表夹具；新增 15 阵/82 槽/6 small+9 large、8 槽疾风与 7 槽八卦/赤壁成阵/维持/散阵、全阵法部署锚点回归。
 - 未验证：抖音开发者工具/真机触控与字体渲染、30 seeds 新阵型平衡采集（按 acceptance_metrics 预约，本单未重跑 30 seeds）；真机体验不据此宣称通过。
+
+## JYKJ-171 锁定后地图观看移动（2026-12-28）
+
+- `prep-actions.ts` 将 `cameraAllowed` 收口为 `!rulesOpen`；`locked` / `timeout` 仅禁止征兵、出战/招农、置换、锁定及长按等改动作，地图拖拽、双指缩放、双击复位继续有效；`suppressNextTap`、拖拽阈值与 `cameraOverride` 语义不变。
+- `prep.ts` 保持 `lockedCoverRect` 位于底部操作区，不覆盖地图视口；规则弹层期间相机禁用、关闭后恢复；锁定提示与 `PREP_MAP_ZOOM_MIN=1 / MAX=3` 不变。
+- 验证与证据：`tests/prep-actions.test.mjs`、`tests/prep.test.mjs`、`tests/flow-e2e.test.mjs` 与 `evidence/jykj171/render-summary.json`（3 组 SVG/PNG、11 项断言）；真机未验证。

@@ -8,11 +8,13 @@ import {
   PREP_HANDOFF_FADE_MS,
   PREP_HANDOFF_FADE_REDUCED_MS,
   PREP_MAP_BACKDROP_PROFILE,
+  PREP_MAP_ZOOM_MAX,
   PREP_NOTICE_BARRACKS_FULL,
   PREP_NOTICE_SWAP_CANCELLED,
   PREP_NOTICE_SWAP_HOLD,
   PREP_SWAP_REVEAL_MS,
   buildEnemyPreviewTokens,
+  clampPrepMapPan,
   createPrepActionsPage,
   createPrepSession,
   openPrepActionsPage,
@@ -914,10 +916,10 @@ test("F-10 prep shows enemy soldier previews in the enemy deploy zone while own 
   );
 });
 
-test("F-10 备战地图相机：默认全景 fit、单指平移/双指缩放、锁定冻结、双点复位且不误触", () => {
+test("F-10 备战地图相机：默认全景 fit、单指平移/双指缩放、双点复位且不误触", () => {
   const events = [];
   const cameras = [];
-  const { page, session, clock } = makePage({
+  const { page } = makePage({
     pageOptions: {
       onAction: (event) => events.push(event),
       onCameraChange: (camera) => cameras.push(camera),
@@ -993,17 +995,211 @@ test("F-10 备战地图相机：默认全景 fit、单指平移/双指缩放、�
   page.onInput(pointer("tap", mapCenterX, mapCenterY, 4100, 1));
   assert.deepEqual(page.getState().mapCamera, { zoom: 1, panX: 0, panY: 0 });
   assert.equal(page.getState().lastAction, "camera-reset");
+});
 
-  // Locked prep keeps the camera and freezes pan/zoom gestures.
-  const lockedBefore = page.getState().mapCamera;
-  assert.equal(session.lock(clock.now()).ok, true);
-  page.onInput(pointer("start", mapCenterX - 40, mapCenterY, 5000, 1));
-  page.onInput(pointer("start", mapCenterX + 40, mapCenterY, 5001, 2));
-  page.onInput(pointer("move", mapCenterX - 120, mapCenterY, 5010, 1));
-  page.onInput(pointer("move", mapCenterX + 120, mapCenterY, 5011, 2));
-  page.onInput(pointer("end", mapCenterX - 120, mapCenterY, 5020, 1));
-  page.onInput(pointer("end", mapCenterX + 120, mapCenterY, 5020, 2));
-  assert.deepEqual(page.getState().mapCamera, lockedBefore);
+test("JYKJ-171 锁定与超时下地图拖拽/双指缩放/双击复位生效，改动作仍拒绝", () => {
+  for (const lockState of ["locked", "timeout"]) {
+    const events = [];
+    const cameras = [];
+    const { page, session } = makePage({
+      sessionOptions: {
+        state: stateWithSlots([[0, "char_daodun"], [1, "char_nong"]]),
+      },
+      pageOptions: {
+        onAction: (event) => events.push(event),
+        onCameraChange: (camera) => cameras.push(camera),
+      },
+    });
+    renderPage(page);
+    const layout = page.getState().layout;
+    const mapCenterX = layout.fieldRect.x + layout.fieldRect.width / 2;
+    const mapCenterY = layout.fieldRect.y + 200;
+    const pointer = (type, x, y, timestamp, pointerId = 1, durationMs = 0) => ({
+      type,
+      x,
+      y,
+      screenX: x,
+      screenY: y,
+      pointerId,
+      timestamp,
+      durationMs,
+    });
+
+    if (lockState === "locked") {
+      page.onInput(
+        pointer(
+          "tap",
+          layout.lockButton.x + layout.lockButton.width / 2,
+          layout.lockButton.y + layout.lockButton.height / 2,
+          0,
+        ),
+      );
+      assert.equal(events.at(-1)?.type, "lock");
+    } else {
+      session.setLockState("timeout", 0);
+    }
+    assert.equal(session.getLockState(), lockState);
+    assert.equal(page.getState().locked, lockState);
+    assert.equal(
+      page.getState().scene.stateId,
+      lockState === "locked" ? "SCR05-P11" : "SCR05-P12",
+    );
+
+    const blockedEventCount = events.length;
+    const blockedActionCount = page.getState().actionCount;
+    const lockedResource = session.getResourceState();
+    const lockedGold = lockedResource.gold;
+    const lockedSlots = [...lockedResource.barracksSlots];
+    const lockedUnitCount = lockedResource.units.length;
+
+    // Pinch is available while locked/timeout; the lift-off tap stays suppressed.
+    page.onInput(pointer("start", mapCenterX - 40, mapCenterY, 1000, 1));
+    page.onInput(pointer("start", mapCenterX + 40, mapCenterY, 1001, 2));
+    page.onInput(pointer("move", mapCenterX - 100, mapCenterY, 1010, 1));
+    page.onInput(pointer("move", mapCenterX + 100, mapCenterY, 1011, 2));
+    page.onInput(pointer("end", mapCenterX - 100, mapCenterY, 1020, 1));
+    page.onInput(pointer("end", mapCenterX + 100, mapCenterY, 1020, 2));
+    page.onInput(pointer("tap", mapCenterX + 100, mapCenterY, 1020));
+    const zoomed = page.getState().mapCamera;
+    assert.ok(zoomed.zoom > 2);
+    assert.ok(zoomed.zoom <= PREP_MAP_ZOOM_MAX);
+    assert.ok(cameras.length > 0);
+    assert.equal(events.length, blockedEventCount);
+
+    // Single-finger drag pans and remains bounded by clampPrepMapPan.
+    page.onInput(pointer("start", mapCenterX, mapCenterY, 2000));
+    page.onInput(pointer("move", mapCenterX - 80, mapCenterY - 60, 2010));
+    page.onInput(pointer("end", mapCenterX - 80, mapCenterY - 60, 2020));
+    page.onInput(pointer("tap", mapCenterX - 80, mapCenterY - 60, 2020));
+    const dragged = page.getState().mapCamera;
+    const expectedPan = clampPrepMapPan(
+      page.getState().layout,
+      zoomed.zoom,
+      zoomed.panX - 80,
+      zoomed.panY - 60,
+    );
+    assert.deepEqual(
+      { panX: dragged.panX, panY: dragged.panY },
+      expectedPan,
+    );
+    assert.notDeepEqual(dragged, zoomed);
+    assert.equal(events.length, blockedEventCount);
+
+    // Double-tap blank map resets to panorama fit while locked/timeout.
+    page.onInput(pointer("tap", mapCenterX, mapCenterY, 3000));
+    page.onInput(pointer("tap", mapCenterX, mapCenterY, 3100));
+    assert.deepEqual(page.getState().mapCamera, { zoom: 1, panX: 0, panY: 0 });
+    assert.equal(page.getState().lastAction, "camera-reset");
+    assert.equal(events.length, blockedEventCount);
+
+    // Card tap/long-press, recruit and farm gestures remain blocked without actions.
+    const card = layout.cardRects[0];
+    const cardX = card.x + card.width / 2;
+    const cardY = card.y + card.height / 2;
+    page.onInput(pointer("tap", cardX, cardY, 4000));
+    page.onInput(
+      pointer(
+        "tap",
+        layout.recruitButton.x + layout.recruitButton.width / 2,
+        layout.recruitButton.y + layout.recruitButton.height / 2,
+        4100,
+      ),
+    );
+    page.onInput(
+      pointer(
+        "tap",
+        layout.farmSlotRects[0].x + layout.farmSlotRects[0].width / 2,
+        layout.farmSlotRects[0].y + layout.farmSlotRects[0].height / 2,
+        4200,
+      ),
+    );
+    page.onInput(pointer("start", cardX, cardY, 4300));
+    page.onInput(pointer("longPress", cardX, cardY, 4700, 1, 400));
+    page.onInput(pointer("end", cardX, cardY, 4720));
+
+    assert.equal(events.length, blockedEventCount);
+    assert.equal(page.getState().actionCount, blockedActionCount);
+    assert.equal(session.getSwapState(), null);
+    assert.equal(session.recruit(5000).code, "LOCKED");
+    assert.equal(session.clickCard(0, 5001).code, "LOCKED");
+    assert.equal(session.beginSwap(0, 5003).code, "LOCKED");
+    assert.equal(session.clickFarmSlot(0, 5004).code, "LOCKED");
+    assert.equal(session.lock(5005).code, "LOCKED");
+    assert.equal(session.getResourceState(), lockedResource);
+    assert.equal(session.getResourceState().gold, lockedGold);
+    assert.deepEqual(session.getResourceState().barracksSlots, lockedSlots);
+    assert.equal(session.getResourceState().units.length, lockedUnitCount);
+  }
+});
+
+test("JYKJ-171 规则弹层期间禁用相机，关闭后恢复且跨轮保持相机", () => {
+  const cameras = [];
+  const { page, session } = makePage({
+    pageOptions: { onCameraChange: (camera) => cameras.push(camera) },
+  });
+  renderPage(page);
+  const layout = page.getState().layout;
+  const mapCenterX = layout.fieldRect.x + layout.fieldRect.width / 2;
+  const mapCenterY = layout.fieldRect.y + 200;
+  const pointer = (type, x, y, timestamp, pointerId = 1, durationMs = 0) => ({
+    type,
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId,
+    timestamp,
+    durationMs,
+  });
+  const pinchOut = (startAt) => {
+    page.onInput(pointer("start", mapCenterX - 40, mapCenterY, startAt, 1));
+    page.onInput(pointer("start", mapCenterX + 40, mapCenterY, startAt + 1, 2));
+    page.onInput(pointer("move", mapCenterX - 100, mapCenterY, startAt + 10, 1));
+    page.onInput(pointer("move", mapCenterX + 100, mapCenterY, startAt + 11, 2));
+    page.onInput(pointer("end", mapCenterX - 100, mapCenterY, startAt + 20, 1));
+    page.onInput(pointer("end", mapCenterX + 100, mapCenterY, startAt + 20, 2));
+  };
+  const drag = (startAt, dx, dy) => {
+    page.onInput(pointer("start", mapCenterX, mapCenterY, startAt));
+    page.onInput(pointer("move", mapCenterX + dx, mapCenterY + dy, startAt + 10));
+    page.onInput(pointer("end", mapCenterX + dx, mapCenterY + dy, startAt + 20));
+  };
+
+  page.openRules();
+  assert.equal(page.getState().rulesOpen, true);
+  pinchOut(1000);
+  drag(1100, 70, 50);
+  assert.deepEqual(page.getState().mapCamera, { zoom: 1, panX: 0, panY: 0 });
+  assert.equal(cameras.length, 0);
+
+  page.closeRules();
+  pinchOut(2000);
+  const zoomed = page.getState().mapCamera;
+  assert.ok(zoomed.zoom > 2);
+
+  page.openRules();
+  const protectedCamera = page.getState().mapCamera;
+  drag(3000, -80, -60);
+  pinchOut(3100);
+  assert.deepEqual(page.getState().mapCamera, protectedCamera);
+
+  page.closeRules();
+  drag(4000, 80, 60);
+  const resumed = page.getState().mapCamera;
+  assert.notDeepEqual(resumed, protectedCamera);
+
+  session.setLockState("locked", 5000);
+  session.setLockState("none", 5100);
+  assert.deepEqual(page.getState().mapCamera, resumed);
+
+  const nextRound = makePage({
+    sessionOptions: {
+      state: stateWithSlots([[0, "char_daodun"]], { round: 2 }),
+    },
+    pageOptions: { mapCamera: resumed },
+  });
+  assert.equal(nextRound.page.getState().round, 2);
+  assert.deepEqual(nextRound.page.getState().mapCamera, resumed);
 });
 
 test("prep render and update use the frame timestamp instead of advancing the match clock", () => {

@@ -314,3 +314,9 @@ dist/meta/                    # 不进入游戏包
 - 版式右对齐战场安全右边界并避让右侧我方队伍栏、顶栏/胶囊、敌墙、敌徽标、农田、兵营与操作区；默认 `336×152`、大字 `336×184`，标题/配方复用 `theme.typography` 与现有高对比/大字/减少动效令牌，超长名称最多两行收缩并以省略号截断，不新增美术、字体或依赖。预览只读、不注册命中区域，不拦截战场拖拽/点击。
 - 验证：`tests/prep-formation-recipes.test.mjs` 覆盖 1/2/3 将、空态、长名称、大字/高对比/减少动效、胶囊/窄屏布局及手势；`evidence/jykj158/` 已更新 6 组 SVG/PNG 与 `render-summary.json`，说明和真机未验证项见 `evidence/jykj158/verification.md`。
 - 本轮工作区执行：`npm.cmd run typecheck` PASS；`npm.cmd test` PASS（642 tests，0 fail）；`npm.cmd run build:douyin` / `npm.cmd run package:check` PASS（81 files，3,030,141 bytes）；本地渲染 6 SVG + 6 PNG PASS。工作区同时保留 F-22 未提交改动，并基于已提交的 F-23/G-05 基线，配置基线当前为 `2.2.0`；本任务不修改配方数据、阵法配置、抽字/战斗/回合规则或存档 schema。
+
+## JYKJ-171 锁定后地图观看移动（2026-12-28）
+
+- `src/view/pages/prep-actions.ts` 的相机门禁只保留规则弹层限制：`locked` / `timeout` 期间地图仍支持单指拖动、双指缩放、双击复位，并继续经 `clampPrepMapPan`（`PREP_MAP_ZOOM_MIN=1 / MAX=3`）约束；`cameraOverride` 与 `onCameraChange` 保持跨轮相机连续。
+- 锁定只拦截改动作：征兵、点卡出战/招农、置换、锁定和长按换字仍被拒绝，`suppressNextTap` 与拖拽阈值保持不误触卡片；`lockedCoverRect` 只位于底部操作区，不覆盖地图视口。规则弹层打开时禁用相机、关闭后恢复；锁定提示与等待语义保留。
+- 验证：`tests/prep-actions.test.mjs`、`tests/prep.test.mjs` 与 `tests/flow-e2e.test.mjs` 覆盖锁定/超时相机手势、规则弹层、动作拒绝、遮罩几何与 `lock_wait` 端到端；`evidence/jykj171/` 提供 3 组 SVG/PNG 与 11 项渲染断言；真机触控、安全区与帧率未验证，由 E-09/T-01 承接。

@@ -1,0 +1,172 @@
+{
+  "generatedAt": "2026-12-28T13:37:17.245Z",
+  "passed": true,
+  "total": 11,
+  "checks": [
+    {
+      "name": "locked state entered",
+      "pass": true,
+      "details": "locked"
+    },
+    {
+      "name": "locked pinch changes zoom",
+      "pass": true,
+      "details": {
+        "zoom": 2.5,
+        "panX": 0,
+        "panY": 238.5
+      }
+    },
+    {
+      "name": "locked drag respects clampPrepMapPan",
+      "pass": true,
+      "details": {
+        "actual": {
+          "zoom": 2.5,
+          "panX": -80,
+          "panY": 178.5
+        },
+        "expected": {
+          "panX": -80,
+          "panY": 178.5
+        }
+      }
+    },
+    {
+      "name": "locked double-tap resets to default camera",
+      "pass": true,
+      "details": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "name": "lock hint remains rendered without map cover text",
+      "pass": true,
+      "details": {
+        "lockedHint": true
+      }
+    },
+    {
+      "name": "locked cover stays below the map viewport",
+      "pass": true,
+      "details": {
+        "lockedCoverRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "mapBottom": 892
+      }
+    },
+    {
+      "name": "locked camera gestures do not emit actions",
+      "pass": true,
+      "details": {
+        "events": 1,
+        "actionCount": 1
+      }
+    },
+    {
+      "name": "locked mutating actions stay rejected",
+      "pass": true,
+      "details": {
+        "recruit": "LOCKED",
+        "card": "LOCKED",
+        "swap": "LOCKED",
+        "farm": "LOCKED"
+      }
+    },
+    {
+      "name": "timeout state entered",
+      "pass": true,
+      "details": "timeout"
+    },
+    {
+      "name": "timeout pinch and drag change camera without actions",
+      "pass": true,
+      "details": {
+        "zoom": {
+          "zoom": 2.5,
+          "panX": 0,
+          "panY": 238.5
+        },
+        "dragged": {
+          "zoom": 2.5,
+          "panX": -80,
+          "panY": 178.5
+        }
+      }
+    },
+    {
+      "name": "timeout double-tap resets to default camera",
+      "pass": true,
+      "details": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    }
+  ],
+  "outputs": [
+    "prep-locked-zoomed.svg",
+    "prep-locked-reset.svg",
+    "prep-timeout-reset.svg"
+  ],
+  "pngFiles": [
+    "prep-locked-zoomed.png",
+    "prep-locked-reset.png",
+    "prep-timeout-reset.png"
+  ],
+  "scenarios": {
+    "locked": {
+      "zoomedCamera": {
+        "zoom": 2.5,
+        "panX": 0,
+        "panY": 238.5
+      },
+      "draggedCamera": {
+        "zoom": 2.5,
+        "panX": -80,
+        "panY": 178.5
+      },
+      "resetCamera": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      },
+      "lockedCoverRect": {
+        "x": 0,
+        "y": 992,
+        "width": 750,
+        "height": 308
+      },
+      "mapViewportBottom": 892,
+      "blockedActionCodes": {
+        "recruit": "LOCKED",
+        "card": "LOCKED",
+        "swap": "LOCKED",
+        "farm": "LOCKED"
+      }
+    },
+    "timeout": {
+      "zoomedCamera": {
+        "zoom": 2.5,
+        "panX": 0,
+        "panY": 238.5
+      },
+      "draggedCamera": {
+        "zoom": 2.5,
+        "panX": -80,
+        "panY": 178.5
+      },
+      "resetCamera": {
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0
+      }
+    }
+  }
+}

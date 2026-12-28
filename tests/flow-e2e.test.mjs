@@ -27,6 +27,7 @@ import {
   DEX_PAGE_ID,
   HOME_PAGE_ID,
   MATCH_PAGE_ID,
+  PREP_MAP_ZOOM_MAX,
   PREP_PAGE_ID,
   REVEAL_PAGE_ID,
   REVEAL_STATE_IDS,
@@ -709,6 +710,35 @@ test("E2E: player lock stays on prep with actions disabled, waits 1s for AI lock
   const prep = ctx.runtime.getPages().prep;
   assert.ok(prep);
   assert.equal(prep.getState().locked, "locked");
+
+  const lockedCamera = prep.getState().mapCamera;
+  const lockedGold = match.getSideResourceState("player").gold;
+  const lockedSlots = [...match.getSideResourceState("player").barracksSlots];
+  const map = prep.getState().layout.fieldRect;
+  const mapX = map.x + map.width / 2;
+  const mapY = map.y + 200;
+  const pointer = (type, x, y, pointerId, timestamp) => ({
+    type,
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId,
+    timestamp,
+    durationMs: 0,
+  });
+  prep.onInput(pointer("start", mapX - 40, mapY, 1, lockedAt));
+  prep.onInput(pointer("start", mapX + 40, mapY, 2, lockedAt + 1));
+  prep.onInput(pointer("move", mapX - 100, mapY, 1, lockedAt + 10));
+  prep.onInput(pointer("move", mapX + 100, mapY, 2, lockedAt + 11));
+  prep.onInput(pointer("end", mapX - 100, mapY, 1, lockedAt + 20));
+  prep.onInput(pointer("end", mapX + 100, mapY, 2, lockedAt + 20));
+  const lockedZoomed = prep.getState().mapCamera;
+  assert.ok(lockedZoomed.zoom > lockedCamera.zoom);
+  assert.ok(lockedZoomed.zoom <= PREP_MAP_ZOOM_MAX);
+  assert.equal(match.getState().phase, "lock_wait");
+  assert.equal(match.getSideResourceState("player").gold, lockedGold);
+  assert.deepEqual(match.getSideResourceState("player").barracksSlots, lockedSlots);
 
   await ctx.frames(999, 100);
   assert.equal(ctx.clock.now, lockedAt + 999);

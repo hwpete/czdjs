@@ -1750,8 +1750,8 @@ export function createPrepActionsPage(
     x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height;
   const inMapViewport = (layout: PrepLayout, x: number, y: number): boolean =>
     pointInRect(mapViewportRect(layout), x, y);
-  const cameraAllowed = (): boolean =>
-    !rulesOpen && session.getLockState() === "none";
+  // Locking only disables mutating prep actions; the map stays inspectable.
+  const cameraAllowed = (): boolean => !rulesOpen;
   const currentCamera = (
     layout: PrepLayout,
     at: number = nowFn(),

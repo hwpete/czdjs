@@ -1096,6 +1096,27 @@ test("locked and timeout frames block all prep actions except back", () => {
   }
 });
 
+test("JYKJ-171 锁定/超时遮罩仅覆盖底部操作区，不覆盖地图视口", () => {
+  const theme = createTheme();
+  for (const lockState of ["locked", "timeout"]) {
+    const scene = createDefaultPrepScene({ lockState });
+    const layout = computePrepLayoutForScene(theme, scene, {
+      safeTop: SAFE_TOP,
+      safeBottom: SAFE_BOTTOM,
+    });
+    const mapViewportBottom =
+      layout.fieldRect.y + layout.fieldRect.height - PREP_FARM_ROW_HEIGHT;
+    assert.equal(layout.lockedCoverRect.x, 0);
+    assert.equal(layout.lockedCoverRect.width, LOGICAL_WIDTH);
+    assert.equal(layout.lockedCoverRect.y, layout.opsRect.y);
+    assert.equal(layout.lockedCoverRect.height, PREP_OPS_HEIGHT);
+    assert.ok(
+      layout.lockedCoverRect.y >= mapViewportBottom,
+      `${lockState} locked cover must start below the map viewport`,
+    );
+  }
+});
+
 test("card tap and long-press emit actions without touching resources", () => {
   const events = [];
   const page = makePage({}, { onAction: (event) => events.push(event) });
