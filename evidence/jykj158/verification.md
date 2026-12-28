@@ -1,7 +1,16 @@
-# JYKJ-158 备战/出战页阵型配方验证记录
+# JYKJ-158 备战/出战页阵型配方验证记录（上滑预览版）
 
 日期：2026-12-28
-范围：SCR-05 备战/出战页按 `selectedGeneralIds` 展示所选武将的阵型名称与配方；只读展示，不改抽字、阵法数值、AI 或存档 schema。
+范围：SCR-05 备战/出战页只读阵型配方；按确认后的交互改为“整张已合成武将卡上滑查看”，不再常驻显示配方条。
+
+## 交互口径
+
+- 常态不显示配方，也不显示空态，避免占用常驻视觉空间。
+- 已合成武将卡（`ready` / `new` / `fused` / `food_short`）顶部显示 `上滑看阵` 提示（提示不是可点击按钮）。
+- 在该卡上上滑：纵向位移达到 `PREP_SWIPE_THRESHOLD=40` 且纵向占优时，展开该名武将的单条配方；宽屏单行展示 `武将 · 阵法` 与配方内容。
+- 预览 2.5 秒后自动收起；任意新触控/操作、打开规则、返回或状态锁定时收起。
+- 单点武将卡仍是出战，长按 400ms 仍是换字；横向/向下滑动、普通兵种/农字卡不会触发配方预览。
+- 上滑只在页面本地生成只读预览，不调用 session 出战/换字，不消耗金币、不产出/消耗随机、不推进/暂停比赛时钟；不弹窗。
 
 ## 已执行验证
 
@@ -9,40 +18,32 @@
 
 | 命令 | 结果 |
 | --- | --- |
-| `node --test --test-isolation=none tests/prep-formation-recipes.test.mjs tests/prep.test.mjs tests/prep-actions.test.mjs` | PASS（53 tests，0 fail） |
+| `node --test --test-isolation=none tests/prep.test.mjs tests/prep-actions.test.mjs tests/prep-formation-recipes.test.mjs` | PASS（55 tests，0 fail） |
 | `npm run typecheck` | PASS |
-| `npm test` | PASS（628 tests，0 fail） |
+| `npm test` | PASS（630 tests，0 fail） |
 | `npm run config:check` | PASS（config_version 2.1.5，53 artifacts，content sha256 `e9c819a57cbd249ce4e596ac7a1b3a0a9c2553c1bc1357d9518d271aee541cd6`） |
-| `npm run build:douyin` | PASS（81 files，3,050,181 bytes，package sha256 `f7b243b66077bddee96d6019f157b110b41bde212a0cac7a867f905fce239dcb`） |
-| `npm run package:check` | PASS（81 files，3,050,181 bytes，同 sha256） |
+| `npm run build:douyin` | PASS（81 files，3,053,836 bytes，package sha256 `aece17e70213452b9e35d359a925c93d3a47caf6a32320a18cd3be614e284275`） |
+| `npm run package:check` | PASS（81 files，3,053,836 bytes，同 sha256） |
 
-F-23 隔离工作树（基于 `67ff6b6`，仅含本单改动）：
+F-23 隔离提交基线（基于已推送的上一提交 `d2ec097`）：
 
 | 命令 | 结果 |
 | --- | --- |
-| `node --test --test-isolation=none tests/prep-formation-recipes.test.mjs tests/prep.test.mjs tests/prep-actions.test.mjs` | PASS（53 tests，0 fail） |
-| `node scripts/render-jykj158-evidence.mjs` | PASS（6 SVG + 6 PNG + `render-summary.json`；该工作树为 config_version 2.1.4） |
+| `node --test --test-isolation=none tests/prep.test.mjs tests/prep-actions.test.mjs tests/prep-formation-recipes.test.mjs` | PASS（54 tests，0 fail） |
+| `node scripts/render-jykj158-evidence.mjs` | PASS（6 SVG + 6 PNG + `render-summary.json`；该隔离工作树为 config_version 2.1.4） |
 
 ## 本地渲染证据
 
-- `evidence/jykj158/prep-1-general.png` / `.svg`：仅关羽，显示 `关羽 · 青龙偃月阵`、`主将×1 · 刀盾×2 · 弓兵×1`。
-- `evidence/jykj158/prep-2-generals.png` / `.svg`：关羽 + 张飞，逐条显示两将配方。
-- `evidence/jykj158/prep-3-generals.png` / `.svg`：关羽 + 张飞 + 诸葛亮，三列配方均完整落在 44px 配方条内，无横向串列。
-- `evidence/jykj158/prep-3-generals-large-contrast.png` / `.svg`：大字 + 高对比 + 减少动效模式，配方不与资源行、兵营、操作按钮或安全区重叠。
-- `evidence/jykj158/prep-empty-no-generals.png` / `.svg`：未选武将空态 `阵型配方：未选武将`。
-- `evidence/jykj158/prep-empty-no-config.png` / `.svg`：已选武将但无配置空态 `阵型配方：暂无配置`。
-- `evidence/jykj158/render-summary.json`：渲染摘要、几何区间与交互状态断言。
-
-## 覆盖要点
-
-- 配方由 `formations` / `formation_slots` / `units` / `generals` 配置派生，聚合相同兵种/标签数量；支持 `required_unit_id`（含 `@general`）与 `required_tag` 可读标签。
-- 1–3 名武将逐条展示；重复/空 id 去重，未知/无配置不崩溃；只读状态不增加按钮、弹窗或事件处理。
-- 不遮挡顶栏、战场、屯田行、兵营、招募/锁定操作、侧边队伍条和安全区；`largeText` + `highContrast` 模式通过渲染与几何断言。
-- 配方渲染不推进、不暂停比赛时钟；`rulesOpen` 保持 false，`actionCount` 保持 0。
-- 未改抽字规则/权重/费用（F-22 由同阶段并行任务处理），未改阵法数值、AI、存档 schema。
+- `evidence/jykj158/prep-idle.png` / `.svg`：常态画面只有 `上滑看阵` 提示，没有配方条或空态。
+- `evidence/jykj158/prep-swipe-guanyu.png` / `.svg`：上滑关羽卡后仅显示 `关羽 · 青龙偃月阵 / 主将×1 · 刀盾×2 · 弓兵×1`。
+- `evidence/jykj158/prep-swipe-zhangfei.png` / `.svg`：上滑张飞卡后仅显示 `张飞 · 蛇矛突阵 / 主将×1 · 长枪×3`。
+- `evidence/jykj158/prep-swipe-zhugeliang.png` / `.svg`：上滑诸葛亮卡后仅显示 `诸葛亮 · 八卦阵 / 主将×1 · 重盾×4 · 弩兵×2`。
+- `evidence/jykj158/prep-swipe-zhugeliang-large-contrast.png` / `.svg`：大字 + 高对比 + 减少动效模式下，提示、单行配方条与兵营/资源行/操作区不重叠。
+- `evidence/jykj158/prep-swipe-no-config.png` / `.svg`：无配置时上滑后只读提示 `阵型配方：暂无配置`。
+- `evidence/jykj158/render-summary.json`：渲染摘要、阈值、预览时长、资源前后对比与交互状态断言。
 
 ## 未验证项与风险
 
-- 未运行抖音开发者工具、真机或真机字体/触控/胶囊安全区验证；本地证据为真实 `createPrepActionsPage` 绘制路径的 SVG 与 Edge headless PNG。
-- 隔离提交基于 `67ff6b6` 时，完整工作区基线中仍有其它并行任务未提交的依赖（如 `ReferenceUnitStat` 导出与资源基线）；按规范未把这些无关改动纳入本提交，因此完整 `typecheck`/`npm test` 结果来自当前共享工作区的合并基线，而不是仅本提交的裸分支。
-- 回滚：单独 revert 本提交即可；无配置迁移或存档兼容风险。
+- 未运行抖音开发者工具或真机验证；触控手感、真机字体、胶囊安全区与帧率仍需人工验证。
+- 未改抽字、权重、费用、阵法数值、AI 或存档 schema；F-22 的并行改动未纳入本提交。
+- 回滚：单独 revert 本次提交即可；无配置迁移或存档兼容风险。

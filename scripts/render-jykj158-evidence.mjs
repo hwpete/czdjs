@@ -5,6 +5,9 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
+  PREP_RECIPE_PREVIEW_MS,
+  PREP_RECIPE_SWIPE_HINT,
+  PREP_SWIPE_THRESHOLD,
   createPrepActionsPage,
   createPrepSession,
 } from "../src/view/pages/index.ts";
@@ -221,18 +224,53 @@ function rectsOverlap(left, right) {
   );
 }
 
+function swipeCardUp(page) {
+  const rect = page.getState().layout.cardRects[0];
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  const touch = (type, at, durationMs = 0) => ({
+    type,
+    x,
+    y: y - (type === "start" ? 0 : PREP_SWIPE_THRESHOLD + 8),
+    screenX: x,
+    screenY: y - (type === "start" ? 0 : PREP_SWIPE_THRESHOLD + 8),
+    pointerId: 1,
+    timestamp: at,
+    durationMs,
+  });
+  page.onInput(touch("start", 0));
+  page.onInput(touch("move", 16));
+  page.onInput(touch("end", 32));
+}
+
+function recordRender(page, now = 0) {
+  const recording = createSvgContext();
+  page.render({
+    context: recording.context,
+    viewport: computeViewport(SYSTEM_INFO),
+    logicalWidth: WIDTH,
+    logicalHeight: HEIGHT,
+    now,
+  });
+  return recording;
+}
+
 function renderScenario(scenario) {
   const selectedGenerals = scenario.selectedGenerals ?? [];
-  const state = createSideResourceState(config, {
+  const baseState = createSideResourceState(config, {
     selectedGenerals,
     unitPool,
     gold: 100,
   });
+  const slots = [...baseState.barracksSlots];
+  slots[0] = scenario.cardGeneralId;
+  const state = { ...baseState, barracksSlots: Object.freeze(slots) };
+  let current = 0;
   const session = createPrepSession({
     config,
     selectedGenerals,
     state,
-    now: () => 0,
+    now: () => current,
   });
   const page = createPrepActionsPage({
     session,
@@ -243,23 +281,35 @@ function renderScenario(scenario) {
       scenario.loadoutCatalog === null ? null : loadoutCatalog,
     preferences: scenario.preferences ?? {},
     skipDrawerAnimation: true,
-    now: () => 0,
+    now: () => current,
   });
-  const recording = createSvgContext();
-  page.render({
-    context: recording.context,
-    viewport: computeViewport(SYSTEM_INFO),
-    logicalWidth: WIDTH,
-    logicalHeight: HEIGHT,
-    now: 0,
-  });
+  const idle = recordRender(page);
+  if (idle.texts.includes("关羽 · 青龙偃月阵")) {
+    throw new Error(`${scenario.id}: recipe leaked into idle view`);
+  }
+  const before = {
+    gold: session.getResourceState().gold,
+    slots: [...session.getResourceState().barracksSlots],
+    units: session.getResourceState().units.length,
+  };
+  if (scenario.swipeUp) {
+    swipeCardUp(page);
+  }
+  const finalRecording = recordRender(page);
   const pageState = page.getState();
   const recipeRect = pageState.layout.formationRecipesRect;
   for (const expected of scenario.expectedTexts) {
-    if (!recording.texts.includes(expected)) {
+    if (!finalRecording.texts.includes(expected)) {
       throw new Error(`${scenario.id}: missing text ${expected}`);
     }
-    if (!recording.positions.some((entry) => entry.text === expected &&
+  }
+  for (const forbidden of scenario.forbiddenTexts ?? []) {
+    if (finalRecording.texts.includes(forbidden)) {
+      throw new Error(`${scenario.id}: unexpected text ${forbidden}`);
+    }
+  }
+  for (const expected of scenario.expectedRecipeTexts ?? []) {
+    if (!finalRecording.positions.some((entry) => entry.text === expected &&
       entry.y >= recipeRect.y && entry.y <= recipeRect.y + recipeRect.height)) {
       throw new Error(`${scenario.id}: text outside recipe panel: ${expected}`);
     }
@@ -278,46 +328,56 @@ function renderScenario(scenario) {
       throw new Error(`${scenario.id}: recipe panel overlaps layout blocker`);
     }
   }
+  const after = {
+    gold: session.getResourceState().gold,
+    slots: [...session.getResourceState().barracksSlots],
+    units: session.getResourceState().units.length,
+  };
+  if (JSON.stringify(after) !== JSON.stringify(before)) {
+    throw new Error(`${scenario.id}: swipe mutated resources`);
+  }
+  if (pageState.actionCount !== 0 || pageState.rulesOpen || pageState.notice !== null) {
+    throw new Error(`${scenario.id}: swipe mutated interaction state`);
+  }
   return {
     file: `${scenario.id}.svg`,
-    svg: recording.toSvg(),
-    texts: recording.texts,
-    formationRecipes: pageState.formationRecipes.map((recipe) => ({
-      generalName: recipe.generalName,
-      formationName: recipe.formationName,
-      items: recipe.items.map((item) => `${item.label}×${item.count}`),
-    })),
+    svg: finalRecording.toSvg(),
+    texts: finalRecording.texts,
+    preview: pageState.recipePreview
+      ? {
+          generalId: pageState.recipePreview.generalId,
+          formationName: pageState.recipePreview.recipe?.formationName ?? null,
+          emptyText: pageState.recipePreview.emptyText,
+          expiresAt: pageState.recipePreview.expiresAt,
+        }
+      : null,
     recipeRect,
     opsRect: pageState.layout.opsRect,
     barracksRect: pageState.layout.barracksRect,
     actionsRect: pageState.layout.actionsRect,
-    preferences: scenario.preferences ?? { largeText: false, highContrast: false, reducedMotion: false },
+    preferences: {
+      largeText: pageState.teamBarState !== null
+        ? scenario.preferences?.largeText === true
+        : false,
+      highContrast: scenario.preferences?.highContrast === true,
+      reducedMotion: scenario.preferences?.reducedMotion === true,
+    },
     rulesOpen: pageState.rulesOpen,
     actionCount: pageState.actionCount,
     notice: pageState.notice,
+    resources: after,
   };
 }
 
 const scenarios = [
   {
-    id: "prep-1-general",
-    selectedGenerals: ["gen_guanyu"],
-    expectedTexts: ["关羽 · 青龙偃月阵", "主将×1 · 刀盾×2 · 弓兵×1"],
-  },
-  {
-    id: "prep-2-generals",
-    selectedGenerals: ["gen_guanyu", "gen_zhangfei"],
-    expectedTexts: [
-      "关羽 · 青龙偃月阵",
-      "主将×1 · 刀盾×2 · 弓兵×1",
-      "张飞 · 蛇矛突阵",
-      "主将×1 · 长枪×3",
-    ],
-  },
-  {
-    id: "prep-3-generals",
+    id: "prep-idle",
     selectedGenerals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-    expectedTexts: [
+    cardGeneralId: "gen_zhugeliang",
+    swipeUp: false,
+    expectedTexts: [PREP_RECIPE_SWIPE_HINT],
+    expectedRecipeTexts: [],
+    forbiddenTexts: [
       "关羽 · 青龙偃月阵",
       "主将×1 · 刀盾×2 · 弓兵×1",
       "张飞 · 蛇矛突阵",
@@ -327,28 +387,79 @@ const scenarios = [
     ],
   },
   {
-    id: "prep-3-generals-large-contrast",
+    id: "prep-swipe-guanyu",
+    selectedGenerals: ["gen_guanyu"],
+    cardGeneralId: "gen_guanyu",
+    swipeUp: true,
+    expectedTexts: [
+      PREP_RECIPE_SWIPE_HINT,
+      "关羽 · 青龙偃月阵",
+      "主将×1 · 刀盾×2 · 弓兵×1",
+    ],
+    expectedRecipeTexts: [
+      "关羽 · 青龙偃月阵",
+      "主将×1 · 刀盾×2 · 弓兵×1",
+    ],
+    forbiddenTexts: ["张飞 · 蛇矛突阵", "诸葛亮 · 八卦阵"],
+  },
+  {
+    id: "prep-swipe-zhangfei",
+    selectedGenerals: ["gen_guanyu", "gen_zhangfei"],
+    cardGeneralId: "gen_zhangfei",
+    swipeUp: true,
+    expectedTexts: [
+      PREP_RECIPE_SWIPE_HINT,
+      "张飞 · 蛇矛突阵",
+      "主将×1 · 长枪×3",
+    ],
+    expectedRecipeTexts: [
+      "张飞 · 蛇矛突阵",
+      "主将×1 · 长枪×3",
+    ],
+    forbiddenTexts: ["关羽 · 青龙偃月阵", "诸葛亮 · 八卦阵"],
+  },
+  {
+    id: "prep-swipe-zhugeliang",
     selectedGenerals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    cardGeneralId: "gen_zhugeliang",
+    swipeUp: true,
+    expectedTexts: [
+      PREP_RECIPE_SWIPE_HINT,
+      "诸葛亮 · 八卦阵",
+      "主将×1 · 重盾×4 · 弩兵×2",
+    ],
+    expectedRecipeTexts: [
+      "诸葛亮 · 八卦阵",
+      "主将×1 · 重盾×4 · 弩兵×2",
+    ],
+    forbiddenTexts: ["关羽 · 青龙偃月阵", "张飞 · 蛇矛突阵"],
+  },
+  {
+    id: "prep-swipe-zhugeliang-large-contrast",
+    selectedGenerals: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
+    cardGeneralId: "gen_zhugeliang",
+    swipeUp: true,
     preferences: { largeText: true, highContrast: true, reducedMotion: true },
     expectedTexts: [
-      "关羽 · 青龙偃月阵",
-      "主将×1 · 刀盾×2 · 弓兵×1",
-      "张飞 · 蛇矛突阵",
-      "主将×1 · 长枪×3",
+      PREP_RECIPE_SWIPE_HINT,
       "诸葛亮 · 八卦阵",
       "主将×1 · 重盾×4 · 弩兵×2",
     ],
+    expectedRecipeTexts: [
+      "诸葛亮 · 八卦阵",
+      "主将×1 · 重盾×4 · 弩兵×2",
+    ],
+    forbiddenTexts: ["关羽 · 青龙偃月阵", "张飞 · 蛇矛突阵"],
   },
   {
-    id: "prep-empty-no-generals",
-    selectedGenerals: [],
-    expectedTexts: ["阵型配方：未选武将"],
-  },
-  {
-    id: "prep-empty-no-config",
+    id: "prep-swipe-no-config",
     selectedGenerals: ["gen_guanyu"],
+    cardGeneralId: "gen_guanyu",
+    swipeUp: true,
     loadoutCatalog: null,
-    expectedTexts: ["阵型配方：暂无配置"],
+    expectedTexts: [PREP_RECIPE_SWIPE_HINT, "阵型配方：暂无配置"],
+    expectedRecipeTexts: ["阵型配方：暂无配置"],
+    forbiddenTexts: ["关羽 · 青龙偃月阵"],
   },
 ];
 
@@ -402,11 +513,20 @@ if (edge) {
 const summary = {
   schemaVersion: 1,
   task: "JYKJ-158",
+  revision: "swipe-up-recipe-preview",
   configVersion: runtime.configVersion,
   contentDigest: runtime.contentDigest,
   generatedAt: "2026-12-28",
   viewport: `${WIDTH}x${HEIGHT}`,
   safeArea: { top: 44, bottom: 34 },
+  gesture: {
+    action: "upward-swipe-on-general-card",
+    threshold: PREP_SWIPE_THRESHOLD,
+    previewMs: PREP_RECIPE_PREVIEW_MS,
+    hint: PREP_RECIPE_SWIPE_HINT,
+    tapDeployPreserved: true,
+    longPressSwapPreserved: true,
+  },
   pngFiles,
   scenarios: rendered.map(({ scenario, result }) => ({
     id: scenario.id,
@@ -415,8 +535,11 @@ const summary = {
       ? result.file.replace(/\.svg$/, ".png")
       : null,
     selectedGenerals: scenario.selectedGenerals ?? [],
-    formationRecipes: result.formationRecipes,
+    cardGeneralId: scenario.cardGeneralId,
+    swipeUp: scenario.swipeUp === true,
+    preview: result.preview,
     expectedTexts: scenario.expectedTexts,
+    forbiddenTexts: scenario.forbiddenTexts ?? [],
     geometry: {
       opsRect: result.opsRect,
       recipeRect: result.recipeRect,
@@ -429,10 +552,11 @@ const summary = {
       rulesOpen: result.rulesOpen,
       actionCount: result.actionCount,
       notice: result.notice,
+      resources: result.resources,
     },
   })),
   limitations: [
-    "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染路径生成；PNG 为 Edge headless 导出。",
+    "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染与上滑手势路径生成；PNG 为 Edge headless 导出。",
     "未运行抖音开发者工具或真机，字体、安全区、胶囊避让与触控真机表现未验证。",
   ],
 };
@@ -442,4 +566,3 @@ await writeFile(
   "utf8",
 );
 console.log(JSON.stringify(summary, null, 2));
-

@@ -41,12 +41,14 @@ import {
   PREP_HANDOFF_FADE_REDUCED_MS,
   PREP_FARM_FULL_NOTICE,
   PREP_FARM_ROW_HEIGHT,
+  PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG,
   PREP_MAP_ZOOM_MAX,
   PREP_MAP_ZOOM_MIN,
   PREP_RULES_TITLE,
   PREP_SCREEN_ID,
   PREP_PAGE_ID,
   buildPrepRulesModel,
+  canPreviewPrepFormationRecipe,
   clampPrepMapPan,
   computePrepDefaultMapCamera,
   computePrepEntryFocusCamera,
@@ -93,6 +95,7 @@ export const PREP_LONG_PRESS_MS = 400;
 export const PREP_POINTER_MOVE_TOLERANCE = 12;
 export const PREP_SWIPE_THRESHOLD = 40;
 export const PREP_SWIPE_TAP_BLOCK_MS = 200;
+export const PREP_RECIPE_PREVIEW_MS = 2500;
 export const PREP_SWAP_REVEAL_MS = 240;
 export const PREP_BADGE_MS = 1200;
 export const PREP_NOTICE_MS = 1500;
@@ -1144,6 +1147,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
           kind: "general",
           state: "ready",
           glyph: general?.name ?? heldGlyphs,
+          generalId,
           stateText: "可出战",
         };
       }
@@ -1151,6 +1155,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
         kind: "general",
         state: "pending",
         glyph: heldGlyphs || character.glyph,
+        generalId,
         dimGlyph: missingGlyphs,
         stateText: `缺${missingGlyphs} ${heldRecipe.length}/${recipe.length}`,
       };
@@ -1162,6 +1167,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
           kind: "general",
           state: "food_short",
           glyph: general.name,
+          generalId: general.id,
           stateText: "粮不足",
         };
       }
@@ -1169,6 +1175,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
         kind: "general",
         state: "ready",
         glyph: general.name,
+        generalId: general.id,
         stateText: "可出战",
       };
     }
@@ -1203,6 +1210,7 @@ export function createPrepSession(options: PrepSessionOptions): PrepSession {
           kind: card?.kind ?? swapEntry.oldKind,
           state: "swapping",
           glyph: swapEntry.oldGlyph || card?.glyph || "",
+          generalId: card?.generalId,
           stateText: "换字中",
           swapProgress: progress,
           selected: selectedSlot === index,
@@ -1504,6 +1512,13 @@ export interface PrepActionsPageOptions {
   readonly now?: () => number;
 }
 
+export interface PrepRecipePreviewState {
+  readonly generalId: string;
+  readonly recipe: FormationRecipe | null;
+  readonly emptyText: string | null;
+  readonly expiresAt: number;
+}
+
 export interface PrepActionsPageState {
   readonly stateId: string;
   readonly screenId: typeof PREP_SCREEN_ID;
@@ -1544,6 +1559,7 @@ export interface PrepActionsPageState {
   readonly teamBars: PrepTeamBarsLayout;
   readonly formationRecipes: readonly FormationRecipe[];
   readonly formationRecipeEmptyText: string;
+  readonly recipePreview: PrepRecipePreviewState | null;
 }
 
 export interface PrepActionsPage extends Page {
@@ -1566,7 +1582,13 @@ interface PressState {
   readonly startAt: number;
   readonly target: PrepHitTarget | null;
   longPressStarted: boolean;
+  recipeSwipeHandled: boolean;
   cancelled: boolean;
+}
+
+interface RecipePreviewEntry {
+  readonly generalId: string;
+  readonly expiresAt: number;
 }
 
 export function createPrepActionsPage(
@@ -1641,6 +1663,7 @@ export function createPrepActionsPage(
     return Math.max(0, Math.min(1, elapsed / PREP_DRAWER_MS));
   };
   let press: PressState | null = null;
+  let recipePreview: RecipePreviewEntry | null = null;
 
   const sceneNow = (frameNow?: number): number => {
     if (typeof frameNow === "number" && Number.isFinite(frameNow)) {
@@ -1648,6 +1671,51 @@ export function createPrepActionsPage(
     }
     if (options.now) return options.now();
     return nowFn();
+  };
+
+  const clearRecipePreview = (): void => {
+    recipePreview = null;
+  };
+
+  const activeRecipePreview = (now: number): RecipePreviewEntry | null => {
+    if (recipePreview !== null && now >= recipePreview.expiresAt) {
+      recipePreview = null;
+    }
+    return recipePreview;
+  };
+
+  const previewRecipeForTarget = (
+    target: PrepHitTarget | null,
+    now: number,
+  ): boolean => {
+    if (!target || target.type !== "card") return false;
+    const scene = session.getScene(now);
+    const slotIndex = visiblePrepBarracksSlotMap(scene)[target.slotIndex];
+    const card = slotIndex === undefined ? null : scene.barracks[slotIndex];
+    if (!canPreviewPrepFormationRecipe(card)) return false;
+    recipePreview = Object.freeze({
+      generalId: card.generalId,
+      expiresAt: now + PREP_RECIPE_PREVIEW_MS,
+    });
+    return true;
+  };
+
+  const previewRecipeState = (
+    now: number,
+    scene: PrepSceneModel,
+  ): PrepRecipePreviewState | null => {
+    if (rulesOpen || (scene.lockState ?? "none") !== "none") return null;
+    const active = activeRecipePreview(now);
+    if (active === null) return null;
+    const recipe =
+      formationRecipes.find((item) => item.generalId === active.generalId) ??
+      null;
+    return Object.freeze({
+      generalId: active.generalId,
+      recipe,
+      emptyText: recipe === null ? PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG : null,
+      expiresAt: active.expiresAt,
+    });
   };
 
   const computeLayout = (now = nowFn()): PrepLayout =>
@@ -1803,6 +1871,7 @@ export function createPrepActionsPage(
   };
 
   const openRules = (): void => {
+    clearRecipePreview();
     rulesOpen = true;
     ensureRulesLayout();
   };
@@ -1812,6 +1881,7 @@ export function createPrepActionsPage(
   };
 
   const handleTap = (input: TouchInput, now: number): boolean => {
+    clearRecipePreview();
     if (rulesOpen) {
       if (!rulesLayout) ensureRulesLayout();
       const layout = rulesLayout!;
@@ -1940,6 +2010,7 @@ export function createPrepActionsPage(
   };
 
   const handleLongPress = (input: TouchInput, now: number): boolean => {
+    clearRecipePreview();
     if (rulesOpen || !press) return true;
     if (session.getLockState() !== "none") return true;
     const barLayout = computeTeamBars(
@@ -1976,6 +2047,7 @@ export function createPrepActionsPage(
 
   const handleStart = (input: TouchInput, now: number): boolean => {
     if (rulesOpen) return true;
+    clearRecipePreview();
     const layout = computeLayout(now);
     const bars = computeTeamBars(session.getScene(now), layout);
     const onTeamBar = isPrepTeamBarPoint(bars, input.x, input.y);
@@ -2030,6 +2102,7 @@ export function createPrepActionsPage(
       startAt: input.timestamp,
       target,
       longPressStarted: false,
+      recipeSwipeHandled: false,
       cancelled: false,
     };
     suppressNextTap = false;
@@ -2077,6 +2150,19 @@ export function createPrepActionsPage(
     const dx = input.x - press.startX;
     const dy = input.y - press.startY;
     if (Math.hypot(dx, dy) <= PREP_POINTER_MOVE_TOLERANCE) return true;
+    if (
+      !press.longPressStarted &&
+      !press.recipeSwipeHandled &&
+      press.target?.type === "card" &&
+      dy <= -PREP_SWIPE_THRESHOLD &&
+      Math.abs(dy) >= Math.abs(dx) * 1.2 &&
+      previewRecipeForTarget(press.target, now)
+    ) {
+      press.recipeSwipeHandled = true;
+      press.cancelled = true;
+      suppressNextTap = true;
+      return true;
+    }
     press.cancelled = true;
     if (press.longPressStarted) {
       press.longPressStarted = false;
@@ -2135,6 +2221,7 @@ export function createPrepActionsPage(
     const active = press;
     if (!active) return true;
     press = null;
+    if (active.recipeSwipeHandled) return true;
     if (active.longPressStarted) {
       session.commitSwap(now);
       return true;
@@ -2187,6 +2274,14 @@ export function createPrepActionsPage(
         Number.isFinite(renderOptions.drawerProgressOverride)
           ? Math.max(0, Math.min(1, renderOptions.drawerProgressOverride))
           : drawerProgressAt(now);
+      const previewState = previewRecipeState(now, scene);
+      const previewRecipes =
+        renderOptions.formationRecipes ??
+        (previewState?.recipe ? [previewState.recipe] : []);
+      const previewEmptyText =
+        renderOptions.formationRecipeEmptyText !== undefined
+          ? renderOptions.formationRecipeEmptyText
+          : previewState?.emptyText ?? null;
       let handoffFade = 1;
       if (options.introHandoff === true) {
         if (handoffStartedAt === null) handoffStartedAt = now;
@@ -2209,10 +2304,8 @@ export function createPrepActionsPage(
           ...renderOptions,
           handoffFade,
           suppressLockedCover: true,
-          formationRecipes:
-            renderOptions.formationRecipes ?? formationRecipes,
-          formationRecipeEmptyText:
-            renderOptions.formationRecipeEmptyText ?? formationRecipeEmptyText,
+          formationRecipes: previewRecipes,
+          formationRecipeEmptyText: previewEmptyText,
         },
       );
       if (rulesOpen && renderOptions.suppressRulesModal !== true) {
@@ -2254,6 +2347,7 @@ export function createPrepActionsPage(
       void at;
     },
     handleBack() {
+      clearRecipePreview();
       if (rulesOpen) {
         closeRules();
         return true;
@@ -2269,12 +2363,14 @@ export function createPrepActionsPage(
       return session.getScene(nowFn());
     },
     setScene(scene: PrepSceneModel) {
+      clearRecipePreview();
       void scene;
     },
     getPageIndex() {
       return session.getPageIndex();
     },
     setPageIndex(index: number) {
+      clearRecipePreview();
       session.setPageIndex(index);
     },
     getMapCamera() {
@@ -2297,6 +2393,7 @@ export function createPrepActionsPage(
       for (const card of scene.barracks) {
         if (card !== null) occupied += 1;
       }
+      const previewState = previewRecipeState(now, scene);
       return Object.freeze({
         stateId: scene.stateId,
         screenId: PREP_SCREEN_ID,
@@ -2341,6 +2438,7 @@ export function createPrepActionsPage(
         teamBars,
         formationRecipes,
         formationRecipeEmptyText,
+        recipePreview: previewState,
       });
     },
   };

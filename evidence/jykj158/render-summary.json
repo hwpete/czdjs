@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "task": "JYKJ-158",
+  "revision": "swipe-up-recipe-preview",
   "configVersion": "2.1.4",
   "contentDigest": "88684c976d598b0996f167206cbc55d185d2a5600224ce759a2c1865e411aabd",
   "generatedAt": "2026-12-28",
@@ -9,36 +10,45 @@
     "top": 44,
     "bottom": 34
   },
+  "gesture": {
+    "action": "upward-swipe-on-general-card",
+    "threshold": 40,
+    "previewMs": 2500,
+    "hint": "上滑看阵",
+    "tapDeployPreserved": true,
+    "longPressSwapPreserved": true
+  },
   "pngFiles": [
-    "prep-1-general.png",
-    "prep-2-generals.png",
-    "prep-3-generals.png",
-    "prep-3-generals-large-contrast.png",
-    "prep-empty-no-generals.png",
-    "prep-empty-no-config.png"
+    "prep-idle.png",
+    "prep-swipe-guanyu.png",
+    "prep-swipe-zhangfei.png",
+    "prep-swipe-zhugeliang.png",
+    "prep-swipe-zhugeliang-large-contrast.png",
+    "prep-swipe-no-config.png"
   ],
   "scenarios": [
     {
-      "id": "prep-1-general",
-      "svg": "prep-1-general.svg",
-      "png": "prep-1-general.png",
+      "id": "prep-idle",
+      "svg": "prep-idle.svg",
+      "png": "prep-idle.png",
       "selectedGenerals": [
-        "gen_guanyu"
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
       ],
-      "formationRecipes": [
-        {
-          "generalName": "关羽",
-          "formationName": "青龙偃月阵",
-          "items": [
-            "主将×1",
-            "刀盾×2",
-            "弓兵×1"
-          ]
-        }
-      ],
+      "cardGeneralId": "gen_zhugeliang",
+      "swipeUp": false,
+      "preview": null,
       "expectedTexts": [
+        "上滑看阵"
+      ],
+      "forbiddenTexts": [
         "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1"
+        "主将×1 · 刀盾×2 · 弓兵×1",
+        "张飞 · 蛇矛突阵",
+        "主将×1 · 长枪×3",
+        "诸葛亮 · 八卦阵",
+        "主将×1 · 重盾×4 · 弩兵×2"
       ],
       "geometry": {
         "opsRect": {
@@ -75,124 +85,123 @@
       "interactionCheck": {
         "rulesOpen": false,
         "actionCount": 0,
-        "notice": null
+        "notice": null,
+        "resources": {
+          "gold": 100,
+          "slots": [
+            "gen_zhugeliang",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": 0
+        }
       }
     },
     {
-      "id": "prep-2-generals",
-      "svg": "prep-2-generals.svg",
-      "png": "prep-2-generals.png",
+      "id": "prep-swipe-guanyu",
+      "svg": "prep-swipe-guanyu.svg",
+      "png": "prep-swipe-guanyu.png",
+      "selectedGenerals": [
+        "gen_guanyu"
+      ],
+      "cardGeneralId": "gen_guanyu",
+      "swipeUp": true,
+      "preview": {
+        "generalId": "gen_guanyu",
+        "formationName": "青龙偃月阵",
+        "emptyText": null,
+        "expiresAt": 2500
+      },
+      "expectedTexts": [
+        "上滑看阵",
+        "关羽 · 青龙偃月阵",
+        "主将×1 · 刀盾×2 · 弓兵×1"
+      ],
+      "forbiddenTexts": [
+        "张飞 · 蛇矛突阵",
+        "诸葛亮 · 八卦阵"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null,
+        "resources": {
+          "gold": 100,
+          "slots": [
+            "gen_guanyu",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": 0
+        }
+      }
+    },
+    {
+      "id": "prep-swipe-zhangfei",
+      "svg": "prep-swipe-zhangfei.svg",
+      "png": "prep-swipe-zhangfei.png",
       "selectedGenerals": [
         "gen_guanyu",
         "gen_zhangfei"
       ],
-      "formationRecipes": [
-        {
-          "generalName": "关羽",
-          "formationName": "青龙偃月阵",
-          "items": [
-            "主将×1",
-            "刀盾×2",
-            "弓兵×1"
-          ]
-        },
-        {
-          "generalName": "张飞",
-          "formationName": "蛇矛突阵",
-          "items": [
-            "主将×1",
-            "长枪×3"
-          ]
-        }
-      ],
+      "cardGeneralId": "gen_zhangfei",
+      "swipeUp": true,
+      "preview": {
+        "generalId": "gen_zhangfei",
+        "formationName": "蛇矛突阵",
+        "emptyText": null,
+        "expiresAt": 2500
+      },
       "expectedTexts": [
-        "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1",
+        "上滑看阵",
         "张飞 · 蛇矛突阵",
         "主将×1 · 长枪×3"
       ],
-      "geometry": {
-        "opsRect": {
-          "x": 0,
-          "y": 992,
-          "width": 750,
-          "height": 308
-        },
-        "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
-        },
-        "barracksRect": {
-          "x": 0,
-          "y": 1092,
-          "width": 750,
-          "height": 106
-        },
-        "actionsRect": {
-          "x": 16,
-          "y": 1202,
-          "width": 718,
-          "height": 88
-        },
-        "overlaps": []
-      },
-      "preferences": {
-        "largeText": false,
-        "highContrast": false,
-        "reducedMotion": false
-      },
-      "interactionCheck": {
-        "rulesOpen": false,
-        "actionCount": 0,
-        "notice": null
-      }
-    },
-    {
-      "id": "prep-3-generals",
-      "svg": "prep-3-generals.svg",
-      "png": "prep-3-generals.png",
-      "selectedGenerals": [
-        "gen_guanyu",
-        "gen_zhangfei",
-        "gen_zhugeliang"
-      ],
-      "formationRecipes": [
-        {
-          "generalName": "关羽",
-          "formationName": "青龙偃月阵",
-          "items": [
-            "主将×1",
-            "刀盾×2",
-            "弓兵×1"
-          ]
-        },
-        {
-          "generalName": "张飞",
-          "formationName": "蛇矛突阵",
-          "items": [
-            "主将×1",
-            "长枪×3"
-          ]
-        },
-        {
-          "generalName": "诸葛亮",
-          "formationName": "八卦阵",
-          "items": [
-            "主将×1",
-            "重盾×4",
-            "弩兵×2"
-          ]
-        }
-      ],
-      "expectedTexts": [
+      "forbiddenTexts": [
         "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1",
-        "张飞 · 蛇矛突阵",
-        "主将×1 · 长枪×3",
-        "诸葛亮 · 八卦阵",
-        "主将×1 · 重盾×4 · 弩兵×2"
+        "诸葛亮 · 八卦阵"
       ],
       "geometry": {
         "opsRect": {
@@ -229,53 +238,126 @@
       "interactionCheck": {
         "rulesOpen": false,
         "actionCount": 0,
-        "notice": null
+        "notice": null,
+        "resources": {
+          "gold": 100,
+          "slots": [
+            "gen_zhangfei",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": 0
+        }
       }
     },
     {
-      "id": "prep-3-generals-large-contrast",
-      "svg": "prep-3-generals-large-contrast.svg",
-      "png": "prep-3-generals-large-contrast.png",
+      "id": "prep-swipe-zhugeliang",
+      "svg": "prep-swipe-zhugeliang.svg",
+      "png": "prep-swipe-zhugeliang.png",
       "selectedGenerals": [
         "gen_guanyu",
         "gen_zhangfei",
         "gen_zhugeliang"
       ],
-      "formationRecipes": [
-        {
-          "generalName": "关羽",
-          "formationName": "青龙偃月阵",
-          "items": [
-            "主将×1",
-            "刀盾×2",
-            "弓兵×1"
-          ]
-        },
-        {
-          "generalName": "张飞",
-          "formationName": "蛇矛突阵",
-          "items": [
-            "主将×1",
-            "长枪×3"
-          ]
-        },
-        {
-          "generalName": "诸葛亮",
-          "formationName": "八卦阵",
-          "items": [
-            "主将×1",
-            "重盾×4",
-            "弩兵×2"
-          ]
-        }
-      ],
+      "cardGeneralId": "gen_zhugeliang",
+      "swipeUp": true,
+      "preview": {
+        "generalId": "gen_zhugeliang",
+        "formationName": "八卦阵",
+        "emptyText": null,
+        "expiresAt": 2500
+      },
       "expectedTexts": [
-        "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1",
-        "张飞 · 蛇矛突阵",
-        "主将×1 · 长枪×3",
+        "上滑看阵",
         "诸葛亮 · 八卦阵",
         "主将×1 · 重盾×4 · 弩兵×2"
+      ],
+      "forbiddenTexts": [
+        "关羽 · 青龙偃月阵",
+        "张飞 · 蛇矛突阵"
+      ],
+      "geometry": {
+        "opsRect": {
+          "x": 0,
+          "y": 992,
+          "width": 750,
+          "height": 308
+        },
+        "recipeRect": {
+          "x": 24,
+          "y": 1044,
+          "width": 702,
+          "height": 44
+        },
+        "barracksRect": {
+          "x": 0,
+          "y": 1092,
+          "width": 750,
+          "height": 106
+        },
+        "actionsRect": {
+          "x": 16,
+          "y": 1202,
+          "width": 718,
+          "height": 88
+        },
+        "overlaps": []
+      },
+      "preferences": {
+        "largeText": false,
+        "highContrast": false,
+        "reducedMotion": false
+      },
+      "interactionCheck": {
+        "rulesOpen": false,
+        "actionCount": 0,
+        "notice": null,
+        "resources": {
+          "gold": 100,
+          "slots": [
+            "gen_zhugeliang",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": 0
+        }
+      }
+    },
+    {
+      "id": "prep-swipe-zhugeliang-large-contrast",
+      "svg": "prep-swipe-zhugeliang-large-contrast.svg",
+      "png": "prep-swipe-zhugeliang-large-contrast.png",
+      "selectedGenerals": [
+        "gen_guanyu",
+        "gen_zhangfei",
+        "gen_zhugeliang"
+      ],
+      "cardGeneralId": "gen_zhugeliang",
+      "swipeUp": true,
+      "preview": {
+        "generalId": "gen_zhugeliang",
+        "formationName": "八卦阵",
+        "emptyText": null,
+        "expiresAt": 2500
+      },
+      "expectedTexts": [
+        "上滑看阵",
+        "诸葛亮 · 八卦阵",
+        "主将×1 · 重盾×4 · 弩兵×2"
+      ],
+      "forbiddenTexts": [
+        "关羽 · 青龙偃月阵",
+        "张飞 · 蛇矛突阵"
       ],
       "geometry": {
         "opsRect": {
@@ -312,66 +394,44 @@
       "interactionCheck": {
         "rulesOpen": false,
         "actionCount": 0,
-        "notice": null
+        "notice": null,
+        "resources": {
+          "gold": 100,
+          "slots": [
+            "gen_zhugeliang",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": 0
+        }
       }
     },
     {
-      "id": "prep-empty-no-generals",
-      "svg": "prep-empty-no-generals.svg",
-      "png": "prep-empty-no-generals.png",
-      "selectedGenerals": [],
-      "formationRecipes": [],
-      "expectedTexts": [
-        "阵型配方：未选武将"
-      ],
-      "geometry": {
-        "opsRect": {
-          "x": 0,
-          "y": 992,
-          "width": 750,
-          "height": 308
-        },
-        "recipeRect": {
-          "x": 24,
-          "y": 1044,
-          "width": 702,
-          "height": 44
-        },
-        "barracksRect": {
-          "x": 0,
-          "y": 1092,
-          "width": 750,
-          "height": 106
-        },
-        "actionsRect": {
-          "x": 16,
-          "y": 1202,
-          "width": 718,
-          "height": 88
-        },
-        "overlaps": []
-      },
-      "preferences": {
-        "largeText": false,
-        "highContrast": false,
-        "reducedMotion": false
-      },
-      "interactionCheck": {
-        "rulesOpen": false,
-        "actionCount": 0,
-        "notice": null
-      }
-    },
-    {
-      "id": "prep-empty-no-config",
-      "svg": "prep-empty-no-config.svg",
-      "png": "prep-empty-no-config.png",
+      "id": "prep-swipe-no-config",
+      "svg": "prep-swipe-no-config.svg",
+      "png": "prep-swipe-no-config.png",
       "selectedGenerals": [
         "gen_guanyu"
       ],
-      "formationRecipes": [],
+      "cardGeneralId": "gen_guanyu",
+      "swipeUp": true,
+      "preview": {
+        "generalId": "gen_guanyu",
+        "formationName": null,
+        "emptyText": "阵型配方：暂无配置",
+        "expiresAt": 2500
+      },
       "expectedTexts": [
+        "上滑看阵",
         "阵型配方：暂无配置"
+      ],
+      "forbiddenTexts": [
+        "关羽 · 青龙偃月阵"
       ],
       "geometry": {
         "opsRect": {
@@ -408,12 +468,26 @@
       "interactionCheck": {
         "rulesOpen": false,
         "actionCount": 0,
-        "notice": null
+        "notice": null,
+        "resources": {
+          "gold": 100,
+          "slots": [
+            "gen_guanyu",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "units": 0
+        }
       }
     }
   ],
   "limitations": [
-    "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染路径生成；PNG 为 Edge headless 导出。",
+    "本地 SVG/PNG 证据由真实 createPrepActionsPage 渲染与上滑手势路径生成；PNG 为 Edge headless 导出。",
     "未运行抖音开发者工具或真机，字体、安全区、胶囊避让与触控真机表现未验证。"
   ]
 }

@@ -8,6 +8,9 @@ import {
   PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS,
   PREP_FORMATION_RECIPE_GAP,
   PREP_FORMATION_RECIPE_MAX_COLUMNS,
+  PREP_RECIPE_PREVIEW_MS,
+  PREP_RECIPE_SWIPE_HINT,
+  PREP_SWIPE_THRESHOLD,
   computePrepFormationRecipeLayout,
   computePrepLayout,
   computePrepTeamBarsLayout,
@@ -157,10 +160,22 @@ function assertInside(inner, outer, label) {
 
 function makePrepPage(selectedGeneralIds, options = {}) {
   let current = options.now ?? 0;
-  const state = createSideResourceState(config, {
+  const base = createSideResourceState(config, {
     selectedGenerals: selectedGeneralIds,
-    gold: 24,
+    gold: options.gold ?? 24,
   });
+  const slots = [...base.barracksSlots];
+  const cardId =
+    options.cardGeneralId === undefined
+      ? selectedGeneralIds[0] ?? null
+      : options.cardGeneralId;
+  if (cardId !== null) {
+    slots[options.slotIndex ?? 0] = cardId;
+  }
+  const state = {
+    ...base,
+    barracksSlots: Object.freeze(slots),
+  };
   const session = createPrepSession({
     config,
     selectedGenerals: selectedGeneralIds,
@@ -183,9 +198,11 @@ function makePrepPage(selectedGeneralIds, options = {}) {
     setNow(value) {
       current = value;
     },
+    getNow() {
+      return current;
+    },
   };
 }
-
 test("JYKJ-158 formation recipes follow config for 1/2/3 generals, dedupe and skip unknown ids", () => {
   const one = getFormationRecipes(catalog, [
     null,
@@ -394,90 +411,279 @@ test("JYKJ-158 recipe panel stays inside operations and clear of battlefield, fa
       const current = recipeLayout.columns[index].rect;
       assert.ok(current.x - (previous.x + previous.width) >= PREP_FORMATION_RECIPE_GAP - 0.01);
     }
+    const inlineLayout = computePrepFormationRecipeLayout(theme, rect, [recipes[0]], null);
+    assert.equal(inlineLayout.columns.length, 1);
+    const inlineColumn = inlineLayout.columns[0];
+    assert.equal(inlineColumn.headerY, inlineColumn.recipeY);
+    assert.ok(inlineColumn.recipeX > inlineColumn.headerX);
+    assert.ok(
+      inlineColumn.recipeX +
+        estimateTextWidth(inlineColumn.recipeText, inlineColumn.recipeSize) <=
+        rect.x + rect.width - 12,
+      `${setting.label} inline preview fits inside recipe panel`,
+    );
+    assert.ok(inlineColumn.headerSize >= (setting.label === "default" ? 20 : 22));
   }
 });
 
-test("JYKJ-158 prep/actions page renders 1/2/3 general recipes plus empty states without changing interaction state", () => {
+function touch(type, x, y, timestamp = 0, durationMs = 0) {
+  return {
+    type,
+    x,
+    y,
+    screenX: x,
+    screenY: y,
+    pointerId: 1,
+    timestamp,
+    durationMs,
+  };
+}
+
+function dragCard(page, { dx = 0, dy = 0, time = 0, sendTap = false } = {}) {
+  const rect = page.getState().layout.cardRects[0];
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  page.onInput(touch("start", x, y, time));
+  page.onInput(touch("move", x + dx, y + dy, time + 16));
+  page.onInput(touch("end", x + dx, y + dy, time + 32));
+  if (sendTap) {
+    page.onInput(touch("tap", x + dx, y + dy, time + 32, 32));
+  }
+}
+
+function swipeCardUp(page, options = {}) {
+  dragCard(page, {
+    dx: options.dx ?? 0,
+    dy: -(options.distance ?? PREP_SWIPE_THRESHOLD + 8),
+    time: options.time ?? 0,
+    sendTap: options.sendTap ?? false,
+  });
+}
+
+function tapCard(page, time = 100) {
+  const rect = page.getState().layout.cardRects[0];
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  page.onInput(touch("start", x, y, time));
+  page.onInput(touch("end", x, y, time + 20));
+  page.onInput(touch("tap", x, y, time + 20, 20));
+}
+
+const ALL_RECIPE_HEADERS = [
+  "关羽 · 青龙偃月阵",
+  "张飞 · 蛇矛突阵",
+  "诸葛亮 · 八卦阵",
+];
+
+test("JYKJ-158 idle hides recipes; swipe-up previews only the swiped general for 1/2/3 selected generals", () => {
   const cases = [
     {
       ids: ["gen_guanyu"],
-      expected: [
-        "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1",
-      ],
+      cardGeneralId: "gen_guanyu",
+      header: "关羽 · 青龙偃月阵",
+      recipe: "主将×1 · 刀盾×2 · 弓兵×1",
     },
     {
       ids: ["gen_guanyu", "gen_zhangfei"],
-      expected: [
-        "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1",
-        "张飞 · 蛇矛突阵",
-        "主将×1 · 长枪×3",
-      ],
+      cardGeneralId: "gen_zhangfei",
+      header: "张飞 · 蛇矛突阵",
+      recipe: "主将×1 · 长枪×3",
     },
     {
       ids: ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"],
-      expected: [
-        "关羽 · 青龙偃月阵",
-        "主将×1 · 刀盾×2 · 弓兵×1",
-        "张飞 · 蛇矛突阵",
-        "主将×1 · 长枪×3",
-        "诸葛亮 · 八卦阵",
-        "主将×1 · 重盾×4 · 弩兵×2",
-      ],
+      cardGeneralId: "gen_zhugeliang",
+      header: "诸葛亮 · 八卦阵",
+      recipe: "主将×1 · 重盾×4 · 弩兵×2",
     },
   ];
 
   for (const scenario of cases) {
-    const { page } = makePrepPage(scenario.ids);
-    const recorder = renderPage(page, 0);
-    const state = page.getState();
-    const recipeRect = state.layout.formationRecipesRect;
-    const renderedRecipeTexts = recorder
-      .texts()
-      .filter((entry) => entry.y >= recipeRect.y && entry.y <= recipeRect.y + recipeRect.height)
-      .map((entry) => entry.text);
-    assert.deepEqual(renderedRecipeTexts, scenario.expected);
-    assert.equal(state.rulesOpen, false);
-    assert.equal(state.actionCount, 0);
-    assert.equal(state.formationRecipes.length, scenario.ids.length);
-    for (const text of scenario.expected) {
-      const op = recorder.texts().find((entry) => entry.text === text);
-      assert.ok(op, `rendered ${text}`);
-      assert.ok(op.y >= recipeRect.y && op.y <= recipeRect.y + recipeRect.height);
+    const events = [];
+    const { page, session, setNow } = makePrepPage(scenario.ids, {
+      cardGeneralId: scenario.cardGeneralId,
+      pageOptions: { onAction: (event) => events.push(event) },
+    });
+    const resourcesBefore = session.getResourceState();
+    const idleTexts = renderPage(page, 0).textStrings();
+    assert.ok(idleTexts.includes(PREP_RECIPE_SWIPE_HINT));
+    for (const header of ALL_RECIPE_HEADERS) {
+      assert.equal(idleTexts.includes(header), false, `idle hides ${header}`);
     }
+    assert.equal(idleTexts.includes(PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS), false);
+    assert.equal(idleTexts.includes(PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG), false);
+    assert.equal(page.getState().recipePreview, null);
+
+    swipeCardUp(page);
+    const state = page.getState();
+    assert.equal(state.recipePreview?.generalId, scenario.cardGeneralId);
+    assert.equal(state.recipePreview?.recipe?.generalName, scenario.header.split(" · ")[0]);
+    assert.equal(state.recipePreview?.emptyText, null);
+    assert.equal(state.actionCount, 0);
+    assert.equal(state.rulesOpen, false);
+    assert.equal(state.notice, null);
+    assert.equal(events.length, 0);
+    assert.deepEqual(session.getHistory(), []);
+    assert.equal(session.getResourceState().units.length, resourcesBefore.units.length);
+    assert.equal(session.getResourceState().gold, resourcesBefore.gold);
+    assert.equal(session.getResourceState().barracksSlots[0], scenario.cardGeneralId);
+    assert.equal(page.getState().formationRecipes.length, scenario.ids.length);
+
+    const previewTexts = renderPage(page, 0).textStrings();
+    assert.ok(previewTexts.includes(scenario.header));
+    assert.ok(previewTexts.includes(scenario.recipe));
+    assert.equal(previewTexts.includes(PREP_RECIPE_SWIPE_HINT), true);
+    assert.deepEqual(
+      ALL_RECIPE_HEADERS.filter((header) => previewTexts.includes(header)),
+      [scenario.header],
+    );
+    const recipeRect = state.layout.formationRecipesRect;
+    const headerOp = renderPage(page, 0)
+      .texts()
+      .find((entry) => entry.text === scenario.header);
+    assert.ok(headerOp);
+    assert.ok(headerOp.y >= recipeRect.y && headerOp.y <= recipeRect.y + recipeRect.height);
+
+    setNow(PREP_RECIPE_PREVIEW_MS - 1);
+    assert.ok(page.getState().recipePreview);
+    setNow(PREP_RECIPE_PREVIEW_MS);
+    assert.equal(page.getState().recipePreview, null);
+    const expiredTexts = renderPage(page, PREP_RECIPE_PREVIEW_MS).textStrings();
+    assert.equal(expiredTexts.includes(scenario.header), false);
+    assert.equal(expiredTexts.includes(scenario.recipe), false);
   }
-
-  const noSelection = makePrepPage([]);
-  const noSelectionTexts = renderPage(noSelection.page, 0).textStrings();
-  assert.ok(noSelectionTexts.includes(PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS));
-  assert.equal(noSelection.page.getState().formationRecipes.length, 0);
-
-  const missingConfig = makePrepPage(["gen_guanyu"], {
-    pageOptions: { loadoutCatalog: null },
-  });
-  const missingTexts = renderPage(missingConfig.page, 0).textStrings();
-  assert.ok(missingTexts.includes(PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG));
-  assert.equal(missingConfig.page.getState().formationRecipes.length, 0);
 });
 
-test("JYKJ-158 recipe rendering does not advance or pause the match clock and keeps controls responsive", () => {
+test("JYKJ-158 swipe-up keeps single-tap deploy and long-press swap; wrong direction/non-general cards stay inert", () => {
+  const events = [];
+  const run = makePrepPage(["gen_guanyu"], {
+    cardGeneralId: "gen_guanyu",
+    pageOptions: { onAction: (event) => events.push(event) },
+  });
+  const resourcesBefore = run.session.getResourceState();
+  run.setNow(0);
+  swipeCardUp(run.page, { sendTap: true });
+  assert.equal(run.page.getState().recipePreview?.generalId, "gen_guanyu");
+  assert.equal(run.session.getResourceState().barracksSlots[0], "gen_guanyu");
+  assert.equal(run.session.getResourceState().units.length, 0);
+  assert.equal(run.session.getResourceState().gold, resourcesBefore.gold);
+  assert.equal(events.length, 0);
+  assert.equal(run.page.getState().actionCount, 0);
+
+  // A new tap still deploys and closes the preview.
+  run.setNow(100);
+  tapCard(run.page, 100);
+  assert.equal(run.session.getResourceState().barracksSlots[0], null);
+  assert.equal(run.session.getResourceState().units.length, 1);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, "card");
+  assert.equal(events[0].source, "tap");
+  assert.equal(run.page.getState().recipePreview, null);
+
+  for (const gesture of [
+    { dx: 50, dy: -20 },
+    { dx: 0, dy: PREP_SWIPE_THRESHOLD },
+    { dx: 0, dy: -(PREP_SWIPE_THRESHOLD - 1) },
+  ]) {
+    const wrong = makePrepPage(["gen_guanyu"], { cardGeneralId: "gen_guanyu" });
+    dragCard(wrong.page, gesture);
+    assert.equal(wrong.page.getState().recipePreview, null, JSON.stringify(gesture));
+    assert.equal(wrong.session.getResourceState().barracksSlots[0], "gen_guanyu");
+    assert.equal(wrong.session.getResourceState().units.length, 0);
+    assert.equal(wrong.page.getState().actionCount, 0);
+  }
+
+  const offSlot = makePrepPage(["gen_guanyu"], {
+    cardGeneralId: "gen_guanyu",
+    slotIndex: 2,
+  });
+  swipeCardUp(offSlot.page);
+  assert.equal(offSlot.page.getState().recipePreview?.generalId, "gen_guanyu");
+  assert.equal(offSlot.session.getResourceState().barracksSlots[2], "gen_guanyu");
+  assert.equal(offSlot.session.getResourceState().units.length, 0);
+
+  const troop = makePrepPage(["gen_guanyu"], { cardGeneralId: "char_daodun" });
+  swipeCardUp(troop.page);
+  assert.equal(troop.page.getState().recipePreview, null);
+  assert.equal(troop.session.getResourceState().barracksSlots[0], "char_daodun");
+  assert.equal(troop.session.getResourceState().units.length, 0);
+  assert.equal(troop.page.getState().actionCount, 0);
+
+  const hold = makePrepPage(["gen_guanyu"], { cardGeneralId: "gen_guanyu" });
+  const rect = hold.page.getState().layout.cardRects[0];
+  const x = rect.x + rect.width / 2;
+  const y = rect.y + rect.height / 2;
+  hold.setNow(1000);
+  hold.page.onInput(touch("start", x, y, 1000));
+  hold.setNow(1400);
+  hold.page.onInput(touch("longPress", x, y, 1400, 400));
+  assert.equal(hold.session.getSwapState()?.phase, "holding");
+  hold.setNow(1420);
+  hold.page.onInput(touch("end", x, y, 1420));
+  assert.equal(hold.session.getSwapState()?.phase, "revealing");
+  assert.ok(hold.session.getHistory().some((entry) => entry.action === "swap-commit"));
+  assert.equal(hold.page.getState().recipePreview, null);
+});
+
+test("JYKJ-158 no-selection stays blank and missing catalog only reports empty state after swipe", () => {
+  const noSelection = makePrepPage([], { cardGeneralId: null });
+  const blankTexts = renderPage(noSelection.page, 0).textStrings();
+  assert.equal(blankTexts.includes(PREP_RECIPE_SWIPE_HINT), false);
+  assert.equal(blankTexts.includes(PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS), false);
+  assert.equal(blankTexts.includes(PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG), false);
+  assert.equal(noSelection.page.getState().formationRecipes.length, 0);
+
+  const missing = makePrepPage(["gen_guanyu"], {
+    cardGeneralId: "gen_guanyu",
+    pageOptions: { loadoutCatalog: null },
+  });
+  const idle = renderPage(missing.page, 0).textStrings();
+  assert.ok(idle.includes(PREP_RECIPE_SWIPE_HINT));
+  assert.equal(idle.includes(PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG), false);
+  swipeCardUp(missing.page);
+  assert.equal(missing.page.getState().recipePreview?.generalId, "gen_guanyu");
+  assert.equal(missing.page.getState().recipePreview?.recipe, null);
+  assert.equal(
+    missing.page.getState().recipePreview?.emptyText,
+    PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG,
+  );
+  const preview = renderPage(missing.page, 0).textStrings();
+  assert.ok(preview.includes(PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG));
+});
+
+test("JYKJ-158 swipe-up preview does not pause the match countdown and expires independently", () => {
   const selectedGenerals = ["gen_guanyu", "gen_zhangfei", "gen_zhugeliang"];
-  const match = createMatch({
+  const baseMatch = createMatch({
     tables,
     matchSeed: 20261228,
     playerSelectedGenerals: selectedGenerals,
     aiSelectedGenerals: ["gen_guanyu"],
   });
-  match.start(1000);
-  const clockBefore = match.getState().clockMs;
-  let now = 1000;
+  baseMatch.start(1000);
+  const baseState = createSideResourceState(config, {
+    selectedGenerals,
+    gold: 24,
+  });
+  const slots = [...baseState.barracksSlots];
+  slots[0] = "gen_zhugeliang";
+  const matchState = {
+    ...baseState,
+    barracksSlots: Object.freeze(slots),
+  };
+  let current = 1000;
+  const match = {
+    ...baseMatch,
+    getSideResourceState(side) {
+      return side === "player"
+        ? matchState
+        : baseMatch.getSideResourceState(side);
+    },
+  };
   const session = createPrepSession({
     config,
     selectedGenerals,
     match,
     matchSide: "player",
-    now: () => now,
+    now: () => current,
   });
   const page = createPrepActionsPage({
     session,
@@ -485,25 +691,27 @@ test("JYKJ-158 recipe rendering does not advance or pause the match clock and ke
     systemInfo: DEFAULT_SYS,
     selectedGeneralIds: selectedGenerals,
     loadoutCatalog: catalog,
-    now: () => now,
+    now: () => current,
   });
-  const first = renderPage(page, 1000).textStrings();
-  assert.ok(first.includes("关羽 · 青龙偃月阵"));
-  assert.equal(first.includes(PREP_FORMATION_RECIPE_EMPTY_NO_GENERALS), false);
-  assert.equal(match.getState().clockMs, clockBefore);
-  const firstRemaining = match.getState().remainingSeconds;
-  page.update(16, 1000);
-  assert.equal(match.getState().clockMs, clockBefore);
-  now = 1016;
-  const second = renderPage(page, now).textStrings();
-  assert.ok(second.includes("诸葛亮 · 八卦阵"));
-  assert.equal(match.getState().clockMs, 1016);
-  now = 5000;
-  const later = renderPage(page, now).textStrings();
-  assert.ok(later.includes("张飞 · 蛇矛突阵"));
-  assert.equal(match.getState().clockMs, 5000);
-  assert.ok(match.getState().remainingSeconds < firstRemaining);
-  assert.equal(page.getState().rulesOpen, false);
-  assert.equal(page.getState().notice, null);
+
+  renderPage(page, current);
+  const firstRemaining = baseMatch.getState().remainingSeconds;
+  swipeCardUp(page, { time: 1000 });
+  assert.equal(page.getState().recipePreview?.generalId, "gen_zhugeliang");
+  assert.equal(baseMatch.getState().clockMs, 1000);
+
+  current = 2000;
+  const duringPreview = renderPage(page, current).textStrings();
+  assert.ok(duringPreview.includes("诸葛亮 · 八卦阵"));
+  assert.ok(duringPreview.includes("主将×1 · 重盾×4 · 弩兵×2"));
+  assert.equal(baseMatch.getState().clockMs, 2000);
+  assert.ok(baseMatch.getState().remainingSeconds < firstRemaining);
   assert.equal(page.getState().actionCount, 0);
+  assert.equal(page.getState().rulesOpen, false);
+
+  current = 4000;
+  const afterExpiry = renderPage(page, current).textStrings();
+  assert.equal(page.getState().recipePreview, null);
+  assert.equal(afterExpiry.includes("诸葛亮 · 八卦阵"), false);
+  assert.equal(baseMatch.getState().clockMs, 4000);
 });

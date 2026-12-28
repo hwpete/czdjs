@@ -106,6 +106,7 @@ export const PREP_FORMATION_RECIPE_EMPTY_NO_CONFIG =
   "阵型配方：暂无配置";
 export const PREP_FORMATION_RECIPE_MAX_COLUMNS = 3;
 export const PREP_FORMATION_RECIPE_GAP = 6;
+export const PREP_RECIPE_SWIPE_HINT = "上滑看阵";
 
 export type PrepCardKind = "troop" | "general" | "farmer";
 export type PrepCardState =
@@ -121,6 +122,7 @@ export interface PrepCardModel {
   readonly kind: PrepCardKind;
   readonly state: PrepCardState;
   readonly glyph: string;
+  readonly generalId?: string;
   readonly dimGlyph?: string;
   readonly stateText?: string;
   readonly swapProgress?: number;
@@ -1311,6 +1313,20 @@ export function resolvePrepFormationRecipes(
   return Object.freeze([]);
 }
 
+export function canPreviewPrepFormationRecipe(
+  card: PrepCardModel | null | undefined,
+): card is PrepCardModel & { readonly generalId: string } {
+  return (
+    card !== null &&
+    card !== undefined &&
+    card.kind === "general" &&
+    typeof card.generalId === "string" &&
+    card.generalId.length > 0 &&
+    card.state !== "pending" &&
+    card.state !== "swapping"
+  );
+}
+
 export function resolvePrepFormationRecipeEmptyText(
   selectedGeneralIds: readonly string[],
 ): string {
@@ -1346,6 +1362,41 @@ export function computePrepFormationRecipeLayout(
   };
   if (visible.length === 0) {
     return Object.freeze({ ...base, columns: Object.freeze([]) });
+  }
+  if (visible.length === 1) {
+    const recipe = visible[0];
+    const headerText = `${recipe.generalName} · ${recipe.formationName}`;
+    const recipeText = formatPrepFormationRecipeText(recipe);
+    const inlineGap = 20;
+    const maxWidth = Math.max(32, rect.width - 28);
+    const minSize = largeText ? 18 : 16;
+    let size = largeText ? 24 : 22;
+    const requiredWidth = (candidate: number): number =>
+      estimateTextWidth(headerText, candidate) * 1.05 +
+      inlineGap +
+      estimateTextWidth(recipeText, candidate) * 1.25;
+    while (size > minSize && requiredWidth(size) > maxWidth) size -= 1;
+    const headerWidth = estimateTextWidth(headerText, size);
+    const recipeWidth = estimateTextWidth(recipeText, size);
+    const inlineWidth = headerWidth + inlineGap + recipeWidth;
+    const inlineX = rect.x + Math.max(14, (rect.width - inlineWidth) / 2);
+    const inlineY = rect.y + Math.max(3, (rect.height - size * 1.1) / 2);
+    const column: PrepFormationRecipeColumnLayout = Object.freeze({
+      recipe,
+      rect,
+      headerText,
+      headerX: inlineX,
+      headerY: inlineY,
+      headerSize: size,
+      recipeText,
+      recipeX: inlineX + headerWidth + inlineGap,
+      recipeY: inlineY,
+      recipeSize: size,
+    });
+    return Object.freeze({
+      ...base,
+      columns: Object.freeze([column]),
+    });
   }
   const count = visible.length;
   const gap = PREP_FORMATION_RECIPE_GAP;
@@ -2679,6 +2730,26 @@ function drawPrepCard(
     );
   }
 
+  if (canPreviewPrepFormationRecipe(card) && !visual.badgeText) {
+    drawText(
+      context,
+      PREP_RECIPE_SWIPE_HINT,
+      centerX,
+      drawRect.y + 11,
+      {
+        size: fitFontSize(
+          PREP_RECIPE_SWIPE_HINT,
+          theme.preferences.largeText ? 13 : 11,
+          drawRect.width - 12,
+          9,
+        ),
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
+
   if (visual.typeBarColor) {
     context.save();
     context.fillStyle = visual.typeBarColor;
@@ -3280,7 +3351,7 @@ export interface PrepRenderOptions {
   readonly handoffFade?: number;
   readonly drawerProgressOverride?: number;
   readonly formationRecipes?: readonly FormationRecipe[];
-  readonly formationRecipeEmptyText?: string;
+  readonly formationRecipeEmptyText?: string | null;
 }
 
 export function drawPrep(
@@ -3844,13 +3915,7 @@ export function createPrepPage(options: PrepPageOptions = {}): PrepPage {
         mapCamera,
         lastDrawerProgress,
         computeTeamBars(scene, layout),
-        {
-          ...renderOptions,
-          formationRecipes:
-            renderOptions.formationRecipes ?? formationRecipes,
-          formationRecipeEmptyText:
-            renderOptions.formationRecipeEmptyText ?? formationRecipeEmptyText,
-        },
+        renderOptions,
       );
       if (rulesOpen && renderOptions.suppressRulesModal !== true) {
         const model = ensureRulesModel();
