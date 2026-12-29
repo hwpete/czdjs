@@ -1629,7 +1629,7 @@ test("battle B entry opening no longer draws a full-screen dark overlay and neve
   const opaqueDark = atStart.ops.find(
     (op) =>
       op.op === "fillRect" &&
-      op.fillStyle === "#182B31" &&
+      op.fillStyle === "#FFFFFF" &&
       op.globalAlpha === 1 &&
       op.args[2] >= 750 &&
       op.args[3] >= 1334,

@@ -179,6 +179,7 @@ export interface LoadedImage {
   readonly path: string;
   readonly width?: number;
   readonly height?: number;
+  readonly source?: unknown;
 }
 
 export interface ResourceHost {

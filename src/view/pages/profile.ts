@@ -35,6 +35,10 @@ import type {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton } from "../ui/button.ts";
 import {
+  drawUiNineSlice,
+  drawUiSprite,
+} from "../ui/assets.ts";
+import {
   drawText,
   estimateTextWidth,
   fillCircle,
@@ -870,25 +874,34 @@ function drawCard(
   theme: UiTheme,
   card: Rect,
 ): void {
-  fillRoundedRect(
+  const skinned = drawUiNineSlice(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "bg/selected"),
+    "panel_dialog",
+    "detail_sheet_9slice",
+    card,
+    { inset: { left: 32, top: 32, right: 32, bottom: 32 } },
   );
-  strokeRoundedRect(
-    context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "bg/selected"),
+    );
+    strokeRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
 }
 
 export function drawProfile(
@@ -948,6 +961,7 @@ export function drawProfile(
         family: "serif",
       },
     );
+    drawUiSprite(context, "comp_avatar_frame", "frame_72", avatar);
     drawText(
       context,
       layout.nicknameText,
@@ -1319,25 +1333,40 @@ export function drawProfileRename(
     baseline: "top",
   });
   const field = layout.fieldRect;
-  fillRoundedRect(
+  const fieldVariant =
+    layout.errorLines.length > 0
+      ? "error"
+      : layout.fieldText.length > 0
+        ? "focus"
+        : "default";
+  const fieldSkinned = drawUiNineSlice(
     context,
-    field.x,
-    field.y,
-    field.width,
-    field.height,
-    theme.radius.overlay,
-    token(theme, "bg/raised"),
+    "comp_text_input",
+    fieldVariant,
+    field,
+    { inset: { left: 28, top: 28, right: 28, bottom: 28 } },
   );
-  strokeRoundedRect(
-    context,
-    field.x,
-    field.y,
-    field.width,
-    field.height,
-    theme.radius.overlay,
-    token(theme, "action/primary"),
-    theme.stroke.l2,
-  );
+  if (!fieldSkinned) {
+    fillRoundedRect(
+      context,
+      field.x,
+      field.y,
+      field.width,
+      field.height,
+      theme.radius.overlay,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      field.x,
+      field.y,
+      field.width,
+      field.height,
+      theme.radius.overlay,
+      token(theme, "action/primary"),
+      theme.stroke.l2,
+    );
+  }
   const empty = layout.fieldText.length === 0;
   const shown = empty ? layout.fieldPlaceholder : layout.fieldText;
   const maxWidth = field.width - 32;

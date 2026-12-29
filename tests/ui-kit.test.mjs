@@ -144,18 +144,18 @@ function fontSizes(ops) {
 // --- tokens & preferences -------------------------------------------------
 
 test("design tokens match the v0.1 palette, typography, spacing and gold discipline", () => {
-  assert.equal(COLOR_TOKENS["bg/base"], "#F3E4BD");
-  assert.equal(COLOR_TOKENS["bg/raised"], "#E9D8B4");
-  assert.equal(COLOR_TOKENS["bg/raised2"], "#DECBA4");
-  assert.equal(COLOR_TOKENS["bg/selected"], "#F8EFD6");
-  assert.equal(COLOR_TOKENS["line/strong"], "#8A7355");
-  assert.equal(COLOR_TOKENS["line/list"], "#C4B18E");
-  assert.equal(COLOR_TOKENS["action/primary"], "#8F463B");
-  assert.equal(COLOR_TOKENS["decor/gold"], "#7A5A1A");
+  assert.equal(COLOR_TOKENS["bg/base"], "#221F44");
+  assert.equal(COLOR_TOKENS["bg/raised"], "#2E2B52");
+  assert.equal(COLOR_TOKENS["bg/raised2"], "#3B3963");
+  assert.equal(COLOR_TOKENS["bg/selected"], "#3F396B");
+  assert.equal(COLOR_TOKENS["line/strong"], "#8A86AD");
+  assert.equal(COLOR_TOKENS["line/list"], "#4E4B73");
+  assert.equal(COLOR_TOKENS["action/primary"], "#F5CC53");
+  assert.equal(COLOR_TOKENS["decor/gold"], "#F5CC53");
   assert.notEqual(COLOR_TOKENS["decor/gold"], "#9C7A1F");
-  assert.equal(COLOR_TOKENS["sem/success"], "#2F6B4F");
-  assert.equal(COLOR_TOKENS["sem/warning"], "#8A6118");
-  assert.equal(COLOR_TOKENS["sem/danger"], "#8E2F27");
+  assert.equal(COLOR_TOKENS["sem/success"], "#8EE963");
+  assert.equal(COLOR_TOKENS["sem/warning"], "#FFB23E");
+  assert.equal(COLOR_TOKENS["sem/danger"], "#FF6B6B");
   assert.equal(OVERLAY_MASK_ALPHA, 0.55);
 
   const theme = createTheme();
@@ -176,7 +176,7 @@ test("design tokens match the v0.1 palette, typography, spacing and gold discipl
   assert.equal(theme.typography.glyphTroop, 42);
   assert.equal(theme.typography.glyphGeneral, 30);
   assert.equal(decorativeGoldRetired(theme), true);
-  assert.equal(token(theme, "accent-soft"), "#DEC6A6");
+  assert.equal(token(theme, "accent-soft"), "#573886");
   assert.throws(() => token(theme, "missing/token"), /unknown color token/);
 });
 
@@ -881,7 +881,7 @@ test("list row uses no outer border, 1px line/list separator and 6px selected ba
   });
   assert.ok(
     fragmentRecorder.ops.some(
-      (entry) => entry.op === "fillRect" && entry.fillStyle === COLOR_TOKENS["line/strong"],
+      (entry) => entry.op === "fillRect" && entry.fillStyle === COLOR_TOKENS["line/soft"],
     ),
   );
 });

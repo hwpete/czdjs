@@ -52,6 +52,11 @@ import { easeOutCubic } from "../../app/motion.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton } from "../ui/button.ts";
 import {
+  drawUiFramedPanel,
+  drawUiIcon,
+  drawUiNineSlice,
+} from "../ui/assets.ts";
+import {
   drawText,
   estimateTextWidth,
   fillCircle,
@@ -565,8 +570,16 @@ function drawWallPanel(
   view: ResultView,
 ): void {
   const panel = layout.wallPanelRect;
-  fillRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "bg/raised"));
-  strokeRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "line/strong"), theme.stroke.l1);
+  const panelSkinned = drawUiNineSlice(
+    context,
+    "panel_dialog",
+    "detail_sheet_9slice",
+    panel,
+  );
+  if (!panelSkinned) {
+    fillRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "bg/raised"));
+    strokeRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "line/strong"), theme.stroke.l1);
+  }
   drawText(context, RESULT_WALL_HEADING, layout.wallHeadingRect.x, layout.wallHeadingRect.y + 15, {
     size: theme.preferences.largeText ? 24 : 22,
     color: token(theme, "text/primary"),
@@ -661,16 +674,30 @@ function drawRewardRow(
   row: ResultRewardRowView,
 ): void {
   const glyph = layoutForRow.glyphRect;
-  fillRoundedRect(context, glyph.x, glyph.y, glyph.width, glyph.height, 4, token(theme, "bg/raised2"));
-  strokeRoundedRect(context, glyph.x, glyph.y, glyph.width, glyph.height, 4, token(theme, "line/list"), theme.stroke.l1);
-  drawText(context, row.glyph, glyph.x + glyph.width / 2, glyph.y + glyph.height / 2, {
-    size: 28,
-    color: token(theme, "action/primary"),
-    weight: "bold",
-    align: "center",
-    baseline: "middle",
-    family: "serif",
-  });
+  const iconDrawn = drawUiIcon(
+    context,
+    "ico_fragment_unlock",
+    row.state === "owned"
+      ? "state_owned"
+      : row.state === "unlockable"
+        ? "state_unlockable"
+        : "state_locked",
+    glyph.x + glyph.width / 2,
+    glyph.y + glyph.height / 2,
+    38,
+  );
+  if (!iconDrawn) {
+    fillRoundedRect(context, glyph.x, glyph.y, glyph.width, glyph.height, 4, token(theme, "bg/raised2"));
+    strokeRoundedRect(context, glyph.x, glyph.y, glyph.width, glyph.height, 4, token(theme, "line/list"), theme.stroke.l1);
+    drawText(context, row.glyph, glyph.x + glyph.width / 2, glyph.y + glyph.height / 2, {
+      size: 28,
+      color: token(theme, "action/primary"),
+      weight: "bold",
+      align: "center",
+      baseline: "middle",
+      family: "serif",
+    });
+  }
   const nameText = `${row.name}碎片 ${row.countText}`;
   const nameSize = fitFontSize(
     nameText,
@@ -707,8 +734,25 @@ function drawRewardPanel(
   view: ResultView,
 ): void {
   const panel = layout.rewardPanelRect;
-  fillRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "bg/raised"));
-  strokeRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "line/strong"), theme.stroke.l1);
+  const rewardSkinned = drawUiFramedPanel(
+    context,
+    "comp_result_reward_card",
+    view.rewardVisible ? "win" : "nonwin",
+    panel,
+    {
+      inset: 18,
+      background: token(theme, "bg/raised"),
+      gradient: [
+        { at: 0, color: token(theme, "bg/raised2") },
+        { at: 0.25, color: token(theme, "bg/raised") },
+        { at: 1, color: token(theme, "bg/base") },
+      ],
+    },
+  );
+  if (!rewardSkinned) {
+    fillRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "bg/raised"));
+    strokeRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "line/strong"), theme.stroke.l1);
+  }
   const headingSize = theme.preferences.largeText ? 26 : 24;
   drawText(context, view.rewardHeading, layout.rewardHeadingRect.x, layout.rewardHeadingRect.y + layout.rewardHeadingRect.height / 2, {
     size: headingSize,
@@ -925,8 +969,16 @@ function drawDetailSection(
   if (!detailExpanded) return;
   const panel = layout.detailPanelRect;
   if (panel === null) return;
-  fillRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "bg/raised"));
-  strokeRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "line/list"), theme.stroke.l1);
+  const detailSkinned = drawUiNineSlice(
+    context,
+    "panel_dialog",
+    "detail_sheet_9slice",
+    panel,
+  );
+  if (!detailSkinned) {
+    fillRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "bg/raised"));
+    strokeRoundedRect(context, panel.x, panel.y, panel.width, panel.height, 4, token(theme, "line/list"), theme.stroke.l1);
+  }
   if (layout.detailRowLayouts.length === 0) {
     drawText(context, view.detailEmptyText, panel.x + panel.width / 2, panel.y + panel.height / 2, {
       size: 18,
@@ -1061,8 +1113,17 @@ export function drawResult(
   );
 
   const chip = layout.chipRect;
-  fillRoundedRect(context, chip.x, chip.y, chip.width, chip.height, 22, token(theme, "bg/selected"));
-  strokeRoundedRect(context, chip.x, chip.y, chip.width, chip.height, 22, token(theme, "action/primary"), theme.stroke.l1);
+  const chipSkinned = drawUiNineSlice(
+    context,
+    "chip_tab_badge",
+    "chip_default",
+    chip,
+    { slice: [16, 12, 16, 12] },
+  );
+  if (!chipSkinned) {
+    fillRoundedRect(context, chip.x, chip.y, chip.width, chip.height, 22, token(theme, "bg/selected"));
+    strokeRoundedRect(context, chip.x, chip.y, chip.width, chip.height, 22, token(theme, "action/primary"), theme.stroke.l1);
+  }
   drawText(context, layout.chipText, chip.x + chip.width / 2, chip.y + chip.height / 2, {
     size: layout.chipFontSize,
     color: token(theme, "text/primary"),

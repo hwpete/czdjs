@@ -10,6 +10,13 @@ import type { PlatformCanvas2DContext, PlatformSystemInfo } from "../../platform
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
+  drawUiBusinessGlyph,
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiProgress,
+  drawUiSprite,
+} from "../ui/assets.ts";
+import {
   GENERAL_HP_BAR_SCALE,
   computeTokenHpBarAbove,
   drawDashedRect,
@@ -1711,25 +1718,37 @@ function drawWallBand(
     side === "enemy"
       ? token(theme, "enemy/red")
       : token(theme, "ally/blue");
-  fillRoundedRect(
+  const wallRatio = wall.maxHp > 0 ? clamp(wall.hp / wall.maxHp, 0, 1) : 0;
+  const wallState =
+    wallRatio <= 0 ? "broken" : wallRatio <= 0.3 ? "low" : "normal";
+  const wallSkinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    4 * scale,
-    token(theme, "bg/base"),
+    "bar_wall",
+    `${side}_${wallState}`,
+    rect,
+    { inset: { left: 18, top: 12, right: 18, bottom: 12 } },
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    4 * scale,
-    borderColor,
-    Math.max(1, theme.stroke.l1),
-  );
+  if (!wallSkinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      4 * scale,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      4 * scale,
+      borderColor,
+      Math.max(1, theme.stroke.l1),
+    );
+  }
 
   const innerPad = 10 * scale;
   const gap = 8 * scale;
@@ -1826,26 +1845,49 @@ function drawPrepFarmRow(
   scene: PrepSceneModel,
 ): void {
   const farm = layout.farmRect;
-  fillRoundedRect(
+  const slots = scene.farmSlots.slice(0, layout.farmSlotRects.length);
+  const producing = slots.filter((slot) => slot.state === "producing").length;
+  const tilling = slots.filter((slot) => slot.state === "tilling").length;
+  const shortGold = slots.some((slot) => slot.state === "short_gold");
+  const farmVariant = shortGold
+    ? "lack_gold"
+    : slots.length >= 5 && producing >= 5
+      ? "5grid_producing"
+      : producing > 0
+        ? producing + tilling >= slots.length && tilling === 0
+          ? "full"
+          : "producing"
+        : tilling > 0
+          ? "tilling"
+          : "empty";
+  const farmSkinned = drawUiSprite(
     context,
-    farm.x,
-    farm.y,
-    farm.width,
-    farm.height,
-    0,
-    token(theme, "bg/raised"),
+    "comp_farm_row",
+    farmVariant,
+    farm,
   );
-  context.save();
-  context.fillStyle = token(theme, "line/strong");
-  context.fillRect(farm.x, farm.y, farm.width, theme.stroke.l2);
-  context.restore();
+  if (!farmSkinned) {
+    fillRoundedRect(
+      context,
+      farm.x,
+      farm.y,
+      farm.width,
+      farm.height,
+      0,
+      token(theme, "bg/raised"),
+    );
+    context.save();
+    context.fillStyle = token(theme, "line/strong");
+    context.fillRect(farm.x, farm.y, farm.width, theme.stroke.l2);
+    context.restore();
+  }
 
-  for (let index = 0; index < scene.farmSlots.length; index += 1) {
+  for (let index = 0; index < slots.length; index += 1) {
     const rect = layout.farmSlotRects[index];
     if (!rect) {
       continue;
     }
-    drawFarmSlot(context, theme, rect, scene.farmSlots[index]);
+    drawFarmSlot(context, theme, rect, slots[index], farmSkinned);
   }
 }
 
@@ -1882,33 +1924,36 @@ function drawFarmSlot(
   theme: UiTheme,
   rect: Rect,
   slot: PrepFarmSlotModel,
+  rowSkinned = false,
 ): void {
   const radius = theme.radius.panel;
   if (slot.state === "empty") {
-    drawDashedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      token(theme, "line/soft"),
-      theme.stroke.l2,
-      10,
-      6,
-    );
-    drawText(
-      context,
-      "＋",
-      rect.x + rect.width / 2,
-      rect.y + 34,
-      {
-        size: theme.typography.body,
-        color: token(theme, "text/disabled"),
-        align: "center",
-        baseline: "middle",
-        family: "serif",
-      },
-    );
+    if (!rowSkinned) {
+      drawDashedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        token(theme, "line/soft"),
+        theme.stroke.l2,
+        10,
+        6,
+      );
+      drawText(
+        context,
+        "＋",
+        rect.x + rect.width / 2,
+        rect.y + 34,
+        {
+          size: theme.typography.body,
+          color: token(theme, "text/disabled"),
+          align: "center",
+          baseline: "middle",
+          family: "serif",
+        },
+      );
+    }
     drawText(
       context,
       "招农",
@@ -1925,38 +1970,51 @@ function drawFarmSlot(
   }
 
   if (slot.state === "short_gold") {
-    fillRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      radius,
-      token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      radius,
-      token(theme, "line/soft"),
-      theme.stroke.l2,
-    );
-    drawText(
-      context,
-      "＋",
-      rect.x + rect.width / 2,
-      rect.y + 34,
-      {
-        size: theme.typography.body,
-        color: token(theme, "text/disabled"),
-        align: "center",
-        baseline: "middle",
-        family: "serif",
-      },
-    );
+    if (!rowSkinned) {
+      fillRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        radius,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        radius,
+        token(theme, "line/soft"),
+        theme.stroke.l2,
+      );
+    }
+    if (
+      !drawUiIcon(
+        context,
+        "ico_state_reasons",
+        "reason_lack_gold",
+        rect.x + rect.width / 2,
+        rect.y + 34,
+        32,
+      )
+    ) {
+      drawText(
+        context,
+        "＋",
+        rect.x + rect.width / 2,
+        rect.y + 34,
+        {
+          size: theme.typography.body,
+          color: token(theme, "text/disabled"),
+          align: "center",
+          baseline: "middle",
+          family: "serif",
+        },
+      );
+    }
     drawText(
       context,
       `缺${Math.max(0, slot.shortfall)}金`,
@@ -1978,41 +2036,43 @@ function drawFarmSlot(
   const borderColor = producing
     ? token(theme, "sem/success")
     : token(theme, "line/strong");
-  fillRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    radius,
-    token(theme, "bg/raised2"),
-  );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    radius,
-    borderColor,
-    Math.max(1, theme.stroke.l1),
-  );
-  drawText(
-    context,
-    producing ? "禾" : "苗",
-    rect.x + rect.width / 2,
-    rect.y + 32,
-    {
-      size: theme.typography.body,
-      color: producing
-        ? token(theme, "sem/success")
-        : token(theme, "text/secondary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
+  if (!rowSkinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      radius,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      radius,
+      borderColor,
+      Math.max(1, theme.stroke.l1),
+    );
+    drawText(
+      context,
+      producing ? "禾" : "苗",
+      rect.x + rect.width / 2,
+      rect.y + 32,
+      {
+        size: theme.typography.body,
+        color: producing
+          ? token(theme, "sem/success")
+          : token(theme, "text/secondary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+  }
   drawText(
     context,
     producing ? "产粮中" : "开垦中",
@@ -2035,35 +2095,47 @@ function drawFarmSlot(
   const barY = rect.y + 76;
   const barWidth = Math.max(10, rect.width - 16);
   const barHeight = 8;
-  fillRoundedRect(
+  const barSkinned = drawUiProgress(
     context,
-    barX,
-    barY,
-    barWidth,
-    barHeight,
-    2,
-    token(theme, "bg/base"),
+    "bar_progress_fragment_farm",
+    producing ? "bar_progress_farm_8_tilling" : "bar_progress_fragment_8_0",
+    producing ? "bar_progress_farm_8_producing" : "bar_progress_farm_8_tilling",
+    { x: barX, y: barY, width: barWidth, height: barHeight },
+    progress,
+    8,
+    4,
   );
-  strokeRoundedRect(
-    context,
-    barX,
-    barY,
-    barWidth,
-    barHeight,
-    2,
-    token(theme, "line/soft"),
-    theme.stroke.l1,
-  );
-  if (progress > 0) {
+  if (!barSkinned) {
     fillRoundedRect(
       context,
-      barX + 1,
-      barY + 1,
-      (barWidth - 2) * progress,
-      barHeight - 2,
-      1,
-      producing ? token(theme, "sem/success") : token(theme, "sem/warning"),
+      barX,
+      barY,
+      barWidth,
+      barHeight,
+      2,
+      token(theme, "bg/base"),
     );
+    strokeRoundedRect(
+      context,
+      barX,
+      barY,
+      barWidth,
+      barHeight,
+      2,
+      token(theme, "line/soft"),
+      theme.stroke.l1,
+    );
+    if (progress > 0) {
+      fillRoundedRect(
+        context,
+        barX + 1,
+        barY + 1,
+        (barWidth - 2) * progress,
+        barHeight - 2,
+        1,
+        producing ? token(theme, "sem/success") : token(theme, "sem/warning"),
+      );
+    }
   }
 }
 
@@ -2114,25 +2186,34 @@ function drawTopBar(
   });
 
   const chip = layout.statusChipRect;
-  fillRoundedRect(
+  const chipSkinned = drawUiNineSlice(
     context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "bg/raised2"),
+    "chip_tab_badge",
+    "chip_default",
+    chip,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!chipSkinned) {
+    fillRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.statusText,
@@ -2140,17 +2221,23 @@ function drawTopBar(
     chip.y + chip.height / 2,
     {
       size: layout.statusFontSize,
-      color: token(theme, "text/secondary"),
+      color: chipSkinned ? "#F1ECFA" : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
     },
   );
 
+  const timerSkinned = drawUiSprite(
+    context,
+    "timer_ring",
+    layout.timerUrgent ? "digit_base_warning" : "digit_base_normal",
+    layout.timerRect,
+  );
   const timerColor = layout.timerUrgent
     ? token(theme, "sem/warning")
     : token(theme, "text/primary");
-  if (layout.timerUrgent) {
+  if (layout.timerUrgent && !timerSkinned) {
     strokeRoundedRect(
       context,
       layout.timerRect.x,
@@ -2187,19 +2274,36 @@ function drawPrepCard(
 ): void {
   const visual = resolvePrepCardVisual(theme, card, selected);
   const radius = theme.radius.panel;
+  const emptyCard = visual.empty || card === null;
+  const frameVariant = emptyCard
+    ? "glyph_card_frame_v1_locked"
+    : selected ||
+        card.state === "ready" ||
+        card.state === "new" ||
+        card.state === "fused"
+      ? "glyph_card_frame_v1_unlockable"
+      : "glyph_card_frame_v1_owned";
+  const cardFrameSkinned = drawUiNineSlice(
+    context,
+    "glyph_card_frames_v1",
+    frameVariant,
+    rect,
+  );
 
-  if (visual.empty || card === null) {
-    drawDashedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      visual.borderColor,
-      visual.borderWidth,
-      10,
-      6,
-    );
+  if (emptyCard) {
+    if (!cardFrameSkinned) {
+      drawDashedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        visual.borderColor,
+        visual.borderWidth,
+        10,
+        6,
+      );
+    }
     drawText(
       context,
       PREP_EMPTY_SLOT_LABEL,
@@ -2223,7 +2327,7 @@ function drawPrepCard(
     ? Object.freeze({ ...rect, y: rect.y - 4 })
     : rect;
 
-  if (visual.fill !== null) {
+  if (visual.fill !== null && !cardFrameSkinned) {
     fillRoundedRect(
       context,
       drawRect.x,
@@ -2235,7 +2339,7 @@ function drawPrepCard(
     );
   }
   // Subtle paper texture lines (not information-carrying).
-  if (!visual.dashed) {
+  if (!visual.dashed && !cardFrameSkinned) {
     context.save();
     context.globalAlpha = 0.22;
     context.fillStyle = token(theme, "line/soft");
@@ -2253,29 +2357,31 @@ function drawPrepCard(
     );
     context.restore();
   }
-  if (visual.dashed) {
-    drawDashedRect(
-      context,
-      drawRect.x,
-      drawRect.y,
-      drawRect.width,
-      drawRect.height,
-      visual.borderColor,
-      visual.borderWidth,
-      10,
-      6,
-    );
-  } else {
-    strokeRoundedRect(
-      context,
-      drawRect.x,
-      drawRect.y,
-      drawRect.width,
-      drawRect.height,
-      radius,
-      visual.borderColor,
-      visual.borderWidth,
-    );
+  if (!cardFrameSkinned) {
+    if (visual.dashed) {
+      drawDashedRect(
+        context,
+        drawRect.x,
+        drawRect.y,
+        drawRect.width,
+        drawRect.height,
+        visual.borderColor,
+        visual.borderWidth,
+        10,
+        6,
+      );
+    } else {
+      strokeRoundedRect(
+        context,
+        drawRect.x,
+        drawRect.y,
+        drawRect.width,
+        drawRect.height,
+        radius,
+        visual.borderColor,
+        visual.borderWidth,
+      );
+    }
   }
 
   const centerX = drawRect.x + drawRect.width / 2;
@@ -2283,19 +2389,33 @@ function drawPrepCard(
   const hasStateText = typeof stateText === "string" && stateText.length > 0;
 
   if (visual.showSpinner) {
-    drawText(
-      context,
-      "⟳",
-      centerX,
-      drawRect.y + 34,
-      {
-        size: theme.typography.body,
-        color: visual.glyphColor,
-        weight: "bold",
-        align: "center",
-        baseline: "middle",
-      },
-    );
+    if (
+      !drawUiSprite(
+        context,
+        "comp_loading_indicator",
+        "spinner",
+        {
+          x: centerX - 22,
+          y: drawRect.y + 8,
+          width: 44,
+          height: 52,
+        },
+      )
+    ) {
+      drawText(
+        context,
+        "⟳",
+        centerX,
+        drawRect.y + 34,
+        {
+          size: theme.typography.body,
+          color: visual.glyphColor,
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+        },
+      );
+    }
     const text = hasStateText ? stateText : "换字中";
     drawText(
       context,
@@ -2315,35 +2435,47 @@ function drawPrepCard(
     const barY = drawRect.y + drawRect.height - 20;
     const barWidth = drawRect.width - 20;
     const barHeight = 8;
-    fillRoundedRect(
+    const barSkinned = drawUiProgress(
       context,
-      barX,
-      barY,
-      barWidth,
-      barHeight,
-      2,
-      token(theme, "bg/raised2"),
+      "bar_progress_fragment_farm",
+      "bar_progress_fragment_8_0",
+      "bar_progress_fragment_8_50",
+      { x: barX, y: barY, width: barWidth, height: barHeight },
+      progress,
+      8,
+      4,
     );
-    strokeRoundedRect(
-      context,
-      barX,
-      barY,
-      barWidth,
-      barHeight,
-      2,
-      token(theme, "line/strong"),
-      theme.stroke.l1,
-    );
-    if (progress > 0) {
+    if (!barSkinned) {
       fillRoundedRect(
         context,
-        barX + 1,
-        barY + 1,
-        (barWidth - 2) * progress,
-        barHeight - 2,
-        1,
-        token(theme, "sem/warning"),
+        barX,
+        barY,
+        barWidth,
+        barHeight,
+        2,
+        token(theme, "bg/raised2"),
       );
+      strokeRoundedRect(
+        context,
+        barX,
+        barY,
+        barWidth,
+        barHeight,
+        2,
+        token(theme, "line/strong"),
+        theme.stroke.l1,
+      );
+      if (progress > 0) {
+        fillRoundedRect(
+          context,
+          barX + 1,
+          barY + 1,
+          (barWidth - 2) * progress,
+          barHeight - 2,
+          1,
+          token(theme, "sem/warning"),
+        );
+      }
     }
     return;
   }
@@ -2360,36 +2492,90 @@ function drawPrepCard(
         drawRect.width - 10,
         24,
       );
-      const totalWidth = estimateTextWidth(card.glyph, glyphSize) +
-        estimateTextWidth(card.dimGlyph, glyphSize);
-      let cursor = centerX - totalWidth / 2;
-      drawText(context, card.glyph, cursor, glyphY, {
-        size: glyphSize,
-        color: visual.glyphColor,
-        weight: "bold",
-        align: "left",
-        baseline: "middle",
-        family: "serif",
-      });
-      cursor += estimateTextWidth(card.glyph, glyphSize);
-      context.save();
-      context.globalAlpha = visual.dimAlpha;
-      drawText(context, card.dimGlyph, cursor, glyphY, {
-        size: glyphSize,
-        color: visual.glyphColor,
-        weight: "bold",
-        align: "left",
-        baseline: "middle",
-        family: "serif",
-      });
-      context.restore();
-      void chars;
+      const businessSize = Math.max(24, Math.min(glyphSize * 0.82, drawRect.width * 0.4));
+      const gap = Math.min(4, drawRect.width * 0.05);
+      const firstDrawn = drawUiBusinessGlyph(
+        context,
+        card.glyph,
+        centerX - gap / 2 - businessSize / 2,
+        glyphY,
+        businessSize,
+      );
+      const secondDrawn = drawUiBusinessGlyph(
+        context,
+        card.dimGlyph,
+        centerX + gap / 2 + businessSize / 2,
+        glyphY,
+        businessSize,
+      );
+      if (firstDrawn && secondDrawn) {
+        // The business glyph sprites already carry the outline and ink layer.
+      } else {
+        const totalWidth = estimateTextWidth(card.glyph, glyphSize) +
+          estimateTextWidth(card.dimGlyph, glyphSize);
+        let cursor = centerX - totalWidth / 2;
+        drawText(context, card.glyph, cursor, glyphY, {
+          size: glyphSize,
+          color: visual.glyphColor,
+          weight: "bold",
+          align: "left",
+          baseline: "middle",
+          family: "serif",
+        });
+        cursor += estimateTextWidth(card.glyph, glyphSize);
+        context.save();
+        context.globalAlpha = visual.dimAlpha;
+        drawText(context, card.dimGlyph, cursor, glyphY, {
+          size: glyphSize,
+          color: visual.glyphColor,
+          weight: "bold",
+          align: "left",
+          baseline: "middle",
+          family: "serif",
+        });
+        context.restore();
+      }
     } else {
       const glyphSize = fitFontSize(
         card.glyph,
         theme.typography.glyphGeneral,
         drawRect.width - 12,
       );
+      if (
+        !drawUiBusinessGlyph(
+          context,
+          card.glyph,
+          centerX,
+          glyphY,
+          Math.max(24, Math.min(glyphSize * 0.82, drawRect.width * 0.62)),
+        )
+      ) {
+        drawText(context, card.glyph, centerX, glyphY, {
+          size: glyphSize,
+          color: visual.glyphColor,
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+          family: "serif",
+        });
+      }
+    }
+  } else {
+    const glyphY = hasStateText
+      ? drawRect.y + drawRect.height * 0.4
+      : drawRect.y + drawRect.height / 2 - 2;
+    const glyphSize = theme.typography.glyphTroop;
+    if (
+      !drawUiBusinessGlyph(
+        context,
+        card.glyph,
+        centerX,
+        glyphY,
+        Math.max(24, Math.min(glyphSize * 0.8, drawRect.width * 0.6)),
+      )
+    ) {
+      context.save();
+      context.globalAlpha = visual.dimAlpha;
       drawText(context, card.glyph, centerX, glyphY, {
         size: glyphSize,
         color: visual.glyphColor,
@@ -2398,23 +2584,8 @@ function drawPrepCard(
         baseline: "middle",
         family: "serif",
       });
+      context.restore();
     }
-  } else {
-    const glyphY = hasStateText
-      ? drawRect.y + drawRect.height * 0.4
-      : drawRect.y + drawRect.height / 2 - 2;
-    const glyphSize = theme.typography.glyphTroop;
-    context.save();
-    context.globalAlpha = visual.dimAlpha;
-    drawText(context, card.glyph, centerX, glyphY, {
-      size: glyphSize,
-      color: visual.glyphColor,
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    });
-    context.restore();
   }
 
   if (hasStateText) {
@@ -2713,25 +2884,41 @@ function drawLockedCover(
   layout: PrepLayout,
 ): void {
   const rect = layout.lockedCardRect;
-  fillRoundedRect(
+  const coverSkinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.overlay,
-    token(theme, "bg/base"),
+    "panel_dialog",
+    "dialog_9slice",
+    rect,
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!coverSkinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.overlay,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  } else {
+    drawUiSprite(
+      context,
+      "comp_loading_indicator",
+      "connect",
+      rect,
+      { alpha: 0.22 },
+    );
+  }
   drawText(
     context,
     layout.lockedTitleText,

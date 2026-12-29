@@ -36,6 +36,13 @@ import type {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint } from "../ui/button.ts";
 import {
+  drawUiBusinessGlyph,
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiProgress,
+  drawUiSprite,
+} from "../ui/assets.ts";
+import {
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -800,25 +807,34 @@ function drawChip(
   selected: boolean,
   fontSize: number,
 ): void {
-  fillRoundedRect(
+  const skinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.pill,
-    selected ? token(theme, "accent-soft") : token(theme, "bg/raised"),
+    "chip_tab_badge",
+    selected ? "chip_gold_new" : "chip_default",
+    rect,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.pill,
-    selected ? token(theme, "action/primary") : token(theme, "line/strong"),
-    selected ? theme.stroke.selected : theme.stroke.l2,
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.pill,
+      selected ? token(theme, "accent-soft") : token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.pill,
+      selected ? token(theme, "action/primary") : token(theme, "line/strong"),
+      selected ? theme.stroke.selected : theme.stroke.l2,
+    );
+  }
   drawText(
     context,
     text,
@@ -826,7 +842,11 @@ function drawChip(
     rect.y + rect.height / 2,
     {
       size: fontSize,
-      color: token(theme, "text/primary"),
+      color: skinned
+        ? selected
+          ? "#1E1629"
+          : "#F1ECFA"
+        : token(theme, "text/primary"),
       weight: selected ? "bold" : "normal",
       align: "center",
       baseline: "middle",
@@ -885,7 +905,22 @@ function drawDexCell(
 ): void {
   const { entry, rect, state } = cell;
   const typo = theme.typography;
-  if (state === "unlockable") {
+  const cellAssetVariant =
+    state === "locked"
+      ? "locked"
+      : state === "unlockable"
+        ? "unlockable"
+        : (entry.kind === "general" && entry.inLoadout) ||
+            (entry.kind === "equipment" && entry.equipped)
+          ? "owned_equipped"
+          : "owned";
+  const cellSkinned = drawUiSprite(
+    context,
+    "comp_dex_cell",
+    cellAssetVariant,
+    rect,
+  );
+  if (!cellSkinned && state === "unlockable") {
     fillRoundedRect(
       context,
       rect.x,
@@ -905,7 +940,7 @@ function drawDexCell(
       token(theme, "action/primary"),
       theme.stroke.selected,
     );
-  } else {
+  } else if (!cellSkinned) {
     fillRoundedRect(
       context,
       rect.x,
@@ -942,49 +977,83 @@ function drawDexCell(
   }
   drawPressTint(context, theme, rect, theme.radius.panel);
 
-  fillCircle(
+  if (!cellSkinned) {
+    fillCircle(
+      context,
+      cell.avatarCenterX,
+      cell.avatarCenterY,
+      cell.avatarRadius,
+      state === "owned" ? token(theme, "bg/selected") : token(theme, "bg/raised2"),
+    );
+    context.save();
+    context.strokeStyle =
+      state === "owned"
+        ? token(theme, "sem/success")
+        : state === "unlockable"
+          ? token(theme, "action/primary")
+          : token(theme, "line/soft");
+    context.lineWidth = theme.stroke.l2;
+    context.beginPath();
+    context.arc(
+      cell.avatarCenterX,
+      cell.avatarCenterY,
+      cell.avatarRadius - context.lineWidth / 2,
+      0,
+      Math.PI * 2,
+    );
+    context.stroke();
+    context.restore();
+  }
+  const avatarText = state === "locked" ? DEX_LOCKED_GLYPH : entry.glyph;
+  const avatarSkinned =
+    entry.kind === "equipment"
+      ? drawUiIcon(
+          context,
+          "ico_equip_system4",
+          entry.id,
+          cell.avatarCenterX,
+          cell.avatarCenterY,
+          Math.min(58, cell.avatarRadius * 1.5),
+        )
+      : drawUiBusinessGlyph(
+          context,
+          avatarText,
+          cell.avatarCenterX,
+          cell.avatarCenterY,
+          Math.min(48, cell.avatarRadius * 1.25),
+        );
+  if (!avatarSkinned) {
+    drawText(
+      context,
+      avatarText,
+      cell.avatarCenterX,
+      cell.avatarCenterY,
+      {
+        size: typo.h3,
+        color:
+          state === "locked"
+            ? token(theme, "text/disabled")
+            : state === "owned"
+              ? token(theme, "sem/success")
+              : token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+  }
+  drawUiIcon(
     context,
-    cell.avatarCenterX,
-    cell.avatarCenterY,
-    cell.avatarRadius,
-    state === "owned" ? token(theme, "bg/selected") : token(theme, "bg/raised2"),
-  );
-  context.save();
-  context.strokeStyle =
+    "ico_fragment_unlock",
     state === "owned"
-      ? token(theme, "sem/success")
+      ? "state_owned"
       : state === "unlockable"
-        ? token(theme, "action/primary")
-        : token(theme, "line/soft");
-  context.lineWidth = theme.stroke.l2;
-  context.beginPath();
-  context.arc(
-    cell.avatarCenterX,
-    cell.avatarCenterY,
-    cell.avatarRadius - context.lineWidth / 2,
-    0,
-    Math.PI * 2,
-  );
-  context.stroke();
-  context.restore();
-  drawText(
-    context,
-    state === "locked" ? DEX_LOCKED_GLYPH : entry.glyph,
-    cell.avatarCenterX,
-    cell.avatarCenterY,
-    {
-      size: typo.h3,
-      color:
-        state === "locked"
-          ? token(theme, "text/disabled")
-          : state === "owned"
-            ? token(theme, "sem/success")
-            : token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
+        ? "state_unlockable"
+        : "state_locked",
+    rect.x + 28,
+    rect.y + 28,
+    32,
   );
 
   cell.nameLines.forEach((line, index) => {
@@ -1023,31 +1092,43 @@ function drawDexCell(
 
   if (cell.progressBarRect) {
     const bar = cell.progressBarRect;
-    fillRoundedRect(
+    const ratio = clamp(entry.fragmentProgress ?? 0, 0, 1);
+    const barSkinned = drawUiProgress(
       context,
-      bar.x,
-      bar.y,
-      bar.width,
-      bar.height,
-      bar.height / 2,
-      token(theme, "bg/raised2"),
+      "bar_progress_fragment_farm",
+      "bar_progress_fragment_8_0",
+      "bar_progress_fragment_8_100",
+      bar,
+      ratio,
+      8,
+      4,
     );
-    const ratio = clamp(entry.fragmentProgress, 0, 1);
-    const fillWidth = bar.width * ratio;
-    if (fillWidth > 0) {
+    if (!barSkinned) {
       fillRoundedRect(
         context,
         bar.x,
         bar.y,
-        fillWidth,
+        bar.width,
         bar.height,
         bar.height / 2,
-        state === "owned"
-          ? token(theme, "sem/success")
-          : state === "unlockable"
-            ? token(theme, "action/primary")
-            : token(theme, "line/strong"),
+        token(theme, "bg/raised2"),
       );
+      const fillWidth = bar.width * ratio;
+      if (fillWidth > 0) {
+        fillRoundedRect(
+          context,
+          bar.x,
+          bar.y,
+          fillWidth,
+          bar.height,
+          bar.height / 2,
+          state === "owned"
+            ? token(theme, "sem/success")
+            : state === "unlockable"
+              ? token(theme, "action/primary")
+              : token(theme, "line/strong"),
+        );
+      }
     }
   }
   if (cell.progressTextRect && cell.progressText) {
@@ -1069,7 +1150,28 @@ function drawDexCell(
     );
   }
 
-  if (cell.actionKind === "unlock") {
+  if (cellSkinned) {
+    const action = cell.actionVisualRect;
+    drawText(
+      context,
+      cell.actionLabel,
+      action.x + action.width / 2,
+      action.y + action.height / 2,
+      {
+        size: Math.max(
+          12,
+          Math.min(typo.caption, (action.width - 14) / Math.max(2, cell.actionLabel.length)),
+        ),
+        color:
+          state === "owned" || state === "unlockable"
+            ? "#1E1629"
+            : "#F1ECFA",
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  } else if (cell.actionKind === "unlock") {
     drawButton(context, theme, {
       id: `dex-unlock-${entry.kind}-${entry.id}`,
       rect: cell.actionVisualRect,
@@ -1087,18 +1189,20 @@ function drawDexCell(
   }
 
   if (cell.highlighted) {
-    context.save();
-    context.globalAlpha = context.globalAlpha * 0.18;
-    fillRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      token(theme, "action/primary"),
-    );
-    context.restore();
+    if (!cellSkinned) {
+      context.save();
+      context.globalAlpha = context.globalAlpha * 0.18;
+      fillRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        theme.radius.panel,
+        token(theme, "action/primary"),
+      );
+      context.restore();
+    }
     strokeRoundedRect(
       context,
       rect.x,
@@ -1119,39 +1223,47 @@ function drawEmptyState(
 ): void {
   if (!layout.emptyIconRect || !layout.emptyActionRect) return;
   const icon = layout.emptyIconRect;
-  fillRoundedRect(
+  const iconSkinned = drawUiSprite(
     context,
-    icon.x,
-    icon.y,
-    icon.width,
-    icon.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "empty_state_icons",
+    layout.emptyMode === "error" ? "empty_load_failed@2x" : "empty_dex@2x",
+    icon,
   );
-  strokeRoundedRect(
-    context,
-    icon.x,
-    icon.y,
-    icon.width,
-    icon.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    layout.emptyMode === "error" ? "!" : "鉴",
-    icon.x + icon.width / 2,
-    icon.y + icon.height / 2,
-    {
-      size: theme.typography.h3,
-      color: token(theme, "text/secondary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
+  if (!iconSkinned) {
+    fillRoundedRect(
+      context,
+      icon.x,
+      icon.y,
+      icon.width,
+      icon.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      icon.x,
+      icon.y,
+      icon.width,
+      icon.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+    drawText(
+      context,
+      layout.emptyMode === "error" ? "!" : "鉴",
+      icon.x + icon.width / 2,
+      icon.y + icon.height / 2,
+      {
+        size: theme.typography.h3,
+        color: token(theme, "text/secondary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+  }
   drawText(context, layout.emptyText, layout.emptyTextX, layout.emptyTextY, {
     size: theme.typography.body,
     color: token(theme, "text/secondary"),
@@ -1206,29 +1318,38 @@ export function drawDex(
   }
 
   for (const tab of layout.tabs) {
-    fillRoundedRect(
+    const tabSkinned = drawUiNineSlice(
       context,
-      tab.rect.x,
-      tab.rect.y,
-      tab.rect.width,
-      tab.rect.height,
-      theme.radius.panel,
-      tab.selected
-        ? token(theme, "accent-soft")
-        : token(theme, "bg/raised"),
+      "chip_tab_badge",
+      tab.selected ? "tab_selected" : "tab_default",
+      tab.rect,
+      { slice: [16, 12, 16, 12] },
     );
-    strokeRoundedRect(
-      context,
-      tab.rect.x,
-      tab.rect.y,
-      tab.rect.width,
-      tab.rect.height,
-      theme.radius.panel,
-      tab.selected
-        ? token(theme, "action/primary")
-        : token(theme, "line/strong"),
-      tab.selected ? theme.stroke.selected : theme.stroke.l1,
-    );
+    if (!tabSkinned) {
+      fillRoundedRect(
+        context,
+        tab.rect.x,
+        tab.rect.y,
+        tab.rect.width,
+        tab.rect.height,
+        theme.radius.panel,
+        tab.selected
+          ? token(theme, "accent-soft")
+          : token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        tab.rect.x,
+        tab.rect.y,
+        tab.rect.width,
+        tab.rect.height,
+        theme.radius.panel,
+        tab.selected
+          ? token(theme, "action/primary")
+          : token(theme, "line/strong"),
+        tab.selected ? theme.stroke.selected : theme.stroke.l1,
+      );
+    }
     drawText(
       context,
       tab.text,
@@ -1236,7 +1357,11 @@ export function drawDex(
       tab.rect.y + tab.rect.height / 2,
       {
         size: typo.body,
-        color: token(theme, "text/primary"),
+        color: tabSkinned
+          ? tab.selected
+            ? "#F5CC53"
+            : "#F1ECFA"
+          : token(theme, "text/primary"),
         weight: tab.selected ? "bold" : "normal",
         align: "center",
         baseline: "middle",
@@ -1603,38 +1728,57 @@ function drawCloseVisual(
   theme: UiTheme,
   visualRect: Rect,
 ): void {
-  fillRoundedRect(
+  const skinned = drawUiNineSlice(
     context,
-    visualRect.x,
-    visualRect.y,
-    visualRect.width,
-    visualRect.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "button_icon_frame",
+    "normal",
+    visualRect,
   );
-  strokeRoundedRect(
-    context,
-    visualRect.x,
-    visualRect.y,
-    visualRect.width,
-    visualRect.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    "✕",
-    visualRect.x + visualRect.width / 2,
-    visualRect.y + visualRect.height / 2,
-    {
-      size: theme.typography.body,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      visualRect.x,
+      visualRect.y,
+      visualRect.width,
+      visualRect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      visualRect.x,
+      visualRect.y,
+      visualRect.width,
+      visualRect.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  if (
+    !drawUiIcon(
+      context,
+      "ico_action_family",
+      "ico_action_close",
+      visualRect.x + visualRect.width / 2,
+      visualRect.y + visualRect.height / 2,
+      Math.min(38, visualRect.width - 8),
+    )
+  ) {
+    drawText(
+      context,
+      "✕",
+      visualRect.x + visualRect.width / 2,
+      visualRect.y + visualRect.height / 2,
+      {
+        size: theme.typography.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 }
 
 function drawDetailPanel(
@@ -1651,36 +1795,45 @@ function drawDetailPanel(
 
   const panel = layout.panelRect;
   const radius = theme.radius.overlay;
-  fillRoundedRect(
+  const detailSkinned = drawUiNineSlice(
     context,
-    panel.x,
-    panel.y,
-    panel.width,
-    panel.height,
-    radius,
-    token(theme, "bg/selected"),
+    "comp_detail_card",
+    layout.detail.entry.kind === "equipment" ? "equip" : "unit",
+    panel,
+    { inset: { left: 24, top: 24, right: 24, bottom: 24 } },
   );
-  if (panel.height > radius) {
-    context.save();
-    context.fillStyle = token(theme, "bg/selected");
-    context.fillRect(
+  if (!detailSkinned) {
+    fillRoundedRect(
+      context,
       panel.x,
-      panel.y + panel.height - radius,
+      panel.y,
       panel.width,
+      panel.height,
       radius,
+      token(theme, "bg/selected"),
     );
-    context.restore();
+    if (panel.height > radius) {
+      context.save();
+      context.fillStyle = token(theme, "bg/selected");
+      context.fillRect(
+        panel.x,
+        panel.y + panel.height - radius,
+        panel.width,
+        radius,
+      );
+      context.restore();
+    }
+    strokeRoundedRect(
+      context,
+      panel.x,
+      panel.y,
+      panel.width,
+      panel.height,
+      radius,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
   }
-  strokeRoundedRect(
-    context,
-    panel.x,
-    panel.y,
-    panel.width,
-    panel.height,
-    radius,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
 
   drawText(context, layout.detail.title, layout.titleX, layout.titleY, {
     size: layout.titleFontSize,
@@ -1693,33 +1846,42 @@ function drawDetailPanel(
   const pill = layout.stateLabelRect;
   const owned = layout.detail.state === "owned";
   const unlockable = layout.detail.state === "unlockable";
-  fillRoundedRect(
+  const pillSkinned = drawUiNineSlice(
     context,
-    pill.x,
-    pill.y,
-    pill.width,
-    pill.height,
-    theme.radius.pill,
-    owned
-      ? token(theme, "sem/success")
-      : unlockable
-        ? token(theme, "bg/raised")
-        : token(theme, "bg/raised2"),
+    "chip_tab_badge",
+    owned ? "chip_green_ready" : unlockable ? "chip_gold_new" : "chip_default",
+    pill,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    pill.x,
-    pill.y,
-    pill.width,
-    pill.height,
-    theme.radius.pill,
-    owned
-      ? token(theme, "sem/success")
-      : unlockable
-        ? token(theme, "action/primary")
-        : token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!pillSkinned) {
+    fillRoundedRect(
+      context,
+      pill.x,
+      pill.y,
+      pill.width,
+      pill.height,
+      theme.radius.pill,
+      owned
+        ? token(theme, "sem/success")
+        : unlockable
+          ? token(theme, "bg/raised")
+          : token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      pill.x,
+      pill.y,
+      pill.width,
+      pill.height,
+      theme.radius.pill,
+      owned
+        ? token(theme, "sem/success")
+        : unlockable
+          ? token(theme, "action/primary")
+          : token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.stateLabelText,
@@ -1727,11 +1889,15 @@ function drawDetailPanel(
     pill.y + pill.height / 2,
     {
       size: typo.caption,
-      color: owned
-        ? token(theme, "text/on-primary")
-        : unlockable
-          ? token(theme, "text/primary")
-          : token(theme, "text/secondary"),
+      color: pillSkinned
+        ? owned || unlockable
+          ? "#1E1629"
+          : "#F1ECFA"
+        : owned
+          ? token(theme, "text/on-primary")
+          : unlockable
+            ? token(theme, "text/primary")
+            : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",

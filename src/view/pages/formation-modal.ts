@@ -8,6 +8,11 @@ import {
   wrapTextLines,
 } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
+import {
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiSprite,
+} from "../ui/assets.ts";
 import { OVERLAY_MASK_ALPHA, token } from "../ui/tokens.ts";
 import type { UiTheme } from "../ui/tokens.ts";
 
@@ -304,24 +309,44 @@ export function drawFormationModal(
   context.restore();
 
   const card = layout.cardRect;
-  fillRoundedRect(
+  const cardSkinned = drawUiNineSlice(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "bg/selected"),
+    "panel_dialog",
+    "dialog_9slice",
+    card,
   );
-  strokeRoundedRect(
+  if (!cardSkinned) {
+    fillRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "bg/selected"),
+    );
+    strokeRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  const formationVariant = layout.formationId.toLowerCase().includes("qinglong")
+    ? "qinglong"
+    : layout.formationId.toLowerCase().includes("shemao")
+      ? "shemao"
+      : "bagua";
+  drawUiSprite(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
+    "comp_hex_formation_modal",
+    formationVariant,
+    card,
+    { alpha: 0.24 },
   );
 
   drawText(context, layout.formationName, layout.titleX, layout.titleY, {
@@ -334,38 +359,57 @@ export function drawFormationModal(
   });
 
   const close = layout.closeVisualRect;
-  fillRoundedRect(
+  const closeSkinned = drawUiNineSlice(
     context,
-    close.x,
-    close.y,
-    close.width,
-    close.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "button_icon_frame",
+    "normal",
+    close,
   );
-  strokeRoundedRect(
-    context,
-    close.x,
-    close.y,
-    close.width,
-    close.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    "✕",
-    close.x + close.width / 2,
-    close.y + close.height / 2,
-    {
-      size: theme.typography.body,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (!closeSkinned) {
+    fillRoundedRect(
+      context,
+      close.x,
+      close.y,
+      close.width,
+      close.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      close.x,
+      close.y,
+      close.width,
+      close.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  if (
+    !drawUiIcon(
+      context,
+      "ico_action_family",
+      "ico_action_close",
+      close.x + close.width / 2,
+      close.y + close.height / 2,
+      Math.min(38, close.width - 8),
+    )
+  ) {
+    drawText(
+      context,
+      "✕",
+      close.x + close.width / 2,
+      close.y + close.height / 2,
+      {
+        size: theme.typography.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 
   for (const cell of layout.cells) {
     const fill = cell.isGeneral

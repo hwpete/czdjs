@@ -6,6 +6,7 @@ import {
 } from "./assets/index.ts";
 import { loadValidatedTables } from "./config/loaded-tables.ts";
 import { createSaveStore } from "./core/save/index.ts";
+import { createUiArt } from "./view/ui/assets.ts";
 import { createGameRuntime } from "./game/runtime.ts";
 import { createDouyinPlatform } from "./platform/douyin/index.ts";
 import runtimeConfig from "../config/runtime.json";
@@ -25,6 +26,7 @@ const resourceLoader = createResourceLoader({
 const saveStore = createSaveStore(platform, {
   configVersion: runtimeConfig.configVersion,
 });
+const uiArt = createUiArt(resourceLoader);
 const loadedTables = loadValidatedTables();
 if (!loadedTables.ok) {
   logError(`[CZDJS] runtime config tables unavailable: ${loadedTables.message}`);
@@ -35,6 +37,7 @@ const runtime = createGameRuntime({
   tables: loadedTables.ok ? loadedTables.tables : {},
   configVersion: runtimeConfig.configVersion,
   saveStore,
+  uiArt,
 });
 const booted = runtime.boot();
 if (!booted.ok) {

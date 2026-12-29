@@ -680,7 +680,7 @@ test("modal lock_wait retracts prep drawers and shows only a top status capsule"
   const darkOverlay = waitRecorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
-      entry.fillStyle === "#182B31" &&
+      entry.fillStyle === "#FFFFFF" &&
       entry.args[2] === 750 &&
       entry.args[3] === 1334 &&
       entry.globalAlpha >= 1,

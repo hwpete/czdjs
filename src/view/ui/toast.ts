@@ -1,6 +1,7 @@
 import type { AppShell } from "../../app/index.ts";
 import type { Overlay, RenderContext, TouchInput } from "../../app/types.ts";
 import { LOGICAL_WIDTH } from "../canvas/viewport.ts";
+import { drawUiNineSlice } from "./assets.ts";
 import {
   drawText,
   fillRoundedRect,
@@ -144,44 +145,55 @@ export function createToastOverlay(
     render(frame: RenderContext) {
       const { context } = frame;
       const { cardRect } = layout;
-      fillRoundedRect(
+      const skinned = drawUiNineSlice(
         context,
-        cardRect.x,
-        cardRect.y,
-        cardRect.width,
-        cardRect.height,
-        theme.radius.panel,
-        token(theme, "bg/selected"),
+        "comp_toast_banner",
+        tone,
+        cardRect,
+        { slice: [22, 22, 22, 22] },
       );
-      strokeRoundedRect(
-        context,
-        cardRect.x,
-        cardRect.y,
-        cardRect.width,
-        cardRect.height,
-        theme.radius.panel,
-        token(theme, "line/strong"),
-        theme.stroke.l2,
-      );
-      context.save();
-      context.fillStyle = layout.toneColor;
-      context.fillRect(
-        cardRect.x + 2,
-        cardRect.y + 2,
-        8,
-        cardRect.height - 4,
-      );
-      context.restore();
+      if (!skinned) {
+        fillRoundedRect(
+          context,
+          cardRect.x,
+          cardRect.y,
+          cardRect.width,
+          cardRect.height,
+          theme.radius.panel,
+          token(theme, "bg/selected"),
+        );
+        strokeRoundedRect(
+          context,
+          cardRect.x,
+          cardRect.y,
+          cardRect.width,
+          cardRect.height,
+          theme.radius.panel,
+          token(theme, "line/strong"),
+          theme.stroke.l2,
+        );
+        context.save();
+        context.fillStyle = layout.toneColor;
+        context.fillRect(
+          cardRect.x + 2,
+          cardRect.y + 2,
+          8,
+          cardRect.height - 4,
+        );
+        context.restore();
+      }
+      const textLeft = cardRect.x + (skinned ? 66 : 20 + 8);
       if (options.title) {
         drawText(
           context,
           options.title,
-          cardRect.x + 20 + 8,
+          textLeft,
           layout.titleY,
           {
             size: theme.typography.caption,
-            color:
-              tone === "warning"
+            color: skinned
+              ? token(theme, "text/primary")
+              : tone === "warning"
                 ? token(theme, "text/secondary")
                 : layout.toneColor,
             weight: "bold",
@@ -190,12 +202,23 @@ export function createToastOverlay(
           },
         );
       }
-      layout.messageLines.forEach((line, index) => {
+      const lines = skinned
+        ? wrapTextLines(
+            options.message,
+            theme.typography.body,
+            Math.max(80, cardRect.x + cardRect.width - 20 - textLeft),
+            2,
+          )
+        : layout.messageLines;
+      const messageY = skinned
+        ? (options.title ? layout.titleY + Math.round(theme.typography.caption * theme.lineHeight) + 8 : cardRect.y + 22)
+        : layout.messageY;
+      lines.forEach((line, index) => {
         drawText(
           context,
           line,
-          cardRect.x + 20 + 8,
-          layout.messageY + index * layout.lineHeight,
+          textLeft,
+          messageY + index * layout.lineHeight,
           {
             size: theme.typography.body,
             color: token(theme, "text/primary"),

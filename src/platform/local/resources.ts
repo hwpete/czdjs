@@ -7,7 +7,7 @@ import type { LoadedImage, ResourceHost } from "../../assets/types.ts";
 
 export interface LocalResourceHost extends ResourceHost {
   registerFile(path: string, bytes: Uint8Array | string): void;
-  registerImage(path: string, image?: { width?: number; height?: number }): void;
+  registerImage(path: string, image?: { width?: number; height?: number; source?: unknown }): void;
   failNextLoadImage(
     code: PlatformFailureCode,
     message?: string,
@@ -63,6 +63,7 @@ export function createLocalResourceHost(): LocalResourceHost {
         path,
         width: image.width,
         height: image.height,
+        source: image.source,
       });
     },
     failNextLoadImage(code, message = `injected ${code} for image load`) {

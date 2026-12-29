@@ -30,6 +30,7 @@ function createImage(
           path: sourcePath,
           width: typeof image.width === "number" ? image.width : undefined,
           height: typeof image.height === "number" ? image.height : undefined,
+          source: image,
         }),
       );
     };

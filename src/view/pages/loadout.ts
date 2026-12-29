@@ -38,6 +38,13 @@ import type {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
+  drawUiBusinessGlyph,
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiProgress,
+  drawUiSprite,
+} from "../ui/assets.ts";
+import {
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -1038,38 +1045,57 @@ function drawCloseButton(
   theme: UiTheme,
   visualRect: Rect,
 ): void {
-  fillRoundedRect(
+  const skinned = drawUiNineSlice(
     context,
-    visualRect.x,
-    visualRect.y,
-    visualRect.width,
-    visualRect.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "button_icon_frame",
+    "normal",
+    visualRect,
   );
-  strokeRoundedRect(
-    context,
-    visualRect.x,
-    visualRect.y,
-    visualRect.width,
-    visualRect.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    "✕",
-    visualRect.x + visualRect.width / 2,
-    visualRect.y + visualRect.height / 2,
-    {
-      size: theme.typography.body,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      visualRect.x,
+      visualRect.y,
+      visualRect.width,
+      visualRect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      visualRect.x,
+      visualRect.y,
+      visualRect.width,
+      visualRect.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  if (
+    !drawUiIcon(
+      context,
+      "ico_action_family",
+      "ico_action_close",
+      visualRect.x + visualRect.width / 2,
+      visualRect.y + visualRect.height / 2,
+      Math.min(38, visualRect.width - 8),
+    )
+  ) {
+    drawText(
+      context,
+      "✕",
+      visualRect.x + visualRect.width / 2,
+      visualRect.y + visualRect.height / 2,
+      {
+        size: theme.typography.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 }
 
 function drawSlotBox(
@@ -1087,49 +1113,59 @@ function drawSlotBox(
   const fill = selected
     ? token(theme, "bg/selected")
     : token(theme, "bg/raised");
+  const slotSkinned = drawUiSprite(
+    context,
+    "comp_slot_card",
+    general ? (selected ? "current" : "selected") : "empty",
+    rect,
+  );
   if (general) {
-    fillRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      fill,
-    );
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      selected ? token(theme, "action/primary") : token(theme, "line/strong"),
-      selected ? theme.stroke.selected : theme.stroke.l2,
-    );
+    if (!slotSkinned) {
+      fillRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        theme.radius.panel,
+        fill,
+      );
+      strokeRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        theme.radius.panel,
+        selected ? token(theme, "action/primary") : token(theme, "line/strong"),
+        selected ? theme.stroke.selected : theme.stroke.l2,
+      );
+    }
     const avatar = 64;
-    const avatarX = rect.x + 18;
-    const avatarY = rect.y + (rect.height - avatar) / 2;
-    fillCircle(
-      context,
-      avatarX + avatar / 2,
-      avatarY + avatar / 2,
-      avatar / 2,
-      token(theme, "bg/raised2"),
-    );
-    context.save();
-    context.strokeStyle = token(theme, "line/strong");
-    context.lineWidth = theme.stroke.l2;
-    context.beginPath();
-    context.arc(
-      avatarX + avatar / 2,
-      avatarY + avatar / 2,
-      avatar / 2 - theme.stroke.l2 / 2,
-      0,
-      Math.PI * 2,
-    );
-    context.stroke();
-    context.restore();
+    const avatarX = rect.x + (slotSkinned ? 12 : 18);
+    const avatarY = rect.y + (rect.height - avatar) / 2 - (slotSkinned ? 8 : 0);
+    if (!slotSkinned) {
+      fillCircle(
+        context,
+        avatarX + avatar / 2,
+        avatarY + avatar / 2,
+        avatar / 2,
+        token(theme, "bg/raised2"),
+      );
+      context.save();
+      context.strokeStyle = token(theme, "line/strong");
+      context.lineWidth = theme.stroke.l2;
+      context.beginPath();
+      context.arc(
+        avatarX + avatar / 2,
+        avatarY + avatar / 2,
+        avatar / 2 - theme.stroke.l2 / 2,
+        0,
+        Math.PI * 2,
+      );
+      context.stroke();
+      context.restore();
+    }
     drawText(context, general.glyph, avatarX + avatar / 2, avatarY + avatar / 2, {
       size: typo.h3,
       color: token(theme, "text/primary"),
@@ -1166,17 +1202,19 @@ function drawSlotBox(
       },
     );
   } else {
-    drawDashedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      selected ? token(theme, "action/primary") : token(theme, "line/strong"),
-      selected ? theme.stroke.selected : theme.stroke.l2,
-      10,
-      6,
-    );
+    if (!slotSkinned) {
+      drawDashedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        selected ? token(theme, "action/primary") : token(theme, "line/strong"),
+        selected ? theme.stroke.selected : theme.stroke.l2,
+        10,
+        6,
+      );
+    }
     const plusLh = lineHeightFor(theme, typo.h2);
     const blockHeight = plusLh + 4 + captionLh;
     const top = rect.y + (rect.height - blockHeight) / 2;
@@ -1262,6 +1300,14 @@ function drawAttr(
   return x + labelWidth + estimateTextWidth(value, size) + 22;
 }
 
+function formationDiagramVariantFor(formationId: string): string | null {
+  const id = formationId.toLowerCase();
+  if (id.includes("qinglong")) return "qinglong";
+  if (id.includes("shemao")) return "shemao";
+  if (id.includes("bagua")) return "bagua";
+  return null;
+}
+
 function drawGeneralRow(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -1271,64 +1317,93 @@ function drawGeneralRow(
   const bodyLh = lineHeightFor(theme, typo.body);
   const captionLh = lineHeightFor(theme, typo.caption);
   const { row, rect } = rowLayout;
-  const background = rowLayout.selected
-    ? token(theme, "accent-soft")
-    : token(theme, "bg/raised");
-  context.save();
-  context.fillStyle = background;
-  context.fillRect(rect.x, rect.y, rect.width, rect.height);
-  context.restore();
-  if (rowLayout.selected) {
+  const rowAssetVariant = !row.unlocked
+    ? "locked"
+    : rowLayout.selected
+      ? "selected"
+      : rect.height <= 128
+        ? "unlocked_84"
+        : "unlocked";
+  const rowSkinned = drawUiSprite(
+    context,
+    "comp_general_row",
+    rowAssetVariant,
+    rect,
+  );
+  if (!rowSkinned) {
+    const background = rowLayout.selected
+      ? token(theme, "accent-soft")
+      : token(theme, "bg/raised");
     context.save();
-    context.fillStyle = token(theme, "action/primary");
-    context.fillRect(rect.x, rect.y, 6, rect.height);
+    context.fillStyle = background;
+    context.fillRect(rect.x, rect.y, rect.width, rect.height);
+    context.restore();
+    if (rowLayout.selected) {
+      context.save();
+      context.fillStyle = token(theme, "action/primary");
+      context.fillRect(rect.x, rect.y, 6, rect.height);
+      context.restore();
+    }
+    context.save();
+    context.fillStyle = token(theme, "line/list");
+    context.fillRect(rect.x, rect.y + rect.height - 1, rect.width, 1);
     context.restore();
   }
-  context.save();
-  context.fillStyle = token(theme, "line/list");
-  context.fillRect(rect.x, rect.y + rect.height - 1, rect.width, 1);
-  context.restore();
   drawPressTint(context, theme, rect, 0);
 
   const leading = rowLayout.leadingRect;
-  fillCircle(
-    context,
-    leading.x + leading.width / 2,
-    leading.y + leading.height / 2,
-    leading.width / 2,
-    token(theme, "bg/raised2"),
-  );
-  context.save();
-  context.strokeStyle = row.unlocked
-    ? token(theme, "line/strong")
-    : token(theme, "line/soft");
-  context.lineWidth = theme.stroke.l2;
-  context.beginPath();
-  context.arc(
-    leading.x + leading.width / 2,
-    leading.y + leading.height / 2,
-    leading.width / 2 - theme.stroke.l2 / 2,
-    0,
-    Math.PI * 2,
-  );
-  context.stroke();
-  context.restore();
-  drawText(
+  if (!rowSkinned) {
+    fillCircle(
+      context,
+      leading.x + leading.width / 2,
+      leading.y + leading.height / 2,
+      leading.width / 2,
+      token(theme, "bg/raised2"),
+    );
+    context.save();
+    context.strokeStyle = row.unlocked
+      ? token(theme, "line/strong")
+      : token(theme, "line/soft");
+    context.lineWidth = theme.stroke.l2;
+    context.beginPath();
+    context.arc(
+      leading.x + leading.width / 2,
+      leading.y + leading.height / 2,
+      leading.width / 2 - theme.stroke.l2 / 2,
+      0,
+      Math.PI * 2,
+    );
+    context.stroke();
+    context.restore();
+  }
+  if (!drawUiBusinessGlyph(
     context,
     row.unlocked ? row.glyph : "？",
     leading.x + leading.width / 2,
     leading.y + leading.height / 2,
-    {
-      size: typo.h3,
-      color: row.unlocked
-        ? token(theme, "text/primary")
-        : token(theme, "text/disabled"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
+    Math.min(40, leading.width - 8),
+  )) {
+    drawText(
+      context,
+      row.unlocked ? row.glyph : "？",
+      leading.x + leading.width / 2,
+      leading.y + leading.height / 2,
+      {
+        size: typo.h3,
+        color: rowSkinned
+          ? row.unlocked
+            ? "#1E1629"
+            : "#F1ECFA"
+          : row.unlocked
+            ? token(theme, "text/primary")
+            : token(theme, "text/disabled"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+  }
 
   drawText(
     context,
@@ -1446,10 +1521,25 @@ function drawGeneralRow(
       );
       const blockContentHeight = bodyLh + 4 + captionLh;
       const blockTop = block.y + Math.max(0, (block.height - blockContentHeight) / 2);
+      const diagramVariant = formationDiagramVariantFor(row.formationId);
+      const diagramDrawn = diagramVariant
+        ? drawUiSprite(
+            context,
+            "form_diagram_3",
+            `${diagramVariant}@1x`,
+            {
+              x: block.x + 8,
+              y: block.y + (block.height - 30) / 2,
+              width: 48,
+              height: 30,
+            },
+          )
+        : false;
+      const blockTextX = block.x + (diagramDrawn ? 62 : 12);
       drawText(
         context,
         row.formationName,
-        block.x + 12,
+        blockTextX,
         blockTop,
         {
           size: typo.body,
@@ -1463,7 +1553,7 @@ function drawGeneralRow(
       drawText(
         context,
         LOADOUT_FORMATION_HINT,
-        block.x + 12,
+        blockTextX,
         blockTop + bodyLh + 4,
         {
           size: typo.caption,
@@ -1488,26 +1578,38 @@ function drawGeneralRow(
         baseline: "middle",
       },
     );
-    fillRoundedRect(
+    const barSkinned = drawUiProgress(
       context,
-      bar.x,
-      bar.y,
-      bar.width,
-      bar.height,
-      5,
-      token(theme, "bg/raised2"),
+      "bar_progress_fragment_farm",
+      "bar_progress_fragment_8_0",
+      "bar_progress_fragment_8_100",
+      bar,
+      row.fragmentProgress,
+      8,
+      4,
     );
-    const fillWidth = bar.width * row.fragmentProgress;
-    if (fillWidth > 0) {
+    if (!barSkinned) {
       fillRoundedRect(
         context,
         bar.x,
         bar.y,
-        fillWidth,
+        bar.width,
         bar.height,
         5,
-        token(theme, "sem/success"),
+        token(theme, "bg/raised2"),
       );
+      const fillWidth = bar.width * row.fragmentProgress;
+      if (fillWidth > 0) {
+        fillRoundedRect(
+          context,
+          bar.x,
+          bar.y,
+          fillWidth,
+          bar.height,
+          5,
+          token(theme, "sem/success"),
+        );
+      }
     }
     drawText(
       context,
@@ -1614,62 +1716,65 @@ export function drawLoadout(
 
   for (const chip of layout.filterChips) {
     const labelWidth = estimateTextWidth(chip.label, typo.body);
-    if (chip.selected) {
-      fillRoundedRect(
-        context,
-        chip.rect.x,
-        chip.rect.y,
-        chip.rect.width,
-        chip.rect.height,
-        theme.radius.pill,
-        token(theme, "action/primary"),
-      );
-      drawText(
-        context,
-        chip.label,
-        chip.rect.x + (chip.rect.width - labelWidth) / 2,
-        chip.rect.y + chip.rect.height / 2,
-        {
-          size: typo.body,
-          color: token(theme, "text/on-primary"),
-          weight: "bold",
-          align: "left",
-          baseline: "middle",
-        },
-      );
-    } else {
-      fillRoundedRect(
-        context,
-        chip.rect.x,
-        chip.rect.y,
-        chip.rect.width,
-        chip.rect.height,
-        theme.radius.pill,
-        token(theme, "bg/raised"),
-      );
-      strokeRoundedRect(
-        context,
-        chip.rect.x,
-        chip.rect.y,
-        chip.rect.width,
-        chip.rect.height,
-        theme.radius.pill,
-        token(theme, "line/strong"),
-        theme.stroke.l1,
-      );
-      drawText(
-        context,
-        chip.label,
-        chip.rect.x + (chip.rect.width - labelWidth) / 2,
-        chip.rect.y + chip.rect.height / 2,
-        {
-          size: typo.body,
-          color: token(theme, "text/secondary"),
-          align: "left",
-          baseline: "middle",
-        },
-      );
+    const chipSkinned = drawUiNineSlice(
+      context,
+      "chip_tab_badge",
+      chip.selected ? "chip_gold_new" : "chip_default",
+      chip.rect,
+      { slice: [16, 12, 16, 12] },
+    );
+    if (!chipSkinned) {
+      if (chip.selected) {
+        fillRoundedRect(
+          context,
+          chip.rect.x,
+          chip.rect.y,
+          chip.rect.width,
+          chip.rect.height,
+          theme.radius.pill,
+          token(theme, "action/primary"),
+        );
+      } else {
+        fillRoundedRect(
+          context,
+          chip.rect.x,
+          chip.rect.y,
+          chip.rect.width,
+          chip.rect.height,
+          theme.radius.pill,
+          token(theme, "bg/raised"),
+        );
+        strokeRoundedRect(
+          context,
+          chip.rect.x,
+          chip.rect.y,
+          chip.rect.width,
+          chip.rect.height,
+          theme.radius.pill,
+          token(theme, "line/strong"),
+          theme.stroke.l1,
+        );
+      }
     }
+    drawText(
+      context,
+      chip.label,
+      chip.rect.x + (chip.rect.width - labelWidth) / 2,
+      chip.rect.y + chip.rect.height / 2,
+      {
+        size: typo.body,
+        color: chipSkinned
+          ? chip.selected
+            ? "#1E1629"
+            : "#F1ECFA"
+          : chip.selected
+            ? token(theme, "text/on-primary")
+            : token(theme, "text/secondary"),
+        weight: chip.selected ? "bold" : "normal",
+        align: "left",
+        baseline: "middle",
+      },
+    );
     drawPressTint(context, theme, chip.rect, theme.radius.pill);
   }
 
@@ -1678,6 +1783,17 @@ export function drawLoadout(
   }
 
   if (layout.emptyState) {
+    drawUiSprite(
+      context,
+      "empty_state_icons",
+      "empty_barracks@2x",
+      {
+        x: layout.emptyState.textX - 32,
+        y: Math.max(layout.listRect.y, layout.emptyState.textY - 76),
+        width: 64,
+        height: 64,
+      },
+    );
     drawText(
       context,
       layout.emptyState.text,
@@ -1844,6 +1960,22 @@ function drawDetailOptionButton(
   if (!disabled) {
     drawPressTint(context, theme, rect, theme.radius.button);
   }
+  if (
+    option.id &&
+    ["eq_qinglongdao", "eq_zhangbashemao", "eq_xuantiejia", "eq_baguapao"].includes(
+      option.id,
+    )
+  ) {
+    drawUiIcon(
+      context,
+      "ico_equip_system4",
+      option.id,
+      rect.x + 26,
+      rect.y + 24,
+      30,
+      disabled ? 0.5 : 0.95,
+    );
+  }
   const subLines = wrapTextLines(
     detailOptionSublabel(option),
     typo.caption,
@@ -1901,25 +2033,34 @@ function drawDetailModal(
 
   const panel = layout.panelRect;
   const panelRadius = theme.radius.overlay;
-  fillRoundedRect(
+  const panelSkinned = drawUiNineSlice(
     context,
-    panel.x,
-    panel.y,
-    panel.width,
-    panel.height,
-    panelRadius,
-    token(theme, "bg/selected"),
+    "comp_drawer_panel",
+    "expanded",
+    panel,
+    { inset: { left: 32, top: 32, right: 32, bottom: 32 } },
   );
-  if (panel.height > panelRadius) {
-    context.save();
-    context.fillStyle = token(theme, "bg/selected");
-    context.fillRect(
+  if (!panelSkinned) {
+    fillRoundedRect(
+      context,
       panel.x,
-      panel.y + panel.height - panelRadius,
+      panel.y,
       panel.width,
+      panel.height,
       panelRadius,
+      token(theme, "bg/selected"),
     );
-    context.restore();
+    if (panel.height > panelRadius) {
+      context.save();
+      context.fillStyle = token(theme, "bg/selected");
+      context.fillRect(
+        panel.x,
+        panel.y + panel.height - panelRadius,
+        panel.width,
+        panelRadius,
+      );
+      context.restore();
+    }
   }
 
   const viewport = layout.viewportRect;
@@ -1999,16 +2140,18 @@ function drawDetailModal(
     context.restore();
   }
 
-  strokeRoundedRect(
-    context,
-    panel.x,
-    panel.y,
-    panel.width,
-    panel.height,
-    panelRadius,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!panelSkinned) {
+    strokeRoundedRect(
+      context,
+      panel.x,
+      panel.y,
+      panel.width,
+      panel.height,
+      panelRadius,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
 
   const headerLineY = layout.headerRect.y + layout.headerRect.height - 1;
   context.save();

@@ -13,6 +13,8 @@ import type {
   CanvasSurface,
   ViewportSnapshot,
 } from "../view/canvas/viewport.ts";
+import { bindUiArtContext } from "../view/ui/assets.ts";
+import type { UiArtRenderer } from "../view/ui/assets.ts";
 import { createErrorBoundary } from "./error-boundary.ts";
 import type { AppErrorRecord, ErrorBoundary } from "./error-boundary.ts";
 import {
@@ -74,6 +76,7 @@ export interface AppShellOptions {
   readonly motion?: AppMotionOptions;
   readonly transitionResolver?: TransitionResolver;
   readonly onError?: (error: AppErrorRecord) => void;
+  readonly uiArt?: UiArtRenderer | null;
 }
 
 export const TRANSITION_SCRIM_COLOR = "#F3E4BD";
@@ -320,12 +323,14 @@ export function createApp(options: AppShellOptions): AppShell {
       viewport.pixelRatio * viewport.offsetX,
       viewport.pixelRatio * viewport.offsetY,
     );
+    bindUiArtContext(context, options.uiArt ?? null);
     const frame: RenderContext = Object.freeze({
       context,
       viewport,
       logicalWidth: LOGICAL_WIDTH,
       logicalHeight: viewport.logicalHeight,
       now: frameAt,
+      uiArt: options.uiArt ?? null,
     });
     const clip = context as {
       rect?: (x: number, y: number, width: number, height: number) => void;

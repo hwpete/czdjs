@@ -22,6 +22,7 @@ import type {
 } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
+import { drawUiNineSlice, drawUiSprite } from "../ui/assets.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
   drawText,
@@ -444,29 +445,38 @@ export function drawReference(
   });
 
   for (const tab of layout.tabs) {
-    fillRoundedRect(
+    const tabSkinned = drawUiNineSlice(
       context,
-      tab.rect.x,
-      tab.rect.y,
-      tab.rect.width,
-      tab.rect.height,
-      theme.radius.panel,
-      tab.selected
-        ? token(theme, "accent-soft")
-        : token(theme, "bg/raised"),
+      "chip_tab_badge",
+      tab.selected ? "tab_selected" : "tab_default",
+      tab.rect,
+      { slice: [16, 12, 16, 12] },
     );
-    strokeRoundedRect(
-      context,
-      tab.rect.x,
-      tab.rect.y,
-      tab.rect.width,
-      tab.rect.height,
-      theme.radius.panel,
-      tab.selected
-        ? token(theme, "action/primary")
-        : token(theme, "line/strong"),
-      tab.selected ? theme.stroke.selected : theme.stroke.l1,
-    );
+    if (!tabSkinned) {
+      fillRoundedRect(
+        context,
+        tab.rect.x,
+        tab.rect.y,
+        tab.rect.width,
+        tab.rect.height,
+        theme.radius.panel,
+        tab.selected
+          ? token(theme, "accent-soft")
+          : token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        tab.rect.x,
+        tab.rect.y,
+        tab.rect.width,
+        tab.rect.height,
+        theme.radius.panel,
+        tab.selected
+          ? token(theme, "action/primary")
+          : token(theme, "line/strong"),
+        tab.selected ? theme.stroke.selected : theme.stroke.l1,
+      );
+    }
     drawText(
       context,
       tab.label,
@@ -474,7 +484,11 @@ export function drawReference(
       tab.rect.y + tab.rect.height / 2,
       {
         size: TAB_FONT_SIZE,
-        color: token(theme, "text/primary"),
+        color: tabSkinned
+          ? tab.selected
+            ? "#F5CC53"
+            : "#F1ECFA"
+          : token(theme, "text/primary"),
         weight: tab.selected ? "bold" : "normal",
         align: "center",
         baseline: "middle",
@@ -488,19 +502,28 @@ export function drawReference(
 
   if (layout.empty) {
     if (layout.emptyIconRect) {
-      drawText(
-        context,
-        REFERENCE_EMPTY_ICON,
-        LOGICAL_WIDTH / 2,
-        layout.emptyIconRect.y + layout.emptyIconRect.height / 2,
-        {
-          size: layout.emptyIconFontSize,
-          color: token(theme, "text/disabled"),
-          align: "center",
-          baseline: "middle",
-          family: "serif",
-        },
-      );
+      if (
+        !drawUiSprite(
+          context,
+          "empty_state_icons",
+          "empty_dex@2x",
+          layout.emptyIconRect,
+        )
+      ) {
+        drawText(
+          context,
+          REFERENCE_EMPTY_ICON,
+          LOGICAL_WIDTH / 2,
+          layout.emptyIconRect.y + layout.emptyIconRect.height / 2,
+          {
+            size: layout.emptyIconFontSize,
+            color: token(theme, "text/disabled"),
+            align: "center",
+            baseline: "middle",
+            family: "serif",
+          },
+        );
+      }
     }
     drawText(
       context,

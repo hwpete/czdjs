@@ -449,7 +449,7 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   assert.ok(Math.abs(fadeStartMarkers[1].globalAlpha - 0.25) < 1e-6);
   assert.equal(
     recorder.ops.some(
-      (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
+      (op) => op.op === "fillRect" && op.fillStyle === "#221F44",
     ),
     false,
     "crossfade never flashes a full paper scrim",
@@ -473,7 +473,7 @@ test("app shell animates push/pop/replace page transitions without delaying navi
   clock = 3300;
   scheduler.runOnce();
   const settledScrim = recorder.ops.find(
-    (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
+    (op) => op.op === "fillRect" && op.fillStyle === "#221F44",
   );
   assert.equal(settledScrim, undefined);
   app.dispose();
@@ -516,7 +516,7 @@ test("match success shows the retained success screen, then reveals the paper in
   const middlePaper = middle.ops.find(
     (op) =>
       op.op === "fillRect" &&
-      op.fillStyle === "#F3E4BD" &&
+      op.fillStyle === "#221F44" &&
       op.globalAlpha > 0 &&
       op.globalAlpha < 1,
   );
@@ -528,7 +528,7 @@ test("match success shows the retained success screen, then reveals the paper in
   assert.equal(endTexts.includes(MATCH_SUCCESS_TITLE), false);
   assert.ok(endTexts.includes(MATCH_INTRO_TITLE));
   assert.equal(
-    end.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD"),
+    end.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#221F44"),
     true,
   );
 });
@@ -593,7 +593,7 @@ test("reduced_effects uses short fade-only page and overlay transitions", () => 
   assert.ok(Math.abs(reducedMarkers[1].globalAlpha - 0.5) < 1e-6);
   assert.equal(
     recorder.ops.some(
-      (op) => op.op === "fillRect" && op.fillStyle === "#F3E4BD",
+      (op) => op.op === "fillRect" && op.fillStyle === "#221F44",
     ),
     false,
   );
@@ -891,7 +891,7 @@ test("button, list row and glyph card show pressed feedback and release after 12
     variant: "primary",
   });
   assert.equal(pressed.scale, 0.97);
-  assert.ok(recorder.ops.some((op) => op.fillStyle === "#813F35"));
+  assert.ok(recorder.ops.some((op) => op.fillStyle === "#DDB84B"));
   assert.ok(recorder.ops.some((op) => op.op === "save"));
 
   endPress(1000);
@@ -931,7 +931,7 @@ test("button, list row and glyph card show pressed feedback and release after 12
   });
   assert.equal(reducedPressed.scale, 1, "reduced_effects keeps scale 1 while pressed");
   assert.ok(
-    recorder.ops.some((op) => op.fillStyle === "#813F35"),
+    recorder.ops.some((op) => op.fillStyle === "#DDB84B"),
     "pressed fill still shows without scaling",
   );
 
@@ -940,18 +940,18 @@ test("button, list row and glyph card show pressed feedback and release after 12
   recorder.clear();
   drawListRow(recorder.context, theme, rect, { title: "Row", leading: "none" });
   const rowPress = recorder.ops.find(
-    (op) => op.op === "fillRect" && op.fillStyle === "#8F463B",
+    (op) => op.op === "fillRect" && op.fillStyle === "#F5CC53",
   );
   assert.ok(rowPress, "list row shows pressed tint");
   assert.ok(Math.abs(rowPress.globalAlpha - 0.12) < 1e-9);
 
   drawGlyphCard(recorder.context, theme, rect, { kind: "troop", glyph: "A" });
   assert.ok(
-    recorder.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#8F463B"),
+    recorder.ops.some((op) => op.op === "fillRect" && op.fillStyle === "#F5CC53"),
     "glyph card shows pressed tint",
   );
   assert.ok(
-    recorder.ops.some((op) => op.op === "stroke" && op.strokeStyle === "#8F463B"),
+    recorder.ops.some((op) => op.op === "stroke" && op.strokeStyle === "#F5CC53"),
     "glyph card shows pressed border",
   );
   resetPressFeedback();
@@ -981,7 +981,7 @@ test("app shell feeds pointer press state to button rendering", () => {
   recorder.clear();
   scheduler.runOnce();
   assert.ok(
-    recorder.ops.some((op) => op.fillStyle === "#813F35"),
+    recorder.ops.some((op) => op.fillStyle === "#DDB84B"),
     "pointer down renders the button in pressed state",
   );
 
@@ -991,19 +991,19 @@ test("app shell feeds pointer press state to button rendering", () => {
   clock = 1050;
   scheduler.runOnce();
   assert.ok(
-    recorder.ops.some((op) => op.fillStyle === "#813F35"),
+    recorder.ops.some((op) => op.fillStyle === "#DDB84B"),
     "quick release keeps pressed state within 120ms",
   );
   recorder.clear();
   clock = 1160;
   scheduler.runOnce();
   assert.equal(
-    recorder.ops.some((op) => op.fillStyle === "#813F35"),
+    recorder.ops.some((op) => op.fillStyle === "#DDB84B"),
     false,
     "pressed state clears after the press window",
   );
   assert.equal(
-    recorder.ops.some((op) => op.fillStyle === "#8F463B"),
+    recorder.ops.some((op) => op.fillStyle === "#F5CC53"),
     true,
   );
   app.dispose();

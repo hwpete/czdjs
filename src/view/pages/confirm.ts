@@ -3,6 +3,7 @@ import type { Overlay, RenderContext, TouchInput } from "../../app/types.ts";
 import type { PlatformCanvas2DContext } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
+import { drawUiNineSlice } from "../ui/assets.ts";
 import type { ButtonVariant } from "../ui/button.ts";
 import {
   drawText,
@@ -445,25 +446,42 @@ export function drawConfirmDialog(
   }
 
   const card = layout.cardRect;
-  fillRoundedRect(
+  const modalVariant =
+    layout.scene.id === "quit-game"
+      ? "exit"
+      : layout.scene.id === "cancel-match"
+        ? "cancel_match"
+        : layout.scene.id === "restore-defaults" || layout.scene.id === "clear-save"
+          ? "reset_default"
+          : "unlock_reference";
+  const cardSkinned = drawUiNineSlice(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "bg/selected"),
+    "comp_modal_confirm",
+    modalVariant,
+    card,
+    { inset: { left: 24, top: 24, right: 24, bottom: 24 } },
   );
-  strokeRoundedRect(
-    context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!cardSkinned) {
+    fillRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "bg/selected"),
+    );
+    strokeRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
 
   for (let index = 0; index < layout.titleLines.length; index += 1) {
     drawText(

@@ -139,6 +139,31 @@ export type {
 } from "./glyph-card.ts";
 
 export {
+  bindUiArtContext,
+  businessGlyphKeyFor,
+  createUiArt,
+  drawUiBusinessGlyph,
+  drawUiFramedPanel,
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiProgress,
+  drawUiSprite,
+  drawUiSpriteFit,
+  equipmentIconKeyFor,
+  getUiArtForContext,
+  techIconKeyFor,
+  setDefaultUiArt,
+} from "./assets.ts";
+export type {
+  UiArtPreloadSummary,
+  UiArtRenderer,
+  UiColorStop,
+  UiFramedPanelDrawOptions,
+  UiNineSliceDrawOptions,
+  UiSpriteDrawOptions,
+} from "./assets.ts";
+
+export {
   computeSafeAreaInsets,
   getSafeContentRect,
 } from "./safe-area.ts";
