@@ -186,6 +186,7 @@ async function main() {
     legalComments: "none",
     minifyWhitespace: true,
     minifySyntax: true,
+    minifyIdentifiers: true,
     logLevel: "info",
   });
 
