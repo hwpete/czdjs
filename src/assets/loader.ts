@@ -233,7 +233,12 @@ export function createResourceLoader(
     async loadAll() {
       const loadedIds: string[] = [];
       const failed: ResourceFailure[] = [];
+      let total = 0;
       for (const entry of catalog.manifest.entries) {
+        if (entry.preload === false) {
+          continue;
+        }
+        total += 1;
         const result = await load(entry.id);
         if (result.ok) {
           loadedIds.push(entry.id);
@@ -241,7 +246,7 @@ export function createResourceLoader(
           failed.push(result);
         }
       }
-      return { total: catalog.manifest.entries.length, loaded: loadedIds, failed };
+      return { total, loaded: loadedIds, failed };
     },
     getFailure(id) {
       return failures.get(id) ?? null;

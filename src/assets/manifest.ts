@@ -5,6 +5,11 @@ import type {
   ResourceEntry,
   RuntimeResourceManifest,
   SpriteMeta,
+  UiAssetFrame,
+  UiAssetTuple,
+  UiPointTuple,
+  UiSliceTuple,
+  UiSpriteFrame,
 } from "./types.ts";
 import { RUNTIME_RESOURCE_MANIFEST } from "./generated-manifest.ts";
 import { sha256Hex } from "../core/replay/sha256.ts";
@@ -45,6 +50,9 @@ export interface ResourceCatalog {
   getMap(): MapManifestMeta;
   getAudioEvent(eventName: string): AudioEventMeta | null;
   getAudioEvents(): readonly AudioEventMeta[];
+  getUiAsset(id: string): UiAssetFrame | null;
+  getUiSprite(id: string): UiSpriteFrame | null;
+  getUiSprites(assetId?: string): readonly UiSpriteFrame[];
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -53,6 +61,125 @@ function isNonEmptyString(value: unknown): value is string {
 
 function isSha256(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isUiPoint(value: unknown): value is UiPointTuple {
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value.every(isFiniteNumber)
+  );
+}
+
+function isUiSlice(value: unknown): value is UiSliceTuple {
+  return (
+    Array.isArray(value) &&
+    value.length === 4 &&
+    value.every((part) => Number.isInteger(part) && part >= 0)
+  );
+}
+
+function validateUiSection(
+  manifest: RuntimeResourceManifest,
+): ManifestValidation {
+  const ui = manifest.art.ui;
+  if (ui === undefined) return { ok: true };
+  const bad = (message: string): ManifestValidation => ({ ok: false, message });
+  if (typeof ui !== "object" || !ui || !isNonEmptyString(ui.version)) {
+    return bad("bad ui");
+  }
+  const names = ui.atlasNames;
+  const sizes = ui.atlasSizes;
+  if (
+    !Array.isArray(names) ||
+    names.length === 0 ||
+    names.some((name) => !isNonEmptyString(name)) ||
+    new Set(names).size !== names.length ||
+    !Array.isArray(sizes) ||
+    sizes.length !== names.length
+  ) {
+    return bad("bad ui atlases");
+  }
+  for (let index = 0; index < names.length; index += 1) {
+    const size = sizes[index];
+    if (
+      !isUiPoint(size) ||
+      !Number.isInteger(size[0]) ||
+      !Number.isInteger(size[1]) ||
+      size[0] <= 0 ||
+      size[1] <= 0
+    ) {
+      return bad("bad ui atlas size");
+    }
+    const entry = manifest.entries.find((item) => item.id === `art:atlas:${names[index]}`);
+    if (!entry || entry.kind !== "image") return bad("missing ui atlas");
+  }
+  if (!Array.isArray(ui.assets)) return bad("bad ui assets");
+  const supplements = ui.supplements ?? [];
+  if (!Array.isArray(supplements)) return bad("bad ui supplements");
+  const ids = new Set<string>();
+  for (const records of [ui.assets, supplements] as readonly UiAssetTuple[][]) {
+    for (const record of records) {
+      if (!Array.isArray(record) || record.length < 5) return bad("bad ui asset");
+      const [id, group, anchor, slice, variants, resourceId] = record;
+      if (!isNonEmptyString(id) || !isNonEmptyString(group) || ids.has(id)) {
+        return bad("bad ui id");
+      }
+      ids.add(id);
+      if (anchor != null && !isUiPoint(anchor)) return bad("bad ui anchor");
+      if (slice != null && !isUiSlice(slice)) return bad("bad ui slice");
+      if (!Array.isArray(variants)) return bad("bad ui variants");
+      if (variants.length === 0) {
+        const entry = manifest.entries.find((item) => item.id === resourceId);
+        if (!resourceId || !entry || entry.kind !== "json") return bad("bad ui token");
+      }
+      const keys = new Set<string>();
+      for (const variant of variants) {
+        if (!Array.isArray(variant) || variant.length < 6) return bad("bad ui variant");
+        const [key, atlasIndex, x, y, width, height, scaleValue, logicalValue, sliceValue] = variant;
+        if (!isNonEmptyString(key) || keys.has(key)) return bad("bad ui key");
+        keys.add(key);
+        const size = Number.isInteger(atlasIndex) ? sizes[atlasIndex] : null;
+        if (
+          !size ||
+          !Number.isInteger(x) ||
+          !Number.isInteger(y) ||
+          !Number.isInteger(width) ||
+          !Number.isInteger(height) ||
+          x < 0 ||
+          y < 0 ||
+          width <= 0 ||
+          height <= 0 ||
+          x + width > size[0] ||
+          y + height > size[1]
+        ) {
+          return bad("bad ui rect");
+        }
+        const scale = scaleValue ?? 1;
+        if (!isFiniteNumber(scale) || scale <= 0) return bad("bad ui scale");
+        if (
+          logicalValue != null &&
+          (!isUiPoint(logicalValue) || logicalValue[0] <= 0 || logicalValue[1] <= 0)
+        ) {
+          return bad("bad ui logical");
+        }
+        const resolvedSlice = sliceValue ?? slice ?? null;
+        if (
+          resolvedSlice != null &&
+          (!isUiSlice(resolvedSlice) ||
+            resolvedSlice[0] + resolvedSlice[2] >= width ||
+            resolvedSlice[1] + resolvedSlice[3] >= height)
+        ) {
+          return bad("bad ui slice");
+        }
+      }
+    }
+  }
+  return { ok: true };
 }
 
 export function computeEntriesDigest(
@@ -125,6 +252,12 @@ export function validateResourceManifest(
         message: `invalid resource sha256: ${entry.id}`,
       };
     }
+    if (entry.preload !== undefined && typeof entry.preload !== "boolean") {
+      return {
+        ok: false,
+        message: `invalid resource preload flag: ${entry.id}`,
+      };
+    }
   }
 
   const art = manifest.art;
@@ -182,6 +315,11 @@ export function validateResourceManifest(
         message: `sprite ${sprite.id} has invalid anchor`,
       };
     }
+  }
+
+  const uiValidation = validateUiSection(manifest);
+  if (!uiValidation.ok) {
+    return uiValidation;
   }
 
   const map = manifest.map;
@@ -278,6 +416,66 @@ export function createResourceCatalog(
     audioByEvent.set(event.event, event);
   }
 
+  const uiAssetsById = new Map<string, UiAssetFrame>();
+  const uiSpritesById = new Map<string, UiSpriteFrame>();
+  const uiAtlasNames = manifest.art.ui?.atlasNames ?? [];
+  const uiAtlasSizes = manifest.art.ui?.atlasSizes ?? [];
+  const uiAtlasMap = new Map<string, ArtAtlasMeta>();
+  for (let index = 0; index < uiAtlasNames.length; index += 1) {
+    const name = uiAtlasNames[index];
+    const entry = entriesById.get(`art:atlas:${name}`);
+    if (entry) {
+      uiAtlasMap.set(name, {
+        id: entry.id,
+        size: uiAtlasSizes[index],
+        bytes: entry.bytes,
+        sha256: entry.sha256,
+      });
+    }
+  }
+  const allUiRecords = [
+    ...(manifest.art.ui?.assets ?? []),
+    ...(manifest.art.ui?.supplements ?? []),
+  ];
+  for (const record of allUiRecords) {
+    const [assetId, group, anchorValue, sliceValue, variantTuples, resourceId, presetsValue] = record;
+    const anchorList: UiPointTuple = anchorValue ?? [0, 0];
+    const assetSlice: UiSliceTuple | null = sliceValue ?? null;
+    const sprites: UiSpriteFrame[] = [];
+    for (const variant of variantTuples) {
+      const [key, atlasIndex, x, y, width, height, scaleValue, logicalValue, sliceValueOverride] = variant;
+      const scale = scaleValue ?? 1;
+      const atlasName = uiAtlasNames[atlasIndex];
+      const logical: UiPointTuple = logicalValue ?? [width / scale, height / scale];
+      const slice: UiSliceTuple | null = sliceValueOverride ?? assetSlice;
+      const sprite: UiSpriteFrame = {
+        id: `${assetId}:${key}`,
+        assetId,
+        key,
+        group,
+        atlas: atlasName,
+        atlasResourceId: `art:atlas:${atlasName}`,
+        rect: [x, y, width, height],
+        size: [width, height],
+        logical,
+        anchor: anchorList,
+        scale,
+        slice,
+      };
+      sprites.push(sprite);
+      uiSpritesById.set(sprite.id, sprite);
+    }
+    uiAssetsById.set(assetId, {
+      id: assetId,
+      group,
+      anchor: anchorList,
+      slice: assetSlice,
+      presets: presetsValue ?? [],
+      resourceId: resourceId ?? null,
+      sprites,
+    });
+  }
+
   return {
     manifest,
     getEntry(id) {
@@ -290,7 +488,7 @@ export function createResourceCatalog(
       return manifest.entries.filter((entry) => entry.kind === kind);
     },
     getAtlas(name) {
-      return manifest.art.atlases[name] ?? null;
+      return manifest.art.atlases[name] ?? uiAtlasMap.get(name) ?? null;
     },
     getSprite(id) {
       return spritesById.get(id) ?? null;
@@ -309,6 +507,28 @@ export function createResourceCatalog(
     },
     getAudioEvents() {
       return manifest.audio.events;
+    },
+    getUiAsset(id) {
+      return uiAssetsById.get(id) ?? null;
+    },
+    getUiSprite(id) {
+      const direct = uiSpritesById.get(id);
+      if (direct) {
+        return direct;
+      }
+      if (!id.includes(":")) {
+        const asset = uiAssetsById.get(id);
+        if (asset && asset.sprites.length === 1) {
+          return asset.sprites[0];
+        }
+      }
+      return null;
+    },
+    getUiSprites(assetId) {
+      if (assetId) {
+        return [...(uiAssetsById.get(assetId)?.sprites ?? [])];
+      }
+      return [...uiSpritesById.values()];
     },
   };
 }

@@ -1,14 +1,17 @@
 {
   "schemaVersion": 2,
-  "assetRevision": "A-02.2026-12-19",
+  "assetRevision": "A-02+F-24.2026-12-29",
   "designBaseline": {
     "art": "0.1",
     "artManifestSha256": "74d97179f6f150a1094f794e291a52d253ae285cba79dd185a1200931060b57a",
+    "uiVersion": "1.3",
+    "uiChecklistSha256": "d946e44027deb60cc5a020dbee74d7af57689d54bc7abcc3f62349c2ee4622a9",
+    "uiInventorySha256": "68a42834d961c0a661911b66f6a2adde954417957dadb2255fa5ccf7e978bfa1",
     "map": "zhexia_huizhen_v0.1",
     "mapManifestSha256": "e372eeb67fa6b805548bd540ef452f65491e711c27a858002c4fb9320edbe7e4",
     "mapDataSha256": "e21ad7054f92133e001da7c2e16cec99038236ba2eb1a91c38f6f82204bde3f4",
     "audio": "1.0",
-    "audioManifestSha256": "1a7d94b21da2cdbb09fc1b0a5be69147926630a22311b7f4a66acd6816508322"
+    "audioManifestSha256": "e1b624752e55bfeebf6cf06021331dc05c845275e161c5664097a2629c81b26e"
   },
   "budgets": {
     "codeBytes": 1500000,
@@ -22,6 +25,32 @@
   "files": [
     "assets/art/atlas/battle_v01.png",
     "assets/art/atlas/ui_v01.png",
+    "assets/art/ui-v13/atlas/ui_v13_glyphs_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_base_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_icons_action_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_icons_reasons_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_icons_equip_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_icons_tech_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_icons_fragment_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_icons_empty_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_buttons_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_panels_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_nav_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_chips_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_hud_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_bars_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_0.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_1.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_2.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_3.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_4.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_5.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_6.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_7.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_8.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_9.png",
+    "assets/art/ui-v13/atlas/ui_v13_components_10.png",
+    "assets/art/ui-v13/tokens/focus_selection_states.json",
     "assets/art/manifest.json",
     "assets/map/zhexia_huizhen_v0.1/zhexia_board.png",
     "assets/map/zhexia_huizhen_v0.1/zhexia_terrain.png",
@@ -88,12 +117,246 @@
       "sha256": "6f6c87067a2872280f6bd27ea44bad1e2e7685a0b2bc77e5254ec666b25b73ee"
     },
     {
+      "id": "art:atlas:ui_v13_glyphs_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_glyphs_0.png",
+      "bytes": 22615,
+      "sha256": "8d722f33645e1ff994a52c25b101917bf1137a6197c234846c71ca27483caac7",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_base_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_base_0.png",
+      "bytes": 20967,
+      "sha256": "9f98eb1961239bad157a70321db0df0771412d6b6b454f4ef079d58244175f7b",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_icons_action_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_icons_action_0.png",
+      "bytes": 26712,
+      "sha256": "e0e8b972054e6d576ad765fd58fbc1b5d1344d791558cc9ed8e790076deadd2e",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_icons_reasons_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_icons_reasons_0.png",
+      "bytes": 16802,
+      "sha256": "0c90df4d73571d04bce2abc129de73ff2e9b61e70ea86d3a87e5287bb703b4a2",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_icons_equip_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_icons_equip_0.png",
+      "bytes": 15165,
+      "sha256": "bfc3c64997dd4a9c6ae35c94df6717d2f0d65595d9accbe39ae86cb4878e1338",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_icons_tech_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_icons_tech_0.png",
+      "bytes": 20658,
+      "sha256": "2b5f147ebb9be630c2fe374c399834a97bcb28cb3ecebb0e441bc7e0814d73f8",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_icons_fragment_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_icons_fragment_0.png",
+      "bytes": 9988,
+      "sha256": "181df2620f802a6d7d355942418ee9cf92895271740177a7b099b8d82be89ff9",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_icons_empty_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_icons_empty_0.png",
+      "bytes": 15535,
+      "sha256": "51d0c2924450d0125c6a451f4d5c988abb9736c4f86bd839e516e6979ff3c9e0",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_buttons_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_buttons_0.png",
+      "bytes": 17169,
+      "sha256": "bf1e3710250aa18dfd37cad95e0f949f7e89c759eef3699580edc91f60fc6905",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_panels_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_panels_0.png",
+      "bytes": 9681,
+      "sha256": "a3c5e57e1a75b043dfa8999fcc9a7823b5855505bb38aec759b652cfdf0da1ed",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_nav_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_nav_0.png",
+      "bytes": 25281,
+      "sha256": "790918102286a842dafe01809362c36234fadcffe11869eb7d5d71298e3d8613",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_chips_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_chips_0.png",
+      "bytes": 14285,
+      "sha256": "2baf4ddfd6cb6f9e8bcb2c892061da7fdec7dac0601bd7f4d537a8e8e4def3e0",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_hud_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_hud_0.png",
+      "bytes": 15498,
+      "sha256": "22c65c8bcc512468a139db1be9c8a73387a502a1e8d820c1e99177a4d0b25634",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_bars_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_bars_0.png",
+      "bytes": 26778,
+      "sha256": "930d6827992dc2f70bb4b2d18473db2d80973dc882dea45c890a9ed40c1356db",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_0",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_0.png",
+      "bytes": 19489,
+      "sha256": "922e1bb398757400aac3fe877a8f6584f37a677a4466cd33c9b25c28b6790b4b",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_1",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_1.png",
+      "bytes": 22514,
+      "sha256": "9b7b646c564ca5580643e82018022bf164f58704586b797bf80cb985b8f9fe43",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_2",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_2.png",
+      "bytes": 19516,
+      "sha256": "aa9372d656c474caec36eb1757148efd5284deccde5f613b28986dbbb088684b",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_3",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_3.png",
+      "bytes": 24569,
+      "sha256": "99688e7ffbe348725f0e51b88afbabb0d89a96be3dfa80b18beabb1190f77820",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_4",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_4.png",
+      "bytes": 20988,
+      "sha256": "67ff84e5ccac1869557cf6f218d8932d64d41673db6fa93383710b6a449c50ed",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_5",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_5.png",
+      "bytes": 23477,
+      "sha256": "cd965bf1e912b0d3897d97167aa86635df305bd04363a944a1eb9a8d9e617c49",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_6",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_6.png",
+      "bytes": 22527,
+      "sha256": "d4b5276a62aa6837d89bff73b7c815afa9fe2b53b7332a345e0832c0cac23f4c",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_7",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_7.png",
+      "bytes": 26537,
+      "sha256": "94a52c3cb13bb78e6ba13e92d279428f571a322cc6aa009582aa76750f9ead53",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_8",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_8.png",
+      "bytes": 30751,
+      "sha256": "2b76abd2e6951356a2bb600f5b3be32841e5720186a30caf5dd23518a9d3e915",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_9",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_9.png",
+      "bytes": 31757,
+      "sha256": "980758051586896b8af0937ec73dcf89cd1e32e8436be2ecbd01bed606f1c26d",
+      "preload": false
+    },
+    {
+      "id": "art:atlas:ui_v13_components_10",
+      "kind": "image",
+      "category": "image",
+      "path": "assets/art/ui-v13/atlas/ui_v13_components_10.png",
+      "bytes": 18716,
+      "sha256": "efdd125377fbf8ddf9ffcdee2e8184c6b748b8e8916472eaf6dd5e0d2210de35",
+      "preload": false
+    },
+    {
+      "id": "art:ui:tokens:focus_selection_states",
+      "kind": "json",
+      "category": "config",
+      "path": "assets/art/ui-v13/tokens/focus_selection_states.json",
+      "bytes": 2652,
+      "sha256": "57c2aca20d4c5bbe38a41eb3977a33b84cd7bbe9383c0dba232c1be8404f34d1",
+      "preload": false
+    },
+    {
       "id": "art:manifest",
       "kind": "json",
       "category": "config",
       "path": "assets/art/manifest.json",
-      "bytes": 33726,
-      "sha256": "74d97179f6f150a1094f794e291a52d253ae285cba79dd185a1200931060b57a"
+      "bytes": 55511,
+      "sha256": "43cfe1f9587254c174d5ce21a21311c694be76c4c930f3bb8d4b41ec1917c1af"
     },
     {
       "id": "map:zhexia:board",

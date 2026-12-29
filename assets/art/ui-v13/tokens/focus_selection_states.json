@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "version": "1.1",
+  "source": {
+    "path": "focus/focus_selection_states_v1.1.css",
+    "bytes": 3328,
+    "sha256": "725ee93a06fcc3809bf2abf908f36f3dd782a8c138be393fe493b64f71e89fb1"
+  },
+  "tokens": {
+    "focus-ring": "#FFE98A",
+    "gold": "focus-visible {\n  outline: 4px solid var(--focus-ring)",
+    "gold-300": "#F9E487",
+    "gold-400": "#F5CC53",
+    "gold-500": "#E0A03C",
+    "ink-on-gold": "#1E1629",
+    "outline": "#0D0A16",
+    "text-disabled": "#8D86AB"
+  },
+  "states": {
+    "focusRing": {
+      "outlineWidthPx": 4,
+      "outlineColor": "#FFE98A",
+      "gapWidthPx": 3,
+      "gapColor": "#0D0A16",
+      "dropShadowPx": 5,
+      "dropShadowColor": "rgba(13, 10, 22, .80)"
+    },
+    "focusRingOnGold": {
+      "outlineWidthPx": 4,
+      "outlineColor": "#FFE98A",
+      "outlineOffsetPx": 4,
+      "gapWidthPx": 3,
+      "gapColor": "#0D0A16"
+    },
+    "selected": {
+      "borderWidthPx": 3,
+      "borderColor": "#F5CC53",
+      "gapWidthPx": 3,
+      "gapColor": "#0D0A16",
+      "outerRingWidthPx": 3,
+      "outerRingColor": "#F5CC53",
+      "innerGapWidthPx": 3
+    },
+    "selectedFlat": {
+      "gapWidthPx": 3,
+      "gapColor": "#0D0A16",
+      "outerRingWidthPx": 3,
+      "outerRingColor": "#F5CC53"
+    },
+    "listSelected": {
+      "stripeWidthPx": 6,
+      "stripeColor": "#F5CC53",
+      "stripeDividerWidthPx": 3,
+      "stripeDividerColor": "#0D0A16",
+      "raisedTopColor": "#34315C",
+      "raisedBottomColor": "#2A2750",
+      "insetBorderWidthPx": 2,
+      "insetBorderColor": "rgba(138, 134, 173, .45)"
+    },
+    "temporarySelected": {
+      "borderWidthPx": 3,
+      "borderColor": "#F5CC53",
+      "gapWidthPx": 3,
+      "gapColor": "#0D0A16",
+      "ringWidthPx": 3,
+      "ringColor": "#F5CC53",
+      "badgeHeightPx": 26,
+      "badgeTextColor": "#1E1629",
+      "badgeColor": "#F9E487",
+      "badgeBorderWidthPx": 3,
+      "badgeBorderColor": "#0D0A16"
+    },
+    "pressed": {
+      "translateYPx": 2,
+      "insetTopShadowPx": 4,
+      "insetShadowColor": "rgba(0, 0, 0, .24)",
+      "bottomShadowPx": 1,
+      "bottomShadowColor": "rgba(13, 10, 22, .8)"
+    },
+    "disabled": {
+      "saturate": 0.18,
+      "brightness": 0.78,
+      "reasonFontSizePx": 20,
+      "reasonColor": "#FFB23E",
+      "reasonMarginTopPx": 4
+    },
+    "reduceMotion": {
+      "disableTransitions": true,
+      "disableAnimations": true,
+      "retainStateChange": true
+    },
+    "motion": {
+      "transitionMs": 120,
+      "easing": "ease-out"
+    }
+  },
+  "canvasPolicy": {
+    "bitmapExported": false,
+    "reason": "焦点/选中态为程序绘制令牌；不重复导位图"
+  }
+}

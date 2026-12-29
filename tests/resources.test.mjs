@@ -29,6 +29,16 @@ function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+function pngHeader(bytes) {
+  assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  return {
+    width: bytes.readUInt32BE(16),
+    height: bytes.readUInt32BE(20),
+    bitDepth: bytes[24],
+    colorType: bytes[25],
+  };
+}
+
 async function readJson(relativePath) {
   return JSON.parse(await readFile(path.join(ROOT, relativePath), "utf8"));
 }
@@ -41,7 +51,7 @@ function createManualAudioPlatform(options = {}) {
 test("A-02 resources manifest matches synced assets and generated runtime manifest", async () => {
   const manifest = await readJson("config/resources.json");
   assert.equal(manifest.schemaVersion, 2);
-  assert.equal(manifest.resources.length, 49);
+  assert.equal(manifest.resources.length, 75);
   assert.equal(manifest.files.length, manifest.resources.length);
   assert.deepEqual(validateResourceManifest(RUNTIME_RESOURCE_MANIFEST), { ok: true });
   assert.equal(
@@ -78,7 +88,7 @@ test("A-02 resources manifest matches synced assets and generated runtime manife
     totals[category] += entry.bytes;
   }
   assert.equal(totals.audio, 975348);
-  assert.equal(totals.image, 348682);
+  assert.equal(totals.image, 866657);
   assert.ok(totals.audio <= manifest.budgets.audioBytes);
   assert.ok(totals.image <= manifest.budgets.imageBytes);
   assert.ok(totals.config <= manifest.budgets.configBytes);
@@ -97,7 +107,7 @@ test("A-02 assets:check verifies repository assets against design baseline", asy
     { cwd: ROOT, encoding: "utf8" },
   );
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /assets:check PASS \(49 resources/);
+  assert.match(result.stdout, /assets:check PASS \(75 resources/);
 });
 
 test("A-02 resource catalog exposes atlases, sprites, map data and audio metadata", async () => {
@@ -165,6 +175,196 @@ test("A-02 resource catalog exposes atlases, sprites, map data and audio metadat
   assert.equal(catalog.getAudioEvent("result_stinger").bus, "sfx");
 });
 
+test("F-24 UI v1.3 assets expose 46 checklist rows, 25 atlases, slices, anchors, logical sizes and U2 frames", () => {
+  const catalog = createResourceCatalog();
+  const ui = catalog.manifest.art.ui;
+  assert.ok(ui);
+  assert.equal(ui.version, "1.3");
+  assert.equal(ui.assets.length, 46);
+  assert.equal(ui.supplements.length, 1);
+  assert.equal(ui.atlasNames.length, 25);
+  assert.equal(ui.atlasSizes.length, 25);
+  assert.equal(new Set(ui.assets.map((asset) => asset[0])).size, 46);
+  assert.equal(catalog.getUiSprites().length, 352);
+
+  const expectedIds = [
+    "glyph_business_12",
+    "button_primary_9slice",
+    "focus_selection_states",
+    "form_diagram_3",
+    "empty_state_icons",
+    "decor_cloud_fret",
+    "ico_action_family",
+    "ico_tech",
+    "comp_modal_confirm",
+    "comp_loading_indicator",
+  ];
+  for (const id of expectedIds) {
+    assert.ok(catalog.getUiAsset(id), id);
+  }
+
+  const primary = catalog.getUiSprite("button_primary_9slice:normal");
+  assert.ok(primary);
+  assert.deepEqual(primary.slice, [26, 26, 26, 26]);
+  assert.deepEqual(primary.anchor, [0, 0]);
+  assert.deepEqual(primary.logical, [240, 96]);
+  assert.deepEqual(primary.size, [240, 96]);
+  assert.equal(primary.scale, 1);
+  const primaryAtlas = catalog.getAtlas(primary.atlas);
+  assert.ok(primaryAtlas);
+  assert.equal(primary.atlasResourceId, primaryAtlas.id);
+  assert.equal(catalog.getEntry(primary.atlasResourceId).preload, false);
+
+  const detail = catalog.getUiSprite("panel_dialog:detail_sheet_9slice");
+  assert.ok(detail);
+  assert.deepEqual(detail.slice, [34, 34, 34, 26]);
+  assert.deepEqual(catalog.getUiSprite("panel_dialog:dialog_9slice").slice, [26, 26, 26, 26]);
+  assert.deepEqual(catalog.getUiSprite("decor_cloud_fret:l2_9slice").slice, [36, 36, 36, 36]);
+  assert.equal(catalog.getUiSprite("decor_cloud_fret:l2_corner").slice, null);
+
+  const dexCell = catalog.getUiSprite("comp_dex_cell:locked");
+  assert.deepEqual(dexCell.size, [232, 309]);
+  assert.deepEqual(dexCell.logical, [231.33, 308.44]);
+
+  assert.deepEqual(catalog.getUiSprite("ico_action_family:ico_action_back@1x").logical, [48, 48]);
+  const action2x = catalog.getUiSprite("ico_action_family:ico_action_back@2x");
+  assert.equal(action2x.scale, 2);
+  assert.deepEqual(action2x.logical, [48, 48]);
+  assert.deepEqual(catalog.getUiSprite("ico_tech:tech_tier_badges@144x48").logical, [48, 16]);
+  assert.equal(catalog.getUiSprite("ico_tech:tech_tier_badges@144x48").scale, 3);
+
+  assert.ok(catalog.getUiSprite("glyph_business_12:g01_dao@1x"));
+  assert.ok(catalog.getUiSprite("glyph_business_12:g01_dao_ink@2x"));
+  assert.deepEqual(catalog.getUiSprite("form_diagram_3:qinglong@2x").logical, [144, 88]);
+  assert.equal(catalog.getUiSprite("form_diagram_3:qinglong@2x").scale, 2);
+  assert.equal(catalog.getUiSprite("title_home_brand:main").logical[0], 750);
+
+  const focus = catalog.getUiAsset("focus_selection_states");
+  assert.ok(focus);
+  assert.equal(focus.resourceId, "art:ui:tokens:focus_selection_states");
+  assert.equal(focus.sprites.length, 0);
+  assert.equal(catalog.getEntry(focus.resourceId).kind, "json");
+  assert.equal(catalog.getEntry(focus.resourceId).preload, false);
+
+  const cardFrames = catalog.getUiAsset("glyph_card_frames_v1");
+  assert.ok(cardFrames);
+  assert.deepEqual(cardFrames.slice, [20, 20, 20, 30]);
+  assert.deepEqual(cardFrames.presets, [
+    [106, 106, 20, 20, 20, 30],
+    [128, 144, 20, 20, 20, 30],
+    [84, 106, 16, 16, 20, 26],
+  ]);
+  assert.equal(cardFrames.sprites.length, 3);
+
+  for (const sprite of catalog.getUiSprites()) {
+    const atlas = catalog.getAtlas(sprite.atlas);
+    assert.ok(atlas, sprite.id);
+    assert.deepEqual(atlas.size, ui.atlasSizes[ui.atlasNames.indexOf(sprite.atlas)]);
+    const [x, y, width, height] = sprite.rect;
+    assert.ok(x >= 0 && y >= 0 && width > 0 && height > 0, sprite.id);
+    assert.ok(x + width <= atlas.size[0] && y + height <= atlas.size[1], sprite.id);
+    assert.ok(sprite.logical[0] > 0 && sprite.logical[1] > 0, sprite.id);
+    assert.equal(sprite.anchor.length, 2, sprite.id);
+    assert.equal(catalog.getEntry(sprite.atlasResourceId).preload, false, sprite.id);
+  }
+});
+
+test("F-24 UI v1.3 atlases are indexed PNGs and conversion evidence covers all 46 rows", async () => {
+  const catalog = createResourceCatalog();
+  const conversion = await readJson("evidence/jykj176/ui-v13-conversion-manifest.json");
+  const assetMap = await readJson("evidence/jykj176/ui-v13-asset-map.json");
+  const checklistCsv = await readFile(
+    path.join(ROOT, "evidence/jykj176/ui-v13-asset-map.csv"),
+    "utf8",
+  );
+
+  assert.equal(conversion.issue, "JYKJ-176");
+  assert.equal(conversion.summary.checklistRows, 46);
+  assert.equal(conversion.summary.mappedFiles, 419);
+  assert.equal(conversion.summary.mappedBytes, 976772);
+  assert.equal(conversion.summary.runtimeImageSources, 337);
+  assert.equal(conversion.summary.runtimeImages, 349);
+  assert.equal(conversion.summary.tokenAssets, 1);
+  assert.equal(conversion.summary.sourceOnlyFiles, 81);
+  assert.equal(conversion.summary.supplementImages, 3);
+  assert.equal(conversion.summary.atlasSprites, 352);
+  assert.equal(conversion.summary.atlasCount, 25);
+  assert.equal(conversion.summary.legacyIconFilesExcluded, 21);
+  assert.equal(conversion.sourceFiles.length, 422);
+  assert.equal(new Set(conversion.sourceFiles.map((file) => file.path)).size, 422);
+  for (const file of conversion.sourceFiles) {
+    assert.match(file.sha256, /^[0-9a-f]{64}$/, file.path);
+    assert.ok(file.bytes > 0, file.path);
+  }
+
+  assert.equal(assetMap.assets.length, 46);
+  assert.equal(assetMap.supplements.length, 1);
+  assert.equal(assetMap.atlases.length, 25);
+  assert.equal(assetMap.atlases.reduce((total, atlas) => total + atlas.spriteCount, 0), 352);
+  const mappedSpriteIds = assetMap.assets
+    .flatMap((asset) => asset.variants.map((variant) => variant.id))
+    .concat(assetMap.supplements.flatMap((asset) => asset.variants.map((variant) => variant.id)));
+  assert.equal(mappedSpriteIds.length, 352);
+  assert.equal(new Set(mappedSpriteIds).size, 352);
+  for (const spriteId of mappedSpriteIds) {
+    assert.ok(catalog.getUiSprite(spriteId), spriteId);
+  }
+  const csvLines = checklistCsv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  assert.equal(csvLines.length, 48); // header + 46 assets + U2 appendix
+
+  for (const atlas of assetMap.atlases) {
+    const bytes = await readFile(path.join(ROOT, atlas.file));
+    const header = pngHeader(bytes);
+    assert.deepEqual([header.width, header.height], atlas.size, atlas.name);
+    assert.equal(header.bitDepth, 8, atlas.name);
+    assert.equal(header.colorType, 3, atlas.name);
+    assert.equal(bytes.byteLength, atlas.bytes, atlas.name);
+    assert.equal(sha256(bytes), atlas.sha256, atlas.name);
+  }
+  assert.equal(
+    assetMap.atlases.reduce((total, atlas) => total + atlas.bytes, 0),
+    conversion.summary.atlasBytes,
+  );
+  assert.ok(conversion.summary.atlasBytes <= 700000);
+});
+
+test("F-24 validateResourceManifest rejects malformed UI atlas, anchor, logical and slice metadata", () => {
+  const cloned = () => structuredClone(RUNTIME_RESOURCE_MANIFEST);
+  const assetIndex = (manifest, id) =>
+    manifest.art.ui.assets.findIndex((asset) => asset[0] === id);
+
+  const badAtlas = cloned();
+  badAtlas.art.ui.assets[assetIndex(badAtlas, "button_primary_9slice")][4][0][1] = 999;
+  assert.equal(validateResourceManifest(badAtlas).ok, false);
+
+  const badRect = cloned();
+  badRect.art.ui.assets[assetIndex(badRect, "button_primary_9slice")][4][0][2] = 1000;
+  assert.equal(validateResourceManifest(badRect).ok, false);
+
+  const badAnchor = cloned();
+  badAnchor.art.ui.assets[assetIndex(badAnchor, "title_home_brand")][2] = [0.5];
+  assert.equal(validateResourceManifest(badAnchor).ok, false);
+
+  const badLogical = cloned();
+  const dex = badLogical.art.ui.assets[assetIndex(badLogical, "comp_dex_cell")];
+  dex[4][0][7] = [0, 0];
+  assert.equal(validateResourceManifest(badLogical).ok, false);
+
+  const badSlice = cloned();
+  const primary = badSlice.art.ui.assets[assetIndex(badSlice, "button_primary_9slice")];
+  primary[4][0][8] = [130, 60, 130, 60];
+  assert.equal(validateResourceManifest(badSlice).ok, false);
+
+  const badToken = cloned();
+  const focus = badToken.art.ui.assets[assetIndex(badToken, "focus_selection_states")];
+  focus[5] = "art:ui:tokens:missing";
+  assert.equal(validateResourceManifest(badToken).ok, false);
+
+  const badAtlasSize = cloned();
+  badAtlasSize.art.ui.atlasSizes[0] = [0, 0];
+  assert.equal(validateResourceManifest(badAtlasSize).ok, false);
+});
+
 test("A-02 resource loader loads every asset and reports missing/checksum/decode failures", async () => {
   const catalog = createResourceCatalog();
   const host = createLocalResourceHost();
@@ -176,9 +376,12 @@ test("A-02 resource loader loads every asset and reports missing/checksum/decode
     }
   }
   const loader = createResourceLoader({ catalog, host });
+  const deferredEntries = catalog.manifest.entries.filter((entry) => entry.preload === false);
+  assert.equal(deferredEntries.length, 26);
   const summary = await loader.loadAll();
   assert.equal(summary.total, 49);
   assert.equal(summary.loaded.length, 49);
+  assert.equal(summary.total + deferredEntries.length, catalog.manifest.entries.length);
   assert.deepEqual(summary.failed, []);
   assert.deepEqual(loader.getFailures(), []);
 
@@ -226,6 +429,100 @@ test("A-02 resource loader loads every asset and reports missing/checksum/decode
   assert.equal(failedImage.ok, false);
   assert.equal(failedImage.code, "load_failed");
   assert.match(failedImage.message, /unavailable/);
+});
+
+test("F-24 local and Douyin hosts load UI v1.3 atlas lazily and failures stay isolated from legacy assets", async () => {
+  const catalog = createResourceCatalog();
+  const atlasId = "art:atlas:ui_v13_icons_action_0";
+  const atlasEntry = catalog.getEntry(atlasId);
+
+  const localHost = createLocalResourceHost();
+  for (const entry of catalog.manifest.entries) {
+    localHost.registerFile(entry.path, new Uint8Array(await readFile(path.join(ROOT, entry.path))));
+    if (entry.kind === "image") {
+      localHost.registerImage(entry.path, { width: 1024, height: 512 });
+    }
+  }
+  const localLoader = createResourceLoader({ catalog, host: localHost });
+  const localUi = await localLoader.load(atlasId);
+  assert.equal(localUi.ok, true);
+  assert.equal(localUi.value.path, atlasEntry.path);
+  const token = await localLoader.load("art:ui:tokens:focus_selection_states");
+  assert.equal(token.ok, true);
+  assert.equal(token.value.kind, "json");
+
+  const failingUiHost = createLocalResourceHost();
+  for (const entry of catalog.manifest.entries) {
+    if (entry.kind === "image") {
+      failingUiHost.registerFile(
+        entry.path,
+        new Uint8Array(await readFile(path.join(ROOT, entry.path))),
+      );
+      failingUiHost.registerImage(entry.path, { width: 1024, height: 512 });
+    } else {
+      failingUiHost.registerFile(entry.path, new Uint8Array(await readFile(path.join(ROOT, entry.path))));
+    }
+  }
+  failingUiHost.failNextLoadImage("unavailable");
+  const failingLoader = createResourceLoader({ catalog, host: failingUiHost });
+  const uiFailure = await failingLoader.load(atlasId);
+  assert.equal(uiFailure.ok, false);
+  assert.equal(uiFailure.code, "load_failed");
+  const legacyStillLoads = await failingLoader.load("art:atlas:battle");
+  assert.equal(legacyStillLoads.ok, true);
+
+  let assignedSrc = "";
+  let loadListener = null;
+  const fakeImage = {
+    width: 1024,
+    height: 248,
+    onload(listener) {
+      loadListener = listener;
+    },
+    onerror() {},
+    set src(value) {
+      assignedSrc = value;
+    },
+    get src() {
+      return assignedSrc;
+    },
+  };
+  const douyinHost = createDouyinResourceHost({
+    createImage() {
+      return fakeImage;
+    },
+  });
+  const douyinLoader = createResourceLoader({ catalog, host: douyinHost });
+  const douyinPending = douyinLoader.load(atlasId);
+  assert.equal(assignedSrc, atlasEntry.path);
+  loadListener();
+  const douyinLoaded = await douyinPending;
+  assert.equal(douyinLoaded.ok, true);
+  assert.equal(douyinLoaded.value.path, atlasEntry.path);
+  assert.equal(douyinLoaded.value.width, 1024);
+  assert.equal(douyinLoaded.value.height, 248);
+
+  let errorListener = null;
+  const failingDouyinHost = createDouyinResourceHost({
+    createImage() {
+      return {
+        src: "",
+        onload() {},
+        onerror(listener) {
+          errorListener = listener;
+        },
+      };
+    },
+  });
+  const failingDouyinLoader = createResourceLoader({ catalog, host: failingDouyinHost });
+  const rejectedPending = failingDouyinLoader.load(atlasId);
+  assert.ok(errorListener);
+  errorListener({ errCode: 1001, errMsg: "decode failed" });
+  const rejected = await rejectedPending;
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.code, "load_failed");
+  assert.match(rejected.message, /decode failed/);
+  assert.equal(failingDouyinLoader.getFailure(atlasId).code, "load_failed");
 });
 
 test("A-02 Douyin resource host maps success, onerror, missing API and invalid state", async () => {
@@ -535,7 +832,7 @@ test("A-02 build and package check include resources within category and total b
   assert.equal(report.status, "pass");
   assert.deepEqual(report.violations, []);
   assert.equal(report.categories.audio.bytes, 975348);
-  assert.equal(report.categories.image.bytes, 348682);
+  assert.equal(report.categories.image.bytes, 866657);
   assert.ok(report.categoryBudgets.audio.withinBudget);
   assert.ok(report.categoryBudgets.image.withinBudget);
   assert.ok(report.categoryBudgets.config.withinBudget);
