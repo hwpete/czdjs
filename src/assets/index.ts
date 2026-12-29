@@ -54,6 +54,7 @@ export type {
 } from "./vibration.ts";
 export type {
   ArtAtlasMeta,
+  ArtUiMeta,
   AudioBus,
   AudioEventMeta,
   AudioManifestMeta,
@@ -67,4 +68,11 @@ export type {
   ResourceKind,
   RuntimeResourceManifest,
   SpriteMeta,
+  UiAssetFrame,
+  UiAssetTuple,
+  UiNineSlicePresetTuple,
+  UiPointTuple,
+  UiSliceTuple,
+  UiSpriteFrame,
+  UiVariantTuple,
 } from "./types.ts";

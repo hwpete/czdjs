@@ -9,6 +9,8 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { syncUiAssets } from "./sync-ui-assets.mjs";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DESIGN_DIR =
   process.env.ZZDJS_DESIGN_DIR ?? path.resolve(ROOT, "..", "zzdjs_design");
@@ -76,15 +78,18 @@ async function copyVerified(sourcePath, destinationPath, expected) {
 }
 
 async function writeOrCheck(filePath, content) {
+  const expected = Buffer.isBuffer(content) || content instanceof Uint8Array
+    ? Buffer.from(content)
+    : Buffer.from(content, "utf8");
   if (CHECK_MODE) {
-    const existing = await readFile(filePath, "utf8");
-    if (existing !== content) {
+    const existing = await readFile(filePath);
+    if (!existing.equals(expected)) {
       throw new Error(`generated file is stale: ${filePath}`);
     }
     return;
   }
   await mkdir(path.dirname(filePath), { recursive: true });
-  await writeFile(filePath, content, "utf8");
+  await writeFile(filePath, expected);
 }
 
 function toPosix(filePath) {
@@ -92,12 +97,7 @@ function toPosix(filePath) {
 }
 
 async function main() {
-  const artManifestPath = path.join(
-    DESIGN_DIR,
-    "art_design",
-    "runtime",
-    "manifest.json",
-  );
+  const artManifestPath = path.join(ASSETS_DIR, "art", "manifest.json");
   const mapDir = path.join(
     DESIGN_DIR,
     "map_design",
@@ -109,7 +109,23 @@ async function main() {
     "audio_manifest.json",
   );
 
-  const artManifest = JSON.parse(await readFile(artManifestPath, "utf8"));
+  // The legacy v0.1 atlas baseline lives in this repository and is read-only
+  // for EXT-01. Read it before any generated output is replaced so older
+  // atlases are never deleted or overwritten by a sync.
+  const existingArtManifestBytes = await readFile(artManifestPath);
+  const existingArtManifest = JSON.parse(
+    existingArtManifestBytes.toString("utf8"),
+  );
+  const { ui: _existingUi, ...artManifest } = existingArtManifest;
+  let previousResourceManifest = null;
+  try {
+    previousResourceManifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
+  } catch {
+    previousResourceManifest = null;
+  }
+  const artManifestSourceSha256 =
+    previousResourceManifest?.designBaseline?.artManifestSha256 ??
+    sha256(Buffer.from(`${JSON.stringify(artManifest, null, 2)}\n`, "utf8"));
   const audioManifest = JSON.parse(await readFile(audioManifestPath, "utf8"));
   const mapData = JSON.parse(
     await readFile(
@@ -122,8 +138,13 @@ async function main() {
   );
 
   if (!CHECK_MODE) {
-    await rm(ASSETS_DIR, { recursive: true, force: true });
     await mkdir(ASSETS_DIR, { recursive: true });
+    await rm(path.join(ASSETS_DIR, "audio"), { recursive: true, force: true });
+    await rm(path.join(ASSETS_DIR, "map"), { recursive: true, force: true });
+    await rm(path.join(ASSETS_DIR, "art", "ui-v13"), {
+      recursive: true,
+      force: true,
+    });
   }
 
   const entries = [];
@@ -135,41 +156,62 @@ async function main() {
   for (const [name, atlas] of Object.entries(artManifest.atlases)) {
     const fileName = path.basename(atlas.file);
     const relativePath = `assets/art/atlas/${fileName}`;
-    const copied = await copyVerified(
-      path.join(DESIGN_DIR, "art_design", atlas.file),
-      path.join(ROOT, relativePath),
-      atlas,
-    );
+    const bytes = await readFile(path.join(ROOT, relativePath));
+    const digest = sha256(bytes);
+    if (typeof atlas.bytes === "number" && bytes.byteLength !== atlas.bytes) {
+      throw new Error(`legacy atlas byte size mismatch: ${relativePath}`);
+    }
+    if (atlas.sha256 && digest !== atlas.sha256) {
+      throw new Error(`legacy atlas sha256 mismatch: ${relativePath}`);
+    }
     const id = `art:atlas:${name}`;
     pushEntry({
       id,
       kind: "image",
       category: "image",
       path: relativePath,
-      bytes: copied.bytes,
-      sha256: copied.sha256,
+      bytes: bytes.byteLength,
+      sha256: digest,
     });
     atlases[name] = {
       id,
       size: atlas.size,
-      bytes: copied.bytes,
-      sha256: copied.sha256,
+      bytes: bytes.byteLength,
+      sha256: digest,
     };
   }
 
+  const uiSync = await syncUiAssets({
+    root: ROOT,
+    designDir: DESIGN_DIR,
+    checkMode: CHECK_MODE,
+  });
+  for (const entry of uiSync.entries) {
+    pushEntry(entry);
+  }
+
   const artManifestRelative = "assets/art/manifest.json";
-  const artManifestCopied = await copyVerified(
-    artManifestPath,
+  const mergedArtManifest = {
+    ...artManifest,
+    ui: uiSync.uiManifest,
+  };
+  // The packaged manifest is machine-generated and carries dense runtime
+  // tuples; keep it compact so the config budget is spent on actual metadata.
+  const mergedArtManifestBytes = Buffer.from(
+    `${JSON.stringify(mergedArtManifest)}\n`,
+    "utf8",
+  );
+  await writeOrCheck(
     path.join(ROOT, artManifestRelative),
-    null,
+    mergedArtManifestBytes,
   );
   pushEntry({
     id: "art:manifest",
     kind: "json",
     category: "config",
     path: artManifestRelative,
-    bytes: artManifestCopied.bytes,
-    sha256: artManifestCopied.sha256,
+    bytes: mergedArtManifestBytes.byteLength,
+    sha256: sha256(mergedArtManifestBytes),
   });
 
   const mapLayerIds = {
@@ -285,10 +327,13 @@ async function main() {
   const files = entries.map((entry) => entry.path);
   const resourceManifest = {
     schemaVersion: 2,
-    assetRevision: "A-02.2026-12-19",
+    assetRevision: "A-02+F-24.2026-12-29",
     designBaseline: {
       art: artManifest.version,
-      artManifestSha256: artManifestCopied.sha256,
+      artManifestSha256: artManifestSourceSha256,
+      uiVersion: uiSync.runtimeUi.version,
+      uiChecklistSha256: uiSync.uiManifest.source.checklist.sha256,
+      uiInventorySha256: uiSync.uiManifest.source.inventory.sha256,
       map: mapArtManifest.assetId,
       mapManifestSha256: mapManifestCopied.sha256,
       mapDataSha256: mapDataCopied.sha256,
@@ -308,12 +353,13 @@ async function main() {
   const runtimeManifest = {
     schemaVersion: 2,
     assetRevision: resourceManifest.assetRevision,
-    entries: entries.map(({ id, kind, path: entryPath, bytes, sha256: digest }) => ({
+    entries: entries.map(({ id, kind, path: entryPath, bytes, sha256: digest, preload }) => ({
       id,
       kind,
       path: entryPath,
       bytes,
       sha256: digest,
+      ...(preload === false ? { preload: false } : {}),
     })),
     art: {
       manifestPath: artManifestRelative,
@@ -322,6 +368,7 @@ async function main() {
       anchorSpace: artManifest.anchor_space,
       atlases,
       sprites,
+      ui: uiSync.runtimeUi,
     },
     map: {
       id: "map:zhexia",

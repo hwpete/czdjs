@@ -8,6 +8,7 @@ export interface ResourceEntry {
   readonly path: string;
   readonly bytes: number;
   readonly sha256: string;
+  readonly preload?: boolean;
 }
 
 export interface ArtAtlasMeta {
@@ -26,6 +27,73 @@ export interface SpriteMeta {
   readonly logical: readonly number[];
   readonly anchor: readonly number[];
   readonly size: readonly number[];
+}
+
+export type UiPointTuple = readonly [number, number];
+export type UiSliceTuple = readonly [number, number, number, number];
+
+export type UiVariantTuple = readonly [
+  key: string,
+  atlasIndex: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  scale?: number,
+  logical?: UiPointTuple | null,
+  slice?: UiSliceTuple | null,
+];
+
+export type UiNineSlicePresetTuple = readonly [
+  width: number,
+  height: number,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+];
+
+export type UiAssetTuple = readonly [
+  id: string,
+  group: string,
+  anchor: UiPointTuple | null,
+  slice: UiSliceTuple | null,
+  variants: readonly UiVariantTuple[],
+  resourceId?: string | null,
+  presets?: readonly UiNineSlicePresetTuple[] | null,
+];
+
+export interface ArtUiMeta {
+  readonly version: string;
+  readonly atlasNames: readonly string[];
+  readonly atlasSizes: readonly UiPointTuple[];
+  readonly assets: readonly UiAssetTuple[];
+  readonly supplements?: readonly UiAssetTuple[];
+}
+
+export interface UiSpriteFrame {
+  readonly id: string;
+  readonly assetId: string;
+  readonly key: string;
+  readonly group: string;
+  readonly atlas: string;
+  readonly atlasResourceId: string;
+  readonly rect: readonly number[];
+  readonly size: UiPointTuple;
+  readonly logical: UiPointTuple;
+  readonly anchor: UiPointTuple;
+  readonly scale: number;
+  readonly slice: UiSliceTuple | null;
+}
+
+export interface UiAssetFrame {
+  readonly id: string;
+  readonly group: string;
+  readonly anchor: UiPointTuple;
+  readonly slice: UiSliceTuple | null;
+  readonly presets: readonly UiNineSlicePresetTuple[];
+  readonly resourceId: string | null;
+  readonly sprites: readonly UiSpriteFrame[];
 }
 
 export interface MapLayerMeta {
@@ -101,6 +169,7 @@ export interface RuntimeResourceManifest {
     readonly anchorSpace: string;
     readonly atlases: Readonly<Record<string, ArtAtlasMeta>>;
     readonly sprites: readonly SpriteMeta[];
+    readonly ui?: ArtUiMeta;
   };
   readonly map: MapManifestMeta;
   readonly audio: AudioManifestMeta;
