@@ -8,6 +8,12 @@ import type {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
 import {
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiSprite,
+  techIconKeyFor,
+} from "../ui/assets.ts";
+import {
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -480,25 +486,34 @@ export function drawTechReadonly(
   context.restore();
 
   const card = layout.cardRect;
-  fillRoundedRect(
+  const cardSkinned = drawUiNineSlice(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "bg/base"),
+    "comp_detail_card",
+    "tech",
+    card,
+    { inset: { left: 24, top: 24, right: 24, bottom: 24 } },
   );
-  strokeRoundedRect(
-    context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!cardSkinned) {
+    fillRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
 
   drawText(context, TECH_READONLY_TITLE, layout.titleX, layout.titleY, {
     size: layout.titleSize,
@@ -509,25 +524,34 @@ export function drawTechReadonly(
     family: "display",
   });
   const chip = layout.countChipRect;
-  fillRoundedRect(
+  const chipSkinned = drawUiNineSlice(
     context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "bg/raised"),
+    "chip_tab_badge",
+    "chip_default",
+    chip,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!chipSkinned) {
+    fillRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.countText,
@@ -535,7 +559,7 @@ export function drawTechReadonly(
     chip.y + chip.height / 2,
     {
       size: layout.countFontSize,
-      color: token(theme, "text/secondary"),
+      color: chipSkinned ? "#F1ECFA" : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
@@ -543,38 +567,57 @@ export function drawTechReadonly(
   );
 
   const close = layout.closeVisualRect;
-  fillRoundedRect(
+  const closeSkinned = drawUiNineSlice(
     context,
-    close.x,
-    close.y,
-    close.width,
-    close.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "button_icon_frame",
+    "normal",
+    close,
   );
-  strokeRoundedRect(
-    context,
-    close.x,
-    close.y,
-    close.width,
-    close.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    "×",
-    close.x + close.width / 2,
-    close.y + close.height / 2,
-    {
-      size: theme.typography.body,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (!closeSkinned) {
+    fillRoundedRect(
+      context,
+      close.x,
+      close.y,
+      close.width,
+      close.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      close.x,
+      close.y,
+      close.width,
+      close.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  if (
+    !drawUiIcon(
+      context,
+      "ico_action_family",
+      "ico_action_close",
+      close.x + close.width / 2,
+      close.y + close.height / 2,
+      Math.min(34, close.width - 8),
+    )
+  ) {
+    drawText(
+      context,
+      "×",
+      close.x + close.width / 2,
+      close.y + close.height / 2,
+      {
+        size: theme.typography.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 
   context.save();
   context.fillStyle = token(theme, "line/strong");
@@ -595,33 +638,35 @@ export function drawTechReadonly(
       6,
     );
     const icon = layout.emptyIconRect;
-    fillRoundedRect(
-      context,
-      icon.x,
-      icon.y,
-      icon.width,
-      icon.height,
-      theme.radius.panel,
-      token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      icon.x,
-      icon.y,
-      icon.width,
-      icon.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l1,
-    );
-    drawText(context, "空", icon.x + icon.width / 2, icon.y + icon.height / 2, {
-      size: theme.typography.h3,
-      color: token(theme, "text/disabled"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "display",
-    });
+    if (!drawUiSprite(context, "empty_state_icons", "empty_dex@2x", icon)) {
+      fillRoundedRect(
+        context,
+        icon.x,
+        icon.y,
+        icon.width,
+        icon.height,
+        theme.radius.panel,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        icon.x,
+        icon.y,
+        icon.width,
+        icon.height,
+        theme.radius.panel,
+        token(theme, "line/strong"),
+        theme.stroke.l1,
+      );
+      drawText(context, "空", icon.x + icon.width / 2, icon.y + icon.height / 2, {
+        size: theme.typography.h3,
+        color: token(theme, "text/disabled"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "display",
+      });
+    }
     drawText(
       context,
       layout.emptyTitle,
@@ -650,59 +695,77 @@ export function drawTechReadonly(
   } else {
     for (const row of layout.rows) {
       const r = row.rect;
-      fillRoundedRect(
-        context,
-        r.x,
-        r.y,
-        r.width,
-        r.height,
-        theme.radius.panel,
-        token(theme, "bg/raised"),
-      );
-      strokeRoundedRect(
-        context,
-        r.x,
-        r.y,
-        r.width,
-        r.height,
-        theme.radius.panel,
-        token(theme, "line/strong"),
-        theme.stroke.l1,
-      );
+      const rowSkinned = drawUiSprite(context, "comp_slot_card", "row", r);
+      if (!rowSkinned) {
+        fillRoundedRect(
+          context,
+          r.x,
+          r.y,
+          r.width,
+          r.height,
+          theme.radius.panel,
+          token(theme, "bg/raised"),
+        );
+        strokeRoundedRect(
+          context,
+          r.x,
+          r.y,
+          r.width,
+          r.height,
+          theme.radius.panel,
+          token(theme, "line/strong"),
+          theme.stroke.l1,
+        );
+      }
       const icon = row.iconRect;
-      fillRoundedRect(
-        context,
-        icon.x,
-        icon.y,
-        icon.width,
-        icon.height,
-        theme.radius.panel,
-        token(theme, "bg/raised2"),
-      );
-      strokeRoundedRect(
-        context,
-        icon.x,
-        icon.y,
-        icon.width,
-        icon.height,
-        theme.radius.panel,
-        token(theme, "line/strong"),
-        theme.stroke.l1,
-      );
-      drawText(
-        context,
-        row.item.glyph,
-        icon.x + icon.width / 2,
-        icon.y + icon.height / 2,
-        {
-          size: theme.typography.glyphGeneral,
-          color: token(theme, "decor/gold"),
-          weight: "bold",
-          align: "center",
-          baseline: "middle",
-          family: "display",
-        },
-      );
+      if (!rowSkinned) {
+        fillRoundedRect(
+          context,
+          icon.x,
+          icon.y,
+          icon.width,
+          icon.height,
+          theme.radius.panel,
+          token(theme, "bg/raised2"),
+        );
+        strokeRoundedRect(
+          context,
+          icon.x,
+          icon.y,
+          icon.width,
+          icon.height,
+          theme.radius.panel,
+          token(theme, "line/strong"),
+          theme.stroke.l1,
+        );
+      }
+      const techIcon = techIconKeyFor(row.item.familyId || row.item.techId);
+      if (
+        !techIcon ||
+        !drawUiIcon(
+          context,
+          "ico_tech",
+          techIcon,
+          icon.x + icon.width / 2,
+          icon.y + icon.height / 2,
+          Math.min(36, icon.width - 6),
+        )
+      ) {
+        drawText(
+          context,
+          row.item.glyph,
+          icon.x + icon.width / 2,
+          icon.y + icon.height / 2,
+          {
+            size: theme.typography.glyphGeneral,
+            color: token(theme, "decor/gold"),
+            weight: "bold",
+            align: "center",
+            baseline: "middle",
+            family: "display",
+          },
+        );
+      }
 
       const nameSize = theme.typography.body;
       drawText(context, row.item.name, row.nameX, row.nameY, {
@@ -740,25 +803,34 @@ export function drawTechReadonly(
         baseline: "middle",
       });
       const rc = row.chipRect;
-      fillRoundedRect(
+      const statusSkinned = drawUiNineSlice(
         context,
-        rc.x,
-        rc.y,
-        rc.width,
-        rc.height,
-        rc.height / 2,
-        token(theme, "bg/base"),
+        "chip_tab_badge",
+        "chip_green_ready",
+        rc,
+        { slice: [16, 12, 16, 12] },
       );
-      strokeRoundedRect(
-        context,
-        rc.x,
-        rc.y,
-        rc.width,
-        rc.height,
-        rc.height / 2,
-        token(theme, "sem/success"),
-        theme.stroke.l1,
-      );
+      if (!statusSkinned) {
+        fillRoundedRect(
+          context,
+          rc.x,
+          rc.y,
+          rc.width,
+          rc.height,
+          rc.height / 2,
+          token(theme, "bg/base"),
+        );
+        strokeRoundedRect(
+          context,
+          rc.x,
+          rc.y,
+          rc.width,
+          rc.height,
+          rc.height / 2,
+          token(theme, "sem/success"),
+          theme.stroke.l1,
+        );
+      }
       drawText(
         context,
         row.item.appliedLabel,
@@ -766,7 +838,7 @@ export function drawTechReadonly(
         rc.y + rc.height / 2,
         {
           size: row.chipFontSize,
-          color: token(theme, "sem/success"),
+          color: statusSkinned ? "#12301A" : token(theme, "sem/success"),
           weight: "bold",
           align: "center",
           baseline: "middle",

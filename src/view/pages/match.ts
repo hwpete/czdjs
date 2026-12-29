@@ -77,6 +77,13 @@ import type {
 } from "../../core/matchmaking/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
+import {
+  drawUiBusinessGlyph,
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiSprite,
+  getUiArtForContext,
+} from "../ui/assets.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
   drawDashedRect,
@@ -648,82 +655,113 @@ function drawSlot(
   slot: MatchSquadSlotLayout,
   member: MatchLineupMember | null,
   pending: boolean,
+  panelSkinned = false,
 ): void {
   const raised2 = token(theme, "bg/raised2");
   const line = token(theme, "line/strong");
   const primary = token(theme, "text/primary");
   const disabled = token(theme, "text/disabled");
-  fillRoundedRect(
-    context,
-    slot.rect.x,
-    slot.rect.y,
-    slot.rect.width,
-    slot.rect.height,
-    4,
-    raised2,
-  );
-  strokeRoundedRect(
-    context,
-    slot.rect.x,
-    slot.rect.y,
-    slot.rect.width,
-    slot.rect.height,
-    4,
-    line,
-    theme.stroke.l1,
-  );
+  if (!panelSkinned) {
+    fillRoundedRect(
+      context,
+      slot.rect.x,
+      slot.rect.y,
+      slot.rect.width,
+      slot.rect.height,
+      4,
+      raised2,
+    );
+    strokeRoundedRect(
+      context,
+      slot.rect.x,
+      slot.rect.y,
+      slot.rect.width,
+      slot.rect.height,
+      4,
+      line,
+      theme.stroke.l1,
+    );
+  }
 
   const avatar = slot.avatarRect;
-  fillRoundedRect(
-    context,
-    avatar.x,
-    avatar.y,
-    avatar.width,
-    avatar.height,
-    4,
-    raised2,
-  );
-  if (pending) {
-    drawDashedRect(
+  if (panelSkinned) {
+    fillCircle(
       context,
-      avatar.x,
-      avatar.y,
-      avatar.width,
-      avatar.height,
-      line,
-      theme.stroke.l2,
-      8,
-      5,
+      avatar.x + avatar.width / 2,
+      avatar.y + avatar.height / 2,
+      avatar.width / 2 - 2,
+      pending ? token(theme, "bg/raised2") : token(theme, "bg/selected"),
     );
-  } else {
-    strokeRoundedRect(
+  }
+  const avatarSkinned = drawUiSprite(
+    context,
+    "comp_avatar_frame",
+    pending ? "placeholder_56" : "frame_56",
+    avatar,
+  );
+  if (!avatarSkinned) {
+    fillRoundedRect(
       context,
       avatar.x,
       avatar.y,
       avatar.width,
       avatar.height,
       4,
-      line,
-      theme.stroke.l2,
+      raised2,
     );
+    if (pending) {
+      drawDashedRect(
+        context,
+        avatar.x,
+        avatar.y,
+        avatar.width,
+        avatar.height,
+        line,
+        theme.stroke.l2,
+        8,
+        5,
+      );
+    } else {
+      strokeRoundedRect(
+        context,
+        avatar.x,
+        avatar.y,
+        avatar.width,
+        avatar.height,
+        4,
+        line,
+        theme.stroke.l2,
+      );
+    }
   }
   const glyph =
     member?.glyph ?? (pending ? MATCH_OPPONENT_PENDING_AVATAR : MATCH_EMPTY_SLOT_AVATAR);
   const glyphSize = Math.max(26, theme.typography.caption + 4);
-  drawText(
-    context,
-    glyph,
-    avatar.x + avatar.width / 2,
-    avatar.y + avatar.height / 2,
-    {
-      size: glyphSize,
-      color: pending ? disabled : primary,
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
+  if (
+    pending ||
+    !drawUiBusinessGlyph(
+      context,
+      glyph,
+      avatar.x + avatar.width / 2,
+      avatar.y + avatar.height / 2,
+      Math.min(38, avatar.width - 12),
+    )
+  ) {
+    drawText(
+      context,
+      glyph,
+      avatar.x + avatar.width / 2,
+      avatar.y + avatar.height / 2,
+      {
+        size: glyphSize,
+        color: pending ? disabled : primary,
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+  }
   const nameFontSize = Math.max(26, theme.typography.body - 2);
   const name =
     member?.name ?? (pending ? MATCH_OPPONENT_PENDING_NAME : MATCH_EMPTY_SLOT_NAME);
@@ -762,26 +800,90 @@ function drawSquad(
   const border = foe
     ? token(theme, "enemy/red")
     : token(theme, "line/strong");
-  fillRoundedRect(
+  const cardVariant = options.pending
+    ? "pending"
+    : foe
+      ? "ready"
+      : "ally";
+  const panelSkinned = drawUiNineSlice(
     context,
-    squad.rect.x,
-    squad.rect.y,
-    squad.rect.width,
-    squad.rect.height,
-    6,
-    token(theme, "bg/raised"),
+    "panel_dialog",
+    "dialog_9slice",
+    squad.rect,
   );
-  strokeRoundedRect(
-    context,
-    squad.rect.x,
-    squad.rect.y,
-    squad.rect.width,
-    squad.rect.height,
-    6,
-    border,
-    theme.stroke.l2,
+  if (!panelSkinned) {
+    fillRoundedRect(
+      context,
+      squad.rect.x,
+      squad.rect.y,
+      squad.rect.width,
+      squad.rect.height,
+      6,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      squad.rect.x,
+      squad.rect.y,
+      squad.rect.width,
+      squad.rect.height,
+      6,
+      border,
+      theme.stroke.l2,
+    );
+  }
+  const cardSprite = getUiArtForContext(context)?.getSprite(
+    "comp_match_card",
+    cardVariant,
   );
-  drawText(context, options.heading, squad.headingX, squad.headerCenterY, {
+  if (panelSkinned && cardSprite) {
+    const cardX = cardSprite.rect[0];
+    const cardY = cardSprite.rect[1];
+    const cardW = cardSprite.rect[2];
+    const cardH = cardSprite.rect[3];
+    const headerHeight = 54;
+    drawUiSprite(
+      context,
+      "comp_match_card",
+      cardVariant,
+      {
+        x: squad.rect.x,
+        y: squad.rect.y,
+        width: squad.rect.width,
+        height: headerHeight,
+      },
+      {
+        source: {
+          x: cardX,
+          y: cardY,
+          width: cardW,
+          height: headerHeight,
+        },
+      },
+    );
+    const sourceSlotHeight = 80;
+    const sourcePad = 8;
+    const sourceGap = 14;
+    const sourceSlotWidth = (cardW - sourcePad * 2 - sourceGap * 2) / 3;
+    const sourceSlotY = cardH - sourceSlotHeight - 8;
+    squad.slots.forEach((slot, index) => {
+      drawUiSprite(
+        context,
+        "comp_match_card",
+        cardVariant,
+        slot.rect,
+        {
+          source: {
+            x: cardX + sourcePad + index * (sourceSlotWidth + sourceGap),
+            y: cardY + sourceSlotY,
+            width: sourceSlotWidth,
+            height: sourceSlotHeight,
+          },
+        },
+      );
+    });
+  }
+  drawText(context, options.heading, squad.headingX + 10, squad.headerCenterY, {
     size: squad.headerFontSize,
     color: foe ? token(theme, "enemy/red") : token(theme, "text/primary"),
     weight: "bold",
@@ -887,9 +989,16 @@ function drawSquad(
   }
   for (const slot of squad.slots) {
     if (options.pending) {
-      drawSlot(context, theme, slot, null, true);
+      drawSlot(context, theme, slot, null, true, panelSkinned);
     } else {
-      drawSlot(context, theme, slot, options.members[slot.index] ?? null, false);
+      drawSlot(
+        context,
+        theme,
+        slot,
+        options.members[slot.index] ?? null,
+        false,
+        panelSkinned,
+      );
     }
   }
 }
@@ -1240,6 +1349,14 @@ function drawFailedMiddle(
     token(theme, "sem/danger"),
   );
   const reason = model.failureReason ?? MATCH_FAILED_REASON;
+  drawUiIcon(
+    context,
+    "ico_state_reasons",
+    "reason_fail",
+    reasonRect.x + reasonRect.width - 30,
+    reasonRect.y + 30,
+    30,
+  );
   const fontSize = theme.typography.body;
   const lineHeight = Math.round(fontSize * theme.lineHeight);
   const lines = wrapTextLines(reason, fontSize, reasonRect.width - 48, 3);
@@ -1294,7 +1411,15 @@ function drawCountdownBadge(
   const cx = Math.min(desiredX, maxX);
   const cy = layout.actionRect.y + layout.actionRect.height / 2;
   const radius = layout.countdownSize / 2;
-  strokeArc(context, cx, cy, radius, 0, Math.PI * 2, color, 3, 0.55);
+  const ringSkinned = drawUiSprite(
+    context,
+    "timer_ring",
+    "ring_normal",
+    { x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2 },
+  );
+  if (!ringSkinned) {
+    strokeArc(context, cx, cy, radius, 0, Math.PI * 2, color, 3, 0.55);
+  }
   const normalized =
     typeof progress === "number" && Number.isFinite(progress)
       ? Math.max(0, Math.min(1, progress))

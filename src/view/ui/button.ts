@@ -8,6 +8,7 @@ import {
 import { computeNineSlice, drawNineSlice } from "./nine-slice.ts";
 import type { Rect } from "./nine-slice.ts";
 import { getActivePressPoint, isPressInsideRect } from "./press-feedback.ts";
+import { drawUiIcon, drawUiNineSlice } from "./assets.ts";
 import { hexToRgb, token } from "./tokens.ts";
 import type { UiTheme } from "./tokens.ts";
 
@@ -210,6 +211,58 @@ export function hitTestButton(spec: ButtonSpec, x: number, y: number): boolean {
   );
 }
 
+function actionIconNameFor(spec: ButtonSpec): string | null {
+  const id = (spec.id ?? "").toLowerCase();
+  const label = spec.label.trim();
+  if (id.includes("back") || label === "‹" || label === "←") return "ico_action_back";
+  if (id.includes("close") || label === "×" || label === "✕") return "ico_action_close";
+  if (id.includes("settings") || label === "置") return "ico_action_settings";
+  if (id.includes("tutorial") || id.includes("teach") || label === "教") return "ico_action_tutorial";
+  if (id.includes("rules") || label === "规") return "ico_action_rules";
+  if (id.includes("collapse")) return "ico_action_collapse";
+  if (id.includes("expand")) return "ico_action_expand";
+  if (id.includes("reset")) return "ico_action_reset";
+  if (id.includes("support")) return "ico_action_support";
+  if (id.includes("info")) return "ico_action_info";
+  if (id.includes("zoom-in")) return "ico_action_zoom_in";
+  if (id.includes("zoom-out")) return "ico_action_zoom_out";
+  if (id.includes("vibrate")) return "ico_action_vibrate";
+  if (id.includes("mute")) return "ico_action_mute";
+  if (id.includes("sound") || id.includes("music")) return "ico_action_sound";
+  if (id.includes("contrast")) return "ico_action_high_contrast";
+  if (id.includes("large-text")) return "ico_action_large_text";
+  if (id.includes("reduced-motion")) return "ico_action_reduced_motion";
+  return null;
+}
+
+function drawAssetFocusRing(
+  context: PlatformCanvas2DContext,
+  rect: Rect,
+): void {
+  context.save();
+  strokeRoundedRect(
+    context,
+    rect.x - 7,
+    rect.y - 7,
+    rect.width + 14,
+    rect.height + 14,
+    Math.min(18, rect.height / 2 + 4),
+    "#0D0A16",
+    3,
+  );
+  strokeRoundedRect(
+    context,
+    rect.x - 10,
+    rect.y - 10,
+    rect.width + 20,
+    rect.height + 20,
+    Math.min(20, rect.height / 2 + 6),
+    "#FFE98A",
+    4,
+  );
+  context.restore();
+}
+
 export function drawButton(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -244,75 +297,179 @@ export function drawButton(
           width: rect.width * visual.scale,
           height: rect.height * visual.scale,
         });
-  const radius = theme.radius.button;
-  const cells = computeNineSlice(BUTTON_SOURCE, scaledRect, BUTTON_INSETS);
-  drawNineSlice(context, cells, (ctx, cell) => {
-    const { x, y, width, height } = cell.dest;
-    const corner = Math.min(radius, width / 2, height / 2);
-    if (corner === 0 || cell.row === 1 || cell.column === 1) {
-      fillRoundedRect(ctx, x, y, width, height, 0, visual.fill);
-      return;
-    }
-    const top = cell.row === 0;
-    const left = cell.column === 0;
-    const circleX = left ? x + corner : x + width - corner;
-    const circleY = top ? y + corner : y + height - corner;
-    ctx.save();
-    ctx.fillStyle = visual.fill;
-    if (left) {
-      ctx.fillRect(x + corner, y, width - corner, height);
-      ctx.fillRect(x, top ? y + corner : y, width, height - corner);
-    } else {
-      ctx.fillRect(x, y, width - corner, height);
-      ctx.fillRect(x, top ? y + corner : y, width, height - corner);
-    }
-    ctx.restore();
-    fillCircle(ctx, circleX, circleY, corner, visual.fill);
-  });
-  strokeRoundedRect(
-    context,
-    scaledRect.x,
-    scaledRect.y,
-    scaledRect.width,
-    scaledRect.height,
-    radius,
-    visual.border,
-    visual.borderWidth,
-  );
 
-  if (visual.showFocusRing) {
-    const focus = token(theme, "focus/ring");
-    context.save();
-    context.globalAlpha = 0.45;
-    strokeRoundedRect(
+  let skinApplied = false;
+  if (variant === "icon") {
+    const frameRect: Rect =
+      visual.scale === 1
+        ? spec.rect
+        : Object.freeze({
+            x: spec.rect.x + (spec.rect.width * (1 - visual.scale)) / 2,
+            y: spec.rect.y + (spec.rect.height * (1 - visual.scale)) / 2,
+            width: spec.rect.width * visual.scale,
+            height: spec.rect.height * visual.scale,
+          });
+    const frameVariant =
+      state === "disabled" || state === "loading"
+        ? "disabled"
+        : state === "pressed"
+          ? "pressed"
+          : state === "focused"
+            ? "selected"
+            : "normal";
+    skinApplied = drawUiNineSlice(
       context,
-      scaledRect.x - 7,
-      scaledRect.y - 7,
-      scaledRect.width + 14,
-      scaledRect.height + 14,
-      radius + 3,
-      focus,
-      2,
+      "button_icon_frame",
+      frameVariant,
+      frameRect,
     );
-    context.restore();
-    strokeRoundedRect(
+  } else {
+    const assetId =
+      variant === "primary"
+        ? "button_primary_9slice"
+        : variant === "danger"
+          ? "button_danger_9slice"
+          : "button_secondary_9slice";
+    const assetVariant =
+      variant === "danger"
+        ? state === "disabled" || state === "loading"
+          ? "disabled"
+          : state === "focused"
+            ? "focus"
+            : state === "pressed"
+              ? "pressed"
+              : "normal"
+        : state === "disabled"
+          ? "disabled"
+          : state === "loading"
+            ? "loading"
+            : state === "pressed"
+              ? "pressed"
+              : "normal";
+    skinApplied = drawUiNineSlice(
       context,
-      scaledRect.x - 2,
-      scaledRect.y - 2,
-      scaledRect.width + 4,
-      scaledRect.height + 4,
-      radius + 2,
-      focus,
-      3,
+      assetId,
+      assetVariant,
+      scaledRect,
     );
   }
 
-  const centerX = scaledRect.x + scaledRect.width / 2;
-  const centerY = scaledRect.y + scaledRect.height / 2;
-  const fontSize =
-    variant === "icon" ? theme.typography.body : theme.typography.body;
+  if (!skinApplied) {
+    const radius = theme.radius.button;
+    const cells = computeNineSlice(BUTTON_SOURCE, scaledRect, BUTTON_INSETS);
+    drawNineSlice(context, cells, (ctx, cell) => {
+      const { x, y, width, height } = cell.dest;
+      const corner = Math.min(radius, width / 2, height / 2);
+      if (corner === 0 || cell.row === 1 || cell.column === 1) {
+        fillRoundedRect(ctx, x, y, width, height, 0, visual.fill);
+        return;
+      }
+      const top = cell.row === 0;
+      const left = cell.column === 0;
+      const circleX = left ? x + corner : x + width - corner;
+      const circleY = top ? y + corner : y + height - corner;
+      ctx.save();
+      ctx.fillStyle = visual.fill;
+      if (left) {
+        ctx.fillRect(x + corner, y, width - corner, height);
+        ctx.fillRect(x, top ? y + corner : y, width, height - corner);
+      } else {
+        ctx.fillRect(x, y, width - corner, height);
+        ctx.fillRect(x, top ? y + corner : y, width, height - corner);
+      }
+      ctx.restore();
+      fillCircle(ctx, circleX, circleY, corner, visual.fill);
+    });
+    strokeRoundedRect(
+      context,
+      scaledRect.x,
+      scaledRect.y,
+      scaledRect.width,
+      scaledRect.height,
+      radius,
+      visual.border,
+      visual.borderWidth,
+    );
+  }
+
+  if (visual.showFocusRing) {
+    if (skinApplied) {
+      drawAssetFocusRing(context, variant === "icon" ? spec.rect : scaledRect);
+    } else {
+      const focus = token(theme, "focus/ring");
+      context.save();
+      context.globalAlpha = 0.45;
+      strokeRoundedRect(
+        context,
+        scaledRect.x - 7,
+        scaledRect.y - 7,
+        scaledRect.width + 14,
+        scaledRect.height + 14,
+        theme.radius.button + 3,
+        focus,
+        2,
+      );
+      context.restore();
+      strokeRoundedRect(
+        context,
+        scaledRect.x - 2,
+        scaledRect.y - 2,
+        scaledRect.width + 4,
+        scaledRect.height + 4,
+        theme.radius.button + 2,
+        focus,
+        3,
+      );
+    }
+  }
+
+  const centerX = (variant === "icon" ? spec.rect.x : scaledRect.x) +
+    (variant === "icon" ? spec.rect.width : scaledRect.width) / 2;
+  const centerY = (variant === "icon" ? spec.rect.y : scaledRect.y) +
+    (variant === "icon" ? spec.rect.height : scaledRect.height) / 2;
+  const fontSize = theme.typography.body;
   const weight: "normal" | "bold" =
     variant === "primary" || variant === "icon" ? "bold" : "normal";
+  let textColor = visual.textColor;
+  if (skinApplied) {
+    if (variant === "primary") {
+      textColor =
+        state === "disabled" ? "#8D86AB" : "#1E1629";
+    } else if (variant === "danger") {
+      textColor =
+        state === "disabled"
+          ? "#8D86AB"
+          : state === "pressed"
+            ? "#FFB23E"
+            : "#FFB0AD";
+    } else if (variant === "icon") {
+      textColor =
+        state === "disabled"
+          ? "#8D86AB"
+          : state === "pressed" || state === "focused"
+            ? "#FFE98A"
+            : "#F7EFE6";
+    } else {
+      textColor = state === "disabled" ? "#8D86AB" : "#F7EFE6";
+    }
+  }
+
+  if (variant === "icon" && skinApplied) {
+    const iconName = actionIconNameFor(effectiveSpec);
+    if (
+      iconName &&
+      drawUiIcon(
+        context,
+        "ico_action_family",
+        iconName,
+        centerX,
+        centerY,
+        Math.min(46, Math.min(spec.rect.width, spec.rect.height) - 12),
+      )
+    ) {
+      return visual;
+    }
+  }
 
   if (visual.showLoadingDots) {
     const dotRadius = 6;
@@ -323,19 +480,19 @@ export function drawButton(
         centerX + index * gap,
         centerY - fontSize * 0.6,
         dotRadius,
-        visual.textColor,
+        textColor,
       );
     }
     drawText(context, visual.label, centerX, centerY + 6, {
       size: theme.typography.caption,
-      color: visual.textColor,
+      color: textColor,
       align: "center",
       baseline: "middle",
     });
   } else if (spec.sublabel) {
     drawText(context, visual.label, centerX, centerY - 12, {
       size: fontSize,
-      color: visual.textColor,
+      color: textColor,
       weight,
       align: "center",
       baseline: "middle",
@@ -345,7 +502,9 @@ export function drawButton(
       color:
         state === "disabled"
           ? token(theme, "text/disabled")
-          : token(theme, "text/secondary"),
+          : skinApplied
+            ? "#F1ECFA"
+            : token(theme, "text/secondary"),
       align: "center",
       baseline: "middle",
     });
@@ -357,7 +516,7 @@ export function drawButton(
       centerY,
       {
         size: fontSize,
-        color: visual.textColor,
+        color: textColor,
         weight,
         align: "center",
         baseline: "middle",

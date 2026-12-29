@@ -6,6 +6,7 @@ import type {
 } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawText } from "../ui/draw.ts";
+import { drawUiSprite } from "../ui/assets.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
@@ -154,6 +155,17 @@ export function drawComingSoon(
     title: definition.title,
   });
 
+  drawUiSprite(
+    context,
+    "empty_state_icons",
+    "empty_coming_soon@2x",
+    {
+      x: LOGICAL_WIDTH / 2 - 64,
+      y: Math.max(layout.titleBar.totalHeight + 16, layout.headingRect.y - 150),
+      width: 128,
+      height: 128,
+    },
+  );
   drawText(
     context,
     layout.headingText,

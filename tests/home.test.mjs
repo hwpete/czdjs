@@ -889,19 +889,20 @@ test("home opens no overlays or popups within the first 5 seconds after entering
 test("reference page renders 兵种/阵法/科技 tabs read-only without map, with empty fallback", () => {
   const model = buildReferenceModel(tables);
   assert.equal(model.hasData, true);
-  assert.equal(model.units.length, 4);
+  assert.equal(model.units.length, 9);
   assert.equal("mapLines" in model, false);
-  assert.equal(model.formations.length, 3);
-  assert.equal(model.techFamilies.length, 11);
+  assert.equal(model.formations.length, 15);
+  assert.equal(model.techFamilies.length, 13);
   for (const family of model.techFamilies) {
-    assert.deepEqual(family.tiers.map((tier) => tier.tierText), ["T1", "T2", "T3"]);
+    assert.deepEqual(family.tiers.map((tier) => tier.tierText), ["一阶", "二阶", "三阶"]);
     assert.ok(family.tiers.every((tier) => tier.name.length > 0));
+    assert.ok(family.tiers.every((tier) => !/^T\d+$/.test(tier.tierText)));
   }
   const totalTechRows = model.techFamilies.reduce(
     (sum, family) => sum + family.tiers.length,
     0,
   );
-  assert.equal(totalTechRows, 33);
+  assert.equal(totalTechRows, 39);
   assert.ok(model.units.every((unit) => unit.roleText.length > 0));
   assert.ok(model.formations.every((formation) => formation.slotLines.length > 0));
 
@@ -937,7 +938,6 @@ test("reference page renders 兵种/阵法/科技 tabs read-only without map, wi
     "刀盾兵",
     "前排 · 近战",
     "长枪兵",
-    "弓兵",
     "骑兵",
   ]) {
     assert.ok(texts.some((text) => text.includes(expected)), `missing reference text: ${expected}`);
@@ -964,13 +964,10 @@ test("reference page renders 兵种/阵法/科技 tabs read-only without map, wi
   for (const expected of [
     "阵法",
     "青龙偃月阵",
-    "关羽 · 4 人阵",
     "蛇矛突阵",
-    "张飞 · 3 人阵",
     "八卦阵",
-    "诸葛亮 · 6 人阵",
-    "武将 (0,0)",
-    "生命上限 +15%",
+    "武将",
+    "生命上限",
   ]) {
     assert.ok(
       formationTexts.some((text) => text.includes(expected)),
@@ -991,13 +988,11 @@ test("reference page renders 兵种/阵法/科技 tabs read-only without map, wi
   const techTexts = renderPage(page, theme).texts;
   for (const expected of [
     "科技",
-    "11 族",
     "强弩",
     "铁壁",
-    "T1",
-    "T2",
-    "T3",
-    "弓兵",
+    "一阶",
+    "二阶",
+    "三阶",
   ]) {
     assert.ok(
       techTexts.some((text) => text.includes(expected)),

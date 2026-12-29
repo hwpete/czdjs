@@ -53,6 +53,10 @@ import {
   wrapTextLines,
 } from "../ui/draw.ts";
 import { drawPressTint } from "../ui/button.ts";
+import {
+  drawUiIcon,
+  drawUiNineSlice,
+} from "../ui/assets.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import { computeSafeAreaInsets } from "../ui/safe-area.ts";
 import type { LogicalCapsuleRect } from "../ui/safe-area.ts";
@@ -843,6 +847,32 @@ export function hitTestSettings(
   return null;
 }
 
+function settingsActionIconFor(row: SettingsRowLayout): string | null {
+  switch (row.id) {
+    case "music":
+    case "sfx":
+      return "ico_action_sound";
+    case "vibration":
+      return "ico_action_vibrate";
+    case "motion":
+      return "ico_action_reduced_motion";
+    case "large_text":
+      return "ico_action_large_text";
+    case "high_contrast":
+      return "ico_action_high_contrast";
+    case "customer_service":
+    case "feedback":
+      return "ico_action_support";
+    case "agreement":
+    case "version":
+      return "ico_action_info";
+    case "restore_defaults":
+      return "ico_action_reset";
+    default:
+      return null;
+  }
+}
+
 export function drawSettings(
   context: PlatformCanvas2DContext,
   theme: UiTheme,
@@ -919,13 +949,33 @@ export function drawSettings(
         drawPressTint(context, theme, row.rect, 0);
       }
 
-      drawText(context, row.label, row.titleX, row.titleY, {
+      const actionIcon = settingsActionIconFor(row);
+      const iconShown =
+        actionIcon !== null && row.kind !== "segmented";
+      if (actionIcon && iconShown) {
+        drawUiIcon(
+          context,
+          "ico_action_family",
+          actionIcon,
+          row.titleX + 16,
+          row.rect.y + row.rect.height / 2,
+          30,
+          row.interactive ? 1 : 0.55,
+        );
+      }
+      drawText(
+        context,
+        row.label,
+        row.titleX + (iconShown ? 42 : 0),
+        row.titleY,
+        {
         size: row.titleFontSize,
         color: row.titleColor,
         weight: row.titleWeight,
-        align: "left",
-        baseline: "middle",
-      });
+          align: "left",
+          baseline: "middle",
+        },
+      );
 
       if (row.kind === "toggle" && row.switchTrackRect && row.switchThumbRect) {
         const track = row.switchTrackRect;
@@ -947,63 +997,92 @@ export function drawSettings(
             },
           );
         }
-        fillRoundedRect(
+        const switchSkinned = drawUiNineSlice(
           context,
-          track.x,
-          track.y,
-          track.width,
-          track.height,
-          theme.radius.pill,
-          row.switchOn
-            ? token(theme, "action/primary")
-            : token(theme, "bg/raised2"),
+          "comp_switch_toggle",
+          !row.interactive ? "disabled" : row.switchOn ? "on" : "off",
+          track,
         );
-        strokeRoundedRect(
-          context,
-          track.x,
-          track.y,
-          track.width,
-          track.height,
-          theme.radius.pill,
-          token(theme, "line/strong"),
-          theme.stroke.l1,
-        );
-        fillCircle(
-          context,
-          thumb.x + thumb.width / 2,
-          thumb.y + thumb.height / 2,
-          thumb.width / 2,
-          row.switchOn
-            ? token(theme, "text/on-primary")
-            : token(theme, "bg/base"),
-        );
-      } else if (row.kind === "segmented") {
-        for (const segment of row.segments) {
-          const visual = segment.visualRect;
+        if (!switchSkinned) {
           fillRoundedRect(
             context,
-            visual.x,
-            visual.y,
-            visual.width,
-            visual.height,
-            theme.radius.button,
-            segment.selected
+            track.x,
+            track.y,
+            track.width,
+            track.height,
+            theme.radius.pill,
+            row.switchOn
               ? token(theme, "action/primary")
               : token(theme, "bg/raised2"),
           );
           strokeRoundedRect(
             context,
-            visual.x,
-            visual.y,
-            visual.width,
-            visual.height,
-            theme.radius.button,
-            segment.selected
-              ? token(theme, "action/primary")
-              : token(theme, "line/strong"),
-            segment.selected ? theme.stroke.selected : theme.stroke.l1,
+            track.x,
+            track.y,
+            track.width,
+            track.height,
+            theme.radius.pill,
+            token(theme, "line/strong"),
+            theme.stroke.l1,
           );
-          drawPressTint(context, theme, visual, theme.radius.button);
+          fillCircle(
+            context,
+            thumb.x + thumb.width / 2,
+            thumb.y + thumb.height / 2,
+            thumb.width / 2,
+            row.switchOn
+              ? token(theme, "text/on-primary")
+              : token(theme, "bg/base"),
+          );
+        }
+      } else if (row.kind === "segmented") {
+        const firstSegment = row.segments[0]?.visualRect ?? null;
+        const lastSegment = row.segments[row.segments.length - 1]?.visualRect ?? null;
+        const secondSelected = row.segments.some(
+          (segment, index) => index > 0 && segment.selected,
+        );
+        const segmentSkinned =
+          firstSegment && lastSegment
+            ? drawUiNineSlice(
+                context,
+                "comp_tab_segment",
+                secondSelected ? "segment_focus" : "segment",
+                {
+                  x: firstSegment.x,
+                  y: firstSegment.y,
+                  width: lastSegment.x + lastSegment.width - firstSegment.x,
+                  height: firstSegment.height,
+                },
+              )
+            : false;
+        for (const segment of row.segments) {
+          const visual = segment.visualRect;
+          if (!segmentSkinned) {
+            fillRoundedRect(
+              context,
+              visual.x,
+              visual.y,
+              visual.width,
+              visual.height,
+              theme.radius.button,
+              segment.selected
+                ? token(theme, "action/primary")
+                : token(theme, "bg/raised2"),
+            );
+            strokeRoundedRect(
+              context,
+              visual.x,
+              visual.y,
+              visual.width,
+              visual.height,
+              theme.radius.button,
+              segment.selected
+                ? token(theme, "action/primary")
+                : token(theme, "line/strong"),
+              segment.selected ? theme.stroke.selected : theme.stroke.l1,
+            );
+            drawPressTint(context, theme, visual, theme.radius.button);
+          }
           drawText(
             context,
             segment.label,
@@ -1011,9 +1090,13 @@ export function drawSettings(
             visual.y + visual.height / 2,
             {
               size: theme.typography.caption,
-              color: segment.selected
-                ? token(theme, "text/on-primary")
-                : token(theme, "text/primary"),
+              color: segmentSkinned
+                ? segment.selected
+                  ? "#F9E487"
+                  : "#F1ECFA"
+                : segment.selected
+                  ? token(theme, "text/on-primary")
+                  : token(theme, "text/primary"),
               weight: segment.selected ? "bold" : "normal",
               align: "center",
               baseline: "middle",

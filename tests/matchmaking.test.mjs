@@ -390,7 +390,7 @@ test("match page renders matching and success frames with mirror squads and no e
   const revealedPaper = revealed.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
-      entry.fillStyle === "#F3E4BD" &&
+      entry.fillStyle === "#221F44" &&
       entry.globalAlpha > 0 &&
       entry.globalAlpha < 1,
   );

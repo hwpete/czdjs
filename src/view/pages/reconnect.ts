@@ -7,6 +7,7 @@ import type {
 import type { Rect } from "../ui/nine-slice.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
+import { drawUiSprite } from "../ui/assets.ts";
 import type { ButtonVariant } from "../ui/button.ts";
 import {
   drawText,
@@ -533,6 +534,18 @@ export function drawReconnectPage(
     theme.radius.panel,
     token(theme, "bg/raised"),
   );
+  drawUiSprite(
+    context,
+    "comp_loading_indicator",
+    "connect",
+    {
+      x: layout.fieldRect.x + (layout.fieldRect.width - Math.min(320, layout.fieldRect.width)) / 2,
+      y: layout.fieldRect.y + 16,
+      width: Math.min(320, layout.fieldRect.width),
+      height: Math.min(120, layout.fieldRect.height - 32),
+    },
+    { alpha: 0.36 },
+  );
   drawText(
     context,
     layout.fieldLabel,
@@ -574,6 +587,17 @@ export function drawReconnectPage(
     theme.radius.overlay,
     token(theme, "line/strong"),
     theme.stroke.l2,
+  );
+  drawUiSprite(
+    context,
+    "empty_state_icons",
+    "empty_disconnected@2x",
+    {
+      x: LOGICAL_WIDTH / 2 - 48,
+      y: card.y + 12,
+      width: 96,
+      height: 96,
+    },
   );
 
   for (let index = 0; index < layout.titleLines.length; index += 1) {

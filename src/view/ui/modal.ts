@@ -1,6 +1,7 @@
 import type { AppShell } from "../../app/index.ts";
 import type { Overlay, RenderContext, TouchInput } from "../../app/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
+import { drawUiNineSlice } from "./assets.ts";
 import { drawButton } from "./button.ts";
 import {
   drawText,
@@ -166,25 +167,33 @@ export function createConfirmOverlay(
       context.restore();
 
       const card = layout.cardRect;
-      fillRoundedRect(
+      const skinned = drawUiNineSlice(
         context,
-        card.x,
-        card.y,
-        card.width,
-        card.height,
-        theme.radius.overlay,
-        token(theme, "bg/selected"),
+        "decor_cloud_fret",
+        "l2_9slice",
+        card,
       );
-      strokeRoundedRect(
-        context,
-        card.x,
-        card.y,
-        card.width,
-        card.height,
-        theme.radius.overlay,
-        token(theme, "line/strong"),
-        theme.stroke.l2,
-      );
+      if (!skinned) {
+        fillRoundedRect(
+          context,
+          card.x,
+          card.y,
+          card.width,
+          card.height,
+          theme.radius.overlay,
+          token(theme, "bg/selected"),
+        );
+        strokeRoundedRect(
+          context,
+          card.x,
+          card.y,
+          card.width,
+          card.height,
+          theme.radius.overlay,
+          token(theme, "line/strong"),
+          theme.stroke.l2,
+        );
+      }
       drawText(
         context,
         options.title,

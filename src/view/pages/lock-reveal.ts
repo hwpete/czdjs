@@ -30,6 +30,10 @@ import type {
 } from "../../core/reveal/index.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton } from "../ui/button.ts";
+import {
+  drawUiNineSlice,
+  drawUiSprite,
+} from "../ui/assets.ts";
 import { drawText, estimateTextWidth, fillCircle, fillRoundedRect, strokeRoundedRect } from "../ui/draw.ts";
 import type { Rect } from "../ui/nine-slice.ts";
 import {
@@ -391,25 +395,34 @@ function drawTopBar(
   });
 
   const chip = layout.statusChipRect;
-  fillRoundedRect(
+  const chipSkinned = drawUiNineSlice(
     context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "bg/raised2"),
+    "chip_tab_badge",
+    "chip_default",
+    chip,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!chipSkinned) {
+    fillRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.chipText,
@@ -417,16 +430,22 @@ function drawTopBar(
     chip.y + chip.height / 2,
     {
       size: layout.chipFontSize,
-      color: token(theme, "text/secondary"),
+      color: chipSkinned ? "#F1ECFA" : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
     },
   );
+  const timerSkinned = drawUiSprite(
+    context,
+    "timer_ring",
+    "digit_base_normal",
+    layout.timerRect,
+  );
   drawText(
     context,
     layout.timerText,
-    layout.timerRect.x + layout.timerRect.width - 8,
+    layout.timerRect.x + layout.timerRect.width - (timerSkinned ? 18 : 8),
     layout.timerRect.y + layout.timerRect.height / 2,
     {
       size: layout.timerFontSize,
@@ -450,25 +469,36 @@ function drawWallBand(
     wall.side === "enemy"
       ? token(theme, "enemy/red")
       : token(theme, "ally/blue");
-  fillRoundedRect(
+  const ratio = wall.maxHp > 0 ? Math.max(0, Math.min(1, wall.hp / wall.maxHp)) : 0;
+  const state = ratio <= 0 ? "broken" : ratio <= 0.3 ? "low" : "normal";
+  const skinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    4 * scale,
-    token(theme, "bg/base"),
+    "bar_wall",
+    `${wall.side}_${state}`,
+    rect,
+    { inset: { left: 18, top: 12, right: 18, bottom: 12 } },
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    4 * scale,
-    borderColor,
-    Math.max(1, theme.stroke.l1),
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      4 * scale,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      4 * scale,
+      borderColor,
+      Math.max(1, theme.stroke.l1),
+    );
+  }
   const innerPad = 10 * scale;
   const gap = 8 * scale;
   const labelSize = 24 * scale;
@@ -628,25 +658,34 @@ function drawStatusChip(
   active: boolean,
   fontSize: number,
 ): void {
-  fillRoundedRect(
+  const skinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    rect.height / 2,
-    token(theme, active ? "accent-soft" : "bg/raised"),
+    "chip_tab_badge",
+    active ? "chip_gold_new" : "chip_default",
+    rect,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    rect.height / 2,
-    token(theme, active ? "action/primary" : "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      rect.height / 2,
+      token(theme, active ? "accent-soft" : "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      rect.height / 2,
+      token(theme, active ? "action/primary" : "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     text,
@@ -654,7 +693,11 @@ function drawStatusChip(
     rect.y + rect.height / 2,
     {
       size: fontSize,
-      color: token(theme, active ? "action/primary" : "text/secondary"),
+      color: skinned
+        ? active
+          ? "#1E1629"
+          : "#F1ECFA"
+        : token(theme, active ? "action/primary" : "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
@@ -669,25 +712,33 @@ function drawWaitOverlay(
   view: LockRevealView,
 ): void {
   const rect = layout.overlayRect;
-  fillRoundedRect(
+  const skinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "panel_dialog",
+    "dialog_9slice",
+    rect,
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
   const centerX = rect.x + rect.width / 2;
   const titleY = rect.y + 24 + (layout.overlayTitleSize * 1.4) / 2;
   drawText(context, view.waitTitle, centerX, titleY, {
@@ -833,25 +884,34 @@ export function drawLockRevealModal(
   const capsuleHeight = 56;
   const capsuleX = (LOGICAL_WIDTH - capsuleWidth) / 2;
   const capsuleY = field.y + 12;
-  fillRoundedRect(
+  const capsuleSkinned = drawUiNineSlice(
     context,
-    capsuleX,
-    capsuleY,
-    capsuleWidth,
-    capsuleHeight,
-    28,
-    token(theme, "bg/raised"),
+    "chip_tab_badge",
+    "chip_default",
+    { x: capsuleX, y: capsuleY, width: capsuleWidth, height: capsuleHeight },
+    { slice: [18, 14, 18, 14] },
   );
-  strokeRoundedRect(
-    context,
-    capsuleX,
-    capsuleY,
-    capsuleWidth,
-    capsuleHeight,
-    28,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!capsuleSkinned) {
+    fillRoundedRect(
+      context,
+      capsuleX,
+      capsuleY,
+      capsuleWidth,
+      capsuleHeight,
+      28,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      capsuleX,
+      capsuleY,
+      capsuleWidth,
+      capsuleHeight,
+      28,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   const label = `第 ${view.round}/${view.roundsTotal} 回合 · 对手准备中`;
   const labelSize = fitFontSize(label, theme.typography.body, capsuleWidth - 40, 14);
   drawText(context, label, LOGICAL_WIDTH / 2, capsuleY + 24, {

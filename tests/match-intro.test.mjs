@@ -468,7 +468,7 @@ test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and s
     recorder.ops.some(
       (entry) =>
         entry.op === "fillRect" &&
-        entry.fillStyle === "#F3E4BD" &&
+        entry.fillStyle === "#221F44" &&
         entry.args[2] === 750 &&
         entry.args[3] === layout.logicalHeight,
     ),
@@ -477,7 +477,7 @@ test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and s
   const mapDarkBlock = recorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
-      entry.fillStyle === "#8A7355" &&
+      entry.fillStyle === "#8A86AD" &&
       entry.globalAlpha > 0 &&
       entry.args[0] === layout.mapViewportRect.x &&
       entry.args[1] === layout.mapViewportRect.y &&
@@ -488,7 +488,7 @@ test("render: paper-ink intro omits lineups, zooms map, pulls out prep HUD and s
   const opaqueOverlay = recorder.ops.find(
     (entry) =>
       entry.op === "fillRect" &&
-      (entry.fillStyle === "#182B31" || entry.fillStyle === "#8A7355") &&
+      (entry.fillStyle === "#FFFFFF" || entry.fillStyle === "#8A86AD") &&
       entry.globalAlpha === 1 &&
       entry.args[2] >= 750 &&
       entry.args[3] >= layout.logicalHeight,

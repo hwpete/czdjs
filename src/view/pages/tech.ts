@@ -35,6 +35,12 @@ import type {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint, hitTestButton } from "../ui/button.ts";
 import {
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiSprite,
+  techIconKeyFor,
+} from "../ui/assets.ts";
+import {
   drawDashedRect,
   drawText,
   estimateTextWidth,
@@ -1565,25 +1571,34 @@ function drawTechTopBar(
   context.restore();
 
   const chip = layout.chipRect;
-  fillRoundedRect(
+  const chipSkinned = drawUiNineSlice(
     context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "bg/raised2"),
+    "chip_tab_badge",
+    "chip_default",
+    chip,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!chipSkinned) {
+    fillRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.chipText,
@@ -1591,7 +1606,7 @@ function drawTechTopBar(
     chip.y + chip.height / 2,
     {
       size: layout.chipFontSize,
-      color: token(theme, "text/secondary"),
+      color: chipSkinned ? "#F1ECFA" : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
@@ -1667,25 +1682,51 @@ function drawTechCard(
   card: TechCardView,
 ): void {
   const visual = resolveTechCardVisual(theme, card);
-  fillRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.panel,
-    visual.fill,
-  );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.panel,
-    visual.borderColor,
-    visual.borderWidth,
-  );
+  const assetVariant =
+    card.state === "confirmed"
+      ? card.currentTier >= 3
+        ? "maxed"
+        : "confirmed"
+      : card.state === "disabled"
+        ? "insufficient"
+        : card.state === "provisional"
+          ? "selected"
+          : card.isDefault
+            ? "default"
+            : "normal";
+  const skinned = drawUiSprite(context, "tech_card", assetVariant, rect);
+  if (!skinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      visual.fill,
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.panel,
+      visual.borderColor,
+      visual.borderWidth,
+    );
+  }
+  const techIcon = techIconKeyFor(card.familyId || card.techId);
+  if (techIcon) {
+    drawUiIcon(
+      context,
+      "ico_tech",
+      techIcon,
+      rect.x + rect.width / 2,
+      rect.y + (theme.preferences.largeText ? 30 : 28),
+      Math.min(36, rect.width * 0.22),
+    );
+  }
   const large = theme.preferences.largeText;
   if (card.isDefault) {
     drawBadge(
@@ -1834,25 +1875,33 @@ export function drawTechChoicePanel(
   cardMotion?: TechCardMotion,
 ): void {
   const panel = layout.panelRect;
-  fillRoundedRect(
+  const panelSkinned = drawUiNineSlice(
     context,
-    panel.x,
-    panel.y,
-    panel.width,
-    panel.height,
-    theme.radius.overlay,
-    token(theme, "bg/raised"),
+    "panel_dialog",
+    "detail_sheet_9slice",
+    panel,
   );
-  strokeRoundedRect(
-    context,
-    panel.x,
-    panel.y,
-    panel.width,
-    panel.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!panelSkinned) {
+    fillRoundedRect(
+      context,
+      panel.x,
+      panel.y,
+      panel.width,
+      panel.height,
+      theme.radius.overlay,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      panel.x,
+      panel.y,
+      panel.width,
+      panel.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
   fillRoundedRect(
     context,
     panel.x + 2,
@@ -2066,25 +2115,45 @@ export function drawTechDetail(
   context.restore();
 
   const card = layout.cardRect;
-  fillRoundedRect(
+  const cardSkinned = drawUiNineSlice(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "bg/base"),
+    "comp_detail_card",
+    "tech",
+    card,
+    { inset: { left: 24, top: 24, right: 24, bottom: 24 } },
   );
-  strokeRoundedRect(
-    context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!cardSkinned) {
+    fillRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  const detailIcon = techIconKeyFor(model.optionId);
+  if (detailIcon) {
+    drawUiIcon(
+      context,
+      "ico_tech",
+      detailIcon,
+      layout.titleX - 24,
+      layout.titleY,
+      34,
+    );
+  }
 
   drawText(context, model.name, layout.titleX, layout.titleY, {
     size: layout.titleSize,

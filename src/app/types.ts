@@ -1,5 +1,6 @@
 import type { PlatformCanvas2DContext } from "../platform/types.ts";
 import type { Viewport } from "../view/canvas/viewport.ts";
+import type { UiArtRenderer } from "../view/ui/assets.ts";
 
 export type TouchInputType =
   | "start"
@@ -26,6 +27,7 @@ export interface RenderContext {
   readonly logicalWidth: number;
   readonly logicalHeight: number;
   readonly now: number;
+  readonly uiArt?: UiArtRenderer | null;
 }
 
 export interface Page {

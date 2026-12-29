@@ -113,6 +113,17 @@ export interface PlatformCanvas2DContext {
   fill(): void;
   stroke(): void;
   fillText(text: string, x: number, y: number): void;
+  drawImage?(
+    image: unknown,
+    sourceX: number,
+    sourceY: number,
+    sourceWidth: number,
+    sourceHeight: number,
+    destinationX: number,
+    destinationY: number,
+    destinationWidth: number,
+    destinationHeight: number,
+  ): void;
 }
 
 export interface PlatformCanvas {

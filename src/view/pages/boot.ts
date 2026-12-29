@@ -39,6 +39,10 @@ import type {
 } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
+import {
+  drawUiNineSlice,
+  drawUiSprite,
+} from "../ui/assets.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
   drawDashedRect,
@@ -401,45 +405,56 @@ export function drawBoot(
     return;
   }
 
-  // Brand illustration reserved area (dashed placeholder, no art asset yet).
-  drawDashedRect(
+  // Brand illustration reserved area; the runtime title asset replaces the
+  // placeholder when it is available and falls back to the original frame.
+  const brandArtSkinned = drawUiSprite(
     context,
-    layout.artRect.x,
-    layout.artRect.y,
-    layout.artRect.width,
-    layout.artRect.height,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-    10,
-    6,
+    "title_home_brand",
+    "main",
+    layout.artRect,
   );
-  drawText(
-    context,
-    BOOT_ART_PLACEHOLDER_LABEL,
-    layout.artRect.x + layout.artRect.width / 2,
-    layout.artRect.y + layout.artRect.height / 2,
-    {
-      size: theme.typography.caption,
-      color: token(theme, "text/secondary"),
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (!brandArtSkinned) {
+    drawDashedRect(
+      context,
+      layout.artRect.x,
+      layout.artRect.y,
+      layout.artRect.width,
+      layout.artRect.height,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+      10,
+      6,
+    );
+    drawText(
+      context,
+      BOOT_ART_PLACEHOLDER_LABEL,
+      layout.artRect.x + layout.artRect.width / 2,
+      layout.artRect.y + layout.artRect.height / 2,
+      {
+        size: theme.typography.caption,
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
 
-  drawText(
-    context,
-    BOOT_BRAND_TITLE,
-    LOGICAL_WIDTH / 2,
-    layout.brandY + layout.brandFontSize / 2,
-    {
-      size: layout.brandFontSize,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
+  if (!brandArtSkinned) {
+    drawText(
+      context,
+      BOOT_BRAND_TITLE,
+      LOGICAL_WIDTH / 2,
+      layout.brandY + layout.brandFontSize / 2,
+      {
+        size: layout.brandFontSize,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+        family: "serif",
+      },
+    );
+  }
 
   for (let index = 0; index < BOOT_INFO_ITEMS.length; index += 1) {
     const item = BOOT_INFO_ITEMS[index];
@@ -447,25 +462,33 @@ export function drawBoot(
     if (!rect) {
       continue;
     }
-    fillRoundedRect(
+    const infoSkinned = drawUiNineSlice(
       context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      token(theme, "bg/raised"),
+      "panel_dialog",
+      "dialog_9slice",
+      rect,
     );
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l1,
-    );
+    if (!infoSkinned) {
+      fillRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        theme.radius.panel,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        theme.radius.panel,
+        token(theme, "line/strong"),
+        theme.stroke.l1,
+      );
+    }
     drawText(context, item.label, rect.x + rect.width / 2, rect.y + 22, {
       size: layout.infoLabelFontSize,
       color: token(theme, "text/secondary"),
@@ -550,35 +573,43 @@ export function drawBoot(
 
   // Indeterminate looping bar: no percentage, no fake progress.
   const track = layout.progressRect;
-  fillRoundedRect(
+  const progressSkinned = drawUiSprite(
     context,
-    track.x,
-    track.y,
-    track.width,
-    track.height,
-    track.height / 2,
-    token(theme, "bg/raised2"),
+    "comp_loading_indicator",
+    theme.preferences.reducedMotion ? "bar_reduced" : "bar",
+    track,
   );
-  strokeRoundedRect(
-    context,
-    track.x,
-    track.y,
-    track.width,
-    track.height,
-    track.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
-  const thumb = layout.progressThumbRect;
-  fillRoundedRect(
-    context,
-    thumb.x,
-    thumb.y,
-    thumb.width,
-    thumb.height,
-    thumb.height / 2,
-    token(theme, "action/primary"),
-  );
+  if (!progressSkinned) {
+    fillRoundedRect(
+      context,
+      track.x,
+      track.y,
+      track.width,
+      track.height,
+      track.height / 2,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      track.x,
+      track.y,
+      track.width,
+      track.height,
+      track.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+    const thumb = layout.progressThumbRect;
+    fillRoundedRect(
+      context,
+      thumb.x,
+      thumb.y,
+      thumb.width,
+      thumb.height,
+      thumb.height / 2,
+      token(theme, "action/primary"),
+    );
+  }
 
   drawText(
     context,
@@ -599,6 +630,17 @@ function drawErrorFrame(
   theme: UiTheme,
   layout: BootLayout,
 ): void {
+  drawUiSprite(
+    context,
+    "empty_state_icons",
+    "empty_load_failed@2x",
+    {
+      x: LOGICAL_WIDTH / 2 - 48,
+      y: Math.max(180, layout.errorTitleY - 112),
+      width: 96,
+      height: 96,
+    },
+  );
   const titleColor =
     layout.phase === "version_incompatible"
       ? token(theme, "sem/warning")

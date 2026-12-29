@@ -63,6 +63,7 @@ import {
   REVEAL_PAGE_ID,
 } from "../view/pages/index.ts";
 import { createTheme } from "../view/ui/tokens.ts";
+import type { UiArtRenderer } from "../view/ui/assets.ts";
 import type { UiPreferences } from "../view/ui/tokens.ts";
 import type {
   BattleCameraState,
@@ -120,6 +121,7 @@ export interface GameRuntimeOptions {
   readonly sensitiveWords?: readonly string[];
   readonly onLog?: (message: string) => void;
   readonly onError?: (message: string) => void;
+  readonly uiArt?: UiArtRenderer | null;
 }
 
 export interface GameRuntimePages {
@@ -1398,7 +1400,10 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
         resources: options.resources,
         save: saveStore,
       });
-      if (result.ok) ensureAllGeneralsUnlocked();
+      if (result.ok) {
+        await options.uiArt?.preload();
+        ensureAllGeneralsUnlocked();
+      }
       return result;
     },
     now,
@@ -1425,6 +1430,7 @@ export function createGameRuntime(options: GameRuntimeOptions): GameRuntime {
     root: bootPage,
     now,
     scheduler: options.scheduler,
+    uiArt: options.uiArt ?? null,
     motion: {
       reducedMotion: () => readUiPreferences().reducedMotion === true,
       pageDurationMs: 260,

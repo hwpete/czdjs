@@ -49,6 +49,11 @@ import type {
 } from "../../platform/types.ts";
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, drawPressTint } from "../ui/button.ts";
+import {
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiSprite,
+} from "../ui/assets.ts";
 import type { ButtonSpec } from "../ui/button.ts";
 import {
   drawDashedRect,
@@ -804,37 +809,55 @@ function drawTopIcon(
   icon: HomeTopIconLayout,
 ): void {
   const { iconRect } = icon;
-  fillRoundedRect(
+  const frameSkinned = drawUiNineSlice(
     context,
-    iconRect.x,
-    iconRect.y,
-    iconRect.width,
-    iconRect.height,
-    theme.radius.button,
-    token(theme, "bg/raised"),
+    "button_icon_frame",
+    "normal",
+    icon.hitRect,
   );
-  strokeRoundedRect(
+  if (!frameSkinned) {
+    fillRoundedRect(
+      context,
+      iconRect.x,
+      iconRect.y,
+      iconRect.width,
+      iconRect.height,
+      theme.radius.button,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      iconRect.x,
+      iconRect.y,
+      iconRect.width,
+      iconRect.height,
+      theme.radius.button,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  const iconDrawn = drawUiIcon(
     context,
-    iconRect.x,
-    iconRect.y,
-    iconRect.width,
-    iconRect.height,
-    theme.radius.button,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    icon.glyph,
+    "ico_action_family",
+    icon.id === "settings" ? "ico_action_settings" : "ico_action_tutorial",
     iconRect.x + iconRect.width / 2,
     iconRect.y + iconRect.height / 2,
-    {
-      size: icon.iconGlyphSize,
-      color: token(theme, "text/secondary"),
-      align: "center",
-      baseline: "middle",
-    },
+    38,
   );
+  if (!iconDrawn) {
+    drawText(
+      context,
+      icon.glyph,
+      iconRect.x + iconRect.width / 2,
+      iconRect.y + iconRect.height / 2,
+      {
+        size: icon.iconGlyphSize,
+        color: token(theme, "text/secondary"),
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
   drawText(
     context,
     icon.label,
@@ -847,7 +870,9 @@ function drawTopIcon(
       baseline: "top",
     },
   );
-  drawPressTint(context, theme, iconRect, theme.radius.button);
+  if (!frameSkinned) {
+    drawPressTint(context, theme, iconRect, theme.radius.button);
+  }
 }
 
 function drawModeButton(
@@ -857,134 +882,83 @@ function drawModeButton(
 ): void {
   const rect = button.visualRect;
   const radius = theme.radius.overlay;
-  const fill = button.enabled
-    ? button.primary
-      ? token(theme, "bg/raised2")
-      : token(theme, "bg/raised")
-    : token(theme, "bg/raised");
-  fillRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    radius,
-    fill,
-  );
-  if (button.enabled) {
-    drawPressTint(context, theme, rect, radius);
+  const assetVariant = !button.enabled
+    ? "player_disabled"
+    : button.primary
+      ? "human_selected"
+      : "human_default";
+  const skinned = drawUiSprite(context, "mode_button", assetVariant, rect);
+  if (!skinned) {
+    const fill = button.enabled
+      ? button.primary
+        ? token(theme, "bg/raised2")
+        : token(theme, "bg/raised")
+      : token(theme, "bg/raised");
+    fillRoundedRect(context, rect.x, rect.y, rect.width, rect.height, radius, fill);
+    if (button.enabled) {
+      drawPressTint(context, theme, rect, radius);
+    }
+    if (button.enabled && button.primary) {
+      strokeRoundedRect(context, rect.x - 3, rect.y - 3, rect.width + 6, rect.height + 6, radius + 2, token(theme, "accent-soft"), theme.stroke.l2);
+      strokeRoundedRect(context, rect.x, rect.y, rect.width, rect.height, radius, token(theme, "action/primary"), Math.max(3, theme.stroke.selected));
+    } else if (button.enabled) {
+      strokeRoundedRect(context, rect.x, rect.y, rect.width, rect.height, radius, token(theme, "line/strong"), theme.stroke.l2);
+    } else {
+      drawDashedRect(context, rect.x, rect.y, rect.width, rect.height, token(theme, "line/strong"), Math.max(1, theme.stroke.l1), 12, 8);
+    }
   }
-  if (button.enabled && button.primary) {
-    strokeRoundedRect(
-      context,
-      rect.x - 3,
-      rect.y - 3,
-      rect.width + 6,
-      rect.height + 6,
-      radius + 2,
-      token(theme, "accent-soft"),
-      theme.stroke.l2,
-    );
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      radius,
-      token(theme, "action/primary"),
-      Math.max(3, theme.stroke.selected),
-    );
-  } else if (button.enabled) {
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      radius,
-      token(theme, "line/strong"),
-      theme.stroke.l2,
-    );
-  } else {
-    drawDashedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      token(theme, "line/strong"),
-      Math.max(1, theme.stroke.l1),
-      12,
-      8,
-    );
-  }
-  const glyphColor = button.enabled
-    ? token(theme, "text/primary")
-    : token(theme, "text/disabled");
-  const labelColor = button.enabled
-    ? token(theme, "text/primary")
-    : token(theme, "text/disabled");
-  drawText(
-    context,
-    button.glyph,
-    rect.x + rect.width / 2,
-    button.glyphCenterY,
-    {
-      size: button.glyphSize,
-      color: glyphColor,
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
-  drawText(
-    context,
-    button.label,
-    rect.x + rect.width / 2,
-    button.labelCenterY,
-    {
-      size: button.labelSize,
-      color: labelColor,
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-      family: "serif",
-    },
-  );
+  const glyphColor = skinned
+    ? button.enabled && button.primary
+      ? "#1E1629"
+      : button.enabled
+        ? "#FFFFFF"
+        : "#B5AECB"
+    : button.enabled
+      ? token(theme, "text/primary")
+      : token(theme, "text/disabled");
+  const labelColor = skinned
+    ? button.enabled && button.primary
+      ? "#1E1629"
+      : button.enabled
+        ? "#FFFFFF"
+        : "#B5AECB"
+    : button.enabled
+      ? token(theme, "text/primary")
+      : token(theme, "text/disabled");
+  drawText(context, button.glyph, rect.x + rect.width / 2, button.glyphCenterY, {
+    size: button.glyphSize,
+    color: glyphColor,
+    align: "center",
+    baseline: "middle",
+    family: "serif",
+  });
+  drawText(context, button.label, rect.x + rect.width / 2, button.labelCenterY, {
+    size: button.labelSize,
+    color: labelColor,
+    weight: "bold",
+    align: "center",
+    baseline: "middle",
+    family: "serif",
+  });
   if (button.tag && button.tagRect) {
     const tag = button.tagRect;
-    fillRoundedRect(
+    const tagSkinned = drawUiNineSlice(
       context,
-      tag.x,
-      tag.y,
-      tag.width,
-      tag.height,
-      theme.radius.button,
-      token(theme, "bg/raised"),
+      "chip_tab_badge",
+      button.enabled ? "chip_default" : "chip_coral_limited",
+      tag,
+      { slice: [16, 12, 16, 12] },
     );
-    strokeRoundedRect(
-      context,
-      tag.x,
-      tag.y,
-      tag.width,
-      tag.height,
-      theme.radius.button,
-      token(theme, "line/soft"),
-      theme.stroke.l1,
-    );
-    drawText(
-      context,
-      button.tag,
-      tag.x + tag.width / 2,
-      tag.y + tag.height / 2,
-      {
-        size: button.tagSize,
-        color: token(theme, "text/disabled"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
+    if (!tagSkinned) {
+      fillRoundedRect(context, tag.x, tag.y, tag.width, tag.height, theme.radius.button, token(theme, "bg/raised"));
+      strokeRoundedRect(context, tag.x, tag.y, tag.width, tag.height, theme.radius.button, token(theme, "line/soft"), theme.stroke.l1);
+    }
+    drawText(context, button.tag, tag.x + tag.width / 2, tag.y + tag.height / 2, {
+      size: button.tagSize,
+      color: tagSkinned ? "#FFFFFF" : token(theme, "text/disabled"),
+      align: "center",
+      baseline: "middle",
+    });
   }
 }
 
@@ -997,194 +971,78 @@ function drawRail(
     const handle = rail.handleRect;
     const glyphRect = rail.handleGlyphRect;
     if (!handle || !glyphRect) return;
-    fillRoundedRect(
-      context,
-      handle.x,
-      handle.y,
-      handle.width,
-      handle.height,
-      theme.radius.panel,
-      token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      handle.x,
-      handle.y,
-      handle.width,
-      handle.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l1,
-    );
-    drawPressTint(context, theme, handle, theme.radius.panel);
-    fillRoundedRect(
-      context,
-      glyphRect.x,
-      glyphRect.y,
-      glyphRect.width,
-      glyphRect.height,
-      theme.radius.panel,
-      token(theme, "bg/raised2"),
-    );
-    strokeRoundedRect(
-      context,
-      glyphRect.x,
-      glyphRect.y,
-      glyphRect.width,
-      glyphRect.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l2,
-    );
-    drawText(
-      context,
-      rail.handleGlyph,
-      glyphRect.x + glyphRect.width / 2,
-      glyphRect.y + glyphRect.height / 2,
-      {
-        size: Math.max(22, theme.typography.caption),
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
-    drawText(
-      context,
-      rail.handleLabel,
-      handle.x + handle.width / 2,
-      glyphRect.y + glyphRect.height + 4,
-      {
-        size: rail.handleFontSize,
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "top",
-      },
-    );
+    const skinned = drawUiSprite(context, "rail_entry", "rail_handle_expand", handle);
+    if (!skinned) {
+      fillRoundedRect(context, handle.x, handle.y, handle.width, handle.height, theme.radius.panel, token(theme, "bg/raised"));
+      strokeRoundedRect(context, handle.x, handle.y, handle.width, handle.height, theme.radius.panel, token(theme, "line/strong"), theme.stroke.l1);
+      drawPressTint(context, theme, handle, theme.radius.panel);
+      fillRoundedRect(context, glyphRect.x, glyphRect.y, glyphRect.width, glyphRect.height, theme.radius.panel, token(theme, "bg/raised2"));
+      strokeRoundedRect(context, glyphRect.x, glyphRect.y, glyphRect.width, glyphRect.height, theme.radius.panel, token(theme, "line/strong"), theme.stroke.l2);
+    }
+    drawText(context, rail.handleGlyph, glyphRect.x + glyphRect.width / 2, glyphRect.y + glyphRect.height / 2, {
+      size: Math.max(22, theme.typography.caption),
+      color: skinned ? "#F5CC53" : token(theme, "text/secondary"),
+      align: "center",
+      baseline: "middle",
+    });
+    drawText(context, rail.handleLabel, handle.x + handle.width / 2, glyphRect.y + glyphRect.height + 4, {
+      size: rail.handleFontSize,
+      color: token(theme, "text/secondary"),
+      align: "center",
+      baseline: "top",
+    });
     return;
   }
 
   const collapse = rail.collapseRect;
   const collapseGlyph = rail.collapseGlyphRect;
   if (collapse && collapseGlyph) {
-    fillRoundedRect(
-      context,
-      collapse.x,
-      collapse.y,
-      collapse.width,
-      collapse.height,
-      theme.radius.panel,
-      token(theme, "bg/raised2"),
-    );
-    strokeRoundedRect(
-      context,
-      collapse.x,
-      collapse.y,
-      collapse.width,
-      collapse.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l1,
-    );
-    drawPressTint(context, theme, collapse, theme.radius.panel);
-    fillRoundedRect(
-      context,
-      collapseGlyph.x,
-      collapseGlyph.y,
-      collapseGlyph.width,
-      collapseGlyph.height,
-      theme.radius.button,
-      token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      collapseGlyph.x,
-      collapseGlyph.y,
-      collapseGlyph.width,
-      collapseGlyph.height,
-      theme.radius.button,
-      token(theme, "line/strong"),
-      theme.stroke.l1,
-    );
-    drawText(
-      context,
-      HOME_RAIL_COLLAPSE_GLYPH,
-      collapseGlyph.x + collapseGlyph.width / 2,
-      collapseGlyph.y + collapseGlyph.height / 2,
-      {
-        size: Math.max(22, theme.typography.caption),
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
-    drawText(
-      context,
-      HOME_RAIL_COLLAPSE_LABEL,
-      rail.collapseLabelX,
-      rail.collapseLabelY,
-      {
-        size: rail.handleFontSize,
-        color: token(theme, "text/secondary"),
-        align: "left",
-        baseline: "middle",
-      },
-    );
+    const skinned = drawUiSprite(context, "rail_entry", "rail_handle_collapse", collapse);
+    if (!skinned) {
+      fillRoundedRect(context, collapse.x, collapse.y, collapse.width, collapse.height, theme.radius.panel, token(theme, "bg/raised2"));
+      strokeRoundedRect(context, collapse.x, collapse.y, collapse.width, collapse.height, theme.radius.panel, token(theme, "line/strong"), theme.stroke.l1);
+      drawPressTint(context, theme, collapse, theme.radius.panel);
+    }
+    drawText(context, HOME_RAIL_COLLAPSE_GLYPH, collapseGlyph.x + collapseGlyph.width / 2, collapseGlyph.y + collapseGlyph.height / 2, {
+      size: Math.max(22, theme.typography.caption),
+      color: skinned ? "#F5CC53" : token(theme, "text/secondary"),
+      align: "center",
+      baseline: "middle",
+    });
+    drawText(context, HOME_RAIL_COLLAPSE_LABEL, rail.collapseLabelX, rail.collapseLabelY, {
+      size: rail.handleFontSize,
+      color: token(theme, "text/secondary"),
+      align: "left",
+      baseline: "middle",
+    });
   }
 
   for (const item of rail.items) {
     const rect = item.visualRect;
     const isDoc = item.group === "reference";
-    fillRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      isDoc ? token(theme, "bg/raised2") : token(theme, "bg/raised"),
-    );
-    strokeRoundedRect(
-      context,
-      rect.x,
-      rect.y,
-      rect.width,
-      rect.height,
-      theme.radius.panel,
-      isDoc ? token(theme, "line/strong") : token(theme, "line/soft"),
-      theme.stroke.l1,
-    );
-    drawPressTint(context, theme, rect, theme.radius.panel);
-    fillRoundedRect(
-      context,
-      item.iconRect.x,
-      item.iconRect.y,
-      item.iconRect.width,
-      item.iconRect.height,
-      theme.radius.panel,
-      token(theme, "bg/raised2"),
-    );
-    strokeRoundedRect(
-      context,
-      item.iconRect.x,
-      item.iconRect.y,
-      item.iconRect.width,
-      item.iconRect.height,
-      theme.radius.panel,
-      token(theme, "line/strong"),
-      theme.stroke.l2,
-    );
-    drawText(
-      context,
-      item.glyph,
-      item.iconRect.x + item.iconRect.width / 2,
-      item.iconRect.y + item.iconRect.height / 2,
-      {
-        size: item.iconGlyphSize,
-        color: token(theme, "text/secondary"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
+    const assetVariant =
+      item.id === "shop"
+        ? "shop"
+        : item.id === "monthly"
+          ? "month"
+          : item.id === "activity"
+            ? "event"
+            : "wiki";
+    const itemSkinned = drawUiSprite(context, "rail_entry", assetVariant, rect);
+    if (!itemSkinned) {
+      fillRoundedRect(context, rect.x, rect.y, rect.width, rect.height, theme.radius.panel, isDoc ? token(theme, "bg/raised2") : token(theme, "bg/raised"));
+      strokeRoundedRect(context, rect.x, rect.y, rect.width, rect.height, theme.radius.panel, isDoc ? token(theme, "line/strong") : token(theme, "line/soft"), theme.stroke.l1);
+      drawPressTint(context, theme, rect, theme.radius.panel);
+      fillRoundedRect(context, item.iconRect.x, item.iconRect.y, item.iconRect.width, item.iconRect.height, theme.radius.panel, token(theme, "bg/raised2"));
+      strokeRoundedRect(context, item.iconRect.x, item.iconRect.y, item.iconRect.width, item.iconRect.height, theme.radius.panel, token(theme, "line/strong"), theme.stroke.l2);
+    }
+    drawText(context, item.glyph, item.iconRect.x + item.iconRect.width / 2, item.iconRect.y + item.iconRect.height / 2, {
+      size: item.iconGlyphSize,
+      color: itemSkinned ? "#1E1629" : token(theme, "text/secondary"),
+      weight: itemSkinned ? "bold" : "normal",
+      align: "center",
+      baseline: "middle",
+    });
     for (const char of item.labelChars) {
       drawText(context, char.char, char.cx, char.cy, {
         size: item.labelFontSize,
@@ -1193,37 +1051,19 @@ function drawRail(
         baseline: "middle",
       });
     }
-    fillRoundedRect(
-      context,
-      item.tagRect.x,
-      item.tagRect.y,
-      item.tagRect.width,
-      item.tagRect.height,
-      theme.radius.button,
-      token(theme, "bg/raised2"),
-    );
-    strokeRoundedRect(
-      context,
-      item.tagRect.x,
-      item.tagRect.y,
-      item.tagRect.width,
-      item.tagRect.height,
-      theme.radius.button,
-      token(theme, "line/soft"),
-      theme.stroke.l1,
-    );
-    drawText(
-      context,
-      item.tag,
-      item.tagRect.x + item.tagRect.width / 2,
-      item.tagRect.y + item.tagRect.height / 2,
-      {
-        size: item.tagFontSize,
-        color: token(theme, "text/disabled"),
-        align: "center",
-        baseline: "middle",
-      },
-    );
+    const tagSkinned = drawUiNineSlice(context, "chip_tab_badge", "chip_default", item.tagRect, {
+      slice: [16, 12, 16, 12],
+    });
+    if (!tagSkinned) {
+      fillRoundedRect(context, item.tagRect.x, item.tagRect.y, item.tagRect.width, item.tagRect.height, theme.radius.button, token(theme, "bg/raised2"));
+      strokeRoundedRect(context, item.tagRect.x, item.tagRect.y, item.tagRect.width, item.tagRect.height, theme.radius.button, token(theme, "line/soft"), theme.stroke.l1);
+    }
+    drawText(context, item.tag, item.tagRect.x + item.tagRect.width / 2, item.tagRect.y + item.tagRect.height / 2, {
+      size: item.tagFontSize,
+      color: tagSkinned ? "#FFFFFF" : token(theme, "text/disabled"),
+      align: "center",
+      baseline: "middle",
+    });
   }
 }
 
@@ -1373,6 +1213,17 @@ export function drawHome(
       family: "serif",
     },
   );
+  drawUiSprite(
+    context,
+    "comp_avatar_frame",
+    "frame_72",
+    {
+      x: layout.avatarCenter.x - layout.avatarRadius,
+      y: layout.avatarCenter.y - layout.avatarRadius,
+      width: layout.avatarRadius * 2,
+      height: layout.avatarRadius * 2,
+    },
+  );
   drawText(
     context,
     HOME_PROFILE_LABEL,
@@ -1417,29 +1268,42 @@ export function drawHome(
   context.restore();
 
   // Brand and mode area.
-  drawText(
+  const brandSkinned = drawUiSprite(
     context,
-    layout.brandText,
-    LOGICAL_WIDTH / 2,
-    layout.brandTop,
+    "title_home_brand",
+    "main",
     {
-      size: layout.brandFontSize,
-      color: token(theme, "action/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "top",
-      family: "serif",
+      x: 0,
+      y: Math.max(0, layout.brandTop - 8),
+      width: LOGICAL_WIDTH,
+      height: 104,
     },
   );
-  context.save();
-  context.fillStyle = token(theme, "line/soft");
-  context.fillRect(
-    layout.brandRuleRect.x,
-    layout.brandRuleRect.y,
-    layout.brandRuleRect.width,
-    layout.brandRuleRect.height,
-  );
-  context.restore();
+  if (!brandSkinned) {
+    drawText(
+      context,
+      layout.brandText,
+      LOGICAL_WIDTH / 2,
+      layout.brandTop,
+      {
+        size: layout.brandFontSize,
+        color: token(theme, "action/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "top",
+        family: "serif",
+      },
+    );
+    context.save();
+    context.fillStyle = token(theme, "line/soft");
+    context.fillRect(
+      layout.brandRuleRect.x,
+      layout.brandRuleRect.y,
+      layout.brandRuleRect.width,
+      layout.brandRuleRect.height,
+    );
+    context.restore();
+  }
   drawText(
     context,
     layout.modeLabelText,
@@ -1457,25 +1321,34 @@ export function drawHome(
   }
   if (layout.ladderVisible && layout.ladderRect) {
     const ladder = layout.ladderRect;
-    fillRoundedRect(
+    const ladderSkinned = drawUiNineSlice(
       context,
-      ladder.x,
-      ladder.y,
-      ladder.width,
-      ladder.height,
-      ladder.height / 2,
-      token(theme, "bg/raised"),
+      "chip_tab_badge",
+      "chip_default",
+      ladder,
+      { slice: [16, 12, 16, 12] },
     );
-    strokeRoundedRect(
-      context,
-      ladder.x,
-      ladder.y,
-      ladder.width,
-      ladder.height,
-      ladder.height / 2,
-      token(theme, "line/soft"),
-      theme.stroke.l1,
-    );
+    if (!ladderSkinned) {
+      fillRoundedRect(
+        context,
+        ladder.x,
+        ladder.y,
+        ladder.width,
+        ladder.height,
+        ladder.height / 2,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        ladder.x,
+        ladder.y,
+        ladder.width,
+        ladder.height,
+        ladder.height / 2,
+        token(theme, "line/soft"),
+        theme.stroke.l1,
+      );
+    }
     drawText(
       context,
       HOME_LADDER_TEXT,
@@ -1483,7 +1356,7 @@ export function drawHome(
       ladder.y + ladder.height / 2,
       {
         size: layout.ladderFontSize,
-        color: token(theme, "text/disabled"),
+        color: ladderSkinned ? "#F1ECFA" : token(theme, "text/disabled"),
         align: "center",
         baseline: "middle",
       },
@@ -1576,6 +1449,29 @@ export function drawHome(
   context.fillRect(0, layout.navRect.y, LOGICAL_WIDTH, 2);
   context.restore();
   for (const button of layout.navButtons) {
+    const navSkinned = drawUiSprite(
+      context,
+      "nav_global",
+      button.active ? "tab_selected" : "tab_default",
+      button.visualRect,
+    );
+    if (navSkinned) {
+      drawText(
+        context,
+        button.label,
+        button.visualRect.x + button.visualRect.width / 2,
+        button.visualRect.y + button.visualRect.height / 2,
+        {
+          size: button.labelSize,
+          color: button.active ? "#1E1629" : "#FFFFFF",
+          weight: "bold",
+          align: "center",
+          baseline: "middle",
+          family: "serif",
+        },
+      );
+      continue;
+    }
     const spec: ButtonSpec = {
       id: `home-nav-${button.id}`,
       rect: button.visualRect,

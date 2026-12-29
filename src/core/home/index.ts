@@ -29,6 +29,7 @@ export type {
   ReferenceTechFamilyItem,
   ReferenceTechTierItem,
   ReferenceUnitItem,
+  ReferenceUnitStat,
 } from "./reference.ts";
 
 export const HOME_SCREEN_ID = "SCR-01" as const;

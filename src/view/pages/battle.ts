@@ -55,6 +55,13 @@ import {
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from "../canvas/viewport.ts";
 import { drawButton, hitTestButton } from "../ui/button.ts";
 import {
+  drawUiBusinessGlyph,
+  drawUiIcon,
+  drawUiNineSlice,
+  drawUiSprite,
+  techIconKeyFor,
+} from "../ui/assets.ts";
+import {
   GENERAL_HP_BAR_SCALE,
   computeTokenHpBarAbove,
   drawText,
@@ -670,25 +677,36 @@ function drawWallBand(
     wall.side === "enemy"
       ? token(theme, "enemy/red")
       : token(theme, "ally/blue");
-  fillRoundedRect(
+  const wallState =
+    wall.ratio <= 0 ? "broken" : wall.ratio <= 0.3 ? "low" : "normal";
+  const wallSkinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    4 * scale,
-    token(theme, "bg/base"),
+    "bar_wall",
+    `${wall.side}_${wallState}`,
+    rect,
+    { inset: { left: 18, top: 12, right: 18, bottom: 12 } },
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    4 * scale,
-    borderColor,
-    Math.max(1, theme.stroke.l1),
-  );
+  if (!wallSkinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      4 * scale,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      4 * scale,
+      borderColor,
+      Math.max(1, theme.stroke.l1),
+    );
+  }
   const innerPad = 10 * scale;
   const gap = 8 * scale;
   const labelSize = 24 * scale;
@@ -832,25 +850,34 @@ function drawTopBar(
   });
 
   const chip = layout.statusChipRect;
-  fillRoundedRect(
+  const chipSkinned = drawUiNineSlice(
     context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "bg/raised2"),
+    "chip_tab_badge",
+    "chip_default",
+    chip,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    chip.x,
-    chip.y,
-    chip.width,
-    chip.height,
-    chip.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!chipSkinned) {
+    fillRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "bg/raised2"),
+    );
+    strokeRoundedRect(
+      context,
+      chip.x,
+      chip.y,
+      chip.width,
+      chip.height,
+      chip.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.chipText,
@@ -858,16 +885,22 @@ function drawTopBar(
     chip.y + chip.height / 2,
     {
       size: layout.chipFontSize,
-      color: token(theme, "text/secondary"),
+      color: chipSkinned ? "#F1ECFA" : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
     },
   );
+  const timerSkinned = drawUiSprite(
+    context,
+    "timer_ring",
+    "digit_base_normal",
+    layout.timerRect,
+  );
   drawText(
     context,
     layout.timerText,
-    layout.timerRect.x + layout.timerRect.width - 8,
+    layout.timerRect.x + layout.timerRect.width - (timerSkinned ? 18 : 8),
     layout.timerRect.y + layout.timerRect.height / 2,
     {
       size: layout.timerFontSize,
@@ -1060,6 +1093,24 @@ function drawInjuryPoint(
 ): void {
   if (level === "none") return;
   const color = injuryColor(theme, level);
+  const markerLevel = level === "light" ? "light" : level === "mid" ? "medium" : "heavy";
+  const markerSize = Math.max(8, size);
+  const markerVariant = `marker_${markerLevel}_${markerSize >= 12 ? 16 : 8}`;
+  if (
+    drawUiSprite(
+      context,
+      "marker_damage",
+      markerVariant,
+      {
+        x: centerX - markerSize / 2,
+        y: centerY - markerSize / 2,
+        width: markerSize,
+        height: markerSize,
+      },
+    )
+  ) {
+    return;
+  }
   if (level === "light") {
     fillCircle(context, centerX, centerY, size / 2, color);
     return;
@@ -1083,8 +1134,55 @@ function drawHpBar(
   height: number,
   ratio: number,
   side: "ally" | "enemy",
+  isGeneral = false,
 ): void {
   const x = centerX - width / 2;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const baseVariant = isGeneral
+    ? width <= 28
+      ? "lod13_general"
+      : "ally_general"
+    : width <= 20
+      ? isGeneral
+        ? "lod13_general"
+        : "lod13_unit"
+      : width <= 28
+        ? "highdensity_unit"
+        : side === "ally"
+          ? "ally_unit"
+          : "enemy_unit";
+  const skinned = drawUiSprite(
+    context,
+    "bar_hp",
+    baseVariant,
+    { x, y: topY, width, height },
+  );
+  if (skinned) {
+    const inset = Math.max(1, Math.min(2, height * 0.18, width * 0.04));
+    const innerWidth = Math.max(0, width - inset * 2);
+    const innerHeight = Math.max(1, height - inset * 2);
+    context.save();
+    if (clamped < 1) {
+      context.fillStyle = token(theme, "bg/raised2");
+      context.fillRect(
+        x + inset + innerWidth * clamped,
+        topY + inset,
+        innerWidth * (1 - clamped),
+        innerHeight,
+      );
+    }
+    if (clamped > 0) {
+      context.fillStyle = token(theme, side === "ally" ? "ally/blue" : "enemy/red");
+      context.fillRect(
+        x + inset,
+        topY + inset,
+        innerWidth * clamped,
+        innerHeight,
+      );
+    }
+    context.restore();
+    return;
+  }
   fillRoundedRect(
     context,
     x,
@@ -1099,7 +1197,7 @@ function drawHpBar(
       context,
       x,
       topY,
-      Math.max(1, width * Math.max(0, Math.min(1, ratio))),
+      Math.max(1, width * clamped),
       height,
       1.5,
       token(theme, side === "ally" ? "ally/blue" : "enemy/red"),
@@ -1174,13 +1272,23 @@ function drawToken(
     radius,
     token(theme, ally ? "ally/blue" : "enemy/red"),
   );
-  drawText(context, tokenView.glyph, center.x, center.y, {
-    size: Math.max(7, visualSize * 0.62),
-    color: token(theme, "text/on-primary"),
-    weight: isGeneral ? "bold" : "normal",
-    align: "center",
-    baseline: "middle",
-  });
+  if (
+    !drawUiBusinessGlyph(
+      context,
+      tokenView.glyph,
+      center.x,
+      center.y,
+      Math.max(10, visualSize * 0.72),
+    )
+  ) {
+    drawText(context, tokenView.glyph, center.x, center.y, {
+      size: Math.max(7, visualSize * 0.62),
+      color: token(theme, "text/on-primary"),
+      weight: isGeneral ? "bold" : "normal",
+      align: "center",
+      baseline: "middle",
+    });
+  }
 
   const topExtent = radius + (isGeneral ? 2 * zoom : 0);
   const barScale = isGeneral ? GENERAL_HP_BAR_SCALE : 1;
@@ -1203,6 +1311,7 @@ function drawToken(
     bar.height,
     tokenView.hpRatio,
     tokenView.side,
+    isGeneral,
   );
   const injurySize = view.injurySizePx * layout.stageScale * zoom;
   drawInjuryPoint(
@@ -1227,20 +1336,47 @@ function drawBroadcasts(
   const gap = 6;
   const rect = layout.broadcastRect;
   const fontSize = layout.broadcastFontSize;
+  const queueSkinned = items.length >= 3
+    ? drawUiSprite(
+        context,
+        "comp_battle_banner",
+        "queue3",
+        {
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          height: items.length * (rowHeight + gap) - gap,
+        },
+      )
+    : false;
   items.forEach((entry: BattleBroadcast, index: number) => {
     const y = rect.y + index * (rowHeight + gap);
-    context.save();
-    context.globalAlpha = 0.86;
-    fillRoundedRect(
+    const bannerVariant =
+      entry.kind === "formed"
+        ? "formed"
+        : entry.kind === "scatter"
+          ? "scattered"
+          : "info";
+    const rowSkinned = queueSkinned || drawUiSprite(
       context,
-      rect.x,
-      y,
-      rect.width,
-      rowHeight,
-      rowHeight / 2,
-      token(theme, "bg/overlay"),
+      "comp_battle_banner",
+      bannerVariant,
+      { x: rect.x, y, width: rect.width, height: rowHeight },
     );
-    context.restore();
+    if (!rowSkinned) {
+      context.save();
+      context.globalAlpha = 0.86;
+      fillRoundedRect(
+        context,
+        rect.x,
+        y,
+        rect.width,
+        rowHeight,
+        rowHeight / 2,
+        token(theme, "bg/overlay"),
+      );
+      context.restore();
+    }
     const size = fitFontSize(
       entry.text,
       fontSize,
@@ -1288,34 +1424,42 @@ function drawFormationBadges(
       panY,
     );
     const fontSize = 20;
-    const width = estimateTextWidth(badge.name, fontSize) + 16;
-    const height = 28;
+    const width = Math.max(132, estimateTextWidth(badge.name, fontSize) + 48);
+    const height = 40;
     const x = center.x - width / 2;
     const y = center.y - 28 - height;
     context.save();
     context.globalAlpha = alpha;
-    fillRoundedRect(
+    const badgeSkinned = drawUiSprite(
       context,
-      x,
-      y,
-      width,
-      height,
-      4,
-      token(theme, "bg/raised"),
+      "comp_formation_badge",
+      "formed",
+      { x, y, width, height },
     );
-    strokeRoundedRect(
-      context,
-      x,
-      y,
-      width,
-      height,
-      4,
-      token(theme, "bar/bronze"),
-      theme.stroke.l1,
-    );
+    if (!badgeSkinned) {
+      fillRoundedRect(
+        context,
+        x,
+        y,
+        width,
+        height,
+        4,
+        token(theme, "bg/raised"),
+      );
+      strokeRoundedRect(
+        context,
+        x,
+        y,
+        width,
+        height,
+        4,
+        token(theme, "bar/bronze"),
+        theme.stroke.l1,
+      );
+    }
     drawText(context, badge.name, center.x, y + height / 2, {
       size: fontSize,
-      color: token(theme, "decor/gold"),
+      color: badgeSkinned ? "#1E1629" : token(theme, "decor/gold"),
       weight: "bold",
       align: "center",
       baseline: "middle",
@@ -1333,25 +1477,34 @@ function drawDetailCard(
   const rect = layout.detailRect;
   const closeVisual = layout.detailCloseVisualRect;
   if (rect === null || closeVisual === null) return;
-  fillRoundedRect(
+  const detailSkinned = drawUiNineSlice(
     context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.overlay,
-    token(theme, "bg/raised"),
+    "comp_detail_card",
+    "unit",
+    rect,
+    { inset: { left: 24, top: 24, right: 24, bottom: 24 } },
   );
-  strokeRoundedRect(
-    context,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!detailSkinned) {
+    fillRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.overlay,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
   drawText(
     context,
     detail.name,
@@ -1851,25 +2004,33 @@ export function drawBattleTechOverlay(
   context.restore();
 
   const card = layout.cardRect;
-  fillRoundedRect(
+  const cardSkinned = drawUiNineSlice(
     context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "bg/base"),
+    "panel_dialog",
+    "dialog_9slice",
+    card,
   );
-  strokeRoundedRect(
-    context,
-    card.x,
-    card.y,
-    card.width,
-    card.height,
-    theme.radius.overlay,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
+  if (!cardSkinned) {
+    fillRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "bg/base"),
+    );
+    strokeRoundedRect(
+      context,
+      card.x,
+      card.y,
+      card.width,
+      card.height,
+      theme.radius.overlay,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
   drawText(context, BATTLE_TECH_OVERLAY_TITLE, layout.titleX, layout.titleY, {
     size: layout.titleSize,
     color: token(theme, "text/primary"),
@@ -1879,25 +2040,34 @@ export function drawBattleTechOverlay(
     family: "display",
   });
   const countChip = layout.countChipRect;
-  fillRoundedRect(
+  const countChipSkinned = drawUiNineSlice(
     context,
-    countChip.x,
-    countChip.y,
-    countChip.width,
-    countChip.height,
-    countChip.height / 2,
-    token(theme, "bg/raised"),
+    "chip_tab_badge",
+    "chip_default",
+    countChip,
+    { slice: [16, 12, 16, 12] },
   );
-  strokeRoundedRect(
-    context,
-    countChip.x,
-    countChip.y,
-    countChip.width,
-    countChip.height,
-    countChip.height / 2,
-    token(theme, "line/strong"),
-    theme.stroke.l1,
-  );
+  if (!countChipSkinned) {
+    fillRoundedRect(
+      context,
+      countChip.x,
+      countChip.y,
+      countChip.width,
+      countChip.height,
+      countChip.height / 2,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      countChip.x,
+      countChip.y,
+      countChip.width,
+      countChip.height,
+      countChip.height / 2,
+      token(theme, "line/strong"),
+      theme.stroke.l1,
+    );
+  }
   drawText(
     context,
     layout.countText,
@@ -1905,45 +2075,64 @@ export function drawBattleTechOverlay(
     countChip.y + countChip.height / 2,
     {
       size: layout.countFontSize,
-      color: token(theme, "text/secondary"),
+      color: countChipSkinned ? "#F1ECFA" : token(theme, "text/secondary"),
       weight: "bold",
       align: "center",
       baseline: "middle",
     },
   );
   const close = layout.closeVisualRect;
-  fillRoundedRect(
+  const closeSkinned = drawUiNineSlice(
     context,
-    close.x,
-    close.y,
-    close.width,
-    close.height,
-    theme.radius.panel,
-    token(theme, "bg/raised"),
+    "button_icon_frame",
+    "normal",
+    close,
   );
-  strokeRoundedRect(
-    context,
-    close.x,
-    close.y,
-    close.width,
-    close.height,
-    theme.radius.panel,
-    token(theme, "line/strong"),
-    theme.stroke.l2,
-  );
-  drawText(
-    context,
-    "×",
-    close.x + close.width / 2,
-    close.y + close.height / 2,
-    {
-      size: theme.typography.body,
-      color: token(theme, "text/primary"),
-      weight: "bold",
-      align: "center",
-      baseline: "middle",
-    },
-  );
+  if (!closeSkinned) {
+    fillRoundedRect(
+      context,
+      close.x,
+      close.y,
+      close.width,
+      close.height,
+      theme.radius.panel,
+      token(theme, "bg/raised"),
+    );
+    strokeRoundedRect(
+      context,
+      close.x,
+      close.y,
+      close.width,
+      close.height,
+      theme.radius.panel,
+      token(theme, "line/strong"),
+      theme.stroke.l2,
+    );
+  }
+  if (
+    !drawUiIcon(
+      context,
+      "ico_action_family",
+      "ico_action_close",
+      close.x + close.width / 2,
+      close.y + close.height / 2,
+      Math.min(34, close.width - 8),
+    )
+  ) {
+    drawText(
+      context,
+      "×",
+      close.x + close.width / 2,
+      close.y + close.height / 2,
+      {
+        size: theme.typography.body,
+        color: token(theme, "text/primary"),
+        weight: "bold",
+        align: "center",
+        baseline: "middle",
+      },
+    );
+  }
   context.save();
   context.fillStyle = token(theme, "line/strong");
   context.fillRect(layout.innerX, layout.dividerY, layout.innerWidth, 1);
@@ -1978,59 +2167,77 @@ export function drawBattleTechOverlay(
   } else {
     for (const row of layout.allyRows) {
       const r = row.rect;
-      fillRoundedRect(
-        context,
-        r.x,
-        r.y,
-        r.width,
-        r.height,
-        theme.radius.panel,
-        token(theme, "bg/raised"),
-      );
-      strokeRoundedRect(
-        context,
-        r.x,
-        r.y,
-        r.width,
-        r.height,
-        theme.radius.panel,
-        token(theme, "line/strong"),
-        theme.stroke.l1,
-      );
+      const rowSkinned = drawUiSprite(context, "comp_slot_card", "row", r);
+      if (!rowSkinned) {
+        fillRoundedRect(
+          context,
+          r.x,
+          r.y,
+          r.width,
+          r.height,
+          theme.radius.panel,
+          token(theme, "bg/raised"),
+        );
+        strokeRoundedRect(
+          context,
+          r.x,
+          r.y,
+          r.width,
+          r.height,
+          theme.radius.panel,
+          token(theme, "line/strong"),
+          theme.stroke.l1,
+        );
+      }
       const icon = row.iconRect;
-      fillRoundedRect(
-        context,
-        icon.x,
-        icon.y,
-        icon.width,
-        icon.height,
-        theme.radius.panel,
-        token(theme, "bg/raised2"),
-      );
-      strokeRoundedRect(
-        context,
-        icon.x,
-        icon.y,
-        icon.width,
-        icon.height,
-        theme.radius.panel,
-        token(theme, "line/strong"),
-        theme.stroke.l1,
-      );
-      drawText(
-        context,
-        row.item.glyph,
-        icon.x + icon.width / 2,
-        icon.y + icon.height / 2,
-        {
-          size: theme.typography.glyphGeneral,
-          color: token(theme, "decor/gold"),
-          weight: "bold",
-          align: "center",
-          baseline: "middle",
-          family: "display",
-        },
-      );
+      if (!rowSkinned) {
+        fillRoundedRect(
+          context,
+          icon.x,
+          icon.y,
+          icon.width,
+          icon.height,
+          theme.radius.panel,
+          token(theme, "bg/raised2"),
+        );
+        strokeRoundedRect(
+          context,
+          icon.x,
+          icon.y,
+          icon.width,
+          icon.height,
+          theme.radius.panel,
+          token(theme, "line/strong"),
+          theme.stroke.l1,
+        );
+      }
+      const techIconKey = techIconKeyFor(row.item.familyId || row.item.techId);
+      if (
+        !techIconKey ||
+        !drawUiIcon(
+          context,
+          "ico_tech",
+          techIconKey,
+          icon.x + icon.width / 2,
+          icon.y + icon.height / 2,
+          Math.min(36, icon.width - 6),
+        )
+      ) {
+        drawText(
+          context,
+          row.item.glyph,
+          icon.x + icon.width / 2,
+          icon.y + icon.height / 2,
+          {
+            size: theme.typography.glyphGeneral,
+            color: token(theme, "decor/gold"),
+            weight: "bold",
+            align: "center",
+            baseline: "middle",
+            family: "display",
+          },
+        );
+      }
       const nameSize = Math.max(18, theme.typography.body - 2);
       drawText(context, row.item.name, row.nameX, row.nameY, {
         size: nameSize,
