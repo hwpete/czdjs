@@ -1,2 +1,3 @@
 * text=auto eol=lf
 *.png binary
+assets/map/zhexia_huizhen_v0.1/zhexia_art_manifest.json -text
